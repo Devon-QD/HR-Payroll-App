@@ -90,7 +90,7 @@ export function EmployeeAssignmentForm({
 
   function handlePositionCreated(
     entityId?: string,
-    createdEntity?: CreatedPositionEntity,
+    createdEntity?: Partial<CreatedPositionEntity> & { id: string },
   ) {
     if (!entityId || !createdEntity?.title || !createdEntity.departmentId) {
       return;

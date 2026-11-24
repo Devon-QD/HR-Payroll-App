@@ -272,7 +272,6 @@ export function EmployeeProfile({
   mostRecentPayslipPeriodLabel,
   mostRecentPayslipIsPosted = false,
   payslipHistoryHref,
-  payslipHistoryCount = 0,
   supervisor = null,
   leaveBalances = [],
   vacationForfeitureWarning = null,

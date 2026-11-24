@@ -26,6 +26,7 @@ import {
   labelAssetEnum,
   type AssetTypeValue,
 } from "@/src/modules/assets/lib/asset-enums";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -54,7 +55,7 @@ export function AssetForm({
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("md")}
     >
       {asset ? <input type="hidden" name="id" value={asset.id} /> : null}
 

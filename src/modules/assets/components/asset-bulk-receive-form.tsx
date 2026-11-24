@@ -18,6 +18,7 @@ import {
   ASSET_TYPES,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -53,7 +54,7 @@ export function AssetBulkReceiveForm({
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("md")}
     >
       <PageHeader
         title="Bulk receive"

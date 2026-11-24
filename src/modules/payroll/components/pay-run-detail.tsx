@@ -620,7 +620,7 @@ function AddAdjustmentPanel({
   }, [state]);
 
   return (
-    <div className="space-y-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3">
+    <div className="space-y-3 rounded-lg border border-info/40 bg-info/10 p-3">
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Add adjustment
@@ -760,7 +760,7 @@ function SalaryAdjustmentPanel({
   }, [state]);
 
   return (
-    <div className="space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+    <div className="space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Salary / overpayment adjustment
@@ -1159,7 +1159,7 @@ function CorrectionDeltaPanel({
 }) {
   const netToneClass =
     comparison.netDirection === "increase"
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-success"
       : comparison.netDirection === "decrease"
         ? "text-destructive"
         : "text-muted-foreground";
@@ -1170,7 +1170,7 @@ function CorrectionDeltaPanel({
     runKind === "CORRECTION" ? "Delta payment" : "Difference";
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 md:col-span-full">
+    <div className="mt-3 space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-3 md:col-span-full">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Correction delta vs {comparison.sourceLabel}
       </p>
@@ -1199,7 +1199,7 @@ function CorrectionDeltaPanel({
       </div>
 
       {comparison.lineDeltas.length > 0 ? (
-        <div className="space-y-1 border-t border-amber-500/30 pt-2">
+        <div className="space-y-1 border-t border-warning/40 pt-2">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Line-level deltas
           </p>
@@ -1207,7 +1207,7 @@ function CorrectionDeltaPanel({
             {comparison.lineDeltas.map((line) => {
               const tone =
                 line.direction === "increase"
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-success"
                   : line.direction === "decrease"
                     ? "text-destructive"
                     : "text-muted-foreground";
@@ -1231,7 +1231,7 @@ function CorrectionDeltaPanel({
           </ul>
         </div>
       ) : runKind === "CORRECTION" ? (
-        <p className="border-t border-amber-500/30 pt-2 text-xs text-muted-foreground">
+        <p className="border-t border-warning/40 pt-2 text-xs text-muted-foreground">
           No category differences vs the source run — nothing auto-suggested.
         </p>
       ) : null}
@@ -1243,7 +1243,6 @@ export function PayRunPayslipRow({
   runId,
   slip,
   canEdit,
-  isPosted,
   runKind,
   currency,
 }: {
@@ -1391,7 +1390,7 @@ function ExceptionsPanel({
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center gap-2">
-        <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
+        <AlertTriangle className="size-4 text-warning-foreground dark:text-warning" />
         <SectionHeading>
           Exceptions ({flags.length})
         </SectionHeading>
@@ -1400,7 +1399,7 @@ function ExceptionsPanel({
         Net pay changed materially vs this employee&apos;s last posted period.
         Review before approving — add context in the approval note.
       </p>
-      <div className="divide-y divide-border/70 rounded-lg border border-amber-500/40 bg-amber-500/5">
+      <div className="divide-y divide-border/70 rounded-lg border border-warning/40 bg-warning/10">
         {flags.map((flag) => (
           <div
             key={flag.employeeId}

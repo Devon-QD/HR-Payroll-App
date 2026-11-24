@@ -135,7 +135,7 @@ describe("extractNisWeeklyFromSnapshot", () => {
 });
 
 describe("extractBankRowsFromSnapshot", () => {
-  it("maps bank distribution lines", () => {
+  it("maps bank distribution lines with masked account numbers", () => {
     const snapshot = buildPayslipSnapshot(
       {
         employee: {
@@ -192,7 +192,7 @@ describe("extractBankRowsFromSnapshot", () => {
         employeeNumber: "11",
         employeeName: "Ada Lovelace",
         bankName: "Republic Bank",
-        accountNumber: "1234567890",
+        accountNumber: "****1234",
         accountType: "SAVINGS",
         splitType: "Remainder",
         amount: 3500,

@@ -71,7 +71,7 @@ export function EmployeeOpeningYtdForm({ setup }: EmployeeOpeningYtdFormProps) {
           <p className="text-sm text-destructive">{state.message}</p>
         ) : null}
 
-        <div className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-pretty text-xs text-muted-foreground">
+        <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-pretty text-xs text-muted-foreground">
           Use <strong className="font-medium text-foreground">Prior employment</strong>{" "}
           below for income from a different employer this tax year. Opening YTD
           only covers this employer&apos;s pre-go-live posted periods.

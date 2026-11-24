@@ -41,11 +41,6 @@ function textValue(formData: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function nullableText(formData: FormData, key: string): string | null {
-  const value = textValue(formData, key);
-  return value.length > 0 ? value : null;
-}
-
 function revalidateGratuitySettlementPaths(options?: {
   employeeId?: string;
   contractId?: string;

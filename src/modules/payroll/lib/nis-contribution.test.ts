@@ -37,7 +37,7 @@ describe("computeNisContribution", () => {
       weeksInPeriod: 4,
     });
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       classCode: null,
       employeeWeekly: 0,
       employerWeekly: 0,
@@ -46,6 +46,9 @@ describe("computeNisContribution", () => {
       totalMonthly: 0,
       weeksInPeriod: 4,
       belowMinimum: true,
+      category: "NORMAL",
+      classZEmployerMonthly: 0,
+      eligibilityReason: "Earnings below Class I floor",
     });
   });
 

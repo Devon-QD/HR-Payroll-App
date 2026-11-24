@@ -16,9 +16,9 @@ function money(amount: number, currency: string) {
 }
 
 const employerCellClass =
-  "border-l border-sky-300 bg-sky-50 text-sky-950 print:border-neutral-400 print:bg-neutral-100 print:text-neutral-900";
+  "border-l border-info bg-info/10 text-info-foreground dark:text-info print:border-neutral-400 print:bg-neutral-100 print:text-neutral-900";
 const nisTotalCellClass =
-  "bg-sky-100 font-medium text-sky-950 print:bg-neutral-200 print:text-neutral-900";
+  "bg-info font-medium text-info-foreground dark:text-info print:bg-neutral-200 print:text-neutral-900";
 
 export function PayRunPaysheetPrintContent({
   data,
@@ -38,7 +38,7 @@ export function PayRunPaysheetPrintContent({
   return (
     <div className="space-y-6">
       {data.isPreview ? (
-        <p className="rounded-md border border-amber-600/40 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950 print:border-neutral-400 print:bg-transparent">
+        <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-medium text-warning-foreground dark:text-warning print:border-neutral-400 print:bg-transparent">
           Preview payroll register — status {data.statusLabel}. Figures may
           change until the paysheet is posted.
         </p>

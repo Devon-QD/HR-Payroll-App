@@ -7,7 +7,6 @@ import ExcelJS from "exceljs";
 import { createHash } from "node:crypto";
 
 import {
-  normalizeFirstCitizensPaymentTypeLabel,
   resolveFirstCitizensAbaNumber,
   resolveFirstCitizensPaymentType,
 } from "@/src/modules/payroll/lib/payment-instructions";
@@ -32,8 +31,6 @@ import {
   buildFcbAchSalaryFileName,
   digitsOnly,
   FIRST_CITIZENS_ODFI_ROUTING as ACH_ODFI_ROUTING,
-  padLeftFixed,
-  padRightFixed,
 } from "@/src/modules/payroll/lib/ach/fcb-legacy-format";
 
 export {

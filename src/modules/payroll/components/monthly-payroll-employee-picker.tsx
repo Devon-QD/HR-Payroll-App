@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import type { EmployeeDirectoryItem } from "@/src/modules/hr/data/get-employees";

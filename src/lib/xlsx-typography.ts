@@ -77,7 +77,7 @@ export function scaleXlsxColumnWidth(
 export function estimateScaledXlsxColumnWidth(input: {
   header: string;
   values: Array<string | number | null | undefined>;
-  kind?: "text" | "currency" | "number" | "integer";
+  kind?: "text" | "currency" | "number" | "integer" | "date" | "datetime";
   currency?: string;
   min?: number;
   max?: number;

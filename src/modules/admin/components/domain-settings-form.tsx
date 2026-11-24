@@ -29,6 +29,7 @@ import {
   type DomainSettingsFormState,
 } from "@/src/modules/admin/actions/save-domain-settings";
 import type { DomainSettingRecord } from "@/src/modules/admin/data/get-domain-settings";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type DomainSettingsFormProps = {
   settings: DomainSettingRecord[];
@@ -204,7 +205,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("lg")}
     >
       <AdministrationNav />
 

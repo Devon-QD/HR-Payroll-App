@@ -11,7 +11,10 @@ import {
   loadPayslipAppearanceSettings,
   savePayslipAppearanceSettings,
 } from "@/src/modules/payroll/data/get-payslip-appearance";
-import { PAYSLIP_APPEARANCE_SETTING_CODE } from "@/src/modules/payroll/lib/payslip-appearance";
+import {
+  PAYSLIP_APPEARANCE_SETTING_CODE,
+  type PayslipAppearanceSettings,
+} from "@/src/modules/payroll/lib/payslip-appearance";
 import {
   deletePayslipWatermarkFile,
   storePayslipWatermarkFile,
@@ -136,7 +139,7 @@ export async function setPayslipWatermarkMode(
   }
 
   const removeFile = formData.get("removeFile") === "1";
-  let next = { ...existing, watermarkMode: mode };
+  let next: PayslipAppearanceSettings = { ...existing, watermarkMode: mode };
 
   if (removeFile && existing.customStorageKey) {
     await deletePayslipWatermarkFile(existing.customStorageKey);

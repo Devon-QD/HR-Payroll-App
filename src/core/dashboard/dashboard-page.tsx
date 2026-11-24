@@ -4,6 +4,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   FileSignature,
+  Hourglass,
   Users,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operationa
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { formatDisplayDate } from "@/src/lib/format";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
+import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
 
 function greetingForHour(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -39,6 +41,17 @@ function contractUrgency(days: number): {
   if (days < 0) return { label: "Expired", variant: "destructive" };
   if (days <= 30) return { label: `${days}d`, variant: "warning" };
   if (days <= 60) return { label: `${days}d`, variant: "outline" };
+  return { label: `${days}d`, variant: "secondary" };
+}
+
+function probationUrgency(days: number): {
+  label: string;
+  variant: "warning" | "secondary";
+} {
+  if (days === 0) return { label: "Today", variant: "warning" };
+  if (days <= PROBATION_WARNING_DAYS) {
+    return { label: `${days}d`, variant: "warning" };
+  }
   return { label: `${days}d`, variant: "secondary" };
 }
 
@@ -77,22 +90,25 @@ export async function DashboardPage() {
     emphasize?: boolean;
   }> = [];
 
-  if (dashboard.canApproveLeave) {
+  const nextProbation = dashboard.probationsEnding[0] ?? null;
+  const canSeeAnyMetric =
+    dashboard.canApproveLeave ||
+    dashboard.canViewLeave ||
+    dashboard.canViewContracts;
+
+  if (dashboard.canApproveLeave && dashboard.pendingLeaveCount > 0) {
     metrics.push({
       key: "pending-leave",
       href: "/people/leave#approvals",
       label: "Awaiting your decision",
       value: dashboard.pendingLeaveCount,
-      hint:
-        dashboard.pendingLeaveCount === 0
-          ? "No leave in your queue"
-          : "Leave requests to approve",
+      hint: "Leave requests to approve",
       icon: ClipboardCheck,
       emphasize: true,
     });
   }
 
-  if (dashboard.canViewLeave) {
+  if (dashboard.canViewLeave && dashboard.currentlyOnLeaveCount > 0) {
     metrics.push({
       key: "on-leave",
       href: "/people/leave?view=on-leave",
@@ -103,7 +119,7 @@ export async function DashboardPage() {
     });
   }
 
-  if (dashboard.canViewContracts) {
+  if (dashboard.canViewContracts && dashboard.contractsExpiringUrgentCount > 0) {
     metrics.push({
       key: "contracts-urgent",
       href: "/contracts?expiring=30",
@@ -113,6 +129,9 @@ export async function DashboardPage() {
       icon: FileSignature,
       emphasize: true,
     });
+  }
+
+  if (dashboard.canViewContracts && dashboard.contractsExpiringCount > 0) {
     metrics.push({
       key: "contracts-90",
       href: "/contracts?within=90",
@@ -123,8 +142,25 @@ export async function DashboardPage() {
     });
   }
 
-  const hasQueues =
-    dashboard.canApproveLeave || dashboard.canViewContracts;
+  if (dashboard.canViewContracts && nextProbation) {
+    metrics.push({
+      key: "probation-ending",
+      href: "#probation",
+      label: "On probation",
+      value: dashboard.probationsEndingCount,
+      hint: `Next ends ${formatDisplayDate(nextProbation.probationEndDate)} · ${nextProbation.employeeName}`,
+      icon: Hourglass,
+      emphasize: dashboard.probationsEndingSoonCount > 0,
+    });
+  }
+
+  const showProbationQueue =
+    dashboard.canViewContracts && dashboard.probationsEnding.length > 0;
+  const queueCount =
+    (dashboard.canApproveLeave ? 1 : 0) +
+    (dashboard.canViewContracts ? 1 : 0) +
+    (showProbationQueue ? 1 : 0);
+  const hasQueues = queueCount > 0;
   const attentionParts: string[] = [];
   if (dashboard.pendingLeaveCount > 0) {
     attentionParts.push(
@@ -134,6 +170,11 @@ export async function DashboardPage() {
   if (dashboard.contractsExpiringUrgentCount > 0) {
     attentionParts.push(
       `${dashboard.contractsExpiringUrgentCount} contract${dashboard.contractsExpiringUrgentCount === 1 ? "" : "s"} within 30 days`,
+    );
+  }
+  if (dashboard.canViewContracts && dashboard.probationsEndingSoonCount > 0) {
+    attentionParts.push(
+      `${dashboard.probationsEndingSoonCount} probation${dashboard.probationsEndingSoonCount === 1 ? "" : "s"} ending within ${PROBATION_WARNING_DAYS} days`,
     );
   }
 
@@ -180,7 +221,7 @@ export async function DashboardPage() {
           <span className="font-medium">Needs attention · </span>
           {attentionParts.join(" · ")}
         </HubAttentionStrip>
-      ) : metrics.length > 0 ? (
+      ) : canSeeAnyMetric ? (
         <p className="text-sm text-muted-foreground">
           Nothing urgent in your queues right now.
         </p>
@@ -200,7 +241,7 @@ export async function DashboardPage() {
             />
           ))}
         </HubMetricGrid>
-      ) : (
+      ) : canSeeAnyMetric ? null : (
         <HubPanel>
           <p className="text-sm text-muted-foreground">
             No leave or contract monitoring permissions on this account. Use the
@@ -213,9 +254,11 @@ export async function DashboardPage() {
         <div
           className={cn(
             "grid gap-5",
-            dashboard.canApproveLeave && dashboard.canViewContracts
-              ? "lg:grid-cols-2"
-              : "lg:grid-cols-1",
+            queueCount >= 3
+              ? "lg:grid-cols-2 xl:grid-cols-3"
+              : queueCount === 2
+                ? "lg:grid-cols-2"
+                : "lg:grid-cols-1",
           )}
         >
           {dashboard.canApproveLeave ? (
@@ -336,6 +379,63 @@ export async function DashboardPage() {
                 </p>
               ) : null}
             </HubQueuePanel>
+          ) : null}
+
+          {showProbationQueue ? (
+            <div id="probation" className="scroll-mt-6">
+              <HubQueuePanel
+                title="Probation ending"
+                icon={Hourglass}
+                href="/contracts"
+                linkLabel="Contracts"
+                count={dashboard.probationsEndingCount}
+                empty="No employees are currently on probation."
+              >
+                <HubQueueScroll>
+                  <ul className="divide-y divide-border/70">
+                    {dashboard.probationsEnding.map((probation) => {
+                      const urgency = probationUrgency(probation.daysUntilEnd);
+                      return (
+                        <li key={probation.id}>
+                          <Link
+                            href={`/people/employees/${probation.employeeId}/contracts/${probation.id}`}
+                            className={cn(
+                              "-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-3",
+                              UI_MOTION.interactive,
+                              "hover:bg-muted/40",
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">
+                                {probation.employeeName}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                {probation.positionTitle}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 flex-col items-end gap-1">
+                              <Badge variant={urgency.variant}>
+                                {urgency.label}
+                              </Badge>
+                              <span className="text-xs text-muted-foreground">
+                                {formatDisplayDate(probation.probationEndDate)}
+                              </span>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </HubQueueScroll>
+                {dashboard.probationsEndingCount >
+                dashboard.probationsEnding.length ? (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Showing the next {dashboard.probationsEnding.length} of{" "}
+                    {dashboard.probationsEndingCount}.
+                  </p>
+                ) : null}
+              </HubQueuePanel>
+            </div>
           ) : null}
         </div>
       ) : null}

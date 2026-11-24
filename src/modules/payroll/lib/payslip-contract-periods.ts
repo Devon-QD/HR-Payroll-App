@@ -184,7 +184,7 @@ export function buildPayslipContractPeriodBreakdowns(input: {
     const grossPay = roundToCents(baseSalary + allowancesTotal);
     const taxableEarnings = roundToCents(baseSalary + taxableAllowances);
 
-    return {
+    const draft: PayslipContractPeriodBreakdown = {
       contractId: segment.contractId,
       contractNumber: segment.contractNumber,
       jobTitle: segment.jobTitle,
@@ -205,7 +205,8 @@ export function buildPayslipContractPeriodBreakdowns(input: {
       nisEmployeeWeekly: 0,
       nisEmployerWeekly: 0,
       nisWeeksInPeriod: 0,
-    } satisfies PayslipContractPeriodBreakdown;
+    };
+    return draft;
   });
 
   const totalTaxable = roundToCents(

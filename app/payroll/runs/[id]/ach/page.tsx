@@ -75,7 +75,7 @@ export default async function AchPreviewPage({ params }: PageProps) {
         />
         <div
           role="status"
-          className="rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           <p className="font-medium">Post this pay run first</p>
           <p className="mt-1 text-muted-foreground">

@@ -181,7 +181,7 @@ const PAGE_ACCENT_ROUTES: Array<{
   prefix: string;
   id: PageAccentId;
   exact?: boolean;
-}> = [
+}> = ([
   { prefix: "/administration", id: "admin" },
   { prefix: "/payroll", id: "payroll" },
   { prefix: "/assets", id: "assets" },
@@ -196,7 +196,9 @@ const PAGE_ACCENT_ROUTES: Array<{
   { prefix: "/people/structure", id: "organization" },
   { prefix: "/people", id: "people" },
   { prefix: "/", id: "dashboard", exact: true },
-].sort((left, right) => right.prefix.length - left.prefix.length);
+] satisfies Array<{ prefix: string; id: PageAccentId; exact?: boolean }>).sort(
+  (left, right) => right.prefix.length - left.prefix.length,
+);
 
 export function resolvePageAccent(pathname: string): PageAccent {
   const path = pathname.trim() || "/";

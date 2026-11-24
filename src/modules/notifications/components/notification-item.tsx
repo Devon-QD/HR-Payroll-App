@@ -28,7 +28,7 @@ export function NotificationItem({
     <div
       className={cn(
         "flex min-h-11 items-center gap-3 px-3 py-2 transition-colors",
-        !notification.read && "bg-sky-500/6",
+        !notification.read && "bg-info/10",
         interactive && notification.href && "hover:bg-muted/70",
       )}
     >
@@ -58,7 +58,7 @@ export function NotificationItem({
         {!notification.read ? (
           <span
             aria-label="Unread"
-            className="size-1.5 rounded-full bg-sky-500"
+            className="size-1.5 rounded-full bg-info"
           />
         ) : null}
         <Badge variant="outline" className="h-5 rounded-md font-normal">

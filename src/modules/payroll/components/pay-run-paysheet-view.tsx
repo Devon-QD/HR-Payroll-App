@@ -18,17 +18,17 @@ function money(amount: number, currency: string) {
 }
 
 const employerKpiClass =
-  "rounded-md border border-sky-500/30 bg-sky-500/10 px-3 py-2";
+  "rounded-md border border-info/40 bg-info/10 px-3 py-2";
 const employerKpiLabelClass =
-  "text-[10px] font-medium uppercase tracking-wide text-sky-800 dark:text-sky-200/90";
+  "text-[10px] font-medium uppercase tracking-wide text-info-foreground dark:text-info";
 const employerThClass =
-  "border-l border-sky-500/25 bg-sky-500/15 px-3 py-2.5 text-right font-medium text-sky-900 dark:text-sky-100";
+  "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info-foreground dark:text-info";
 const employerTdClass =
-  "border-l border-sky-500/20 bg-sky-500/8 px-3 py-2.5 text-right tabular-nums text-sky-950 dark:bg-sky-950/25 dark:text-sky-50";
+  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right tabular-nums text-info-foreground dark:text-info";
 const nisTotalThClass =
-  "bg-sky-500/20 px-3 py-2.5 text-right font-semibold text-sky-900 dark:text-sky-100";
+  "bg-info/15 px-3 py-2.5 text-right font-semibold text-info-foreground dark:text-info";
 const nisTotalTdClass =
-  "bg-sky-500/12 px-3 py-2.5 text-right tabular-nums font-medium text-sky-950 dark:bg-sky-950/35 dark:text-sky-50";
+  "bg-info/10 px-3 py-2.5 text-right tabular-nums font-medium text-info-foreground dark:text-info";
 
 export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
   const { currency, totals } = data;
@@ -101,7 +101,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
       />
 
       {data.isPreview ? (
-        <p className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-muted-foreground">
+        <p className="mb-6 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-muted-foreground">
           This is a <span className="font-medium text-foreground">preview</span>{" "}
           payroll register for review before approval or posting. Amounts update
           when you calculate the paysheet.

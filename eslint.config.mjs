@@ -10,6 +10,17 @@ const eslintConfig = defineConfig([
       // Toast / dialog reset after useActionState is a widespread pattern here;
       // keep as warning until those flows are refactored off sync effect setState.
       "react-hooks/set-state-in-effect": "warn",
+      // Leading underscore marks parameters kept for a required signature
+      // (useActionState actions, stable public helpers).
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+        },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.

@@ -108,10 +108,8 @@ export async function createEmployeeCredential(
       ? attachmentEntry
       : null;
 
-  let createdId = "";
-
   try {
-    createdId = await prisma.$transaction(async (transaction) => {
+    await prisma.$transaction(async (transaction) => {
       const created = await transaction.employeeCredential.create({
         data: {
           organizationId: employee.organizationId,

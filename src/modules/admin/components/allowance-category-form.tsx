@@ -16,6 +16,7 @@ import {
 } from "@/src/modules/admin/actions/manage-allowance-category";
 import type { AllowanceCategoryAdminRecord } from "@/src/modules/admin/data/get-allowance-categories";
 import { AdministrationNav } from "./administration-nav";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 const initialState: AllowanceCategoryFormState = {
   status: "idle",
@@ -44,7 +45,7 @@ export function AllowanceCategoryForm({
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("md")}
     >
       <AdministrationNav />
 

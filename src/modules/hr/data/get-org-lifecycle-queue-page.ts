@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { getOrgLifecycleQueue } from "@/src/modules/hr/services/employee-lifecycle-cases";

@@ -25,7 +25,7 @@ export function HubAttentionStrip({
   return (
     <div
       className={cn(
-        "rounded-lg border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-sm text-amber-900 dark:text-amber-200",
+        "rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground dark:text-warning",
         className,
       )}
     >
@@ -68,21 +68,21 @@ export function HubMetricTile({
   const resolvedTone = numericHot ? "warning" : tone;
   const iconToneClass =
     resolvedTone === "success"
-      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+      ? "bg-success/15 text-success"
       : resolvedTone === "warning"
-        ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+        ? "bg-warning/15 text-warning-foreground dark:text-warning"
         : resolvedTone === "danger"
           ? "bg-destructive/15 text-destructive"
           : resolvedTone === "info"
-            ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+            ? "bg-info/15 text-info-foreground dark:text-info"
             : resolvedTone === "neutral"
               ? "bg-muted text-muted-foreground"
               : "bg-primary/10 text-primary";
   const valueToneClass =
     resolvedTone === "success"
-      ? "text-emerald-700 dark:text-emerald-300"
+      ? "text-success"
       : resolvedTone === "warning"
-        ? "text-amber-700 dark:text-amber-300"
+        ? "text-warning-foreground dark:text-warning"
         : resolvedTone === "danger"
           ? "text-destructive"
           : null;

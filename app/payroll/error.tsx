@@ -1,0 +1,10 @@
+"use client";
+
+import { RouteErrorState } from "@/src/components/layout/route-states";
+
+export default function PayrollError(props: {
+  error: Error & { digest?: string };
+  unstable_retry: () => void;
+}) {
+  return <RouteErrorState {...props} homeHref="/payroll" homeLabel="Payroll" />;
+}

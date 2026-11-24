@@ -63,7 +63,7 @@ export function workforceCategoryBadgeLabel(
  * It is intentionally not presented as an employee or file number.
  */
 export function formatInternalBoardReference(
-  value: number,
+  value: number | bigint,
   minimumLength = 4,
 ): string {
   return `BRD-${String(value).padStart(Math.max(4, minimumLength), "0")}`;

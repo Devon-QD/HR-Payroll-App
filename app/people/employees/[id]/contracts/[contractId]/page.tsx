@@ -100,10 +100,10 @@ function formatDaysRemainingBeforeEnd(days: number): string {
 
 function contractExpiryCountdownClass(days: number): string {
   if (days <= CONTRACT_EXPIRY_CRITICAL_DAYS) {
-    return "text-red-600 dark:text-red-400";
+    return "text-destructive";
   }
 
-  return "text-amber-600 dark:text-amber-400";
+  return "text-warning-foreground dark:text-warning";
 }
 
 function formatCollectedDisplay(value: string | null): string {
@@ -333,7 +333,7 @@ export default async function EmploymentContractPage({
       </section>
 
       {contract.amendedAfterCollection ? (
-        <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
           The employee already collected the previous version of this contract.
           This record is an amendment after that collection.
         </div>
@@ -342,7 +342,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "ended" ? (
-        <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
           Probation ended
           {contract.probationEndDate
             ? ` on ${formatDisplayDate(contract.probationEndDate)}`
@@ -361,7 +361,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "upcoming" ? (
-        <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
           {probationStatus.label}
           {contract.probationEndDate
             ? ` (${formatDisplayDate(contract.probationEndDate)})`
@@ -454,8 +454,8 @@ export default async function EmploymentContractPage({
               value={formatProbationCountdown(probationStatus.daysUntilEnd)}
               valueClassName={
                 probationStatus.daysUntilEnd <= 7
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-amber-600 dark:text-amber-400"
+                  ? "text-destructive"
+                  : "text-warning-foreground dark:text-warning"
               }
             />
           ) : null}

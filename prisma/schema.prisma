@@ -1546,6 +1546,7 @@ model LeaveRequestAcknowledgement {
   @@index([acknowledgerUserId, status])
   @@index([leaveRequestId, status])
   @@index([positionId])
+  @@index([acknowledgerEmployeeId])
   @@map("leave_request_acknowledgements")
   @@schema("hr")
 }
@@ -3245,6 +3246,7 @@ model PayrollPaymentAllocation {
   @@index([employeeBankAccountId])
   @@index([financialInstitutionId])
   @@index([status])
+  @@index([sourceAllocationId])
   @@map("payroll_payment_allocations")
   @@schema("payroll")
 }
@@ -3369,6 +3371,7 @@ model AchPaymentBatchDetail {
 
   @@unique([achPaymentBatchId, payrollPaymentAllocationId])
   @@index([achPaymentBatchId, sequence])
+  @@index([payrollPaymentAllocationId])
   @@map("ach_payment_batch_details")
   @@schema("payroll")
 }
@@ -3703,6 +3706,11 @@ model EmployeeGratuitySettlement {
   @@index([payslipId])
   @@index([organizationId, paidAt])
   @@index([taxRemittanceStatus])
+  @@index([employeeId])
+  @@index([policyId])
+  @@index([approvedByUserId])
+  @@index([voidedByUserId])
+  @@index([taxRemittedByUserId])
   @@map("employee_gratuity_settlements")
   @@schema("payroll")
 }
@@ -3742,6 +3750,7 @@ model GratuityAccrualEntry {
   @@index([organizationId, periodKey])
   @@index([employeeId])
   @@index([settlementId])
+  @@index([postedByUserId])
   @@map("gratuity_accrual_entries")
   @@schema("payroll")
 }
@@ -4061,6 +4070,7 @@ model EmployeePayrollRecurringItem {
   @@index([organizationId, employeeId])
   @@index([definitionId])
   @@index([organizationId, isActive, startDate])
+  @@index([createdById])
   @@map("employee_payroll_recurring_items")
   @@schema("payroll")
 }
@@ -4346,6 +4356,7 @@ model AssetAssignment {
   @@index([employeeId, returnedAt])
   @@index([locationId, returnedAt])
   @@index([assetId, assignedAt])
+  @@index([assignedByUserId])
   @@map("asset_assignments")
   @@schema("assets")
 }
@@ -4368,6 +4379,8 @@ model AssetDocument {
 
   @@index([organizationId, assetId])
   @@index([storedFileId])
+  @@index([assetId])
+  @@index([uploadedByUserId])
   @@map("asset_documents")
   @@schema("assets")
 }

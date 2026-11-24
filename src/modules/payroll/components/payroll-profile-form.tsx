@@ -473,14 +473,14 @@ export function PayrollProfileForm({
         ) : null}
 
         {(setup.readiness.softWarnings?.length ?? 0) > 0 ? (
-          <section className="rounded-md border border-amber-500/30 bg-amber-500/10 p-4 dark:border-amber-500/40 dark:bg-amber-500/15">
-            <p className="text-sm font-medium text-amber-950 dark:text-amber-100">
+          <section className="rounded-md border border-warning/40 bg-warning/10 p-4">
+            <p className="text-sm font-medium text-warning-foreground dark:text-warning">
               Warnings
             </p>
-            <p className="mt-1 text-xs text-amber-900/80 dark:text-amber-100/80">
+            <p className="mt-1 text-xs text-warning-foreground/80 dark:text-warning/80">
               These do not block pay-run inclusion.
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-amber-950 dark:text-amber-100">
+            <ul className="mt-2 space-y-1 text-sm text-warning-foreground dark:text-warning">
               {setup.readiness.softWarnings?.map((warning) => (
                 <li key={warning}>• {warning}</li>
               ))}

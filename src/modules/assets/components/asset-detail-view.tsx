@@ -15,6 +15,7 @@ import {
   Tablet,
   UserRound,
   Undo2,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +59,7 @@ const SECTIONS: Array<{ id: DetailSection; label: string }> = [
   { id: "history", label: "History" },
 ];
 
-function assetTypeIcon(assetType: string) {
+function assetTypeIcon(assetType: string): LucideIcon {
   switch (assetType) {
     case "LAPTOP":
     case "DESKTOP":
@@ -76,9 +77,33 @@ function assetTypeIcon(assetType: string) {
   }
 }
 
-function custodyDays(outDate: string): number | null {
+function AssetTypeIcon({
+  assetType,
+  className,
+}: {
+  assetType: string;
+  className?: string;
+}) {
+  switch (assetType) {
+    case "LAPTOP":
+    case "DESKTOP":
+      return <Laptop className={className} />;
+    case "MONITOR":
+      return <Monitor className={className} />;
+    case "PHONE":
+      return <Phone className={className} />;
+    case "TABLET":
+      return <Tablet className={className} />;
+    case "PRINTER":
+      return <Printer className={className} />;
+    default:
+      return <Package className={className} />;
+  }
+}
+
+function custodyDays(outDate: string, nowMs: number): number | null {
   const start = new Date(`${outDate}T00:00:00`);
-  const end = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00`);
+  const end = new Date(`${new Date(nowMs).toISOString().slice(0, 10)}T00:00:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return null;
   }
@@ -176,8 +201,8 @@ export function AssetDetailView({
   const [section, setSection] = useState<DetailSection>("overview");
   const [assignOpen, setAssignOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
-  const TypeIcon = assetTypeIcon(asset.assetType);
   const productName =
     [asset.manufacturer, asset.modelName].filter(Boolean).join(" ") ||
     labelAssetEnum(asset.assetType);
@@ -193,7 +218,7 @@ export function AssetDetailView({
     [asset.assignments],
   );
   const daysHeld = openAssignment
-    ? custodyDays(openAssignment.assignedAt.slice(0, 10))
+    ? custodyDays(openAssignment.assignedAt.slice(0, 10), nowMs)
     : null;
 
   const warrantyEnds = asset.warrantyEndsOn
@@ -202,12 +227,12 @@ export function AssetDetailView({
   const warrantySoon =
     warrantyEnds != null &&
     !Number.isNaN(warrantyEnds.getTime()) &&
-    warrantyEnds.getTime() - Date.now() < 1000 * 60 * 60 * 24 * 60 &&
-    warrantyEnds.getTime() >= Date.now();
+    warrantyEnds.getTime() - nowMs < 1000 * 60 * 60 * 24 * 60 &&
+    warrantyEnds.getTime() >= nowMs;
   const warrantyExpired =
     warrantyEnds != null &&
     !Number.isNaN(warrantyEnds.getTime()) &&
-    warrantyEnds.getTime() < Date.now();
+    warrantyEnds.getTime() < nowMs;
 
   const assigneeLabel = asset.assignedEmployee
     ? employeeDisplayName(asset.assignedEmployee)
@@ -237,7 +262,7 @@ export function AssetDetailView({
           labelAssetEnum(asset.assetType),
           labelAssetEnum(asset.category),
         ].join(" · ")}
-        icon={TypeIcon}
+        icon={assetTypeIcon(asset.assetType)}
         backHref="/assets"
         backLabel="Assets"
         actions={
@@ -451,7 +476,7 @@ export function AssetDetailView({
                   </p>
                 ) : null}
                 {warrantySoon && !warrantyExpired ? (
-                  <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+                  <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning">
                     Warranty ends soon (
                     {formatDisplayDate(asset.warrantyEndsOn!)}).
                   </p>
@@ -471,7 +496,10 @@ export function AssetDetailView({
               <SectionHeading>Identity</SectionHeading>
               <div className="flex items-start gap-3">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <TypeIcon className="size-5" />
+                  <AssetTypeIcon
+                    assetType={asset.assetType}
+                    className="size-5"
+                  />
                 </div>
                 <div className="min-w-0">
                   <p className="font-medium">{productName}</p>

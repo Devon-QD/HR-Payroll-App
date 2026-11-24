@@ -9,6 +9,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { getAllowanceCategoryById } from "@/src/modules/admin/data/get-allowance-categories";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 export const metadata: Metadata = {
   title: "Allowance Category",
@@ -31,7 +32,7 @@ export default async function AllowanceCategoryPage({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <div className={pageShellClassName("md")}>
       <AdministrationNav />
 
       <PageHeader

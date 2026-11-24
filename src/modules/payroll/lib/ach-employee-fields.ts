@@ -86,12 +86,12 @@ export function isOutsideAchSettlement(input: {
   if (!bankKey || !input.manualBankNames) {
     return false;
   }
-  if (input.manualBankNames instanceof Set) {
-    return input.manualBankNames.has(bankKey);
+  for (const name of input.manualBankNames) {
+    if (name.trim().toLowerCase() === bankKey) {
+      return true;
+    }
   }
-  return input.manualBankNames.some(
-    (name) => name.trim().toLowerCase() === bankKey,
-  );
+  return false;
 }
 
 export type AchEmployeeInstructionValidationInput = {

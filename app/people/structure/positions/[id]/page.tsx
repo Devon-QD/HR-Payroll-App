@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
-  HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
   HubPanel,

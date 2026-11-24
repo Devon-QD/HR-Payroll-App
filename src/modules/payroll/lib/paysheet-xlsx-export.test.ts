@@ -1,5 +1,8 @@
-import { Buffer as NodeBuffer } from "node:buffer";
 import { describe, expect, it } from "vitest";
+
+type ExcelLoadInput = Parameters<
+  InstanceType<typeof import("exceljs").Workbook>["xlsx"]["load"]
+>[0];
 
 import { buildPayRunPaysheetXlsx } from "./paysheet-xlsx-export";
 import type { PayRunPaysheetWorkbookData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
@@ -86,7 +89,7 @@ describe("buildPayRunPaysheetXlsx", () => {
 
     const ExcelJS = (await import("exceljs")).default;
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as unknown as NodeBuffer);
+    await workbook.xlsx.load(buffer as unknown as ExcelLoadInput);
 
     expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
       "Paysheet",
@@ -97,7 +100,10 @@ describe("buildPayRunPaysheetXlsx", () => {
 
     const paysheet = workbook.getWorksheet("Paysheet");
     expect(paysheet?.pageSetup.printTitlesRow).toMatch(/^1:\d+$/);
-    expect(paysheet?.sheetProtection).toBeTruthy();
+    expect(
+      (paysheet as unknown as { sheetProtection?: unknown } | undefined)
+        ?.sheetProtection,
+    ).toBeTruthy();
 
     const nisSheet = workbook.getWorksheet("NIS contributions");
     expect(nisSheet).toBeDefined();
@@ -134,7 +140,7 @@ describe("buildPayRunPaysheetXlsx", () => {
 
     const ExcelJS = (await import("exceljs")).default;
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as unknown as NodeBuffer);
+    await workbook.xlsx.load(buffer as unknown as ExcelLoadInput);
 
     const paysheet = workbook.getWorksheet("Paysheet");
     expect(paysheet?.getRow(1).getCell(1).value).toBe(
@@ -167,13 +173,14 @@ describe("buildPayRunPaysheetXlsx", () => {
           status: "EXCLUDED",
           isExcluded: true,
           exclusionReason: "No active contract",
+          coverageNote: null,
         },
       ],
     });
 
     const ExcelJS = (await import("exceljs")).default;
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as unknown as NodeBuffer);
+    await workbook.xlsx.load(buffer as unknown as ExcelLoadInput);
 
     const excludedSheet = workbook.getWorksheet("Excluded employees");
     let found = false;

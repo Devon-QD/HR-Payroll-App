@@ -103,7 +103,7 @@ export function CloseEmploymentContractForm({
         </h2>
 
         {closingAfterProbation && contract.probationEndDate ? (
-          <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-muted-foreground">
+          <p className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-muted-foreground">
             Probation
             {probationStatus.phase === "ended" ? " ended" : " ends"}{" "}
             {formatDisplayDate(contract.probationEndDate)}. Effective date

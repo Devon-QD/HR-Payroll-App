@@ -51,11 +51,9 @@ export function resolveEmployeeJobDescriptionDocument<T>(input: {
     input.catalogJobDescription,
   ];
 
-  return (
-    ranked.find((item): item is T => Boolean(item) && input.hasBody(item)) ??
-    ranked.find((item): item is T => Boolean(item)) ??
-    null
-  );
+  const present = ranked.filter((item): item is T => item != null);
+
+  return present.find((item) => input.hasBody(item)) ?? present[0] ?? null;
 }
 
 /**

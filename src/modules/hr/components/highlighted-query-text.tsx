@@ -7,7 +7,7 @@ import {
 import { workforceCategoryBadgeLabel } from "@/src/modules/hr/lib/workforce-category";
 
 const MARK_CLASS =
-  "rounded-sm bg-amber-600 px-0.5 text-amber-50 dark:bg-amber-500 dark:text-amber-950";
+  "rounded-sm bg-warning px-0.5 text-warning-foreground dark:text-warning";
 
 export function HighlightedQueryText({
   text,
@@ -64,7 +64,7 @@ export function HighlightedCategoryBadge({
       variant="secondary"
       className={
         textHasHighlight(label, tokens)
-          ? "ring-1 ring-amber-700 dark:ring-amber-500"
+          ? "ring-1 ring-warning"
           : undefined
       }
     >

@@ -1,3 +1,8 @@
+import {
+  EmploymentStatus,
+  WorkforceCategory,
+  type Prisma,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -51,9 +56,9 @@ export async function getPayrollReadiness(options?: {
     organizationId,
     isArchived: false,
     employmentStatus: {
-      in: ["ACTIVE", "ON_LEAVE"] as const,
+      in: [EmploymentStatus.ACTIVE, EmploymentStatus.ON_LEAVE],
     },
-  };
+  } satisfies Prisma.EmployeeWhereInput;
 
   const [employees, categoryGroups] = await Promise.all([
     prisma.employee.findMany({
@@ -63,9 +68,7 @@ export async function getPayrollReadiness(options?: {
         ...(options?.workforceCategories
           ? {
               workforceCategory: {
-                in: options.workforceCategories as Array<
-                  "EMPLOYEE" | "BOARD" | "AGENT" | "CONTRACTOR"
-                >,
+                in: options.workforceCategories as WorkforceCategory[],
               },
             }
           : {}),

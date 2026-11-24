@@ -101,10 +101,6 @@ export type TaxYearPeriodPayeResult = PayeContributionResult & {
   };
 };
 
-function isoDate(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}
-
 function utcDay(value: Date | string): Date {
   return toStatutoryAsOfDate(value);
 }

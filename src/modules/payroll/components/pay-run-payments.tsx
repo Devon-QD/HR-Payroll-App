@@ -22,7 +22,6 @@ import {
   HubPanel,
 } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import {
   approvePayRunPaymentBatch,
   cancelPayRunPaymentBatch,
@@ -223,7 +222,7 @@ export function PayRunPaymentsView({
       {!flags.achExportEnabled ? (
         <div
           role="status"
-          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           <p className="font-medium">ACH export is disabled</p>
           <p className="mt-1 text-muted-foreground">
@@ -244,7 +243,7 @@ export function PayRunPaymentsView({
       {isPosted && !paymentSummary.prepared ? (
         <div
           role="status"
-          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           <p className="font-medium">Payments not prepared</p>
           <p className="mt-1 text-muted-foreground">
@@ -564,7 +563,7 @@ export function AchPaymentBatchDetailView({
       {batch.approvalBlockedReason ? (
         <div
           role="status"
-          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           <p className="font-medium">Approval blocked</p>
           <p className="mt-1 text-muted-foreground">

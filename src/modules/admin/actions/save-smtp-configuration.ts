@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import {
   ConfigurationStatus,
   SettingDataType,
+  type Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -87,7 +88,7 @@ function buildDraftConfiguration(input: {
 
 function redactStored(
   stored: StoredSmtpConfiguration | null,
-): Record<string, unknown> | null {
+): Prisma.InputJsonObject | null {
   if (!stored) {
     return null;
   }

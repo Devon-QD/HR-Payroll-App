@@ -532,9 +532,6 @@ export async function savePayrollProfile(
       birNumber: birFromForm,
     },
   });
-  const nisNumber = statutory.resolved.nisNumber;
-  const birNumber = statutory.resolved.birNumber;
-
   const contract = employee.contracts[0] ?? null;
   const accounts = bankAccounts ?? [];
   const requestedAllowanceTaxable = allowanceTaxable ?? {};

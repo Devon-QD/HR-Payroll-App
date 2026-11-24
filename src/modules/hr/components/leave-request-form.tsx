@@ -135,7 +135,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
         ) : null}
 
         {!data.supervisor.canApprove && !historicalRecord && (
-          <div className="border-y border-amber-500/40 bg-amber-500/5 py-4 text-sm text-amber-900 dark:text-amber-200">
+          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground dark:text-warning">
             <p className="font-medium">Approver not ready</p>
             <p className="mt-1 text-sm opacity-90">
               {data.supervisor.issueMessage}

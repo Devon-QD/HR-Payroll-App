@@ -58,7 +58,7 @@ export default async function MyContractsPage() {
   return (
     <>
       {awaitingAcceptance.length > 0 ? (
-        <section className="space-y-4 border-y border-amber-500/40 bg-amber-500/5 py-5">
+        <section className="space-y-4 border-y border-warning/40 bg-warning/10 py-5">
           <h2 className="text-sm font-semibold tracking-wide uppercase">
             Awaiting your acceptance ({awaitingAcceptance.length})
           </h2>

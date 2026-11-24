@@ -2,7 +2,7 @@ import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { PayrollReadinessData } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
-import { runKindLabel, type PayRunKindAnalytics } from "@/src/modules/payroll/lib/payroll-analytics";
+import { runKindLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import type { ContractExpiryReport } from "@/src/modules/reports/data/get-contract-expiry-report";
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
@@ -14,7 +14,6 @@ import type { PriorEmploymentExceptionsReport } from "@/src/modules/reports/data
 import {
   ReportPrintEmptyState,
   ReportPrintMuted,
-  ReportPrintSection,
   ReportPrintSummaryGrid,
   ReportPrintTable,
   ReportPrintTableCell,

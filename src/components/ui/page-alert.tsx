@@ -15,11 +15,11 @@ const pageAlertVariants = cva("border-l-[3px]", {
   variants: {
     severity: {
       success:
-        "border-l-emerald-500 bg-emerald-500/8 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
+        "border-l-success bg-success/10 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
       information:
-        "border-l-sky-500 bg-sky-500/8 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
+        "border-l-info bg-info/10 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
       warning:
-        "border-l-amber-500 bg-amber-500/10 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
+        "border-l-warning bg-warning/10 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
       error:
         "border-l-destructive bg-destructive/8 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
       critical:

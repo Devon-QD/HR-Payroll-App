@@ -177,7 +177,7 @@ export function EmployeePriorEmploymentForm({
           </p>
         </div>
 
-        <div className="space-y-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+        <div className="space-y-2 rounded-md border border-warning/40 bg-warning/10 p-4 text-sm">
           <p className="font-medium">What to take from the payslip</p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
             <li>
@@ -228,7 +228,7 @@ export function EmployeePriorEmploymentForm({
                   : `${prior.totals.verifiedCount} verified`}
               </p>
               {!prior.totals.allVerified ? (
-                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                <p className="mt-1 text-xs text-warning-foreground dark:text-warning">
                   Unverified rows are ignored for PAYE until checked.
                 </p>
               ) : null}
@@ -644,7 +644,7 @@ export function EmployeePriorEmploymentForm({
             )}
 
             {worksheetWarnings.length > 0 ? (
-              <ul className="space-y-1 text-xs text-amber-700 dark:text-amber-400">
+              <ul className="space-y-1 text-xs text-warning-foreground dark:text-warning">
                 {worksheetWarnings.map((warning) => (
                   <li key={warning.code}>{warning.message}</li>
                 ))}

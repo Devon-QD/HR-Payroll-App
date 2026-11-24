@@ -48,7 +48,7 @@ async function main() {
   const deleteIds: Array<{
     id: string;
     employeeId: string;
-    contractNumber: string;
+    contractNumber: string | null;
     label: string;
   }> = [];
 

@@ -43,7 +43,7 @@ export async function attachJobDescriptionToContract(
   const wantsManualJobDescription = isManualJobDescriptionSelection(
     submittedJobDescriptionId,
   );
-  let jobDescriptionId = resolveSubmittedJobDescriptionId(
+  const jobDescriptionId = resolveSubmittedJobDescriptionId(
     submittedJobDescriptionId,
   );
   const submittedJobTitle = normalizeJobTitle(textValue(formData, "jobTitle"));

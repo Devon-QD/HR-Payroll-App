@@ -3,15 +3,15 @@ import type { ModuleStatus } from "@/src/types/module-status";
 import { MODULE_STATUS_LABELS } from "@/src/types/module-status";
 
 const statusDotClass: Record<ModuleStatus, string> = {
-  operational: "bg-emerald-500",
-  degraded: "bg-amber-500",
-  unavailable: "bg-rose-500",
+  operational: "bg-success",
+  degraded: "bg-warning",
+  unavailable: "bg-destructive",
 };
 
 const statusTextClass: Record<ModuleStatus, string> = {
-  operational: "text-emerald-700 dark:text-emerald-400",
-  degraded: "text-amber-700 dark:text-amber-400",
-  unavailable: "text-rose-700 dark:text-rose-400",
+  operational: "text-success",
+  degraded: "text-warning-foreground dark:text-warning",
+  unavailable: "text-destructive",
 };
 
 type ModuleStatusIndicatorProps = {

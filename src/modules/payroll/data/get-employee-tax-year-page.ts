@@ -15,10 +15,7 @@ import {
   applyRecurringItemsForPeriod,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
 import type { PayFrequencyCode } from "@/src/modules/payroll/lib/remaining-payroll-periods";
-import {
-  describeContinuousEmploymentEnd,
-  resolveContinuousEmploymentEnd,
-} from "@/src/modules/payroll/lib/continuous-employment";
+import { resolveContinuousEmploymentEnd } from "@/src/modules/payroll/lib/continuous-employment";
 import {
   applyPersonalAllowanceOverride,
   resolveEmployeeTaxPayeInputs,

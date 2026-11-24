@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { cn } from "@/lib/utils";
 import { ageFromDateOfBirth } from "@/src/lib/age";
 import {
   createEmployee,

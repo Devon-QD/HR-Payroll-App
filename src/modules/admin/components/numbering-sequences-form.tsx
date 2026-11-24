@@ -30,6 +30,7 @@ import {
   nextNumberFromCurrent,
   previewNextReference,
 } from "@/src/modules/admin/lib/numbering-sequence";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type NumberingSequencesFormProps = {
   sequences: NumberingSequenceRecord[];
@@ -192,7 +193,7 @@ function SequenceNextNumberField({
         Last issued counter is {sequence.currentNumber}.
       </p>
       {goingBackwards ? (
-        <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+        <p className="mt-1 text-xs text-warning-foreground dark:text-warning">
           This is below the current next value. Existing references are not
           renumbered; a unique conflict may occur if the value was already used.
         </p>
@@ -226,7 +227,7 @@ export function NumberingSequencesForm({
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("lg")}
     >
       <AdministrationNav />
 

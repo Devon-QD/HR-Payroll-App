@@ -15,6 +15,18 @@ const sizeClass = {
   xl: "max-w-7xl",
 } as const;
 
+/** Same container classes as `PageShell`, for pages whose root must be a `<form>`. */
+export function pageShellClassName(
+  size: NonNullable<PageShellProps["size"]> = "md",
+  className?: string,
+): string {
+  return cn(
+    "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:gap-8 md:p-6 lg:p-8",
+    sizeClass[size],
+    className,
+  );
+}
+
 export function PageShell({
   children,
   size = "md",
@@ -22,14 +34,7 @@ export function PageShell({
   ...props
 }: PageShellProps) {
   return (
-    <div
-      className={cn(
-        "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:gap-8 md:p-6 lg:p-8",
-        sizeClass[size],
-        className,
-      )}
-      {...props}
-    >
+    <div className={pageShellClassName(size, className)} {...props}>
       {children}
     </div>
   );

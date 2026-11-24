@@ -143,7 +143,7 @@ function LeaveBreakdownPanel({
               key={balance.id}
               className={cn(
                 "rounded-md border border-border/80 bg-background px-3 py-3",
-                highlight && "border-amber-500/50 bg-amber-500/5",
+                highlight && "border-warning/40 bg-warning/10",
               )}
             >
               <div className="flex items-center justify-between gap-2">
@@ -176,7 +176,7 @@ function LeaveBreakdownPanel({
                   <dd
                     className={cn(
                       "font-semibold tabular-nums",
-                      highlight && "text-amber-800 dark:text-amber-300",
+                      highlight && "text-warning-foreground dark:text-warning",
                     )}
                   >
                     {formatQuantity(balance.availableBalance)}
@@ -288,7 +288,7 @@ function LeaveBalancesDetail({
             "rounded-lg border px-4 py-3",
             forfeitureWarning?.isUrgent
               ? "border-destructive/40 bg-destructive/5"
-              : "border-amber-500/40 bg-amber-500/5",
+              : "border-warning/40 bg-warning/10",
           )}
         >
           <div className="flex items-start gap-3">
@@ -297,7 +297,7 @@ function LeaveBalancesDetail({
                 "mt-0.5 size-4 shrink-0",
                 forfeitureWarning?.isUrgent
                   ? "text-destructive"
-                  : "text-amber-700 dark:text-amber-400",
+                  : "text-warning-foreground dark:text-warning",
               )}
             />
             <div className="space-y-2 text-sm">
@@ -457,7 +457,7 @@ function LeaveBalancesDetail({
                       className={cn(
                         "border-b border-border last:border-b-0",
                         isCurrentCycle && "bg-success/8",
-                        highlightForfeiture && "bg-amber-500/10",
+                        highlightForfeiture && "bg-warning/10",
                       )}
                     >
                       <td className="px-3 py-4">
@@ -520,7 +520,7 @@ function LeaveBalancesDetail({
                         className={cn(
                           "px-3 py-4 text-right font-semibold tabular-nums",
                           isCurrentCycle && "text-success",
-                          highlightForfeiture && "text-amber-800 dark:text-amber-300",
+                          highlightForfeiture && "text-warning-foreground dark:text-warning",
                         )}
                       >
                         {formatQuantity(balance.availableBalance)}

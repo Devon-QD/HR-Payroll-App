@@ -29,6 +29,7 @@ import type {
   UserAccessRecord,
 } from "@/src/modules/admin/data/get-user-access";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type UserAccessFormProps = {
   user: UserAccessRecord;
@@ -109,7 +110,7 @@ export function UserAccessForm({
   }, [revokeState, router]);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <div className={pageShellClassName("lg")}>
       <AdministrationNav />
 
       <PageHeader

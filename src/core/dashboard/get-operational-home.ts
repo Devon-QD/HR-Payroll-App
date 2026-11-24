@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 
 function startOfUtcDay(value = new Date()): Date {
@@ -41,6 +42,18 @@ export type OperationalHomeDashboard = {
   contractsExpiringCount: number;
   /** Current contracts ending within 30 days (subset of 90-day window). */
   contractsExpiringUrgentCount: number;
+  probationsEnding: {
+    id: string;
+    employeeId: string;
+    employeeName: string;
+    probationEndDate: string;
+    daysUntilEnd: number;
+    positionTitle: string;
+  }[];
+  /** Active current contracts whose probation ends today or later. */
+  probationsEndingCount: number;
+  /** Subset ending within PROBATION_WARNING_DAYS. */
+  probationsEndingSoonCount: number;
   currentlyOnLeaveCount: number;
   canApproveLeave: boolean;
   canViewLeave: boolean;
@@ -61,18 +74,56 @@ type PendingLeaveRow = {
   employee: { firstName: string; lastName: string };
 };
 
+type ContractEmployeeRow = {
+  firstName: string;
+  lastName: string;
+  position: { title: string } | null;
+  assignments: { position: { title: string } | null }[];
+};
+
 type ContractExpiringRow = {
   id: string;
   endDate: Date | null;
   jobTitle: string;
   employeeId: string;
-  employee: {
-    firstName: string;
-    lastName: string;
-    position: { title: string } | null;
-    assignments: { position: { title: string } | null }[];
-  };
+  employee: ContractEmployeeRow;
 };
+
+type ProbationEndingRow = {
+  id: string;
+  probationEndDate: Date | null;
+  jobTitle: string;
+  employeeId: string;
+  employee: ContractEmployeeRow;
+};
+
+const contractEmployeeSelect = {
+  firstName: true,
+  lastName: true,
+  position: { select: { title: true } },
+  assignments: {
+    where: { isCurrent: true },
+    take: 1,
+    select: { position: { select: { title: true } } },
+  },
+} satisfies Prisma.EmployeeSelect;
+
+function contractPositionTitle(row: {
+  jobTitle: string;
+  employee: ContractEmployeeRow;
+}): string {
+  return (
+    resolveEmployeePositionTitle({
+      assignmentPositionTitle: row.employee.assignments[0]?.position?.title,
+      positionTitle: row.employee.position?.title,
+      contractJobTitle: row.jobTitle,
+    }) ?? row.jobTitle
+  );
+}
+
+function daysBetween(from: Date, to: Date): number {
+  return Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
+}
 
 export async function getOperationalHomeDashboard(): Promise<OperationalHomeDashboard | null> {
   const capabilities = await getUserCapabilities();
@@ -161,11 +212,22 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
       : {}),
   };
 
+  const probationWarningEnd = addUtcDays(today, PROBATION_WARNING_DAYS);
+  const probationEndingWhere: Prisma.EmploymentContractWhereInput = {
+    isCurrent: true,
+    status: "ACTIVE",
+    probationEndDate: { gte: today },
+    ...(organizationId ? { employee: { organizationId } } : {}),
+  };
+
   let pendingLeaveForMe: PendingLeaveRow[] = [];
   let pendingLeaveCount = 0;
   let contractsExpiring: ContractExpiringRow[] = [];
   let contractsExpiringCount = 0;
   let contractsExpiringUrgentCount = 0;
+  let probationsEnding: ProbationEndingRow[] = [];
+  let probationsEndingCount = 0;
+  let probationsEndingSoonCount = 0;
   let currentlyOnLeaveRows: { employeeId: string }[] = [];
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
     null;
@@ -213,22 +275,7 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
             endDate: true,
             jobTitle: true,
             employeeId: true,
-            employee: {
-              select: {
-                firstName: true,
-                lastName: true,
-                position: {
-                  select: { title: true },
-                },
-                assignments: {
-                  where: { isCurrent: true },
-                  take: 1,
-                  select: {
-                    position: { select: { title: true } },
-                  },
-                },
-              },
-            },
+            employee: { select: contractEmployeeSelect },
           },
         }),
         prisma.employmentContract.count({ where: contractsExpiringWhere }),
@@ -246,6 +293,37 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
       contractsExpiring = rows;
       contractsExpiringCount = count;
       contractsExpiringUrgentCount = urgentCount;
+    })(),
+    (async () => {
+      if (!canViewContracts) {
+        return;
+      }
+
+      const [rows, count, soonCount] = await Promise.all([
+        prisma.employmentContract.findMany({
+          where: probationEndingWhere,
+          orderBy: { probationEndDate: "asc" },
+          take: 8,
+          select: {
+            id: true,
+            probationEndDate: true,
+            jobTitle: true,
+            employeeId: true,
+            employee: { select: contractEmployeeSelect },
+          },
+        }),
+        prisma.employmentContract.count({ where: probationEndingWhere }),
+        prisma.employmentContract.count({
+          where: {
+            ...probationEndingWhere,
+            probationEndDate: { gte: today, lte: probationWarningEnd },
+          },
+        }),
+      ]);
+
+      probationsEnding = rows;
+      probationsEndingCount = count;
+      probationsEndingSoonCount = soonCount;
     })(),
     (async () => {
       if (!canCountOnLeave || !organizationId) {
@@ -303,23 +381,30 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
       .filter((contract) => contract.endDate)
       .map((contract) => {
         const endDate = contract.endDate!;
-        const daysUntilExpiry = Math.ceil(
-          (endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-        );
 
         return {
           id: contract.id,
           employeeId: contract.employeeId,
           employeeName: `${contract.employee.firstName} ${contract.employee.lastName}`,
           endDate: endDate.toISOString().slice(0, 10),
-          daysUntilExpiry,
-          positionTitle:
-            resolveEmployeePositionTitle({
-              assignmentPositionTitle:
-                contract.employee.assignments[0]?.position?.title,
-              positionTitle: contract.employee.position?.title,
-              contractJobTitle: contract.jobTitle,
-            }) ?? contract.jobTitle,
+          daysUntilExpiry: daysBetween(today, endDate),
+          positionTitle: contractPositionTitle(contract),
+        };
+      }),
+    probationsEndingCount,
+    probationsEndingSoonCount,
+    probationsEnding: probationsEnding
+      .filter((contract) => contract.probationEndDate)
+      .map((contract) => {
+        const endDate = contract.probationEndDate!;
+
+        return {
+          id: contract.id,
+          employeeId: contract.employeeId,
+          employeeName: `${contract.employee.firstName} ${contract.employee.lastName}`,
+          probationEndDate: endDate.toISOString().slice(0, 10),
+          daysUntilEnd: daysBetween(today, endDate),
+          positionTitle: contractPositionTitle(contract),
         };
       }),
     vacationForfeitureWarning,

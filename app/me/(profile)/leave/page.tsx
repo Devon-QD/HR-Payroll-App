@@ -140,7 +140,7 @@ export default async function MyLeavePage({
                       key={balance.id}
                       className={
                         highlightVac
-                          ? "border-b border-border bg-amber-500/10"
+                          ? "border-b border-border bg-warning/10"
                           : "border-b border-border last:border-b-0"
                       }
                     >

@@ -94,7 +94,9 @@ export function packPayslipPrintUnits(
 }
 
 /** Summarize packing for toolbar copy (e.g. "3+2+3"). */
-export function summarizePayslipPacking(sheets: readonly number[][]): {
+export function summarizePayslipPacking(
+  sheets: readonly (readonly unknown[])[],
+): {
   sheetCount: number;
   maxOnSheet: number;
   packingLabel: string;

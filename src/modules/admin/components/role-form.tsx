@@ -28,6 +28,7 @@ import {
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
 import { slugifyRoleCode } from "@/src/modules/admin/lib/role-code";
+import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type RoleFormProps = {
   role?: RoleRecord | null;
@@ -155,7 +156,7 @@ export function RoleForm({
 
   if (role?.isSystem) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+      <div className={pageShellClassName("lg")}>
         <AdministrationNav />
         <PageHeader
           title="System role"
@@ -174,7 +175,7 @@ export function RoleForm({
   return (
     <form
       action={formAction}
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8"
+      className={pageShellClassName("lg")}
     >
       <input type="hidden" name="id" value={role?.id ?? ""} />
       <input

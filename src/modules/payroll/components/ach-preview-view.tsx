@@ -139,7 +139,7 @@ export function AchPreviewView({
       {isRegenerate ? (
         <div
           role="status"
-          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           A prior ACH file exists
           {data.latestBatch?.batchNumber
@@ -153,7 +153,7 @@ export function AchPreviewView({
       {!data.settingsEnabled ? (
         <div
           role="status"
-          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
           ACH export is off. Turn it on in{" "}
           <Link href="/payroll/settings/ach" className="underline">
@@ -164,7 +164,7 @@ export function AchPreviewView({
       ) : null}
 
       {data.forceLegacyTransactionCode ? (
-        <p className="mb-4 text-sm text-amber-700 dark:text-amber-400">
+        <p className="mb-4 text-sm text-warning-foreground dark:text-warning">
           Legacy transaction-code override is active — all rows will use the
           configured legacy code.
         </p>

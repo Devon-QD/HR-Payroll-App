@@ -73,7 +73,7 @@ export function PayRunPayslipsView({
       />
 
       {!isPosted ? (
-        <p className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-muted-foreground">
+        <p className="mb-6 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-muted-foreground">
           Batch ZIP download, print / Save PDF, and release unlock after this
           pay run is{" "}
           <span className="font-medium text-foreground">posted</span>. You can

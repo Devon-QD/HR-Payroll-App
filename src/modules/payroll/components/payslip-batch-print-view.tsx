@@ -189,7 +189,7 @@ export function PayslipBatchPrintView({
         </div>
         {skippedNotes.length > 0 ? (
           <div className="mx-auto mt-2 w-full max-w-[8.5in]">
-            <p className="text-xs text-amber-800 dark:text-amber-300">
+            <p className="text-xs text-warning-foreground dark:text-warning">
               {skippedNotes.length} employee
               {skippedNotes.length === 1 ? "" : "s"} skipped — see notes below
               print toolbar.
@@ -200,7 +200,7 @@ export function PayslipBatchPrintView({
 
       {skippedNotes.length > 0 ? (
         <div className="print:hidden mx-auto w-full max-w-[8.5in] px-3 pt-4 sm:px-4">
-          <ul className="space-y-1 rounded-lg border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs text-muted-foreground">
+          <ul className="space-y-1 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-xs text-muted-foreground">
             {skippedNotes.map((note) => (
               <li key={note}>{note}</li>
             ))}

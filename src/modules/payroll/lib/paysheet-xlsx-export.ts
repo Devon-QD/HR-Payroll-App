@@ -177,8 +177,6 @@ function configureSheetPresentation(
       oddFooter: `&C&"Calibri"${previewLabel}`,
       evenHeader: `&C&"Calibri,Bold"${previewLabel}`,
       evenFooter: `&C&"Calibri"${previewLabel}`,
-      firstHeader: null,
-      firstFooter: null,
     };
   }
 

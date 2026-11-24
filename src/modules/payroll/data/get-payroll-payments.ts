@@ -367,16 +367,6 @@ export async function getAchPaymentBatchDetail(
   const canReconcile =
     batch.status === "RELEASED" || batch.status === "EXPORTED";
 
-  const { parseFirstCitizensConfiguration } = await import(
-    "@/src/modules/payroll/lib/first-citizens-export"
-  );
-  const fcbConfig = parseFirstCitizensConfiguration(
-    batch.bankExportProfile.configurationJson,
-  );
-  const isFcbProfile =
-    batch.bankExportProfile.adapterKind === "FIRST_CITIZENS_IMPORT" ||
-    batch.bankExportProfile.adapterKind === "FIRST_CITIZENS_MANUAL_WORKSHEET";
-
   return {
     id: batch.id,
     batchNumber: batch.batchNumber,
