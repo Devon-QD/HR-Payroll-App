@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { deleteNotificationsForUsers } from "@/src/modules/admin/lib/delete-user-notifications";
+import { releaseEmployeeAssets } from "@/src/modules/assets/lib/release-employee-assets";
 import {
   DEFAULT_ADMINISTRATOR_EMAIL,
   mergeProtectedUserIds,
@@ -343,8 +344,9 @@ export async function clearPayRuns(
  *
  * Deletes: employees and dependent HR/payroll/leave data (contracts, salaries,
  * payroll profiles/bank accounts, pay runs/periods/payslips, leave requests/
- * balances/attachments, assignments, appraisals), plus non-protected user
- * accounts.
+ * balances/attachments, assignments, appraisals, asset assignments), plus
+ * non-protected user accounts. Assets held by cleared employees are returned
+ * to AVAILABLE; the asset register itself is preserved.
  *
  * Preserves: the acting system administrator, the default administrator
  * (admin@q-nxus.local), and any other users with an active
@@ -472,6 +474,8 @@ export async function clearEmployeesAndUsers(
           where: { organizationId },
         });
 
+        let assetRelease = { assetsReturned: 0, assignmentsDeleted: 0 };
+
         await transaction.payRun.updateMany({
           where: { organizationId },
           data: { sourcePayRunId: null },
@@ -524,6 +528,10 @@ export async function clearEmployeesAndUsers(
           await transaction.employmentContract.deleteMany({
             where: { employeeId: { in: employeeIds } },
           });
+
+          // Asset assignments Restrict employee deletion — return held assets
+          // and remove the employees' assignment history first.
+          assetRelease = await releaseEmployeeAssets(transaction, employeeIds);
 
           await transaction.user.updateMany({
             where: {
@@ -590,6 +598,8 @@ export async function clearEmployeesAndUsers(
               leaveAttachmentFilesQueued: attachments.length,
               correspondenceAttachmentFilesQueued:
                 correspondenceAttachments.length,
+              assetsReturned: assetRelease.assetsReturned,
+              assetAssignmentsDeleted: assetRelease.assignmentsDeleted,
             },
             ipAddress,
             userAgent,
@@ -622,6 +632,7 @@ export async function clearEmployeesAndUsers(
     await bestEffortDeleteAchFiles(result.achStorageKeys);
 
     revalidateDemoDataPaths();
+    revalidatePath("/assets");
 
     return {
       status: "success",
