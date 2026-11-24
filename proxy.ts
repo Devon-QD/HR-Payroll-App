@@ -20,6 +20,11 @@ function isApiPath(pathname: string) {
   return pathname === "/api" || pathname.startsWith("/api/")
 }
 
+/** Server Actions POST to the current URL. Redirecting them yields HTML, not an action result. */
+function isServerAction(request: NextRequest) {
+  return request.headers.has("next-action")
+}
+
 /**
  * `fetch` follows redirects, so sending an API caller to `/login` resolves as a
  * 200 HTML page that reads as corrupt JSON. Answer with a status instead.
@@ -32,6 +37,10 @@ function apiAuthFailure(status: 401 | 403) {
 }
 
 export async function proxy(request: NextRequest) {
+  if (isServerAction(request)) {
+    return NextResponse.next()
+  }
+
   const { pathname } = request.nextUrl
   const isPublic = matchesPath(pathname, PUBLIC_PATHS)
   const isPasswordChange =

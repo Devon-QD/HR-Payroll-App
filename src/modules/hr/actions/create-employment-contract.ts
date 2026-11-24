@@ -11,22 +11,41 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { earliestRenewalStartDate } from "@/src/lib/contract-dates";
+import {
+  SAME_PERIOD_CONTRACT_CHANGE_TYPES,
+  effectiveContractOccupancyEnd,
+  findConflictingEmployeeContractPeriod,
+} from "@/src/lib/contract-overlap";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import {
+  isManualJobDescriptionSelection,
+  normalizeJobTitle,
+  resolveSubmittedJobDescriptionId,
+} from "@/src/modules/hr/lib/contract-job-description";
+import { findOrCreatePositionJobDescriptionStub } from "@/src/modules/hr/lib/find-or-create-job-description-stub";
+import { hydrateStubJobDescriptions } from "@/src/modules/hr/lib/hydrate-stub-job-descriptions";
+import { resolveCompleteJobDescription } from "@/src/modules/hr/lib/resolve-complete-job-description";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
 import { activateEmploymentContractInTransaction } from "@/src/modules/hr/services/activate-employment-contract";
 import {
   AssignEmployeeError,
   syncAssignedEmployeeAccessRoles,
 } from "@/src/modules/hr/services/assign-employee-to-position";
+import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
 import { CurrentSeatMismatchError } from "@/src/modules/hr/lib/current-seat";
 import { revalidatePathsAfterContractActivate } from "@/src/modules/hr/lib/revalidate-after-contract-activate";
+import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
 import {
   CONTRACT_WORKFLOW_SETTING_CODE,
   parseContractWorkflowSettings,
 } from "@/src/modules/hr/lib/contract-workflow-settings";
+
+function toIsoDate(value: Date | null | undefined): string | null {
+  return value ? value.toISOString().slice(0, 10) : null;
+}
 
 export type EmploymentContractFormState = {
   status: "idle" | "error" | "conflict";
@@ -176,6 +195,14 @@ export async function createEmploymentContract(
   const employeeId = textValue(formData, "employeeId");
   const sourceContractId = nullableText(formData, "sourceContractId");
   const positionId = nullableText(formData, "positionId");
+  const submittedJobDescriptionId = textValue(formData, "jobDescriptionId");
+  const wantsManualJobDescription = isManualJobDescriptionSelection(
+    submittedJobDescriptionId,
+  );
+  let jobDescriptionId = resolveSubmittedJobDescriptionId(
+    submittedJobDescriptionId,
+  );
+  const submittedJobTitle = normalizeJobTitle(textValue(formData, "jobTitle"));
   const employeeUpdatedAt = nullableText(formData, "employeeUpdatedAt");
   let contractNumber = nullableText(formData, "contractNumber");
   const contractTypeValue = textValue(formData, "contractType");
@@ -207,6 +234,8 @@ export async function createEmploymentContract(
       ? Number.parseInt(noticePeriodDaysRaw, 10)
       : null;
   const saveIntent = parseSaveIntent(textValue(formData, "saveIntent"));
+  const formMode = textValue(formData, "formMode");
+  const isInPlaceEdit = formMode === "edit";
 
   const allowances = parseAllowances(formData);
 
@@ -303,6 +332,16 @@ export async function createEmploymentContract(
 
   if (endDate && startDate && endDate < startDate) {
     fieldErrors.endDate = "The end date cannot be before the start date.";
+  }
+
+  if (probationEndDate && startDate && probationEndDate < startDate) {
+    fieldErrors.probationEndDate =
+      "Probation end cannot be before the contract start date.";
+  }
+
+  if (probationEndDate && endDate && probationEndDate > endDate) {
+    fieldErrors.probationEndDate =
+      "Probation end cannot be after the contract end date.";
   }
 
   if (baseSalary === null || baseSalary < 0) {
@@ -450,6 +489,28 @@ export async function createEmploymentContract(
     };
   }
 
+  if (probationEndDate && probationEndDate < startDate) {
+    return {
+      status: "error",
+      message: "Review the contract information.",
+      fieldErrors: {
+        probationEndDate:
+          "Probation end cannot be before the contract start date.",
+      },
+    };
+  }
+
+  if (probationEndDate && endDate && probationEndDate > endDate) {
+    return {
+      status: "error",
+      message: "Review the contract information.",
+      fieldErrors: {
+        probationEndDate:
+          "Probation end cannot be after the contract end date.",
+      },
+    };
+  }
+
   if (startDate < employee.hireDate) {
     return {
       status: "error",
@@ -468,9 +529,13 @@ export async function createEmploymentContract(
       select: {
         id: true,
         status: true,
+        isCurrent: true,
+        startDate: true,
         endDate: true,
         terminationDate: true,
         jobTitle: true,
+        changeType: true,
+        contractNumber: true,
       },
     });
 
@@ -482,6 +547,22 @@ export async function createEmploymentContract(
     }
 
     sourceContractJobTitle = sourceContract.jobTitle;
+
+    if (isInPlaceEdit) {
+      if (
+        !canEditEmploymentContractInPlace({
+          status: sourceContract.status,
+          isCurrent: sourceContract.isCurrent,
+          startDate: sourceContract.startDate,
+        })
+      ) {
+        return {
+          status: "error",
+          message:
+            "Only current or scheduled contracts can be edited in place.",
+        };
+      }
+    }
 
     const isRenewal =
       changeTypeValue === "RENEWAL" || changeTypeValue === "EXTENSION";
@@ -513,6 +594,11 @@ export async function createEmploymentContract(
         };
       }
     }
+  } else if (isInPlaceEdit) {
+    return {
+      status: "error",
+      message: "Edit requires an existing contract.",
+    };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -551,8 +637,85 @@ export async function createEmploymentContract(
     }
   }
 
-  const jobTitle =
-    selectedPosition?.title ??
+  let selectedJobDescriptionTitle: string | null = null;
+  let createJobDescriptionStub = false;
+
+  if (jobDescriptionId) {
+    await prisma.$transaction((transaction) =>
+      hydrateStubJobDescriptions(transaction, employee.organizationId),
+    );
+
+    const selectedJobDescription = await resolveCompleteJobDescription(
+      prisma,
+      employee.organizationId,
+      jobDescriptionId,
+    );
+
+    if (!selectedJobDescription) {
+      return {
+        status: "error",
+        message: "Review the contract information.",
+        fieldErrors: {
+          jobDescriptionId: "Select a valid job description.",
+        },
+      };
+    }
+
+    jobDescriptionId = selectedJobDescription.id;
+    selectedJobDescriptionTitle = selectedJobDescription.title;
+  } else if (wantsManualJobDescription) {
+    const stubTitle = submittedJobTitle || selectedPosition?.title || null;
+
+    if (!selectedPosition) {
+      return {
+        status: "error",
+        message: "Review the contract information.",
+        fieldErrors: {
+          positionId:
+            "Select a position before adding a job title for this contract.",
+        },
+      };
+    }
+
+    if (!normalizeJobTitle(stubTitle)) {
+      return {
+        status: "error",
+        message: "Review the contract information.",
+        fieldErrors: {
+          jobTitle: "Enter a job title until a catalog job description is available.",
+        },
+      };
+    }
+
+    selectedJobDescriptionTitle = stubTitle;
+    createJobDescriptionStub = true;
+  } else if (selectedPosition) {
+    await prisma.$transaction((transaction) =>
+      hydrateStubJobDescriptions(transaction, employee.organizationId),
+    );
+
+    const currentJobDescription =
+      await prisma.positionJobDescription.findFirst({
+        where: {
+          positionId: selectedPosition.id,
+          isCurrent: true,
+          status: "ACTIVE",
+        },
+        select: { id: true, title: true },
+      });
+    const resolved = await resolveCompleteJobDescription(
+      prisma,
+      employee.organizationId,
+      currentJobDescription?.id ?? null,
+    );
+    jobDescriptionId = resolved?.id ?? null;
+    selectedJobDescriptionTitle = resolved?.title ?? null;
+  }
+
+  let jobTitle =
+    selectedJobDescriptionTitle?.trim() ||
+    submittedJobTitle ||
+    selectedPosition?.title ||
     resolveEmployeePositionTitle({
       assignmentPositionTitle: employee.assignments[0]?.position?.title,
       positionTitle: employee.position?.title,
@@ -572,6 +735,67 @@ export async function createEmploymentContract(
     };
   }
 
+  const proposedPeriod = {
+    startDate: toIsoDate(startDate)!,
+    endDate: toIsoDate(endDate),
+  };
+
+  const existingContracts = await prisma.employmentContract.findMany({
+    where: {
+      employeeId,
+      status: { not: "CANCELLED" },
+    },
+    select: {
+      id: true,
+      contractNumber: true,
+      startDate: true,
+      endDate: true,
+      terminationDate: true,
+      status: true,
+      isCurrent: true,
+    },
+  });
+
+  const existingPeriods = existingContracts.map((contract) => ({
+    id: contract.id,
+    contractNumber: contract.contractNumber,
+    startDate: toIsoDate(contract.startDate)!,
+    endDate: effectiveContractOccupancyEnd({
+      endDate: toIsoDate(contract.endDate),
+      terminationDate: toIsoDate(contract.terminationDate),
+    }),
+  }));
+
+  const sourceExists =
+    Boolean(sourceContractId) &&
+    existingContracts.some((contract) => contract.id === sourceContractId);
+
+  // Mid-term amendments and explicit in-place edits revise the source row —
+  // never create a second contract for the same employment period.
+  const updateSourceInPlace =
+    sourceExists &&
+    (isInPlaceEdit || SAME_PERIOD_CONTRACT_CHANGE_TYPES.has(changeTypeValue));
+
+  const conflict = findConflictingEmployeeContractPeriod({
+    proposed: proposedPeriod,
+    existing: existingPeriods,
+    ignoreContractId: updateSourceInPlace ? sourceContractId : null,
+  });
+
+  if (conflict) {
+    const label = conflict.contractNumber
+      ? `contract ${conflict.contractNumber}`
+      : "another contract";
+    return {
+      status: "error",
+      message: "Review the contract information.",
+      fieldErrors: {
+        startDate: `This period overlaps ${label}. Each employee may only have one contract for a given period.`,
+        endDate: `This period overlaps ${label}. Adjust the dates or amend the existing contract in place.`,
+      },
+    };
+  }
+
   const workflowSetting = await prisma.domainSetting.findFirst({
     where: {
       organizationId: employee.organizationId,
@@ -582,6 +806,311 @@ export async function createEmploymentContract(
   const workflow = parseContractWorkflowSettings(workflowSetting?.value);
 
   try {
+    if (updateSourceInPlace && sourceContractId) {
+      const contract = await prisma.$transaction(
+        async (transaction) => {
+          if (createJobDescriptionStub && selectedPosition && jobTitle) {
+            const stub = await findOrCreatePositionJobDescriptionStub(
+              transaction,
+              {
+                positionId: selectedPosition.id,
+                title: jobTitle,
+                effectiveFrom: startDate!,
+              },
+            );
+            await hydrateStubJobDescriptions(
+              transaction,
+              employee.organizationId,
+            );
+            const resolved = await resolveCompleteJobDescription(
+              transaction,
+              employee.organizationId,
+              stub.id,
+            );
+            jobDescriptionId = resolved?.id ?? stub.id;
+            if (resolved?.title) {
+              jobTitle = resolved.title;
+            }
+          }
+
+          const updated = await transaction.employmentContract.update({
+            where: { id: sourceContractId },
+            data: {
+              ...(isInPlaceEdit && contractNumber
+                ? { contractNumber }
+                : {}),
+              contractType: contractTypeValue as EmploymentContractType,
+              changeType: changeTypeValue as ContractChangeType,
+              startDate: startDate!,
+              endDate: endDate!,
+              jobTitle: jobTitle!,
+              baseSalary: baseSalary!,
+              currency,
+              gratuityEligible,
+              gratuityRate: gratuityEligible ? gratuityRate : null,
+              gratuityTaxRate:
+                gratuityEligible && gratuityTaxRate !== null
+                  ? gratuityTaxRate
+                  : null,
+              signedDate,
+              documentReference,
+              notes,
+              positionId: selectedPosition?.id ?? employee.positionId,
+              departmentId:
+                selectedPosition?.departmentId ?? employee.departmentId,
+              jobDescriptionId,
+              fte,
+              standardHoursPerWeek,
+              probationEndDate,
+              noticePeriodDays:
+                noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
+                  ? noticePeriodDays
+                  : null,
+              vacationLeaveDaysOverride: vacationLeaveDays,
+              sickLeaveDaysOverride: sickLeaveDays,
+            },
+          });
+
+          await transaction.employmentContractAllowance.deleteMany({
+            where: { contractId: updated.id },
+          });
+
+          for (const allowance of allowances ?? []) {
+            let categoryId = allowance.categoryId;
+
+            if (categoryId === "NEW") {
+              const customName = allowance.customCategoryName.trim();
+
+              const category = await transaction.allowanceCategory.upsert({
+                where: {
+                  organizationId_name: {
+                    organizationId: employee.organizationId,
+                    name: customName,
+                  },
+                },
+                update: {
+                  isActive: true,
+                },
+                create: {
+                  organizationId: employee.organizationId,
+                  name: customName,
+                  isTaxableDefault: allowance.isTaxable,
+                  includedInGratuityDefault: allowance.includedInGratuity,
+                  isActive: true,
+                },
+                select: {
+                  id: true,
+                },
+              });
+
+              categoryId = category.id;
+            } else {
+              const category = await transaction.allowanceCategory.findFirst({
+                where: {
+                  id: categoryId,
+                  organizationId: employee.organizationId,
+                  isActive: true,
+                },
+                select: {
+                  id: true,
+                },
+              });
+
+              if (!category) {
+                throw new Error("INVALID_ALLOWANCE_CATEGORY");
+              }
+            }
+
+            await transaction.employmentContractAllowance.create({
+              data: {
+                contractId: updated.id,
+                categoryId,
+                amount: Number(allowance.amount),
+                frequency: allowance.frequency as AllowanceFrequency,
+                isTaxable: allowance.isTaxable,
+                includedInGratuity: false,
+                notes: allowance.notes.trim() || null,
+              },
+            });
+          }
+
+          let finalStatus = updated.status;
+          let needsSync = false;
+
+          // In-place edit of an already-active current/scheduled term only
+          // updates fields — do not re-run draft/approval activation.
+          if (
+            !isInPlaceEdit &&
+            (saveIntent === "submit" || saveIntent === "activate") &&
+            (updated.status === "DRAFT" ||
+              updated.status === "APPROVED" ||
+              updated.status === "AWAITING_SIGNATURE")
+          ) {
+            if (
+              workflow.mode === "FINAL_APPROVER_POSITION" &&
+              workflow.finalApproverPositionId &&
+              saveIntent === "submit"
+            ) {
+              await transaction.employmentContractApprovalStep.deleteMany({
+                where: { contractId: updated.id },
+              });
+              await transaction.employmentContractApprovalStep.create({
+                data: {
+                  contractId: updated.id,
+                  stepNumber: 1,
+                  approverPositionId: workflow.finalApproverPositionId,
+                  status: "PENDING",
+                },
+              });
+
+              await transaction.employmentContract.update({
+                where: { id: updated.id },
+                data: { status: "PENDING_APPROVAL" },
+              });
+              finalStatus = "PENDING_APPROVAL";
+            } else if (saveIntent === "activate") {
+              const activation = await activateEmploymentContractInTransaction(
+                {
+                  contractId: updated.id,
+                  employeeId,
+                  organizationId: employee.organizationId,
+                  actorUserId: actor.actor.userId,
+                  audit: metadata,
+                  employeeUpdatedAt,
+                  applyAssignment: true,
+                },
+                transaction,
+              );
+              finalStatus = activation.historical ? "EXPIRED" : "ACTIVE";
+              needsSync = activation.needsAccessRoleSync;
+            } else {
+              await transaction.employmentContract.update({
+                where: { id: updated.id },
+                data: {
+                  status: "APPROVED",
+                  approvedAt: new Date(),
+                  approvedByUserId: actor.actor.userId,
+                },
+              });
+              finalStatus = "APPROVED";
+            }
+          }
+
+          await transaction.auditEvent.create({
+            data: {
+              userId: actor.actor.userId,
+              moduleKey: "hr",
+              action: isInPlaceEdit ? "UPDATE" : "AMEND",
+              entityType: "EmploymentContract",
+              entityId: updated.id,
+              description: isInPlaceEdit
+                ? `Edited employment contract ${updated.contractNumber} in place for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}.`
+                : `Updated employment contract ${updated.contractNumber} in place for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName} (same period).`,
+              newValues: {
+                employeeId,
+                sourceContractId,
+                contractNumber: updated.contractNumber,
+                contractType: updated.contractType,
+                changeType: changeTypeValue,
+                status: finalStatus,
+                saveIntent,
+                samePeriodInPlace: true,
+                inPlaceEdit: isInPlaceEdit,
+                scheduled: false,
+                startDate: updated.startDate,
+                endDate: updated.endDate,
+                jobTitle,
+                baseSalary: baseSalary!.toString(),
+                currency,
+                vacationLeaveDaysOverride:
+                  vacationLeaveDays?.toString() ?? null,
+                sickLeaveDaysOverride: sickLeaveDays?.toString() ?? null,
+              },
+              ipAddress: metadata.ipAddress,
+              userAgent: metadata.userAgent,
+              clientHostName: metadata.clientHostName,
+            },
+          });
+
+          // Keep leave ledgers aligned with leave overrides / period changes.
+          // Activate-only paths previously skipped rebuild when balances already
+          // existed, so in-place edits left profile leave showing stale days.
+          if (finalStatus === "ACTIVE" && endDate) {
+            await createContractLeaveBalances(
+              updated.id,
+              actor.actor.userId,
+              undefined,
+              transaction,
+            );
+          }
+
+          return {
+            ...updated,
+            status: finalStatus,
+            isCurrent: updated.isCurrent,
+            _needsSync: needsSync,
+          };
+        },
+        {
+          timeout: 20_000,
+        },
+      );
+
+      if (contract._needsSync) {
+        try {
+          await syncAssignedEmployeeAccessRoles(employeeId);
+        } catch (syncError) {
+          console.error(
+            "Contract updated but employee access-role sync failed:",
+            syncError,
+          );
+        }
+      }
+
+      if (contract.status === "ACTIVE") {
+        try {
+          const { syncPayrollReadinessAfterContractActivate } = await import(
+            "@/src/modules/hr/services/sync-payroll-readiness-after-activate"
+          );
+          await syncPayrollReadinessAfterContractActivate({
+            employeeId,
+            organizationId: employee.organizationId,
+            actorUserId: actor.actor.userId,
+            contractId: contract.id,
+          });
+        } catch (payrollError) {
+          console.error(
+            "Payroll readiness sync failed after same-period amend:",
+            payrollError,
+          );
+        }
+      }
+
+      if (isInPlaceEdit) {
+        try {
+          const { reconcileEmploymentContractsForEmployee } = await import(
+            "@/src/modules/hr/services/expire-ended-employment-contracts"
+          );
+          await reconcileEmploymentContractsForEmployee(employeeId);
+        } catch (reconcileError) {
+          console.error(
+            "Contract reconcile failed after in-place edit:",
+            reconcileError,
+          );
+        }
+      }
+
+      revalidatePathsAfterContractActivate(employeeId, contract.id);
+      revalidatePath("/people/structure");
+      revalidatePath("/people/structure/job-descriptions");
+
+      if (positionId) {
+        revalidatePath(`/people/structure/positions/${positionId}`);
+      }
+
+      redirect(`/people/employees/${employeeId}/contracts/${contract.id}`);
+    }
+
     const contract = await prisma.$transaction(
       async (transaction) => {
         if (!contractNumber) {
@@ -589,6 +1118,30 @@ export async function createEmploymentContract(
             employee.organizationId,
             transaction,
           );
+        }
+
+        if (createJobDescriptionStub && selectedPosition && jobTitle) {
+          const stub = await findOrCreatePositionJobDescriptionStub(
+            transaction,
+            {
+              positionId: selectedPosition.id,
+              title: jobTitle,
+              effectiveFrom: startDate!,
+            },
+          );
+          await hydrateStubJobDescriptions(
+            transaction,
+            employee.organizationId,
+          );
+          const resolved = await resolveCompleteJobDescription(
+            transaction,
+            employee.organizationId,
+            stub.id,
+          );
+          jobDescriptionId = resolved?.id ?? stub.id;
+          if (resolved?.title) {
+            jobTitle = resolved.title;
+          }
         }
 
         const created = await transaction.employmentContract.create({
@@ -601,7 +1154,7 @@ export async function createEmploymentContract(
             status: "DRAFT",
             startDate: startDate!,
             endDate: endDate!,
-            jobTitle,
+            jobTitle: jobTitle!,
             baseSalary: baseSalary!,
             currency,
             gratuityEligible,
@@ -617,6 +1170,7 @@ export async function createEmploymentContract(
             positionId: selectedPosition?.id ?? employee.positionId,
             departmentId:
               selectedPosition?.departmentId ?? employee.departmentId,
+            jobDescriptionId,
             fte,
             standardHoursPerWeek,
             probationEndDate,
@@ -734,7 +1288,9 @@ export async function createEmploymentContract(
                 entityId: created.id,
                 description: activation.historical
                   ? `Created and recorded historical employment contract for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}.`
-                  : `${changeTypeValue === "INITIAL" ? "Created" : "Added"} and activated employment contract for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}.`,
+                  : activation.scheduled
+                    ? `${changeTypeValue === "INITIAL" ? "Created" : "Added"} and scheduled employment contract for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}.`
+                    : `${changeTypeValue === "INITIAL" ? "Created" : "Added"} and activated employment contract for ${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}.`,
                 newValues: {
                   employeeId,
                   sourceContractId,
@@ -744,6 +1300,7 @@ export async function createEmploymentContract(
                   status: finalStatus,
                   saveIntent,
                   historical: activation.historical,
+                  scheduled: activation.scheduled,
                   needsAccessRoleSync: activation.needsAccessRoleSync,
                 },
                 ipAddress: metadata.ipAddress,
@@ -755,7 +1312,7 @@ export async function createEmploymentContract(
             return {
               ...created,
               status: finalStatus,
-              isCurrent: !activation.historical,
+              isCurrent: !activation.historical && !activation.scheduled,
               _needsSync: activation.needsAccessRoleSync,
             };
           } else {
@@ -875,6 +1432,7 @@ export async function createEmploymentContract(
 
     revalidatePathsAfterContractActivate(employeeId, contract.id);
     revalidatePath("/people/structure");
+    revalidatePath("/people/structure/job-descriptions");
 
     if (positionId) {
       revalidatePath(`/people/structure/positions/${positionId}`);
@@ -898,6 +1456,32 @@ export async function createEmploymentContract(
       return {
         status: "error",
         message: "One of the selected allowance categories is invalid.",
+      };
+    }
+
+    if (error instanceof Error && error.message === "INVALID_JOB_TITLE") {
+      return {
+        status: "error",
+        message: "Review the contract information.",
+        fieldErrors: {
+          jobTitle:
+            "Enter a job title until a catalog job description is available.",
+        },
+      };
+    }
+
+    if (
+      error instanceof Error &&
+      error.message.startsWith("CONTRACT_PERIOD_OVERLAP:")
+    ) {
+      const label = error.message.slice("CONTRACT_PERIOD_OVERLAP:".length);
+      return {
+        status: "error",
+        message: "Review the contract information.",
+        fieldErrors: {
+          startDate: `This period overlaps contract ${label}. Each employee may only have one contract for a given period.`,
+          endDate: `This period overlaps contract ${label}. Adjust the dates or amend the existing contract in place.`,
+        },
       };
     }
 

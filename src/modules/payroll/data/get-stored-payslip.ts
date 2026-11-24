@@ -10,6 +10,7 @@ import {
   payslipPreviewToYtdContribution,
 } from "@/src/modules/payroll/data/get-payslip-ytd";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { isPayslipIncludedInRun } from "@/src/modules/payroll/lib/pay-run-membership";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
@@ -128,10 +129,13 @@ export async function getStoredPayslip(
         current,
       });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const projectedTaxYearPosition = await getApprovedProjectedTaxYearPosition(
-    row.employeeId,
-    row.payrollPeriod.year,
-  );
+  const [projectedTaxYearPosition, watermarkSrc] = await Promise.all([
+    getApprovedProjectedTaxYearPosition(
+      row.employeeId,
+      row.payrollPeriod.year,
+    ),
+    getSessionPayslipWatermarkSrc(),
+  ]);
 
   return {
     id: row.id,
@@ -143,7 +147,7 @@ export async function getStoredPayslip(
     isPosted,
     isReleased,
     payslip: snapshot.payslip,
-    meta: snapshot.meta,
+    meta: { ...snapshot.meta, watermarkSrc },
     ytd,
     ytdBreakdown,
     projectedTaxYearPosition,
@@ -226,6 +230,7 @@ export async function getPayRunBatchPrint(
       ),
   );
 
+  const watermarkSrc = await getSessionPayslipWatermarkSrc();
   const documents: PayRunBatchPrintDocument[] = await Promise.all(
     printable.map(async (slip) => {
       const snapshot = parsePayslipSnapshot(slip.snapshot)!;
@@ -240,7 +245,7 @@ export async function getPayRunBatchPrint(
         employeeName: slip.employeeName,
         employeeNumber: slip.employeeNumber,
         payslip: snapshot.payslip,
-        meta: snapshot.meta,
+        meta: { ...snapshot.meta, watermarkSrc },
         ytd: ytdByPayslipId.get(slip.id) ?? null,
         ytdBreakdown: breakdownByPayslipId.get(slip.id) ?? null,
         projectedTaxYearPosition,
@@ -266,6 +271,9 @@ export type SelfServicePayslipHistoryItem = {
   runNumber: string;
   runKind: "REGULAR" | "CORRECTION" | "OFF_CYCLE";
   grossPay: string;
+  paye: string;
+  nis: string;
+  healthSurcharge: string;
   totalDeductions: string;
   netPay: string;
   postedAt: string | null;
@@ -303,6 +311,9 @@ export async function getEmployeePostedPayslipHistory(
       id: true,
       currency: true,
       grossPay: true,
+      payeAmount: true,
+      nisEmployeeAmount: true,
+      healthSurchargeAmount: true,
       totalDeductions: true,
       netPay: true,
       payRun: {
@@ -348,6 +359,9 @@ export async function getEmployeePostedPayslipHistory(
       runNumber: slip.payRun.runNumber,
       runKind: slip.payRun.runKind,
       grossPay: decimalLabel(slip.grossPay, slip.currency),
+      paye: decimalLabel(slip.payeAmount, slip.currency),
+      nis: decimalLabel(slip.nisEmployeeAmount, slip.currency),
+      healthSurcharge: decimalLabel(slip.healthSurchargeAmount, slip.currency),
       totalDeductions: decimalLabel(slip.totalDeductions, slip.currency),
       netPay: decimalLabel(slip.netPay, slip.currency),
       postedAt: slip.payRun.postedAt?.toISOString() ?? null,
@@ -411,10 +425,13 @@ export async function getMostRecentPostedPayslip(
     current: payslipPreviewToYtdContribution(snapshot.payslip),
   });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const projectedTaxYearPosition = await getApprovedProjectedTaxYearPosition(
-    row.employeeId,
-    row.payrollPeriod.year,
-  );
+  const [projectedTaxYearPosition, watermarkSrc] = await Promise.all([
+    getApprovedProjectedTaxYearPosition(
+      row.employeeId,
+      row.payrollPeriod.year,
+    ),
+    getSessionPayslipWatermarkSrc(),
+  ]);
 
   return {
     id: row.id,
@@ -426,7 +443,7 @@ export async function getMostRecentPostedPayslip(
     isPosted: true,
     isReleased: true,
     payslip: snapshot.payslip,
-    meta: snapshot.meta,
+    meta: { ...snapshot.meta, watermarkSrc },
     ytd,
     ytdBreakdown,
     projectedTaxYearPosition,

@@ -3,12 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // LAN / alternate-host access in `next dev` (HMR + /_next/*).
   allowedDevOrigins: ["10.1.5.37"],
+  // Dev-only Next.js badge (Compiling / Rendering) — hide so it does not look
+  // like the app is stuck working when idle. Errors still surface.
+  devIndicators: false,
   // Keep ExcelJS out of the Turbopack route bundle — faster first XLSX download in dev.
-  serverExternalPackages: ["exceljs"],
+  serverExternalPackages: ["exceljs", "mammoth", "playwright", "playwright-core"],
   experimental: {
     serverActions: {
-      // Matches 15 MB attachment cap with multipart/form-field headroom.
-      bodySizeLimit: "16mb",
+      // Bulk Word JD import plus 15 MB attachment cap with multipart headroom.
+      bodySizeLimit: "32mb",
     },
   },
   async redirects() {
@@ -21,6 +24,31 @@ const nextConfig: NextConfig = {
       {
         source: "/leave/:path*",
         destination: "/people/leave/:path*",
+        permanent: true,
+      },
+      {
+        source: "/payroll/reports",
+        destination: "/reports",
+        permanent: true,
+      },
+      {
+        source: "/payroll/reports/:path*",
+        destination: "/reports/payroll/:path*",
+        permanent: true,
+      },
+      {
+        source: "/people/employees/:id/credentials/new",
+        destination: "/people/employees/:id/documents",
+        permanent: true,
+      },
+      {
+        source: "/me/qualifications",
+        destination: "/me/documents",
+        permanent: true,
+      },
+      {
+        source: "/me/qualifications/:path*",
+        destination: "/me/documents",
         permanent: true,
       },
     ];

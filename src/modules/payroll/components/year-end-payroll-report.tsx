@@ -35,10 +35,10 @@ export function YearEndPayrollReport({
         actions={
           <PageActionsEnd>
             <ReportPrintLink
-              href={reportPrintHref("/payroll/reports/year-end", { year: String(year) })}
+              href={reportPrintHref("/reports/payroll/year-end", { year: String(year) })}
             />
             <ReportExportLinks
-              href={`/payroll/reports/year-end/export?year=${year}`}
+              href={`/reports/payroll/year-end/export?year=${year}`}
             />
           </PageActionsEnd>
         }
@@ -46,7 +46,7 @@ export function YearEndPayrollReport({
 
       <form
         method="get"
-        action="/payroll/reports/year-end"
+        action="/reports/payroll/year-end"
         className="mb-8 flex flex-wrap items-end gap-3 print:hidden"
       >
         <label className="grid gap-1.5 text-sm">

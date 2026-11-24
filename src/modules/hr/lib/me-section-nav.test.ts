@@ -8,13 +8,14 @@ import {
 } from "@/src/modules/hr/lib/me-section-nav";
 
 describe("meSectionNavItems", () => {
-  it("includes Qualifications as a self-service destination", () => {
+  it("keeps documents as the single file destination", () => {
     expect(meSectionNavItems.map((item) => item.href)).toEqual([
       "/me",
+      "/me/job-description",
       "/me/documents",
-      "/me/qualifications",
       "/me/contracts",
       "/me/gratuity",
+      "/me/assets",
       "/me/leave",
       "/me/payslips",
     ]);
@@ -48,10 +49,11 @@ describe("filterMeSectionNavItems", () => {
 
     expect(visible.map((item) => item.href)).toEqual([
       "/me",
+      "/me/job-description",
       "/me/documents",
-      "/me/qualifications",
       "/me/contracts",
       "/me/gratuity",
+      "/me/assets",
       "/me/leave",
       "/me/payslips",
     ]);
@@ -70,9 +72,7 @@ describe("isMeSectionActive", () => {
     expect(
       isMeSectionActive("/me/documents/letter-1", "/me/documents"),
     ).toBe(true);
-    expect(isMeSectionActive("/me/qualifications", "/me/qualifications")).toBe(
-      true,
-    );
+    expect(isMeSectionActive("/me/qualifications", "/me/documents")).toBe(true);
     expect(isMeSectionActive("/me/leave/new", "/me/leave")).toBe(true);
   });
 });
@@ -85,13 +85,11 @@ describe("resolveMeSectionIcon", () => {
   });
 
   it("returns the section icon for nested paths", () => {
-    const qualifications = meSectionNavItems.find(
-      (item) => item.href === "/me/qualifications",
+    const documents = meSectionNavItems.find(
+      (item) => item.href === "/me/documents",
     );
     const leave = meSectionNavItems.find((item) => item.href === "/me/leave");
-    expect(resolveMeSectionIcon("/me/qualifications")).toBe(
-      qualifications?.icon,
-    );
+    expect(resolveMeSectionIcon("/me/qualifications")).toBe(documents?.icon);
     expect(resolveMeSectionIcon("/me/leave/new")).toBe(leave?.icon);
   });
 });

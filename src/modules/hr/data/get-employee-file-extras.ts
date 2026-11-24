@@ -20,6 +20,7 @@ export type CredentialListItem = {
   expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
   hasAttachment: boolean;
   downloadHref: string | null;
+  mimeType: string | null;
 };
 
 export type TrainingListItem = {
@@ -32,6 +33,7 @@ export type TrainingListItem = {
   expiryStatus: "EXPIRED" | "EXPIRING" | "OK";
   hasAttachment: boolean;
   downloadHref: string | null;
+  mimeType: string | null;
 };
 
 export type QualificationEntryListItem = {
@@ -57,6 +59,7 @@ export type QualificationDocumentListItem = {
   notes: string | null;
   hasAttachment: boolean;
   downloadHref: string | null;
+  mimeType: string | null;
   entries: QualificationEntryListItem[];
 };
 
@@ -103,6 +106,7 @@ export async function getEmployeeFileExtras(
         expiryDate: true,
         employeeVisible: true,
         storageKey: true,
+        mimeType: true,
       },
     }),
     prisma.employeeTrainingRecord.findMany({
@@ -116,6 +120,7 @@ export async function getEmployeeFileExtras(
         expiryDate: true,
         employeeVisible: true,
         storageKey: true,
+        mimeType: true,
       },
     }),
     prisma.employeeQualificationDocument.findMany({
@@ -135,6 +140,7 @@ export async function getEmployeeFileExtras(
         employeeVisible: true,
         notes: true,
         storageKey: true,
+        mimeType: true,
         entries: {
           orderBy: [{ sortOrder: "asc" }, { subjectOrName: "asc" }],
           select: {
@@ -163,6 +169,7 @@ export async function getEmployeeFileExtras(
       downloadHref: item.storageKey
         ? `/people/employees/${employeeId}/credentials/${item.id}/attachment`
         : null,
+      mimeType: item.mimeType,
     };
   });
 
@@ -180,6 +187,7 @@ export async function getEmployeeFileExtras(
       downloadHref: item.storageKey
         ? `/people/employees/${employeeId}/training/${item.id}/attachment`
         : null,
+      mimeType: item.mimeType,
     };
   });
 
@@ -202,6 +210,7 @@ export async function getEmployeeFileExtras(
         downloadHref: item.storageKey
           ? `/people/employees/${employeeId}/qualifications/${item.id}/file`
           : null,
+        mimeType: item.mimeType,
         entries: item.entries,
       })),
     );

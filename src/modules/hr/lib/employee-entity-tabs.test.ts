@@ -16,7 +16,6 @@ describe("employeeEntityTabs", () => {
       "contracts",
       "file",
       "job-description",
-      "assignments",
       "appraisals",
       "assets",
       "payroll",

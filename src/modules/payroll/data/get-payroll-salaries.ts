@@ -1,6 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { resolveEmployeePositionTitle } from "@/src/modules/hr/public";
+import {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
+  resolveEmployeePositionTitle,
+} from "@/src/modules/hr/public";
 import {
   workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
@@ -8,6 +12,10 @@ import { resolveBankAccountsForReadiness } from "@/src/modules/payroll/lib/emplo
 import { toMonthlyPeriodAmount } from "@/src/modules/payroll/lib/payslip-preview";
 import { evaluatePayrollReadiness } from "@/src/modules/payroll/lib/payroll-readiness";
 import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
+import {
+  prorateMoney,
+  resolveContractPaySegments,
+} from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   parsePayRunPayeeGroup,
@@ -21,16 +29,21 @@ import type {
 export type { PayrollSalariesData, PayrollSalariesFilters, PayrollSalaryRow };
 
 /**
- * Roster of active payees with current-contract pay info.
+ * Roster of active payees with standing current-contract rates plus an
+ * estimate for the current calendar month from contract segments (gaps unpaid).
  * Master pay view only — not posted payroll history.
- * Supports payee-group filter so employee vs board (etc.) stay separable.
  */
 export async function getPayrollSalaries(
   filters: PayrollSalariesFilters = {},
 ): Promise<PayrollSalariesData> {
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return { rows: [], totalCount: 0, groupCounts: [] };
+    return {
+      rows: [],
+      totalCount: 0,
+      groupCounts: [],
+      coveragePeriodLabel: "",
+    };
   }
 
   const query = filters.query?.trim();
@@ -40,7 +53,7 @@ export async function getPayrollSalaries(
     organizationId,
     isArchived: false,
     employmentStatus: {
-      in: ["ACTIVE", "ON_LEAVE"] as const,
+      in: ["ACTIVE", "ON_LEAVE"] as Array<"ACTIVE" | "ON_LEAVE">,
     },
   };
 
@@ -97,6 +110,7 @@ export async function getPayrollSalaries(
         position: {
           select: {
             title: true,
+            jobDescriptions: currentActiveJobDescriptionTitleSelect,
           },
         },
         assignments: {
@@ -105,6 +119,11 @@ export async function getPayrollSalaries(
           },
           take: 1,
           select: {
+            jobDescription: {
+              select: {
+                title: true,
+              },
+            },
             position: {
               select: {
                 title: true,
@@ -123,9 +142,16 @@ export async function getPayrollSalaries(
             accountNumberLastFour: true,
             accountHolderName: true,
             accountType: true,
+            routingNumber: true,
+            settlementMethod: true,
             isPrimary: true,
             sortOrder: true,
             financialInstitutionId: true,
+            financialInstitution: {
+              select: {
+                supportsAchCredits: true,
+              },
+            },
           },
         },
         payrollAllocations: {
@@ -149,25 +175,6 @@ export async function getPayrollSalaries(
             exemptFromPaye: true,
           },
         },
-        contracts: {
-          where: {
-            isCurrent: true,
-            status: "ACTIVE",
-          },
-          take: 1,
-          select: {
-            jobTitle: true,
-            baseSalary: true,
-            currency: true,
-            allowances: {
-              select: {
-                amount: true,
-                frequency: true,
-                isTaxable: true,
-              },
-            },
-          },
-        },
       },
     }),
     prisma.employee.groupBy({
@@ -187,9 +194,102 @@ export async function getPayrollSalaries(
     count: countByCategory.get(option.value) ?? 0,
   }));
 
+  const asOf = new Date();
+  const periodStart = new Date(
+    Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), 1, 12),
+  );
+  const periodEnd = new Date(
+    Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() + 1, 0, 12),
+  );
+  const coveragePeriodLabel = periodStart.toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  const employeeIds = employees.map((employee) => employee.id);
+  const periodContracts =
+    employeeIds.length === 0
+      ? []
+      : await prisma.employmentContract.findMany({
+          where: {
+            employeeId: { in: employeeIds },
+            status: {
+              in: ["ACTIVE", "SUPERSEDED", "EXPIRED", "TERMINATED"],
+            },
+            startDate: { lte: periodEnd },
+            AND: [
+              {
+                OR: [
+                  { endDate: null },
+                  { endDate: { gte: periodStart } },
+                  { terminationDate: { gte: periodStart } },
+                ],
+              },
+            ],
+          },
+          orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
+          select: {
+            id: true,
+            employeeId: true,
+            contractNumber: true,
+            isCurrent: true,
+            status: true,
+            startDate: true,
+            endDate: true,
+            terminationDate: true,
+            baseSalary: true,
+            jobTitle: true,
+            currency: true,
+            jobDescription: { select: { title: true } },
+            allowances: {
+              select: {
+                amount: true,
+                frequency: true,
+                isTaxable: true,
+                category: { select: { name: true } },
+              },
+            },
+          },
+        });
+
+  const contractsByEmployee = new Map<string, typeof periodContracts>();
+  for (const contract of periodContracts) {
+    const list = contractsByEmployee.get(contract.employeeId) ?? [];
+    list.push(contract);
+    contractsByEmployee.set(contract.employeeId, list);
+  }
+
   const rows: PayrollSalaryRow[] = employees.map((employee) => {
-    const contract = employee.contracts[0] ?? null;
+    const contracts = contractsByEmployee.get(employee.id) ?? [];
+    const currentContract =
+      contracts.find(
+        (contract) => contract.isCurrent && contract.status === "ACTIVE",
+      ) ?? null;
     const profile = employee.payrollProfile;
+
+    const coverage = resolveContractPaySegments({
+      periodStart,
+      periodEnd,
+      contracts: contracts.map((contract) => ({
+        id: contract.id,
+        contractNumber: contract.contractNumber,
+        isCurrent: contract.isCurrent,
+        status: contract.status,
+        startDate: contract.startDate,
+        endDate: contract.endDate,
+        terminationDate: contract.terminationDate,
+        baseSalary: Number(contract.baseSalary.toString()),
+        jobTitle: contract.jobTitle,
+        currency: contract.currency,
+        allowances: contract.allowances.map((allowance) => ({
+          label: allowance.category.name,
+          amount: Number(allowance.amount.toString()),
+          frequency: allowance.frequency,
+          isTaxable: allowance.isTaxable,
+        })),
+      })),
+    });
 
     let baseSalary: number | null = null;
     let monthlyAllowances: number | null = null;
@@ -198,36 +298,59 @@ export async function getPayrollSalaries(
     let currency: string | null = null;
     let positionTitle: string | null = null;
 
-    if (contract) {
-      baseSalary = Number(contract.baseSalary.toString());
-      currency = contract.currency;
+    const titleSource = currentContract ?? coverage.segments[0] ?? null;
+    if (titleSource || currentContract) {
+      const titleContract = currentContract ?? contracts[0] ?? null;
       positionTitle = resolveEmployeePositionTitle({
+        jobDescriptionTitle: attachedJobDescriptionTitle({
+          contractTitle: titleContract?.jobDescription?.title,
+          assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+          positionTitle: employee.position?.jobDescriptions[0]?.title,
+        }),
         assignmentPositionTitle: employee.assignments[0]?.position?.title,
         positionTitle: employee.position?.title,
-        contractJobTitle: contract.jobTitle,
+        contractJobTitle: titleContract?.jobTitle ?? null,
       });
+    }
+
+    if (currentContract) {
+      baseSalary = Number(currentContract.baseSalary.toString());
+      currency = currentContract.currency;
+    } else if (coverage.segments[0]) {
+      baseSalary = coverage.segments[0].baseSalary;
+      currency = coverage.segments[0].currency;
+    }
+
+    if (coverage.segments.length > 0) {
       let allowancesCents = 0;
       let taxableAllowancesCents = 0;
-      for (const allowance of contract.allowances) {
-        const monthly = toMonthlyPeriodAmount(
-          Number(allowance.amount.toString()),
-          allowance.frequency,
+      let baseCents = 0;
+      for (const segment of coverage.segments) {
+        baseCents = addCents(
+          baseCents,
+          toCents(prorateMoney(segment.baseSalary, segment.factor)),
         );
-        const monthlyCents = toCents(monthly);
-        allowancesCents = addCents(allowancesCents, monthlyCents);
-        if (allowance.isTaxable) {
-          taxableAllowancesCents = addCents(
-            taxableAllowancesCents,
-            monthlyCents,
+        for (const allowance of segment.allowances) {
+          const monthly = toMonthlyPeriodAmount(
+            allowance.amount,
+            allowance.frequency,
           );
+          const proratedCents = toCents(prorateMoney(monthly, segment.factor));
+          allowancesCents = addCents(allowancesCents, proratedCents);
+          if (allowance.isTaxable) {
+            taxableAllowancesCents = addCents(
+              taxableAllowancesCents,
+              proratedCents,
+            );
+          }
         }
       }
-      const baseSalaryCents = toCents(baseSalary);
       monthlyAllowances = fromCents(allowancesCents);
-      grossPay = fromCents(addCents(baseSalaryCents, allowancesCents));
+      grossPay = fromCents(addCents(baseCents, allowancesCents));
       monthlyTaxableEarnings = fromCents(
-        addCents(baseSalaryCents, taxableAllowancesCents),
+        addCents(baseCents, taxableAllowancesCents),
       );
+      currency = currency ?? coverage.segments[0]?.currency ?? null;
     }
 
     const bankAccounts = resolveBankAccountsForReadiness({
@@ -239,6 +362,10 @@ export async function getPayrollSalaries(
         accountNumberLastFour: account.accountNumberLastFour,
         accountHolderName: account.accountHolderName,
         accountType: account.accountType,
+        routingNumber: account.routingNumber,
+        settlementMethod: account.settlementMethod,
+        supportsAchCredits:
+          account.financialInstitution?.supportsAchCredits ?? null,
         isPrimary: account.isPrimary,
         sortOrder: account.sortOrder,
         financialInstitutionId: account.financialInstitutionId,
@@ -255,7 +382,7 @@ export async function getPayrollSalaries(
     });
 
     const readiness = evaluatePayrollReadiness({
-      hasCurrentContract: contract != null,
+      hasCurrentContract: currentContract != null,
       baseSalary,
       nisNumber: employee.nisNumber?.trim() || null,
       birNumber: employee.birNumber?.trim() || null,
@@ -281,7 +408,11 @@ export async function getPayrollSalaries(
       monthlyAllowances,
       grossPay,
       monthlyTaxableEarnings,
-      hasCurrentContract: contract != null,
+      hasCurrentContract: currentContract != null,
+      paidDays: coverage.workedDays,
+      unpaidGapDays: coverage.unpaidGapDays,
+      segmentCount: coverage.segments.length,
+      coverageNote: coverage.detail,
       isReady: profile != null && readiness.isReady,
     };
   });
@@ -290,5 +421,6 @@ export async function getPayrollSalaries(
     rows,
     totalCount: rows.length,
     groupCounts,
+    coveragePeriodLabel,
   };
 }

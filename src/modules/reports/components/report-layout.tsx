@@ -4,6 +4,11 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+  hubMetricColumns,
+} from "@/src/components/layout/hub-ui";
 import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 
 type ReportLayoutProps = {
@@ -131,13 +136,17 @@ export function ReportSummaryGrid({
   items: Array<{ label: string; value: string | number }>;
 }) {
   return (
-    <section className="mb-8 grid grid-cols-2 gap-8 md:grid-cols-4">
+    <HubMetricGrid
+      columns={hubMetricColumns(items.length)}
+      className="mb-8"
+    >
       {items.map((item) => (
-        <div key={item.label}>
-          <p className="text-xs text-muted-foreground">{item.label}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</p>
-        </div>
+        <HubMetricTile
+          key={item.label}
+          label={item.label}
+          value={item.value}
+        />
       ))}
-    </section>
+    </HubMetricGrid>
   );
 }

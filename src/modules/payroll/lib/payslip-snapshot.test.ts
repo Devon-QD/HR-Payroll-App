@@ -130,6 +130,54 @@ describe("payslip-snapshot", () => {
     ).not.toHaveProperty("accountNumber");
   });
 
+  it("keeps MANUAL settlementMethod when redacting bank distribution", () => {
+    const withManual = {
+      version: 1 as const,
+      payslip: {
+        ...samplePayslip,
+        bankDistribution: [
+          {
+            bankName: "PSCU Credit Union",
+            accountNumber: "MANUAL",
+            amount: 9_300,
+            kind: "FIXED" as const,
+            settlementMethod: "MANUAL" as const,
+            accountType: null,
+          },
+          {
+            bankName: "First Citizens",
+            accountNumber: "1445610",
+            amount: 10_853,
+            kind: "REMAINDER" as const,
+            settlementMethod: "ACH" as const,
+            accountType: "SAVINGS",
+          },
+        ],
+      },
+      meta: sampleMeta,
+    };
+
+    const parsed = parsePayslipSnapshot(withManual as unknown);
+    expect(parsed?.payslip.bankDistribution).toEqual([
+      {
+        bankName: "PSCU Credit Union",
+        accountNumberMasked: "••••",
+        amount: 9_300,
+        kind: "FIXED",
+        accountType: null,
+        settlementMethod: "MANUAL",
+      },
+      {
+        bankName: "First Citizens",
+        accountNumberMasked: "••••5610",
+        amount: 10_853,
+        kind: "REMAINDER",
+        accountType: "SAVINGS",
+        settlementMethod: "ACH",
+      },
+    ]);
+  });
+
   it("rejects malformed snapshots", () => {
     expect(parsePayslipSnapshot(null)).toBeNull();
     expect(parsePayslipSnapshot({ version: 2 })).toBeNull();

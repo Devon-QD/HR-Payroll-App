@@ -1,6 +1,11 @@
-export type PayRunEntityTabId = "overview" | "paysheet" | "payslips";
+export type PayRunEntityTabId =
+  | "overview"
+  | "paysheet"
+  | "payslips"
+  | "payments"
+  | "ach";
 
-/** Sibling navigation for pay-run overview / paysheet / payslips. */
+/** Sibling navigation for pay-run overview / paysheet / payslips / payments / ACH. */
 export function payRunEntityTabs(
   payRunId: string,
   current: PayRunEntityTabId,
@@ -17,6 +22,16 @@ export function payRunEntityTabs(
       href: `${base}/payslips`,
       label: "Payslips",
       current: current === "payslips",
+    },
+    {
+      href: `${base}/payments`,
+      label: "Payments",
+      current: current === "payments",
+    },
+    {
+      href: `${base}/ach`,
+      label: "ACH",
+      current: current === "ach",
     },
   ] as const;
 }

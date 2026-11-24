@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { resolveEmployeePositionTitle } from "@/src/modules/hr/public";
+import {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
+  resolveEmployeePositionTitle,
+} from "@/src/modules/hr/public";
 import { getSelectableFinancialInstitutionOptions } from "@/src/modules/payroll/data/get-financial-institutions";
 import { resolveStatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
 import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
@@ -111,6 +115,7 @@ export async function getEmployeePayrollSetup(
           verifiedAt: true,
           dataSource: true,
           routingNumber: true,
+          settlementMethod: true,
         },
       },
       payrollAllocations: {
@@ -129,6 +134,7 @@ export async function getEmployeePayrollSetup(
       position: {
         select: {
           title: true,
+          jobDescriptions: currentActiveJobDescriptionTitleSelect,
         },
       },
       assignments: {
@@ -137,6 +143,11 @@ export async function getEmployeePayrollSetup(
         },
         take: 1,
         select: {
+          jobDescription: {
+            select: {
+              title: true,
+            },
+          },
           position: {
             select: {
               title: true,
@@ -172,6 +183,11 @@ export async function getEmployeePayrollSetup(
         select: {
           id: true,
           jobTitle: true,
+          jobDescription: {
+            select: {
+              title: true,
+            },
+          },
           baseSalary: true,
           currency: true,
           startDate: true,
@@ -202,6 +218,11 @@ export async function getEmployeePayrollSetup(
   const contract = employee.contracts[0] ?? null;
   const profile = employee.payrollProfile;
   const positionTitle = resolveEmployeePositionTitle({
+    jobDescriptionTitle: attachedJobDescriptionTitle({
+      contractTitle: contract?.jobDescription?.title,
+      assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+      positionTitle: employee.position?.jobDescriptions[0]?.title,
+    }),
     assignmentPositionTitle: employee.assignments[0]?.position?.title,
     positionTitle: employee.position?.title,
     contractJobTitle: contract?.jobTitle,
@@ -255,6 +276,7 @@ export async function getEmployeePayrollSetup(
         verifiedAt: source?.verifiedAt?.toISOString() ?? null,
         dataSource: source?.dataSource ?? null,
         routingNumber: source?.routingNumber ?? null,
+        settlementMethod: source?.settlementMethod ?? "ACH",
       };
     });
   }
@@ -411,8 +433,10 @@ export async function getEmployeePayrollSetup(
       accountNumber: account.accountNumber,
       accountHolderName: account.accountName,
       accountType: account.accountType ?? null,
+      routingNumber: account.routingNumber ?? null,
       amount: account.amount != null ? Number(account.amount) : null,
       isPrimary: account.isPrimary,
+      settlementMethod: account.settlementMethod ?? "ACH",
     })),
     exemptFromNis: profile?.exemptFromNis ?? false,
     exemptFromPaye: profile?.exemptFromPaye ?? false,
@@ -533,6 +557,11 @@ export async function getEmployeePayrollSetup(
         : null,
       departmentName: employee.department?.name ?? null,
       jobTitle: resolveEmployeePositionTitle({
+        jobDescriptionTitle: attachedJobDescriptionTitle({
+          contractTitle: employee.contracts[0]?.jobDescription?.title,
+          assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+          positionTitle: employee.position?.jobDescriptions[0]?.title,
+        }),
         assignmentPositionTitle: employee.assignments[0]?.position?.title,
         positionTitle: employee.position?.title,
         contractJobTitle: employee.contracts[0]?.jobTitle,

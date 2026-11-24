@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
@@ -14,12 +15,17 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  const [user, chrome] = await Promise.all([
+  const [user, chrome, requestHeaders] = await Promise.all([
     getCurrentUser(),
     getApplicationChrome(),
+    headers(),
   ]);
 
-  if (user?.isActive) {
+  // Cookie-set during sign-in re-renders this page. Redirecting that
+  // action render produces HTML instead of an action response.
+  const isServerAction = Boolean(requestHeaders.get("next-action"));
+
+  if (user?.isActive && !isServerAction) {
     redirect("/");
   }
 

@@ -47,7 +47,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     title: "Posted payroll",
     description:
       "Org totals and employee payment history from posted payslips — all employees, selected people, or a department over any month range.",
-    href: "/payroll/reports/monthly",
+    href: "/reports/payroll/monthly",
     category: "payroll",
     icon: CalendarRange,
     permissions: PAYROLL_VIEW_CAPABILITIES,
@@ -57,7 +57,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     title: "Statutory remittance",
     description:
       "PAYE, NIS (employee + employer), and Health Surcharge due for a month — summed from posted payslips.",
-    href: "/payroll/reports/remittance",
+    href: "/reports/payroll/remittance",
     category: "payroll",
     icon: Landmark,
     permissions: PAYROLL_VIEW_CAPABILITIES,
@@ -67,7 +67,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     title: "Year-end summaries",
     description:
       "Annual gross, PAYE, NIS, Health Surcharge, deductions, and net totals for TD4 preparation.",
-    href: "/payroll/reports/year-end",
+    href: "/reports/payroll/year-end",
     category: "payroll",
     icon: CalendarDays,
     permissions: PAYROLL_VIEW_CAPABILITIES,

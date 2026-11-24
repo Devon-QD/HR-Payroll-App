@@ -152,7 +152,10 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
       if (!existing) {
         await createSystemNotification({
           title,
-          message: `${contract.employee.employeeNumber} · ${positionLabel} probation ends ${endIso}${contractRef}.`,
+          message:
+            daysUntil < 0
+              ? `${contract.employee.employeeNumber} · ${positionLabel} probation ended ${endIso}${contractRef}. Employment continues unless you close the contract.`
+              : `${contract.employee.employeeNumber} · ${positionLabel} probation ends ${endIso}${contractRef}. Close the contract if service should not continue.`,
           severity,
           moduleKey: "hr",
           actionUrl: `/people/employees/${contract.employee.id}/contracts/${contract.id}`,

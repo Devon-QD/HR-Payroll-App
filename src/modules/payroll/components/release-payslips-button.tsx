@@ -41,7 +41,7 @@ export function ReleasePayslipsButton({
   return (
     <form action={formAction}>
       <input type="hidden" name="payRunId" value={payRunId} />
-      <Button type="submit" variant="outline" disabled={disabled}>
+      <Button type="submit" variant="success" disabled={disabled}>
         <Mail />
         {pending
           ? "Releasing…"

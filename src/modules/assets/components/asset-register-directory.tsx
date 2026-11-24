@@ -3,6 +3,12 @@ import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import { formatDisplayDate } from "@/src/lib/format";
 import type {
@@ -94,6 +100,24 @@ function AssigneeCell({ row }: { row: AssetRegisterRow }): ReactNode {
   }
 
   return <span className="text-muted-foreground">Unassigned</span>;
+}
+
+function mobileAssigneeLabel(row: AssetRegisterRow): string {
+  const open = row.openAssignment;
+  const employee = open?.employee ?? (open ? null : row.assignedEmployee);
+  const location =
+    open?.location ??
+    (!employee && (Boolean(open) || row.status === "ASSIGNED")
+      ? row.location
+      : null);
+
+  if (employee) {
+    return employeeDisplayName(employee);
+  }
+  if (location?.name) {
+    return location.name;
+  }
+  return "Unassigned";
 }
 
 export function AssetRegisterDirectory({
@@ -212,85 +236,133 @@ export function AssetRegisterDirectory({
       ) : null}
 
       {data.rows.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          No assets match these filters.
-        </p>
+        <HubEmptyState message="No assets match these filters." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-border/80 text-xs tracking-wide text-muted-foreground uppercase">
-                <th className="px-2 py-2 font-medium">Device</th>
-                <th className="px-2 py-2 font-medium">Type</th>
-                <th className="px-2 py-2 font-medium">Serial / service tag</th>
-                <th className="px-2 py-2 font-medium">Assignee</th>
-                <th className="px-2 py-2 font-medium">Status</th>
-                <th className="px-2 py-2 font-medium">Warranty</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {data.rows.map((row) => {
-                const warranty = warrantyBadge(row.warrantyEndsOn);
-                const modelLabel =
-                  [row.manufacturer, row.modelName].filter(Boolean).join(" ") ||
-                  "—";
-                return (
-                  <tr key={row.id} className="hover:bg-muted/20">
-                    <td className="px-2 py-3">
-                      {row.computerName ? (
-                        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                          {row.computerName}
-                        </p>
-                      ) : null}
-                      <Link
-                        href={`/assets/${row.id}`}
-                        className="mt-0.5 block font-semibold underline-offset-2 hover:underline"
-                      >
-                        {modelLabel}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {row.assetNumber}
-                        {row.childCount > 0
-                          ? ` · +${row.childCount} paired`
-                          : ""}
-                        {row.parentAsset
-                          ? ` · under ${row.parentAsset.assetNumber}`
-                          : ""}
-                      </p>
-                    </td>
-                    <td className="px-2 py-3">
-                      {labelAssetEnum(row.assetType)}
-                    </td>
-                    <td className="px-2 py-3 text-xs text-muted-foreground">
-                      {row.serialNumber ?? "—"}
-                    </td>
-                    <td className="px-2 py-3">
-                      <AssigneeCell row={row} />
-                    </td>
-                    <td className="px-2 py-3">
+        <>
+          <DirectoryMobileList>
+            {data.rows.map((row) => {
+              const warranty = warrantyBadge(row.warrantyEndsOn);
+              const modelLabel =
+                [row.manufacturer, row.modelName].filter(Boolean).join(" ") ||
+                "—";
+              const assignee = mobileAssigneeLabel(row);
+
+              return (
+                <DirectoryListCard
+                  key={row.id}
+                  href={`/assets/${row.id}`}
+                  title={modelLabel}
+                  subtitle={[
+                    row.computerName,
+                    row.assetNumber,
+                    row.childCount > 0 ? `+${row.childCount} paired` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  meta={[
+                    labelAssetEnum(row.assetType),
+                    assignee,
+                    row.serialNumber ? `S/N ${row.serialNumber}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  badges={
+                    <>
                       <Badge variant="outline">
                         {labelAssetEnum(row.status)}
                       </Badge>
-                    </td>
-                    <td className="px-2 py-3">
-                      <div className="flex flex-col gap-1">
-                        <span>
-                          {row.warrantyEndsOn
-                            ? formatDisplayDate(row.warrantyEndsOn)
-                            : "—"}
-                        </span>
-                        {warranty ? (
-                          <Badge variant={warranty.variant}>
-                            {warranty.label}
-                          </Badge>
-                        ) : null}
-                      </div>
-                    </td>
+                      {warranty ? (
+                        <Badge variant={warranty.variant}>
+                          {warranty.label}
+                        </Badge>
+                      ) : null}
+                    </>
+                  }
+                />
+              );
+            })}
+          </DirectoryMobileList>
+
+          <DirectoryDesktopOnly>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border/80 text-xs tracking-wide text-muted-foreground uppercase">
+                    <th className="px-2 py-2 font-medium">Device</th>
+                    <th className="px-2 py-2 font-medium">Type</th>
+                    <th className="px-2 py-2 font-medium">Serial / service tag</th>
+                    <th className="px-2 py-2 font-medium">Assignee</th>
+                    <th className="px-2 py-2 font-medium">Status</th>
+                    <th className="px-2 py-2 font-medium">Warranty</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {data.rows.map((row) => {
+                    const warranty = warrantyBadge(row.warrantyEndsOn);
+                    const modelLabel =
+                      [row.manufacturer, row.modelName]
+                        .filter(Boolean)
+                        .join(" ") || "—";
+                    return (
+                      <tr key={row.id} className="hover:bg-muted/20">
+                        <td className="px-2 py-3">
+                          {row.computerName ? (
+                            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                              {row.computerName}
+                            </p>
+                          ) : null}
+                          <Link
+                            href={`/assets/${row.id}`}
+                            className="mt-0.5 block font-semibold underline-offset-2 hover:underline"
+                          >
+                            {modelLabel}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {row.assetNumber}
+                            {row.childCount > 0
+                              ? ` · +${row.childCount} paired`
+                              : ""}
+                            {row.parentAsset
+                              ? ` · under ${row.parentAsset.assetNumber}`
+                              : ""}
+                          </p>
+                        </td>
+                        <td className="px-2 py-3">
+                          {labelAssetEnum(row.assetType)}
+                        </td>
+                        <td className="px-2 py-3 text-xs text-muted-foreground">
+                          {row.serialNumber ?? "—"}
+                        </td>
+                        <td className="px-2 py-3">
+                          <AssigneeCell row={row} />
+                        </td>
+                        <td className="px-2 py-3">
+                          <Badge variant="outline">
+                            {labelAssetEnum(row.status)}
+                          </Badge>
+                        </td>
+                        <td className="px-2 py-3">
+                          <div className="flex flex-col gap-1">
+                            <span>
+                              {row.warrantyEndsOn
+                                ? formatDisplayDate(row.warrantyEndsOn)
+                                : "—"}
+                            </span>
+                            {warranty ? (
+                              <Badge variant={warranty.variant}>
+                                {warranty.label}
+                              </Badge>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </DirectoryDesktopOnly>
+
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <p>
               {data.totalCount} asset{data.totalCount === 1 ? "" : "s"}
@@ -309,7 +381,7 @@ export function AssetRegisterDirectory({
               </div>
             ) : null}
           </div>
-        </div>
+        </>
       )}
     </div>
   );

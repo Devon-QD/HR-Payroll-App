@@ -15,6 +15,21 @@ function runKindLabel(kind: "REGULAR" | "CORRECTION" | "OFF_CYCLE"): string {
       : "Regular";
 }
 
+function AmountCell({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium tabular-nums">{value}</p>
+    </div>
+  );
+}
+
 export function SelfServicePayslipHistory({
   items,
   heading = "Payslips",
@@ -43,7 +58,7 @@ export function SelfServicePayslipHistory({
                 href={item.viewHref}
                 className={cn(
                   UI_SURFACE.listRow,
-                  "grid md:grid-cols-[1fr_8rem_8rem_auto] md:items-center",
+                  "grid gap-3 md:grid-cols-[minmax(10rem,1.2fr)_repeat(5,minmax(6rem,1fr))_auto] md:items-center",
                   UI_MOTION.interactive,
                   "rounded-md outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}
@@ -63,13 +78,12 @@ export function SelfServicePayslipHistory({
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-xs text-muted-foreground">Gross</p>
-                  <p className="text-sm font-medium">{item.grossPay}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Net</p>
-                  <p className="text-sm font-medium">{item.netPay}</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:contents">
+                  <AmountCell label="Gross" value={item.grossPay} />
+                  <AmountCell label="PAYE" value={item.paye} />
+                  <AmountCell label="NIS" value={item.nis} />
+                  <AmountCell label="Health surcharge" value={item.healthSurcharge} />
+                  <AmountCell label="Net" value={item.netPay} />
                 </div>
 
                 <div className="flex items-center justify-end text-muted-foreground">

@@ -4,6 +4,7 @@ import {
   formatInternalBoardReference,
   isFullEmployee,
   isNonEmployeePayee,
+  parseDirectoryWorkforceSearch,
   parseWorkforceCategory,
   requiresEmployeeFile,
   suggestedContractTypeForCategory,
@@ -63,6 +64,53 @@ describe("workforce-category helpers", () => {
   it("creates a board-only internal payee reference", () => {
     expect(formatInternalBoardReference(12)).toBe("BRD-0012");
     expect(formatInternalBoardReference(12, 5)).toBe("BRD-00012");
+  });
+
+  it("maps directory search phrases to workforce categories", () => {
+    expect(parseDirectoryWorkforceSearch("board")).toEqual({
+      text: "",
+      category: WorkforceCategory.BOARD,
+    });
+    expect(parseDirectoryWorkforceSearch("board member")).toEqual({
+      text: "",
+      category: WorkforceCategory.BOARD,
+    });
+    expect(parseDirectoryWorkforceSearch("board smith")).toEqual({
+      text: "smith",
+      category: WorkforceCategory.BOARD,
+    });
+    expect(parseDirectoryWorkforceSearch("employees")).toEqual({
+      text: "",
+      category: WorkforceCategory.EMPLOYEE,
+    });
+    expect(parseDirectoryWorkforceSearch("employee")).toEqual({
+      text: "",
+      category: WorkforceCategory.EMPLOYEE,
+    });
+    expect(parseDirectoryWorkforceSearch("Board Members")).toEqual({
+      text: "",
+      category: WorkforceCategory.BOARD,
+    });
+    expect(parseDirectoryWorkforceSearch("jane")).toEqual({
+      text: "jane",
+      category: null,
+    });
+    expect(parseDirectoryWorkforceSearch("emp")).toEqual({
+      text: "",
+      category: WorkforceCategory.EMPLOYEE,
+    });
+    expect(parseDirectoryWorkforceSearch("emp smith")).toEqual({
+      text: "smith",
+      category: WorkforceCategory.EMPLOYEE,
+    });
+    expect(parseDirectoryWorkforceSearch("boa")).toEqual({
+      text: "",
+      category: WorkforceCategory.BOARD,
+    });
+    expect(parseDirectoryWorkforceSearch("em")).toEqual({
+      text: "em",
+      category: null,
+    });
   });
 
   it("parses valid workforce category values", () => {

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
 import { getEmployeeFileExtras } from "@/src/modules/hr/data/get-employee-file-extras";
+import { excludeChecklistLinkedCredentials } from "@/src/modules/hr/lib/employee-file-checklist";
 
 export type EmployeeFilePrintPack = {
   printedAt: string;
@@ -118,7 +119,10 @@ export async function getEmployeeFilePrintPack(
       employeeVisible: letter.employeeVisible,
     })),
     qualifications: extras.qualifications,
-    credentials: extras.credentials,
+    credentials: excludeChecklistLinkedCredentials(
+      extras.credentials,
+      checklist.items,
+    ),
     trainingRecords: extras.trainingRecords,
     contracts: contracts.map((contract) => ({
       id: contract.id,

@@ -6,6 +6,7 @@ import {
   FileText,
   Network,
   Pencil,
+  Plus,
   UserPlus,
   UsersRound,
 } from "lucide-react";
@@ -14,6 +15,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+} from "@/src/components/layout/hub-ui";
 import {
   activeStateBadgeVariant,
   employmentStatusBadgeVariant,
@@ -105,6 +112,21 @@ export default async function PositionPage({
                 nativeButton={false}
                 render={
                   <Link
+                    href={`/people/structure/positions/${position.id}/job-descriptions/new`}
+                  />
+                }
+              >
+                <Plus />
+                New job description
+              </Button>
+            ) : null}
+
+            {canManage ? (
+              <Button
+                nativeButton={false}
+                variant="outline"
+                render={
+                  <Link
                     href={`/people/structure/positions/${position.id}/edit`}
                   />
                 }
@@ -146,42 +168,36 @@ export default async function PositionPage({
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Employees assigned</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {position.employees.length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">
-            Job-description versions
-          </p>
-          <p className="mt-1 text-2xl font-semibold">
-            {position.jobDescriptions.length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Current version</p>
-          <p className="mt-1 text-sm font-medium">
-            {currentJobDescription
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          label="Employees assigned"
+          value={position.employees.length}
+          icon={UsersRound}
+        />
+        <HubMetricTile
+          label="Job-description versions"
+          value={position.jobDescriptions.length}
+          icon={FileText}
+        />
+        <HubMetricTile
+          label="Current version"
+          value={
+            currentJobDescription
               ? `v${currentJobDescription.versionNumber}`
-              : "None"}
-          </p>
-        </div>
-
-        <div>
+              : "None"
+          }
+          icon={FileText}
+        />
+        <HubPanel>
           <p className="text-xs text-muted-foreground">Department</p>
           <Link
             href={`/people/structure/departments/${position.department.id}`}
-            className="mt-1 block text-sm font-medium hover:underline"
+            className="mt-2 block text-sm font-medium hover:underline"
           >
             {position.department.name}
           </Link>
-        </div>
-      </section>
+        </HubPanel>
+      </HubMetricGrid>
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-import { PayrollReadinessDirectory } from "@/src/modules/payroll/components/payroll-readiness-directory";
+import {
+  PayrollReadinessDirectory,
+  type PayrollReadinessView,
+} from "@/src/modules/payroll/components/payroll-readiness-directory";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { parsePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
@@ -13,7 +16,15 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{
   payeeGroup?: string;
+  view?: string;
 }>;
+
+function parseReadinessView(value: string | undefined): PayrollReadinessView {
+  if (value === "ready" || value === "blocked") {
+    return value;
+  }
+  return "all";
+}
 
 export default async function PayrollPage({
   searchParams,
@@ -22,6 +33,7 @@ export default async function PayrollPage({
 }) {
   const params = await searchParams;
   const payeeGroup = parsePayRunPayeeGroup(params.payeeGroup);
+  const view = parseReadinessView(params.view);
 
   const [capabilities, data] = await Promise.all([
     requirePayrollViewAccess(),
@@ -34,6 +46,7 @@ export default async function PayrollPage({
     <PayrollReadinessDirectory
       data={data}
       payeeGroup={payeeGroup}
+      view={view}
       canManage={capabilities.canAny("payroll.setup", "payroll.manage")}
     />
   );

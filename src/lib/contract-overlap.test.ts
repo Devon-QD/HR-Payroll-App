@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  contractPeriodsIdentical,
   contractRangesOverlap,
+  effectiveContractOccupancyEnd,
+  findConflictingEmployeeContractPeriod,
   renewalOverlapsPrevious,
+  SAME_PERIOD_CONTRACT_CHANGE_TYPES,
 } from "@/src/lib/contract-overlap";
 import {
   earliestRenewalStartDate,
@@ -33,6 +37,72 @@ describe("contract non-overlap date rules", () => {
         { startDate: "2026-01-01", endDate: "2026-12-31" },
       ),
     ).toBe(true);
+  });
+
+  it("detects identical periods", () => {
+    expect(
+      contractPeriodsIdentical(
+        { startDate: "2026-07-01", endDate: "2026-09-30" },
+        { startDate: "2026-07-01", endDate: "2026-09-30" },
+      ),
+    ).toBe(true);
+    expect(
+      contractPeriodsIdentical(
+        { startDate: "2026-07-01", endDate: "2026-09-30" },
+        { startDate: "2026-07-01", endDate: "2026-10-30" },
+      ),
+    ).toBe(false);
+  });
+
+  it("shortens occupancy at early termination", () => {
+    expect(
+      effectiveContractOccupancyEnd({
+        endDate: "2027-12-31",
+        terminationDate: "2026-06-15",
+      }),
+    ).toBe("2026-06-15");
+  });
+
+  it("finds another contract covering the same or overlapping period", () => {
+    const existing = [
+      {
+        id: "a",
+        startDate: "2026-07-01",
+        endDate: "2026-09-30",
+      },
+      {
+        id: "b",
+        startDate: "2026-10-01",
+        endDate: "2026-12-31",
+      },
+    ];
+
+    expect(
+      findConflictingEmployeeContractPeriod({
+        proposed: { startDate: "2026-07-01", endDate: "2026-09-30" },
+        existing,
+      })?.id,
+    ).toBe("a");
+
+    expect(
+      findConflictingEmployeeContractPeriod({
+        proposed: { startDate: "2026-07-01", endDate: "2026-09-30" },
+        existing,
+        ignoreContractId: "a",
+      }),
+    ).toBeNull();
+
+    expect(
+      findConflictingEmployeeContractPeriod({
+        proposed: { startDate: "2027-01-01", endDate: "2027-12-31" },
+        existing,
+      }),
+    ).toBeNull();
+  });
+
+  it("treats mid-term amendments as same-period change types", () => {
+    expect(SAME_PERIOD_CONTRACT_CHANGE_TYPES.has("AMENDMENT")).toBe(true);
+    expect(SAME_PERIOD_CONTRACT_CHANGE_TYPES.has("RENEWAL")).toBe(false);
   });
 
   it("requires renewal start after previous effective end", () => {

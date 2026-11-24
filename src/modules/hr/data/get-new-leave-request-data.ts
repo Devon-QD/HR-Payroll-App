@@ -7,6 +7,10 @@ import {
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import type { LeaveRequestMode } from "@/src/modules/hr/lib/leave-request-mode";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type GetNewLeaveRequestDataOptions = {
   /** Employee the leave request is for. */
@@ -21,6 +25,8 @@ export type GetNewLeaveRequestDataOptions = {
 export async function getNewLeaveRequestData(
   options: GetNewLeaveRequestDataOptions,
 ) {
+  await reconcileEmploymentContractsForEmployee(options.employeeId);
+
   const employee = await prisma.employee.findFirst({
     where: {
       id: options.employeeId,
@@ -52,9 +58,7 @@ export async function getNewLeaveRequestData(
     return prisma.employeeLeaveBalance.findMany({
       where: {
         employeeId: employee!.id,
-        contract: {
-          isCurrent: true,
-        },
+        contract: liveEmploymentContractWhere,
         leaveType: {
           isActive: true,
         },
@@ -104,7 +108,7 @@ export async function getNewLeaveRequestData(
     const currentContract = await prisma.employmentContract.findFirst({
       where: {
         employeeId: employee.id,
-        isCurrent: true,
+        ...liveEmploymentContractWhere,
         endDate: {
           not: null,
         },
@@ -134,7 +138,7 @@ export async function getNewLeaveRequestData(
     prisma.employmentContract.findFirst({
       where: {
         employeeId: employee.id,
-        isCurrent: true,
+        ...liveEmploymentContractWhere,
       },
       select: {
         id: true,

@@ -5,6 +5,12 @@ import { Plus, WalletCards } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { getAllowanceCategoryList } from "@/src/modules/admin/data/get-allowance-categories";
@@ -19,7 +25,7 @@ export default async function AllowanceCategoriesPage() {
   const categories = await getAllowanceCategoryList();
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <PageShell size="lg">
       <AdministrationNav />
 
       <PageHeader
@@ -38,26 +44,25 @@ export default async function AllowanceCategoriesPage() {
         }
       />
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Categories</p>
-          <p className="mt-1 text-2xl font-semibold">{categories.length}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Active</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {categories.filter((category) => category.isActive).length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Taxable defaults</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {categories.filter((category) => category.isTaxableDefault).length}
-          </p>
-        </div>
-      </section>
+      <HubMetricGrid columns={3}>
+        <HubMetricTile
+          label="Categories"
+          value={categories.length}
+          icon={WalletCards}
+        />
+        <HubMetricTile
+          label="Active"
+          value={categories.filter((category) => category.isActive).length}
+          icon={WalletCards}
+        />
+        <HubMetricTile
+          label="Taxable defaults"
+          value={
+            categories.filter((category) => category.isTaxableDefault).length
+          }
+          icon={WalletCards}
+        />
+      </HubMetricGrid>
 
       <p className="text-xs text-muted-foreground">
         Contract gratuity is based on base salary only. Allowances never enter
@@ -73,9 +78,7 @@ export default async function AllowanceCategoriesPage() {
         </div>
 
         {categories.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            No allowance categories have been configured.
-          </p>
+          <HubEmptyState message="No allowance categories have been configured." />
         ) : (
           <div className="divide-y divide-border/70">
             {categories.map((category) => (
@@ -120,6 +123,6 @@ export default async function AllowanceCategoriesPage() {
           </div>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }

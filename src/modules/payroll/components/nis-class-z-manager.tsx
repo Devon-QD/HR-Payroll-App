@@ -12,6 +12,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import {
@@ -885,33 +890,27 @@ export function NisClassZDirectory({
             </section>
 
             {selectedEligibility ? (
-              <div className="mt-6 grid gap-4 md:grid-cols-3">
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Early retirement age
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {selectedEligibility.earlyRetirementAge}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Full retirement age
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {selectedEligibility.fullRetirementAge}
-                  </p>
-                </div>
-                <div>
+              <HubMetricGrid columns={3} className="mt-6">
+                <HubMetricTile
+                  label="Early retirement age"
+                  value={selectedEligibility.earlyRetirementAge}
+                  icon={Users}
+                />
+                <HubMetricTile
+                  label="Full retirement age"
+                  value={selectedEligibility.fullRetirementAge}
+                  icon={Users}
+                />
+                <HubPanel>
                   <p className="text-xs text-muted-foreground">Effective from</p>
-                  <p className="mt-1 text-sm font-medium">
+                  <p className="mt-2 text-sm font-medium">
                     {selectedEligibility.effectiveFrom}
                     {selectedEligibility.effectiveTo
                       ? ` – ${selectedEligibility.effectiveTo}`
                       : ""}
                   </p>
-                </div>
-              </div>
+                </HubPanel>
+              </HubMetricGrid>
             ) : null}
           </>
         )}

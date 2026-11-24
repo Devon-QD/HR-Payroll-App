@@ -3,6 +3,7 @@ import {
   type ChecklistCompletenessSummary,
   type EmployeeFileChecklistItemType,
   type ResolvedChecklistItem,
+  applyPendingFileUpdateRequests,
   resolveEmployeeFileChecklist,
   summarizeChecklistCompleteness,
 } from "@/src/modules/hr/lib/employee-file-checklist";
@@ -94,7 +95,7 @@ export async function getEmployeeFileChecklist(
     ? { employeeVisible: true }
     : {};
 
-  const [overrides, qualifications, credentials, correspondences] =
+  const [overrides, qualifications, credentials, correspondences, openRequests] =
     await Promise.all([
       prisma.employeeFileChecklistItem.findMany({
         where: {
@@ -155,25 +156,35 @@ export async function getEmployeeFileChecklist(
         },
         orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
       }),
+      prisma.employeeFileUpdateRequest.findMany({
+        where: { employeeId, status: "OPEN" },
+        select: { requestType: true, storageKey: true },
+      }),
     ]);
 
-  const resolved = resolveEmployeeFileChecklist({
-    overrides,
-    qualifications: qualifications.map((item) => ({
-      id: item.id,
-      title: item.title,
-      hasAttachment: Boolean(item.storageKey),
-      employeeVisible: item.employeeVisible,
+  const resolved = applyPendingFileUpdateRequests(
+    resolveEmployeeFileChecklist({
+      overrides,
+      qualifications: qualifications.map((item) => ({
+        id: item.id,
+        title: item.title,
+        hasAttachment: Boolean(item.storageKey),
+        employeeVisible: item.employeeVisible,
+      })),
+      credentials: credentials.map((item) => ({
+        id: item.id,
+        name: item.name,
+        hasAttachment: Boolean(item.storageKey),
+        employeeVisible: item.employeeVisible,
+      })),
+      correspondences,
+      selfServiceOnly: options?.selfServiceOnly,
+    }),
+    openRequests.map((request) => ({
+      requestType: request.requestType,
+      hasAttachment: Boolean(request.storageKey),
     })),
-    credentials: credentials.map((item) => ({
-      id: item.id,
-      name: item.name,
-      hasAttachment: Boolean(item.storageKey),
-      employeeVisible: item.employeeVisible,
-    })),
-    correspondences,
-    selfServiceOnly: options?.selfServiceOnly,
-  });
+  );
 
   const items = resolved.map((item) => {
     const downloadHref = checklistDownloadHref(employeeId, item.itemType, {

@@ -14,6 +14,9 @@ export type EmployeeFileUpdateRequestItem = {
   resolvedAt: string | null;
   requestedByName: string | null;
   resolvedByName: string | null;
+  fileName: string | null;
+  hasAttachment: boolean;
+  downloadHref: string | null;
 };
 
 export async function getEmployeeFileUpdateRequests(
@@ -34,24 +37,35 @@ export async function getEmployeeFileUpdateRequests(
       requestType: true,
       createdAt: true,
       resolvedAt: true,
+      fileName: true,
+      storageKey: true,
       requestedBy: { select: { firstName: true, lastName: true } },
       resolvedBy: { select: { firstName: true, lastName: true } },
     },
   });
 
-  return rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    note: row.note,
-    status: row.status,
-    requestType: row.requestType,
-    createdAt: formatDateTime(row.createdAt),
-    resolvedAt: row.resolvedAt ? formatDateTime(row.resolvedAt) : null,
-    requestedByName: row.requestedBy
-      ? `${row.requestedBy.firstName} ${row.requestedBy.lastName}`
-      : null,
-    resolvedByName: row.resolvedBy
-      ? `${row.resolvedBy.firstName} ${row.resolvedBy.lastName}`
-      : null,
-  }));
+  return rows.map((row) => {
+    const hasAttachment = Boolean(row.storageKey && row.fileName);
+
+    return {
+      id: row.id,
+      title: row.title,
+      note: row.note,
+      status: row.status,
+      requestType: row.requestType,
+      createdAt: formatDateTime(row.createdAt),
+      resolvedAt: row.resolvedAt ? formatDateTime(row.resolvedAt) : null,
+      requestedByName: row.requestedBy
+        ? `${row.requestedBy.firstName} ${row.requestedBy.lastName}`
+        : null,
+      resolvedByName: row.resolvedBy
+        ? `${row.resolvedBy.firstName} ${row.resolvedBy.lastName}`
+        : null,
+      fileName: row.fileName,
+      hasAttachment,
+      downloadHref: hasAttachment
+        ? `/people/employees/${employeeId}/documents/file-requests/${row.id}/file`
+        : null,
+    };
+  });
 }

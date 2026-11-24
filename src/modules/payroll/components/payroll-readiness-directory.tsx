@@ -6,16 +6,29 @@ import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { SectionHeading } from "@/src/components/ui/section-heading";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubAttentionStrip,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import { cn } from "@/lib/utils";
+import { UI_MOTION } from "@/src/config/ui-typography";
 import { BOARD_MEMBER_UI } from "@/src/modules/hr/lib/workforce-category";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   payRunPayeeGroupLabel,
   type PayRunPayeeGroupValue,
 } from "@/src/modules/payroll/lib/pay-run-payee-group";
-import type { PayrollReadinessData } from "@/src/modules/payroll/lib/payroll-readiness-types";
+import type {
+  PayrollReadinessData,
+  PayrollReadinessRow,
+} from "@/src/modules/payroll/lib/payroll-readiness-types";
+import { PAYSLIP_BATCH_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import { PayrollNav } from "./payroll-nav";
+
+export type PayrollReadinessView = "all" | "ready" | "blocked";
 
 function label(value: string): string {
   return value
@@ -24,35 +37,34 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function MetaField({
-  label: fieldLabel,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{fieldLabel}</p>
-      <p className="mt-1 truncate text-sm font-medium" title={value}>
-        {value}
-      </p>
-    </div>
-  );
+function payrollHref(params: {
+  payeeGroup?: PayRunPayeeGroupValue | null;
+  view?: PayrollReadinessView | null;
+}): string {
+  const query = new URLSearchParams();
+  if (params.payeeGroup) {
+    query.set("payeeGroup", params.payeeGroup);
+  }
+  if (params.view && params.view !== "all") {
+    query.set("view", params.view);
+  }
+  const encoded = query.toString();
+  return encoded ? `/payroll?${encoded}` : "/payroll";
 }
 
 function PayeeGroupSwitcher({
   selected,
+  view,
   groupCounts,
 }: {
   selected: PayRunPayeeGroupValue | null;
+  view: PayrollReadinessView;
   groupCounts: PayrollReadinessData["groupCounts"];
 }) {
   const totalCount = groupCounts.reduce((sum, group) => sum + group.count, 0);
   const visibleGroups = PAY_RUN_PAYEE_GROUP_OPTIONS.filter((option) => {
     const count =
       groupCounts.find((group) => group.value === option.value)?.count ?? 0;
-    // Always show Employees + Board; others only when present.
     return (
       option.value === "EMPLOYEE" ||
       option.value === "BOARD" ||
@@ -82,16 +94,15 @@ function PayeeGroupSwitcher({
     >
       {segments.map((segment) => {
         const active = selected === segment.value;
-        const href =
-          segment.value == null
-            ? "/payroll"
-            : `/payroll?payeeGroup=${segment.value}`;
         const isBoard = segment.value === "BOARD";
 
         return (
           <Link
             key={segment.label}
-            href={href}
+            href={payrollHref({
+              payeeGroup: segment.value,
+              view,
+            })}
             role="tab"
             aria-selected={active}
             className={cn(
@@ -123,13 +134,160 @@ function PayeeGroupSwitcher({
   );
 }
 
+function ReadinessViewSwitcher({
+  selected,
+  payeeGroup,
+  readyCount,
+  notReadyCount,
+  totalCount,
+}: {
+  selected: PayrollReadinessView;
+  payeeGroup: PayRunPayeeGroupValue | null;
+  readyCount: number;
+  notReadyCount: number;
+  totalCount: number;
+}) {
+  const segments = [
+    { value: "all" as const, label: "All", count: totalCount },
+    { value: "ready" as const, label: "Ready", count: readyCount },
+    {
+      value: "blocked" as const,
+      label: "Needs attention",
+      count: notReadyCount,
+    },
+  ];
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Filter by payroll readiness"
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
+    >
+      {segments.map((segment) => {
+        const active = selected === segment.value;
+
+        return (
+          <Link
+            key={segment.value}
+            href={payrollHref({
+              payeeGroup,
+              view: segment.value,
+            })}
+            role="tab"
+            aria-selected={active}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+              active
+                ? segment.value === "blocked"
+                  ? "bg-destructive text-white shadow-xs"
+                  : "bg-background font-medium text-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+            )}
+          >
+            <span>{segment.label}</span>
+            <span
+              className={cn(
+                "tabular-nums text-xs",
+                active
+                  ? segment.value === "blocked"
+                    ? "text-white/80"
+                    : "text-muted-foreground"
+                  : "text-muted-foreground/80",
+              )}
+            >
+              {segment.count}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function AttentionChip({
+  href,
+  label: chipLabel,
+  count,
+  active = false,
+}: {
+  href: string;
+  label: string;
+  count: number;
+  active?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
+        active
+          ? "border-amber-600/40 bg-amber-500/15 font-medium text-amber-950 dark:text-amber-100"
+          : "border-amber-500/25 bg-background/60 text-amber-950 hover:bg-amber-500/10 dark:text-amber-100",
+      )}
+    >
+      <span>{chipLabel}</span>
+      <span className="tabular-nums opacity-80">{count}</span>
+    </Link>
+  );
+}
+
+function ReadinessStatusBadge({ row }: { row: PayrollReadinessRow }) {
+  if (row.isReady) {
+    return (
+      <Badge variant="success">
+        <CircleCheck />
+        Ready
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge variant="warning">
+      <CircleAlert />
+      Not ready
+    </Badge>
+  );
+}
+
+function IssueChips({
+  issues,
+  tone,
+}: {
+  issues: string[];
+  tone: "blocking" | "soft";
+}) {
+  if (issues.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {issues.map((issue) => (
+        <span
+          key={issue}
+          className={cn(
+            "inline-flex max-w-full rounded-md border px-2 py-1 text-xs leading-snug break-words",
+            tone === "blocking"
+              ? "border-warning/30 bg-warning/10 text-warning-foreground dark:border-warning/40 dark:bg-warning/15 dark:text-warning"
+              : "border-border bg-muted/40 text-muted-foreground",
+          )}
+        >
+          {issue}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function PayrollReadinessDirectory({
   data,
   payeeGroup = null,
+  view = "all",
   canManage,
 }: {
   data: PayrollReadinessData;
   payeeGroup?: PayRunPayeeGroupValue | null;
+  view?: PayrollReadinessView;
   canManage: boolean;
 }) {
   const groupLabel = payRunPayeeGroupLabel(payeeGroup);
@@ -141,16 +299,32 @@ export function PayrollReadinessDirectory({
     payeeGroup === "BOARD"
       ? "board members"
       : payeeGroup
-        ? groupLabel?.toLowerCase() ?? "people"
+        ? (groupLabel?.toLowerCase() ?? "people")
         : "people";
 
+  const filteredRows =
+    view === "ready"
+      ? data.rows.filter((row) => row.isReady)
+      : view === "blocked"
+        ? data.rows.filter((row) => !row.isReady)
+        : data.rows;
+
+  const filterMessage =
+    view === "ready"
+      ? `Showing ${peopleNoun} ready for a pay run.`
+      : view === "blocked"
+        ? `Showing ${peopleNoun} blocked until setup issues are fixed.`
+        : payeeGroup
+          ? `Showing ${peopleNoun}.`
+          : null;
+
   return (
-    <PageShell size="lg">
+    <PageShell size="xl">
       <PayrollNav />
 
       <PageHeader
         title="Payroll"
-        description="Payroll readiness for active payees. Filter by employees or board members — the same groups used for pay runs. Blocking issues must be fixed before inclusion; warnings do not block payment."
+        description="Payroll readiness for active payees. Fix blocking issues before inclusion; warnings do not block payment."
         icon={Wallet}
         actions={
           data.readyCount > 0 ? (
@@ -161,7 +335,7 @@ export function PayrollReadinessDirectory({
                 render={<Link href={printHref} target="_blank" />}
               >
                 <Printer />
-                Batch print · up to 3 per Letter
+                {PAYSLIP_BATCH_PRINT_ACTION_LABEL}
                 {groupLabel ? ` · ${groupLabel}` : ""}
               </Button>
             </PageActionsEnd>
@@ -169,157 +343,233 @@ export function PayrollReadinessDirectory({
         }
       />
 
-      <div className="mb-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <ReadinessViewSwitcher
+          selected={view}
+          payeeGroup={payeeGroup}
+          readyCount={data.readyCount}
+          notReadyCount={data.notReadyCount}
+          totalCount={data.rows.length}
+        />
         <PayeeGroupSwitcher
           selected={payeeGroup}
+          view={view}
           groupCounts={data.groupCounts}
         />
       </div>
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">
-            {groupLabel ?? "People"}
-          </p>
-          <p className="mt-1 text-2xl font-semibold">{data.rows.length}</p>
-        </div>
+      {data.notReadyCount > 0 && view !== "blocked" ? (
+        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-medium">Needs attention</span>
+          <AttentionChip
+            href={payrollHref({ payeeGroup, view: "blocked" })}
+            label="Blocked from payroll"
+            count={data.notReadyCount}
+            active={view === "blocked"}
+          />
+        </HubAttentionStrip>
+      ) : null}
 
-        <div>
-          <p className="text-xs text-muted-foreground">Payroll ready</p>
-          <p className="mt-1 text-2xl font-semibold">{data.readyCount}</p>
+      {filterMessage ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-sm">
+          <p className="text-muted-foreground">{filterMessage}</p>
+          {view !== "all" ? (
+            <Link
+              href={payrollHref({ payeeGroup, view: "all" })}
+              className="text-xs text-muted-foreground hover:text-foreground"
+            >
+              Clear filter
+            </Link>
+          ) : null}
         </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Needs attention</p>
-          <p className="mt-1 text-2xl font-semibold">{data.notReadyCount}</p>
-        </div>
-      </section>
+      ) : null}
 
       <section>
-        <div className="mb-4 flex items-center gap-2">
-          <Wallet className="size-4 text-muted-foreground" />
-          <SectionHeading>
-            {groupLabel ? `${groupLabel} readiness` : "Readiness directory"}
-          </SectionHeading>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Wallet className="size-4 text-muted-foreground" />
+            <h2 className="text-sm font-semibold tracking-wide uppercase">
+              {groupLabel ? `${groupLabel} readiness` : "Readiness"}
+            </h2>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {filteredRows.length}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Ready ·{" "}
+            <span className="font-medium tabular-nums text-foreground">
+              {data.readyCount}
+            </span>
+            <span className="mx-1.5 text-border">·</span>
+            Blocked ·{" "}
+            <span className="font-medium tabular-nums text-foreground">
+              {data.notReadyCount}
+            </span>
+          </p>
         </div>
 
-        {data.rows.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">
-            No active {peopleNoun} found
-            {payeeGroup ? " in this group" : ""}.
-          </p>
+        {filteredRows.length === 0 ? (
+          <HubEmptyState
+            message={
+              view !== "all" || payeeGroup
+                ? "No payees match this filter."
+                : `No active ${peopleNoun} found.`
+            }
+          />
         ) : (
-          <div className="divide-y divide-border/70">
-            {data.rows.map((row) => {
-              const setupHref = `/payroll/employees/${row.employeeId}`;
-              const payslipHref = `${setupHref}/payslip?from=payroll`;
-              const isBoard = row.workforceCategory === "BOARD";
+          <>
+            <DirectoryMobileList>
+              {filteredRows.map((row) => {
+                const setupHref = `/payroll/employees/${row.employeeId}`;
+                const isBoard = row.workforceCategory === "BOARD";
 
-              return (
-                <article key={row.employeeId} className="space-y-3 py-5">
-                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <p className="font-medium">{row.displayName}</p>
-                      {isBoard ? (
-                        <Badge
-                          variant="outline"
-                          className={BOARD_MEMBER_UI.badge}
+                return (
+                  <DirectoryListCard
+                    key={row.employeeId}
+                    href={setupHref}
+                    title={row.displayName}
+                    subtitle={[
+                      isBoard ? "Board" : row.employeeNumber,
+                      isBoard
+                        ? (row.departmentName ?? "Board")
+                        : (row.departmentName ?? "Unassigned"),
+                      row.payFrequency
+                        ? label(row.payFrequency)
+                        : "Pay frequency not set",
+                    ].join(" · ")}
+                    meta={
+                      row.blockingIssues[0] ??
+                      row.softWarnings[0] ??
+                      (row.paymentMethod
+                        ? label(row.paymentMethod)
+                        : "Payment method not set")
+                    }
+                    badges={<ReadinessStatusBadge row={row} />}
+                  />
+                );
+              })}
+            </DirectoryMobileList>
+
+            <DirectoryDesktopOnly>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[960px] text-left text-sm">
+                  <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-3 font-medium">Person</th>
+                      <th className="px-3 py-3 font-medium">Department</th>
+                      <th className="px-3 py-3 font-medium">Pay setup</th>
+                      <th className="px-3 py-3 font-medium">Status</th>
+                      <th className="px-3 py-3 font-medium">Issues</th>
+                      <th className="px-3 py-3 font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {filteredRows.map((row) => {
+                      const setupHref = `/payroll/employees/${row.employeeId}`;
+                      const payslipHref = `${setupHref}/payslip?from=payroll`;
+                      const isBoard = row.workforceCategory === "BOARD";
+
+                      return (
+                        <tr
+                          key={row.employeeId}
+                          className="group hover:bg-muted/20"
                         >
-                          Board
-                        </Badge>
-                      ) : (
-                        <>
-                          <Badge variant="outline">{row.employeeNumber}</Badge>
-                          {row.workforceCategoryLabel ? (
-                            <Badge variant="outline">
-                              {row.workforceCategoryLabel}
-                            </Badge>
-                          ) : null}
-                        </>
-                      )}
-                      {row.isReady ? (
-                        <Badge variant="success">
-                          <CircleCheck />
-                          Ready
-                        </Badge>
-                      ) : (
-                        <Badge variant="warning">
-                          <CircleAlert />
-                          Not ready
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap items-center gap-3">
-                      <Link
-                        href={payslipHref}
-                        className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                      >
-                        View payslip
-                      </Link>
-                      {canManage ? (
-                        <Link
-                          href={setupHref}
-                          className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                        >
-                          Setup
-                        </Link>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:max-w-2xl">
-                    <MetaField
-                      label={isBoard ? "Role / body" : "Department"}
-                      value={
-                        isBoard
-                          ? (row.departmentName ?? "Board")
-                          : (row.departmentName ?? "Unassigned")
-                      }
-                    />
-                    <MetaField
-                      label="Pay frequency"
-                      value={
-                        row.payFrequency ? label(row.payFrequency) : "Not set"
-                      }
-                    />
-                    <MetaField
-                      label="Payment method"
-                      value={
-                        row.paymentMethod ? label(row.paymentMethod) : "Not set"
-                      }
-                    />
-                  </div>
-
-                  {!row.isReady && row.blockingIssues.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.blockingIssues.map((issue) => (
-                        <span
-                          key={issue}
-                          className="inline-flex max-w-full rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs leading-snug text-warning-foreground break-words dark:border-warning/40 dark:bg-warning/15 dark:text-warning"
-                        >
-                          {issue}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {row.softWarnings.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.softWarnings.map((warning) => (
-                        <span
-                          key={warning}
-                          className="inline-flex max-w-full rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs leading-snug text-muted-foreground break-words"
-                        >
-                          {warning}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
+                          <td className="px-3 py-4">
+                            <Link
+                              href={setupHref}
+                              className="font-medium hover:underline"
+                            >
+                              {row.displayName}
+                            </Link>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {isBoard ? (
+                                <Badge
+                                  variant="outline"
+                                  className={BOARD_MEMBER_UI.badge}
+                                >
+                                  Board
+                                </Badge>
+                              ) : (
+                                <>
+                                  <Badge variant="outline">
+                                    {row.employeeNumber}
+                                  </Badge>
+                                  {row.workforceCategoryLabel ? (
+                                    <Badge variant="outline">
+                                      {row.workforceCategoryLabel}
+                                    </Badge>
+                                  ) : null}
+                                </>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-3 py-4 text-muted-foreground">
+                            {isBoard
+                              ? (row.departmentName ?? "Board")
+                              : (row.departmentName ?? "Unassigned")}
+                          </td>
+                          <td className="px-3 py-4">
+                            <p>
+                              {row.payFrequency
+                                ? label(row.payFrequency)
+                                : "Frequency not set"}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {row.paymentMethod
+                                ? label(row.paymentMethod)
+                                : "Method not set"}
+                            </p>
+                          </td>
+                          <td className="px-3 py-4">
+                            <ReadinessStatusBadge row={row} />
+                          </td>
+                          <td className="px-3 py-4">
+                            {!row.isReady && row.blockingIssues.length > 0 ? (
+                              <IssueChips
+                                issues={row.blockingIssues}
+                                tone="blocking"
+                              />
+                            ) : row.softWarnings.length > 0 ? (
+                              <IssueChips
+                                issues={row.softWarnings}
+                                tone="soft"
+                              />
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-4">
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                nativeButton={false}
+                                variant="outline"
+                                size="sm"
+                                className={cn(UI_MOTION.interactive)}
+                                render={<Link href={payslipHref} />}
+                              >
+                                Payslip
+                              </Button>
+                              {canManage ? (
+                                <Button
+                                  nativeButton={false}
+                                  variant={row.isReady ? "ghost" : "default"}
+                                  size="sm"
+                                  className={cn(UI_MOTION.interactive)}
+                                  render={<Link href={setupHref} />}
+                                >
+                                  {row.isReady ? "Setup" : "Fix setup"}
+                                </Button>
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </DirectoryDesktopOnly>
+          </>
         )}
       </section>
     </PageShell>

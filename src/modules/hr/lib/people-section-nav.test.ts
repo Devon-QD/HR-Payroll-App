@@ -49,6 +49,9 @@ describe("resolvePeopleSectionIcon", () => {
     expect(resolvePeopleSectionIcon("/people/structure/departments/d-1")).toBe(
       Network,
     );
+    expect(
+      resolvePeopleSectionIcon("/people/structure/job-descriptions"),
+    ).toBe(Network);
   });
 
   it("returns null outside People sections", () => {

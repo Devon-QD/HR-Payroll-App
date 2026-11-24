@@ -27,5 +27,10 @@ export default async function NewJobDescriptionPage({
     notFound();
   }
 
-  return <JobDescriptionForm position={data.position} />;
+  return (
+    <JobDescriptionForm
+      position={data.position}
+      orgOptions={data.orgOptions}
+    />
+  );
 }

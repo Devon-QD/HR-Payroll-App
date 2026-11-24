@@ -1,0 +1,210 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { ImageIcon, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/src/components/ui/section-heading";
+import {
+  removePayslipWatermark,
+  restoreDefaultPayslipWatermark,
+  setPayslipWatermarkMode,
+  uploadPayslipWatermark,
+  type PayslipAppearanceFormState,
+} from "@/src/modules/payroll/actions/manage-payslip-appearance";
+import {
+  DEFAULT_PAYSLIP_WATERMARK_SRC,
+  type PayslipAppearanceSettings,
+} from "@/src/modules/payroll/lib/payslip-appearance";
+
+const idle: PayslipAppearanceFormState = { status: "idle", message: "" };
+
+function useFormToast(state: PayslipAppearanceFormState) {
+  useEffect(() => {
+    if (state.status === "success") {
+      toast.success(state.message);
+    } else if (state.status === "error") {
+      toast.error(state.message);
+    }
+  }, [state]);
+}
+
+export function PayslipAppearanceForm({
+  settings,
+  previewSrc,
+  canManage,
+}: {
+  settings: PayslipAppearanceSettings;
+  previewSrc: string | null;
+  canManage: boolean;
+}) {
+  const [uploadState, uploadAction, uploadPending] = useActionState(
+    uploadPayslipWatermark,
+    idle,
+  );
+  const [modeState, modeAction, modePending] = useActionState(
+    setPayslipWatermarkMode,
+    idle,
+  );
+  const [removeState, removeAction, removePending] = useActionState(
+    removePayslipWatermark,
+    idle,
+  );
+  const [restoreState, restoreAction, restorePending] = useActionState(
+    restoreDefaultPayslipWatermark,
+    idle,
+  );
+  const [fileLabel, setFileLabel] = useState<string | null>(null);
+
+  useFormToast(uploadState);
+  useFormToast(modeState);
+  useFormToast(removeState);
+  useFormToast(restoreState);
+
+  const pending =
+    uploadPending || modePending || removePending || restorePending;
+  const modeLabel =
+    settings.watermarkMode === "none"
+      ? "Off"
+      : settings.watermarkMode === "custom"
+        ? "Custom image"
+        : "Default brand mark";
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <SectionHeading icon={ImageIcon}>Background preview</SectionHeading>
+          <Badge
+            variant={
+              settings.watermarkMode === "none" ? "secondary" : "success"
+            }
+          >
+            {modeLabel}
+          </Badge>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Soft watermark centered behind payslip content on screen and print.
+          Keep contrast low so numbers stay readable.
+        </p>
+        <div className="relative mx-auto flex min-h-56 max-w-xl items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-background">
+          {previewSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element -- settings preview of uploaded/default asset
+            <img
+              src={previewSrc}
+              alt=""
+              className="max-h-48 max-w-[85%] object-contain opacity-[0.18]"
+            />
+          ) : (
+            <p className="px-6 text-center text-sm text-muted-foreground">
+              No background image — payslips print without a watermark.
+            </p>
+          )}
+          <div className="pointer-events-none absolute inset-x-8 top-8 space-y-2 opacity-40">
+            <div className="h-3 w-1/3 rounded bg-foreground/20" />
+            <div className="h-2 w-2/3 rounded bg-foreground/10" />
+            <div className="h-2 w-1/2 rounded bg-foreground/10" />
+          </div>
+        </div>
+        {settings.watermarkMode === "custom" && settings.customFileName ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Current file: {settings.customFileName}
+          </p>
+        ) : settings.watermarkMode === "default" ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Using packaged default at{" "}
+            <code className="text-[11px]">{DEFAULT_PAYSLIP_WATERMARK_SRC}</code>
+          </p>
+        ) : null}
+      </section>
+
+      {canManage ? (
+        <>
+          <section className="space-y-3">
+            <SectionHeading>Upload or replace</SectionHeading>
+            <p className="text-sm text-muted-foreground">
+              PNG, JPEG, or WebP up to 2 MB. Transparent PNGs work best.
+            </p>
+            <form action={uploadAction} className="flex flex-wrap items-end gap-3">
+              <label className="grid gap-1.5 text-sm">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Image file
+                </span>
+                <input
+                  type="file"
+                  name="watermark"
+                  accept="image/png,image/jpeg,image/webp"
+                  required
+                  disabled={pending}
+                  className="block w-full max-w-sm text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    setFileLabel(file?.name ?? null);
+                  }}
+                />
+                {fileLabel ? (
+                  <span className="text-xs text-muted-foreground">
+                    Selected: {fileLabel}
+                  </span>
+                ) : null}
+              </label>
+              <Button type="submit" disabled={pending}>
+                <Upload />
+                {uploadPending ? "Uploading…" : "Save image"}
+              </Button>
+            </form>
+          </section>
+
+          <section className="space-y-3">
+            <SectionHeading>Quick actions</SectionHeading>
+            <div className="flex flex-wrap gap-2">
+              {settings.watermarkMode !== "default" ? (
+                <form action={restoreAction}>
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={pending}
+                  >
+                    Use default brand mark
+                  </Button>
+                </form>
+              ) : null}
+              {settings.customStorageKey &&
+              settings.watermarkMode !== "custom" ? (
+                <form action={modeAction}>
+                  <input type="hidden" name="watermarkMode" value="custom" />
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={pending}
+                  >
+                    Use uploaded image
+                  </Button>
+                </form>
+              ) : null}
+              {settings.watermarkMode !== "none" ? (
+                <form action={removeAction}>
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={pending}
+                  >
+                    <Trash2 />
+                    {removePending ? "Removing…" : "Remove background"}
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          </section>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          You can view the current payslip background. Payroll manage access is
+          required to change it.
+        </p>
+      )}
+    </div>
+  );
+}

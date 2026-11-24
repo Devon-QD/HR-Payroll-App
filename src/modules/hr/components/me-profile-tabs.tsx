@@ -15,13 +15,20 @@ import {
 /**
  * Body tabs for My Profile — header stays fixed; these swap the page body.
  */
-export function MeProfileTabs({ className }: { className?: string }) {
+export function MeProfileTabs({
+  className,
+  assetsEnabled = true,
+}: {
+  className?: string;
+  assetsEnabled?: boolean;
+}) {
   const pathname = usePathname();
   const { canAny, user } = useAuth();
 
   const tabs = filterMeProfileTabs(meProfileTabs, {
     canAny,
     workforceCategory: user?.employee?.workforceCategory,
+    assetsEnabled,
   });
 
   if (tabs.length <= 1) {

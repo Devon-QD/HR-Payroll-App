@@ -49,6 +49,7 @@ export type EmployeeBankAccountMinAggregateOutputType = {
   accountNumber: string | null
   accountNumberLastFour: string | null
   accountType: $Enums.BankAccountType | null
+  settlementMethod: $Enums.BankSettlementMethod | null
   currencyCode: string | null
   nickname: string | null
   isPrimary: boolean | null
@@ -84,6 +85,7 @@ export type EmployeeBankAccountMaxAggregateOutputType = {
   accountNumber: string | null
   accountNumberLastFour: string | null
   accountType: $Enums.BankAccountType | null
+  settlementMethod: $Enums.BankSettlementMethod | null
   currencyCode: string | null
   nickname: string | null
   isPrimary: boolean | null
@@ -119,6 +121,7 @@ export type EmployeeBankAccountCountAggregateOutputType = {
   accountNumber: number
   accountNumberLastFour: number
   accountType: number
+  settlementMethod: number
   currencyCode: number
   nickname: number
   isPrimary: number
@@ -164,6 +167,7 @@ export type EmployeeBankAccountMinAggregateInputType = {
   accountNumber?: true
   accountNumberLastFour?: true
   accountType?: true
+  settlementMethod?: true
   currencyCode?: true
   nickname?: true
   isPrimary?: true
@@ -199,6 +203,7 @@ export type EmployeeBankAccountMaxAggregateInputType = {
   accountNumber?: true
   accountNumberLastFour?: true
   accountType?: true
+  settlementMethod?: true
   currencyCode?: true
   nickname?: true
   isPrimary?: true
@@ -234,6 +239,7 @@ export type EmployeeBankAccountCountAggregateInputType = {
   accountNumber?: true
   accountNumberLastFour?: true
   accountType?: true
+  settlementMethod?: true
   currencyCode?: true
   nickname?: true
   isPrimary?: true
@@ -356,6 +362,7 @@ export type EmployeeBankAccountGroupByOutputType = {
   accountNumber: string
   accountNumberLastFour: string
   accountType: $Enums.BankAccountType
+  settlementMethod: $Enums.BankSettlementMethod
   currencyCode: string
   nickname: string | null
   isPrimary: boolean
@@ -414,6 +421,7 @@ export type EmployeeBankAccountWhereInput = {
   accountNumber?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountNumberLastFour?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountType?: Prisma.EnumBankAccountTypeFilter<"EmployeeBankAccount"> | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFilter<"EmployeeBankAccount"> | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   nickname?: Prisma.StringNullableFilter<"EmployeeBankAccount"> | string | null
   isPrimary?: Prisma.BoolFilter<"EmployeeBankAccount"> | boolean
@@ -454,6 +462,7 @@ export type EmployeeBankAccountOrderByWithRelationInput = {
   accountNumber?: Prisma.SortOrder
   accountNumberLastFour?: Prisma.SortOrder
   accountType?: Prisma.SortOrder
+  settlementMethod?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
   nickname?: Prisma.SortOrderInput | Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -497,6 +506,7 @@ export type EmployeeBankAccountWhereUniqueInput = Prisma.AtLeast<{
   accountNumber?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountNumberLastFour?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountType?: Prisma.EnumBankAccountTypeFilter<"EmployeeBankAccount"> | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFilter<"EmployeeBankAccount"> | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   nickname?: Prisma.StringNullableFilter<"EmployeeBankAccount"> | string | null
   isPrimary?: Prisma.BoolFilter<"EmployeeBankAccount"> | boolean
@@ -537,6 +547,7 @@ export type EmployeeBankAccountOrderByWithAggregationInput = {
   accountNumber?: Prisma.SortOrder
   accountNumberLastFour?: Prisma.SortOrder
   accountType?: Prisma.SortOrder
+  settlementMethod?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
   nickname?: Prisma.SortOrderInput | Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -580,6 +591,7 @@ export type EmployeeBankAccountScalarWhereWithAggregatesInput = {
   accountNumber?: Prisma.StringWithAggregatesFilter<"EmployeeBankAccount"> | string
   accountNumberLastFour?: Prisma.StringWithAggregatesFilter<"EmployeeBankAccount"> | string
   accountType?: Prisma.EnumBankAccountTypeWithAggregatesFilter<"EmployeeBankAccount"> | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodWithAggregatesFilter<"EmployeeBankAccount"> | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringWithAggregatesFilter<"EmployeeBankAccount"> | string
   nickname?: Prisma.StringNullableWithAggregatesFilter<"EmployeeBankAccount"> | string | null
   isPrimary?: Prisma.BoolWithAggregatesFilter<"EmployeeBankAccount"> | boolean
@@ -612,6 +624,7 @@ export type EmployeeBankAccountCreateInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -652,6 +665,7 @@ export type EmployeeBankAccountUncheckedCreateInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -686,6 +700,7 @@ export type EmployeeBankAccountUpdateInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -726,6 +741,7 @@ export type EmployeeBankAccountUncheckedUpdateInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -763,6 +779,7 @@ export type EmployeeBankAccountCreateManyInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -795,6 +812,7 @@ export type EmployeeBankAccountUpdateManyMutationInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -830,6 +848,7 @@ export type EmployeeBankAccountUncheckedUpdateManyInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -875,6 +894,7 @@ export type EmployeeBankAccountCountOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   accountNumberLastFour?: Prisma.SortOrder
   accountType?: Prisma.SortOrder
+  settlementMethod?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -914,6 +934,7 @@ export type EmployeeBankAccountMaxOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   accountNumberLastFour?: Prisma.SortOrder
   accountType?: Prisma.SortOrder
+  settlementMethod?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -949,6 +970,7 @@ export type EmployeeBankAccountMinOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   accountNumberLastFour?: Prisma.SortOrder
   accountType?: Prisma.SortOrder
+  settlementMethod?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
   nickname?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -1115,6 +1137,10 @@ export type EnumBankAccountTypeFieldUpdateOperationsInput = {
   set?: $Enums.BankAccountType
 }
 
+export type EnumBankSettlementMethodFieldUpdateOperationsInput = {
+  set?: $Enums.BankSettlementMethod
+}
+
 export type EnumBankAccountVerificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.BankAccountVerificationStatus
 }
@@ -1163,6 +1189,7 @@ export type EmployeeBankAccountCreateWithoutOrganizationInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1201,6 +1228,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutOrganizationInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1267,6 +1295,7 @@ export type EmployeeBankAccountScalarWhereInput = {
   accountNumber?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountNumberLastFour?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   accountType?: Prisma.EnumBankAccountTypeFilter<"EmployeeBankAccount"> | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFilter<"EmployeeBankAccount"> | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFilter<"EmployeeBankAccount"> | string
   nickname?: Prisma.StringNullableFilter<"EmployeeBankAccount"> | string | null
   isPrimary?: Prisma.BoolFilter<"EmployeeBankAccount"> | boolean
@@ -1299,6 +1328,7 @@ export type EmployeeBankAccountCreateWithoutEmployeeInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1337,6 +1367,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutEmployeeInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1397,6 +1428,7 @@ export type EmployeeBankAccountCreateWithoutFinancialInstitutionInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1435,6 +1467,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutFinancialInstitutionInput =
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1495,6 +1528,7 @@ export type EmployeeBankAccountCreateWithoutAllocationsInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1534,6 +1568,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutAllocationsInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1583,6 +1618,7 @@ export type EmployeeBankAccountUpdateWithoutAllocationsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1622,6 +1658,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutAllocationsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1655,6 +1692,7 @@ export type EmployeeBankAccountCreateWithoutPaymentAllocationsInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1694,6 +1732,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutPaymentAllocationsInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1743,6 +1782,7 @@ export type EmployeeBankAccountUpdateWithoutPaymentAllocationsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1782,6 +1822,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutPaymentAllocationsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1817,6 +1858,7 @@ export type EmployeeBankAccountCreateManyOrganizationInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1849,6 +1891,7 @@ export type EmployeeBankAccountUpdateWithoutOrganizationInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1887,6 +1930,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutOrganizationInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1923,6 +1967,7 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1957,6 +2002,7 @@ export type EmployeeBankAccountCreateManyEmployeeInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -1989,6 +2035,7 @@ export type EmployeeBankAccountUpdateWithoutEmployeeInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2027,6 +2074,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutEmployeeInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2063,6 +2111,7 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2097,6 +2146,7 @@ export type EmployeeBankAccountCreateManyFinancialInstitutionInput = {
   accountNumber: string
   accountNumberLastFour: string
   accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
   currencyCode?: string
   nickname?: string | null
   isPrimary?: boolean
@@ -2129,6 +2179,7 @@ export type EmployeeBankAccountUpdateWithoutFinancialInstitutionInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2167,6 +2218,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutFinancialInstitutionInput =
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2203,6 +2255,7 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionInp
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
   accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2278,6 +2331,7 @@ export type EmployeeBankAccountSelect<ExtArgs extends runtime.Types.Extensions.I
   accountNumber?: boolean
   accountNumberLastFour?: boolean
   accountType?: boolean
+  settlementMethod?: boolean
   currencyCode?: boolean
   nickname?: boolean
   isPrimary?: boolean
@@ -2319,6 +2373,7 @@ export type EmployeeBankAccountSelectCreateManyAndReturn<ExtArgs extends runtime
   accountNumber?: boolean
   accountNumberLastFour?: boolean
   accountType?: boolean
+  settlementMethod?: boolean
   currencyCode?: boolean
   nickname?: boolean
   isPrimary?: boolean
@@ -2357,6 +2412,7 @@ export type EmployeeBankAccountSelectUpdateManyAndReturn<ExtArgs extends runtime
   accountNumber?: boolean
   accountNumberLastFour?: boolean
   accountType?: boolean
+  settlementMethod?: boolean
   currencyCode?: boolean
   nickname?: boolean
   isPrimary?: boolean
@@ -2395,6 +2451,7 @@ export type EmployeeBankAccountSelectScalar = {
   accountNumber?: boolean
   accountNumberLastFour?: boolean
   accountType?: boolean
+  settlementMethod?: boolean
   currencyCode?: boolean
   nickname?: boolean
   isPrimary?: boolean
@@ -2417,7 +2474,7 @@ export type EmployeeBankAccountSelectScalar = {
   archivedAt?: boolean
 }
 
-export type EmployeeBankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "financialInstitutionId" | "bankName" | "routingNumber" | "branchCode" | "branchName" | "accountHolderName" | "accountNumber" | "accountNumberLastFour" | "accountType" | "currencyCode" | "nickname" | "isPrimary" | "isPayrollEnabled" | "isVerified" | "verificationStatus" | "verificationMethod" | "verifiedAt" | "verifiedByUserId" | "effectiveFrom" | "effectiveTo" | "isActive" | "sortOrder" | "dataSource" | "changeReason" | "supersedesAccountId" | "createdByUserId" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["employeeBankAccount"]>
+export type EmployeeBankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "financialInstitutionId" | "bankName" | "routingNumber" | "branchCode" | "branchName" | "accountHolderName" | "accountNumber" | "accountNumberLastFour" | "accountType" | "settlementMethod" | "currencyCode" | "nickname" | "isPrimary" | "isPayrollEnabled" | "isVerified" | "verificationStatus" | "verificationMethod" | "verifiedAt" | "verifiedByUserId" | "effectiveFrom" | "effectiveTo" | "isActive" | "sortOrder" | "dataSource" | "changeReason" | "supersedesAccountId" | "createdByUserId" | "createdAt" | "updatedAt" | "archivedAt", ExtArgs["result"]["employeeBankAccount"]>
 export type EmployeeBankAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -2468,6 +2525,10 @@ export type $EmployeeBankAccountPayload<ExtArgs extends runtime.Types.Extensions
     accountNumber: string
     accountNumberLastFour: string
     accountType: $Enums.BankAccountType
+    /**
+     * ACH = include in bank/ACH export; MANUAL = pay outside ACH (no routing required).
+     */
+    settlementMethod: $Enums.BankSettlementMethod
     currencyCode: string
     nickname: string | null
     /**
@@ -2935,6 +2996,7 @@ export interface EmployeeBankAccountFieldRefs {
   readonly accountNumber: Prisma.FieldRef<"EmployeeBankAccount", 'String'>
   readonly accountNumberLastFour: Prisma.FieldRef<"EmployeeBankAccount", 'String'>
   readonly accountType: Prisma.FieldRef<"EmployeeBankAccount", 'BankAccountType'>
+  readonly settlementMethod: Prisma.FieldRef<"EmployeeBankAccount", 'BankSettlementMethod'>
   readonly currencyCode: Prisma.FieldRef<"EmployeeBankAccount", 'String'>
   readonly nickname: Prisma.FieldRef<"EmployeeBankAccount", 'String'>
   readonly isPrimary: Prisma.FieldRef<"EmployeeBankAccount", 'Boolean'>

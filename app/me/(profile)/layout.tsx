@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { MeProfileTabs } from "@/src/modules/hr/components/me-profile-tabs";
 import { getMeChrome } from "@/src/modules/hr/data/get-me-chrome";
@@ -30,7 +31,10 @@ export default async function MeProfileLayout({
 }: {
   children: ReactNode;
 }) {
-  const chrome = await getMeChrome();
+  const [chrome, assetsEnabled] = await Promise.all([
+    getMeChrome(),
+    isFeatureEnabled("assets"),
+  ]);
   const leadershipRole = chrome.leadershipRole;
 
   return (
@@ -65,7 +69,7 @@ export default async function MeProfileLayout({
           </>
         }
       />
-      <MeProfileTabs />
+      <MeProfileTabs assetsEnabled={assetsEnabled} />
       {children}
       <p className="text-xs text-muted-foreground">
         <Link href="/privacy" className="underline-offset-4 hover:underline">

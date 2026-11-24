@@ -20,6 +20,7 @@ function addUtcDays(value: Date, days: number): Date {
 
 export type OperationalHomeDashboard = {
   userName: string;
+  firstName: string;
   pendingLeaveForMe: {
     id: string;
     requestNumber: string | null;
@@ -38,10 +39,16 @@ export type OperationalHomeDashboard = {
     positionTitle: string;
   }[];
   contractsExpiringCount: number;
+  /** Current contracts ending within 30 days (subset of 90-day window). */
+  contractsExpiringUrgentCount: number;
   currentlyOnLeaveCount: number;
   canApproveLeave: boolean;
   canViewLeave: boolean;
   canViewContracts: boolean;
+  canViewPeople: boolean;
+  canViewPayroll: boolean;
+  canViewAssets: boolean;
+  canViewLifecycle: boolean;
   vacationForfeitureWarning: VacationForfeitureWarning | null;
 };
 
@@ -94,8 +101,23 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
     "contracts.manage",
     "people.manage",
   );
+  const canViewPeople = capabilities.canAny(
+    "people.directory.view",
+    "people.manage",
+  );
+  const canViewPayroll = capabilities.canAny(
+    "payroll.view",
+    "payroll.manage",
+    "payroll.setup",
+  );
+  const canViewAssets = capabilities.canAny("assets.view", "assets.manage");
+  const canViewLifecycle = capabilities.canAny(
+    "people.manage",
+    "people.directory.view",
+  );
 
   const today = startOfUtcDay();
+  const in30Days = addUtcDays(today, 30);
   const in90Days = addUtcDays(today, 90);
   const organizationId =
     user.employee?.organizationId ?? user.organizationId ?? null;
@@ -143,6 +165,7 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
   let pendingLeaveCount = 0;
   let contractsExpiring: ContractExpiringRow[] = [];
   let contractsExpiringCount = 0;
+  let contractsExpiringUrgentCount = 0;
   let currentlyOnLeaveRows: { employeeId: string }[] = [];
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
     null;
@@ -180,7 +203,7 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
         return;
       }
 
-      const [rows, count] = await Promise.all([
+      const [rows, count, urgentCount] = await Promise.all([
         prisma.employmentContract.findMany({
           where: contractsExpiringWhere,
           orderBy: { endDate: "asc" },
@@ -209,10 +232,20 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
           },
         }),
         prisma.employmentContract.count({ where: contractsExpiringWhere }),
+        prisma.employmentContract.count({
+          where: {
+            ...contractsExpiringWhere,
+            endDate: {
+              not: null,
+              lte: in30Days,
+            },
+          },
+        }),
       ]);
 
       contractsExpiring = rows;
       contractsExpiringCount = count;
+      contractsExpiringUrgentCount = urgentCount;
     })(),
     (async () => {
       if (!canCountOnLeave || !organizationId) {
@@ -244,9 +277,14 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
 
   return {
     userName: `${user.firstName} ${user.lastName}`,
+    firstName: user.firstName,
     canApproveLeave,
     canViewLeave,
     canViewContracts,
+    canViewPeople,
+    canViewPayroll,
+    canViewAssets,
+    canViewLifecycle,
     currentlyOnLeaveCount: new Set(
       currentlyOnLeaveRows.map((row) => row.employeeId),
     ).size,
@@ -260,6 +298,7 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
       endDate: request.endDate.toISOString().slice(0, 10),
     })),
     contractsExpiringCount,
+    contractsExpiringUrgentCount,
     contractsExpiring: contractsExpiring
       .filter((contract) => contract.endDate)
       .map((contract) => {

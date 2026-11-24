@@ -3,17 +3,13 @@ import { readFile } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { storedFileContentDisposition } from "@/src/lib/stored-file";
 import { resolveEmployeeFileAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-employee-file-attachment";
 
 export const dynamic = "force-dynamic";
 
-function contentDisposition(fileName: string): string {
-  const safe = fileName.replace(/["\r\n]/g, "_");
-  return `attachment; filename="${safe}"`;
-}
-
 export async function GET(
-  _request: Request,
+  request: Request,
   context: {
     params: Promise<{
       id: string;
@@ -67,7 +63,10 @@ export async function GET(
       headers: {
         "Content-Type": training.mimeType || "application/octet-stream",
         "Content-Length": String(training.fileSize ?? bytes.byteLength),
-        "Content-Disposition": contentDisposition(training.fileName),
+        "Content-Disposition": storedFileContentDisposition(
+          training.fileName,
+          request,
+        ),
         "Cache-Control": "private, no-store",
       },
     });

@@ -5,6 +5,10 @@ import {
   isLeavePeriodStarted,
   splitLeaveTakenForDisplay,
 } from "@/src/modules/hr/lib/leave-balance-math";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 12;
 
@@ -141,7 +145,7 @@ async function attachLeaveSummaries(
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
       employeeId: { in: employeeIds },
-      contract: { isCurrent: true },
+      contract: liveEmploymentContractWhere,
     },
     select: {
       employeeId: true,
@@ -356,16 +360,16 @@ export async function getContractLeaveBalances(
 ): Promise<ContractLeaveBalanceRecord[]> {
   const asOf = new Date();
 
-  // Only the current employment contract drives leave balance display.
+  await reconcileEmploymentContractsForEmployee(options.employeeId);
+
+  // Only the live ACTIVE employment contract drives leave balance display.
   // Amended / renewed predecessors are marked `isCurrent: false` + SUPERSEDED
   // and retain historical balance rows in the DB — hide those from this UI.
   const [balances, approvedRequests] = await Promise.all([
     prisma.employeeLeaveBalance.findMany({
       where: {
         employeeId: options.employeeId,
-        contract: {
-          isCurrent: true,
-        },
+        contract: liveEmploymentContractWhere,
       },
       orderBy: [
         {
@@ -418,9 +422,7 @@ export async function getContractLeaveBalances(
       where: {
         employeeId: options.employeeId,
         status: LeaveRequestStatus.APPROVED,
-        contract: {
-          isCurrent: true,
-        },
+        contract: liveEmploymentContractWhere,
       },
       select: {
         leaveBalanceId: true,

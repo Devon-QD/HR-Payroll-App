@@ -5,6 +5,10 @@ import {
   VACATION_LEAVE_TYPE_CODE,
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type VacationForfeitureWarning = VacationForfeitureAlert & {
   message: string;
@@ -15,11 +19,13 @@ export async function getVacationForfeitureWarningForEmployee(
   employeeId: string,
   asOf: Date = new Date(),
 ): Promise<VacationForfeitureWarning | null> {
+  await reconcileEmploymentContractsForEmployee(employeeId);
+
   const [vacationBalance, currentContract] = await Promise.all([
     prisma.employeeLeaveBalance.findFirst({
       where: {
         employeeId,
-        contract: { isCurrent: true },
+        contract: liveEmploymentContractWhere,
         leaveType: {
           code: VACATION_LEAVE_TYPE_CODE,
           isActive: true,
@@ -30,7 +36,7 @@ export async function getVacationForfeitureWarningForEmployee(
     prisma.employmentContract.findFirst({
       where: {
         employeeId,
-        isCurrent: true,
+        ...liveEmploymentContractWhere,
       },
       select: { endDate: true },
       orderBy: { startDate: "desc" },

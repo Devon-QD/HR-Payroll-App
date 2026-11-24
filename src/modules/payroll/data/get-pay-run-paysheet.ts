@@ -8,7 +8,36 @@ import {
   buildPaysheetWorkbookData,
   type PayRunPaysheetWorkbookData,
 } from "@/src/modules/payroll/lib/paysheet-export-data";
+import { expandPaysheetRowByContractPeriods } from "@/src/modules/payroll/lib/paysheet-contract-period-rows";
 import { extractEmployerNisFromSnapshot } from "@/src/modules/payroll/lib/statutory-remittance";
+import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+
+function extractCoverageNoteFromSnapshot(snapshot: unknown): string | null {
+  const parsed = parsePayslipSnapshot(snapshot);
+  if (!parsed) {
+    return null;
+  }
+
+  const fromNotes =
+    parsed.payslip.notes.find(
+      (note) =>
+        /split across/i.test(note) ||
+        /unpaid gap/i.test(note) ||
+        /contract segment/i.test(note),
+    ) ?? null;
+  if (fromNotes) {
+    return fromNotes;
+  }
+
+  const salaryLines = parsed.payslip.earnings.filter((line) =>
+    /^base salary\b/i.test(line.label),
+  );
+  if (salaryLines.length <= 1) {
+    return salaryLines[0]?.detail ?? null;
+  }
+
+  return `${salaryLines.length} contract salary segments in this period.`;
+}
 
 export type { PayRunPaysheetWorkbookData };
 
@@ -17,6 +46,8 @@ export type PayRunPaysheetRow = {
   employeeName: string;
   departmentName: string | null;
   jobTitle: string | null;
+  /** Contract-segment coverage summary from the payslip snapshot, when present. */
+  coverageNote: string | null;
   baseSalary: number;
   allowancesTotal: number;
   grossPay: number;
@@ -94,7 +125,7 @@ type PayslipSelectRow = {
 };
 
 function mapPayslipRows(payslips: PayslipSelectRow[]): PayRunPaysheetRow[] {
-  return payslips.map((slip) => {
+  return payslips.flatMap((slip) => {
     const paye = money(slip.payeAmount);
     const nisEmployee = money(slip.nisEmployeeAmount);
     const healthSurcharge = money(slip.healthSurchargeAmount);
@@ -106,11 +137,12 @@ function mapPayslipRows(payslips: PayslipSelectRow[]): PayRunPaysheetRow[] {
 
     const nisEmployer = extractEmployerNisFromSnapshot(slip.snapshot);
 
-    return {
+    const baseRow: PayRunPaysheetRow = {
       employeeNumber: slip.employeeNumber,
       employeeName: slip.employeeName,
       departmentName: slip.departmentName,
       jobTitle: slip.jobTitle,
+      coverageNote: extractCoverageNoteFromSnapshot(slip.snapshot),
       baseSalary: money(slip.baseSalary),
       allowancesTotal: money(slip.allowancesTotal),
       grossPay: money(slip.grossPay),
@@ -126,6 +158,8 @@ function mapPayslipRows(payslips: PayslipSelectRow[]): PayRunPaysheetRow[] {
       isExcluded: !isPayslipIncludedInRun(slip.status),
       exclusionReason: slip.exclusionReason,
     };
+
+    return expandPaysheetRowByContractPeriods(baseRow, slip.snapshot);
   });
 }
 
@@ -180,6 +214,11 @@ function buildPaysheetDataFromRun(
   );
 
   const isPreview = run.status === "DRAFT" || run.status === "APPROVED";
+  const includedEmployeeCount = new Set(rows.map((row) => row.employeeNumber))
+    .size;
+  const excludedEmployeeCount = new Set(
+    excludedRows.map((row) => row.employeeNumber),
+  ).size;
 
   return {
     payRunId: run.id,
@@ -194,8 +233,8 @@ function buildPaysheetDataFromRun(
     periodStart: run.payrollPeriod.periodStart.toISOString().slice(0, 10),
     periodEnd: run.payrollPeriod.periodEnd.toISOString().slice(0, 10),
     isPreview,
-    includedCount: rows.length,
-    excludedCount: excludedRows.length,
+    includedCount: includedEmployeeCount,
+    excludedCount: excludedEmployeeCount,
     rows,
     excludedRows,
     totals,

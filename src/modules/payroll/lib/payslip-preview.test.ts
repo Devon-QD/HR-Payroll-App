@@ -9,6 +9,7 @@ import {
   distributeNetToBanks,
   formatPayslipPeriodLabel,
   getPreviousPayslipPeriod,
+  isPayslipEarningsTableLine,
   maskAccountNumber,
   notesForPayslipDisplay,
   payslipLineDetailForDisplay,
@@ -117,16 +118,54 @@ describe("applyFixedBankAllocations", () => {
         accountNumberMasked: "••••7777",
         amount: 2_000,
         kind: "FIXED",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
       {
         bankName: "Primary Bank",
         accountNumberMasked: "••••3333",
         amount: 8_000,
         kind: "REMAINDER",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
     ]);
+  });
+
+  it("labels manual destinations clearly without a fake account mask", () => {
+    const { deductions, lines } = applyFixedBankAllocations({
+      availableAfterStatutory: 10_000,
+      accounts: [
+        {
+          bankName: "Primary Bank",
+          accountNumber: "111122223333",
+          amount: null,
+          isPrimary: true,
+        },
+        {
+          bankName: "PSCU Credit Union",
+          accountNumber: "MANUAL",
+          amount: 9_300,
+          isPrimary: false,
+          settlementMethod: "MANUAL",
+        },
+      ],
+    });
+
+    expect(deductions).toEqual([
+      {
+        label: "Manual payment — PSCU Credit Union",
+        amount: 9_300,
+        detail: "Paid outside ACH",
+      },
+    ]);
+    expect(lines[0]).toMatchObject({
+      bankName: "PSCU Credit Union",
+      amount: 9_300,
+      kind: "FIXED",
+      settlementMethod: "MANUAL",
+      accountNumberMasked: "",
+    });
   });
 
   it("clamps when fixed amounts exceed available pay", () => {
@@ -184,14 +223,16 @@ describe("distributeNetToBanks", () => {
         accountNumberMasked: "••••7777",
         amount: 2_000,
         kind: "FIXED",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
       {
         bankName: "Primary Bank",
         accountNumberMasked: "••••3333",
         amount: 8_000,
         kind: "REMAINDER",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
     ]);
   });
@@ -232,6 +273,37 @@ describe("payslipLineDetailForDisplay", () => {
     expect(
       payslipLineDetailForDisplay("Class XVI · 169.50/wk × 5"),
     ).toBe("Class XVI · 169.50/wk × 5");
+  });
+});
+
+describe("isPayslipEarningsTableLine", () => {
+  it("keeps multiple base-salary lines visible when a month has split contracts", () => {
+    const earnings = [
+      {
+        label: "Base salary — Business Operations Assistant I",
+        amount: 1495.05,
+        detail: "1–9 Oct 2026 · 9 of 31 days · monthly rate 5150.00",
+      },
+      {
+        label: "Base salary — Clerical Assistant",
+        amount: 2726.1,
+        detail: "19–31 Oct 2026 · 13 of 31 days · monthly rate 6500.00",
+      },
+      { label: "Travelling", amount: 200 },
+    ];
+
+    expect(isPayslipEarningsTableLine(earnings[0]!, earnings)).toBe(true);
+    expect(isPayslipEarningsTableLine(earnings[1]!, earnings)).toBe(true);
+    expect(isPayslipEarningsTableLine(earnings[2]!, earnings)).toBe(false);
+  });
+
+  it("hides a single base-salary line from the earnings table", () => {
+    const earnings = [
+      { label: "Base salary — Engineer", amount: 30_000 },
+      { label: "Bonus", amount: 500 },
+    ];
+    expect(isPayslipEarningsTableLine(earnings[0]!, earnings)).toBe(false);
+    expect(isPayslipEarningsTableLine(earnings[1]!, earnings)).toBe(true);
   });
 });
 
@@ -333,14 +405,16 @@ describe("assemblePayslipPreview", () => {
         accountNumberMasked: "••••7766",
         amount: 500,
         kind: "FIXED",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
       {
         bankName: "Republic Bank",
         accountNumberMasked: "••••7890",
         amount: preview.netPay,
         kind: "REMAINDER",
-      accountType: null,
+        accountType: null,
+        settlementMethod: "ACH",
       },
     ]);
   });
@@ -610,6 +684,176 @@ describe("assemblePayslipPreview", () => {
     expect(preview.earnings.map((line) => line.label)).toContain("Overtime");
     expect(preview.deductions.map((line) => line.label)).toContain(
       "Correction deduction",
+    );
+  });
+
+  it("excludes unpaid-gap Mondays from NIS and Health when coverage ranges are set", () => {
+    // October 2026: Mondays 5, 12, 19, 26. Hajaar-style gap drops 12 Oct → 3 weeks.
+    const preview = assemblePayslipPreview({
+      employee: {
+        id: "emp-gap",
+        employeeNumber: "E-GAP",
+        displayName: "Gap Example",
+        dateOfBirth: "1990-01-15",
+      },
+      currency: "TTD",
+      payFrequency: "MONTHLY",
+      paymentMethod: "CASH",
+      asOf: new Date("2026-10-15T12:00:00.000Z"),
+      periodStart: new Date("2026-10-01T12:00:00.000Z"),
+      periodEnd: new Date("2026-10-31T12:00:00.000Z"),
+      contributionCoverageRanges: [
+        { startDate: "2026-10-01", endDate: "2026-10-09" },
+        { startDate: "2026-10-19", endDate: "2026-10-31" },
+      ],
+      earnings: [
+        {
+          label: "Base salary",
+          amount: 30_000,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_SALARY",
+        },
+      ],
+      bankAccounts: [],
+      readiness: { isReady: true, blockingIssues: [] },
+      nisClasses: TT_NIS_2026_CLASSES,
+      payeConfig: TT_PAYE_2026_CONFIG,
+      healthConfig: TT_HEALTH_SURCHARGE_2026,
+    });
+
+    expect(preview.nis?.weeksInPeriod).toBe(3);
+    expect(preview.nis?.employeeWeekly).toBe(169.5);
+    expect(preview.nis?.employeeMonthly).toBe(508.5);
+    expect(preview.nis?.employerMonthly).toBe(1_017);
+    expect(preview.health?.weeksInPeriod).toBe(3);
+    expect(preview.health?.weeklyAmount).toBe(8.25);
+    expect(preview.health?.periodAmount).toBe(24.75);
+    expect(
+      preview.deductions.find((line) => line.label === "Health Surcharge")
+        ?.detail,
+    ).toBe("Standard 8.25/wk × 3");
+    expect(preview.notes).toEqual(
+      expect.arrayContaining([
+        "Unpaid gap days excluded from NIS and Health contribution weeks.",
+      ]),
+    );
+  });
+
+  it("resolves NIS class per contract period from period earnings", () => {
+    // Hajaar-style: ~1495 (Class II) × 1 week + ~2726 (Class IV) × 2 weeks.
+    const preview = assemblePayslipPreview({
+      employee: {
+        id: "emp-seg-nis",
+        employeeNumber: "E-SEG",
+        displayName: "Segment NIS",
+        dateOfBirth: "1990-01-15",
+      },
+      currency: "TTD",
+      payFrequency: "MONTHLY",
+      paymentMethod: "CASH",
+      asOf: new Date("2026-10-15T12:00:00.000Z"),
+      periodStart: new Date("2026-10-01T12:00:00.000Z"),
+      periodEnd: new Date("2026-10-31T12:00:00.000Z"),
+      contributionCoverageRanges: [
+        { startDate: "2026-10-01", endDate: "2026-10-09" },
+        { startDate: "2026-10-19", endDate: "2026-10-31" },
+      ],
+      nisCoverageSegments: [
+        {
+          startDate: "2026-10-01",
+          endDate: "2026-10-09",
+          taxableEarnings: 1495.05,
+        },
+        {
+          startDate: "2026-10-19",
+          endDate: "2026-10-31",
+          taxableEarnings: 2726.1,
+        },
+      ],
+      earnings: [
+        {
+          label: "Base salary — period 1",
+          amount: 1495.05,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_SALARY",
+        },
+        {
+          label: "Base salary — period 2",
+          amount: 2726.1,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_SALARY",
+        },
+      ],
+      bankAccounts: [],
+      readiness: { isReady: true, blockingIssues: [] },
+      nisClasses: TT_NIS_2026_CLASSES,
+      payeConfig: TT_PAYE_2026_CONFIG,
+      healthConfig: TT_HEALTH_SURCHARGE_2026,
+    });
+
+    expect(preview.nisSegmentContributions).toHaveLength(2);
+    expect(preview.nisSegmentContributions?.[0]?.contribution.classCode).toBe(
+      "II",
+    );
+    expect(preview.nisSegmentContributions?.[0]?.weeksInPeriod).toBe(1);
+    expect(preview.nisSegmentContributions?.[1]?.contribution.classCode).toBe(
+      "IV",
+    );
+    expect(preview.nisSegmentContributions?.[1]?.weeksInPeriod).toBe(2);
+    expect(preview.nis?.weeksInPeriod).toBe(3);
+    expect(preview.nis?.employeeMonthly).toBe(21.3 + 37 * 2);
+    expect(preview.nis?.employerMonthly).toBe(42.6 + 74 * 2);
+    expect(preview.notes).toEqual(
+      expect.arrayContaining([
+        "NIS by contract period (mixed classes) — each period uses its own earnings class.",
+      ]),
+    );
+    expect(
+      preview.deductions.find((line) => line.label === "NIS (employee)")
+        ?.detail,
+    ).toBe("21.30×1 + 37.00×2");
+  });
+
+  it("keeps full-period Mondays when coverage ranges span the whole month", () => {
+    const preview = assemblePayslipPreview({
+      employee: {
+        id: "emp-full-cover",
+        employeeNumber: "E-FULL",
+        displayName: "Full Cover",
+        dateOfBirth: "1990-01-15",
+      },
+      currency: "TTD",
+      payFrequency: "MONTHLY",
+      paymentMethod: "CASH",
+      asOf: new Date("2026-07-16T12:00:00.000Z"),
+      contributionCoverageRanges: [
+        { startDate: "2026-07-01", endDate: "2026-07-31" },
+      ],
+      earnings: [
+        {
+          label: "Base salary",
+          amount: 30_000,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_SALARY",
+        },
+      ],
+      bankAccounts: [],
+      readiness: { isReady: true, blockingIssues: [] },
+      nisClasses: TT_NIS_2026_CLASSES,
+      payeConfig: TT_PAYE_2026_CONFIG,
+      healthConfig: TT_HEALTH_SURCHARGE_2026,
+    });
+
+    expect(preview.nis?.weeksInPeriod).toBe(4);
+    expect(preview.health?.weeksInPeriod).toBe(4);
+    expect(preview.notes).not.toEqual(
+      expect.arrayContaining([
+        "Unpaid gap days excluded from NIS and Health contribution weeks.",
+      ]),
     );
   });
 

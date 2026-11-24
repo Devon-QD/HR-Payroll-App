@@ -161,8 +161,11 @@ export function EmployeePriorEmploymentForm({
   }
 
   return (
-    <PageShell size="lg" className="min-w-0 pt-0 sm:pt-0 md:pt-0 lg:pt-0">
-      <div className="min-w-0 space-y-6">
+    <PageShell
+      id="prior-employment"
+      size="lg"
+      className="min-w-0 scroll-mt-28 pt-0 sm:pt-0 md:pt-0 lg:pt-0"
+    >      <div className="min-w-0 space-y-6">
         <div className="min-w-0 space-y-1">
           <SectionHeading>
             Prior employment YTD · {prior.taxYear}

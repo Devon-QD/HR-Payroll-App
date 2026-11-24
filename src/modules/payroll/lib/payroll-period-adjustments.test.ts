@@ -21,8 +21,8 @@ describe("calculateCalendarProration", () => {
 
     expect(result.periodDays).toBe(31);
     expect(result.workedDays).toBe(16);
-    expect(result.factor).toBe(0.5161);
-    expect(prorateMoney(31_000, result.factor)).toBe(15_999.1);
+    expect(result.factor).toBe(16 / 31);
+    expect(prorateMoney(31_000, result.factor)).toBe(16_000);
   });
 
   it("pro-rates a leaver terminated mid-month by calendar days worked", () => {
@@ -34,8 +34,8 @@ describe("calculateCalendarProration", () => {
 
     expect(result.periodDays).toBe(31);
     expect(result.workedDays).toBe(10);
-    expect(result.factor).toBe(0.3226);
-    expect(prorateMoney(31_000, result.factor)).toBe(10_000.6);
+    expect(result.factor).toBe(10 / 31);
+    expect(prorateMoney(31_000, result.factor)).toBe(10_000);
   });
 });
 
@@ -126,7 +126,7 @@ describe("resolveContractPaySegments", () => {
     expect(result.segments[0]?.contractId).toBe("current");
     expect(result.segments[0]?.days).toBe(16);
     expect(result.segments[0]?.baseSalary).toBe(30_000);
-    expect(prorateMoney(30_000, result.segments[0]!.factor)).toBe(15_483);
+    expect(prorateMoney(30_000, result.segments[0]!.factor)).toBe(15_483.88);
   });
 
   it("pays the prior superseded rate for days before a mid-month amendment", () => {
@@ -167,7 +167,107 @@ describe("resolveContractPaySegments", () => {
     ]);
     expect(result.segments[0]?.days).toBe(15);
     expect(result.segments[1]?.days).toBe(16);
-    expect(prorateMoney(20_000, result.segments[0]!.factor)).toBe(9_678);
-    expect(prorateMoney(30_000, result.segments[1]!.factor)).toBe(15_483);
+    expect(prorateMoney(20_000, result.segments[0]!.factor)).toBe(9_677.42);
+    expect(prorateMoney(30_000, result.segments[1]!.factor)).toBe(15_483.88);
+  });
+});
+
+describe("resolveContractPaySegments unpaid gaps", () => {
+  const octoberStart = new Date("2026-10-01T12:00:00.000Z");
+  const octoberEnd = new Date("2026-10-31T12:00:00.000Z");
+
+  it("pays two non-overlapping rates and leaves mid-month gap unpaid (Hajaar-style)", () => {
+    const result = resolveContractPaySegments({
+      periodStart: octoberStart,
+      periodEnd: octoberEnd,
+      employeeHireDate: "2026-07-01",
+      contracts: [
+        {
+          id: "term-a",
+          contractNumber: "CON-00043",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-10-01",
+          endDate: "2026-10-09",
+          baseSalary: 5_150,
+          jobTitle: "Business Operations Assistant I",
+          currency: "TTD",
+          allowances: [],
+        },
+        {
+          id: "term-b",
+          contractNumber: "CON-00044",
+          isCurrent: false,
+          status: "ACTIVE",
+          startDate: "2026-10-19",
+          endDate: "2029-10-18",
+          baseSalary: 6_500,
+          jobTitle: "Clerical Assistant",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+
+    expect(result.periodDays).toBe(31);
+    expect(result.segments).toHaveLength(2);
+    expect(result.segments.map((segment) => segment.contractId)).toEqual([
+      "term-a",
+      "term-b",
+    ]);
+    expect(result.segments.map((segment) => segment.jobTitle)).toEqual([
+      "Business Operations Assistant I",
+      "Clerical Assistant",
+    ]);
+    expect(result.segments[0]?.days).toBe(9);
+    expect(result.segments[1]?.days).toBe(13);
+    expect(prorateMoney(5_150, 18 / 31)).toBe(2_990.33);
+    expect(prorateMoney(6_500, 6 / 31)).toBe(1_258.07);
+    expect(result.workedDays).toBe(22);
+    expect(result.unpaidGapDays).toBe(9);
+    expect(prorateMoney(5_150, result.segments[0]!.factor)).toBe(1_495.17);
+    expect(prorateMoney(6_500, result.segments[1]!.factor)).toBe(2_725.81);
+    expect(result.segments[0]?.detail).toContain("CON-00043");
+    expect(result.segments[1]?.detail).toContain("CON-00044");
+    expect(result.detail).toMatch(/unpaid gap/i);
+  });
+
+  it("uses an expired prior segment when the live term starts later in the month", () => {
+    const result = resolveContractPaySegments({
+      periodStart: octoberStart,
+      periodEnd: octoberEnd,
+      employeeHireDate: "2026-07-01",
+      contracts: [
+        {
+          id: "expired",
+          contractNumber: "CON-00043",
+          isCurrent: false,
+          status: "EXPIRED",
+          startDate: "2026-10-01",
+          endDate: "2026-10-09",
+          baseSalary: 5_150,
+          jobTitle: "Clerical Assistant",
+          currency: "TTD",
+          allowances: [],
+        },
+        {
+          id: "live",
+          contractNumber: "CON-00044",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-10-19",
+          endDate: "2029-10-18",
+          baseSalary: 6_500,
+          jobTitle: "Clerical Assistant",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+
+    expect(result.segments).toHaveLength(2);
+    expect(result.segments[0]?.contractId).toBe("expired");
+    expect(result.segments[1]?.contractId).toBe("live");
+    expect(result.unpaidGapDays).toBe(9);
   });
 });

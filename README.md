@@ -30,6 +30,14 @@ npm test
 npm run build
 ```
 
+### Payslip ZIP download (individual PDFs)
+
+Batch “Download ZIP · individual PDFs” on a posted pay run uses Playwright Chromium to render each payslip print page. After `npm install`, install the browser once:
+
+```bash
+npx playwright install chromium
+```
+
 ## Background jobs (ops)
 
 Jobs cover email delivery, correspondence ack reminders, contract expiry, vacation forfeiture, and retention archives.

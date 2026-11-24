@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { HubMetricTile } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   createMonthlyPayPeriod,
@@ -113,15 +114,12 @@ export function CreatePayPeriodForm({
               )}
             </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Ready in selected group</p>
-              <p className="text-2xl font-semibold">{readyCount}</p>
-              <p className="text-xs text-muted-foreground">
-                Only payroll-ready people in{" "}
-                {selectedOption?.label.toLowerCase() ?? "this group"} are
-                included.
-              </p>
-            </div>
+            <HubMetricTile
+              label="Ready in selected group"
+              value={readyCount}
+              hint={`Only payroll-ready people in ${selectedOption?.label.toLowerCase() ?? "this group"} are included.`}
+              icon={CalendarDays}
+            />
           </div>
 
           <div className="mt-6 space-y-3">

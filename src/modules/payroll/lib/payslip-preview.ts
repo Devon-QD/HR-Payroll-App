@@ -12,12 +12,19 @@ import {
   computeHealthSurcharge,
   type HealthSurchargeConfigInput,
 } from "@/src/modules/payroll/lib/health-surcharge";
-import { countMondaysInRange } from "@/src/modules/payroll/lib/contribution-weeks";
+import {
+  countMondaysCoveredByRanges,
+  countMondaysInRange,
+} from "@/src/modules/payroll/lib/contribution-weeks";
 import type { NisContributionResult } from "@/src/modules/payroll/lib/nis-contribution";
 import {
   computeEmployeeNisStatutory,
   type NisEarningsClassInput,
 } from "@/src/modules/payroll/lib/nis-contribution";
+import {
+  computeNisByCoverageSegments,
+  type NisCoverageSegmentResult,
+} from "@/src/modules/payroll/lib/nis-coverage-segments";
 import type { NisClassZRateInput } from "@/src/modules/payroll/lib/nis-class-z";
 import type {
   NisContributionCategory,
@@ -28,6 +35,10 @@ import {
   computePayeContribution,
   type PayeTaxConfigInput,
 } from "@/src/modules/payroll/lib/paye-contribution";
+import type { PayslipContractPeriodBreakdown } from "@/src/modules/payroll/lib/payslip-contract-periods";
+
+export type { PayslipContractPeriodBreakdown };
+export type { NisCoverageSegmentResult };
 import { computeCumulativePayeContribution } from "@/src/modules/payroll/lib/cumulative-paye";
 import {
   computeTaxYearPeriodPaye,
@@ -87,8 +98,31 @@ export function findPayslipMetaAllowanceAmount(
       : kind === "travel"
         ? PAYSLIP_META_TRAVEL_HINTS
         : PAYSLIP_META_PHONE_HINTS;
-  const match = earnings.find((line) => labelMatchesHints(line.label, hints));
-  return match?.amount;
+  const matches = earnings.filter((line) =>
+    labelMatchesHints(line.label, hints),
+  );
+  if (matches.length === 0) {
+    return undefined;
+  }
+  // Multiple base-salary lines (split contract month) — sum for the header total.
+  return matches.reduce((sum, line) => sum + line.amount, 0);
+}
+
+/** When a month has several salary lines, keep them visible in the earnings table. */
+export function isPayslipEarningsTableLine(
+  line: PayslipLineItem,
+  earnings: PayslipLineItem[],
+): boolean {
+  const salaryLineCount = earnings.filter((entry) =>
+    labelMatchesHints(entry.label, PAYSLIP_META_SALARY_HINTS),
+  ).length;
+  if (
+    salaryLineCount > 1 &&
+    labelMatchesHints(line.label, PAYSLIP_META_SALARY_HINTS)
+  ) {
+    return true;
+  }
+  return !isPayslipMetaAllowanceLine(line);
 }
 
 export type PayslipBankLine = {
@@ -103,6 +137,8 @@ export type PayslipBankLine = {
   kind: "FIXED" | "PERCENTAGE" | "REMAINDER";
   /** SAVINGS | CHEQUING when known — used by disbursement export fallback. */
   accountType?: string | null;
+  /** MANUAL destinations are paid outside ACH. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
 };
 
 export type PayslipEarningInput = {
@@ -134,6 +170,8 @@ export type PayslipBankAccountInput = {
   /** Used when postNetSplitEnabled. */
   allocationKind?: "FIXED" | "PERCENTAGE" | "REMAINDER";
   priority?: number;
+  /** MANUAL = paid outside ACH; shown as a clear deduction line. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
 };
 
 export type AssemblePayslipPreviewInput = {
@@ -152,6 +190,23 @@ export type AssemblePayslipPreviewInput = {
   asOf?: Date;
   periodStart?: Date;
   periodEnd?: Date;
+  /**
+   * Contract pay segments for the period. When provided, NIS and Health weeks
+   * count only Mondays covered by at least one segment (weeks worked). Health
+   * still uses the standard weekly rate. When omitted, both count every Monday
+   * in the period.
+   */
+  contributionCoverageRanges?: Array<{ startDate: string; endDate: string }>;
+  /**
+   * When provided, NIS class is resolved per segment from that segment’s
+   * taxable earnings × Mondays covered by the segment (then summed).
+   * Non-contract taxable (variables) is weight-allocated across segments.
+   */
+  nisCoverageSegments?: Array<{
+    startDate: string;
+    endDate: string;
+    taxableEarnings: number;
+  }>;
   earnings: PayslipEarningInput[];
   deductions?: PayslipDeductionInput[];
   bankAccounts: PayslipBankAccountInput[];
@@ -237,11 +292,24 @@ export type PayslipPreview = {
   employerContributions: PayslipLineItem[];
   bankDistribution: PayslipBankLine[] | null;
   nis: NisContributionResult | null;
+  /**
+   * Per-segment NIS when `nisCoverageSegments` drove the calculation.
+   * Used to stamp real EE/ER amounts onto contract period cards / NIS sheet.
+   */
+  nisSegmentContributions?: NisCoverageSegmentResult[];
   paye: PayeContributionResult | null;
   health: HealthSurchargeResult | null;
   readiness: PayrollReadinessResult;
   warnings: string[];
   notes: string[];
+  /**
+   * When a month spans multiple contracts (or a break), each paid segment is
+   * listed here with salary and statutory amounts (NIS per segment; PAYE/Health
+   * allocated by taxable weight).
+   */
+  contractPeriods?: PayslipContractPeriodBreakdown[];
+  /** Calendar days in the pay period with no contract coverage (unpaid). */
+  unpaidGapDays?: number;
 };
 
 const PAYSLIP_PERIOD_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
@@ -340,10 +408,44 @@ export function toMonthlyPeriodAmount(
 
 export function maskAccountNumber(accountNumber: string): string {
   const trimmed = accountNumber.trim();
+  if (!trimmed || trimmed.toUpperCase() === "MANUAL") {
+    return "";
+  }
   if (trimmed.length <= 4) {
     return trimmed;
   }
   return `••••${trimmed.slice(-4)}`;
+}
+
+/** Payslip deduction label for a fixed/percentage payment allocation. */
+export function paymentAllocationDeductionLabel(input: {
+  bankName: string;
+  settlementMethod?: "ACH" | "MANUAL" | null;
+}): string {
+  const name = input.bankName.trim() || "Payment destination";
+  if (input.settlementMethod === "MANUAL") {
+    return `Manual payment — ${name}`;
+  }
+  return `Bank transfer — ${name}`;
+}
+
+export function paymentAllocationDeductionDetail(input: {
+  accountNumber: string;
+  settlementMethod?: "ACH" | "MANUAL" | null;
+}): string | undefined {
+  if (input.settlementMethod === "MANUAL") {
+    return "Paid outside ACH";
+  }
+  const masked = maskAccountNumber(input.accountNumber);
+  return masked || undefined;
+}
+
+/** Fixed/manual payment allocation lines shown in the deductions section. */
+export function isPaymentAllocationDeduction(line: PayslipLineItem): boolean {
+  return (
+    line.label.startsWith("Bank transfer —") ||
+    line.label.startsWith("Manual payment —")
+  );
 }
 
 function getTrinidadMonthParts(referenceDate: Date): {
@@ -508,9 +610,15 @@ export function applyFixedBankAllocations(input: {
     const paidAmount = fromCents(paidCents);
 
     deductions.push({
-      label: `Bank transfer — ${account.bankName}`,
+      label: paymentAllocationDeductionLabel({
+        bankName: account.bankName,
+        settlementMethod: account.settlementMethod,
+      }),
       amount: paidAmount,
-      detail: maskAccountNumber(account.accountNumber),
+      detail: paymentAllocationDeductionDetail({
+        accountNumber: account.accountNumber,
+        settlementMethod: account.settlementMethod,
+      }),
     });
 
     lines.push({
@@ -519,6 +627,7 @@ export function applyFixedBankAllocations(input: {
       amount: paidAmount,
       kind: "FIXED",
       accountType: account.accountType ?? null,
+      settlementMethod: account.settlementMethod ?? "ACH",
     });
   }
 
@@ -537,6 +646,7 @@ export function applyFixedBankAllocations(input: {
     amount: primaryRemainder,
     kind: "REMAINDER",
     accountType: primary.accountType ?? null,
+    settlementMethod: primary.settlementMethod ?? "ACH",
   });
 
   return { deductions, lines, primaryRemainder, warnings };
@@ -629,6 +739,7 @@ export function assemblePayslipPreview(
   const monthlyTaxableEarnings = fromCents(monthlyTaxableEarningsCents);
 
   let nis: NisContributionResult | null = null;
+  let nisSegmentContributions: NisCoverageSegmentResult[] = [];
   let paye: PayeContributionResult | null = null;
   let health: HealthSurchargeResult | null = null;
 
@@ -637,24 +748,87 @@ export function assemblePayslipPreview(
   const exemptFromHealthSurcharge = input.exemptFromHealthSurcharge ?? false;
 
   if (monthlyTaxableEarnings > 0) {
-    const contributionWeeks = countMondaysInRange(periodStart, periodEnd);
+    const calendarContributionWeeks = countMondaysInRange(
+      periodStart,
+      periodEnd,
+    );
+    const contributionWeeks =
+      input.contributionCoverageRanges != null
+        ? countMondaysCoveredByRanges(
+            periodStart,
+            periodEnd,
+            input.contributionCoverageRanges,
+          )
+        : calendarContributionWeeks;
+
+    if (
+      input.contributionCoverageRanges != null &&
+      contributionWeeks < calendarContributionWeeks
+    ) {
+      notes.push(
+        "Unpaid gap days excluded from NIS and Health contribution weeks.",
+      );
+    }
 
     if (input.nisClasses.length > 0) {
-      nis = computeEmployeeNisStatutory({
-        monthlySalary: monthlyTaxableEarnings,
-        classes: input.nisClasses,
-        classZRates: input.classZRates ?? [],
-        weeksInPeriod: contributionWeeks,
-        dateOfBirth: input.employee.dateOfBirth,
-        asOf: periodEnd,
-        exemptFromNis,
-        receivingNisRetirementBenefit:
-          input.receivingNisRetirementBenefit ?? false,
-        categoryOverride: input.nisCategoryOverride,
-        overrideEffectiveFrom: input.nisOverrideEffectiveFrom,
-        overrideEffectiveTo: input.nisOverrideEffectiveTo,
-        eligibilityConfig: input.nisEligibilityConfig,
-      });
+      if (
+        input.nisCoverageSegments != null &&
+        input.nisCoverageSegments.length > 0
+      ) {
+        const segmentTaxableTotal = roundToCents(
+          input.nisCoverageSegments.reduce(
+            (sum, segment) => sum + Math.max(0, segment.taxableEarnings),
+            0,
+          ),
+        );
+        const extraTaxable = roundToCents(
+          Math.max(0, monthlyTaxableEarnings - segmentTaxableTotal),
+        );
+        const bySegment = computeNisByCoverageSegments({
+          periodStart,
+          periodEnd,
+          segments: input.nisCoverageSegments,
+          extraTaxable,
+          classes: input.nisClasses,
+          classZRates: input.classZRates ?? [],
+          dateOfBirth: input.employee.dateOfBirth,
+          asOf: periodEnd,
+          exemptFromNis,
+          receivingNisRetirementBenefit:
+            input.receivingNisRetirementBenefit ?? false,
+          categoryOverride: input.nisCategoryOverride,
+          overrideEffectiveFrom: input.nisOverrideEffectiveFrom,
+          overrideEffectiveTo: input.nisOverrideEffectiveTo,
+          eligibilityConfig: input.nisEligibilityConfig,
+        });
+        nis = bySegment.aggregate;
+        nisSegmentContributions = bySegment.segments;
+        if (bySegment.mixedClasses) {
+          notes.push(
+            "NIS by contract period (mixed classes) — each period uses its own earnings class.",
+          );
+        } else if (input.nisCoverageSegments.length > 1) {
+          notes.push(
+            "NIS by contract period — contribution class from each period’s earnings.",
+          );
+        }
+      } else {
+        nis = computeEmployeeNisStatutory({
+          monthlySalary: monthlyTaxableEarnings,
+          classes: input.nisClasses,
+          classZRates: input.classZRates ?? [],
+          weeksInPeriod: contributionWeeks,
+          dateOfBirth: input.employee.dateOfBirth,
+          asOf: periodEnd,
+          exemptFromNis,
+          receivingNisRetirementBenefit:
+            input.receivingNisRetirementBenefit ?? false,
+          categoryOverride: input.nisCategoryOverride,
+          overrideEffectiveFrom: input.nisOverrideEffectiveFrom,
+          overrideEffectiveTo: input.nisOverrideEffectiveTo,
+          eligibilityConfig: input.nisEligibilityConfig,
+        });
+      }
       if (nis.category === "EXEMPT" && exemptFromNis) {
         notes.push(
           "NIS exempt (employee opt-out) — no employee or employer contribution.",
@@ -811,10 +985,29 @@ export function assemblePayslipPreview(
   const deductions: PayslipLineItem[] = [];
 
   if (nis && nis.category === "NORMAL" && !nis.belowMinimum) {
+    const contributingSegments = nisSegmentContributions.filter(
+      (row) =>
+        row.weeksInPeriod > 0 &&
+        row.contribution.category === "NORMAL" &&
+        !row.contribution.belowMinimum,
+    );
+    const mixedPeriodRates =
+      contributingSegments.length > 1 &&
+      new Set(
+        contributingSegments.map((row) => row.contribution.employeeWeekly),
+      ).size > 1;
+    const periodBreakdownDetail = contributingSegments
+      .map(
+        (row) =>
+          `${row.contribution.employeeWeekly.toFixed(2)}×${row.weeksInPeriod}`,
+      )
+      .join(" + ");
     deductions.push({
       label: "NIS (employee)",
       amount: nis.employeeMonthly,
-      detail: `Class ${nis.classCode} · ${nis.employeeWeekly.toFixed(2)}/wk × ${nis.weeksInPeriod}`,
+      detail: mixedPeriodRates
+        ? periodBreakdownDetail
+        : `Class ${nis.classCode} · ${nis.employeeWeekly.toFixed(2)}/wk × ${nis.weeksInPeriod}`,
     });
   } else if (nis?.category === "CLASS_Z") {
     notes.push("NIS employee contribution: $0.00 (Class Z).");
@@ -841,7 +1034,7 @@ export function assemblePayslipPreview(
     deductions.push({
       label: "Health Surcharge",
       amount: health.periodAmount,
-      detail: `${health.weeklyAmount.toFixed(2)}/wk · ${health.weeksInPeriod} contribution week${health.weeksInPeriod === 1 ? "" : "s"} · ${health.tier.toLowerCase()} tier`,
+      detail: `Standard ${health.weeklyAmount.toFixed(2)}/wk × ${health.weeksInPeriod}`,
     });
   } else if (health?.exempt) {
     notes.push(
@@ -1025,10 +1218,29 @@ export function assemblePayslipPreview(
       detail: `Class Z · ${nis.classZEmployerWeekly.toFixed(2)}/wk × ${nis.weeksInPeriod} · employer injury — not deducted from net`,
     });
   } else if (nis && nis.category === "NORMAL" && !nis.belowMinimum) {
+    const contributingSegments = nisSegmentContributions.filter(
+      (row) =>
+        row.weeksInPeriod > 0 &&
+        row.contribution.category === "NORMAL" &&
+        !row.contribution.belowMinimum,
+    );
+    const mixedPeriodRates =
+      contributingSegments.length > 1 &&
+      new Set(
+        contributingSegments.map((row) => row.contribution.employerWeekly),
+      ).size > 1;
+    const periodBreakdownDetail = contributingSegments
+      .map(
+        (row) =>
+          `${row.contribution.employerWeekly.toFixed(2)}×${row.weeksInPeriod}`,
+      )
+      .join(" + ");
     employerContributions.push({
       label: "NIS (employer)",
       amount: nis.employerMonthly,
-      detail: `Class ${nis.classCode} · informational — not deducted from net`,
+      detail: mixedPeriodRates
+        ? `${periodBreakdownDetail} · informational — not deducted from net`
+        : `Class ${nis.classCode} · informational — not deducted from net`,
     });
   }
 
@@ -1061,10 +1273,13 @@ export function assemblePayslipPreview(
     employerContributions,
     bankDistribution,
     nis,
+    nisSegmentContributions,
     paye,
     health,
     readiness: input.readiness,
     warnings: uniqueWarnings,
     notes,
+    contractPeriods: [],
+    unpaidGapDays: 0,
   };
 }

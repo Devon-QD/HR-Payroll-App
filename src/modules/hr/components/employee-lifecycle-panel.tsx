@@ -272,7 +272,10 @@ export function EmployeeLifecyclePanel({
   );
 
   return (
-    <section className="space-y-4 border-y border-border py-5">
+    <section
+      id="lifecycle"
+      className="scroll-mt-24 space-y-4 border-y border-border py-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold tracking-wide uppercase">
           Hire / exit lifecycle

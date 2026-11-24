@@ -14,6 +14,10 @@ import {
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   formatAuditAction,
@@ -135,41 +139,28 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
         }
       />
 
-      <section aria-labelledby="audit-summary-heading">
-        <SectionHeading id="audit-summary-heading" className="mb-3">
-          Audit summary
-        </SectionHeading>
-
-        <div className="grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Matching events</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {data.total}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Modules recorded</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {data.filters.modules.length}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Action types</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {data.filters.actions.length}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Current page</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {data.page}/{data.totalPages}
-            </p>
-          </div>
-        </div>
-      </section>
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          label="Matching events"
+          value={data.total}
+          icon={FileClock}
+        />
+        <HubMetricTile
+          label="Modules recorded"
+          value={data.filters.modules.length}
+          icon={ShieldCheck}
+        />
+        <HubMetricTile
+          label="Action types"
+          value={data.filters.actions.length}
+          icon={ShieldCheck}
+        />
+        <HubMetricTile
+          label="Current page"
+          value={`${data.page}/${data.totalPages}`}
+          icon={FileClock}
+        />
+      </HubMetricGrid>
 
       <ListSearchFilters
         basePath="/administration/audit"

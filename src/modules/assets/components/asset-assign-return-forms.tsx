@@ -43,6 +43,10 @@ export function AssetAssignForm({
   currentEmployeeId,
   isAssigned = Boolean(currentEmployeeId),
   pairedChildCount = 0,
+  /** When true, always show the form (e.g. inside a dialog). */
+  alwaysOpen = false,
+  onCancel,
+  hideChrome = false,
 }: {
   assetId: string;
   options: AssetFormOptions;
@@ -50,8 +54,11 @@ export function AssetAssignForm({
   /** True when currently with an employee or office/location. */
   isAssigned?: boolean;
   pairedChildCount?: number;
+  alwaysOpen?: boolean;
+  onCancel?: () => void;
+  hideChrome?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(alwaysOpen);
   const [assigneeKind, setAssigneeKind] = useState<"employee" | "location">(
     "employee",
   );
@@ -63,6 +70,7 @@ export function AssetAssignForm({
   const [state, formAction, pending] = useActionState(assignAsset, initialState);
   const today = todayInputValue();
   const title = isAssigned ? "Transfer / reassign" : "Assign asset";
+  const formOpen = alwaysOpen || open;
 
   useEffect(() => {
     if (state.status === "error") {
@@ -71,7 +79,7 @@ export function AssetAssignForm({
   }, [state]);
 
   useEffect(() => {
-    if (!open) {
+    if (!formOpen) {
       return;
     }
     // Already loaded (e.g. reopened after a successful fetch).
@@ -107,22 +115,26 @@ export function AssetAssignForm({
     };
     // Only refetch when the form is opened; do not depend on loading flags.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
-  }, [open]);
+  }, [formOpen]);
 
-  if (!open) {
+  if (!formOpen) {
     return (
       <div className="grid gap-2">
-        <h3 className="text-sm font-semibold tracking-wide uppercase">
-          {title}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {isAssigned
-            ? "Move this asset to another employee or office location."
-            : "Issue this asset to an employee or place it at an office location."}
-          {pairedChildCount > 0
-            ? ` ${pairedChildCount} paired item${pairedChildCount === 1 ? "" : "s"} will move with it.`
-            : ""}
-        </p>
+        {!hideChrome ? (
+          <>
+            <h3 className="text-sm font-semibold tracking-wide uppercase">
+              {title}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {isAssigned
+                ? "Move this asset to another employee or office location."
+                : "Issue this asset to an employee or place it at an office location."}
+              {pairedChildCount > 0
+                ? ` ${pairedChildCount} paired item${pairedChildCount === 1 ? "" : "s"} will move with it.`
+                : ""}
+            </p>
+          </>
+        ) : null}
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           {isAssigned ? "Start transfer" : "Start assignment"}
         </Button>
@@ -132,19 +144,27 @@ export function AssetAssignForm({
 
   return (
     <form action={formAction} className="grid gap-3">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold tracking-wide uppercase">
-          {title}
-        </h3>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(false)}
-        >
-          Cancel
-        </Button>
-      </div>
+      {!hideChrome ? (
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-sm font-semibold tracking-wide uppercase">
+            {title}
+          </h3>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (alwaysOpen) {
+                onCancel?.();
+              } else {
+                setOpen(false);
+              }
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      ) : null}
       <input type="hidden" name="assetId" value={assetId} />
       <input type="hidden" name="assigneeKind" value={assigneeKind} />
 
@@ -276,24 +296,53 @@ export function AssetAssignForm({
         <span className="font-medium">Notes</span>
         <Textarea name="notes" rows={2} />
       </label>
+      {pairedChildCount > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {pairedChildCount} paired item
+          {pairedChildCount === 1 ? "" : "s"} will move with this asset.
+        </p>
+      ) : null}
       {state.status === "error" ? (
         <p className="text-sm text-destructive">{state.message}</p>
       ) : null}
-      <Button type="submit" disabled={pending}>
-        {pending
-          ? "Saving…"
-          : isAssigned
-            ? "Transfer asset"
-            : "Assign asset"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending
+            ? "Saving…"
+            : isAssigned
+              ? "Transfer asset"
+              : "Assign asset"}
+        </Button>
+        {hideChrome ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => onCancel?.()}
+            disabled={pending}
+          >
+            Cancel
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }
 
-export function AssetReturnForm({ assetId }: { assetId: string }) {
-  const [open, setOpen] = useState(false);
+export function AssetReturnForm({
+  assetId,
+  alwaysOpen = false,
+  onCancel,
+  hideChrome = false,
+}: {
+  assetId: string;
+  alwaysOpen?: boolean;
+  onCancel?: () => void;
+  hideChrome?: boolean;
+}) {
+  const [open, setOpen] = useState(alwaysOpen);
   const [state, formAction, pending] = useActionState(returnAsset, initialState);
   const today = todayInputValue();
+  const formOpen = alwaysOpen || open;
 
   useEffect(() => {
     if (state.status === "error") {
@@ -301,15 +350,19 @@ export function AssetReturnForm({ assetId }: { assetId: string }) {
     }
   }, [state]);
 
-  if (!open) {
+  if (!formOpen) {
     return (
       <div className="grid gap-2">
-        <h3 className="text-sm font-semibold tracking-wide uppercase">
-          Return asset
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Record when this asset came back into stock.
-        </p>
+        {!hideChrome ? (
+          <>
+            <h3 className="text-sm font-semibold tracking-wide uppercase">
+              Return asset
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Record when this asset came back into stock.
+            </p>
+          </>
+        ) : null}
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           Start return
         </Button>
@@ -319,19 +372,27 @@ export function AssetReturnForm({ assetId }: { assetId: string }) {
 
   return (
     <form action={formAction} className="grid gap-3">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold tracking-wide uppercase">
-          Return asset
-        </h3>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(false)}
-        >
-          Cancel
-        </Button>
-      </div>
+      {!hideChrome ? (
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-sm font-semibold tracking-wide uppercase">
+            Return asset
+          </h3>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (alwaysOpen) {
+                onCancel?.();
+              } else {
+                setOpen(false);
+              }
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      ) : null}
       <input type="hidden" name="assetId" value={assetId} />
       <label className="grid gap-1.5 text-sm">
         <span className="font-medium">Returned on</span>
@@ -370,9 +431,21 @@ export function AssetReturnForm({ assetId }: { assetId: string }) {
       {state.status === "error" ? (
         <p className="text-sm text-destructive">{state.message}</p>
       ) : null}
-      <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "Returning…" : "Mark returned"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="outline" disabled={pending}>
+          {pending ? "Returning…" : "Mark returned"}
+        </Button>
+        {hideChrome ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => onCancel?.()}
+            disabled={pending}
+          >
+            Cancel
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }

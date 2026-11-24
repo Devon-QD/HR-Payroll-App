@@ -95,6 +95,7 @@ export async function getUserNotifications(
   const recipients = await prisma.notificationRecipient.findMany({
     where: {
       userId: user.id,
+      status: { not: "DISMISSED" },
       ...(options?.unreadOnly ? { status: "UNREAD" as const } : {}),
       ...(options?.moduleKey
         ? { notification: { moduleKey: options.moduleKey } }

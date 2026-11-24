@@ -1,11 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Gift, HeartPulse, Landmark, Settings, Shield, Wallet } from "lucide-react";
+import {
+  Gift,
+  HeartPulse,
+  ImageIcon,
+  Landmark,
+  Layers,
+  Settings,
+  Shield,
+  Wallet,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+  HubSectionNav,
+  HubShortcutGrid,
+  HubShortcutLink,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import { AchExportSettingsToggle } from "@/src/modules/payroll/components/ach-export-settings-toggle";
@@ -89,7 +106,19 @@ export default async function PayrollSettingsPage() {
         icon={Settings}
       />
 
-      <section>
+      <HubSectionNav
+        items={[
+          { href: "#nis", label: "NIS" },
+          { href: "#paye", label: "PAYE" },
+          { href: "#health", label: "Health" },
+          { href: "#gratuity", label: "Gratuity" },
+          { href: "#banking", label: "Banking" },
+          { href: "#appearance", label: "Appearance" },
+          { href: "#components", label: "Components" },
+        ]}
+      />
+
+      <section id="nis" className="scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <SectionHeading icon={Shield}>NIS earnings classes</SectionHeading>
@@ -122,31 +151,30 @@ export default async function PayrollSettingsPage() {
         </p>
 
         {currentNisVersion && currentNisClasses.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
+          <HubMetricGrid columns={3}>
+            <HubPanel>
               <p className="text-xs text-muted-foreground">Current schedule</p>
-              <p className="mt-1 text-sm font-medium">
+              <p className="mt-2 text-sm font-medium">
                 {currentNisVersion.versionLabel ??
                   currentNisVersion.effectiveFrom}
               </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Classes</p>
-              <p className="mt-1 text-2xl font-semibold">
-                {currentNisClasses.length}
-              </p>
-            </div>
-            <div>
+            </HubPanel>
+            <HubMetricTile
+              label="Classes"
+              value={currentNisClasses.length}
+              icon={Layers}
+            />
+            <HubPanel>
               <p className="text-xs text-muted-foreground">
                 Example — TTD 30,000/mo (4 Mondays)
               </p>
-              <p className="mt-1 text-sm font-medium">
+              <p className="mt-2 text-sm font-medium">
                 Class {nisPreview.classCode}: employee{" "}
                 {formatMoney(nisPreview.employeeMonthly, { currency: "TTD" })}
                 /mo
               </p>
-            </div>
-          </div>
+            </HubPanel>
+          </HubMetricGrid>
         ) : (
           <p className="text-sm text-muted-foreground">
             No NIS earnings classes configured.
@@ -154,7 +182,7 @@ export default async function PayrollSettingsPage() {
         )}
       </section>
 
-      <section className="mt-10">
+      <section id="paye" className="mt-10 scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <SectionHeading icon={Landmark}>PAYE (income tax)</SectionHeading>
@@ -212,7 +240,7 @@ export default async function PayrollSettingsPage() {
         )}
       </section>
 
-      <section className="mt-10">
+      <section id="health" className="mt-10 scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <SectionHeading icon={HeartPulse}>Health Surcharge</SectionHeading>
@@ -268,7 +296,7 @@ export default async function PayrollSettingsPage() {
           </p>
         )}
       </section>
-      <section className="mt-10">
+      <section id="gratuity" className="mt-10 scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <SectionHeading icon={Gift}>Gratuity</SectionHeading>
@@ -319,104 +347,68 @@ export default async function PayrollSettingsPage() {
         )}
       </section>
 
-      <section className="mt-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <SectionHeading icon={Landmark}>Financial institutions</SectionHeading>
-          </div>
-
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/payroll/settings/institutions" />}
-          >
-            {canManage ? "Manage institutions" : "View institutions"}
-          </Button>
-        </div>
-
-        <p className="mb-4 text-sm text-muted-foreground">
-          Bank directory for employee payroll destinations. For FCB ACH salary
-          files, manage participant routing under{" "}
-          <Link
-            href="/payroll/settings/ach/banks"
-            className="underline underline-offset-2"
-          >
-            ACH banks & routing
-          </Link>
-          .
+      <section id="banking" className="mt-10 scroll-mt-28 space-y-4">
+        <SectionHeading icon={Landmark}>Banking & ACH</SectionHeading>
+        <p className="text-sm text-muted-foreground">
+          Institutions, ACH routing, export profiles, and format settings for
+          payment files. Toggle ACH export below when ready to generate salary
+          files from pay runs.
         </p>
-      </section>
-
-      <section className="mt-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <SectionHeading icon={Landmark}>ACH banks & routing</SectionHeading>
-          </div>
-
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/payroll/settings/ach/banks" />}
-          >
-            {canManage ? "Manage ACH banks" : "View ACH banks"}
-          </Button>
-        </div>
-
-        <p className="mb-4 text-sm text-muted-foreground">
-          Add or enable Trinidad & Tobago banks that support domestic ACH
-          credits (9-digit routing, ACH flag, optional account length hints).
-        </p>
-      </section>
-
-      <section className="mt-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <SectionHeading icon={Landmark}>Bank export profiles</SectionHeading>
-          </div>
-
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/payroll/settings/export-profiles" />}
-          >
-            {canManage ? "Manage export profiles" : "View export profiles"}
-          </Button>
-        </div>
-
-        <div className="mb-4">
-          <AchExportSettingsToggle
-            enabled={achExportEnabled}
-            canManage={canManage}
+        <AchExportSettingsToggle
+          enabled={achExportEnabled}
+          canManage={canManage}
+        />
+        <HubShortcutGrid>
+          <HubShortcutLink
+            href="/payroll/settings/institutions"
+            label="Financial institutions"
+            description="Bank directory for employee payroll destinations."
+            icon={Landmark}
           />
-        </div>
-
-        <div className="mb-4">
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={<Link href="/payroll/settings/ach" />}
-          >
-            {canManage ? "Configure ACH format" : "View ACH format"}
-          </Button>
-        </div>
-
-        <p className="mb-4 text-sm text-muted-foreground">
-          Manual register, First Citizens manual-entry worksheet, First Citizens
-          NACHA ACH import file (
-          <code className="text-[11px]">FCB_TT_LEGACY_NACHA_NO_HEADER_V1</code>
-          ), and generic CSV adapters.{" "}
-          <Link
+          <HubShortcutLink
+            href="/payroll/settings/ach/banks"
+            label="ACH banks & routing"
+            description="TT banks for domestic ACH credits and routing numbers."
+            icon={Landmark}
+          />
+          <HubShortcutLink
+            href="/payroll/settings/export-profiles"
+            label="Bank export profiles"
+            description="Manual register, FCB worksheet, NACHA, and CSV adapters."
+            icon={Landmark}
+          />
+          <HubShortcutLink
+            href="/payroll/settings/ach"
+            label="ACH format"
+            description="First Citizens salary file layout and export options."
+            icon={Landmark}
+          />
+          <HubShortcutLink
             href="/payroll/payment-instructions/import"
-            className="underline underline-offset-2"
-          >
-            Import payment instructions
-          </Link>
-          .
-        </p>
+            label="Import payment instructions"
+            description="Bulk-load employee bank destinations from a file."
+            icon={Wallet}
+          />
+        </HubShortcutGrid>
       </section>
 
-      <section className="mt-10">
+      <section id="appearance" className="mt-10 scroll-mt-28 space-y-4">
+        <SectionHeading icon={ImageIcon}>Payslip appearance</SectionHeading>
+        <p className="text-sm text-muted-foreground">
+          Soft background watermark on employee payslips. Upload a custom mark,
+          restore the default brand image, or turn it off.
+        </p>
+        <HubShortcutGrid>
+          <HubShortcutLink
+            href="/payroll/settings/payslip-appearance"
+            label="Payslip background"
+            description="Change or remove the watermark shown behind payslip content."
+            icon={ImageIcon}
+          />
+        </HubShortcutGrid>
+      </section>
+
+      <section id="components" className="mt-10 scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <SectionHeading icon={Wallet}>Recurring components</SectionHeading>

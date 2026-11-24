@@ -9,6 +9,7 @@ import {
   getEmployeeContractHistory,
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
+import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 import {
   defaultTtGratuityPolicyInput,
@@ -54,6 +55,10 @@ export default async function RenewEmploymentContractPage({
     notFound();
   }
 
+  const jobDescriptions = await getAttachableJobDescriptions(
+    sourceContract.jobDescriptionId ? [sourceContract.jobDescriptionId] : [],
+  );
+
   const gratuityPolicy = gratuityPolicyRecord
     ? toGratuityPolicyInput(gratuityPolicyRecord)
     : defaultTtGratuityPolicyInput();
@@ -65,6 +70,7 @@ export default async function RenewEmploymentContractPage({
       allowanceCategories={allowanceCategories}
       leaveEntitlementDefaults={leaveEntitlementDefaults}
       departments={departments}
+      jobDescriptions={jobDescriptions}
       mode="renew"
       gratuityPolicy={gratuityPolicy}
     />

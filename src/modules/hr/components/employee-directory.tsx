@@ -17,6 +17,12 @@ import {
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { cn } from "@/lib/utils";
@@ -30,12 +36,17 @@ import {
   nextEmployeeDirectorySort,
   type EmployeeDirectorySortField,
 } from "@/src/modules/hr/lib/employee-directory-sort";
+import { directoryHighlightTokens } from "@/src/modules/hr/lib/directory-search-highlight";
 import {
+  BOARD_MEMBER_UI,
   WORKFORCE_CATEGORY_OPTIONS,
-  workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
 import { EmployeeDirectoryLiveSearch } from "./employee-directory-live-search";
 import { EmployeeDirectoryRow } from "./employee-directory-row";
+import {
+  HighlightedCategoryBadge,
+  HighlightedQueryText,
+} from "./highlighted-query-text";
 import { PeoplePageHeader } from "./people-page-header";
 
 type EmployeeDirectoryProps = {
@@ -68,6 +79,106 @@ const EMPLOYMENT_TYPE_OPTIONS = [
   { value: "CONSULTANT", label: "Consultant" },
 ] as const;
 
+function peopleCategoryHref(
+  category: string | undefined,
+  values: {
+    query?: string;
+    status?: string;
+    employmentType?: string;
+    departmentId?: string;
+    show?: string;
+    sort?: string;
+    order?: string;
+  },
+): string {
+  const next = {
+    ...values,
+    workforceCategory: category,
+    show: category ? "all" : values.show === "all" ? "all" : undefined,
+  };
+  const hasOtherFilters = Boolean(
+    next.status ||
+      next.employmentType ||
+      next.departmentId ||
+      next.show === "all" ||
+      next.query,
+  );
+
+  if (!category && !hasOtherFilters) {
+    return "/people";
+  }
+
+  return buildListFilterUrl("/people", next);
+}
+
+function PeopleCategorySwitcher({
+  selected,
+  summary,
+  values,
+}: {
+  selected?: string;
+  summary: EmployeeDirectoryData["summary"];
+  values: {
+    query?: string;
+    status?: string;
+    employmentType?: string;
+    departmentId?: string;
+    show?: string;
+    sort?: string;
+    order?: string;
+  };
+}) {
+  const segments = [
+    { value: undefined, label: "All", count: summary.total },
+    { value: "EMPLOYEE", label: "Employees", count: summary.employees },
+    { value: "BOARD", label: "Board members", count: summary.boardMembers },
+  ] as const;
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Filter by employees or board members"
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
+    >
+      {segments.map((segment) => {
+        const active = (selected ?? undefined) === segment.value;
+        const isBoard = segment.value === "BOARD";
+
+        return (
+          <Link
+            key={segment.label}
+            href={peopleCategoryHref(segment.value, values)}
+            role="tab"
+            aria-selected={active}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+              active
+                ? isBoard
+                  ? cn(BOARD_MEMBER_UI.button, "shadow-none")
+                  : "bg-background font-medium text-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+            )}
+          >
+            <span>{segment.label}</span>
+            <span
+              className={cn(
+                "tabular-nums text-xs",
+                active
+                  ? isBoard
+                    ? "text-white/80"
+                    : "text-muted-foreground"
+                  : "text-muted-foreground/80",
+              )}
+            >
+              {segment.count}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 function buildFilterChips(
   filters: EmployeeDirectoryFilters,
   departments: EmployeeDirectoryData["departments"],
@@ -94,7 +205,12 @@ function buildFilterChips(
     chips.push({
       key: "workforceCategory",
       value: filters.workforceCategory,
-      label: `Category: ${label(filters.workforceCategory)}`,
+      label:
+        filters.workforceCategory === "BOARD"
+          ? "Board members"
+          : filters.workforceCategory === "EMPLOYEE"
+            ? "Employees"
+            : `Category: ${label(filters.workforceCategory)}`,
     });
   }
 
@@ -206,6 +322,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
   // Name search uses a client typeahead (partial match as you type).
   // Structured filters / Show all keep the server-rendered directory table.
   const useLiveNameSearch = !hasBrowseFilters;
+  const highlightTokens = directoryHighlightTokens(filters.query ?? "");
 
   return (
     <PageShell size="lg">
@@ -223,12 +340,25 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
         }
       />
 
+      <PeopleCategorySwitcher
+        selected={filters.workforceCategory}
+        summary={data.summary}
+        values={{
+          query: filters.query,
+          status: filters.status,
+          employmentType: filters.employmentType,
+          departmentId: filters.departmentId,
+          show: filters.show === "all" ? "all" : undefined,
+          sort: filterValues.sort,
+          order: filterValues.order,
+        }}
+      />
+
       {useLiveNameSearch ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
-              {data.summary.active} active
-              {data.summary.active === 1 ? " person" : " people"}
+              Type at least 3 letters — name, number, position, or department.
             </p>
             <Button
               nativeButton={false}
@@ -248,11 +378,11 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
         </div>
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <ListSearchFilters
               basePath="/people"
               clearHref="/people"
-              searchPlaceholder="Name, number or email"
+              searchPlaceholder="Name, number, position, or department"
               searchValue={filters.query ?? ""}
               values={filterValues}
               chips={buildFilterChips(filters, data.departments)}
@@ -270,7 +400,12 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                   label: "Category",
                   options: WORKFORCE_CATEGORY_OPTIONS.map((option) => ({
                     value: option.value,
-                    label: option.label,
+                    label:
+                      option.value === "BOARD"
+                        ? "Board member"
+                        : option.value === "EMPLOYEE"
+                          ? "Employee"
+                          : option.label,
                   })),
                   multi: false,
                 },
@@ -294,12 +429,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
               ]}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                {data.summary.active} active
-                {data.summary.active === 1 ? " person" : " people"}
-              </p>
-
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <Button
                 nativeButton={false}
                 variant="outline"
@@ -326,126 +456,64 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
             </div>
 
             {data.employees.length === 0 ? (
-              <div className="py-12 text-center">
-                <Users className="mx-auto size-7 text-muted-foreground" />
-                <p className="mt-3 text-sm font-medium">No people found</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Adjust the search or filters, or go back to live search.
-                </p>
-              </div>
+              <HubEmptyState message="No people found. Adjust the search or filters, or go back to live search." />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-sm md:min-w-[900px]">
-                  <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                    <tr>
-                      <SortableColumnHeader
-                        label="Name"
-                        field="name"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                      />
-                      <SortableColumnHeader
-                        label="Number"
-                        field="number"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                        className="hidden sm:table-cell"
-                      />
-                      <SortableColumnHeader
-                        label="Department"
-                        field="department"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                      />
-                      <SortableColumnHeader
-                        label="Position"
-                        field="position"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                        className="hidden md:table-cell"
-                      />
-                      <SortableColumnHeader
-                        label="Type"
-                        field="type"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                        className="hidden lg:table-cell"
-                      />
-                      <SortableColumnHeader
-                        label="Status"
-                        field="status"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                      />
-                      <SortableColumnHeader
-                        label="Hire date"
-                        field="hireDate"
-                        currentSort={data.sort}
-                        currentOrder={data.order}
-                        filterValues={filterValues}
-                        className="hidden lg:table-cell"
-                      />
-                    </tr>
-                  </thead>
+              <>
+                <DirectoryMobileList>
+                  {data.employees.map((employee) => {
+                    const displayName = [
+                      employee.preferredName ?? employee.firstName,
+                      employee.lastName,
+                    ].join(" ");
+                    const href = `/people/employees/${employee.id}`;
+                    const numberLabel =
+                      employee.workforceCategory === "BOARD"
+                        ? null
+                        : employee.employeeNumber;
+                    const departmentLabel =
+                      employee.department?.name ?? "Unassigned";
 
-                  <tbody className="divide-y divide-border">
-                    {data.employees.map((employee) => {
-                      const displayName = [
-                        employee.preferredName ?? employee.firstName,
-                        employee.lastName,
-                      ].join(" ");
-                      const href = `/people/employees/${employee.id}`;
-                      const categoryBadge = workforceCategoryBadgeLabel(
-                        employee.workforceCategory,
-                      );
-
-                      return (
-                        <EmployeeDirectoryRow
-                          key={employee.id}
-                          href={href}
-                          label={`View ${displayName}`}
-                        >
-                          <td className="px-3 py-4">
-                            <span className="font-medium group-hover:underline">
-                              {displayName}
-                            </span>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              {categoryBadge ? (
-                                <Badge variant="secondary">
-                                  {categoryBadge}
-                                </Badge>
-                              ) : null}
-                              <p className="text-xs text-muted-foreground">
-                                {employee.workEmail ?? "No work email"}
-                              </p>
-                            </div>
-                          </td>
-
-                          <td className="hidden px-3 py-4 font-mono text-xs sm:table-cell">
-                            {employee.workforceCategory === "BOARD"
-                              ? "—"
-                              : employee.employeeNumber}
-                          </td>
-
-                          <td className="px-3 py-4">
-                            {employee.department?.name ?? "Unassigned"}
-                          </td>
-
-                          <td className="hidden px-3 py-4 md:table-cell">
-                            {employee.position?.title ?? "Unassigned"}
-                          </td>
-
-                          <td className="hidden px-3 py-4 lg:table-cell">
-                            {label(employee.employmentType)}
-                          </td>
-
-                          <td className="px-3 py-4">
+                    return (
+                      <DirectoryListCard
+                        key={employee.id}
+                        href={href}
+                        title={
+                          <HighlightedQueryText
+                            text={displayName}
+                            tokens={highlightTokens}
+                          />
+                        }
+                        subtitle={
+                          <>
+                            <HighlightedQueryText
+                              text={departmentLabel}
+                              tokens={highlightTokens}
+                            />
+                            {numberLabel ? (
+                              <>
+                                {" · "}
+                                <HighlightedQueryText
+                                  text={numberLabel}
+                                  tokens={highlightTokens}
+                                />
+                              </>
+                            ) : null}
+                          </>
+                        }
+                        meta={
+                          employee.workEmail ? (
+                            <HighlightedQueryText
+                              text={employee.workEmail}
+                              tokens={highlightTokens}
+                            />
+                          ) : undefined
+                        }
+                        badges={
+                          <>
+                            <HighlightedCategoryBadge
+                              category={employee.workforceCategory}
+                              tokens={highlightTokens}
+                            />
                             <Badge
                               variant={employmentStatusBadgeVariant(
                                 employee.employmentStatus,
@@ -453,17 +521,167 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                             >
                               {label(employee.employmentStatus)}
                             </Badge>
-                          </td>
+                          </>
+                        }
+                      />
+                    );
+                  })}
+                </DirectoryMobileList>
 
-                          <td className="hidden px-3 py-4 lg:table-cell">
-                            {formatDisplayDate(employee.hireDate)}
-                          </td>
-                        </EmployeeDirectoryRow>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                <DirectoryDesktopOnly>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left text-sm md:min-w-[900px]">
+                      <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+                        <tr>
+                          <SortableColumnHeader
+                            label="Name"
+                            field="name"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                          />
+                          <SortableColumnHeader
+                            label="Number"
+                            field="number"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                            className="hidden sm:table-cell"
+                          />
+                          <SortableColumnHeader
+                            label="Department"
+                            field="department"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                          />
+                          <SortableColumnHeader
+                            label="Position"
+                            field="position"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                            className="hidden md:table-cell"
+                          />
+                          <SortableColumnHeader
+                            label="Type"
+                            field="type"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                            className="hidden lg:table-cell"
+                          />
+                          <SortableColumnHeader
+                            label="Status"
+                            field="status"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                          />
+                          <SortableColumnHeader
+                            label="Hire date"
+                            field="hireDate"
+                            currentSort={data.sort}
+                            currentOrder={data.order}
+                            filterValues={filterValues}
+                            className="hidden lg:table-cell"
+                          />
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y divide-border">
+                        {data.employees.map((employee) => {
+                          const displayName = [
+                            employee.preferredName ?? employee.firstName,
+                            employee.lastName,
+                          ].join(" ");
+                          const href = `/people/employees/${employee.id}`;
+
+                          return (
+                            <EmployeeDirectoryRow
+                              key={employee.id}
+                              href={href}
+                              label={`View ${displayName}`}
+                            >
+                              <td className="px-3 py-4">
+                                <span className="font-medium group-hover:underline">
+                                  <HighlightedQueryText
+                                    text={displayName}
+                                    tokens={highlightTokens}
+                                  />
+                                </span>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                  <HighlightedCategoryBadge
+                                    category={employee.workforceCategory}
+                                    tokens={highlightTokens}
+                                  />
+                                  <p className="text-xs text-muted-foreground">
+                                    {employee.workEmail ? (
+                                      <HighlightedQueryText
+                                        text={employee.workEmail}
+                                        tokens={highlightTokens}
+                                      />
+                                    ) : (
+                                      "No work email"
+                                    )}
+                                  </p>
+                                </div>
+                              </td>
+
+                              <td className="hidden px-3 py-4 font-mono text-xs sm:table-cell">
+                                {employee.workforceCategory === "BOARD" ? (
+                                  "—"
+                                ) : (
+                                  <HighlightedQueryText
+                                    text={employee.employeeNumber}
+                                    tokens={highlightTokens}
+                                  />
+                                )}
+                              </td>
+
+                              <td className="px-3 py-4">
+                                <HighlightedQueryText
+                                  text={
+                                    employee.department?.name ?? "Unassigned"
+                                  }
+                                  tokens={highlightTokens}
+                                />
+                              </td>
+
+                              <td className="hidden px-3 py-4 md:table-cell">
+                                <HighlightedQueryText
+                                  text={
+                                    employee.position?.title ?? "Unassigned"
+                                  }
+                                  tokens={highlightTokens}
+                                />
+                              </td>
+
+                              <td className="hidden px-3 py-4 lg:table-cell">
+                                {label(employee.employmentType)}
+                              </td>
+
+                              <td className="px-3 py-4">
+                                <Badge
+                                  variant={employmentStatusBadgeVariant(
+                                    employee.employmentStatus,
+                                  )}
+                                >
+                                  {label(employee.employmentStatus)}
+                                </Badge>
+                              </td>
+
+                              <td className="hidden px-3 py-4 lg:table-cell">
+                                {formatDisplayDate(employee.hireDate)}
+                              </td>
+                            </EmployeeDirectoryRow>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </DirectoryDesktopOnly>
+              </>
             )}
           </section>
 

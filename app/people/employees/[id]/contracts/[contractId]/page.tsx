@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FilePenLine, FileSignature, RefreshCw } from "lucide-react";
+import {
+  CircleStop,
+  FilePenLine,
+  FileSignature,
+  Pencil,
+  RefreshCw,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
@@ -15,12 +21,21 @@ import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { ContractVersionHistoryTabs } from "@/src/modules/hr/components/contract-version-history-tabs";
 import { DeleteEmploymentContractButton } from "@/src/modules/hr/components/delete-employment-contract-button";
 import { EmploymentContractLifecyclePanel } from "@/src/modules/hr/components/employment-contract-lifecycle-panel";
+import { JobDescriptionAttachForm } from "@/src/modules/hr/components/job-description-attach-form";
 import { MarkContractCollectedButton } from "@/src/modules/hr/components/mark-contract-collected-button";
 import { ContractGratuityPanel } from "@/src/modules/hr/components/contract-gratuity-panel";
 import {
   calculateContractCompensation,
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
+import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
+import { formatJobDescriptionOptionLabel } from "@/src/modules/hr/lib/attached-job-description";
+import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
+import {
+  formatProbationCountdown,
+  PROBATION_WARNING_DAYS,
+  resolveProbationStatus,
+} from "@/src/modules/hr/lib/contract-probation";
 import { getGratuitySettlementForContract } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 import { daysUntilExpiry } from "@/src/modules/hr/lib/correspondence-visibility";
@@ -116,6 +131,16 @@ export default async function EmploymentContractPage({
     notFound();
   }
 
+  const jobDescriptions = await getAttachableJobDescriptions(
+    contract.jobDescriptionId ? [contract.jobDescriptionId] : [],
+  );
+  const attachedJobDescription = jobDescriptions.find(
+    (option) => option.id === contract.jobDescriptionId,
+  );
+  const attachedJobDescriptionLabel = attachedJobDescription
+    ? formatJobDescriptionOptionLabel(attachedJobDescription)
+    : "No job description attached";
+
   const compensation = await calculateContractCompensation(contract);
   const gratuitySettlement = contract.gratuityEligible
     ? await getGratuitySettlementForContract(contractId)
@@ -127,6 +152,11 @@ export default async function EmploymentContractPage({
   const daysRemaining = contract.endDate
     ? daysUntilExpiry(new Date(`${contract.endDate}T00:00:00.000Z`))
     : null;
+  const probationStatus = resolveProbationStatus(contract.probationEndDate);
+  const showProbationCountdown =
+    contract.isCurrent &&
+    probationStatus.daysUntilEnd !== null &&
+    probationStatus.daysUntilEnd <= PROBATION_WARNING_DAYS;
   const hasContinuationContract = contract.amendments.some(
     (successor) =>
       CONTINUATION_CHANGE_TYPES.has(successor.changeType) &&
@@ -137,11 +167,17 @@ export default async function EmploymentContractPage({
     daysRemaining !== null &&
     daysRemaining <= CONTRACT_EXPIRY_WARNING_DAYS &&
     (daysRemaining >= 0 || contract.isCurrent);
+  const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
 
   const headerDescription = access.isSelfService
     ? `Your employment contract · ${contract.employee.employeeNumber}`
     : `Employment contract · ${contract.employee.employeeNumber}`;
   const headerBackLabel = access.isSelfService ? "My contracts" : "Contracts";
+  const canEditInPlace = canEditEmploymentContractInPlace({
+    status: contract.status,
+    isCurrent: contract.isCurrent,
+    startDate: contract.startDate,
+  });
   const headerActions = access.canManage ? (
     <div className="flex flex-wrap gap-2">
       {contract.isCurrent && !isCollected ? (
@@ -149,6 +185,21 @@ export default async function EmploymentContractPage({
           employeeId={id}
           contractId={contract.id}
         />
+      ) : null}
+
+      {canEditInPlace ? (
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={
+            <Link
+              href={`/people/employees/${id}/contracts/${contract.id}/edit`}
+            />
+          }
+        >
+          <Pencil />
+          Edit
+        </Button>
       ) : null}
 
       {contract.isCurrent ? (
@@ -180,6 +231,17 @@ export default async function EmploymentContractPage({
         >
           <RefreshCw />
           Renew
+        </Button>
+      ) : null}
+
+      {contract.isCurrent ? (
+        <Button
+          nativeButton={false}
+          variant="destructive"
+          render={<Link href={closeHref} />}
+        >
+          <CircleStop />
+          Close contract
         </Button>
       ) : null}
 
@@ -262,6 +324,10 @@ export default async function EmploymentContractPage({
             {contract.amendedAfterCollection ? (
               <Badge variant="destructive">Amended after collection</Badge>
             ) : null}
+
+            {probationStatus.label ? (
+              <Badge variant="outline">{probationStatus.label}</Badge>
+            ) : null}
           </div>
         </div>
       </section>
@@ -270,6 +336,44 @@ export default async function EmploymentContractPage({
         <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
           The employee already collected the previous version of this contract.
           This record is an amendment after that collection.
+        </div>
+      ) : null}
+
+      {access.canManage &&
+      contract.isCurrent &&
+      probationStatus.phase === "ended" ? (
+        <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
+          Probation ended
+          {contract.probationEndDate
+            ? ` on ${formatDisplayDate(contract.probationEndDate)}`
+            : ""}
+          . Employment continues on this contract unless you close it.{" "}
+          <Link
+            href={closeHref}
+            className="font-medium underline underline-offset-4"
+          >
+            Close contract
+          </Link>{" "}
+          if service should not continue.
+        </div>
+      ) : null}
+
+      {access.canManage &&
+      contract.isCurrent &&
+      probationStatus.phase === "upcoming" ? (
+        <div className="border-y border-amber-500/40 bg-amber-500/5 py-3 text-sm text-amber-900 dark:text-amber-200">
+          {probationStatus.label}
+          {contract.probationEndDate
+            ? ` (${formatDisplayDate(contract.probationEndDate)})`
+            : ""}
+          . If the employee should not continue after probation,{" "}
+          <Link
+            href={closeHref}
+            className="font-medium underline underline-offset-4"
+          >
+            close the contract
+          </Link>
+          .
         </div>
       ) : null}
 
@@ -300,6 +404,23 @@ export default async function EmploymentContractPage({
             value={label(contract.changeType)}
           />
           <Detail labelText="Position" value={contract.jobTitle} />
+          {access.canManage ? (
+            <div className="md:col-span-2">
+              <JobDescriptionAttachForm
+                employeeId={id}
+                contractId={contract.id}
+                currentJobDescriptionId={contract.jobDescriptionId}
+                positionId={contract.positionId}
+                currentJobTitle={contract.jobTitle}
+                options={jobDescriptions}
+              />
+            </div>
+          ) : (
+            <Detail
+              labelText="Job description"
+              value={attachedJobDescriptionLabel}
+            />
+          )}
           <Detail
             labelText="Start date"
             value={formatDisplayDate(contract.startDate)}
@@ -317,6 +438,25 @@ export default async function EmploymentContractPage({
               labelText="Time remaining"
               value={formatDaysRemainingBeforeEnd(daysRemaining)}
               valueClassName={contractExpiryCountdownClass(daysRemaining)}
+            />
+          ) : null}
+          <Detail
+            labelText="Probation end"
+            value={
+              contract.probationEndDate
+                ? formatDisplayDate(contract.probationEndDate)
+                : "No probation"
+            }
+          />
+          {showProbationCountdown && probationStatus.daysUntilEnd !== null ? (
+            <Detail
+              labelText="Probation remaining"
+              value={formatProbationCountdown(probationStatus.daysUntilEnd)}
+              valueClassName={
+                probationStatus.daysUntilEnd <= 7
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }
             />
           ) : null}
           <Detail

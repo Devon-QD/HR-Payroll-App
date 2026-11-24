@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
+export type AccessUserRoleSummary = {
+  id: string;
+  name: string;
+  code: string;
+};
+
 export type AccessUserListItem = {
   id: string;
   email: string;
@@ -10,6 +16,7 @@ export type AccessUserListItem = {
   isActive: boolean;
   lastLoginAt: Date | null;
   roleCount: number;
+  roles: AccessUserRoleSummary[];
 };
 
 export type AccessRoleListItem = {
@@ -65,7 +72,6 @@ async function getOrganizationId(): Promise<string | null> {
 export async function getAccessAdministration(): Promise<{
   users: AccessUserListItem[];
   roles: AccessRoleListItem[];
-  permissionCount: number;
 }> {
   const organizationId = await getOrganizationId();
 
@@ -73,11 +79,10 @@ export async function getAccessAdministration(): Promise<{
     return {
       users: [],
       roles: [],
-      permissionCount: 0,
     };
   }
 
-  const [users, roles, permissionCount] = await Promise.all([
+  const [users, roles] = await Promise.all([
     prisma.user.findMany({
       where: {
         organizationId,
@@ -98,9 +103,25 @@ export async function getAccessAdministration(): Promise<{
         status: true,
         isActive: true,
         lastLoginAt: true,
-        _count: {
+        roles: {
+          where: {
+            status: {
+              in: ["ACTIVE", "PENDING"],
+            },
+          },
+          orderBy: {
+            role: {
+              name: "asc",
+            },
+          },
           select: {
-            roles: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+                code: true,
+              },
+            },
           },
         },
       },
@@ -141,25 +162,28 @@ export async function getAccessAdministration(): Promise<{
         },
       },
     }),
-
-    prisma.permission.count({
-      where: {
-        isActive: true,
-      },
-    }),
   ]);
 
   return {
-    users: users.map((user) => ({
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      status: user.status,
-      isActive: user.isActive,
-      lastLoginAt: user.lastLoginAt,
-      roleCount: user._count.roles,
-    })),
+    users: users.map((user) => {
+      const roleSummaries = user.roles.map((assignment) => ({
+        id: assignment.role.id,
+        name: assignment.role.name,
+        code: assignment.role.code,
+      }));
+
+      return {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        status: user.status,
+        isActive: user.isActive,
+        lastLoginAt: user.lastLoginAt,
+        roleCount: roleSummaries.length,
+        roles: roleSummaries,
+      };
+    }),
 
     roles: roles.map((role) => ({
       id: role.id,
@@ -172,8 +196,6 @@ export async function getAccessAdministration(): Promise<{
       permissionCount: role._count.permissions,
       userCount: role._count.users,
     })),
-
-    permissionCount,
   };
 }
 

@@ -1,5 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { cn } from "@/lib/utils";
+import { UI_ELEVATION } from "@/src/config/ui-elevation";
 
 type PageLoadingProps = {
   /** `md` for detail/forms, `lg` for directories/workspaces. */
@@ -8,16 +10,22 @@ type PageLoadingProps = {
   showNav?: boolean;
   /** Approximate rows for a list/directory skeleton. */
   rows?: number;
+  /** Metric tile count in the hub summary strip. */
+  metrics?: number;
 };
 
 /**
- * Shared route-level loading shell. Matches PageShell spacing without inventing a card look.
+ * Shared route-level loading shell — mirrors hub metric tiles + mobile cards /
+ * desktop list so navigations do not flash a different layout.
  */
 export function PageLoading({
   size = "lg",
   showNav = true,
   rows = 6,
+  metrics = 4,
 }: PageLoadingProps) {
+  const metricCount = Math.min(Math.max(metrics, 1), 6);
+
   return (
     <PageShell size={size}>
       {showNav ? (
@@ -34,14 +42,49 @@ export function PageLoading({
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
 
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
+      <section
+        className={cn(
+          "grid gap-3",
+          metricCount <= 2
+            ? "sm:grid-cols-2"
+            : metricCount === 3
+              ? "sm:grid-cols-3"
+              : "sm:grid-cols-2 lg:grid-cols-4",
+        )}
+      >
+        {Array.from({ length: metricCount }, (_, index) => (
+          <div
+            key={index}
+            className={cn("rounded-xl p-4", UI_ELEVATION.surface)}
+          >
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="mt-3 h-8 w-16" />
+            <Skeleton className="mt-3 h-3 w-28 max-w-full" />
+          </div>
+        ))}
+      </section>
+
+      {/* Mobile card rows */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {Array.from({ length: rows }, (_, index) => (
+          <div
+            key={index}
+            className={cn("rounded-xl p-4", UI_ELEVATION.surface)}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-44 max-w-full" />
+                <Skeleton className="h-3 w-32 max-w-full" />
+                <Skeleton className="h-3 w-24 max-w-full" />
+              </div>
+              <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="divide-y divide-border/60">
+      {/* Desktop list rows */}
+      <div className="hidden divide-y divide-border/60 md:block">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}

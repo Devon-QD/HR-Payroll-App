@@ -2,9 +2,10 @@ import type { LucideIcon } from "lucide-react";
 import {
   CalendarDays,
   FileSignature,
+  FileText,
   FolderOpen,
   Gift,
-  ScrollText,
+  Package,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -35,18 +36,18 @@ export const meSectionNavItems: readonly MeSectionNavItem[] = [
     anyOf: ["people.profile.view_own"],
   },
   {
-    title: "Documents",
-    href: "/me/documents",
-    description: "Letters, credentials, and training",
-    icon: FolderOpen,
+    title: "Job description",
+    href: "/me/job-description",
+    description: "Current job description for your position",
+    icon: FileText,
     anyOf: ["people.profile.view_own"],
     requiresEmployeeFile: true,
   },
   {
-    title: "Qualifications",
-    href: "/me/qualifications",
-    description: "Qualifications on your employee file",
-    icon: ScrollText,
+    title: "Documents",
+    href: "/me/documents",
+    description: "Letters, qualifications, credentials, and training",
+    icon: FolderOpen,
     anyOf: ["people.profile.view_own"],
     requiresEmployeeFile: true,
   },
@@ -63,6 +64,14 @@ export const meSectionNavItems: readonly MeSectionNavItem[] = [
     description: "Contract-end gratuity estimates and payments",
     icon: Gift,
     anyOf: ["people.profile.view_own"],
+  },
+  {
+    title: "Assets",
+    href: "/me/assets",
+    description: "Hardware currently assigned to you",
+    icon: Package,
+    anyOf: ["people.profile.view_own"],
+    requiresEmployeeFile: true,
   },
   {
     title: "Leave",
@@ -106,6 +115,14 @@ export function filterMeSectionNavItems(
 export function isMeSectionActive(pathname: string, href: string): boolean {
   if (href === "/me") {
     return pathname === "/me";
+  }
+  if (href === "/me/documents") {
+    return (
+      pathname === "/me/documents" ||
+      pathname.startsWith("/me/documents/") ||
+      pathname === "/me/qualifications" ||
+      pathname.startsWith("/me/qualifications/")
+    );
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

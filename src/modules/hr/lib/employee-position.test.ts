@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 
 describe("resolveEmployeePositionTitle", () => {
+  it("prefers the attached job description title", () => {
+    expect(
+      resolveEmployeePositionTitle({
+        jobDescriptionTitle: "Manager, Finance and Administration",
+        assignmentPositionTitle: "Manager",
+        positionTitle: "Manager",
+        contractJobTitle: "Clerk",
+      }),
+    ).toBe("Manager, Finance and Administration");
+  });
+
   it("prefers current assignment position over employee position", () => {
     expect(
       resolveEmployeePositionTitle({

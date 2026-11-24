@@ -6,11 +6,16 @@ import {
   AlertTriangle,
   Archive,
   CircleCheck,
-  FileDown,
+  CircleDollarSign,
+  Ellipsis,
   FileText,
+  HeartPulse,
+  Landmark,
   Lock,
+  Minus,
   Plus,
   Printer,
+  Receipt,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -31,14 +36,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
-import { StickyEntityContext } from "@/src/components/layout/sticky-entity-context";
+import {
+  HubAttentionStrip,
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { payRunStatusBadgeVariant, payslipStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import {
   addPayrollLineItem,
   closePayRun,
@@ -66,7 +80,7 @@ import {
   isPayRunPosted,
   payRunStatusLabel,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
-import { payRunEntityTabs } from "@/src/modules/payroll/lib/pay-run-entity-tabs";
+import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import {
   correctionCodeForKind,
   defaultAdjustmentLabel,
@@ -81,7 +95,6 @@ import {
   formatDisplayDateTime,
   formatMoney,
 } from "@/src/lib/format";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -160,7 +173,7 @@ function ApprovePayRunButton({
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
-        variant="outline"
+        variant="success"
         onClick={() => setOpen(true)}
       >
         <CircleCheck />
@@ -219,7 +232,7 @@ function ApprovePayRunButton({
             >
               Cancel
             </DialogClose>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" variant="success" disabled={pending}>
               <CircleCheck />
               {pending ? "Calculating & approving…" : "Approve paysheet"}
             </Button>
@@ -260,7 +273,7 @@ function DeletePayRunButton({
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
-        variant="outline"
+        variant="destructive"
         onClick={() => setOpen(true)}
       >
         <Trash2 />
@@ -334,7 +347,7 @@ function ReconcilePayRunButton({ payRunId }: { payRunId: string }) {
   return (
     <form action={formAction}>
       <input type="hidden" name="payRunId" value={payRunId} />
-      <Button type="submit" variant="outline" disabled={pending}>
+      <Button type="submit" variant="success" disabled={pending}>
         <ShieldCheck />
         {pending ? "Reconciling…" : "Mark reconciled"}
       </Button>
@@ -358,7 +371,7 @@ function ClosePayRunButton({ payRunId }: { payRunId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+      <Button type="button" variant="warning" onClick={() => setOpen(true)}>
         <Archive />
         Close run
       </Button>
@@ -378,7 +391,7 @@ function ClosePayRunButton({ payRunId }: { payRunId: string }) {
           </DialogClose>
           <form action={formAction}>
             <input type="hidden" name="payRunId" value={payRunId} />
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" variant="warning" disabled={pending}>
               <Archive />
               {pending ? "Closing…" : "Close run"}
             </Button>
@@ -1319,22 +1332,11 @@ export function PayRunPayslipRow({
               nativeButton={false}
               size="sm"
               variant="outline"
-              render={<Link href={slip.printHref} />}
+              render={<Link href={slip.printHref} target="_blank" />}
             >
               <Printer />
-              Print · Letter
+              {PAYSLIP_PRINT_ACTION_LABEL}
             </Button>
-            {isPosted ? (
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant="outline"
-                render={<a href={`${slip.viewHref}/pdf`} download />}
-              >
-                <FileDown />
-                PDF · Letter
-              </Button>
-            ) : null}
             {canEdit ? (
               <ExcludePayslipControls runId={runId} slip={slip} />
             ) : null}
@@ -1477,27 +1479,7 @@ export function PayRunDetailView({
       : `${run.period.name}${kindSuffix}${groupSuffix} · ${run.employeeCount} people`;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <StickyEntityContext
-        title={run.runNumber}
-        meta={employeeSummary}
-        badge={
-          <Badge variant={payRunStatusBadgeVariant(run.status)}>
-            {isPosted ? (
-              <>
-                <CircleCheck />
-                {payRunStatusLabel(run.status)}
-              </>
-            ) : (
-              payRunStatusLabel(run.status)
-            )}
-          </Badge>
-        }
-        tabs={[...payRunEntityTabs(run.id, "overview")]}
-      />
-
+    <>
       <PageHeader
         title={`Pay run ${run.runNumber}`}
         description={employeeSummary}
@@ -1509,7 +1491,6 @@ export function PayRunDetailView({
               <>
                 <Button
                   nativeButton={false}
-                  variant="outline"
                   render={<Link href={`/payroll/runs/${run.id}/payments`} />}
                 >
                   <Wallet />
@@ -1517,52 +1498,44 @@ export function PayRunDetailView({
                     ? `Payments (${paymentSummary.readyCount}/${paymentSummary.paymentCount})`
                     : "Prepare payments"}
                 </Button>
-                {canManage ? (
-                  <>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      render={
-                        <Link href={`/payroll/runs/${run.id}/bank-export`} />
-                      }
-                    >
-                      <FileText />
-                      Bank CSV
-                    </Button>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      render={
-                        <Link
-                          href={`/payroll/runs/${run.id}/bank-export-xlsx`}
-                        />
-                      }
-                    >
-                      <FileDown />
-                      Download Excel (bank entry)
-                    </Button>
-                  </>
+                {paymentSummary?.prepared ? (
+                  <Button
+                    nativeButton={false}
+                    variant="outline"
+                    render={<Link href={`/payroll/runs/${run.id}/ach`} />}
+                  >
+                    <Landmark />
+                    FCB ACH file
+                  </Button>
                 ) : null}
                 {canManage ? (
-                  <>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      render={<Link href={`/payroll/runs/${run.id}/gl-export`} />}
-                    >
-                      <FileText />
-                      GL CSV
-                    </Button>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
                       render={
-                        <Link href={`/payroll/runs/${run.id}/supplemental`} />
+                        <Button type="button" variant="outline" size="icon" />
                       }
                     >
-                      Correction / off-cycle
-                    </Button>
-                  </>
+                      <Ellipsis />
+                      <span className="sr-only">More actions</span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="min-w-48">
+                      <DropdownMenuItem
+                        render={
+                          <Link href={`/payroll/runs/${run.id}/gl-export`} />
+                        }
+                      >
+                        <FileText />
+                        GL CSV
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        render={
+                          <Link href={`/payroll/runs/${run.id}/supplemental`} />
+                        }
+                      >
+                        Correction / off-cycle
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ) : null}
                 {canManage && canReconcilePayRun(run.status) ? (
                   <ReconcilePayRunButton payRunId={run.id} />
@@ -1570,7 +1543,7 @@ export function PayRunDetailView({
                 {canManage && canClosePayRun(run.status) ? (
                   <ClosePayRunButton payRunId={run.id} />
                 ) : null}
-                {canManage && canDeletePayRun(run.status) && isPosted ? (
+                {canManage && canDeletePayRun(run.status) ? (
                   <DeletePayRunButton
                     payRunId={run.id}
                     runNumber={run.runNumber}
@@ -1606,6 +1579,7 @@ export function PayRunDetailView({
                   <input type="hidden" name="payRunId" value={run.id} />
                   <Button
                     type="submit"
+                    variant="success"
                     disabled={postPending || !canPostPayRun(run.status)}
                   >
                     <Lock />
@@ -1631,73 +1605,115 @@ export function PayRunDetailView({
         </div>
       ) : null}
 
-      <section className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-7">
-        <div>
-          <p className="text-xs text-muted-foreground">Status</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            <Badge variant={payRunStatusBadgeVariant(run.status)}>
-              {isPosted ? (
-                <>
-                  <CircleCheck />
-                  {payRunStatusLabel(run.status)}
-                </>
-              ) : (
-                payRunStatusLabel(run.status)
-              )}
-            </Badge>
-            {run.runKind !== "REGULAR" ? (
-              <Badge variant="outline">
-                {run.runKind === "CORRECTION" ? "Correction" : "Off-cycle"}
+      <HubMetricGrid columns={7}>
+        <HubMetricTile
+          label="Status"
+          icon={isPosted ? CircleCheck : CircleDollarSign}
+          tone={isPosted ? "success" : "warning"}
+          value={
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={payRunStatusBadgeVariant(run.status)}>
+                {isPosted ? (
+                  <>
+                    <CircleCheck />
+                    {payRunStatusLabel(run.status)}
+                  </>
+                ) : (
+                  payRunStatusLabel(run.status)
+                )}
               </Badge>
-            ) : null}
-          </div>
-          {run.sourceRunNumber ? (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Sourced from {run.sourceRunNumber}
-            </p>
-          ) : null}
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Gross</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue}`}>
-            {run.totalGross}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">PAYE</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue}`}>
-            {run.totalPaye}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">NIS (employee)</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue}`}>
-            {run.totalNisEmployee}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Health Surcharge</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue}`}>
-            {run.totalHealthSurcharge}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Total deductions</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue}`}>
-            {run.totalDeductions}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Net</p>
-          <p className={`mt-1 ${UI_TYPOGRAPHY.moneyHero}`}>
-            {run.totalNet}
-          </p>
-        </div>
-      </section>
+              {run.runKind !== "REGULAR" ? (
+                <Badge variant="outline">
+                  {run.runKind === "CORRECTION" ? "Correction" : "Off-cycle"}
+                </Badge>
+              ) : null}
+            </div>
+          }
+          hint={
+            run.sourceRunNumber
+              ? `Sourced from ${run.sourceRunNumber}`
+              : undefined
+          }
+        />
+        <HubMetricTile
+          label="Gross"
+          value={run.totalGross}
+          icon={Wallet}
+          tone="info"
+        />
+        <HubMetricTile
+          label="PAYE"
+          value={run.totalPaye}
+          icon={Receipt}
+          tone="neutral"
+        />
+        <HubMetricTile
+          label="NIS (EE)"
+          value={run.totalNisEmployee}
+          icon={ShieldCheck}
+          tone="neutral"
+        />
+        <HubMetricTile
+          label="Health"
+          value={run.totalHealthSurcharge}
+          icon={HeartPulse}
+          tone="neutral"
+        />
+        <HubMetricTile
+          label="Deductions"
+          value={run.totalDeductions}
+          icon={Minus}
+          tone="warning"
+        />
+        <HubMetricTile
+          label="Net"
+          value={run.totalNet}
+          icon={CircleDollarSign}
+          tone="success"
+        />
+      </HubMetricGrid>
+
+      {!isPosted ? (
+        <HubAttentionStrip className="mt-4">
+          {isApproved
+            ? "Next: Post paysheet to freeze included payslips."
+            : "Next: Calculate all if needed, then Approve paysheet before posting."}
+        </HubAttentionStrip>
+      ) : !paymentSummary?.prepared ? (
+        <HubAttentionStrip className="mt-4">
+          Next: Prepare payments, then download Excel/CSV or generate the FCB ACH
+          salary file.{" "}
+          <Link
+            href={`/payroll/runs/${run.id}/payments`}
+            className="font-medium underline underline-offset-2"
+          >
+            Open payments
+          </Link>
+        </HubAttentionStrip>
+      ) : run.releaseSummary.pendingCount > 0 ||
+        run.releaseSummary.unreleasedCount > 0 ? (
+        <HubAttentionStrip className="mt-4">
+          {run.releaseSummary.unreleasedCount > 0
+            ? "Next: Release payslips from the Payslips tab, then process the email queue."
+            : "Payslip emails are pending — process the queue under System Email."}{" "}
+          <Link
+            href={
+              run.releaseSummary.unreleasedCount > 0
+                ? `/payroll/runs/${run.id}/payslips`
+                : "/administration/notifications/email"
+            }
+            className="font-medium underline underline-offset-2"
+          >
+            {run.releaseSummary.unreleasedCount > 0
+              ? "Open payslips"
+              : "System Email"}
+          </Link>
+        </HubAttentionStrip>
+      ) : null}
 
       {isPosted ? (
-        <section className="mt-6 space-y-3 border-y border-border/60 py-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <HubPanel className="mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">Payslip release</span>
               {run.releaseSummary.releasedCount > 0 ? (
@@ -1731,32 +1747,13 @@ export function PayRunDetailView({
                 <Badge variant="warning">Not released</Badge>
               )}
             </div>
-            {run.releaseSummary.unreleasedCount > 0 ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="max-w-md text-xs text-muted-foreground">
-                  Release opens self-service access and queues absolute secure
-                  links. Process the email queue to send.
-                </p>
-                <Button
-                  nativeButton={false}
-                  size="sm"
-                  variant="outline"
-                  render={
-                    <Link href={`/payroll/runs/${run.id}/payslips`} />
-                  }
-                >
-                  Open payslips
-                </Button>
-              </div>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">Payments</span>
               {paymentSummary?.prepared ? (
                 <>
                   <Badge variant="success">
-                    {paymentSummary.readyCount}/{paymentSummary.paymentCount} ready
+                    {paymentSummary.readyCount}/{paymentSummary.paymentCount}{" "}
+                    ready
                   </Badge>
                   {paymentSummary.batchCount > 0 ? (
                     <Badge variant="outline">
@@ -1773,52 +1770,46 @@ export function PayRunDetailView({
               ) : (
                 <Badge variant="warning">Not prepared</Badge>
               )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {!paymentSummary?.prepared ? (
-                <p className="max-w-md text-xs text-muted-foreground">
-                  Pay run is posted. Open payments to prepare disbursement
-                  snapshots, then use Manual register, Bank CSV, or Download
-                  Excel (bank entry) for bank-website entry. Enable ACH file
-                  export only after the bank confirms the export layout.
-                </p>
-              ) : null}
               <Button
                 nativeButton={false}
                 size="sm"
                 variant="outline"
+                render={<Link href={`/payroll/runs/${run.id}/payslips`} />}
+              >
+                Payslips
+              </Button>
+              <Button
+                nativeButton={false}
+                size="sm"
+                variant={paymentSummary?.prepared ? "outline" : "default"}
                 render={<Link href={`/payroll/runs/${run.id}/payments`} />}
               >
                 <Wallet />
-                {paymentSummary?.prepared ? "Open payments" : "Prepare payments"}
+                {paymentSummary?.prepared ? "Payments" : "Prepare"}
               </Button>
             </div>
           </div>
-        </section>
+        </HubPanel>
       ) : null}
 
-      <section className="mt-8 grid gap-4 text-sm md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Period</p>
-          <p className="mt-1 font-medium">{run.period.name}</p>
-          <p className="text-xs text-muted-foreground">
-            {run.period.periodStart} → {run.period.periodEnd}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Created</p>
-          <p className="mt-1 font-medium">{formatDate(run.createdAt)}</p>
-          {run.createdByName ? (
-            <p className="text-xs text-muted-foreground">by {run.createdByName}</p>
-          ) : null}
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Posted</p>
-          <p className="mt-1 font-medium">{formatDate(run.postedAt)}</p>
-          {run.postedByName ? (
-            <p className="text-xs text-muted-foreground">by {run.postedByName}</p>
-          ) : null}
-        </div>
+      <section className="mt-8">
+        <HubMetricGrid columns={3}>
+          <HubMetricTile
+            label="Period"
+            value={run.period.name}
+            hint={`${run.period.periodStart} → ${run.period.periodEnd}`}
+          />
+          <HubMetricTile
+            label="Created"
+            value={formatDate(run.createdAt)}
+            hint={run.createdByName ? `by ${run.createdByName}` : undefined}
+          />
+          <HubMetricTile
+            label="Posted"
+            value={formatDate(run.postedAt)}
+            hint={run.postedByName ? `by ${run.postedByName}` : undefined}
+          />
+        </HubMetricGrid>
       </section>
 
       {run.lastRecalc || run.exports.length > 0 ? (
@@ -1937,16 +1928,18 @@ export function PayRunDetailView({
       <ExceptionsPanel flags={run.varianceFlags} currency={run.currency} />
 
       {isPosted ? (
-        <section className="mt-10 rounded-lg border border-border/70 bg-muted/15 p-4 text-xs text-muted-foreground">
-          <p className="font-medium text-foreground">GL export mapping</p>
-          <p className="mt-1">
+        <details className="mt-10 rounded-lg border border-border/70 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-medium text-foreground">
+            GL export mapping
+          </summary>
+          <p className="mt-2">
             5000 Salary expense (debit gross), 5050 Employer NIS expense
             (debit employer NIS), 2100 Net payroll payable, 2110 PAYE payable,
             2120 NIS payable, 2130 Health surcharge payable. This is a default
             chart-of-accounts stub for review before import.
           </p>
-        </section>
+        </details>
       ) : null}
-    </PageShell>
+    </>
   );
 }

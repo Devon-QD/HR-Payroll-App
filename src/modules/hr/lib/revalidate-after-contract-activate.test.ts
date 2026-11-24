@@ -13,6 +13,10 @@ describe("pathsAfterContractActivate", () => {
     expect(paths).toContain("/payroll/runs");
     expect(paths).toContain("/people/employees/emp-1");
     expect(paths).toContain("/people/employees/emp-1/contracts/ctr-1");
+    expect(paths).toContain("/people/employees/emp-1/job-description");
+    expect(paths).toContain("/me/job-description");
+    expect(paths).toContain("/me");
+    expect(paths).toContain("/me/leave");
     expect(paths).toContain("/people/leave/balances");
     expect(paths).toContain("/contracts");
   });

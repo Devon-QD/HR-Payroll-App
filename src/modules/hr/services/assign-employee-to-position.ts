@@ -28,6 +28,8 @@ export type AssignEmployeeToPositionInput = {
   referenceNumber?: string | null;
   reason?: string | null;
   notes?: string | null;
+  /** Explicit JD for this assignment; otherwise the position's current ACTIVE version. */
+  jobDescriptionId?: string | null;
   /** When set, rejects if the employee row was updated elsewhere. */
   expectedEmployeeUpdatedAt?: string | null;
   actorUserId: string;
@@ -253,18 +255,17 @@ export async function assignEmployeeToPosition(
     const sameUtcDay = (left: Date, right: Date) =>
       left.toISOString().slice(0, 10) === right.toISOString().slice(0, 10);
 
-    // Hire/onboarding often creates a current assignment with no position.
-    // Upgrading that placeholder to a real seat on the same date must not be
-    // blocked by the "must begin after current assignment" rule.
-    const upgradingUnassignedSeat =
+    // Hire/onboarding often creates a current assignment with no position, and
+    // mid-month contract periods may share the assignment start date. Updating
+    // that seat in place on the same day must not be blocked by the "must begin
+    // after current assignment" rule.
+    const sameDaySeatUpdate =
       Boolean(currentAssignment) &&
-      currentAssignment!.positionId == null &&
-      Boolean(input.positionId) &&
       sameUtcDay(input.startDate, currentAssignment!.startDate);
 
     if (
       currentAssignment &&
-      !upgradingUnassignedSeat &&
+      !sameDaySeatUpdate &&
       input.startDate <= currentAssignment.startDate
     ) {
       throw new AssignEmployeeError(
@@ -273,13 +274,16 @@ export async function assignEmployeeToPosition(
       );
     }
 
-    const jobDescriptionId = await resolveJobDescriptionId(
-      transaction,
-      input.positionId,
-      input.startDate,
-    );
+    const jobDescriptionId =
+      input.jobDescriptionId !== undefined
+        ? input.jobDescriptionId
+        : await resolveJobDescriptionId(
+            transaction,
+            input.positionId,
+            input.startDate,
+          );
 
-    if (upgradingUnassignedSeat && currentAssignment) {
+    if (sameDaySeatUpdate && currentAssignment) {
       const assignment = await transaction.employeeAssignment.update({
         where: { id: currentAssignment.id },
         data: {
@@ -345,7 +349,8 @@ export async function assignEmployeeToPosition(
           isActing: assignment.isActing,
           referenceNumber: assignment.referenceNumber,
           reason: assignment.reason,
-          upgradedUnassignedSeat: true,
+          sameDaySeatUpdate: true,
+          upgradedUnassignedSeat: currentAssignment.positionId == null,
         },
         ...input.audit,
       });

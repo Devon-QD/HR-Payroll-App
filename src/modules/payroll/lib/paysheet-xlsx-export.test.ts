@@ -25,6 +25,7 @@ const sampleWorkbook: PayRunPaysheetWorkbookData = {
       employeeName: "Joan Paulson-Wilson",
       departmentName: "Admin",
       jobTitle: "Director",
+      coverageNote: null,
       baseSalary: 25000,
       allowancesTotal: 0,
       grossPay: 25000,

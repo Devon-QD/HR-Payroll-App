@@ -61,7 +61,7 @@ export default async function PeopleLifecycleQueuePage() {
                   </td>
                   <td className="py-3 pr-3">
                     <Link
-                      href={`/people/employees/${item.employeeId}`}
+                      href={`/people/employees/${item.employeeId}#lifecycle`}
                       className="font-medium underline-offset-4 hover:underline"
                     >
                       {item.employeeNumber} — {item.employeeName}

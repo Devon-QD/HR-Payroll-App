@@ -73,8 +73,14 @@ export default async function EmployeePayrollPage({
       <EmployeeTaxProfileForm setup={setup} />
       <EmployeeOpeningYtdForm setup={setup} />
       <EmployeePriorEmploymentForm setup={setup} />
-      <PageShell size="lg" className="min-w-0 pt-0 sm:pt-0 md:pt-0 lg:pt-0">
-        <div className="mb-6 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border border-border/70 bg-muted/20 px-4 py-3">
+      <PageShell
+        size="lg"
+        className="min-w-0 pt-0 sm:pt-0 md:pt-0 lg:pt-0"
+      >
+        <div
+          id="tax-year"
+          className="mb-6 scroll-mt-28 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border border-border/70 bg-muted/20 px-4 py-3"
+        >
           <div className="min-w-0 space-y-0.5">
             <p className="text-sm font-medium text-foreground">
               Tax year overview
@@ -93,13 +99,15 @@ export default async function EmployeePayrollPage({
             Open tax year
           </Button>
         </div>
-        <EmployeeRecurringItemsManager
-          employeeId={id}
-          items={recurringItems}
-          definitions={definitions}
-          canManage={canManage}
-          currency={currency}
-        />
+        <div id="recurring" className="scroll-mt-28">
+          <EmployeeRecurringItemsManager
+            employeeId={id}
+            items={recurringItems}
+            definitions={definitions}
+            canManage={canManage}
+            currency={currency}
+          />
+        </div>
       </PageShell>
     </>
   );

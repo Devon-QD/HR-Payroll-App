@@ -1497,6 +1497,13 @@ export type EnumBankAccountTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel> | $Enums.BankAccountType
 }
 
+export type EnumBankSettlementMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankSettlementMethod | Prisma.EnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel> | $Enums.BankSettlementMethod
+}
+
 export type EnumBankAccountVerificationStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.BankAccountVerificationStatus | Prisma.EnumBankAccountVerificationStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BankAccountVerificationStatus[] | Prisma.ListEnumBankAccountVerificationStatusFieldRefInput<$PrismaModel>
@@ -1519,6 +1526,16 @@ export type EnumBankAccountTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel>
+}
+
+export type EnumBankSettlementMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankSettlementMethod | Prisma.EnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankSettlementMethodWithAggregatesFilter<$PrismaModel> | $Enums.BankSettlementMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel>
 }
 
 export type EnumBankAccountVerificationStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -3544,6 +3561,13 @@ export type NestedEnumBankAccountTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel> | $Enums.BankAccountType
 }
 
+export type NestedEnumBankSettlementMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankSettlementMethod | Prisma.EnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel> | $Enums.BankSettlementMethod
+}
+
 export type NestedEnumBankAccountVerificationStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.BankAccountVerificationStatus | Prisma.EnumBankAccountVerificationStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BankAccountVerificationStatus[] | Prisma.ListEnumBankAccountVerificationStatusFieldRefInput<$PrismaModel>
@@ -3566,6 +3590,16 @@ export type NestedEnumBankAccountTypeWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBankAccountTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumBankSettlementMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankSettlementMethod | Prisma.EnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankSettlementMethod[] | Prisma.ListEnumBankSettlementMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankSettlementMethodWithAggregatesFilter<$PrismaModel> | $Enums.BankSettlementMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBankSettlementMethodFilter<$PrismaModel>
 }
 
 export type NestedEnumBankAccountVerificationStatusWithAggregatesFilter<$PrismaModel = never> = {

@@ -1,16 +1,20 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { Award, GraduationCap, ScrollText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import { EmployeeFileDocumentRow } from "@/src/modules/hr/components/employee-file-document-row";
 import { formatDisplayDate } from "@/src/lib/format";
 import type {
   CredentialListItem,
   QualificationDocumentListItem,
   TrainingListItem,
 } from "@/src/modules/hr/data/get-employee-file-extras";
+import { groupQualificationDocumentsByAuthority } from "@/src/modules/hr/lib/qualification-document-authority";
 import {
   formatQualificationSubjectSummary,
   qualificationDocumentMetaParts,
+  qualificationDocumentTypeDisplayLabel,
   qualificationUsesSubjectEntries,
 } from "@/src/modules/hr/lib/qualification-document-labels";
 
@@ -40,6 +44,9 @@ type EmployeeFileExtrasListProps = {
   showConfidentialBadge?: boolean;
   /** When set, only render these sections (default: all three). */
   sections?: ReadonlyArray<"qualifications" | "credentials" | "training">;
+  /** Keep the qualifications block visible when the file has none yet. */
+  showEmptyQualifications?: boolean;
+  qualificationHeadingAction?: ReactNode;
 };
 
 export function EmployeeFileExtrasList({
@@ -51,6 +58,8 @@ export function EmployeeFileExtrasList({
   qualificationEditHref,
   showConfidentialBadge = false,
   sections = ["qualifications", "credentials", "training"],
+  showEmptyQualifications = false,
+  qualificationHeadingAction,
 }: EmployeeFileExtrasListProps) {
   const showQualifications = sections.includes("qualifications");
   const showCredentials = sections.includes("credentials");
@@ -58,235 +67,194 @@ export function EmployeeFileExtrasList({
 
   return (
     <>
-      {showQualifications ? (
+      {showQualifications &&
+      (qualifications.length > 0 || showEmptyQualifications) ? (
         <section>
-          <div className="mb-4 flex items-center gap-2">
-            <ScrollText className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
-              Qualifications
-            </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ScrollText className="size-4 text-muted-foreground" />
+              <h2 className="text-sm font-semibold tracking-wide uppercase">
+                Qualifications
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {qualifications.length}
+              </p>
+            </div>
+            {qualificationHeadingAction}
           </div>
 
           {qualifications.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No qualifications on file.
-            </p>
+            <HubEmptyState message="No qualifications on this file yet." />
           ) : (
-            <div className="divide-y divide-border/70">
-              {qualifications.map((item) => {
-                const meta = qualificationDocumentMetaParts({
-                  title: item.title,
-                  documentType: item.documentType,
-                  qualificationSubtype: item.qualificationSubtype,
-                  customTypeLabel: item.customTypeLabel,
-                  degreeType: item.degreeType,
-                  programme: item.programme,
-                  issuer: item.issuer,
-                  year: item.year,
-                  issueDate: item.issueDate
-                    ? formatDate(item.issueDate)
-                    : null,
-                }).join(" · ");
+            <div className="space-y-5">
+              {groupQualificationDocumentsByAuthority(qualifications).map(
+                (group, groupIndex) => (
+                  <div key={group.label}>
+                    <p
+                      className={
+                        groupIndex === 0
+                          ? "mb-2 text-xs font-semibold tracking-wide text-foreground"
+                          : "mb-2 text-xs font-semibold tracking-wide text-muted-foreground"
+                      }
+                    >
+                      {group.label}
+                    </p>
+                    <div className="divide-y divide-border/70">
+                      {group.items.map((item) => {
+                        const typeLabel = qualificationDocumentTypeDisplayLabel({
+                          documentType: item.documentType,
+                          qualificationSubtype: item.qualificationSubtype,
+                          customTypeLabel: item.customTypeLabel,
+                          degreeType: item.degreeType,
+                        });
+                        const meta = qualificationDocumentMetaParts({
+                          title: item.title,
+                          documentType: item.documentType,
+                          qualificationSubtype: item.qualificationSubtype,
+                          customTypeLabel: item.customTypeLabel,
+                          degreeType: item.degreeType,
+                          programme: item.programme,
+                          issuer: item.issuer,
+                          year: item.year,
+                          issueDate: item.issueDate
+                            ? formatDate(item.issueDate)
+                            : null,
+                        })
+                          .filter((part) => part !== typeLabel)
+                          .join(" · ");
 
-                const subjectSummary =
-                  qualificationUsesSubjectEntries(item.documentType) &&
-                  item.entries.length > 0
-                    ? formatQualificationSubjectSummary(item.entries, {
-                        documentType: item.documentType,
-                        qualificationSubtype: item.qualificationSubtype,
-                      })
-                    : null;
+                        const subjectSummary =
+                          qualificationUsesSubjectEntries(item.documentType) &&
+                          item.entries.length > 0
+                            ? formatQualificationSubjectSummary(item.entries, {
+                                documentType: item.documentType,
+                                qualificationSubtype: item.qualificationSubtype,
+                              })
+                            : null;
 
-                const titleBlock = (
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{item.title}</p>
-                      {!item.hasAttachment ? (
-                        <Badge variant="outline">Missing proof</Badge>
-                      ) : null}
-                      {showConfidentialBadge && !item.employeeVisible ? (
-                        <Badge variant="outline">HR confidential</Badge>
-                      ) : null}
+                        return (
+                          <div key={item.id} className="py-3">
+                            <EmployeeFileDocumentRow
+                              title={item.title}
+                              prominent={groupIndex === 0}
+                              subtitle={[meta, subjectSummary]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              badges={
+                                <>
+                                  {typeLabel && typeLabel !== item.title ? (
+                                    <Badge variant="outline">{typeLabel}</Badge>
+                                  ) : null}
+                                  {!item.hasAttachment ? (
+                                    <Badge variant="outline">Missing proof</Badge>
+                                  ) : null}
+                                  {showConfidentialBadge &&
+                                  !item.employeeVisible ? (
+                                    <Badge variant="outline">
+                                      HR confidential
+                                    </Badge>
+                                  ) : null}
+                                </>
+                              }
+                              notes={
+                                showConfidentialBadge && item.notes
+                                  ? `HR notes: ${item.notes}`
+                                  : null
+                              }
+                              downloadHref={item.downloadHref}
+                              editHref={qualificationEditHref?.(item.id) ?? null}
+                              mimeType={item.mimeType}
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
-                    {meta ? (
-                      <p className="mt-1 text-xs text-muted-foreground">{meta}</p>
-                    ) : null}
-                    {subjectSummary ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {subjectSummary}
-                      </p>
-                    ) : null}
                   </div>
-                );
-
-                return (
-                  <div key={item.id} className="py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      {qualificationEditHref ? (
-                        <Link
-                          href={qualificationEditHref(item.id)}
-                          className="min-w-0 flex-1 hover:underline"
-                        >
-                          {titleBlock}
-                        </Link>
-                      ) : (
-                        titleBlock
-                      )}
-                      {item.downloadHref ? (
-                        <Link
-                          href={item.downloadHref}
-                          className="text-sm font-medium underline underline-offset-2"
-                        >
-                          Download
-                        </Link>
-                      ) : null}
-                    </div>
-
-                    {showConfidentialBadge && item.notes ? (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        HR notes: {item.notes}
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })}
+                ),
+              )}
             </div>
           )}
         </section>
       ) : null}
 
-      {showCredentials ? (
+      {showCredentials && credentials.length > 0 ? (
         <section>
-          <div className="mb-4 flex items-center gap-2">
+          <div className="mb-2 flex items-center gap-2">
             <Award className="size-4 text-muted-foreground" />
             <h2 className="text-sm font-semibold tracking-wide uppercase">
-              Credentials
+              Other credentials
             </h2>
           </div>
 
-          {credentials.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No credentials on file.
-            </p>
-          ) : (
-            <div className="divide-y divide-border/70">
-              {credentials.map((item) => {
-                const row = (
-                  <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium">{item.name}</p>
+          <div className="divide-y divide-border/70">
+              {credentials.map((item) => (
+                <div key={item.id} className="py-2">
+                  <EmployeeFileDocumentRow
+                    title={item.name}
+                    subtitle={[
+                      item.issuer,
+                      item.expiryDate
+                        ? `Expires ${formatDate(item.expiryDate)}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    badges={
+                      <>
                         {expiryBadge(item.expiryStatus)}
                         {showConfidentialBadge && !item.employeeVisible ? (
                           <Badge variant="outline">HR confidential</Badge>
                         ) : null}
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {[
-                          item.issuer,
-                          item.expiryDate
-                            ? `Expires ${formatDate(item.expiryDate)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    {item.downloadHref ? (
-                      <Link
-                        href={item.downloadHref}
-                        className="text-sm font-medium underline underline-offset-2"
-                      >
-                        Download
-                      </Link>
-                    ) : null}
-                  </div>
-                );
-
-                if (credentialEditHref) {
-                  return (
-                    <Link
-                      key={item.id}
-                      href={credentialEditHref(item.id)}
-                      className="block hover:bg-muted/20"
-                    >
-                      {row}
-                    </Link>
-                  );
-                }
-
-                return <div key={item.id}>{row}</div>;
-              })}
-            </div>
-          )}
+                      </>
+                    }
+                    downloadHref={item.downloadHref}
+                    editHref={credentialEditHref?.(item.id) ?? null}
+                    mimeType={item.mimeType}
+                  />
+                </div>
+              ))}
+          </div>
         </section>
       ) : null}
 
-      {showTraining ? (
+      {showTraining && trainingRecords.length > 0 ? (
         <section>
-          <div className="mb-4 flex items-center gap-2">
+          <div className="mb-2 flex items-center gap-2">
             <GraduationCap className="size-4 text-muted-foreground" />
             <h2 className="text-sm font-semibold tracking-wide uppercase">
               Training
             </h2>
           </div>
 
-          {trainingRecords.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No training records on file.
-            </p>
-          ) : (
-            <div className="divide-y divide-border/70">
-              {trainingRecords.map((item) => {
-                const row = (
-                  <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium">{item.courseName}</p>
+          <div className="divide-y divide-border/70">
+              {trainingRecords.map((item) => (
+                <div key={item.id} className="py-2">
+                  <EmployeeFileDocumentRow
+                    title={item.courseName}
+                    subtitle={[
+                      item.provider,
+                      `Completed ${formatDate(item.completedAt)}`,
+                      item.expiryDate
+                        ? `Expires ${formatDate(item.expiryDate)}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    badges={
+                      <>
                         {expiryBadge(item.expiryStatus)}
                         {showConfidentialBadge && !item.employeeVisible ? (
                           <Badge variant="outline">HR confidential</Badge>
                         ) : null}
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {[
-                          item.provider,
-                          `Completed ${formatDate(item.completedAt)}`,
-                          item.expiryDate
-                            ? `Expires ${formatDate(item.expiryDate)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    {item.downloadHref ? (
-                      <Link
-                        href={item.downloadHref}
-                        className="text-sm font-medium underline underline-offset-2"
-                      >
-                        Download
-                      </Link>
-                    ) : null}
-                  </div>
-                );
-
-                if (trainingEditHref) {
-                  return (
-                    <Link
-                      key={item.id}
-                      href={trainingEditHref(item.id)}
-                      className="block hover:bg-muted/20"
-                    >
-                      {row}
-                    </Link>
-                  );
-                }
-
-                return <div key={item.id}>{row}</div>;
-              })}
-            </div>
-          )}
+                      </>
+                    }
+                    downloadHref={item.downloadHref}
+                    editHref={trainingEditHref?.(item.id) ?? null}
+                    mimeType={item.mimeType}
+                  />
+                </div>
+              ))}
+          </div>
         </section>
       ) : null}
     </>

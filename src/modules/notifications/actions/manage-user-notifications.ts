@@ -44,6 +44,7 @@ export async function markNotificationRead(formData: FormData): Promise<void> {
     where: {
       userId,
       notificationId,
+      status: { not: "DISMISSED" },
     },
     data: {
       status: "READ",
@@ -76,6 +77,7 @@ export async function markNotificationUnread(
     where: {
       userId,
       notificationId,
+      status: "READ",
     },
     data: {
       status: "UNREAD",
@@ -109,6 +111,55 @@ export async function markAllNotificationsRead(): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+/** Hide one notification from the current user's inbox (keeps audit trail on the notification row). */
+export async function dismissNotification(formData: FormData): Promise<void> {
+  const notificationId = textValue(formData, "recipientId");
+  const userId = await resolveCurrentUserId();
+
+  if (!userId || !notificationId) {
+    return;
+  }
+
+  await prisma.notificationRecipient.updateMany({
+    where: {
+      userId,
+      notificationId,
+      status: { not: "DISMISSED" },
+    },
+    data: {
+      status: "DISMISSED",
+      dismissedAt: new Date(),
+      readAt: new Date(),
+    },
+  });
+
+  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
+}
+
+/** Clear past (read) notifications from the current user's inbox. */
+export async function clearReadNotifications(): Promise<void> {
+  const userId = await resolveCurrentUserId();
+
+  if (!userId) {
+    return;
+  }
+
+  await prisma.notificationRecipient.updateMany({
+    where: {
+      userId,
+      status: "READ",
+    },
+    data: {
+      status: "DISMISSED",
+      dismissedAt: new Date(),
+    },
+  });
+
+  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
+}
+
 export async function markNotificationReadById(
   notificationId: string,
 ): Promise<void> {
@@ -123,6 +174,7 @@ export async function markNotificationReadById(
     where: {
       userId,
       notificationId: id,
+      status: { not: "DISMISSED" },
     },
     data: {
       status: "READ",

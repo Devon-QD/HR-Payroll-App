@@ -1,27 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { FileDown, Printer, UserX, Wallet } from "lucide-react";
+import { Download, Printer, UserX, Wallet } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { EmptyState } from "@/src/components/layout/page-section";
 import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
-import { StickyEntityContext } from "@/src/components/layout/sticky-entity-context";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import { PayRunPayslipRow } from "@/src/modules/payroll/components/pay-run-detail";
 import type { PayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
-import { payRunEntityTabs } from "@/src/modules/payroll/lib/pay-run-entity-tabs";
 import {
   isPayRunEditable,
   isPayRunPosted,
-  payRunStatusLabel,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
+import { PAYSLIP_BATCH_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import { canReleasePayRunPayslips } from "@/src/modules/payroll/lib/payslip-release";
-import { PayrollNav } from "./payroll-nav";
 import { ReleasePayslipsButton } from "./release-payslips-button";
 
 export function PayRunPayslipsView({
@@ -40,29 +34,12 @@ export function PayRunPayslipsView({
     canManage && isPosted && canReleasePayRunPayslips(run.status);
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <StickyEntityContext
-        title={run.runNumber}
-        meta={`${run.period.name} · ${included.length} included${
-          excluded.length > 0 ? ` · ${excluded.length} excluded` : ""
-        }`}
-        badge={
-          <Badge variant={payRunStatusBadgeVariant(run.status)}>
-            {payRunStatusLabel(run.status)}
-          </Badge>
-        }
-        tabs={[...payRunEntityTabs(run.id, "payslips")]}
-      />
-
+    <>
       <PageHeader
         title={`Payslips · ${run.runNumber}`}
         description={`${run.period.name} · ${included.length} included${
           excluded.length > 0 ? ` · ${excluded.length} excluded` : ""
         }`}
-        backHref={base}
-        backLabel="Pay run"
         actions={
           <PageActionsEnd>
             {isPosted ? (
@@ -70,18 +47,18 @@ export function PayRunPayslipsView({
                 <Button
                   nativeButton={false}
                   variant="outline"
-                  render={<Link href={`${base}/print`} />}
+                  render={<Link href={`${base}/payslips/zip`} />}
                 >
-                  <Printer />
-                  Batch print · up to 3 per Letter
+                  <Download />
+                  Download ZIP · individual PDFs
                 </Button>
                 <Button
                   nativeButton={false}
                   variant="outline"
-                  render={<a href={`${base}/pdf`} download />}
+                  render={<Link href={`${base}/print`} target="_blank" />}
                 >
-                  <FileDown />
-                  Download PDFs · Letter
+                  <Printer />
+                  {PAYSLIP_BATCH_PRINT_ACTION_LABEL}
                 </Button>
                 {showRelease ? (
                   <ReleasePayslipsButton
@@ -97,7 +74,8 @@ export function PayRunPayslipsView({
 
       {!isPosted ? (
         <p className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-muted-foreground">
-          Batch print, PDF download, and release unlock after this pay run is{" "}
+          Batch ZIP download, print / Save PDF, and release unlock after this
+          pay run is{" "}
           <span className="font-medium text-foreground">posted</span>. You can
           still view, print, exclude, or edit line items on draft slips below.
         </p>
@@ -161,6 +139,6 @@ export function PayRunPayslipsView({
           </div>
         </section>
       ) : null}
-    </PageShell>
+    </>
   );
 }

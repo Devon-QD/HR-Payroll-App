@@ -8,6 +8,8 @@ import {
 const achReady = {
   accountHolderName: "Ada Lovelace",
   accountType: "SAVINGS" as const,
+  routingNumber: "010100013",
+  supportsAchCredits: true,
 };
 
 describe("evaluatePayrollReadiness", () => {
@@ -118,9 +120,98 @@ describe("evaluatePayrollReadiness", () => {
     expect(result.isReady).toBe(false);
     expect(result.blockingIssues).toEqual(
       expect.arrayContaining([
-        "Each payment instruction needs an account holder name (ACH Individual Name).",
-        "Each payment instruction needs account type Savings or Chequing (ACH Payment Type).",
+        "Each ACH payment instruction needs an account holder name (ACH Individual Name).",
+        "Each ACH payment instruction needs account type Savings or Chequing (ACH Payment Type).",
       ]),
+    );
+  });
+
+  it("allows a manual secondary destination without ACH account fields", () => {
+    const result = evaluatePayrollReadiness({
+      hasCurrentContract: true,
+      baseSalary: 5000,
+      nisNumber: "NIS-1",
+      birNumber: "BIR-1",
+      paymentMethod: "BANK_TRANSFER",
+      bankAccounts: [
+        {
+          bankName: "FCB",
+          accountNumber: "12345678",
+          accountHolderName: "Jane Doe",
+          accountType: "SAVINGS",
+          routingNumber: "999999999",
+          amount: null,
+          isPrimary: true,
+          settlementMethod: "ACH",
+        },
+        {
+          bankName: "Credit Union XYZ",
+          accountNumber: "MANUAL",
+          amount: 200,
+          isPrimary: false,
+          settlementMethod: "MANUAL",
+        },
+      ],
+    });
+
+    expect(result.isReady).toBe(true);
+    expect(result.softWarnings ?? []).not.toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/Credit Union|routing/i),
+      ]),
+    );
+  });
+
+  it("soft-warns when ABA/routing is missing on bank transfer", () => {
+    const result = evaluatePayrollReadiness({
+      hasCurrentContract: true,
+      baseSalary: 5000,
+      nisNumber: "NIS-1",
+      birNumber: "BIR-1",
+      paymentMethod: "BANK_TRANSFER",
+      bankAccounts: [
+        {
+          ...achReady,
+          bankName: "FCB",
+          accountNumber: "123",
+          amount: null,
+          isPrimary: true,
+          routingNumber: null,
+          supportsAchCredits: null,
+        },
+      ],
+    });
+
+    expect(result.isReady).toBe(true);
+    expect(result.softWarnings).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/ABA\/routing/i),
+      ]),
+    );
+  });
+
+  it("soft-warns when bank is not ACH-enabled", () => {
+    const result = evaluatePayrollReadiness({
+      hasCurrentContract: true,
+      baseSalary: 5000,
+      nisNumber: "NIS-1",
+      birNumber: "BIR-1",
+      paymentMethod: "BANK_TRANSFER",
+      bankAccounts: [
+        {
+          ...achReady,
+          bankName: "FCB",
+          accountNumber: "123",
+          amount: null,
+          isPrimary: true,
+          supportsAchCredits: false,
+        },
+      ],
+    });
+
+    expect(result.isReady).toBe(true);
+    expect(result.softWarnings).toEqual(
+      expect.arrayContaining([expect.stringMatching(/not enabled for ACH/i)]),
     );
   });
 

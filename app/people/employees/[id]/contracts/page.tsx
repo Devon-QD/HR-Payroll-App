@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
-import { formatDisplayDate } from "@/src/lib/format";
 import { EmployeeContractHistoryPanel } from "@/src/modules/hr/components/employee-contract-history-panel";
 import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
@@ -46,12 +45,6 @@ export default async function EmployeeContractsPage({
     notFound();
   }
 
-  const currentContract = history.contracts.find(
-    (contract) => contract.isCurrent,
-  );
-  const previousCount = history.contracts.filter(
-    (contract) => !contract.isCurrent,
-  ).length;
   const profileHref = access.isSelfService
     ? "/me"
     : `/people/employees/${history.employee.id}`;
@@ -131,31 +124,6 @@ export default async function EmployeeContractsPage({
           isFullEmployee={chrome.isFullEmployee}
         />
       ) : null}
-
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Position</p>
-          <p className="mt-1 text-sm font-medium">
-            {history.employee.positionTitle ??
-              currentContract?.jobTitle ??
-              "None"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Current end date</p>
-          <p className="mt-1 text-sm font-medium">
-            {currentContract?.endDate
-              ? formatDisplayDate(currentContract.endDate)
-              : "No end date"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Previous versions</p>
-          <p className="mt-1 text-2xl font-semibold">{previousCount}</p>
-        </div>
-      </section>
 
       <EmployeeContractHistoryPanel
         employeeId={history.employee.id}

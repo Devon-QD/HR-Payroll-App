@@ -63,9 +63,11 @@ export function StickyEntityContext({
               <Link
                 key={tab.href}
                 href={tab.href}
+                scroll={false}
+                prefetch
                 aria-current={tab.current ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium",
+                  "rounded-md px-2.5 py-1.5 text-xs font-medium touch-manipulation",
                   UI_MOTION.control,
                   tab.current ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
                 )}

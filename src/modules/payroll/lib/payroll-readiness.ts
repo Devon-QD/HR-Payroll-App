@@ -8,22 +8,38 @@
  *   - at least one payment instruction exists
  *   - exactly one instruction is marked primary (receives remainder of net pay)
  *   - every non-primary instruction has a fixed amount greater than zero
- *   - each instruction has ACH-aligned fields: bank/institution, account number,
- *     account holder name (Individual Name), and Savings/Chequing type
+ *   - ACH destinations need bank/institution, account number, holder name,
+ *     and Savings/Chequing type
+ *   - MANUAL destinations only need an institution name (paid outside ACH)
+ * Soft warnings (do not block pay-run inclusion):
+ *   - missing ABA/routing on ACH destinations (required later for ACH export)
+ *   - routing present but institution not enabled for ACH credits
  */
 
-import { normalizeAchAccountType } from "@/src/modules/payroll/lib/ach-employee-fields";
+import {
+  isManualAccountPlaceholder,
+  normalizeAchAccountType,
+} from "@/src/modules/payroll/lib/ach-employee-fields";
 
 export type PayrollBankAccountInput = {
   bankName: string;
   accountNumber: string;
-  /** ACH Individual Name — required for bank transfer readiness. */
+  /** ACH Individual Name — required for ACH destinations. */
   accountHolderName?: string | null;
-  /** SAVINGS | CHEQUING — required for bank transfer readiness. */
+  /** SAVINGS | CHEQUING — required for ACH destinations. */
   accountType?: string | null;
+  /** ABA / routing — soft warning when missing on ACH destinations. */
+  routingNumber?: string | null;
+  /**
+   * When the linked FI is known and `false`, soft-warn that ACH credits are
+   * disabled for that bank (enable under Payroll → ACH banks).
+   */
+  supportsAchCredits?: boolean | null;
   /** Fixed amount for secondary accounts; null/undefined for primary remainder. */
   amount: number | null;
   isPrimary: boolean;
+  /** MANUAL destinations skip ACH field checks and ACH export. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
 };
 
 export type PayrollReadinessInput = {
@@ -88,33 +104,44 @@ export function evaluatePayrollReadiness(
       blockingIssues.push("No payment instruction on file for bank transfer.");
     } else {
       if (
-        input.bankAccounts.some(
+        input.bankAccounts.some((account) => !account.bankName.trim())
+      ) {
+        blockingIssues.push(
+          "A payment instruction is missing its bank / institution.",
+        );
+      }
+
+      const achAccounts = input.bankAccounts.filter(
+        (account) => account.settlementMethod !== "MANUAL",
+      );
+
+      if (
+        achAccounts.some(
           (account) =>
-            !account.bankName.trim() || !account.accountNumber.trim(),
+            !account.accountNumber.trim() ||
+            isManualAccountPlaceholder(account.accountNumber),
         )
       ) {
         blockingIssues.push(
-          "A payment instruction is missing its bank / institution or account number.",
+          "An ACH payment instruction is missing its account number.",
         );
       }
 
       if (
-        input.bankAccounts.some(
-          (account) => !account.accountHolderName?.trim(),
-        )
+        achAccounts.some((account) => !account.accountHolderName?.trim())
       ) {
         blockingIssues.push(
-          "Each payment instruction needs an account holder name (ACH Individual Name).",
+          "Each ACH payment instruction needs an account holder name (ACH Individual Name).",
         );
       }
 
       if (
-        input.bankAccounts.some(
+        achAccounts.some(
           (account) => !normalizeAchAccountType(account.accountType),
         )
       ) {
         blockingIssues.push(
-          "Each payment instruction needs account type Savings or Chequing (ACH Payment Type).",
+          "Each ACH payment instruction needs account type Savings or Chequing (ACH Payment Type).",
         );
       }
 
@@ -139,6 +166,22 @@ export function evaluatePayrollReadiness(
           );
           break;
         }
+      }
+
+      if (
+        achAccounts.some(
+          (account) => !account.routingNumber?.replace(/\D/g, ""),
+        )
+      ) {
+        softWarnings.push(
+          "ACH payment instruction missing ABA/routing number — required for ACH export (Payroll → Settings → ACH banks).",
+        );
+      } else if (
+        achAccounts.some((account) => account.supportsAchCredits === false)
+      ) {
+        softWarnings.push(
+          "Bank routing is not enabled for ACH credits — enable it under Payroll → Settings → ACH banks before generating an ACH file.",
+        );
       }
     }
   }

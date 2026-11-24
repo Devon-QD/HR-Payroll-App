@@ -59,6 +59,7 @@ function enrichmentFromEmployee(input: {
     accountNumber: string;
     accountNumberLastFour: string;
     accountType: PaymentBankAccountEnrichment["accountType"];
+    settlementMethod?: "ACH" | "MANUAL" | null;
     isVerified: boolean;
     allocations: Array<{ id: string; isActive: boolean }>;
   }>;
@@ -73,6 +74,8 @@ function enrichmentFromEmployee(input: {
     accountNumber: plaintextAccount(account.accountNumber),
     accountNumberLastFour: account.accountNumberLastFour,
     accountType: account.accountType,
+    settlementMethod:
+      account.settlementMethod === "MANUAL" ? "MANUAL" : "ACH",
     isVerified: account.isVerified,
     sourceAllocationId:
       account.allocations.find((row) => row.isActive)?.id ?? null,

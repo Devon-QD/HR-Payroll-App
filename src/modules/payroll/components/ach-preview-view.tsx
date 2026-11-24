@@ -2,21 +2,23 @@
 
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
-import { Download, Landmark, Settings } from "lucide-react";
+import { Download, Landmark, Settings, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   generateFcbLegacyAchFromPayRun,
   updateAchBankValidationStatus,
   type AchGenerateFormState,
 } from "@/src/modules/payroll/actions/generate-fcb-legacy-ach";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import {
   formatAchPreviewTotal,
   type AchPreviewPageData,
@@ -44,6 +46,10 @@ export function AchPreviewView({
     idle,
   );
 
+  const isRegenerate = Boolean(
+    data.latestBatch?.status === "INVALIDATED" || data.latestBatch?.fileName,
+  );
+
   useEffect(() => {
     if (genState.status === "success") {
       toast.success(genState.message);
@@ -66,15 +72,19 @@ export function AchPreviewView({
   const v = data.validation;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
+    <>
       <PageHeader
         title={`ACH export · ${data.runNumber}`}
         description={`${v.exportFormatLabel}. Preview and validate before downloading the salary .txt for First Citizens Business Online.`}
-        backHref={`/payroll/runs/${data.payRunId}`}
-        backLabel="Pay run"
         actions={
           <PageActionsEnd>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link href={`/payroll/runs/${data.payRunId}/payments`} />}
+            >
+              Payments
+            </Button>
             {canConfigure ? (
               <Button
                 nativeButton={false}
@@ -98,12 +108,25 @@ export function AchPreviewView({
             {canGenerate && data.settingsEnabled ? (
               <form action={genAction}>
                 <input type="hidden" name="payRunId" value={data.payRunId} />
-                <Button type="submit" disabled={genPending || v.blockingErrors.length > 0}>
+                <Button
+                  type="submit"
+                  disabled={genPending || v.blockingErrors.length > 0}
+                  onClick={(event) => {
+                    if (!isRegenerate) {
+                      return;
+                    }
+                    const confirmed = window.confirm(
+                      "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank. Continue?",
+                    );
+                    if (!confirmed) {
+                      event.preventDefault();
+                    }
+                  }}
+                >
                   <Landmark />
                   {genPending
                     ? "Generating…"
-                    : data.latestBatch?.status === "INVALIDATED" ||
-                        data.latestBatch?.fileName
+                    : isRegenerate
                       ? "Regenerate ACH file"
                       : "Generate ACH file"}
                 </Button>
@@ -112,6 +135,20 @@ export function AchPreviewView({
           </PageActionsEnd>
         }
       />
+
+      {isRegenerate ? (
+        <div
+          role="status"
+          className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+        >
+          A prior ACH file exists
+          {data.latestBatch?.batchNumber
+            ? ` (${data.latestBatch.batchNumber})`
+            : ""}
+          . Regenerating invalidates it for bank submission and burns new
+          trace sequences — confirm before you click Regenerate.
+        </div>
+      ) : null}
 
       {!data.settingsEnabled ? (
         <div
@@ -133,54 +170,56 @@ export function AchPreviewView({
         </p>
       ) : null}
 
-      <section className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Period</p>
-          <p className="mt-1 text-sm font-medium">{data.periodName}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Payment date</p>
-          <p className="mt-1 text-sm font-medium">{data.paymentDate}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Format</p>
-          <p className="mt-1 font-mono text-xs">{v.exportFormat}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Total ACH credits</p>
-          <p className="mt-1 text-sm font-medium">
-            {formatAchPreviewTotal(v.totalAmount, data.currencyCode)}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Employees</p>
-          <p className="mt-1 text-sm font-medium">{v.employeeCount}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Valid / errors</p>
-          <p className="mt-1 text-sm font-medium">
-            {v.validCount} / {v.errorCount}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Warnings</p>
-          <p className="mt-1 text-sm font-medium">{v.warningCount}</p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Last batch</p>
-          <p className="mt-1 text-sm font-medium">
-            {data.latestBatch
+      <HubMetricGrid columns={4} className="mb-8">
+        <HubMetricTile label="Period" value={data.periodName} icon={Landmark} />
+        <HubMetricTile
+          label="Payment date"
+          value={data.paymentDate}
+          icon={Landmark}
+        />
+        <HubMetricTile
+          label="Format"
+          value={v.exportFormat}
+          icon={Settings}
+        />
+        <HubMetricTile
+          label="Total ACH credits"
+          value={formatAchPreviewTotal(v.totalAmount, data.currencyCode)}
+          icon={Landmark}
+        />
+        <HubMetricTile
+          label="Employees"
+          value={v.employeeCount}
+          icon={Users}
+        />
+        <HubMetricTile
+          label="Valid / errors"
+          value={`${v.validCount} / ${v.errorCount}`}
+          icon={Landmark}
+          emphasize={v.errorCount > 0}
+        />
+        <HubMetricTile
+          label="Warnings"
+          value={v.warningCount}
+          icon={Landmark}
+          emphasize={v.warningCount > 0}
+        />
+        <HubMetricTile
+          label="Last batch"
+          value={
+            data.latestBatch
               ? `${data.latestBatch.batchNumber} · ${data.latestBatch.status}`
-              : "—"}
-          </p>
-          {data.latestBatch?.status === "INVALIDATED" ? (
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-              Payroll amounts changed after this file was generated. Regenerate
-              required.
-            </p>
-          ) : null}
-        </div>
-      </section>
+              : "—"
+          }
+          hint={
+            data.latestBatch?.status === "INVALIDATED"
+              ? "Payroll amounts changed after this file was generated. Regenerate required."
+              : undefined
+          }
+          icon={Landmark}
+          emphasize={data.latestBatch?.status === "INVALIDATED"}
+        />
+      </HubMetricGrid>
 
       {v.blockingErrors.length > 0 ? (
         <div
@@ -319,7 +358,21 @@ export function AchPreviewView({
                     </div>
                   </td>
                   <td className="py-2">
-                    {row.ok ? (
+                    {row.excluded ? (
+                      <div className="space-y-1">
+                        <Badge variant="secondary">
+                          {row.settlementMethod === "MANUAL" ||
+                          /outside ACH/i.test(row.exclusionReason ?? "")
+                            ? "Outside ACH"
+                            : "Excluded"}
+                        </Badge>
+                        {row.exclusionReason ? (
+                          <p className="text-xs text-muted-foreground">
+                            {row.exclusionReason}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : row.ok ? (
                       <Badge variant="success">PASS</Badge>
                     ) : (
                       <div className="space-y-1">
@@ -349,6 +402,6 @@ export function AchPreviewView({
           ) : null}
         </div>
       </section>
-    </PageShell>
+    </>
   );
 }

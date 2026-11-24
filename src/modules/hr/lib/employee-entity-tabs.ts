@@ -5,7 +5,6 @@ export type EmployeeEntityTabId =
   | "contracts"
   | "file"
   | "job-description"
-  | "assignments"
   | "appraisals"
   | "assets"
   | "payroll";
@@ -62,12 +61,6 @@ export function employeeEntityTabs(input: {
         href: `${base}/job-description`,
         label: "Job description",
         current: input.current === "job-description",
-      },
-      {
-        id: "assignments",
-        href: `${base}/assignments`,
-        label: "Assignments",
-        current: input.current === "assignments",
       },
       {
         id: "appraisals",

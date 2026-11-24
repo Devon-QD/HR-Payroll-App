@@ -11,15 +11,26 @@ export type PayrollSalaryRow = {
   positionTitle: string | null;
   payFrequency: string | null;
   currency: string | null;
-  /** Current contract base salary (monthly). Null when no current contract. */
+  /** Standing monthly rate from the live current contract. Null when none. */
   baseSalary: number | null;
-  /** Current contract allowances, normalised to monthly equivalents. */
+  /** Current-month contract allowances, normalised then prorated by paid days. */
   monthlyAllowances: number | null;
-  /** Monthly gross pay = base salary + allowances. */
+  /**
+   * Expected gross for the current calendar month from contract segments
+   * (gaps unpaid). Falls back to standing base+allowances when no segments.
+   */
   grossPay: number | null;
-  /** Taxable pay = base salary + taxable contract allowances (monthly). */
+  /** Taxable pay for the current calendar month (segment-aware). */
   monthlyTaxableEarnings: number | null;
   hasCurrentContract: boolean;
+  /** Paid calendar days in the current month covered by a contract. */
+  paidDays: number;
+  /** Calendar days in the current month with no contract (unpaid break). */
+  unpaidGapDays: number;
+  /** Number of distinct contract pay segments in the current month. */
+  segmentCount: number;
+  /** Human-readable coverage note when the month is split or has gaps. */
+  coverageNote: string | null;
   isReady: boolean;
 };
 
@@ -34,6 +45,8 @@ export type PayrollSalariesData = {
   totalCount: number;
   /** Counts across the org (unfiltered by search/group) for filter chips. */
   groupCounts: PayrollSalariesGroupCount[];
+  /** Calendar month used for segment estimates (UTC). */
+  coveragePeriodLabel: string;
 };
 
 export type PayrollSalariesFilters = {

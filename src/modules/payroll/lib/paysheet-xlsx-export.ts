@@ -593,6 +593,8 @@ function buildNisSheet(
   const headers = [
     "Emp #",
     "Employee",
+    "Period",
+    "Position",
     "Class",
     "Weeks",
     "EE weekly",
@@ -610,7 +612,7 @@ function buildNisSheet(
     columnSpan: headers.length,
   });
 
-  const eeWeekStartCol = 7;
+  const eeWeekStartCol = 9;
   const erWeekStartCol = eeWeekStartCol + PAYSHEET_XLSX_MAX_WEEKS;
   const eeTotalCol = erWeekStartCol + PAYSHEET_XLSX_MAX_WEEKS;
   const erTotalCol = eeTotalCol + 1;
@@ -644,22 +646,28 @@ function buildNisSheet(
 
     excelRow.getCell(1).value = row.employeeNumber;
     excelRow.getCell(2).value = row.employeeName;
-    excelRow.getCell(3).value = row.classLabel;
-    excelRow.getCell(4).value = row.weeksInPeriod;
-    excelRow.getCell(5).value = row.employeeWeekly;
-    excelRow.getCell(6).value = row.employerWeekly;
+    excelRow.getCell(3).value = row.periodLabel ?? "";
+    excelRow.getCell(4).value = row.jobTitle ?? "";
+    excelRow.getCell(5).value = row.classLabel;
+    excelRow.getCell(6).value = row.weeksInPeriod;
+    excelRow.getCell(7).value = row.employeeWeekly;
+    excelRow.getCell(8).value = row.employerWeekly;
 
     for (let week = 1; week <= PAYSHEET_XLSX_MAX_WEEKS; week += 1) {
       const eeCol = eeWeekStartCol + week - 1;
       const erCol = erWeekStartCol + week - 1;
-      setFormula(
-        excelRow.getCell(eeCol),
-        `IF($D${rowIndex}>=${week},$E${rowIndex},0)`,
-      );
-      setFormula(
-        excelRow.getCell(erCol),
-        `IF($D${rowIndex}>=${week},$F${rowIndex},0)`,
-      );
+      const slotActive =
+        row.activeWeekSlots != null
+          ? Boolean(row.activeWeekSlots[week - 1])
+          : week <= row.weeksInPeriod;
+
+      if (slotActive) {
+        excelRow.getCell(eeCol).value = row.employeeWeekly;
+        excelRow.getCell(erCol).value = row.employerWeekly;
+      } else {
+        excelRow.getCell(eeCol).value = 0;
+        excelRow.getCell(erCol).value = 0;
+      }
     }
 
     const eeStart = columnLetter(eeWeekStartCol);
@@ -712,11 +720,11 @@ function buildNisSheet(
     fgColor: { argb: COLORS.totals },
   };
 
-  formatTextColumns(sheet, [1, 2, 3]);
-  formatIntegerColumn(sheet, 4);
+  formatTextColumns(sheet, [1, 2, 3, 4, 5]);
+  formatIntegerColumn(sheet, 6);
   const currencyColumns = [
-    5,
-    6,
+    7,
+    8,
     ...Array.from({ length: PAYSHEET_XLSX_MAX_WEEKS }, (_, i) => eeWeekStartCol + i),
     ...Array.from({ length: PAYSHEET_XLSX_MAX_WEEKS }, (_, i) => erWeekStartCol + i),
     eeTotalCol,
@@ -730,7 +738,7 @@ function buildNisSheet(
     dataStartRow,
     dataEndRow,
     employerColumns: [
-      6,
+      8,
       ...Array.from({ length: PAYSHEET_XLSX_MAX_WEEKS }, (_, i) => erWeekStartCol + i),
       erTotalCol,
       nisPaymentCol,
@@ -758,25 +766,39 @@ function buildNisSheet(
     },
     {
       header: headers[2]!,
+      values: data.nisRows.map((row) => row.periodLabel ?? ""),
+      kind: "text",
+      min: 22,
+      max: 36,
+    },
+    {
+      header: headers[3]!,
+      values: data.nisRows.map((row) => row.jobTitle ?? ""),
+      kind: "text",
+      min: 18,
+      max: 32,
+    },
+    {
+      header: headers[4]!,
       values: data.nisRows.map((row) => row.classLabel),
       kind: "text",
       min: 8,
     },
     {
-      header: headers[3]!,
+      header: headers[5]!,
       values: data.nisRows.map((row) => row.weeksInPeriod),
       kind: "integer",
       min: 8,
     },
     {
-      header: headers[4]!,
+      header: headers[6]!,
       values: data.nisRows.map((row) => row.employeeWeekly),
       kind: "currency",
       currency: data.currency,
       min: 14,
     },
     {
-      header: headers[5]!,
+      header: headers[7]!,
       values: data.nisRows.map((row) => row.employerWeekly),
       kind: "currency",
       currency: data.currency,
@@ -828,7 +850,7 @@ function buildNisSheet(
       fromRow: dataStartRow,
       toRow: dataEndRow,
       fromCol: 1,
-      toCol: 6,
+      toCol: 8,
     });
   }
 

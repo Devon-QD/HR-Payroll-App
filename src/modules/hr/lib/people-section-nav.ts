@@ -96,6 +96,14 @@ export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
     description: "Departments, positions, and chart",
     icon: Network,
     anyOf: ["people.directory.view", "people.manage"],
+    children: [
+      {
+        title: "Job descriptions",
+        href: "/people/structure/job-descriptions",
+        description: "Upload and attach the job description catalog",
+        anyOf: ["people.manage"],
+      },
+    ],
   },
 ];
 

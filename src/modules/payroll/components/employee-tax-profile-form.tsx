@@ -91,8 +91,11 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
   }, [state]);
 
   return (
-    <PageShell size="lg" className="min-w-0 pt-0 sm:pt-0 md:pt-0 lg:pt-0">
-      <form action={formAction} className="min-w-0 space-y-6">
+    <PageShell
+      id="tax"
+      size="lg"
+      className="min-w-0 scroll-mt-28 pt-0 sm:pt-0 md:pt-0 lg:pt-0"
+    >      <form action={formAction} className="min-w-0 space-y-6">
         <input type="hidden" name="employeeId" value={setup.employee.id} />
         <input type="hidden" name="taxYear" value={tax.taxYear} />
 

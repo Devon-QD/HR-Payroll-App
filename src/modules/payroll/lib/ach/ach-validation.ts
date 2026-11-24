@@ -58,6 +58,8 @@ export type AchCandidateRow = {
   currencyCode: string;
   excluded?: boolean;
   exclusionReason?: string | null;
+  /** MANUAL lines stay on the payslip but are not sent in the ACH file. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
   /** Preview / frozen trace when already allocated. */
   traceNumber?: string | null;
 };
@@ -114,7 +116,6 @@ export function validateAchCandidateRow(input: {
     | readonly (AchRoutingParticipant | AchParticipantBank)[];
 }): AchValidatedRow {
   const { row, settings, paymentDate } = input;
-  const issues: AchValidationIssue[] = [];
   const salaryReference = formatAchSalaryReference(
     paymentDate,
     settings.entryDescription,
@@ -122,6 +123,25 @@ export function validateAchCandidateRow(input: {
   const receiverSource =
     row.beneficiaryName?.trim() || row.employeeName.trim() || "";
   const receiverNameFormatted = formatAchReceiverName(receiverSource);
+
+  // Excluded / manual-outside-ACH lines are not banked — skip ACH field checks
+  // so they never block or flag the export.
+  if (row.excluded) {
+    return {
+      ...row,
+      transactionCode: null,
+      salaryReference,
+      achIndividualIdentification: salaryReference,
+      receiverNameFormatted,
+      amountField: null,
+      achTraceNumber: null,
+      recordLength: null,
+      issues: [],
+      ok: true,
+    };
+  }
+
+  const issues: AchValidationIssue[] = [];
 
   for (const warning of detectAchReceiverNameWarnings(receiverSource)) {
     pushIssue(issues, {
@@ -321,9 +341,7 @@ export function validateAchCandidateRow(input: {
     }
   }
 
-  const finalOk =
-    !row.excluded &&
-    issues.every((issue) => issue.severity !== "error");
+  const finalOk = issues.every((issue) => issue.severity !== "error");
 
   return {
     ...row,
@@ -391,6 +409,15 @@ export function assembleAchValidationSummary(input: {
   const totalCents = toCents(totalAmount);
   const controlOk = recalculatedCents === totalCents;
 
+  const manualOutsideAch = excluded.filter(
+    (row) =>
+      row.settlementMethod === "MANUAL" ||
+      /outside ACH/i.test(row.exclusionReason ?? ""),
+  );
+  const manualOutsideAchTotal = sumMoney(
+    ...manualOutsideAch.map((row) => row.amount),
+  );
+
   const blockingErrors: string[] = [];
   if (input.settings.exportFormat !== FCB_TT_LEGACY_NACHA_NO_HEADER_V1) {
     blockingErrors.push(
@@ -443,6 +470,11 @@ export function assembleAchValidationSummary(input: {
   }
 
   const advisoryNotes: string[] = [];
+  if (manualOutsideAch.length > 0) {
+    advisoryNotes.push(
+      `${manualOutsideAch.length} manual payment line(s) totaling ${manualOutsideAchTotal.toFixed(2)} are paid outside ACH and are left out of this bank file.`,
+    );
+  }
   const code22Count = advisoryWarnings.filter(
     (issue) => issue.code === "TXN_CODE_22_UNPROVEN",
   ).length;

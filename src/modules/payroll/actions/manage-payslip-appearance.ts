@@ -1,0 +1,199 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import {
+  loadPayslipAppearanceSettings,
+  savePayslipAppearanceSettings,
+} from "@/src/modules/payroll/data/get-payslip-appearance";
+import { PAYSLIP_APPEARANCE_SETTING_CODE } from "@/src/modules/payroll/lib/payslip-appearance";
+import {
+  deletePayslipWatermarkFile,
+  storePayslipWatermarkFile,
+} from "@/src/modules/payroll/lib/store-payslip-watermark";
+
+export type PayslipAppearanceFormState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
+function revalidatePayslipAppearancePaths() {
+  revalidatePath("/payroll/settings");
+  revalidatePath("/payroll/settings/payslip-appearance");
+  revalidatePath("/payroll/settings/payslip-appearance/watermark");
+}
+
+export async function uploadPayslipWatermark(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  const actor = await requireActor("payroll.manage", "payroll.setup");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const currentUser = await getCurrentUser();
+  const organizationId = currentUser?.organizationId;
+  if (!organizationId) {
+    return { status: "error", message: "Organization is required." };
+  }
+
+  const file = formData.get("watermark");
+  if (!(file instanceof File) || file.size <= 0) {
+    return {
+      status: "error",
+      message: "Choose a PNG, JPEG, or WebP image to upload.",
+    };
+  }
+
+  const existing = await loadPayslipAppearanceSettings(organizationId);
+
+  try {
+    const stored = await storePayslipWatermarkFile({ organizationId, file });
+    if (
+      existing.customStorageKey &&
+      existing.customStorageKey !== stored.storageKey
+    ) {
+      await deletePayslipWatermarkFile(existing.customStorageKey);
+    }
+
+    const saved = await savePayslipAppearanceSettings({
+      organizationId,
+      settings: {
+        watermarkMode: "custom",
+        customFileName: stored.fileName,
+        customMimeType: stored.mimeType,
+        customStorageKey: stored.storageKey,
+        updatedAt: null,
+      },
+    });
+
+    const metadata = await getAuditRequestMetadata(formData);
+    await recordAuditEvent(prisma, {
+      userId: actor.actor.userId,
+      organizationId,
+      moduleKey: "payroll",
+      action: "UPDATE_PAYSLIP_WATERMARK",
+      entityType: "DomainSetting",
+      entityId: PAYSLIP_APPEARANCE_SETTING_CODE,
+      description: `Uploaded payslip watermark (${stored.fileName}).`,
+      newValues: saved as unknown as import("@/generated/prisma/client").Prisma.InputJsonValue,
+      ...metadata,
+    });
+
+    revalidatePayslipAppearancePaths();
+    return {
+      status: "success",
+      message: "Payslip background image updated.",
+    };
+  } catch (error) {
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Could not save the watermark image.",
+    };
+  }
+}
+
+export async function setPayslipWatermarkMode(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  const actor = await requireActor("payroll.manage", "payroll.setup");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const currentUser = await getCurrentUser();
+  const organizationId = currentUser?.organizationId;
+  if (!organizationId) {
+    return { status: "error", message: "Organization is required." };
+  }
+
+  const modeRaw = formData.get("watermarkMode");
+  const mode =
+    modeRaw === "none" || modeRaw === "default" || modeRaw === "custom"
+      ? modeRaw
+      : null;
+  if (!mode) {
+    return { status: "error", message: "Choose a valid watermark option." };
+  }
+
+  const existing = await loadPayslipAppearanceSettings(organizationId);
+
+  if (mode === "custom" && !existing.customStorageKey) {
+    return {
+      status: "error",
+      message: "Upload a custom image before selecting Custom.",
+    };
+  }
+
+  const removeFile = formData.get("removeFile") === "1";
+  let next = { ...existing, watermarkMode: mode };
+
+  if (removeFile && existing.customStorageKey) {
+    await deletePayslipWatermarkFile(existing.customStorageKey);
+    next = {
+      watermarkMode: mode === "custom" ? "default" : mode,
+      customFileName: null,
+      customMimeType: null,
+      customStorageKey: null,
+      updatedAt: existing.updatedAt,
+    };
+  }
+
+  const saved = await savePayslipAppearanceSettings({
+    organizationId,
+    settings: next,
+  });
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await recordAuditEvent(prisma, {
+    userId: actor.actor.userId,
+    organizationId,
+    moduleKey: "payroll",
+    action: "UPDATE_PAYSLIP_APPEARANCE",
+    entityType: "DomainSetting",
+    entityId: PAYSLIP_APPEARANCE_SETTING_CODE,
+    description: `Set payslip watermark mode to ${saved.watermarkMode}.`,
+    newValues: saved as unknown as import("@/generated/prisma/client").Prisma.InputJsonValue,
+    ...metadata,
+  });
+
+  revalidatePayslipAppearancePaths();
+  return {
+    status: "success",
+    message:
+      saved.watermarkMode === "none"
+        ? "Payslip background image turned off."
+        : saved.watermarkMode === "default"
+          ? "Restored the default payslip background."
+          : "Using the custom payslip background.",
+  };
+}
+
+export async function removePayslipWatermark(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  formData.set("watermarkMode", "none");
+  formData.set("removeFile", "1");
+  return setPayslipWatermarkMode(_previous, formData);
+}
+
+export async function restoreDefaultPayslipWatermark(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  // Keep any uploaded file on disk so “Use uploaded image” can restore it.
+  formData.set("watermarkMode", "default");
+  formData.delete("removeFile");
+  return setPayslipWatermarkMode(_previous, formData);
+}

@@ -15,6 +15,8 @@ import {
   type CloseContractFormState,
 } from "@/src/modules/hr/actions/close-employment-contract";
 import type { EmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
+import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
+import { formatDisplayDate } from "@/src/lib/format";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
 
 const initialState: CloseContractFormState = {
@@ -30,6 +32,16 @@ export function CloseEmploymentContractForm({
   const nonEmployeePayee = isNonEmployeePayee(
     contract.employee.workforceCategory,
   );
+  const probationStatus = resolveProbationStatus(contract.probationEndDate);
+  const closingAfterProbation =
+    probationStatus.phase === "ended" || probationStatus.phase === "upcoming";
+  const defaultEffectiveDate =
+    closingAfterProbation && contract.probationEndDate
+      ? contract.probationEndDate
+      : (contract.endDate ?? "");
+  const defaultClosureStatus = closingAfterProbation
+    ? "TERMINATED"
+    : "EXPIRED";
   const [state, action, pending] = useActionState(
     closeEmploymentContract,
     initialState,
@@ -38,7 +50,7 @@ export function CloseEmploymentContractForm({
   // Closing a payee engagement should mark them inactive so they leave payroll
   // (payroll only includes ACTIVE / ON_LEAVE with a current ACTIVE contract).
   const [updateEmployeeStatus, setUpdateEmployeeStatus] =
-    useState(nonEmployeePayee);
+    useState(nonEmployeePayee || closingAfterProbation);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -90,6 +102,16 @@ export function CloseEmploymentContractForm({
           Closure information
         </h2>
 
+        {closingAfterProbation && contract.probationEndDate ? (
+          <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-muted-foreground">
+            Probation
+            {probationStatus.phase === "ended" ? " ended" : " ends"}{" "}
+            {formatDisplayDate(contract.probationEndDate)}. Effective date
+            defaults to the probation end — change it if needed. Leaving the
+            contract open keeps employment and pay running as normal.
+          </p>
+        ) : null}
+
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label htmlFor="closureStatus" className="text-sm font-medium">
@@ -99,7 +121,7 @@ export function CloseEmploymentContractForm({
             <select
               id="closureStatus"
               name="closureStatus"
-              defaultValue="EXPIRED"
+              defaultValue={defaultClosureStatus}
               className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
               required
             >
@@ -119,7 +141,7 @@ export function CloseEmploymentContractForm({
               name="effectiveDate"
               type="date"
               min={contract.startDate}
-              defaultValue={contract.endDate ?? ""}
+              defaultValue={defaultEffectiveDate}
               className="mt-2"
               required
             />

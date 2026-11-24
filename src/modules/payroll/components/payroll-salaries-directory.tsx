@@ -261,13 +261,9 @@ export function PayrollSalariesDirectory({
                           })}
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          / month
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">
-                          Total taxable pay
-                          {hasMixedCurrencies ? ` (${total.currency})` : ""}
+                          {data.coveragePeriodLabel
+                            ? `est. ${data.coveragePeriodLabel}`
+                            : "/ month"}
                         </p>
                         <p className="mt-1 text-xl font-semibold tabular-nums">
                           {formatMoney(total.taxablePay, {
@@ -346,6 +342,14 @@ export function PayrollSalariesDirectory({
                           No current active contract
                         </p>
                       ) : null}
+                      {row.coverageNote ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {data.coveragePeriodLabel
+                            ? `${data.coveragePeriodLabel}: `
+                            : ""}
+                          {row.coverageNote}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div>
@@ -400,7 +404,11 @@ export function PayrollSalariesDirectory({
                             })
                           : "—"}
                       </p>
-                      <p className="text-xs text-muted-foreground">/ month</p>
+                      <p className="text-xs text-muted-foreground">
+                        {data.coveragePeriodLabel
+                          ? `est. ${data.coveragePeriodLabel}`
+                          : "/ month"}
+                      </p>
                     </div>
 
                     <div className="md:text-right">
@@ -414,7 +422,11 @@ export function PayrollSalariesDirectory({
                             })
                           : "—"}
                       </p>
-                      <p className="text-xs text-muted-foreground">/ month</p>
+                      <p className="text-xs text-muted-foreground">
+                        {data.coveragePeriodLabel
+                          ? `est. ${data.coveragePeriodLabel}`
+                          : "/ month"}
+                      </p>
                     </div>
 
                     <div className="md:text-right">
@@ -428,7 +440,11 @@ export function PayrollSalariesDirectory({
                             })
                           : "—"}
                       </p>
-                      <p className="text-xs text-muted-foreground">/ month</p>
+                      <p className="text-xs text-muted-foreground">
+                        {data.coveragePeriodLabel
+                          ? `est. ${data.coveragePeriodLabel}`
+                          : "/ month"}
+                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 md:justify-end">

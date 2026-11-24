@@ -85,8 +85,8 @@ export function MonthlyPayrollReport({
   if (selectedDepartmentId) {
     exportParams.set("departmentId", selectedDepartmentId);
   }
-  const exportHref = `/payroll/reports/monthly/export?${exportParams.toString()}`;
-  const printHref = reportPrintHref("/payroll/reports/monthly", {
+  const exportHref = `/reports/payroll/monthly/export?${exportParams.toString()}`;
+  const printHref = reportPrintHref("/reports/payroll/monthly", {
     preset: period.preset,
     start: period.startPeriodKey,
     end: period.endPeriodKey,
@@ -117,7 +117,7 @@ export function MonthlyPayrollReport({
 
       <form
         method="get"
-        action="/payroll/reports/monthly"
+        action="/reports/payroll/monthly"
         className="mb-8 space-y-4 rounded-lg border border-border/70 bg-muted/20 px-4 py-4"
       >
         <MonthlyPayrollScopeFields
@@ -213,7 +213,7 @@ export function MonthlyPayrollReport({
                 nativeButton={false}
                 size="sm"
                 variant="outline"
-                render={<Link href="/payroll/reports/monthly" />}
+                render={<Link href="/reports/payroll/monthly" />}
               >
                 Clear report
               </Button>

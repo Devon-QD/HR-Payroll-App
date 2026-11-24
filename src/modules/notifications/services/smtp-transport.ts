@@ -1,13 +1,15 @@
 import nodemailer, { type Transporter } from "nodemailer";
 
-import { getSmtpConfiguration, validateSmtpConfiguration } from "./smtp-config";
+import {
+  resolveSmtpConfiguration,
+  validateSmtpConfiguration,
+  type SmtpConfiguration,
+} from "./smtp-config";
 
 let cachedTransport: Transporter | null = null;
 let cachedSignature = "";
 
-function configurationSignature(): string {
-  const configuration = getSmtpConfiguration();
-
+function configurationSignature(configuration: SmtpConfiguration): string {
   return JSON.stringify({
     enabled: configuration.enabled,
     host: configuration.host,
@@ -15,25 +17,23 @@ function configurationSignature(): string {
     secure: configuration.secure,
     username: configuration.username,
     fromEmail: configuration.fromEmail,
+    // Include a non-reversible presence/length marker so password changes bust cache.
+    passwordLength: configuration.password.length,
+    passwordFingerprint: configuration.password.slice(0, 2),
+    source: configuration.source,
   });
 }
 
-export function getSmtpTransport(): Transporter {
-  const configuration = getSmtpConfiguration();
-
+export function createSmtpTransport(
+  configuration: SmtpConfiguration,
+): Transporter {
   const errors = validateSmtpConfiguration(configuration);
 
   if (errors.length > 0) {
     throw new Error(errors.join(" "));
   }
 
-  const signature = configurationSignature();
-
-  if (cachedTransport !== null && signature === cachedSignature) {
-    return cachedTransport;
-  }
-
-  const transport = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: configuration.host,
     port: configuration.port,
     secure: configuration.secure,
@@ -45,15 +45,36 @@ export function getSmtpTransport(): Transporter {
       pass: configuration.password,
     },
   });
+}
 
+export async function getSmtpTransport(
+  organizationId?: string | null,
+): Promise<Transporter> {
+  const configuration = await resolveSmtpConfiguration(organizationId);
+  const signature = configurationSignature(configuration);
+
+  if (cachedTransport !== null && signature === cachedSignature) {
+    return cachedTransport;
+  }
+
+  const transport = createSmtpTransport(configuration);
   cachedTransport = transport;
   cachedSignature = signature;
 
   return transport;
 }
 
-export async function verifySmtpConnection(): Promise<void> {
-  const transport = getSmtpTransport();
+export function clearSmtpTransportCache(): void {
+  cachedTransport = null;
+  cachedSignature = "";
+}
 
+export async function verifySmtpConnection(
+  organizationId?: string | null,
+  configuration?: SmtpConfiguration,
+): Promise<void> {
+  const resolved =
+    configuration ?? (await resolveSmtpConfiguration(organizationId));
+  const transport = createSmtpTransport(resolved);
   await transport.verify();
 }

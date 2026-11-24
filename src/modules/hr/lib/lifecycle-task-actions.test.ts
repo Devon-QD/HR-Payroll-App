@@ -28,4 +28,15 @@ describe("lifecycle task actions", () => {
       href: `/payroll/gratuity?year=${new Date().getUTCFullYear()}`,
     });
   });
+
+  it("routes asset assign/return to the employee assets tab", () => {
+    expect(resolveOnboardingTaskAction("ASSIGN_EQUIPMENT", "e1")).toEqual({
+      label: "Assign assets",
+      href: "/people/employees/e1/assets",
+    });
+    expect(resolveOffboardingTaskAction("RETURN_ASSETS", "e1")).toEqual({
+      label: "Return assets",
+      href: "/people/employees/e1/assets",
+    });
+  });
 });

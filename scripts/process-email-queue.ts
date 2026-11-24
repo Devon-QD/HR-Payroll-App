@@ -19,7 +19,7 @@ async function main() {
         ...result,
         note:
           result.processed === 0 && result.skipped === 0
-            ? "No pending mail, or SMTP_ENABLED is false. Set SMTP_* env vars and SMTP_ENABLED=true."
+            ? "No pending mail, or SMTP delivery is disabled. Configure SMTP in Administration → System Email, or set SMTP_* env vars with SMTP_ENABLED=true."
             : undefined,
       },
       null,

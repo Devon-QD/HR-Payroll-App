@@ -1,5 +1,7 @@
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
+import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
@@ -41,6 +43,14 @@ const jobs: ScheduledJob[] = [
   {
     name: "correspondence-ack-reminders",
     run: () => notifyCorrespondenceAcknowledgementReminders(),
+  },
+  {
+    name: "expire-ended-employment-contracts",
+    run: () => expireEndedEmploymentContracts(),
+  },
+  {
+    name: "commence-scheduled-employment-contracts",
+    run: () => commenceScheduledEmploymentContracts(),
   },
   {
     name: "contract-expiry-reminders",

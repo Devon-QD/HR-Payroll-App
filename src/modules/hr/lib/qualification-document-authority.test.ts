@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   compareQualificationDocumentsByAuthority,
+  groupQualificationDocumentsByAuthority,
   QUALIFICATION_DOCUMENT_AUTHORITY_ORDER,
+  qualificationAuthorityGroupLabel,
   qualificationAuthorityScore,
   qualificationDegreeBandAuthorityRank,
   qualificationDocumentAuthorityRank,
@@ -293,5 +295,47 @@ describe("qualification-document-authority", () => {
         },
       ),
     ).toBe("Alpha".localeCompare("Beta", undefined, { sensitivity: "base" }));
+  });
+
+  it("labels authority groups for file display", () => {
+    expect(
+      qualificationAuthorityGroupLabel({
+        documentType: "UNIVERSITY",
+        degreeType: "PHD",
+      }),
+    ).toBe("Doctoral");
+    expect(
+      qualificationAuthorityGroupLabel({
+        documentType: "UNIVERSITY",
+        degreeType: "MSC",
+      }),
+    ).toBe("Postgraduate");
+    expect(
+      qualificationAuthorityGroupLabel({
+        documentType: "CXC",
+        qualificationSubtype: "CAPE",
+      }),
+    ).toBe("CXC · CAPE");
+    expect(
+      qualificationAuthorityGroupLabel({
+        documentType: "CAMBRIDGE",
+        qualificationSubtype: "A_LEVEL",
+      }),
+    ).toBe("Cambridge · A Level");
+  });
+
+  it("groups sorted qualifications under ranked headings", () => {
+    const groups = groupQualificationDocumentsByAuthority([
+      { documentType: "CXC", qualificationSubtype: "CSEC", title: "CSEC" },
+      { documentType: "UNIVERSITY", degreeType: "PHD", title: "PhD" },
+      { documentType: "UNIVERSITY", degreeType: "BSC", title: "BSc" },
+    ]);
+
+    expect(groups.map((group) => group.label)).toEqual([
+      "Doctoral",
+      "Undergraduate",
+      "CXC · CSEC",
+    ]);
+    expect(groups[0]?.items.map((item) => item.title)).toEqual(["PhD"]);
   });
 });

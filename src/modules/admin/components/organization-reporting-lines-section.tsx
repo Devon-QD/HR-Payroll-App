@@ -18,22 +18,27 @@ export function OrganizationReportingLinesSection({
 
   return (
     <section id="reporting-lines" aria-labelledby="reporting-lines-heading">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Network className="size-4 text-muted-foreground" />
-          <h2
-            id="reporting-lines-heading"
-            className="text-sm font-semibold tracking-wide uppercase"
-          >
-            Reporting lines
-          </h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Network className="size-4 text-muted-foreground" />
+            <h2
+              id="reporting-lines-heading"
+              className="text-sm font-semibold tracking-wide uppercase"
+            >
+              Org structure
+            </h2>
+            <Badge variant="outline">
+              {data.totals.withReportingLine} of {data.totals.positions} linked
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Day-to-day departments, positions, and reporting are managed in
+            People → Organization.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">
-            {data.totals.withReportingLine} of {data.totals.positions} linked
-          </Badge>
-
           <Button
             nativeButton={false}
             variant="outline"
@@ -41,7 +46,7 @@ export function OrganizationReportingLinesSection({
             render={<Link href="/people/structure" />}
           >
             <Network />
-            Open Organization
+            Open People Organization
           </Button>
 
           {canManage ? (
@@ -57,16 +62,10 @@ export function OrganizationReportingLinesSection({
         </div>
       </div>
 
-      <p className="mb-4 text-sm text-muted-foreground">
-        Day-to-day reporting is managed under People → Organization. This
-        preview and the bulk editor remain available for organization-wide
-        updates.
-      </p>
-
       {data.totals.positions === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No positions exist yet. Create departments and positions under
-          Employees → Organization, then return here to set reporting lines.
+          No positions yet. Create departments and positions under People →
+          Organization, then set reporting lines there or via Bulk edit.
         </p>
       ) : (
         <div className="overflow-x-auto border border-border">
@@ -107,9 +106,7 @@ export function OrganizationReportingLinesSection({
 
       {data.totals.positions > preview.length ? (
         <p className="mt-3 text-xs text-muted-foreground">
-          Showing {preview.length} of {data.totals.positions} positions. Manage
-          lines in People → Organization, or use Bulk edit for the full list
-          here.
+          Showing {preview.length} of {data.totals.positions} positions.
         </p>
       ) : null}
 

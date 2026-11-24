@@ -1,5 +1,6 @@
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
+import { expandNisRowsByContractPeriods } from "@/src/modules/payroll/lib/paysheet-contract-period-rows";
 
 export type PaysheetNisExportRow = {
   employeeNumber: string;
@@ -8,6 +9,15 @@ export type PaysheetNisExportRow = {
   weeksInPeriod: number;
   employeeWeekly: number;
   employerWeekly: number;
+  /** Contract-period coverage label when the month is split. */
+  periodLabel?: string | null;
+  /** Position / job title for the contract period when split. */
+  jobTitle?: string | null;
+  /**
+   * Which month week columns (Wk 1..N) this row fills. Index 0 = Wk 1.
+   * When omitted, the sheet fills weeks 1..weeksInPeriod sequentially.
+   */
+  activeWeekSlots?: boolean[] | null;
 };
 
 export type PaysheetBankExportRow = {
@@ -41,7 +51,7 @@ function splitTypeLabel(kind: string): string {
 /** Weekly NIS rates from a frozen payslip snapshot. */
 export function extractNisWeeklyFromSnapshot(snapshot: unknown): Omit<
   PaysheetNisExportRow,
-  "employeeNumber" | "employeeName"
+  "employeeNumber" | "employeeName" | "periodLabel" | "jobTitle"
 > {
   const parsed = parsePayslipSnapshot(snapshot);
   const nis = parsed?.payslip.nis;
@@ -135,28 +145,36 @@ export function buildPaysheetWorkbookData(input: {
     snapshot: unknown;
   }>;
 }): PayRunPaysheetWorkbookData {
-  const snapshotByEmployeeNumber = new Map(
-    input.snapshots.map((row) => [row.employeeNumber, row]),
+  // NIS rows expand from snapshots (week split), not from already-expanded
+  // paysheet rows — otherwise weeks would be duplicated per period.
+  const includedEmployeeNumbers = new Set(
+    input.paysheet.rows.map((row) => row.employeeNumber),
   );
 
-  const nisRows: PaysheetNisExportRow[] = input.paysheet.rows.map((row) => {
-    const slip = snapshotByEmployeeNumber.get(row.employeeNumber);
-    const weekly = extractNisWeeklyFromSnapshot(slip?.snapshot);
-    return {
-      employeeNumber: row.employeeNumber,
-      employeeName: row.employeeName,
-      ...weekly,
-    };
-  });
-
-  const bankRows: PaysheetBankExportRow[] = input.paysheet.rows.flatMap((row) => {
-    const slip = snapshotByEmployeeNumber.get(row.employeeNumber);
-    return extractBankRowsFromSnapshot(slip?.snapshot ?? null, {
-      employeeNumber: row.employeeNumber,
-      employeeName: row.employeeName,
-      netPay: row.netPay,
+  const nisRows: PaysheetNisExportRow[] = input.snapshots
+    .filter((slip) => includedEmployeeNumbers.has(slip.employeeNumber))
+    .flatMap((slip) => {
+      const weekly = extractNisWeeklyFromSnapshot(slip.snapshot);
+      return expandNisRowsByContractPeriods({
+        employeeNumber: slip.employeeNumber,
+        employeeName: slip.employeeName,
+        snapshot: slip.snapshot,
+        weekly,
+        periodStart: input.paysheet.periodStart,
+        periodEnd: input.paysheet.periodEnd,
+      });
     });
-  });
+
+  // Bank stays one disbursement per employee (full net from snapshot).
+  const bankRows: PaysheetBankExportRow[] = input.snapshots
+    .filter((slip) => includedEmployeeNumbers.has(slip.employeeNumber))
+    .flatMap((slip) =>
+      extractBankRowsFromSnapshot(slip.snapshot, {
+        employeeNumber: slip.employeeNumber,
+        employeeName: slip.employeeName,
+        netPay: slip.netPay,
+      }),
+    );
 
   return {
     ...input.paysheet,

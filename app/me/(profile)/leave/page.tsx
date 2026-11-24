@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, CalendarDays, ClipboardList, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -112,9 +113,7 @@ export default async function MyLeavePage({
         </div>
 
         {balances.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No leave balances on your current employment contract yet.
-          </p>
+          <HubEmptyState message="No leave balances on your current employment contract yet." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -179,19 +178,17 @@ export default async function MyLeavePage({
         </div>
 
         {requests.length === 0 ? (
-          <div className="py-12 text-center">
-            <CalendarDays className="mx-auto size-8 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">
-              You have not submitted any leave requests yet.
-            </p>
-            <Button
-              nativeButton={false}
-              className="mt-4"
-              render={<Link href="/me/leave/new" />}
-            >
-              <Plus />
-              Request leave
-            </Button>
+          <div className="space-y-4">
+            <HubEmptyState message="You have not submitted any leave requests yet." />
+            <div className="text-center">
+              <Button
+                nativeButton={false}
+                render={<Link href="/me/leave/new" />}
+              >
+                <Plus />
+                Request leave
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="divide-y divide-border/70">

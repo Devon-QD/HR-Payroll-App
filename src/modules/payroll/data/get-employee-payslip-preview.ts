@@ -2,6 +2,7 @@ import { getOrganizationProfile } from "@/src/modules/admin/data/get-organizatio
 import { prisma } from "@/lib/prisma";
 import { getVerifiedEmployeeOpeningYtdAmounts } from "@/src/modules/payroll/data/get-employee-opening-ytd";
 import { getEmployeePayrollSetup } from "@/src/modules/payroll/data/get-employee-payroll-setup";
+import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
 import { getEmployeeStatutoryYtdBeforePeriod } from "@/src/modules/payroll/data/get-payslip-ytd";
 import {
   resolveStatutoryConfigBundle,
@@ -29,7 +30,14 @@ import {
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import type { PayslipStatutorySnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import {
+  buildPayslipContractPeriodBreakdowns,
+  formatContractPeriodSalaryDetail,
+  formatContractPeriodSalaryLabel,
+  taxableEarningsForContractSegment,
+} from "@/src/modules/payroll/lib/payslip-contract-periods";
+import {
   calculateCalendarOverlapDays,
+  employmentContractsOverlappingPeriodWhere,
   prorateMoney,
   resolveContractPaySegments,
 } from "@/src/modules/payroll/lib/payroll-period-adjustments";
@@ -49,6 +57,11 @@ export type PayslipDocumentMeta = {
   organizationName: string;
   jobTitle: string | null;
   departmentName: string | null;
+  /**
+   * Live watermark URL for screen/print. Not snapshotted.
+   * `null` = no background; omit/undefined falls back to the packaged default.
+   */
+  watermarkSrc?: string | null;
 };
 
 export type EmployeePayslipPreviewResult = {
@@ -68,8 +81,9 @@ function allowanceFrequencyLabel(frequency: string): string {
  * Build a monthly payslip preview for an employee using statutory configs
  * effective as of the pay period end (not wall-clock "today").
  *
- * Mid-month amendments use the current contract from its start date and any
- * prior SUPERSEDED contract only for uncovered earlier days in the period.
+ * One payslip per period: earnings are split into calendar-day contract
+ * segments (gaps with no contract are unpaid). Statutories run once on the
+ * combined taxable total.
  */
 export async function getEmployeePayslipPreview(
   employeeId: string,
@@ -152,14 +166,15 @@ export async function getEmployeePayslipPreview(
         },
       }),
       prisma.employmentContract.findMany({
-        where: {
+        where: employmentContractsOverlappingPeriodWhere(
           employeeId,
-          status: { in: ["ACTIVE", "SUPERSEDED"] },
-          startDate: { lte: periodEnd },
-        },
+          periodStart,
+          periodEnd,
+        ),
         orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
         select: {
           id: true,
+          contractNumber: true,
           isCurrent: true,
           status: true,
           startDate: true,
@@ -168,6 +183,12 @@ export async function getEmployeePayslipPreview(
           baseSalary: true,
           jobTitle: true,
           currency: true,
+          jobDescription: {
+            select: { title: true },
+          },
+          position: {
+            select: { title: true },
+          },
           allowances: {
             select: {
               amount: true,
@@ -292,23 +313,30 @@ export async function getEmployeePayslipPreview(
     employeeTerminationDate: setup.employee.terminationDate
       ? new Date(`${setup.employee.terminationDate}T12:00:00.000Z`)
       : null,
-    contracts: contracts.map((contract) => ({
-      id: contract.id,
-      isCurrent: contract.isCurrent,
-      status: contract.status,
-      startDate: contract.startDate,
-      endDate: contract.endDate,
-      terminationDate: contract.terminationDate,
-      baseSalary: Number(contract.baseSalary.toString()),
-      jobTitle: contract.jobTitle,
-      currency: contract.currency,
-      allowances: contract.allowances.map((allowance) => ({
-        label: allowance.category.name,
-        amount: Number(allowance.amount.toString()),
-        frequency: allowanceFrequencyLabel(allowance.frequency),
-        isTaxable: allowance.isTaxable,
-      })),
-    })),
+    contracts: contracts.map((contract) => {
+      const displayTitle =
+        contract.jobDescription?.title?.trim() ||
+        contract.position?.title?.trim() ||
+        contract.jobTitle;
+      return {
+        id: contract.id,
+        contractNumber: contract.contractNumber,
+        isCurrent: contract.isCurrent,
+        status: contract.status,
+        startDate: contract.startDate,
+        endDate: contract.endDate,
+        terminationDate: contract.terminationDate,
+        baseSalary: Number(contract.baseSalary.toString()),
+        jobTitle: displayTitle,
+        currency: contract.currency,
+        allowances: contract.allowances.map((allowance) => ({
+          label: allowance.category.name,
+          amount: Number(allowance.amount.toString()),
+          frequency: allowanceFrequencyLabel(allowance.frequency),
+          isTaxable: allowance.isTaxable,
+        })),
+      };
+    }),
   });
 
   const earnings: PayslipEarningInput[] = [];
@@ -316,12 +344,20 @@ export async function getEmployeePayslipPreview(
   for (const segment of coverage.segments) {
     const salaryAmount = prorateMoney(segment.baseSalary, segment.factor);
     earnings.push({
-      label: `Base salary — ${segment.jobTitle}`,
+      label: formatContractPeriodSalaryLabel({
+        jobTitle: segment.jobTitle,
+      }),
       amount: salaryAmount,
       frequency: "Monthly",
       isTaxable: true,
       source: "CONTRACT_SALARY",
-      detail: segment.detail ?? undefined,
+      detail: formatContractPeriodSalaryDetail({
+        startDate: segment.startDate,
+        endDate: segment.endDate,
+        days: segment.days,
+        periodDays: coverage.periodDays,
+        monthlyRate: segment.baseSalary,
+      }),
     });
 
     for (const allowance of segment.allowances) {
@@ -331,7 +367,13 @@ export async function getEmployeePayslipPreview(
         frequency: allowance.frequency,
         isTaxable: allowance.isTaxable,
         source: "CONTRACT_ALLOWANCE",
-        detail: segment.detail ?? undefined,
+        detail: formatContractPeriodSalaryDetail({
+          startDate: segment.startDate,
+          endDate: segment.endDate,
+          days: segment.days,
+          periodDays: coverage.periodDays,
+          monthlyRate: segment.baseSalary,
+        }),
       });
     }
   }
@@ -379,8 +421,21 @@ export async function getEmployeePayslipPreview(
       ),
     ) ?? coverage.segments[coverage.segments.length - 1];
 
+  const coverageSoftWarnings = [
+    ...(coverage.unpaidGapDays > 0
+      ? [
+          `${coverage.unpaidGapDays} unpaid calendar day${coverage.unpaidGapDays === 1 ? "" : "s"} with no contract coverage in this period.`,
+        ]
+      : []),
+    ...(coverage.segments.length > 1
+      ? [
+          `Pay is split across ${coverage.segments.length} contract segments in this period.`,
+        ]
+      : []),
+  ];
+
   const readiness =
-    coverage.segments.length === 0 && Boolean(setup.currentContract)
+    coverage.segments.length === 0
       ? {
           isReady: false,
           blockingIssues: [
@@ -388,9 +443,18 @@ export async function getEmployeePayslipPreview(
             coverage.detail ??
               "No contract covers this pay period — earnings are zero.",
           ],
-          softWarnings: setup.readiness.softWarnings,
+          softWarnings: [
+            ...(setup.readiness.softWarnings ?? []),
+            ...coverageSoftWarnings,
+          ],
         }
-      : setup.readiness;
+      : {
+          ...setup.readiness,
+          softWarnings: [
+            ...(setup.readiness.softWarnings ?? []),
+            ...coverageSoftWarnings,
+          ],
+        };
 
   const payslip = assemblePayslipPreview({
     employee: {
@@ -411,6 +475,15 @@ export async function getEmployeePayslipPreview(
     asOf,
     periodStart,
     periodEnd,
+    contributionCoverageRanges: coverage.segments.map((segment) => ({
+      startDate: segment.startDate,
+      endDate: segment.endDate,
+    })),
+    nisCoverageSegments: coverage.segments.map((segment) => ({
+      startDate: segment.startDate,
+      endDate: segment.endDate,
+      taxableEarnings: taxableEarningsForContractSegment(segment),
+    })),
     earnings: earnings.concat(
       recurringEarnings.map((line) => ({
         label: line.label,
@@ -441,6 +514,8 @@ export async function getEmployeePayslipPreview(
       percentage:
         account.percentage != null ? Number(account.percentage) : null,
       isPrimary: account.isPrimary,
+      settlementMethod:
+        account.settlementMethod === "MANUAL" ? "MANUAL" : "ACH",
       allocationKind: account.isPrimary
         ? ("REMAINDER" as const)
         : account.percentage != null && Number(account.percentage) > 0
@@ -508,6 +583,7 @@ export async function getEmployeePayslipPreview(
         }
       : undefined,
     taxCalcNotes: [
+      ...(coverage.detail ? [coverage.detail] : []),
       ...resolvedTax.calcNotes,
       ...(openingYtd.verified &&
       (openingYtd.taxableIncomeYtd > 0 || openingYtd.payeDeductedYtd > 0)
@@ -528,6 +604,49 @@ export async function getEmployeePayslipPreview(
     ],
   });
 
+  const contractPeriods = buildPayslipContractPeriodBreakdowns({
+    segments: coverage.segments,
+    periodDays: coverage.periodDays,
+    payeAmount: payslip.paye?.monthlyPaye ?? 0,
+    nisEmployeeAmount: payslip.nis?.employeeMonthly ?? 0,
+    nisEmployerAmount:
+      payslip.nis?.category === "CLASS_Z"
+        ? (payslip.nis.classZEmployerMonthly ?? 0)
+        : (payslip.nis?.employerMonthly ?? 0),
+    healthAmount: payslip.health?.periodAmount ?? 0,
+    healthWeeklyAmount:
+      payslip.health && !payslip.health.exempt
+        ? payslip.health.weeklyAmount
+        : undefined,
+    nisBySegment:
+      payslip.nisSegmentContributions?.length === coverage.segments.length
+        ? payslip.nisSegmentContributions.map((row) => ({
+            startDate: row.startDate,
+            endDate: row.endDate,
+            employeeMonthly: row.contribution.employeeMonthly,
+            employerMonthly:
+              row.contribution.category === "CLASS_Z"
+                ? row.contribution.classZEmployerMonthly
+                : row.contribution.employerMonthly,
+            classCode: row.contribution.classCode,
+            employeeWeekly: row.contribution.employeeWeekly,
+            employerWeekly:
+              row.contribution.category === "CLASS_Z"
+                ? row.contribution.classZEmployerWeekly
+                : row.contribution.employerWeekly,
+            weeksInPeriod: row.weeksInPeriod,
+          }))
+        : undefined,
+  });
+
+  payslip.contractPeriods = contractPeriods;
+  payslip.unpaidGapDays = coverage.unpaidGapDays;
+
+  const periodJobTitles = [
+    ...new Set(contractPeriods.map((period) => period.jobTitle.trim()).filter(Boolean)),
+  ];
+  const watermarkSrc = await getSessionPayslipWatermarkSrc();
+
   return {
     payslip,
     meta: {
@@ -536,8 +655,12 @@ export async function getEmployeePayslipPreview(
         organization?.legalName?.trim() ||
         organization?.name?.trim() ||
         "Organization",
-      jobTitle: setup.employee.jobTitle,
+      jobTitle:
+        periodJobTitles.length > 1
+          ? periodJobTitles.join(" · ")
+          : periodJobTitles[0] ?? setup.employee.jobTitle,
       departmentName: setup.employee.departmentName,
+      watermarkSrc,
     },
     statutory: {
       ...toPayslipStatutorySnapshot(statutoryBundle),

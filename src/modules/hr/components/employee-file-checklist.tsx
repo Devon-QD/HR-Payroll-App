@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +18,7 @@ import {
   type ChecklistActionState,
 } from "@/src/modules/hr/actions/manage-employee-file-checklist";
 import type { EmployeeFileChecklistView } from "@/src/modules/hr/data/get-employee-file-checklist";
+import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
 import {
   checklistStatusLabel,
   supportsCredentialUpload,
@@ -29,14 +31,17 @@ const initialState: ChecklistActionState = {
 };
 
 function useActionToast(state: ChecklistActionState) {
+  const router = useRouter();
+
   useEffect(() => {
     if (state.status === "success" && state.message) {
       toast.success(state.message);
+      router.refresh();
     }
     if (state.status === "error" && state.message) {
       toast.error(state.message);
     }
-  }, [state]);
+  }, [state, router]);
 }
 
 function NotApplicableForm({
@@ -104,9 +109,11 @@ function CredentialUploadForm({
 function AssumptionControls({
   employeeId,
   status,
+  compact = false,
 }: {
   employeeId: string;
   status: EmployeeFileChecklistStatus;
+  compact?: boolean;
 }) {
   const [signState, signAction, signPending] = useActionState(
     markAssumptionOfDutySigned,
@@ -120,7 +127,7 @@ function AssumptionControls({
   useActionToast(uploadState);
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className={compact ? "flex items-center gap-2" : "flex flex-col items-end gap-2"}>
       <div className="flex flex-wrap justify-end gap-2">
         {status === "SIGNED" ? (
           <form action={signAction}>
@@ -143,17 +150,20 @@ function AssumptionControls({
             </Button>
           </form>
         )}
-        <Button
-          nativeButton={false}
-          variant="outline"
-          size="sm"
-          render={
-            <Link href={`/people/employees/${employeeId}/documents/new`} />
-          }
-        >
-          New letter
-        </Button>
+        {compact ? null : (
+          <Button
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+            render={
+              <Link href={`/people/employees/${employeeId}/documents/new`} />
+            }
+          >
+            New letter
+          </Button>
+        )}
       </div>
+      {compact ? null : (
       <form
         action={uploadAction}
         className="flex flex-wrap items-center justify-end gap-2"
@@ -176,6 +186,7 @@ function AssumptionControls({
           Upload signed form
         </Button>
       </form>
+      )}
     </div>
   );
 }
@@ -185,69 +196,134 @@ type EmployeeFileChecklistProps = {
   checklist: EmployeeFileChecklistView;
   canManage?: boolean;
   readOnly?: boolean;
+  heading?: string;
+  /** Employee-facing copy (Have it / Missing) instead of HR upload language. */
+  employeeFacing?: boolean;
+  /** Dense status rows; upload controls only on missing slots. */
+  compact?: boolean;
 };
+
+function EmployeeFacingChecklistRow({
+  label,
+  status,
+  downloadHref,
+}: {
+  label: string;
+  status: EmployeeFileChecklistStatus;
+  downloadHref: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex items-center justify-between gap-3 py-2">
+      {downloadHref ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="min-w-0 truncate text-left text-sm font-medium underline-offset-2 hover:underline"
+        >
+          {label}
+        </button>
+      ) : (
+        <p className="min-w-0 truncate text-sm font-medium">{label}</p>
+      )}
+      <div className="flex shrink-0 items-center gap-3">
+        <Badge variant={checklistItemStatusBadgeVariant(status)}>
+          {employeeStatusLabel(status)}
+        </Badge>
+        {downloadHref ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="text-xs font-medium underline underline-offset-2"
+            >
+              View
+            </button>
+            <Link
+              href={downloadHref}
+              className="text-xs font-medium underline underline-offset-2"
+            >
+              Download
+            </Link>
+          </>
+        ) : null}
+      </div>
+      <EmployeeFileDocumentPreview
+        open={open}
+        onOpenChange={setOpen}
+        title={label}
+        downloadHref={downloadHref}
+      />
+    </div>
+  );
+}
+
+function employeeStatusLabel(status: EmployeeFileChecklistStatus): string {
+  switch (status) {
+    case "MISSING":
+      return "Missing";
+    case "UPLOADED":
+      return "Have it";
+    case "NOT_APPLICABLE":
+      return "Not applicable";
+    case "SIGNED":
+      return "Signed";
+    case "PENDING":
+      return "Awaiting approval";
+  }
+}
 
 export function EmployeeFileChecklist({
   employeeId,
   checklist,
   canManage = false,
   readOnly = false,
+  heading = "Employee file checklist",
+  employeeFacing = false,
+  compact = false,
 }: EmployeeFileChecklistProps) {
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ClipboardList className="size-4 text-muted-foreground" />
           <h2 className="text-sm font-semibold tracking-wide uppercase">
-            Employee file checklist
+            {heading}
           </h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          {checklist.completeCount} of {checklist.totalCount} complete
+          {checklist.completeCount} of {checklist.totalCount}
         </p>
       </div>
 
-      <div className="mb-4">
-        <div
-          className="h-1.5 overflow-hidden rounded-full bg-muted"
-          role="progressbar"
-          aria-valuenow={checklist.percentComplete}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Employee file completeness"
-        >
-          <div
-            className="h-full rounded-full bg-foreground/70 transition-[width]"
-            style={{ width: `${checklist.percentComplete}%` }}
-          />
-        </div>
-      </div>
-
       <div className="divide-y divide-border/70">
-        {checklist.items.map((item) => (
+        {checklist.items.map((item) =>
+          employeeFacing ? (
+            <EmployeeFacingChecklistRow
+              key={item.itemType}
+              label={item.label}
+              status={item.status}
+              downloadHref={item.downloadHref}
+            />
+          ) : (
           <div
             key={item.itemType}
-            className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between"
+            className={
+              compact
+                ? "flex items-center justify-between gap-3 py-1.5"
+                : "flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+            }
           >
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium">{item.label}</p>
+                <p className="truncate text-sm font-medium">{item.label}</p>
                 <Badge variant={checklistItemStatusBadgeVariant(item.status)}>
                   {checklistStatusLabel(item.status)}
                 </Badge>
               </div>
-              {item.linkedLabel ? (
-                <p className="text-xs text-muted-foreground">
-                  {item.sourceKind === "qualification"
-                    ? "Qualification"
-                    : item.sourceKind === "credential"
-                      ? "Credential"
-                      : item.sourceKind === "correspondence"
-                        ? "Letter"
-                        : item.sourceKind === "manual"
-                          ? "HR confirmation"
-                          : "Attachment"}
-                  {": "}
+              {!compact && item.linkedLabel ? (
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   {item.linkedHref ? (
                     <Link
                       href={item.linkedHref}
@@ -259,73 +335,71 @@ export function EmployeeFileChecklist({
                     item.linkedLabel
                   )}
                 </p>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  {item.status === "NOT_APPLICABLE"
-                    ? "Not required for this employee."
-                    : "No linked document yet."}
-                </p>
-              )}
-              {item.downloadHref ? (
-                <p className="text-xs">
-                  <Link
-                    href={item.downloadHref}
-                    className="text-foreground underline-offset-2 hover:underline"
-                  >
-                    Download
-                  </Link>
-                </p>
               ) : null}
-              {!readOnly && item.notes ? (
-                <p className="text-xs text-muted-foreground">{item.notes}</p>
+              {!compact && !readOnly && item.notes ? (
+                <p className="mt-0.5 text-xs text-muted-foreground">{item.notes}</p>
               ) : null}
             </div>
 
-            {canManage && !readOnly ? (
-              <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-                {item.allowsNotApplicable ? (
-                  <NotApplicableForm
-                    employeeId={employeeId}
-                    itemType={item.itemType}
-                    notApplicable={item.notApplicable}
-                  />
-                ) : null}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              {item.downloadHref ? (
+                <Link
+                  href={item.downloadHref}
+                  className="text-xs font-medium underline underline-offset-2"
+                >
+                  Download
+                </Link>
+              ) : null}
 
-                {item.itemType === "ACADEMIC_CERTIFICATES" &&
-                item.status === "MISSING" ? (
-                  <Button
-                    nativeButton={false}
-                    size="sm"
-                    variant="outline"
-                    render={
-                      <Link
-                        href={`/people/employees/${employeeId}/qualifications/new`}
-                      />
-                    }
-                  >
-                    Add qualification
-                  </Button>
-                ) : null}
+              {canManage && !readOnly ? (
+                <>
+                  {item.allowsNotApplicable ? (
+                    <NotApplicableForm
+                      employeeId={employeeId}
+                      itemType={item.itemType}
+                      notApplicable={item.notApplicable}
+                    />
+                  ) : null}
 
-                {supportsCredentialUpload(item.itemType) &&
-                item.status !== "NOT_APPLICABLE" ? (
-                  <CredentialUploadForm
-                    employeeId={employeeId}
-                    itemType={item.itemType}
-                  />
-                ) : null}
+                  {item.itemType === "ACADEMIC_CERTIFICATES" &&
+                  item.status === "MISSING" ? (
+                    <Button
+                      nativeButton={false}
+                      size="sm"
+                      variant="outline"
+                      render={
+                        <Link
+                          href={`/people/employees/${employeeId}/qualifications/new`}
+                        />
+                      }
+                    >
+                      Add
+                    </Button>
+                  ) : null}
 
-                {item.itemType === "ASSUMPTION_OF_DUTY" &&
-                item.status !== "NOT_APPLICABLE" ? (
-                  <AssumptionControls
-                    employeeId={employeeId}
-                    status={item.status}
-                  />
-                ) : null}
-              </div>
-            ) : null}
+                  {supportsCredentialUpload(item.itemType) &&
+                  item.status !== "NOT_APPLICABLE" &&
+                  item.status !== "UPLOADED" ? (
+                    <CredentialUploadForm
+                      employeeId={employeeId}
+                      itemType={item.itemType}
+                    />
+                  ) : null}
+
+                  {item.itemType === "ASSUMPTION_OF_DUTY" &&
+                  item.status !== "NOT_APPLICABLE" ? (
+                    <AssumptionControls
+                      employeeId={employeeId}
+                      status={item.status}
+                      compact={compact}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </div>
           </div>
-        ))}
+          )
+        )}
       </div>
     </section>
   );

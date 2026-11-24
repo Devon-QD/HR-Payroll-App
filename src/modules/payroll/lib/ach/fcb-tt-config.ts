@@ -51,6 +51,7 @@ export const FCB_TT_ACH_DEFAULTS = {
   /**
    * TODO: value assigned by FCB — required for FULL_NACHA only.
    * Leave empty until bank provides Company Identification / Immediate Origin.
+   * Product UI stays locked to entries-only legacy format until then.
    */
   companyId: "",
   immediateOrigin: "",

@@ -3,9 +3,19 @@ import type { Metadata } from "next";
 import { EyeOff, Pencil, Settings2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubAttentionStrip,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
+import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
 import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { DemoDataDangerZone } from "@/src/modules/admin/components/demo-data-danger-zone";
 import {
@@ -20,11 +30,36 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+type SearchParams = Promise<{
+  filter?: string;
+}>;
+
+type SettingsFilter = "inactive";
+
+function parseFilter(value: string | undefined): SettingsFilter | null {
+  return value === "inactive" ? "inactive" : null;
+}
+
+function settingsHref(params: { filter?: SettingsFilter | null }): string {
+  const query = new URLSearchParams();
+  if (params.filter) {
+    query.set("filter", params.filter);
+  }
+  const encoded = query.toString();
+  return encoded
+    ? `/administration/settings?${encoded}`
+    : "/administration/settings";
+}
+
 function label(value: string): string {
   return value
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function isSettingActive(setting: DomainSettingRecord): boolean {
+  return setting.status === "ACTIVE";
 }
 
 function settingValue(setting: DomainSettingRecord): string {
@@ -41,19 +76,78 @@ function settingValue(setting: DomainSettingRecord): string {
   }
 
   if (setting.dataType === "JSON") {
-    return JSON.stringify(setting.value, null, 2);
+    const serialized = JSON.stringify(setting.value);
+    return serialized.length > 80
+      ? `${serialized.slice(0, 77)}…`
+      : serialized;
   }
 
   return String(setting.value);
 }
 
-export default async function DomainSettingsPage() {
+function AttentionChip({
+  href,
+  label: chipLabel,
+  count,
+  active = false,
+}: {
+  href: string;
+  label: string;
+  count: number;
+  active?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
+        active
+          ? "border-amber-600/40 bg-amber-500/15 font-medium text-amber-950 dark:text-amber-100"
+          : "border-amber-500/25 bg-background/60 text-amber-950 hover:bg-amber-500/10 dark:text-amber-100",
+      )}
+    >
+      <span>{chipLabel}</span>
+      <span className="tabular-nums opacity-80">{count}</span>
+    </Link>
+  );
+}
+
+function SettingStatusBadges({ setting }: { setting: DomainSettingRecord }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <Badge variant={recordStatusBadgeVariant(setting.status)}>
+        {label(setting.status)}
+      </Badge>
+      {setting.isSensitive ? (
+        <Badge variant="secondary">
+          <EyeOff />
+          Sensitive
+        </Badge>
+      ) : null}
+    </span>
+  );
+}
+
+export default async function DomainSettingsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const filter = parseFilter(params.filter);
+
   const [settings, capabilities] = await Promise.all([
     getDomainSettings(),
     getUserCapabilities(),
   ]);
 
-  const groupedSettings = settings.reduce<
+  const inactiveSettings = settings.filter(
+    (setting) => !isSettingActive(setting),
+  );
+  const visibleSettings =
+    filter === "inactive" ? inactiveSettings : settings;
+
+  const groupedSettings = visibleSettings.reduce<
     Record<string, DomainSettingRecord[]>
   >((groups, setting) => {
     groups[setting.moduleKey] ??= [];
@@ -61,28 +155,19 @@ export default async function DomainSettingsPage() {
     return groups;
   }, {});
 
-  const activeCount = settings.filter(
-    (setting) => setting.status === "ACTIVE",
-  ).length;
-
-  const sensitiveCount = settings.filter(
-    (setting) => setting.isSensitive,
-  ).length;
-
   const canClearDemoData = Boolean(capabilities?.isSystemAdmin);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <PageShell size="lg">
       <AdministrationNav />
 
       <PageHeader
         title="Domain Settings"
-        description="Current business, security and module configuration values. See the privacy notice for how personal data is processed."
+        description="Business, security, and module configuration. See the privacy notice for how personal data is processed."
         backHref="/administration"
         backLabel="Administration"
-        icon={Settings2}
         actions={
-          <div className="flex flex-wrap gap-2">
+          <PageActionsEnd>
             <Button
               variant="outline"
               nativeButton={false}
@@ -97,153 +182,161 @@ export default async function DomainSettingsPage() {
               <Pencil />
               Edit settings
             </Button>
-          </div>
+          </PageActionsEnd>
         }
       />
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Total settings</p>
-          <p className="mt-1 text-2xl font-semibold">{settings.length}</p>
-        </div>
+      {inactiveSettings.length > 0 ? (
+        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-medium">Needs attention</span>
+          <AttentionChip
+            href={settingsHref({
+              filter: filter === "inactive" ? null : "inactive",
+            })}
+            label="Inactive"
+            count={inactiveSettings.length}
+            active={filter === "inactive"}
+          />
+        </HubAttentionStrip>
+      ) : null}
 
-        <div>
-          <p className="text-xs text-muted-foreground">Active</p>
-          <p className="mt-1 text-2xl font-semibold">{activeCount}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Sensitive</p>
-          <p className="mt-1 text-2xl font-semibold">{sensitiveCount}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Modules</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {Object.keys(groupedSettings).length}
+      {filter ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-sm">
+          <p className="text-muted-foreground">
+            Showing inactive domain settings.
           </p>
+          <Link
+            href={settingsHref({})}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Clear filter
+          </Link>
         </div>
-      </section>
+      ) : null}
 
-      {settings.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No domain settings are configured.
-        </p>
+      {visibleSettings.length === 0 ? (
+        <HubEmptyState
+          message={
+            filter
+              ? "No inactive domain settings."
+              : "No domain settings are configured."
+          }
+        />
       ) : (
-        <div className="space-y-8">
-          {Object.entries(groupedSettings).map(
-            ([moduleKey, moduleSettings]) => (
-              <section key={moduleKey}>
-                <div className="mb-4 flex items-center gap-2">
-                  <Settings2 className="size-4 text-muted-foreground" />
-                  <h2 className="text-sm font-semibold tracking-wide uppercase">
-                    {label(moduleKey)}
-                  </h2>
-                </div>
+        <section aria-labelledby="settings-heading">
+          <div className="mb-4 flex items-center gap-2">
+            <Settings2 className="size-4 text-muted-foreground" />
+            <h2
+              id="settings-heading"
+              className="text-sm font-semibold tracking-wide uppercase"
+            >
+              Settings
+            </h2>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {visibleSettings.length}
+            </span>
+          </div>
 
-                <div className="divide-y divide-border/70">
+          <DirectoryMobileList className="gap-6">
+            {Object.entries(groupedSettings).map(
+              ([moduleKey, moduleSettings]) => (
+                <div key={moduleKey} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xs font-semibold tracking-wide uppercase text-muted-foreground">
+                      {label(moduleKey)}
+                    </h3>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {moduleSettings.length}
+                    </span>
+                  </div>
                   {moduleSettings.map((setting) => (
-                    <article
+                    <DirectoryListCard
                       key={setting.id}
-                      className="grid gap-5 py-5 lg:grid-cols-[1fr_12rem_12rem]"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-medium">{setting.name}</h3>
-
-                          <Badge variant="outline">
-                            {label(setting.dataType)}
-                          </Badge>
-
-                          <Badge
-                            variant={recordStatusBadgeVariant(setting.status)}
-                          >
-                            {label(setting.status)}
-                          </Badge>
-
-                          {setting.isSensitive && (
-                            <Badge variant="secondary">
-                              <EyeOff />
-                              Sensitive
-                            </Badge>
-                          )}
-                        </div>
-
-                        <p className="mt-1 font-mono text-xs text-muted-foreground">
-                          {setting.settingCode}
-                        </p>
-
-                        {setting.description && (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {setting.description}
-                          </p>
-                        )}
-
-                        <div className="mt-4">
-                          <p className="text-xs text-muted-foreground">Value</p>
-
-                          <pre className="mt-1 whitespace-pre-wrap break-words font-sans text-sm font-medium">
-                            {settingValue(setting)}
-                          </pre>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">
-                          Effective period
-                        </p>
-                        <p className="mt-1 text-sm font-medium">
-                          {setting.effectiveFrom.toISOString().slice(0, 10)}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          to{" "}
-                          {setting.effectiveUntil?.toISOString().slice(0, 10) ??
-                            "No end date"}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">Version</p>
-                        <p className="mt-1 text-sm font-medium">
-                          {setting.version}
-                        </p>
-
-                        <p className="mt-4 text-xs text-muted-foreground">
-                          Last updated
-                        </p>
-                        <p className="mt-1 text-sm font-medium">
-                          {setting.updatedAt
-                            .toISOString()
-                            .replace("T", " ")
-                            .slice(0, 16)}
-                        </p>
-                      </div>
-                    </article>
+                      href="/administration/settings/edit"
+                      title={setting.name}
+                      subtitle={setting.settingCode}
+                      meta={settingValue(setting)}
+                      badges={<SettingStatusBadges setting={setting} />}
+                    />
                   ))}
                 </div>
-              </section>
-            ),
-          )}
-        </div>
+              ),
+            )}
+          </DirectoryMobileList>
+
+          <DirectoryDesktopOnly>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-[36%]" />
+                  <col className="w-[44%]" />
+                  <col className="w-[20%]" />
+                </colgroup>
+                <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-3 font-medium">Setting</th>
+                    <th className="px-3 py-3 font-medium">Value</th>
+                    <th className="px-3 py-3 font-medium">Status</th>
+                  </tr>
+                </thead>
+                {Object.entries(groupedSettings).map(
+                  ([moduleKey, moduleSettings]) => (
+                    <tbody
+                      key={moduleKey}
+                      className="border-b border-border last:border-b-0"
+                    >
+                      <tr className="bg-muted/25">
+                        <th
+                          colSpan={3}
+                          scope="colgroup"
+                          className="px-3 py-2.5 text-left text-xs font-semibold tracking-wide uppercase text-muted-foreground"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span>{label(moduleKey)}</span>
+                            <span className="font-normal tabular-nums">
+                              {moduleSettings.length}
+                            </span>
+                          </span>
+                        </th>
+                      </tr>
+                      {moduleSettings.map((setting) => (
+                        <tr
+                          key={setting.id}
+                          className="border-t border-border/70 hover:bg-muted/30"
+                        >
+                          <td className="px-3 py-3 align-top">
+                            <p className="font-medium">{setting.name}</p>
+                            <p className="mt-0.5 break-all font-mono text-xs text-muted-foreground">
+                              {setting.settingCode}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3 align-top">
+                            <p className="break-words text-sm font-medium">
+                              {settingValue(setting)}
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {label(setting.dataType)}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3 align-top">
+                            <SettingStatusBadges setting={setting} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  ),
+                )}
+              </table>
+            </div>
+          </DirectoryDesktopOnly>
+        </section>
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        <p className="text-xs text-muted-foreground">
-          Sensitive values are hidden and settings remain read-only until Edit
-          is selected.
-        </p>
-
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link href="/administration/settings/edit" />}
-        >
-          <Pencil />
-          Edit settings
-        </Button>
-      </footer>
-
-      {canClearDemoData ? <DemoDataDangerZone /> : null}
-    </div>
+      {canClearDemoData ? (
+        <div className="border-t border-border pt-8">
+          <DemoDataDangerZone />
+        </div>
+      ) : null}
+    </PageShell>
   );
 }

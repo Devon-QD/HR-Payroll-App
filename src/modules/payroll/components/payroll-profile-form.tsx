@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { HubSectionNav } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import {
@@ -35,6 +36,10 @@ import {
 import { FinancialInstitutionSelect } from "@/src/modules/payroll/components/financial-institution-select";
 import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
+import {
+  ACH_FIELD_HELP,
+  isManualAccountPlaceholder,
+} from "@/src/modules/payroll/lib/ach-employee-fields";
 import {
   OTHER_FINANCIAL_INSTITUTION_ID,
   getTtFinancialInstitutionById,
@@ -110,6 +115,8 @@ type BankAccountRow = {
   /** Secondary split mode when percentage allocations are enabled. */
   splitMode: "fixed" | "percentage";
   isPrimary: boolean;
+  /** MANUAL = paid outside ACH; no routing / ACH account rules. */
+  settlementMethod: "ACH" | "MANUAL";
 };
 
 function resolveInstitutionSelection(
@@ -193,6 +200,7 @@ function newBankAccount(
     percentage: "",
     splitMode: "fixed",
     isPrimary,
+    settlementMethod: "ACH",
   };
 }
 
@@ -233,12 +241,16 @@ export function PayrollProfileForm({
             resolveInstitutionRouting(selection.institutionId, institutions);
           const hasPercentage =
             account.percentage != null && Number(account.percentage) > 0;
+          const settlementMethod =
+            account.settlementMethod === "MANUAL" ? "MANUAL" : "ACH";
           return {
             rowId: account.id,
             institutionId: selection.institutionId,
             bankName: selection.bankName,
-            routingNumber,
-            accountNumber: account.accountNumber,
+            routingNumber: settlementMethod === "MANUAL" ? "" : routingNumber,
+            accountNumber: isManualAccountPlaceholder(account.accountNumber)
+              ? ""
+              : account.accountNumber,
             accountName:
               account.accountName?.trim() || defaultAccountHolderName(setup),
             accountType: normalizeRowAccountType(account.accountType),
@@ -246,6 +258,7 @@ export function PayrollProfileForm({
             percentage: account.percentage ?? "",
             splitMode: hasPercentage ? ("percentage" as const) : ("fixed" as const),
             isPrimary: account.isPrimary,
+            settlementMethod,
           };
         })
       : [newBankAccount(true, defaultAccountHolderName(setup))],
@@ -338,7 +351,10 @@ export function PayrollProfileForm({
           accountNumber: row.accountNumber.trim(),
           accountName: row.accountName.trim() || null,
           accountType: row.accountType,
-          routingNumber: row.routingNumber.trim() || null,
+          routingNumber:
+            row.settlementMethod === "MANUAL"
+              ? null
+              : row.routingNumber.trim() || null,
           amount:
             row.isPrimary || row.splitMode === "percentage"
               ? null
@@ -352,6 +368,7 @@ export function PayrollProfileForm({
                 ? null
                 : Number(row.percentage),
           isPrimary: row.isPrimary,
+          settlementMethod: row.settlementMethod,
         }))
       : [],
   );
@@ -364,6 +381,16 @@ export function PayrollProfileForm({
     <form action={formAction}>
       <PageShell size="lg" className="min-w-0">
         <PayrollNav />
+        <HubSectionNav
+          items={[
+            { href: "#profile", label: "Profile & bank" },
+            { href: "#tax", label: "Tax profile" },
+            { href: "#opening-ytd", label: "Opening YTD" },
+            { href: "#prior-employment", label: "Prior employment" },
+            { href: "#recurring", label: "Recurring" },
+            { href: "#tax-year", label: "Tax year" },
+          ]}
+        />
         <input type="hidden" name="employeeId" value={setup.employee.id} />
         <input type="hidden" name="bankAccountsJson" value={bankAccountsJson} />
         <input
@@ -372,6 +399,7 @@ export function PayrollProfileForm({
           value={allowanceTaxableJson}
         />
 
+        <div id="profile" className="scroll-mt-28">
         <PageHeader
           title="Payroll Setup"
           description={`${setup.employee.displayName} · ${setup.employee.employeeNumber}`}
@@ -960,95 +988,153 @@ export function PayrollProfileForm({
                       ) : null}
                     </div>
 
-                    <div className="min-w-0 space-y-1.5">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`routingNumber-${row.rowId}`}
-                      >
-                        ABA / routing
+                    <div className="min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-3">
+                      <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={row.settlementMethod === "MANUAL"}
+                          onChange={(event) =>
+                            updateRow(row.rowId, {
+                              settlementMethod: event.target.checked
+                                ? "MANUAL"
+                                : "ACH",
+                              ...(event.target.checked
+                                ? { routingNumber: "" }
+                                : {}),
+                            })
+                          }
+                        />
+                        <span>
+                          <span className="font-medium text-foreground">
+                            Pay manually (not via ACH)
+                          </span>
+                          <span className="mt-0.5 block text-pretty">
+                            {ACH_FIELD_HELP.settlementManual}
+                          </span>
+                        </span>
                       </label>
-                      <Input
-                        id={`routingNumber-${row.rowId}`}
-                        value={row.routingNumber}
-                        onChange={(event) =>
-                          updateRow(row.rowId, {
-                            routingNumber: event.target.value,
-                          })
-                        }
-                        placeholder="Auto-filled when known"
-                        className="font-mono text-sm"
-                      />
-                      <p className="text-pretty text-[11px] text-muted-foreground">
-                        Auto-filled from the institution when known; edit to
-                        override. ACH uses this value when set.
-                      </p>
                     </div>
 
-                    <div className="min-w-0 space-y-1.5">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`accountName-${row.rowId}`}
-                      >
-                        Account holder (Individual Name)
-                      </label>
-                      <Input
-                        id={`accountName-${row.rowId}`}
-                        value={row.accountName}
-                        onChange={(event) =>
-                          updateRow(row.rowId, {
-                            accountName: event.target.value,
-                          })
-                        }
-                        required
-                      />
-                    </div>
+                    {row.settlementMethod === "ACH" ? (
+                      <>
+                        <div className="min-w-0 space-y-1.5">
+                          <label
+                            className="text-xs text-muted-foreground"
+                            htmlFor={`routingNumber-${row.rowId}`}
+                          >
+                            ABA / routing
+                          </label>
+                          <Input
+                            id={`routingNumber-${row.rowId}`}
+                            value={row.routingNumber}
+                            onChange={(event) =>
+                              updateRow(row.rowId, {
+                                routingNumber: event.target.value,
+                              })
+                            }
+                            placeholder="Auto-filled when known"
+                            className="font-mono text-sm"
+                          />
+                          <p className="text-pretty text-[11px] text-muted-foreground">
+                            Auto-filled from the institution when known; edit to
+                            override. ACH uses this value when set.
+                          </p>
+                        </div>
 
-                    <div className="min-w-0 space-y-1.5">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`accountNumber-${row.rowId}`}
-                      >
-                        Account number
-                      </label>
-                      <Input
-                        id={`accountNumber-${row.rowId}`}
-                        value={row.accountNumber}
-                        onChange={(event) =>
-                          updateRow(row.rowId, {
-                            accountNumber: event.target.value,
-                          })
-                        }
-                        required
-                      />
-                    </div>
+                        <div className="min-w-0 space-y-1.5">
+                          <label
+                            className="text-xs text-muted-foreground"
+                            htmlFor={`accountName-${row.rowId}`}
+                          >
+                            Account holder (Individual Name)
+                          </label>
+                          <Input
+                            id={`accountName-${row.rowId}`}
+                            value={row.accountName}
+                            onChange={(event) =>
+                              updateRow(row.rowId, {
+                                accountName: event.target.value,
+                              })
+                            }
+                            required
+                          />
+                        </div>
 
-                    <div className="min-w-0 space-y-1.5">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`accountType-${row.rowId}`}
-                      >
-                        Account type (Payment Type)
-                      </label>
-                      <select
-                        id={`accountType-${row.rowId}`}
-                        className="h-9 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
-                        value={row.accountType}
-                        onChange={(event) =>
-                          updateRow(row.rowId, {
-                            accountType:
-                              event.target.value === "CHEQUING"
-                                ? "CHEQUING"
-                                : "SAVINGS",
-                          })
-                        }
-                        required
-                      >
-                        <option value="SAVINGS">Savings → Savings Credit</option>
-                        <option value="CHEQUING">
-                          Chequing → Checking Credit
-                        </option>
-                      </select>
-                    </div>
+                        <div className="min-w-0 space-y-1.5">
+                          <label
+                            className="text-xs text-muted-foreground"
+                            htmlFor={`accountNumber-${row.rowId}`}
+                          >
+                            Account number
+                          </label>
+                          <Input
+                            id={`accountNumber-${row.rowId}`}
+                            value={row.accountNumber}
+                            onChange={(event) =>
+                              updateRow(row.rowId, {
+                                accountNumber: event.target.value,
+                              })
+                            }
+                            required
+                          />
+                        </div>
+
+                        <div className="min-w-0 space-y-1.5">
+                          <label
+                            className="text-xs text-muted-foreground"
+                            htmlFor={`accountType-${row.rowId}`}
+                          >
+                            Account type (Payment Type)
+                          </label>
+                          <select
+                            id={`accountType-${row.rowId}`}
+                            className="h-9 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
+                            value={row.accountType}
+                            onChange={(event) =>
+                              updateRow(row.rowId, {
+                                accountType:
+                                  event.target.value === "CHEQUING"
+                                    ? "CHEQUING"
+                                    : "SAVINGS",
+                              })
+                            }
+                            required
+                          >
+                            <option value="SAVINGS">
+                              Savings → Savings Credit
+                            </option>
+                            <option value="CHEQUING">
+                              Chequing → Checking Credit
+                            </option>
+                          </select>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-2">
+                        <p className="rounded-md border border-dashed border-border/80 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+                          Manual destination — routing and ACH account details
+                          are not required. Set the fixed amount below; pay this
+                          institution outside the ACH file.
+                        </p>
+                        <label
+                          className="text-xs text-muted-foreground"
+                          htmlFor={`accountName-${row.rowId}`}
+                        >
+                          Payee / reference (optional)
+                        </label>
+                        <Input
+                          id={`accountName-${row.rowId}`}
+                          value={row.accountName}
+                          onChange={(event) =>
+                            updateRow(row.rowId, {
+                              accountName: event.target.value,
+                            })
+                          }
+                          placeholder="Optional note or payee name"
+                        />
+                      </div>
+                    )}
 
                     <div className="min-w-0 space-y-1.5">
                       <label
@@ -1188,6 +1274,9 @@ export function PayrollProfileForm({
                         />
                         Primary
                       </label>
+                      {row.settlementMethod === "MANUAL" ? (
+                        <Badge variant="outline">Manual pay</Badge>
+                      ) : null}
 
                       {(() => {
                         const live = setup.bankAccounts.find(
@@ -1322,6 +1411,7 @@ export function PayrollProfileForm({
             </>
           )}
         </section>
+        </div>
       </PageShell>
     </form>
 

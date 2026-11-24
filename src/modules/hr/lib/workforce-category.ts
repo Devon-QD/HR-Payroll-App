@@ -84,6 +84,93 @@ export function suggestedContractTypeForCategory(
   }
 }
 
+export const DIRECTORY_SEARCH_MIN_LENGTH = 3;
+
+const CATEGORY_SEARCH_KEYWORDS: Array<{
+  category: WorkforceCategory;
+  keywords: string[];
+}> = [
+  {
+    category: WorkforceCategory.BOARD,
+    keywords: ["board members", "board member", "board"],
+  },
+  {
+    category: WorkforceCategory.EMPLOYEE,
+    keywords: ["employees", "employee", "staff"],
+  },
+  {
+    category: WorkforceCategory.CONTRACTOR,
+    keywords: ["contractors", "contractor"],
+  },
+  {
+    category: WorkforceCategory.AGENT,
+    keywords: ["agents", "agent"],
+  },
+];
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function keywordMatchesToken(keyword: string, token: string): boolean {
+  if (keyword.startsWith(token)) {
+    return true;
+  }
+
+  return keyword.split(" ").some((part) => part.startsWith(token));
+}
+
+function stripMatchedToken(query: string, token: string): string {
+  return query
+    .replace(new RegExp(`\\b${escapeRegExp(token)}\\b`, "i"), " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * People-directory search: "board" / "emp" maps to a workforce category,
+ * leftover tokens stay as a name/number/email query. Prefix matching starts
+ * at {@link DIRECTORY_SEARCH_MIN_LENGTH} letters.
+ */
+export function parseDirectoryWorkforceSearch(query: string): {
+  text: string;
+  category: WorkforceCategory | null;
+} {
+  const normalized = query.trim().replace(/\s+/g, " ");
+  if (!normalized) {
+    return { text: "", category: null };
+  }
+
+  const lower = normalized.toLowerCase();
+
+  for (const { category, keywords } of CATEGORY_SEARCH_KEYWORDS) {
+    const keyword = keywords.find((item) =>
+      new RegExp(`\\b${escapeRegExp(item)}\\b`, "i").test(lower),
+    );
+    if (!keyword) {
+      continue;
+    }
+
+    return { text: stripMatchedToken(normalized, keyword), category };
+  }
+
+  const tokens = lower.split(" ");
+  for (const { category, keywords } of CATEGORY_SEARCH_KEYWORDS) {
+    const token = tokens.find(
+      (item) =>
+        item.length >= DIRECTORY_SEARCH_MIN_LENGTH &&
+        keywords.some((keyword) => keywordMatchesToken(keyword, item)),
+    );
+    if (!token) {
+      continue;
+    }
+
+    return { text: stripMatchedToken(normalized, token), category };
+  }
+
+  return { text: normalized, category: null };
+}
+
 export function parseWorkforceCategory(
   value: string | null | undefined,
 ): WorkforceCategory | null {

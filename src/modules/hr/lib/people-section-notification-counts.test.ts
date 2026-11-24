@@ -59,6 +59,9 @@ describe("mapActionUrlToPeopleSectionHref", () => {
     expect(mapActionUrlToPeopleSectionHref("/people/structure")).toBe(
       "/people/structure",
     );
+    expect(
+      mapActionUrlToPeopleSectionHref("/people/structure/job-descriptions"),
+    ).toBe("/people/structure/job-descriptions");
     expect(mapActionUrlToPeopleSectionHref("/people/leave/balances")).toBe(
       "/people/leave/balances",
     );

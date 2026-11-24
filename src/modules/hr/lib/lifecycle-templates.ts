@@ -52,6 +52,11 @@ export const FALLBACK_ONBOARDING_TASKS: LifecycleTemplateTaskSpec[] = [
     label: "Confirm payroll readiness",
     sortOrder: 60,
   },
+  {
+    code: "ASSIGN_EQUIPMENT",
+    label: "Assign equipment / assets",
+    sortOrder: 70,
+  },
 ];
 
 /** Hardcoded fallback when no org templates exist (pre-seed / empty pack). */
@@ -65,6 +70,11 @@ export const FALLBACK_OFFBOARDING_TASKS: LifecycleTemplateTaskSpec[] = [
     code: "FREEZE_EMPLOYEE_FILE",
     label: "Freeze employee file",
     sortOrder: 20,
+  },
+  {
+    code: "RETURN_ASSETS",
+    label: "Return assigned assets",
+    sortOrder: 25,
   },
   {
     code: "FINAL_PAY_CHECK",

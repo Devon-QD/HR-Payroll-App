@@ -204,6 +204,9 @@ export async function updateCurrentContractLeaveEntitlements(
     revalidatePath(`/people/employees/${employeeId}/contracts`);
     revalidatePath(`/people/employees/${employeeId}/contracts/${contractId}`);
     revalidatePath("/people/leave");
+    revalidatePath("/me");
+    revalidatePath("/me/leave");
+    revalidatePath("/me/contracts");
 
     return {
       status: "success",

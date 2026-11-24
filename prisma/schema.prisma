@@ -488,10 +488,12 @@ enum LifecycleTaskCode {
   COMPLETE_REQUIRED_DOCS
   ACTIVATE_CONTRACT
   PAYROLL_READINESS
+  ASSIGN_EQUIPMENT
   CLOSE_CONTRACT
   FREEZE_EMPLOYEE_FILE
   REVOKE_ACCESS
   FINAL_PAY_CHECK
+  RETURN_ASSETS
 
   @@schema("hr")
 }
@@ -1032,11 +1034,12 @@ model Department {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization        Organization         @relation(fields: [organizationId], references: [id])
-  positions           Position[]
-  employees           Employee[]
-  employeeAssignments EmployeeAssignment[]
-  employmentContracts EmploymentContract[]
+  organization            Organization         @relation(fields: [organizationId], references: [id])
+  positions               Position[]
+  subDepartmentPositions  Position[]           @relation("PositionSubDepartment")
+  employees               Employee[]
+  employeeAssignments     EmployeeAssignment[]
+  employmentContracts     EmploymentContract[]
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
@@ -1046,25 +1049,32 @@ model Department {
 }
 
 model Position {
-  id                  String   @id @default(cuid())
-  departmentId        String
-  reportsToPositionId String?
-  title               String
-  code                String?
-  description         String?
+  id                         String   @id @default(cuid())
+  departmentId               String
+  reportsToPositionId        String?
+  /// Optional unit shown as Sub-Department on job descriptions.
+  subDepartmentId            String?
+  /// Position named as Head of Department on this role's job description.
+  headOfDepartmentPositionId String?
+  title                      String
+  code                       String?
+  description                String?
   /** Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR). */
-  systemRoleCode      String?
-  isActive            Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  systemRoleCode             String?
+  isActive                   Boolean  @default(true)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
 
-  department        Department               @relation(fields: [departmentId], references: [id])
-  reportsToPosition Position?                @relation("PositionHierarchy", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
-  directReports     Position[]               @relation("PositionHierarchy")
-  employees         Employee[]
-  assignments       EmployeeAssignment[]
-  jobDescriptions   PositionJobDescription[]
-  userRoleGrants    UserRole[]
+  department               Department               @relation(fields: [departmentId], references: [id])
+  subDepartment            Department?              @relation("PositionSubDepartment", fields: [subDepartmentId], references: [id], onDelete: SetNull)
+  reportsToPosition        Position?                @relation("PositionHierarchy", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
+  directReports            Position[]               @relation("PositionHierarchy")
+  headOfDepartmentPosition Position?                @relation("PositionDepartmentHead", fields: [headOfDepartmentPositionId], references: [id], onDelete: SetNull)
+  headedPositions          Position[]               @relation("PositionDepartmentHead")
+  employees                Employee[]
+  assignments              EmployeeAssignment[]
+  jobDescriptions          PositionJobDescription[]
+  userRoleGrants           UserRole[]
 
   leaveApprovalSteps    LeaveApprovalStep[]
   leaveAcknowledgements LeaveRequestAcknowledgement[]
@@ -1074,6 +1084,8 @@ model Position {
   @@unique([departmentId, title])
   @@index([departmentId])
   @@index([reportsToPositionId])
+  @@index([subDepartmentId])
+  @@index([headOfDepartmentPositionId])
   @@map("positions")
   @@schema("hr")
 }
@@ -1180,8 +1192,16 @@ model PositionJobDescription {
   positionPurpose           String?
   reportsTo                 String?
   supervisoryResponsibility String?
+  /// Unit or sub-department shown on the printed job description.
+  subDepartment             String?
+  headOfDepartment          String?
   qualifications            String?
   requiredExperience        String?
+  workingConditions         String?
+  decisionMakingAuthority   String?
+  knowledgeSkillsAbilities  String?
+  confidentiality           String?
+  revisionsNote             String?
   status                    JobDescriptionStatus @default(DRAFT)
   effectiveFrom             DateTime
   effectiveUntil            DateTime?
@@ -1193,6 +1213,7 @@ model PositionJobDescription {
   criteria    JobDescriptionCriterion[]
   assignments EmployeeAssignment[]
   appraisals  PerformanceAppraisal[]
+  employmentContracts EmploymentContract[]
 
   @@unique([positionId, versionNumber])
   @@index([positionId])
@@ -1974,6 +1995,8 @@ model EmploymentContract {
   /// Arrangement (optional; assignment still authoritative for current seat).
   positionId        String?
   departmentId      String?
+  /// Job description attached for this contract term (may be shared across employees).
+  jobDescriptionId  String?
   fte               Decimal?                 @db.Decimal(5, 2)
   standardHoursPerWeek Decimal?              @db.Decimal(6, 2)
   probationEndDate  DateTime?                @db.Date
@@ -2012,6 +2035,7 @@ model EmploymentContract {
   approvalSteps  EmploymentContractApprovalStep[]
   position       Position?                     @relation(fields: [positionId], references: [id], onDelete: SetNull)
   department     Department?                   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  jobDescription PositionJobDescription?       @relation(fields: [jobDescriptionId], references: [id], onDelete: SetNull)
   approvedBy     User?                         @relation("ContractApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   storedFile     StoredFile?                   @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
 
@@ -2030,6 +2054,7 @@ model EmploymentContract {
   @@index([sourceContractId])
   @@index([positionId])
   @@index([departmentId])
+  @@index([jobDescriptionId])
   @@index([approvedByUserId])
   @@index([storedFileId])
   @@map("employment_contracts")
@@ -2893,6 +2918,16 @@ enum BankAccountType {
   @@schema("payroll")
 }
 
+/// How a payment instruction is settled after payroll.
+/// ACH destinations need routing / account fields for bank export.
+/// MANUAL destinations are deducted/allocated but paid outside ACH.
+enum BankSettlementMethod {
+  ACH
+  MANUAL
+
+  @@schema("payroll")
+}
+
 enum BankAccountVerificationStatus {
   NOT_REQUIRED
   PENDING
@@ -2988,6 +3023,8 @@ model EmployeeBankAccount {
   accountNumber            String
   accountNumberLastFour    String
   accountType              BankAccountType               @default(SAVINGS)
+  /// ACH = include in bank/ACH export; MANUAL = pay outside ACH (no routing required).
+  settlementMethod         BankSettlementMethod          @default(ACH)
   currencyCode             String                        @default("TTD")
   nickname                 String?
   /// At most one active primary per employee: partial unique

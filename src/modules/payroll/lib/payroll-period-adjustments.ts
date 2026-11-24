@@ -1,5 +1,5 @@
 type DateLike = Date | string | null | undefined;
-import { roundToCents } from "@/src/modules/payroll/lib/money";
+import { roundUpToCents } from "@/src/modules/payroll/lib/money";
 
 function toUtcNoon(value: DateLike): Date | null {
   if (!value) {
@@ -17,6 +17,21 @@ function toUtcNoon(value: DateLike): Date | null {
 function inclusiveCalendarDays(start: Date, end: Date): number {
   const msPerDay = 86_400_000;
   return Math.max(0, Math.floor((end.getTime() - start.getTime()) / msPerDay) + 1);
+}
+
+function addUtcDays(date: Date, days: number): Date {
+  return new Date(
+    Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate() + days,
+      12,
+    ),
+  );
+}
+
+function isoDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }
 
 export function calculateCalendarOverlapDays(input: {
@@ -86,7 +101,7 @@ export function calculateCalendarProration(input: {
     startDate,
     endDate,
   });
-  const factor = periodDays > 0 ? Math.round((workedDays / periodDays) * 10000) / 10000 : 0;
+  const factor = exactDayFactor(workedDays, periodDays);
 
   return {
     periodDays,
@@ -99,23 +114,20 @@ export function calculateCalendarProration(input: {
   };
 }
 
+/**
+ * Exact calendar-day fraction (days / periodDays). Money uses this fraction
+ * and rounds the product to cents — the fraction itself is not rounded first.
+ */
+export function exactDayFactor(days: number, periodDays: number): number {
+  if (periodDays <= 0 || days <= 0) {
+    return 0;
+  }
+  return days / periodDays;
+}
+
+/** Rate × exact day fraction, rounded up to the next cent when any fraction remains. */
 export function prorateMoney(amount: number, factor: number): number {
-  return roundToCents(amount * factor);
-}
-
-function addUtcDays(date: Date, days: number): Date {
-  return new Date(
-    Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate() + days,
-      12,
-    ),
-  );
-}
-
-function isoDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return roundUpToCents(amount * factor);
 }
 
 function effectiveContractEnd(contract: {
@@ -133,6 +145,13 @@ function effectiveContractEnd(contract: {
   return ends.sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
 }
 
+const PAY_SEGMENT_STATUSES = new Set([
+  "ACTIVE",
+  "SUPERSEDED",
+  "EXPIRED",
+  "TERMINATED",
+]);
+
 export type ContractPaySegmentInput = {
   id: string;
   isCurrent: boolean;
@@ -143,6 +162,7 @@ export type ContractPaySegmentInput = {
   baseSalary: number;
   jobTitle: string;
   currency: string;
+  contractNumber?: string | null;
   allowances: Array<{
     label: string;
     amount: number;
@@ -153,6 +173,7 @@ export type ContractPaySegmentInput = {
 
 export type ContractPaySegment = {
   contractId: string;
+  contractNumber: string | null;
   jobTitle: string;
   currency: string;
   baseSalary: number;
@@ -164,12 +185,91 @@ export type ContractPaySegment = {
   detail: string | null;
 };
 
+function contractCoversDay(
+  contract: ContractPaySegmentInput,
+  day: Date,
+): boolean {
+  const start = toUtcNoon(contract.startDate);
+  if (!start || start.getTime() > day.getTime()) {
+    return false;
+  }
+  const end = effectiveContractEnd(contract);
+  if (end && end.getTime() < day.getTime()) {
+    return false;
+  }
+  return true;
+}
+
+function contractPriority(contract: ContractPaySegmentInput): number {
+  let score = 0;
+  if (contract.isCurrent && contract.status === "ACTIVE") {
+    score += 400;
+  } else if (contract.status === "ACTIVE") {
+    score += 300;
+  } else if (contract.status === "SUPERSEDED") {
+    score += 200;
+  } else if (contract.status === "EXPIRED") {
+    score += 100;
+  } else if (contract.status === "TERMINATED") {
+    score += 50;
+  }
+  return score;
+}
+
+function pickContractForDay(
+  contracts: ContractPaySegmentInput[],
+  day: Date,
+): ContractPaySegmentInput | null {
+  const covering = contracts.filter((contract) =>
+    contractCoversDay(contract, day),
+  );
+  if (covering.length === 0) {
+    return null;
+  }
+
+  return [...covering].sort((left, right) => {
+    const priorityDiff = contractPriority(right) - contractPriority(left);
+    if (priorityDiff !== 0) {
+      return priorityDiff;
+    }
+    const leftStart = toUtcNoon(left.startDate)?.getTime() ?? 0;
+    const rightStart = toUtcNoon(right.startDate)?.getTime() ?? 0;
+    if (rightStart !== leftStart) {
+      return rightStart - leftStart;
+    }
+    return right.id.localeCompare(left.id);
+  })[0]!;
+}
+
+function formatSegmentDetail(input: {
+  days: number;
+  periodDays: number;
+  factor: number;
+  contractNumber: string | null;
+  startDate: string;
+  endDate: string;
+}): string | null {
+  if (input.days <= 0) {
+    return null;
+  }
+
+  const identity = input.contractNumber
+    ? `${input.contractNumber} · ${input.startDate}–${input.endDate}`
+    : `${input.startDate}–${input.endDate}`;
+
+  if (input.factor > 0 && input.factor < 1) {
+    return `Pro-rated by calendar days worked: ${input.days}/${input.periodDays} (${identity})`;
+  }
+
+  return `Contract period ${identity}`;
+}
+
 /**
- * Split a pay period across the current contract plus any prior SUPERSEDED
- * contracts that still cover days before the current contract starts.
+ * Split a pay period across every pay-eligible contract that covers calendar
+ * days in the employment window. Days with no contract are unpaid gaps.
  *
- * Superseded rows that fully overlap the current contract are ignored so an
- * old overlapping amendment cannot double-count or replace current rates.
+ * When multiple contracts cover the same day (amendment overlap), prefer the
+ * live current ACTIVE row, then ACTIVE, SUPERSEDED, EXPIRED, TERMINATED.
  */
 export function resolveContractPaySegments(input: {
   periodStart: Date;
@@ -180,6 +280,7 @@ export function resolveContractPaySegments(input: {
 }): {
   periodDays: number;
   workedDays: number;
+  unpaidGapDays: number;
   segments: ContractPaySegment[];
   detail: string | null;
 } {
@@ -199,6 +300,7 @@ export function resolveContractPaySegments(input: {
     return {
       periodDays,
       workedDays: 0,
+      unpaidGapDays: 0,
       segments: [],
       detail:
         periodDays > 0
@@ -218,130 +320,149 @@ export function resolveContractPaySegments(input: {
       ? termination
       : employmentEnd;
 
-  const eligible = input.contracts.filter(
-    (contract) =>
-      contract.status === "ACTIVE" || contract.status === "SUPERSEDED",
+  const eligible = input.contracts.filter((contract) =>
+    PAY_SEGMENT_STATUSES.has(contract.status),
   );
 
-  const current =
-    eligible.find(
-      (contract) => contract.isCurrent && contract.status === "ACTIVE",
-    ) ?? null;
+  const byId = new Map(eligible.map((contract) => [contract.id, contract]));
+  const dayAssignments: Array<{
+    day: Date;
+    contractId: string | null;
+  }> = [];
 
-  const segments: ContractPaySegment[] = [];
+  for (
+    let cursor = windowStart;
+    cursor.getTime() <= windowEnd.getTime();
+    cursor = addUtcDays(cursor, 1)
+  ) {
+    const winner = pickContractForDay(eligible, cursor);
+    dayAssignments.push({
+      day: cursor,
+      contractId: winner?.id ?? null,
+    });
+  }
 
-  const pushSegment = (
-    contract: ContractPaySegmentInput,
-    rangeStart: Date,
-    rangeEnd: Date,
-  ) => {
-    const contractStart = toUtcNoon(contract.startDate);
-    if (!contractStart) {
-      return;
+  const unpaidGapDays = dayAssignments.filter(
+    (assignment) => assignment.contractId == null,
+  ).length;
+
+  type Range = {
+    contractId: string;
+    start: Date;
+    end: Date;
+  };
+  const ranges: Range[] = [];
+
+  for (const assignment of dayAssignments) {
+    if (!assignment.contractId) {
+      continue;
     }
-    const contractEnd = effectiveContractEnd(contract);
-    const start =
-      rangeStart.getTime() > contractStart.getTime()
-        ? rangeStart
-        : contractStart;
-    const end =
-      contractEnd && contractEnd.getTime() < rangeEnd.getTime()
-        ? contractEnd
-        : rangeEnd;
-
-    if (start.getTime() > end.getTime()) {
-      return;
+    const last = ranges[ranges.length - 1];
+    if (
+      last &&
+      last.contractId === assignment.contractId &&
+      addUtcDays(last.end, 1).getTime() === assignment.day.getTime()
+    ) {
+      last.end = assignment.day;
+      continue;
     }
+    ranges.push({
+      contractId: assignment.contractId,
+      start: assignment.day,
+      end: assignment.day,
+    });
+  }
 
-    const days = inclusiveCalendarDays(start, end);
-    if (days <= 0) {
-      return;
-    }
+  const segments: ContractPaySegment[] = ranges.map((range) => {
+    const contract = byId.get(range.contractId)!;
+    const days = inclusiveCalendarDays(range.start, range.end);
+    const factor = exactDayFactor(days, periodDays);
+    const contractNumber = contract.contractNumber?.trim() || null;
+    const startDate = isoDay(range.start);
+    const endDate = isoDay(range.end);
 
-    const factor =
-      periodDays > 0 ? Math.round((days / periodDays) * 10000) / 10000 : 0;
-
-    segments.push({
+    return {
       contractId: contract.id,
+      contractNumber,
       jobTitle: contract.jobTitle,
       currency: contract.currency,
       baseSalary: contract.baseSalary,
       allowances: contract.allowances,
-      startDate: isoDay(start),
-      endDate: isoDay(end),
+      startDate,
+      endDate,
       days,
       factor,
-      detail:
-        factor > 0 && factor < 1
-          ? `Pro-rated by calendar days worked: ${days}/${periodDays}`
-          : null,
-    });
-  };
-
-  if (current) {
-    pushSegment(current, windowStart, windowEnd);
-
-    const currentStart = toUtcNoon(current.startDate);
-    if (currentStart && currentStart.getTime() > windowStart.getTime()) {
-      const gapEnd = addUtcDays(currentStart, -1);
-      if (gapEnd.getTime() >= windowStart.getTime()) {
-        const priors = eligible
-          .filter((contract) => contract.id !== current.id)
-          .filter((contract) => {
-            const start = toUtcNoon(contract.startDate);
-            if (!start || start.getTime() >= currentStart.getTime()) {
-              return false;
-            }
-            const end = effectiveContractEnd(contract);
-            return !end || end.getTime() >= windowStart.getTime();
-          })
-          .sort((a, b) => {
-            const aStart = toUtcNoon(a.startDate)?.getTime() ?? 0;
-            const bStart = toUtcNoon(b.startDate)?.getTime() ?? 0;
-            if (aStart !== bStart) {
-              return bStart - aStart;
-            }
-            return a.id < b.id ? 1 : -1;
-          });
-
-        // Cover the pre-current gap with the latest prior that started before
-        // the current contract — never reuse a superseded row that starts on/after
-        // the current contract (overlapping amendment noise).
-        const prior = priors[0] ?? null;
-        if (prior) {
-          pushSegment(prior, windowStart, gapEnd);
-        }
-      }
-    }
-  } else {
-    const historical = [...eligible].sort((a, b) => {
-      const aStart = toUtcNoon(a.startDate)?.getTime() ?? 0;
-      const bStart = toUtcNoon(b.startDate)?.getTime() ?? 0;
-      if (aStart !== bStart) {
-        return bStart - aStart;
-      }
-      return a.id < b.id ? 1 : -1;
-    });
-    const prior = historical[0] ?? null;
-    if (prior) {
-      pushSegment(prior, windowStart, windowEnd);
-    }
-  }
+      detail: formatSegmentDetail({
+        days,
+        periodDays,
+        factor,
+        contractNumber,
+        startDate,
+        endDate,
+      }),
+    };
+  });
 
   const workedDays = segments.reduce((sum, segment) => sum + segment.days, 0);
-  const detail =
-    segments.length === 1
-      ? segments[0]?.detail ?? null
-      : segments.length > 1
-        ? `Split across ${segments.length} contract segments (${workedDays}/${periodDays} days).`
-        : employment.workedDays > 0
-          ? "No active or superseded contract covers this pay period."
-          : null;
+
+  let detail: string | null = null;
+  if (segments.length === 0) {
+    detail =
+      employment.workedDays > 0
+        ? "No active, superseded, expired, or terminated contract covers this pay period."
+        : null;
+  } else if (segments.length > 1 || unpaidGapDays > 0) {
+    const parts = [
+      `Split across ${segments.length} contract segment${segments.length === 1 ? "" : "s"} (${workedDays}/${periodDays} paid days)`,
+    ];
+    if (unpaidGapDays > 0) {
+      parts.push(`${unpaidGapDays} unpaid gap day${unpaidGapDays === 1 ? "" : "s"}`);
+    }
+    detail = `${parts.join("; ")}.`;
+  } else {
+    detail = segments[0]?.detail ?? null;
+  }
 
   return {
     periodDays,
     workedDays,
-    segments: segments.sort((a, b) => a.startDate.localeCompare(b.startDate)),
+    unpaidGapDays,
+    segments,
     detail,
+  };
+}
+
+/** Prisma-friendly where clause for contracts that may earn in a pay period. */
+export function employmentContractsOverlappingPeriodWhere(
+  employeeId: string,
+  periodStart: Date,
+  periodEnd: Date,
+): {
+  employeeId: string;
+  status: { in: Array<"ACTIVE" | "SUPERSEDED" | "EXPIRED" | "TERMINATED"> };
+  startDate: { lte: Date };
+  AND: Array<{
+    OR: Array<
+      | { endDate: null }
+      | { endDate: { gte: Date } }
+      | { terminationDate: { gte: Date } }
+    >;
+  }>;
+} {
+  return {
+    employeeId,
+    status: {
+      in: ["ACTIVE", "SUPERSEDED", "EXPIRED", "TERMINATED"],
+    },
+    startDate: { lte: periodEnd },
+    AND: [
+      {
+        OR: [
+          { endDate: null },
+          { endDate: { gte: periodStart } },
+          { terminationDate: { gte: periodStart } },
+        ],
+      },
+    ],
   };
 }

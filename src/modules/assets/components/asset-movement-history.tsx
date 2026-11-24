@@ -5,7 +5,9 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/src/lib/format";
+import { SectionHeading } from "@/src/components/ui/section-heading";
 import { AssetAssignmentDatesForm } from "@/src/modules/assets/components/asset-assign-return-forms";
 import type { AssetDetail } from "@/src/modules/assets/data/get-assets";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
@@ -28,7 +30,7 @@ function custodyDays(outDate: string, backDate: string | null): number | null {
 }
 
 /**
- * One client island for the full custody timeline (avoids N date-editor forms).
+ * Custody timeline — every time this asset went out and came back.
  */
 export function AssetMovementHistory({
   assetId,
@@ -43,10 +45,8 @@ export function AssetMovementHistory({
 
   return (
     <div>
-      <h2 className="mb-1 text-sm font-semibold tracking-wide uppercase">
-        Movement history
-      </h2>
-      <p className="mb-3 text-xs text-muted-foreground">
+      <SectionHeading>Movement history</SectionHeading>
+      <p className="mt-1 mb-5 text-sm text-muted-foreground">
         Full custody timeline — every time this asset went out and came back.
       </p>
       {assignments.length === 0 ? (
@@ -54,15 +54,27 @@ export function AssetMovementHistory({
           No movements recorded yet.
         </p>
       ) : (
-        <ul className="divide-y divide-border/70">
-          {assignments.map((assignment) => {
+        <ol className="relative space-y-0 border-l border-border/80 ml-2 pl-6">
+          {assignments.map((assignment, index) => {
             const outDate = assignment.assignedAt.slice(0, 10);
             const backDate = assignment.returnedAt?.slice(0, 10) ?? null;
             const daysHeld = custodyDays(outDate, backDate);
             const isEditing = editingId === assignment.id;
+            const isCurrent = !backDate;
 
             return (
-              <li key={assignment.id} className="py-3 text-sm">
+              <li key={assignment.id} className="relative pb-8 last:pb-0">
+                <span
+                  className={cn(
+                    "absolute -left-[1.55rem] top-1.5 size-2.5 rounded-full ring-4 ring-background",
+                    isCurrent
+                      ? "bg-primary"
+                      : index === 0
+                        ? "bg-foreground/50"
+                        : "bg-muted-foreground/40",
+                  )}
+                  aria-hidden
+                />
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   {assignment.employee ? (
                     <Link
@@ -87,7 +99,7 @@ export function AssetMovementHistory({
                     </span>
                   )}
                   <div className="flex items-center gap-2">
-                    {!backDate ? (
+                    {isCurrent ? (
                       <Badge variant="secondary">Out now</Badge>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
@@ -97,14 +109,14 @@ export function AssetMovementHistory({
                 </div>
                 <dl className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
                   <div>
-                    <span className="font-medium text-foreground">Out: </span>
+                    <span className="font-medium text-foreground">Out · </span>
                     {formatDisplayDate(outDate)}
                     {assignment.conditionAtIssue
                       ? ` · ${labelAssetEnum(assignment.conditionAtIssue)}`
                       : ""}
                   </div>
                   <div>
-                    <span className="font-medium text-foreground">Back: </span>
+                    <span className="font-medium text-foreground">Back · </span>
                     {backDate
                       ? `${formatDisplayDate(backDate)}${
                           assignment.conditionAtReturn
@@ -122,11 +134,13 @@ export function AssetMovementHistory({
                   ) : null}
                 </dl>
                 {assignment.notes ? (
-                  <p className="mt-1 text-xs">{assignment.notes}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {assignment.notes}
+                  </p>
                 ) : null}
                 {canManage ? (
                   isEditing ? (
-                    <div className="mt-2">
+                    <div className="mt-3">
                       <AssetAssignmentDatesForm
                         assetId={assetId}
                         assignmentId={assignment.id}
@@ -158,7 +172,7 @@ export function AssetMovementHistory({
               </li>
             );
           })}
-        </ul>
+        </ol>
       )}
     </div>
   );

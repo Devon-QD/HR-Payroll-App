@@ -1,6 +1,7 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
@@ -28,6 +29,12 @@ export type ContractExpiryReminderResult = {
  * contract + window label within the last 14 days.
  */
 export async function notifyContractExpiryReminders(): Promise<ContractExpiryReminderResult> {
+  await expireEndedEmploymentContracts();
+  const { commenceScheduledEmploymentContracts } = await import(
+    "@/src/modules/hr/services/commence-scheduled-employment-contracts"
+  );
+  await commenceScheduledEmploymentContracts();
+
   const today = startOfUtcDay();
   const windowEnd = addUtcDays(today, 90);
 
@@ -38,9 +45,7 @@ export async function notifyContractExpiryReminders(): Promise<ContractExpiryRem
         not: null,
         lte: windowEnd,
       },
-      status: {
-        in: ["ACTIVE", "EXPIRED"],
-      },
+      status: "ACTIVE",
     },
     select: {
       id: true,
@@ -161,7 +166,10 @@ export async function notifyContractExpiryReminders(): Promise<ContractExpiryRem
       if (!existing) {
         await createSystemNotification({
           title,
-          message: `${contract.employee.employeeNumber} · ${positionLabel} ends ${endIso}${contractRef}.`,
+          message:
+            daysUntil < 0
+              ? `${contract.employee.employeeNumber} · ${positionLabel} ended ${endIso}${contractRef}. Review renew or close on the contract.`
+              : `${contract.employee.employeeNumber} · ${positionLabel} ends ${endIso}${contractRef}. Open the contract to renew or close.`,
           severity,
           moduleKey: "hr",
           actionUrl: `/people/employees/${contract.employee.id}/contracts/${contract.id}`,

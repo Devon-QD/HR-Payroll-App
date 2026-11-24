@@ -74,8 +74,10 @@ export function AchSettingsForm({
           readOnly
         />
         <p className="text-xs text-muted-foreground">
-          {formatFcbLegacyExportLabel(FCB_TT_LEGACY_NACHA_NO_HEADER_V1)}. Default
-          Transactions is reserved for a future exporter.
+          {formatFcbLegacyExportLabel(FCB_TT_LEGACY_NACHA_NO_HEADER_V1)}. This
+          is the only production format (entries-only / no file header). Full
+          NACHA with FCB company id is not available until the bank assigns
+          credentials — do not switch formats.
         </p>
       </div>
 

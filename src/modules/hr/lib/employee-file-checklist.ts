@@ -467,8 +467,52 @@ export function checklistStatusLabel(
     case "SIGNED":
       return "Signed";
     case "PENDING":
-      return "Pending";
+      return "Awaiting approval";
   }
+}
+
+export function checklistItemTypeForUpdateRequest(
+  requestType: string,
+): EmployeeFileChecklistItemType | null {
+  switch (requestType) {
+    case "QUALIFICATION_UPDATE":
+      return "ACADEMIC_CERTIFICATES";
+    case "COPY_OF_ID":
+      return "COPY_OF_ID";
+    case "BIRTH_CERTIFICATE":
+      return "BIRTH_CERTIFICATE";
+    default:
+      return null;
+  }
+}
+
+/** Uploaded file requests waiting on HR should not stay “Missing”. */
+export function applyPendingFileUpdateRequests<
+  T extends { itemType: EmployeeFileChecklistItemType; status: EmployeeFileChecklistStatus },
+>(
+  items: T[],
+  pendingRequests: ReadonlyArray<{ requestType: string; hasAttachment: boolean }>,
+): T[] {
+  const pendingTypes = new Set(
+    pendingRequests
+      .filter((request) => request.hasAttachment)
+      .map((request) => checklistItemTypeForUpdateRequest(request.requestType))
+      .filter((itemType): itemType is EmployeeFileChecklistItemType =>
+        Boolean(itemType),
+      ),
+  );
+
+  if (pendingTypes.size === 0) {
+    return items;
+  }
+
+  return items.map((item) => {
+    if (item.status !== "MISSING" || !pendingTypes.has(item.itemType)) {
+      return item;
+    }
+
+    return { ...item, status: "PENDING" };
+  });
 }
 
 /** Satisfied for onboarding/completeness: uploaded, signed, or marked N/A. */
@@ -568,4 +612,21 @@ export function summarizeChecklistCompleteness(
     missingItemTypes: missing.map((item) => item.itemType),
     missingLabels: missing.map((item) => item.label),
   };
+}
+
+/**
+ * ID, birth, and marriage scans live on the file checklist. Keep only
+ * leftover licences (work permit, professional cert, etc.) for extras.
+ */
+export function excludeChecklistLinkedCredentials<T extends { id: string }>(
+  credentials: T[],
+  checklistItems: ReadonlyArray<{ credentialId: string | null }>,
+): T[] {
+  const linked = new Set(
+    checklistItems
+      .map((item) => item.credentialId)
+      .filter((id): id is string => Boolean(id)),
+  );
+
+  return credentials.filter((item) => !linked.has(item.id));
 }

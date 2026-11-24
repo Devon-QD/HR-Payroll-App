@@ -18,6 +18,8 @@ export type BankAccountWriteInput = {
   accountNumber: string;
   accountName: string | null;
   accountType?: "SAVINGS" | "CHEQUING" | "CURRENT" | "CREDIT_UNION_SHARES" | "OTHER";
+  /** ACH destinations need bank export fields; MANUAL is paid outside ACH. */
+  settlementMethod?: "ACH" | "MANUAL";
   amount: number | null;
   /** When set (and not primary), store as PERCENTAGE allocation. */
   percentage: number | null;
@@ -158,6 +160,7 @@ export async function replaceEmployeeBankSetup(
         accountNumber: encryptedNumber,
         accountNumberLastFour: accountNumberLastFour(account.accountNumber),
         accountType: account.accountType ?? "SAVINGS",
+        settlementMethod: account.settlementMethod ?? "ACH",
         isPrimary,
         isPayrollEnabled: true,
         isVerified: account.isVerified ?? verificationStatus === "VERIFIED",

@@ -11,6 +11,13 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { applyJobDescriptionOrgPlacement } from "@/src/modules/hr/lib/apply-job-description-org-placement";
+import { parseJobDescriptionDocumentCriteria } from "@/src/modules/hr/lib/job-description-form-sections";
+import {
+  JobDescriptionOrgPlacementError,
+  type JobDescriptionOrgNarrativeSnapshot,
+  type JobDescriptionOrgPlacementInput,
+} from "@/src/modules/hr/lib/job-description-org-placement";
 
 export type JobDescriptionFormState = {
   status: "idle" | "error" | "conflict";
@@ -36,72 +43,118 @@ function parseDate(value: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-function parseCriteria(formData: FormData) {
-  const rowIds = formData
-    .getAll("criterionRowIds")
-    .filter((value): value is string => typeof value === "string");
+function nullableId(formData: FormData, key: string): string | null {
+  const value = textValue(formData, key);
+  return value.length > 0 ? value : null;
+}
 
-  const criteria = [];
+function parseOrgPlacementFromForm(
+  formData: FormData,
+  positionId: string,
+): JobDescriptionOrgPlacementInput {
+  return {
+    positionId,
+    departmentId: textValue(formData, "departmentId"),
+    subDepartmentId: nullableId(formData, "subDepartmentId"),
+    reportsToPositionId: nullableId(formData, "reportsToPositionId"),
+    headOfDepartmentPositionId: nullableId(
+      formData,
+      "headOfDepartmentPositionId",
+    ),
+    supervisedPositionIds: formData
+      .getAll("supervisedPositionIds")
+      .filter(
+        (value): value is string =>
+          typeof value === "string" && value.trim().length > 0,
+      ),
+  };
+}
 
-  for (const rowId of rowIds) {
-    const title = textValue(formData, `criterionTitle:${rowId}`);
+function narrativeFromForm(
+  formData: FormData,
+  orgSnapshot: JobDescriptionOrgNarrativeSnapshot,
+) {
+  const summary = nullableText(formData, "summary");
 
-    if (!title) {
-      continue;
-    }
+  return {
+    summary,
+    positionPurpose: summary,
+    reportsTo: orgSnapshot.reportsTo,
+    supervisoryResponsibility: orgSnapshot.supervisoryResponsibility,
+    subDepartment: orgSnapshot.subDepartment,
+    headOfDepartment: orgSnapshot.headOfDepartment,
+    qualifications: nullableText(formData, "qualifications"),
+    requiredExperience: nullableText(formData, "requiredExperience"),
+    workingConditions: nullableText(formData, "workingConditions"),
+    decisionMakingAuthority: nullableText(
+      formData,
+      "decisionMakingAuthority",
+    ),
+    knowledgeSkillsAbilities: nullableText(
+      formData,
+      "knowledgeSkillsAbilities",
+    ),
+    confidentiality: nullableText(formData, "confidentiality"),
+    revisionsNote: nullableText(formData, "revisionsNote"),
+  };
+}
 
-    const criterionTypeValue = textValue(formData, `criterionType:${rowId}`);
+function revalidateJobDescriptionPaths(
+  positionId: string,
+  jobDescriptionId: string,
+) {
+  revalidatePath(
+    `/people/structure/positions/${positionId}/job-descriptions/${jobDescriptionId}`,
+  );
+  revalidatePath(`/people/structure/positions/${positionId}/job-descriptions`);
+  revalidatePath(`/people/structure/positions/${positionId}`);
+  revalidatePath(`/people/structure/positions/${positionId}/reporting`);
+  revalidatePath("/people/structure");
+  revalidatePath("/people/structure/chart");
+  revalidatePath("/administration/organization");
+  revalidatePath("/administration/organization/reporting");
+  revalidatePath("/me/job-description");
+  revalidatePath("/people/employees");
+}
 
-    if (
-      !Object.values(JobCriterionType).includes(
-        criterionTypeValue as JobCriterionType,
-      )
-    ) {
-      throw new Error("INVALID_CRITERION_TYPE");
-    }
-
-    const weightValue = Number(
-      textValue(formData, `criterionWeight:${rowId}`) || "0",
-    );
-
-    if (!Number.isFinite(weightValue) || weightValue < 0 || weightValue > 100) {
-      throw new Error("INVALID_CRITERION_WEIGHT");
-    }
-
-    const sortOrderValue = Number(
-      textValue(formData, `criterionSortOrder:${rowId}`) || "0",
-    );
-
-    criteria.push({
-      criterionType: criterionTypeValue as JobCriterionType,
-      title,
-      description: nullableText(formData, `criterionDescription:${rowId}`),
-      measurement: nullableText(formData, `criterionMeasurement:${rowId}`),
-      weight: new Prisma.Decimal(weightValue),
-      sortOrder: Number.isInteger(sortOrderValue) ? sortOrderValue : 0,
-      isActive: formData.get(`criterionActive:${rowId}`) === "on",
-    });
+function jobDescriptionSaveError(
+  error: unknown,
+): JobDescriptionFormState {
+  if (
+    error instanceof JobDescriptionOrgPlacementError &&
+    error.message === "POSITION_CONFLICT"
+  ) {
+    return {
+      status: "conflict",
+      message: "The organisation changed elsewhere. Refresh before saving.",
+    };
   }
 
-  const weightedTypes = new Set<JobCriterionType>([
-    JobCriterionType.PERFORMANCE_OBJECTIVE,
-    JobCriterionType.KEY_PERFORMANCE_INDICATOR,
-    JobCriterionType.TECHNICAL_COMPETENCY,
-    JobCriterionType.BEHAVIOURAL_COMPETENCY,
-  ]);
-
-  const totalWeight = criteria
-    .filter((criterion) => weightedTypes.has(criterion.criterionType))
-    .reduce(
-      (total, criterion) => total + Number(criterion.weight.toString()),
-      0,
-    );
-
-  if (totalWeight > 100) {
-    throw new Error("TOTAL_WEIGHT_EXCEEDS_100");
+  if (error instanceof JobDescriptionOrgPlacementError) {
+    return {
+      status: "error",
+      message: error.message,
+    };
   }
 
-  return criteria;
+  console.error("Unable to save job description:", error);
+
+  return {
+    status: "error",
+    message: "The job description could not be saved.",
+  };
+}
+
+function documentCriteriaFromForm(formData: FormData) {
+  return parseJobDescriptionDocumentCriteria(formData).map((criterion) => ({
+    criterionType: criterion.criterionType as JobCriterionType,
+    title: criterion.title,
+    description: criterion.description,
+    measurement: criterion.measurement,
+    weight: new Prisma.Decimal(criterion.weight),
+    sortOrder: criterion.sortOrder,
+    isActive: criterion.isActive,
+  }));
 }
 
 export async function createJobDescription(
@@ -122,7 +175,9 @@ export async function createJobDescription(
   const effectiveFrom = parseDate(textValue(formData, "effectiveFrom"));
   const effectiveUntil = parseDate(textValue(formData, "effectiveUntil"));
 
-  if (!positionId || title.length < 2 || !effectiveFrom) {
+  const positionUpdatedAt = textValue(formData, "positionUpdatedAt");
+
+  if (!positionId || title.length < 2 || !effectiveFrom || !positionUpdatedAt) {
     return {
       status: "error",
       message: "Position, title and effective-from date are required.",
@@ -137,9 +192,17 @@ export async function createJobDescription(
   }
 
   try {
-    const criteria = parseCriteria(formData);
+    const criteria = documentCriteriaFromForm(formData);
     const metadata = await getAuditRequestMetadata(formData);
+    const placement = parseOrgPlacementFromForm(formData, positionId);
     const created = await prisma.$transaction(async (transaction) => {
+      const orgSnapshot = await applyJobDescriptionOrgPlacement(transaction, {
+        actorUserId: actor.actor.userId,
+        metadata,
+        placement,
+        submittedPositionUpdatedAt: positionUpdatedAt,
+      });
+
       const position = await transaction.position.findUnique({
         where: {
           id: positionId,
@@ -151,7 +214,9 @@ export async function createJobDescription(
       });
 
       if (!position) {
-        throw new Error("POSITION_NOT_FOUND");
+        throw new JobDescriptionOrgPlacementError(
+          "The position no longer exists.",
+        );
       }
 
       const latest = await transaction.positionJobDescription.findFirst({
@@ -166,26 +231,33 @@ export async function createJobDescription(
         },
       });
 
+      const currentVersion =
+        await transaction.positionJobDescription.findFirst({
+          where: {
+            positionId,
+            isCurrent: true,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+      const makeLive = !currentVersion;
       const versionNumber = (latest?.versionNumber ?? 0) + 1;
+      const status = makeLive
+        ? JobDescriptionStatus.ACTIVE
+        : JobDescriptionStatus.DRAFT;
 
       const jobDescription = await transaction.positionJobDescription.create({
         data: {
           positionId,
           versionNumber,
           title,
-          summary: nullableText(formData, "summary"),
-          positionPurpose: nullableText(formData, "positionPurpose"),
-          reportsTo: nullableText(formData, "reportsTo"),
-          supervisoryResponsibility: nullableText(
-            formData,
-            "supervisoryResponsibility",
-          ),
-          qualifications: nullableText(formData, "qualifications"),
-          requiredExperience: nullableText(formData, "requiredExperience"),
-          status: JobDescriptionStatus.DRAFT,
+          ...narrativeFromForm(formData, orgSnapshot),
+          status,
           effectiveFrom,
           effectiveUntil,
-          isCurrent: false,
+          isCurrent: makeLive,
           criteria: {
             create: criteria,
           },
@@ -207,7 +279,9 @@ export async function createJobDescription(
             effectiveFrom,
             effectiveUntil,
             criterionCount: criteria.length,
-            status: JobDescriptionStatus.DRAFT,
+            status,
+            isCurrent: makeLive,
+            ...orgSnapshot,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -218,9 +292,7 @@ export async function createJobDescription(
       return jobDescription;
     });
 
-    revalidatePath(
-      `/people/structure/positions/${positionId}/job-descriptions/${created.id}`,
-    );
+    revalidateJobDescriptionPaths(positionId, created.id);
 
     redirect(
       `/people/structure/positions/${positionId}/job-descriptions/${created.id}`,
@@ -230,19 +302,7 @@ export async function createJobDescription(
       throw error;
     }
 
-    console.error("Unable to create job description:", error);
-
-    const message =
-      error instanceof Error && error.message === "TOTAL_WEIGHT_EXCEEDS_100"
-        ? "The total appraisal weighting cannot exceed 100%."
-        : error instanceof Error && error.message === "INVALID_CRITERION_WEIGHT"
-          ? "Each criterion weight must be between 0 and 100."
-          : "The job description could not be created.";
-
-    return {
-      status: "error",
-      message,
-    };
+    return jobDescriptionSaveError(error);
   }
 }
 
@@ -262,24 +322,19 @@ export async function updateJobDescription(
   const id = textValue(formData, "id");
   const positionId = textValue(formData, "positionId");
   const submittedUpdatedAt = textValue(formData, "updatedAt");
+  const positionUpdatedAt = textValue(formData, "positionUpdatedAt");
   const title = textValue(formData, "title");
   const effectiveFrom = parseDate(textValue(formData, "effectiveFrom"));
   const effectiveUntil = parseDate(textValue(formData, "effectiveUntil"));
 
-  if (
-    !id ||
-    !positionId ||
-    !submittedUpdatedAt ||
-    title.length < 2 ||
-    !effectiveFrom
-  ) {
+  if (!id || !positionId || !submittedUpdatedAt || !positionUpdatedAt) {
     return {
       status: "error",
       message: "The job-description information is incomplete.",
     };
   }
 
-  if (effectiveUntil && effectiveUntil < effectiveFrom) {
+  if (effectiveUntil && effectiveFrom && effectiveUntil < effectiveFrom) {
     return {
       status: "error",
       message: "Effective-until date cannot be before effective-from date.",
@@ -287,8 +342,6 @@ export async function updateJobDescription(
   }
 
   try {
-    const criteria = parseCriteria(formData);
-
     const current = await prisma.positionJobDescription.findUnique({
       where: {
         id,
@@ -313,46 +366,63 @@ export async function updateJobDescription(
       };
     }
 
+    const retired = current.status === JobDescriptionStatus.RETIRED;
+    const canEditContent = !retired;
+
+    if (canEditContent && (title.length < 2 || !effectiveFrom)) {
+      return {
+        status: "error",
+        message: "The job-description information is incomplete.",
+      };
+    }
+
+    const criteria = canEditContent ? documentCriteriaFromForm(formData) : null;
     const metadata = await getAuditRequestMetadata(formData);
+    const placement = parseOrgPlacementFromForm(formData, positionId);
     const saved = await prisma.$transaction(async (transaction) => {
+      const orgSnapshot = await applyJobDescriptionOrgPlacement(transaction, {
+        actorUserId: actor.actor.userId,
+        metadata,
+        placement,
+        submittedPositionUpdatedAt: positionUpdatedAt,
+      });
+
+      const contentData = canEditContent
+        ? {
+            title,
+            ...narrativeFromForm(formData, orgSnapshot),
+            effectiveFrom: effectiveFrom ?? current.effectiveFrom,
+            effectiveUntil,
+          }
+        : orgSnapshot;
+
       const updatedCount = await transaction.positionJobDescription.updateMany({
         where: {
           id,
           updatedAt: current.updatedAt,
         },
-        data: {
-          title,
-          summary: nullableText(formData, "summary"),
-          positionPurpose: nullableText(formData, "positionPurpose"),
-          reportsTo: nullableText(formData, "reportsTo"),
-          supervisoryResponsibility: nullableText(
-            formData,
-            "supervisoryResponsibility",
-          ),
-          qualifications: nullableText(formData, "qualifications"),
-          requiredExperience: nullableText(formData, "requiredExperience"),
-          effectiveFrom,
-          effectiveUntil,
-        },
+        data: contentData,
       });
 
       if (updatedCount.count !== 1) {
         return false;
       }
 
-      await transaction.jobDescriptionCriterion.deleteMany({
-        where: {
-          jobDescriptionId: id,
-        },
-      });
-
-      if (criteria.length > 0) {
-        await transaction.jobDescriptionCriterion.createMany({
-          data: criteria.map((criterion) => ({
+      if (canEditContent && criteria) {
+        await transaction.jobDescriptionCriterion.deleteMany({
+          where: {
             jobDescriptionId: id,
-            ...criterion,
-          })),
+          },
         });
+
+        if (criteria.length > 0) {
+          await transaction.jobDescriptionCriterion.createMany({
+            data: criteria.map((criterion) => ({
+              jobDescriptionId: id,
+              ...criterion,
+            })),
+          });
+        }
       }
 
       const updated =
@@ -376,8 +446,15 @@ export async function updateJobDescription(
             positionPurpose: current.positionPurpose,
             reportsTo: current.reportsTo,
             supervisoryResponsibility: current.supervisoryResponsibility,
+            subDepartment: current.subDepartment,
+            headOfDepartment: current.headOfDepartment,
             qualifications: current.qualifications,
             requiredExperience: current.requiredExperience,
+            workingConditions: current.workingConditions,
+            decisionMakingAuthority: current.decisionMakingAuthority,
+            knowledgeSkillsAbilities: current.knowledgeSkillsAbilities,
+            confidentiality: current.confidentiality,
+            revisionsNote: current.revisionsNote,
             effectiveFrom: current.effectiveFrom,
             effectiveUntil: current.effectiveUntil,
             criterionCount: current.criteria.length,
@@ -388,11 +465,20 @@ export async function updateJobDescription(
             positionPurpose: updated.positionPurpose,
             reportsTo: updated.reportsTo,
             supervisoryResponsibility: updated.supervisoryResponsibility,
+            subDepartment: updated.subDepartment,
+            headOfDepartment: updated.headOfDepartment,
             qualifications: updated.qualifications,
             requiredExperience: updated.requiredExperience,
+            workingConditions: updated.workingConditions,
+            decisionMakingAuthority: updated.decisionMakingAuthority,
+            knowledgeSkillsAbilities: updated.knowledgeSkillsAbilities,
+            confidentiality: updated.confidentiality,
+            revisionsNote: updated.revisionsNote,
             effectiveFrom: updated.effectiveFrom,
             effectiveUntil: updated.effectiveUntil,
-            criterionCount: criteria.length,
+            criterionCount: canEditContent
+              ? (criteria?.length ?? 0)
+              : current.criteria.length,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -411,9 +497,7 @@ export async function updateJobDescription(
       };
     }
 
-    revalidatePath(
-      `/people/structure/positions/${positionId}/job-descriptions/${id}`,
-    );
+    revalidateJobDescriptionPaths(positionId, id);
 
     redirect(
       `/people/structure/positions/${positionId}/job-descriptions/${id}`,
@@ -423,15 +507,7 @@ export async function updateJobDescription(
       throw error;
     }
 
-    console.error("Unable to update job description:", error);
-
-    return {
-      status: "error",
-      message:
-        error instanceof Error && error.message === "TOTAL_WEIGHT_EXCEEDS_100"
-          ? "The total appraisal weighting cannot exceed 100%."
-          : "The job description could not be updated.",
-    };
+    return jobDescriptionSaveError(error);
   }
 }
 
@@ -509,9 +585,7 @@ export async function activateJobDescription(
     });
   });
 
-  revalidatePath(
-    `/people/structure/positions/${positionId}/job-descriptions/${id}`,
-  );
+  revalidateJobDescriptionPaths(positionId, id);
 }
 
 export async function cloneJobDescription(formData: FormData): Promise<void> {
@@ -580,8 +654,15 @@ export async function cloneJobDescription(formData: FormData): Promise<void> {
         positionPurpose: source.positionPurpose,
         reportsTo: source.reportsTo,
         supervisoryResponsibility: source.supervisoryResponsibility,
+        subDepartment: source.subDepartment,
+        headOfDepartment: source.headOfDepartment,
         qualifications: source.qualifications,
         requiredExperience: source.requiredExperience,
+        workingConditions: source.workingConditions,
+        decisionMakingAuthority: source.decisionMakingAuthority,
+        knowledgeSkillsAbilities: source.knowledgeSkillsAbilities,
+        confidentiality: source.confidentiality,
+        revisionsNote: source.revisionsNote,
         status: JobDescriptionStatus.DRAFT,
         effectiveFrom: new Date(),
         effectiveUntil: null,
@@ -632,6 +713,8 @@ export async function cloneJobDescription(formData: FormData): Promise<void> {
   }
 
   revalidatePath(`/people/structure/positions/${positionId}/job-descriptions`);
+  revalidatePath("/me/job-description");
+  revalidatePath("/people/employees");
 
   redirect(
     `/people/structure/positions/${positionId}/job-descriptions/${cloned.id}`,
@@ -701,4 +784,6 @@ export async function retireJobDescription(formData: FormData): Promise<void> {
   });
 
   revalidatePath(`/people/structure/positions/${positionId}/job-descriptions`);
+  revalidatePath("/me/job-description");
+  revalidatePath("/people/employees");
 }

@@ -11,6 +11,11 @@ export type EmployeeBankAccountLike = {
   accountHolderName?: string | null;
   accountName?: string | null;
   accountType?: string | null;
+  routingNumber?: string | null;
+  /** From linked FinancialInstitution when known. */
+  supportsAchCredits?: boolean | null;
+  /** ACH (default) or MANUAL — manual skips ACH export. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
   isPrimary: boolean;
   sortOrder: number;
   financialInstitutionId?: string | null;
@@ -80,6 +85,8 @@ export function toPayslipBankAccountInputs(input: {
         : toNumber(account.fixedAmount ?? account.amount),
       isPrimary: account.isPrimary,
       accountType: account.accountType ?? null,
+      settlementMethod:
+        account.settlementMethod === "MANUAL" ? "MANUAL" : "ACH",
     }));
   }
 
@@ -89,6 +96,8 @@ export function toPayslipBankAccountInputs(input: {
 
   return accounts.map((account) => {
     const allocation = byAccountId.get(account.id);
+    const settlementMethod =
+      account.settlementMethod === "MANUAL" ? "MANUAL" : "ACH";
     if (!allocation) {
       return {
         bankName: account.bankName,
@@ -98,6 +107,7 @@ export function toPayslipBankAccountInputs(input: {
           : toNumber(account.fixedAmount ?? account.amount),
         isPrimary: account.isPrimary,
         accountType: account.accountType ?? null,
+        settlementMethod,
       };
     }
 
@@ -113,6 +123,7 @@ export function toPayslipBankAccountInputs(input: {
       amount: isPrimary ? null : toNumber(allocation.fixedAmount),
       isPrimary,
       accountType: account.accountType ?? null,
+      settlementMethod,
       percentage:
         type === "PERCENTAGE" ? toNumber(allocation.percentage) : null,
       allocationKind:
@@ -173,8 +184,11 @@ export function resolveBankAccountsForReadiness(input: {
   accountNumber: string;
   accountHolderName: string | null;
   accountType: string | null;
+  routingNumber: string | null;
+  supportsAchCredits: boolean | null;
   amount: number | null;
   isPrimary: boolean;
+  settlementMethod: "ACH" | "MANUAL";
 }> {
   if (input.employeeAccounts.length === 0) {
     return [];
@@ -197,8 +211,15 @@ export function resolveBankAccountsForReadiness(input: {
       accountHolderName:
         source?.accountHolderName ?? source?.accountName ?? null,
       accountType: source?.accountType ?? null,
+      routingNumber: source?.routingNumber?.trim() || null,
+      supportsAchCredits:
+        typeof source?.supportsAchCredits === "boolean"
+          ? source.supportsAchCredits
+          : null,
       amount: row.amount,
       isPrimary: row.isPrimary,
+      settlementMethod:
+        source?.settlementMethod === "MANUAL" ? "MANUAL" : "ACH",
     };
   });
 }

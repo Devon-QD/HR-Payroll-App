@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 
 import {
   markAllNotificationsRead,
@@ -8,9 +9,11 @@ import {
 } from "@/src/modules/notifications/actions/manage-user-notifications";
 import type { NotificationBellState } from "@/src/modules/notifications/data/get-notification-bell-state";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { incomingNotificationsToAnnounce } from "@/src/modules/notifications/lib/incoming-notification-limit";
+import { showIncomingNotificationToast } from "@/src/modules/notifications/lib/show-incoming-notification-toast";
 import type { AppNotification } from "@/src/types/notifications";
 
-const POLL_INTERVAL_MS = 60_000;
+const POLL_INTERVAL_MS = 20_000;
 const BELL_ENDPOINT = "/api/notifications/bell";
 
 type NotificationContextValue = {
@@ -35,20 +38,44 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }
 
+/** Transient fetch failures (server restart, HMR, offline) — not actionable. */
+function isTransientNetworkError(error: unknown): boolean {
+  if (!(error instanceof TypeError)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("failed to fetch") ||
+    message.includes("networkerror") ||
+    message.includes("load failed") ||
+    message.includes("network request failed")
+  );
+}
+
 /** A signed-out bell is expected once a session expires, so it is not an error. */
 type BellFetchResult =
   | { kind: "state"; state: NotificationBellState }
-  | { kind: "signedOut" };
+  | { kind: "signedOut" }
+  | { kind: "unavailable" };
 
 async function fetchBellState(): Promise<BellFetchResult> {
-  const response = await fetch(BELL_ENDPOINT, {
-    method: "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-    // Without this, an auth redirect to /login is followed transparently and
-    // arrives as a 200 HTML page that reads as corrupt JSON.
-    redirect: "manual",
-  });
+  let response: Response;
+  try {
+    response = await fetch(BELL_ENDPOINT, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      // Without this, an auth redirect to /login is followed transparently and
+      // arrives as a 200 HTML page that reads as corrupt JSON.
+      redirect: "manual",
+    });
+  } catch (error) {
+    if (isAbortError(error) || isTransientNetworkError(error)) {
+      return { kind: "unavailable" };
+    }
+    throw error;
+  }
 
   const wasRedirected =
     response.type === "opaqueredirect" ||
@@ -90,6 +117,7 @@ export function NotificationProvider({
   children: React.ReactNode;
 }) {
   const { user } = useAuth();
+  const pathname = usePathname();
   const [notifications, setNotifications] = React.useState<AppNotification[]>(
     [],
   );
@@ -102,6 +130,8 @@ export function NotificationProvider({
   /** Bumped on local mutations so in-flight refreshes cannot overwrite them. */
   const mutationEpoch = React.useRef(0);
   const hasLoadedOnce = React.useRef(false);
+  const hasPrimedIncomingToasts = React.useRef(false);
+  const seenNotificationIds = React.useRef(new Set<string>());
   const notificationsRef = React.useRef(notifications);
   /** Set when the server reports no session, to stop the poll from retrying. */
   const isSignedOut = React.useRef(false);
@@ -121,6 +151,8 @@ export function NotificationProvider({
     if (!user) {
       clearBell();
       hasLoadedOnce.current = false;
+      hasPrimedIncomingToasts.current = false;
+      seenNotificationIds.current = new Set();
       return;
     }
 
@@ -144,6 +176,11 @@ export function NotificationProvider({
         return;
       }
 
+      if (result.kind === "unavailable") {
+        // Keep last known bell state; the next poll/focus will retry.
+        return;
+      }
+
       if (result.kind === "signedOut") {
         isSignedOut.current = true;
         clearBell();
@@ -163,7 +200,7 @@ export function NotificationProvider({
       );
       hasLoadedOnce.current = true;
     } catch (error) {
-      if (isAbortError(error)) {
+      if (isAbortError(error) || isTransientNetworkError(error)) {
         return;
       }
       console.error("Failed to refresh notifications:", error);
@@ -281,6 +318,45 @@ export function NotificationProvider({
       void refresh();
     }
   }, [refresh]);
+
+  React.useEffect(() => {
+    if (!hasLoadedOnce.current) {
+      return;
+    }
+
+    if (!hasPrimedIncomingToasts.current) {
+      seenNotificationIds.current = new Set(
+        notifications.map((notification) => notification.id),
+      );
+      hasPrimedIncomingToasts.current = true;
+      return;
+    }
+
+    const incoming = notifications.filter(
+      (notification) =>
+        !notification.read && !seenNotificationIds.current.has(notification.id),
+    );
+
+    for (const notification of notifications) {
+      seenNotificationIds.current.add(notification.id);
+    }
+
+    if (
+      incoming.length === 0 ||
+      document.visibilityState !== "visible" ||
+      pathname.startsWith("/notifications")
+    ) {
+      return;
+    }
+
+    for (const notification of incomingNotificationsToAnnounce(incoming)) {
+      showIncomingNotificationToast(notification, {
+        onOpen: () => {
+          void markAsRead(notification.id);
+        },
+      });
+    }
+  }, [markAsRead, notifications, pathname]);
 
   const value = React.useMemo(
     () => ({

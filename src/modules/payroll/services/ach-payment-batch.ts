@@ -139,6 +139,7 @@ export async function createAchPaymentBatch(input: {
                   accountType: true,
                   bankName: true,
                   accountHolderName: true,
+                  settlementMethod: true,
                   financialInstitution: {
                     select: { displayName: true, routingCode: true },
                   },
@@ -191,6 +192,9 @@ export async function createAchPaymentBatch(input: {
       ...new Set(
         eligiblePayments.flatMap((payment) =>
           payment.allocations
+            .filter(
+              (row) => row.employeeBankAccount?.settlementMethod !== "MANUAL",
+            )
             .map((row) => row.employeeBankAccountId)
             .filter((id): id is string => id != null),
         ),
@@ -201,6 +205,7 @@ export async function createAchPaymentBatch(input: {
         where: {
           id: { in: accountIds },
           isVerified: false,
+          settlementMethod: { not: "MANUAL" },
         },
       });
       if (unverifiedCount > 0) {
@@ -213,9 +218,43 @@ export async function createAchPaymentBatch(input: {
     }
   }
 
+  const manualBanks = await prisma.employeeBankAccount.findMany({
+    where: {
+      organizationId: run.organizationId,
+      employeeId: {
+        in: [...new Set(eligiblePayments.map((payment) => payment.employeeId))],
+      },
+      isActive: true,
+      archivedAt: null,
+      settlementMethod: "MANUAL",
+    },
+    select: { employeeId: true, bankName: true },
+  });
+  const manualBanksByEmployee = new Map<string, Set<string>>();
+  for (const account of manualBanks) {
+    const set = manualBanksByEmployee.get(account.employeeId) ?? new Set();
+    set.add(account.bankName.trim().toLowerCase());
+    manualBanksByEmployee.set(account.employeeId, set);
+  }
+  const { isOutsideAchSettlement } = await import(
+    "@/src/modules/payroll/lib/ach-employee-fields"
+  );
+
   const readyAllocations = eligiblePayments.flatMap((payment) =>
     payment.allocations
-      .filter((row) => Number(row.amount.toString()) > 0)
+      .filter((row) => {
+        if (Number(row.amount.toString()) <= 0) {
+          return false;
+        }
+        // Keep MANUAL / outside-ACH lines out of the bank file even when the
+        // payment snapshot failed to link employeeBankAccountId.
+        return !isOutsideAchSettlement({
+          linkedSettlementMethod:
+            row.employeeBankAccount?.settlementMethod ?? null,
+          bankName: row.bankName,
+          manualBankNames: manualBanksByEmployee.get(payment.employeeId),
+        });
+      })
       .map((allocation) => ({
         payment,
         allocation,
@@ -321,12 +360,15 @@ export async function createAchPaymentBatch(input: {
   }
 
   const batchNumber = await nextBatchNumber(run.organizationId, run.id);
+  // ACH batch total = ACH allocation lines only (MANUAL settlement is paid outside
+  // the bank file and must not create a TOTAL_MISMATCH).
   const controlTotalAmount = sumMoney(
     ...available.map((row) => money(row.allocation.amount)),
   );
-  // Disbursement control total = sum of prepared allocation amounts (not Phase-1 netPay,
-  // where FIXED secondaries can sit outside net while still being paid).
-  const payrollDisbursementTotal = sumMoney(
+  const payrollDisbursementTotal = controlTotalAmount;
+  // Full prepared allocations for payments in this batch (incl. MANUAL) — used
+  // only to advise when FIXED secondaries sit outside Phase-1 netPay.
+  const fullPreparedAllocationTotal = sumMoney(
     ...[
       ...new Map(
         available.map(({ payment }) => [
@@ -443,12 +485,25 @@ export async function createAchPaymentBatch(input: {
     achBatchTotal: controlTotalAmount,
     invalidBankOrAccountTypeCount,
     issues: [
-      ...(Math.abs(payrollDisbursementTotal - payslipNetTotal) > 0.009
+      ...(Math.abs(fullPreparedAllocationTotal - payslipNetTotal) > 0.009
         ? [
             {
               severity: "warning" as const,
               code: "PHASE1_NET_VS_DISBURSEMENT",
-              message: `Payslip net total ${payslipNetTotal.toFixed(2)} differs from disbursement allocation total ${payrollDisbursementTotal.toFixed(2)} (expected when FIXED bank lines are Phase-1 deductions).`,
+              message: `Payslip net total ${payslipNetTotal.toFixed(2)} differs from disbursement allocation total ${fullPreparedAllocationTotal.toFixed(2)} (expected when FIXED bank lines are Phase-1 deductions).`,
+            },
+          ]
+        : []),
+      ...(Math.abs(fullPreparedAllocationTotal - controlTotalAmount) > 0.009
+        ? [
+            {
+              severity: "warning" as const,
+              code: "MANUAL_OUTSIDE_ACH",
+              message: `Manual settlement lines totaling ${(
+                fullPreparedAllocationTotal - controlTotalAmount
+              ).toFixed(
+                2,
+              )} are paid outside ACH and are left out of this bank file.`,
             },
           ]
         : []),

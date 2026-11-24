@@ -43,8 +43,15 @@ export type PositionJobDescriptionMinAggregateOutputType = {
   positionPurpose: string | null
   reportsTo: string | null
   supervisoryResponsibility: string | null
+  subDepartment: string | null
+  headOfDepartment: string | null
   qualifications: string | null
   requiredExperience: string | null
+  workingConditions: string | null
+  decisionMakingAuthority: string | null
+  knowledgeSkillsAbilities: string | null
+  confidentiality: string | null
+  revisionsNote: string | null
   status: $Enums.JobDescriptionStatus | null
   effectiveFrom: Date | null
   effectiveUntil: Date | null
@@ -62,8 +69,15 @@ export type PositionJobDescriptionMaxAggregateOutputType = {
   positionPurpose: string | null
   reportsTo: string | null
   supervisoryResponsibility: string | null
+  subDepartment: string | null
+  headOfDepartment: string | null
   qualifications: string | null
   requiredExperience: string | null
+  workingConditions: string | null
+  decisionMakingAuthority: string | null
+  knowledgeSkillsAbilities: string | null
+  confidentiality: string | null
+  revisionsNote: string | null
   status: $Enums.JobDescriptionStatus | null
   effectiveFrom: Date | null
   effectiveUntil: Date | null
@@ -81,8 +95,15 @@ export type PositionJobDescriptionCountAggregateOutputType = {
   positionPurpose: number
   reportsTo: number
   supervisoryResponsibility: number
+  subDepartment: number
+  headOfDepartment: number
   qualifications: number
   requiredExperience: number
+  workingConditions: number
+  decisionMakingAuthority: number
+  knowledgeSkillsAbilities: number
+  confidentiality: number
+  revisionsNote: number
   status: number
   effectiveFrom: number
   effectiveUntil: number
@@ -110,8 +131,15 @@ export type PositionJobDescriptionMinAggregateInputType = {
   positionPurpose?: true
   reportsTo?: true
   supervisoryResponsibility?: true
+  subDepartment?: true
+  headOfDepartment?: true
   qualifications?: true
   requiredExperience?: true
+  workingConditions?: true
+  decisionMakingAuthority?: true
+  knowledgeSkillsAbilities?: true
+  confidentiality?: true
+  revisionsNote?: true
   status?: true
   effectiveFrom?: true
   effectiveUntil?: true
@@ -129,8 +157,15 @@ export type PositionJobDescriptionMaxAggregateInputType = {
   positionPurpose?: true
   reportsTo?: true
   supervisoryResponsibility?: true
+  subDepartment?: true
+  headOfDepartment?: true
   qualifications?: true
   requiredExperience?: true
+  workingConditions?: true
+  decisionMakingAuthority?: true
+  knowledgeSkillsAbilities?: true
+  confidentiality?: true
+  revisionsNote?: true
   status?: true
   effectiveFrom?: true
   effectiveUntil?: true
@@ -148,8 +183,15 @@ export type PositionJobDescriptionCountAggregateInputType = {
   positionPurpose?: true
   reportsTo?: true
   supervisoryResponsibility?: true
+  subDepartment?: true
+  headOfDepartment?: true
   qualifications?: true
   requiredExperience?: true
+  workingConditions?: true
+  decisionMakingAuthority?: true
+  knowledgeSkillsAbilities?: true
+  confidentiality?: true
+  revisionsNote?: true
   status?: true
   effectiveFrom?: true
   effectiveUntil?: true
@@ -254,8 +296,15 @@ export type PositionJobDescriptionGroupByOutputType = {
   positionPurpose: string | null
   reportsTo: string | null
   supervisoryResponsibility: string | null
+  subDepartment: string | null
+  headOfDepartment: string | null
   qualifications: string | null
   requiredExperience: string | null
+  workingConditions: string | null
+  decisionMakingAuthority: string | null
+  knowledgeSkillsAbilities: string | null
+  confidentiality: string | null
+  revisionsNote: string | null
   status: $Enums.JobDescriptionStatus
   effectiveFrom: Date
   effectiveUntil: Date | null
@@ -296,8 +345,15 @@ export type PositionJobDescriptionWhereInput = {
   positionPurpose?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   reportsTo?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   supervisoryResponsibility?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  subDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  headOfDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   qualifications?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   requiredExperience?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  workingConditions?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  decisionMakingAuthority?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  knowledgeSkillsAbilities?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  confidentiality?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  revisionsNote?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   status?: Prisma.EnumJobDescriptionStatusFilter<"PositionJobDescription"> | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFilter<"PositionJobDescription"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"PositionJobDescription"> | Date | string | null
@@ -308,6 +364,7 @@ export type PositionJobDescriptionWhereInput = {
   criteria?: Prisma.JobDescriptionCriterionListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
+  employmentContracts?: Prisma.EmploymentContractListRelationFilter
 }
 
 export type PositionJobDescriptionOrderByWithRelationInput = {
@@ -319,8 +376,15 @@ export type PositionJobDescriptionOrderByWithRelationInput = {
   positionPurpose?: Prisma.SortOrderInput | Prisma.SortOrder
   reportsTo?: Prisma.SortOrderInput | Prisma.SortOrder
   supervisoryResponsibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  subDepartment?: Prisma.SortOrderInput | Prisma.SortOrder
+  headOfDepartment?: Prisma.SortOrderInput | Prisma.SortOrder
   qualifications?: Prisma.SortOrderInput | Prisma.SortOrder
   requiredExperience?: Prisma.SortOrderInput | Prisma.SortOrder
+  workingConditions?: Prisma.SortOrderInput | Prisma.SortOrder
+  decisionMakingAuthority?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeSkillsAbilities?: Prisma.SortOrderInput | Prisma.SortOrder
+  confidentiality?: Prisma.SortOrderInput | Prisma.SortOrder
+  revisionsNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -331,6 +395,7 @@ export type PositionJobDescriptionOrderByWithRelationInput = {
   criteria?: Prisma.JobDescriptionCriterionOrderByRelationAggregateInput
   assignments?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
   appraisals?: Prisma.PerformanceAppraisalOrderByRelationAggregateInput
+  employmentContracts?: Prisma.EmploymentContractOrderByRelationAggregateInput
 }
 
 export type PositionJobDescriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -346,8 +411,15 @@ export type PositionJobDescriptionWhereUniqueInput = Prisma.AtLeast<{
   positionPurpose?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   reportsTo?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   supervisoryResponsibility?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  subDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  headOfDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   qualifications?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   requiredExperience?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  workingConditions?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  decisionMakingAuthority?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  knowledgeSkillsAbilities?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  confidentiality?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  revisionsNote?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   status?: Prisma.EnumJobDescriptionStatusFilter<"PositionJobDescription"> | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFilter<"PositionJobDescription"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"PositionJobDescription"> | Date | string | null
@@ -358,6 +430,7 @@ export type PositionJobDescriptionWhereUniqueInput = Prisma.AtLeast<{
   criteria?: Prisma.JobDescriptionCriterionListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
+  employmentContracts?: Prisma.EmploymentContractListRelationFilter
 }, "id" | "positionId_versionNumber">
 
 export type PositionJobDescriptionOrderByWithAggregationInput = {
@@ -369,8 +442,15 @@ export type PositionJobDescriptionOrderByWithAggregationInput = {
   positionPurpose?: Prisma.SortOrderInput | Prisma.SortOrder
   reportsTo?: Prisma.SortOrderInput | Prisma.SortOrder
   supervisoryResponsibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  subDepartment?: Prisma.SortOrderInput | Prisma.SortOrder
+  headOfDepartment?: Prisma.SortOrderInput | Prisma.SortOrder
   qualifications?: Prisma.SortOrderInput | Prisma.SortOrder
   requiredExperience?: Prisma.SortOrderInput | Prisma.SortOrder
+  workingConditions?: Prisma.SortOrderInput | Prisma.SortOrder
+  decisionMakingAuthority?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeSkillsAbilities?: Prisma.SortOrderInput | Prisma.SortOrder
+  confidentiality?: Prisma.SortOrderInput | Prisma.SortOrder
+  revisionsNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -396,8 +476,15 @@ export type PositionJobDescriptionScalarWhereWithAggregatesInput = {
   positionPurpose?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
   reportsTo?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
   supervisoryResponsibility?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  subDepartment?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  headOfDepartment?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
   qualifications?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
   requiredExperience?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  workingConditions?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  decisionMakingAuthority?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  knowledgeSkillsAbilities?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  confidentiality?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
+  revisionsNote?: Prisma.StringNullableWithAggregatesFilter<"PositionJobDescription"> | string | null
   status?: Prisma.EnumJobDescriptionStatusWithAggregatesFilter<"PositionJobDescription"> | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeWithAggregatesFilter<"PositionJobDescription"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"PositionJobDescription"> | Date | string | null
@@ -414,8 +501,15 @@ export type PositionJobDescriptionCreateInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -426,6 +520,7 @@ export type PositionJobDescriptionCreateInput = {
   criteria?: Prisma.JobDescriptionCriterionCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUncheckedCreateInput = {
@@ -437,8 +532,15 @@ export type PositionJobDescriptionUncheckedCreateInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -448,6 +550,7 @@ export type PositionJobDescriptionUncheckedCreateInput = {
   criteria?: Prisma.JobDescriptionCriterionUncheckedCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUpdateInput = {
@@ -458,8 +561,15 @@ export type PositionJobDescriptionUpdateInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -470,6 +580,7 @@ export type PositionJobDescriptionUpdateInput = {
   criteria?: Prisma.JobDescriptionCriterionUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateInput = {
@@ -481,8 +592,15 @@ export type PositionJobDescriptionUncheckedUpdateInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -492,6 +610,7 @@ export type PositionJobDescriptionUncheckedUpdateInput = {
   criteria?: Prisma.JobDescriptionCriterionUncheckedUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionCreateManyInput = {
@@ -503,8 +622,15 @@ export type PositionJobDescriptionCreateManyInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -521,8 +647,15 @@ export type PositionJobDescriptionUpdateManyMutationInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -540,8 +673,15 @@ export type PositionJobDescriptionUncheckedUpdateManyInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -574,8 +714,15 @@ export type PositionJobDescriptionCountOrderByAggregateInput = {
   positionPurpose?: Prisma.SortOrder
   reportsTo?: Prisma.SortOrder
   supervisoryResponsibility?: Prisma.SortOrder
+  subDepartment?: Prisma.SortOrder
+  headOfDepartment?: Prisma.SortOrder
   qualifications?: Prisma.SortOrder
   requiredExperience?: Prisma.SortOrder
+  workingConditions?: Prisma.SortOrder
+  decisionMakingAuthority?: Prisma.SortOrder
+  knowledgeSkillsAbilities?: Prisma.SortOrder
+  confidentiality?: Prisma.SortOrder
+  revisionsNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
@@ -597,8 +744,15 @@ export type PositionJobDescriptionMaxOrderByAggregateInput = {
   positionPurpose?: Prisma.SortOrder
   reportsTo?: Prisma.SortOrder
   supervisoryResponsibility?: Prisma.SortOrder
+  subDepartment?: Prisma.SortOrder
+  headOfDepartment?: Prisma.SortOrder
   qualifications?: Prisma.SortOrder
   requiredExperience?: Prisma.SortOrder
+  workingConditions?: Prisma.SortOrder
+  decisionMakingAuthority?: Prisma.SortOrder
+  knowledgeSkillsAbilities?: Prisma.SortOrder
+  confidentiality?: Prisma.SortOrder
+  revisionsNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
@@ -616,8 +770,15 @@ export type PositionJobDescriptionMinOrderByAggregateInput = {
   positionPurpose?: Prisma.SortOrder
   reportsTo?: Prisma.SortOrder
   supervisoryResponsibility?: Prisma.SortOrder
+  subDepartment?: Prisma.SortOrder
+  headOfDepartment?: Prisma.SortOrder
   qualifications?: Prisma.SortOrder
   requiredExperience?: Prisma.SortOrder
+  workingConditions?: Prisma.SortOrder
+  decisionMakingAuthority?: Prisma.SortOrder
+  knowledgeSkillsAbilities?: Prisma.SortOrder
+  confidentiality?: Prisma.SortOrder
+  revisionsNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
@@ -732,6 +893,22 @@ export type PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PositionJobDescriptionUpdateToOneWithWhereWithoutAppraisalsInput, Prisma.PositionJobDescriptionUpdateWithoutAppraisalsInput>, Prisma.PositionJobDescriptionUncheckedUpdateWithoutAppraisalsInput>
 }
 
+export type PositionJobDescriptionCreateNestedOneWithoutEmploymentContractsInput = {
+  create?: Prisma.XOR<Prisma.PositionJobDescriptionCreateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedCreateWithoutEmploymentContractsInput>
+  connectOrCreate?: Prisma.PositionJobDescriptionCreateOrConnectWithoutEmploymentContractsInput
+  connect?: Prisma.PositionJobDescriptionWhereUniqueInput
+}
+
+export type PositionJobDescriptionUpdateOneWithoutEmploymentContractsNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionJobDescriptionCreateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedCreateWithoutEmploymentContractsInput>
+  connectOrCreate?: Prisma.PositionJobDescriptionCreateOrConnectWithoutEmploymentContractsInput
+  upsert?: Prisma.PositionJobDescriptionUpsertWithoutEmploymentContractsInput
+  disconnect?: Prisma.PositionJobDescriptionWhereInput | boolean
+  delete?: Prisma.PositionJobDescriptionWhereInput | boolean
+  connect?: Prisma.PositionJobDescriptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PositionJobDescriptionUpdateToOneWithWhereWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUpdateWithoutEmploymentContractsInput>, Prisma.PositionJobDescriptionUncheckedUpdateWithoutEmploymentContractsInput>
+}
+
 export type PositionJobDescriptionCreateWithoutPositionInput = {
   id?: string
   versionNumber: number
@@ -740,8 +917,15 @@ export type PositionJobDescriptionCreateWithoutPositionInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -751,6 +935,7 @@ export type PositionJobDescriptionCreateWithoutPositionInput = {
   criteria?: Prisma.JobDescriptionCriterionCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUncheckedCreateWithoutPositionInput = {
@@ -761,8 +946,15 @@ export type PositionJobDescriptionUncheckedCreateWithoutPositionInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -772,6 +964,7 @@ export type PositionJobDescriptionUncheckedCreateWithoutPositionInput = {
   criteria?: Prisma.JobDescriptionCriterionUncheckedCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionCreateOrConnectWithoutPositionInput = {
@@ -812,8 +1005,15 @@ export type PositionJobDescriptionScalarWhereInput = {
   positionPurpose?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   reportsTo?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   supervisoryResponsibility?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  subDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  headOfDepartment?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   qualifications?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   requiredExperience?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  workingConditions?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  decisionMakingAuthority?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  knowledgeSkillsAbilities?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  confidentiality?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
+  revisionsNote?: Prisma.StringNullableFilter<"PositionJobDescription"> | string | null
   status?: Prisma.EnumJobDescriptionStatusFilter<"PositionJobDescription"> | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFilter<"PositionJobDescription"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"PositionJobDescription"> | Date | string | null
@@ -830,8 +1030,15 @@ export type PositionJobDescriptionCreateWithoutCriteriaInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -841,6 +1048,7 @@ export type PositionJobDescriptionCreateWithoutCriteriaInput = {
   position: Prisma.PositionCreateNestedOneWithoutJobDescriptionsInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUncheckedCreateWithoutCriteriaInput = {
@@ -852,8 +1060,15 @@ export type PositionJobDescriptionUncheckedCreateWithoutCriteriaInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -862,6 +1077,7 @@ export type PositionJobDescriptionUncheckedCreateWithoutCriteriaInput = {
   updatedAt?: Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionCreateOrConnectWithoutCriteriaInput = {
@@ -888,8 +1104,15 @@ export type PositionJobDescriptionUpdateWithoutCriteriaInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -899,6 +1122,7 @@ export type PositionJobDescriptionUpdateWithoutCriteriaInput = {
   position?: Prisma.PositionUpdateOneRequiredWithoutJobDescriptionsNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateWithoutCriteriaInput = {
@@ -910,8 +1134,15 @@ export type PositionJobDescriptionUncheckedUpdateWithoutCriteriaInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -920,6 +1151,7 @@ export type PositionJobDescriptionUncheckedUpdateWithoutCriteriaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionCreateWithoutAssignmentsInput = {
@@ -930,8 +1162,15 @@ export type PositionJobDescriptionCreateWithoutAssignmentsInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -941,6 +1180,7 @@ export type PositionJobDescriptionCreateWithoutAssignmentsInput = {
   position: Prisma.PositionCreateNestedOneWithoutJobDescriptionsInput
   criteria?: Prisma.JobDescriptionCriterionCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUncheckedCreateWithoutAssignmentsInput = {
@@ -952,8 +1192,15 @@ export type PositionJobDescriptionUncheckedCreateWithoutAssignmentsInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -962,6 +1209,7 @@ export type PositionJobDescriptionUncheckedCreateWithoutAssignmentsInput = {
   updatedAt?: Date | string
   criteria?: Prisma.JobDescriptionCriterionUncheckedCreateNestedManyWithoutJobDescriptionInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionCreateOrConnectWithoutAssignmentsInput = {
@@ -988,8 +1236,15 @@ export type PositionJobDescriptionUpdateWithoutAssignmentsInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -999,6 +1254,7 @@ export type PositionJobDescriptionUpdateWithoutAssignmentsInput = {
   position?: Prisma.PositionUpdateOneRequiredWithoutJobDescriptionsNestedInput
   criteria?: Prisma.JobDescriptionCriterionUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateWithoutAssignmentsInput = {
@@ -1010,8 +1266,15 @@ export type PositionJobDescriptionUncheckedUpdateWithoutAssignmentsInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1020,6 +1283,7 @@ export type PositionJobDescriptionUncheckedUpdateWithoutAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   criteria?: Prisma.JobDescriptionCriterionUncheckedUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionCreateWithoutAppraisalsInput = {
@@ -1030,8 +1294,15 @@ export type PositionJobDescriptionCreateWithoutAppraisalsInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -1041,6 +1312,7 @@ export type PositionJobDescriptionCreateWithoutAppraisalsInput = {
   position: Prisma.PositionCreateNestedOneWithoutJobDescriptionsInput
   criteria?: Prisma.JobDescriptionCriterionCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionUncheckedCreateWithoutAppraisalsInput = {
@@ -1052,8 +1324,15 @@ export type PositionJobDescriptionUncheckedCreateWithoutAppraisalsInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -1062,6 +1341,7 @@ export type PositionJobDescriptionUncheckedCreateWithoutAppraisalsInput = {
   updatedAt?: Date | string
   criteria?: Prisma.JobDescriptionCriterionUncheckedCreateNestedManyWithoutJobDescriptionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutJobDescriptionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type PositionJobDescriptionCreateOrConnectWithoutAppraisalsInput = {
@@ -1088,8 +1368,15 @@ export type PositionJobDescriptionUpdateWithoutAppraisalsInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1099,6 +1386,7 @@ export type PositionJobDescriptionUpdateWithoutAppraisalsInput = {
   position?: Prisma.PositionUpdateOneRequiredWithoutJobDescriptionsNestedInput
   criteria?: Prisma.JobDescriptionCriterionUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateWithoutAppraisalsInput = {
@@ -1110,8 +1398,15 @@ export type PositionJobDescriptionUncheckedUpdateWithoutAppraisalsInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1120,6 +1415,139 @@ export type PositionJobDescriptionUncheckedUpdateWithoutAppraisalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   criteria?: Prisma.JobDescriptionCriterionUncheckedUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutJobDescriptionNestedInput
+}
+
+export type PositionJobDescriptionCreateWithoutEmploymentContractsInput = {
+  id?: string
+  versionNumber: number
+  title: string
+  summary?: string | null
+  positionPurpose?: string | null
+  reportsTo?: string | null
+  supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
+  qualifications?: string | null
+  requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
+  status?: $Enums.JobDescriptionStatus
+  effectiveFrom: Date | string
+  effectiveUntil?: Date | string | null
+  isCurrent?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  position: Prisma.PositionCreateNestedOneWithoutJobDescriptionsInput
+  criteria?: Prisma.JobDescriptionCriterionCreateNestedManyWithoutJobDescriptionInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutJobDescriptionInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutJobDescriptionInput
+}
+
+export type PositionJobDescriptionUncheckedCreateWithoutEmploymentContractsInput = {
+  id?: string
+  positionId: string
+  versionNumber: number
+  title: string
+  summary?: string | null
+  positionPurpose?: string | null
+  reportsTo?: string | null
+  supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
+  qualifications?: string | null
+  requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
+  status?: $Enums.JobDescriptionStatus
+  effectiveFrom: Date | string
+  effectiveUntil?: Date | string | null
+  isCurrent?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  criteria?: Prisma.JobDescriptionCriterionUncheckedCreateNestedManyWithoutJobDescriptionInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutJobDescriptionInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutJobDescriptionInput
+}
+
+export type PositionJobDescriptionCreateOrConnectWithoutEmploymentContractsInput = {
+  where: Prisma.PositionJobDescriptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PositionJobDescriptionCreateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedCreateWithoutEmploymentContractsInput>
+}
+
+export type PositionJobDescriptionUpsertWithoutEmploymentContractsInput = {
+  update: Prisma.XOR<Prisma.PositionJobDescriptionUpdateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedUpdateWithoutEmploymentContractsInput>
+  create: Prisma.XOR<Prisma.PositionJobDescriptionCreateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedCreateWithoutEmploymentContractsInput>
+  where?: Prisma.PositionJobDescriptionWhereInput
+}
+
+export type PositionJobDescriptionUpdateToOneWithWhereWithoutEmploymentContractsInput = {
+  where?: Prisma.PositionJobDescriptionWhereInput
+  data: Prisma.XOR<Prisma.PositionJobDescriptionUpdateWithoutEmploymentContractsInput, Prisma.PositionJobDescriptionUncheckedUpdateWithoutEmploymentContractsInput>
+}
+
+export type PositionJobDescriptionUpdateWithoutEmploymentContractsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  position?: Prisma.PositionUpdateOneRequiredWithoutJobDescriptionsNestedInput
+  criteria?: Prisma.JobDescriptionCriterionUpdateManyWithoutJobDescriptionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutJobDescriptionNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutJobDescriptionNestedInput
+}
+
+export type PositionJobDescriptionUncheckedUpdateWithoutEmploymentContractsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  criteria?: Prisma.JobDescriptionCriterionUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionCreateManyPositionInput = {
@@ -1130,8 +1558,15 @@ export type PositionJobDescriptionCreateManyPositionInput = {
   positionPurpose?: string | null
   reportsTo?: string | null
   supervisoryResponsibility?: string | null
+  subDepartment?: string | null
+  headOfDepartment?: string | null
   qualifications?: string | null
   requiredExperience?: string | null
+  workingConditions?: string | null
+  decisionMakingAuthority?: string | null
+  knowledgeSkillsAbilities?: string | null
+  confidentiality?: string | null
+  revisionsNote?: string | null
   status?: $Enums.JobDescriptionStatus
   effectiveFrom: Date | string
   effectiveUntil?: Date | string | null
@@ -1148,8 +1583,15 @@ export type PositionJobDescriptionUpdateWithoutPositionInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1159,6 +1601,7 @@ export type PositionJobDescriptionUpdateWithoutPositionInput = {
   criteria?: Prisma.JobDescriptionCriterionUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateWithoutPositionInput = {
@@ -1169,8 +1612,15 @@ export type PositionJobDescriptionUncheckedUpdateWithoutPositionInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1180,6 +1630,7 @@ export type PositionJobDescriptionUncheckedUpdateWithoutPositionInput = {
   criteria?: Prisma.JobDescriptionCriterionUncheckedUpdateManyWithoutJobDescriptionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type PositionJobDescriptionUncheckedUpdateManyWithoutPositionInput = {
@@ -1190,8 +1641,15 @@ export type PositionJobDescriptionUncheckedUpdateManyWithoutPositionInput = {
   positionPurpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportsTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supervisoryResponsibility?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qualifications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requiredExperience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionMakingAuthority?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeSkillsAbilities?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  confidentiality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revisionsNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJobDescriptionStatusFieldUpdateOperationsInput | $Enums.JobDescriptionStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1209,12 +1667,14 @@ export type PositionJobDescriptionCountOutputType = {
   criteria: number
   assignments: number
   appraisals: number
+  employmentContracts: number
 }
 
 export type PositionJobDescriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   criteria?: boolean | PositionJobDescriptionCountOutputTypeCountCriteriaArgs
   assignments?: boolean | PositionJobDescriptionCountOutputTypeCountAssignmentsArgs
   appraisals?: boolean | PositionJobDescriptionCountOutputTypeCountAppraisalsArgs
+  employmentContracts?: boolean | PositionJobDescriptionCountOutputTypeCountEmploymentContractsArgs
 }
 
 /**
@@ -1248,6 +1708,13 @@ export type PositionJobDescriptionCountOutputTypeCountAppraisalsArgs<ExtArgs ext
   where?: Prisma.PerformanceAppraisalWhereInput
 }
 
+/**
+ * PositionJobDescriptionCountOutputType without action
+ */
+export type PositionJobDescriptionCountOutputTypeCountEmploymentContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentContractWhereInput
+}
+
 
 export type PositionJobDescriptionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1258,8 +1725,15 @@ export type PositionJobDescriptionSelect<ExtArgs extends runtime.Types.Extension
   positionPurpose?: boolean
   reportsTo?: boolean
   supervisoryResponsibility?: boolean
+  subDepartment?: boolean
+  headOfDepartment?: boolean
   qualifications?: boolean
   requiredExperience?: boolean
+  workingConditions?: boolean
+  decisionMakingAuthority?: boolean
+  knowledgeSkillsAbilities?: boolean
+  confidentiality?: boolean
+  revisionsNote?: boolean
   status?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
@@ -1270,6 +1744,7 @@ export type PositionJobDescriptionSelect<ExtArgs extends runtime.Types.Extension
   criteria?: boolean | Prisma.PositionJobDescription$criteriaArgs<ExtArgs>
   assignments?: boolean | Prisma.PositionJobDescription$assignmentsArgs<ExtArgs>
   appraisals?: boolean | Prisma.PositionJobDescription$appraisalsArgs<ExtArgs>
+  employmentContracts?: boolean | Prisma.PositionJobDescription$employmentContractsArgs<ExtArgs>
   _count?: boolean | Prisma.PositionJobDescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["positionJobDescription"]>
 
@@ -1282,8 +1757,15 @@ export type PositionJobDescriptionSelectCreateManyAndReturn<ExtArgs extends runt
   positionPurpose?: boolean
   reportsTo?: boolean
   supervisoryResponsibility?: boolean
+  subDepartment?: boolean
+  headOfDepartment?: boolean
   qualifications?: boolean
   requiredExperience?: boolean
+  workingConditions?: boolean
+  decisionMakingAuthority?: boolean
+  knowledgeSkillsAbilities?: boolean
+  confidentiality?: boolean
+  revisionsNote?: boolean
   status?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
@@ -1302,8 +1784,15 @@ export type PositionJobDescriptionSelectUpdateManyAndReturn<ExtArgs extends runt
   positionPurpose?: boolean
   reportsTo?: boolean
   supervisoryResponsibility?: boolean
+  subDepartment?: boolean
+  headOfDepartment?: boolean
   qualifications?: boolean
   requiredExperience?: boolean
+  workingConditions?: boolean
+  decisionMakingAuthority?: boolean
+  knowledgeSkillsAbilities?: boolean
+  confidentiality?: boolean
+  revisionsNote?: boolean
   status?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
@@ -1322,8 +1811,15 @@ export type PositionJobDescriptionSelectScalar = {
   positionPurpose?: boolean
   reportsTo?: boolean
   supervisoryResponsibility?: boolean
+  subDepartment?: boolean
+  headOfDepartment?: boolean
   qualifications?: boolean
   requiredExperience?: boolean
+  workingConditions?: boolean
+  decisionMakingAuthority?: boolean
+  knowledgeSkillsAbilities?: boolean
+  confidentiality?: boolean
+  revisionsNote?: boolean
   status?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
@@ -1332,12 +1828,13 @@ export type PositionJobDescriptionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PositionJobDescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "positionId" | "versionNumber" | "title" | "summary" | "positionPurpose" | "reportsTo" | "supervisoryResponsibility" | "qualifications" | "requiredExperience" | "status" | "effectiveFrom" | "effectiveUntil" | "isCurrent" | "createdAt" | "updatedAt", ExtArgs["result"]["positionJobDescription"]>
+export type PositionJobDescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "positionId" | "versionNumber" | "title" | "summary" | "positionPurpose" | "reportsTo" | "supervisoryResponsibility" | "subDepartment" | "headOfDepartment" | "qualifications" | "requiredExperience" | "workingConditions" | "decisionMakingAuthority" | "knowledgeSkillsAbilities" | "confidentiality" | "revisionsNote" | "status" | "effectiveFrom" | "effectiveUntil" | "isCurrent" | "createdAt" | "updatedAt", ExtArgs["result"]["positionJobDescription"]>
 export type PositionJobDescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
   criteria?: boolean | Prisma.PositionJobDescription$criteriaArgs<ExtArgs>
   assignments?: boolean | Prisma.PositionJobDescription$assignmentsArgs<ExtArgs>
   appraisals?: boolean | Prisma.PositionJobDescription$appraisalsArgs<ExtArgs>
+  employmentContracts?: boolean | Prisma.PositionJobDescription$employmentContractsArgs<ExtArgs>
   _count?: boolean | Prisma.PositionJobDescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PositionJobDescriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1354,6 +1851,7 @@ export type $PositionJobDescriptionPayload<ExtArgs extends runtime.Types.Extensi
     criteria: Prisma.$JobDescriptionCriterionPayload<ExtArgs>[]
     assignments: Prisma.$EmployeeAssignmentPayload<ExtArgs>[]
     appraisals: Prisma.$PerformanceAppraisalPayload<ExtArgs>[]
+    employmentContracts: Prisma.$EmploymentContractPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1364,8 +1862,18 @@ export type $PositionJobDescriptionPayload<ExtArgs extends runtime.Types.Extensi
     positionPurpose: string | null
     reportsTo: string | null
     supervisoryResponsibility: string | null
+    /**
+     * Unit or sub-department shown on the printed job description.
+     */
+    subDepartment: string | null
+    headOfDepartment: string | null
     qualifications: string | null
     requiredExperience: string | null
+    workingConditions: string | null
+    decisionMakingAuthority: string | null
+    knowledgeSkillsAbilities: string | null
+    confidentiality: string | null
+    revisionsNote: string | null
     status: $Enums.JobDescriptionStatus
     effectiveFrom: Date
     effectiveUntil: Date | null
@@ -1770,6 +2278,7 @@ export interface Prisma__PositionJobDescriptionClient<T, Null = never, ExtArgs e
   criteria<T extends Prisma.PositionJobDescription$criteriaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionJobDescription$criteriaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobDescriptionCriterionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.PositionJobDescription$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionJobDescription$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appraisals<T extends Prisma.PositionJobDescription$appraisalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionJobDescription$appraisalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PerformanceAppraisalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employmentContracts<T extends Prisma.PositionJobDescription$employmentContractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionJobDescription$employmentContractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1807,8 +2316,15 @@ export interface PositionJobDescriptionFieldRefs {
   readonly positionPurpose: Prisma.FieldRef<"PositionJobDescription", 'String'>
   readonly reportsTo: Prisma.FieldRef<"PositionJobDescription", 'String'>
   readonly supervisoryResponsibility: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly subDepartment: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly headOfDepartment: Prisma.FieldRef<"PositionJobDescription", 'String'>
   readonly qualifications: Prisma.FieldRef<"PositionJobDescription", 'String'>
   readonly requiredExperience: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly workingConditions: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly decisionMakingAuthority: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly knowledgeSkillsAbilities: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly confidentiality: Prisma.FieldRef<"PositionJobDescription", 'String'>
+  readonly revisionsNote: Prisma.FieldRef<"PositionJobDescription", 'String'>
   readonly status: Prisma.FieldRef<"PositionJobDescription", 'JobDescriptionStatus'>
   readonly effectiveFrom: Prisma.FieldRef<"PositionJobDescription", 'DateTime'>
   readonly effectiveUntil: Prisma.FieldRef<"PositionJobDescription", 'DateTime'>
@@ -2285,6 +2801,30 @@ export type PositionJobDescription$appraisalsArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.PerformanceAppraisalScalarFieldEnum | Prisma.PerformanceAppraisalScalarFieldEnum[]
+}
+
+/**
+ * PositionJobDescription.employmentContracts
+ */
+export type PositionJobDescription$employmentContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentContract
+   */
+  select?: Prisma.EmploymentContractSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentContract
+   */
+  omit?: Prisma.EmploymentContractOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentContractInclude<ExtArgs> | null
+  where?: Prisma.EmploymentContractWhereInput
+  orderBy?: Prisma.EmploymentContractOrderByWithRelationInput | Prisma.EmploymentContractOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentContractWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentContractScalarFieldEnum | Prisma.EmploymentContractScalarFieldEnum[]
 }
 
 /**

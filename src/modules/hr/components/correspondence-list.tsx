@@ -1,10 +1,16 @@
 import Link from "next/link";
-import { FolderOpen } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import { correspondenceStatusBadgeVariant } from "@/src/config/ui-colors";
-import type { CorrespondenceListItem } from "@/src/modules/hr/data/get-employee-correspondence";
 import { formatDisplayDate } from "@/src/lib/format";
+import type { CorrespondenceListItem } from "@/src/modules/hr/data/get-employee-correspondence";
+import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
 
 function label(value: string): string {
   return value
@@ -13,8 +19,17 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function formatDate(value: string): string {
-  return formatDisplayDate(value);
+function acknowledgementLabel(item: CorrespondenceListItem): string {
+  if (item.isAckOverdue) {
+    return "Overdue";
+  }
+  if (item.canAcknowledge) {
+    return "Needs acknowledgement";
+  }
+  if (item.requiresAcknowledgement) {
+    return "Acknowledged";
+  }
+  return "—";
 }
 
 type CorrespondenceListProps = {
@@ -31,72 +46,115 @@ export function CorrespondenceList({
   showConfidentialBadge = false,
 }: CorrespondenceListProps) {
   if (items.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-12 text-center">
-        <FolderOpen className="size-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{emptyMessage}</p>
-      </div>
-    );
+    return <HubEmptyState message={emptyMessage} />;
   }
 
   return (
-    <div className="divide-y divide-border/70">
-      {items.map((item) => (
-        <Link
-          key={item.id}
-          href={itemHref(item.id)}
-          className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_10rem_10rem_8rem]"
-        >
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium">{item.title}</p>
-              <Badge variant={correspondenceStatusBadgeVariant(item.status)}>
-                {label(item.status)}
-              </Badge>
-              {item.canAcknowledge ? (
-                <Badge variant="warning">Needs acknowledgement</Badge>
-              ) : null}
-              {item.isAckOverdue ? (
-                <Badge variant="destructive">Overdue</Badge>
-              ) : null}
-              {showConfidentialBadge && !item.employeeVisible ? (
-                <Badge variant="outline">HR confidential</Badge>
-              ) : null}
-              {showConfidentialBadge && item.managerVisible ? (
-                <Badge variant="outline">Manager visible</Badge>
-              ) : null}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {label(item.category)}
-              {item.subType ? ` · ${item.subType}` : ""}
-              {item.attachmentCount > 0
-                ? ` · ${item.attachmentCount} attachment${item.attachmentCount === 1 ? "" : "s"}`
-                : ""}
-            </p>
-          </div>
+    <>
+      <DirectoryMobileList>
+        {items.map((item) => (
+          <DirectoryListCard
+            key={item.id}
+            href={itemHref(item.id)}
+            title={item.title}
+            subtitle={`${label(item.category)}${
+              item.subType ? ` · ${item.subType}` : ""
+            } · ${formatDisplayDate(item.effectiveDate)}`}
+            badges={
+              <>
+                <Badge variant={correspondenceStatusBadgeVariant(item.status)}>
+                  {label(item.status)}
+                </Badge>
+                {item.isAckOverdue ? (
+                  <Badge variant="destructive">Overdue</Badge>
+                ) : item.canAcknowledge ? (
+                  <Badge variant="warning">Needs acknowledgement</Badge>
+                ) : null}
+                {showConfidentialBadge && !item.employeeVisible ? (
+                  <Badge variant="outline">HR confidential</Badge>
+                ) : null}
+              </>
+            }
+          />
+        ))}
+      </DirectoryMobileList>
 
-          <div>
-            <p className="text-xs text-muted-foreground">Effective</p>
-            <p className="mt-1 text-sm font-medium">
-              {formatDate(item.effectiveDate)}
-            </p>
-          </div>
+      <DirectoryDesktopOnly>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-3 py-3 font-medium">Title</th>
+                <th className="px-3 py-3 font-medium">Category</th>
+                <th className="px-3 py-3 font-medium">Status</th>
+                <th className="px-3 py-3 font-medium">Effective</th>
+                <th className="px-3 py-3 font-medium">Acknowledgement</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {items.map((item) => {
+                const href = itemHref(item.id);
+                const ack = acknowledgementLabel(item);
 
-          <div>
-            <p className="text-xs text-muted-foreground">Issued</p>
-            <p className="mt-1 text-sm font-medium">
-              {item.issueDate ? formatDate(item.issueDate) : "—"}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">By</p>
-            <p className="mt-1 text-sm font-medium">
-              {item.issuedByName ?? "—"}
-            </p>
-          </div>
-        </Link>
-      ))}
-    </div>
+                return (
+                  <EmployeeDirectoryRow
+                    key={item.id}
+                    href={href}
+                    label={`View ${item.title}`}
+                  >
+                    <td className="px-3 py-3.5">
+                      <span className="font-medium group-hover:underline">
+                        {item.title}
+                      </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {showConfidentialBadge && !item.employeeVisible ? (
+                          <Badge variant="outline">HR confidential</Badge>
+                        ) : null}
+                        {showConfidentialBadge && item.managerVisible ? (
+                          <Badge variant="outline">Manager visible</Badge>
+                        ) : null}
+                        {item.attachmentCount > 0 ? (
+                          <span className="text-xs text-muted-foreground">
+                            {item.attachmentCount} attachment
+                            {item.attachmentCount === 1 ? "" : "s"}
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      {label(item.category)}
+                      {item.subType ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {item.subType}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <Badge
+                        variant={correspondenceStatusBadgeVariant(item.status)}
+                      >
+                        {label(item.status)}
+                      </Badge>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      {formatDisplayDate(item.effectiveDate)}
+                    </td>
+                    <td className="px-3 py-3.5">
+                      {item.isAckOverdue ? (
+                        <Badge variant="destructive">{ack}</Badge>
+                      ) : item.canAcknowledge ? (
+                        <Badge variant="warning">{ack}</Badge>
+                      ) : (
+                        <span className="text-muted-foreground">{ack}</span>
+                      )}
+                    </td>
+                  </EmployeeDirectoryRow>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </DirectoryDesktopOnly>
+    </>
   );
 }

@@ -114,11 +114,12 @@ function redactPayslipBankLine(value: Record<string, unknown>): PayslipBankLine 
       ? value.accountNumberMasked
       : undefined;
 
+  const derivedMasked = plaintext ? maskAccountNumber(plaintext) : "";
   const accountNumberMasked =
     existingMasked && existingMasked.length > 0
       ? existingMasked
-      : plaintext
-        ? maskAccountNumber(plaintext)
+      : derivedMasked.length > 0
+        ? derivedMasked
         : "••••";
 
   return {
@@ -128,6 +129,9 @@ function redactPayslipBankLine(value: Record<string, unknown>): PayslipBankLine 
     kind: value.kind as PayslipBankLine["kind"],
     ...(typeof value.accountType === "string" || value.accountType === null
       ? { accountType: value.accountType as string | null }
+      : {}),
+    ...(value.settlementMethod === "MANUAL" || value.settlementMethod === "ACH"
+      ? { settlementMethod: value.settlementMethod }
       : {}),
   };
 }

@@ -269,3 +269,74 @@ export function sortQualificationDocumentsByAuthority<
 >(items: readonly T[]): T[] {
   return [...items].sort(compareQualificationDocumentsByAuthority);
 }
+
+/** Section heading for ranked lists (highest authority first). */
+export function qualificationAuthorityGroupLabel(options: {
+  documentType: string;
+  qualificationSubtype?: string | null;
+  degreeType?: string | null;
+}): string {
+  const subtype = options.qualificationSubtype?.trim() || null;
+
+  switch (options.documentType) {
+    case "UNIVERSITY": {
+      const band = qualificationDegreeBand(options.degreeType);
+      if (band === "DOCTORAL") {
+        return "Doctoral";
+      }
+      if (band === "POSTGRADUATE") {
+        return "Postgraduate";
+      }
+      if (band === "UNDERGRADUATE") {
+        return "Undergraduate";
+      }
+      return "Higher education";
+    }
+    case "PROFESSIONAL":
+      return "Professional";
+    case "TRADE_LICENCE":
+      return "Trade licence";
+    case "VOCATIONAL":
+      return "Vocational";
+    case "IB":
+      return "IB";
+    case "CAMBRIDGE":
+      if (subtype === "A_LEVEL") return "Cambridge · A Level";
+      if (subtype === "AS_LEVEL") return "Cambridge · AS Level";
+      if (subtype === "O_LEVEL") return "Cambridge · O Level";
+      if (subtype === "IGCSE") return "Cambridge · IGCSE";
+      return "Cambridge";
+    case "PEARSON_EDEXCEL":
+      if (subtype === "IAL") return "Pearson · IAL";
+      if (subtype === "IGCSE") return "Pearson · IGCSE";
+      return "Pearson Edexcel";
+    case "CXC":
+      if (subtype === "CAPE") return "CXC · CAPE";
+      if (subtype === "CSEC") return "CXC · CSEC";
+      if (subtype === "CVQ") return "CXC · CVQ";
+      if (subtype === "CCSLC") return "CXC · CCSLC";
+      return "CXC";
+    case "ADMISSION_ASSESSMENT":
+      return "Admission / assessment";
+    default:
+      return "Other qualifications";
+  }
+}
+
+export function groupQualificationDocumentsByAuthority<
+  T extends SortableQualificationDocument,
+>(items: readonly T[]): Array<{ label: string; items: T[] }> {
+  const groups: Array<{ label: string; items: T[] }> = [];
+
+  for (const item of sortQualificationDocumentsByAuthority(items)) {
+    const label = qualificationAuthorityGroupLabel(item);
+    const last = groups[groups.length - 1];
+    if (last?.label === label) {
+      last.items.push(item);
+    } else {
+      groups.push({ label, items: [item] });
+    }
+  }
+
+  return groups;
+}

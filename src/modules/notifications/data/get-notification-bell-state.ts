@@ -81,6 +81,7 @@ export async function getNotificationBellState(
     prisma.notificationRecipient.findMany({
       where: {
         userId: user.id,
+        status: { not: "DISMISSED" },
         notification: notExpired,
       },
       orderBy: { notification: { createdAt: "desc" } },

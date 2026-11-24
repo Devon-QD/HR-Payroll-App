@@ -2,11 +2,19 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
+  resolveEmployeePositionTitle,
+} from "@/src/modules/hr/lib/employee-position";
 import {
   resolveEmployeeLeadershipRole,
   type EmployeeLeadershipRole,
 } from "@/src/modules/hr/lib/employee-leadership-role";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type MeChromeData = {
   displayName: string;
@@ -42,6 +50,8 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
     return empty;
   }
 
+  await reconcileEmploymentContractsForEmployee(capabilities.employeeId);
+
   const employee = await prisma.employee.findUnique({
     where: { id: capabilities.employeeId },
     select: {
@@ -57,6 +67,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
         select: {
           title: true,
           reportsToPositionId: true,
+          jobDescriptions: currentActiveJobDescriptionTitleSelect,
           _count: {
             select: { directReports: true },
           },
@@ -66,6 +77,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
         where: { isCurrent: true },
         take: 1,
         select: {
+          jobDescription: { select: { title: true } },
           position: {
             select: {
               title: true,
@@ -78,9 +90,12 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
         },
       },
       contracts: {
-        where: { isCurrent: true },
+        where: liveEmploymentContractWhere,
         take: 1,
-        select: { jobTitle: true },
+        select: {
+          jobTitle: true,
+          jobDescription: { select: { title: true } },
+        },
       },
     },
   });
@@ -91,6 +106,11 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
 
   const assignmentPosition = employee.assignments[0]?.position ?? null;
   const positionTitle = resolveEmployeePositionTitle({
+    jobDescriptionTitle: attachedJobDescriptionTitle({
+      contractTitle: employee.contracts[0]?.jobDescription?.title,
+      assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+      positionTitle: employee.position?.jobDescriptions[0]?.title,
+    }),
     assignmentPositionTitle: assignmentPosition?.title ?? null,
     positionTitle: employee.position?.title ?? null,
     contractJobTitle: employee.contracts[0]?.jobTitle ?? null,

@@ -26,6 +26,22 @@ export function roundToCents(value: number): number {
   return fromCents(toCents(value));
 }
 
+/**
+ * Round a currency amount up to the next cent when any fraction of a cent remains.
+ * Exact cent amounts stay put.
+ */
+export function roundUpToCents(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
+  const scaled = value * 100;
+  const nearest = Math.round(scaled);
+  if (Math.abs(scaled - nearest) < 1e-6) {
+    return nearest / 100;
+  }
+  return Math.ceil(scaled - 1e-8) / 100;
+}
+
 export function addCents(...parts: number[]): number {
   let total = 0;
   for (const part of parts) {

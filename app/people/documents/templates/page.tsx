@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FileText, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { getCorrespondenceTemplates } from "@/src/modules/hr/data/get-correspondence-templates";
@@ -56,12 +57,7 @@ export default async function CorrespondenceTemplatesPage() {
 
       <section>
         {templates.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-12 text-center">
-            <FileText className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              No templates yet. Create one to pre-fill new letters.
-            </p>
-          </div>
+          <HubEmptyState message="No templates yet. Create one to pre-fill new letters." />
         ) : (
           <div className="divide-y divide-border/70">
             {templates.map((template) => (

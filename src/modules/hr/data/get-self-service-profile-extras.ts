@@ -13,6 +13,10 @@ import {
   resolveEmployeeSupervisor,
   type ResolvedEmployeeSupervisor,
 } from "@/src/modules/hr/data/resolve-employee-supervisor";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type SelfServiceSupervisorSummary = {
   positionTitle: string | null;
@@ -26,6 +30,8 @@ export type SelfServiceSupervisorSummary = {
 export type SelfServiceLeaveBalanceSummary = {
   leaveTypeName: string;
   leaveTypeCode: string;
+  /** Contract entitlement for the current cycle. */
+  entitlement: string;
   availableBalance: string;
   reserved: string;
   /** Approved leave that has not started yet (still in ledger `taken`). */
@@ -46,6 +52,8 @@ export type SelfServiceProfileExtras = {
 export async function getSelfServiceProfileExtras(
   employeeId: string,
 ): Promise<SelfServiceProfileExtras> {
+  await reconcileEmploymentContractsForEmployee(employeeId);
+
   const [
     supervisor,
     leaveBalances,
@@ -56,9 +64,7 @@ export async function getSelfServiceProfileExtras(
     prisma.employeeLeaveBalance.findMany({
       where: {
         employeeId,
-        contract: {
-          isCurrent: true,
-        },
+        contract: liveEmploymentContractWhere,
         leaveType: {
           isActive: true,
         },
@@ -73,6 +79,7 @@ export async function getSelfServiceProfileExtras(
       select: {
         id: true,
         leaveTypeId: true,
+        entitlement: true,
         availableBalance: true,
         reserved: true,
         taken: true,
@@ -89,9 +96,7 @@ export async function getSelfServiceProfileExtras(
       where: {
         employeeId,
         status: LeaveRequestStatus.APPROVED,
-        contract: {
-          isCurrent: true,
-        },
+        contract: liveEmploymentContractWhere,
       },
       select: {
         leaveBalanceId: true,
@@ -147,6 +152,7 @@ export async function getSelfServiceProfileExtras(
       return {
         leaveTypeName: balance.leaveType.name,
         leaveTypeCode: balance.leaveType.code,
+        entitlement: balance.entitlement.toString(),
         availableBalance: balance.availableBalance.toString(),
         reserved: balance.reserved.toString(),
         approved: split.approved,

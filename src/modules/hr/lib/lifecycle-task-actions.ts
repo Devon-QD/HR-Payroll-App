@@ -50,6 +50,11 @@ export function resolveOnboardingTaskAction(
         label: "Payroll setup",
         href: `/payroll/employees/${employeeId}`,
       };
+    case "ASSIGN_EQUIPMENT":
+      return {
+        label: "Assign assets",
+        href: `/people/employees/${employeeId}/assets`,
+      };
     default:
       return null;
   }
@@ -78,6 +83,11 @@ export function resolveOffboardingTaskAction(
       return {
         label: "Review employee file",
         href: `/people/employees/${employeeId}/documents`,
+      };
+    case "RETURN_ASSETS":
+      return {
+        label: "Return assets",
+        href: `/people/employees/${employeeId}/assets`,
       };
     case "FINAL_PAY_CHECK":
       return {

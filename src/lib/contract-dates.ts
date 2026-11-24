@@ -119,14 +119,22 @@ export function subtractOneCalendarDay(isoDate: string): string | null {
 
 /** Add one calendar day to an ISO date. */
 export function addOneCalendarDay(isoDate: string): string | null {
+  return addCalendarDays(isoDate, 1);
+}
+
+/** Add (or subtract) calendar days to an ISO date. */
+export function addCalendarDays(
+  isoDate: string,
+  days: number,
+): string | null {
   const parts = parseIsoDate(isoDate);
 
-  if (!parts) {
+  if (!parts || !Number.isInteger(days)) {
     return null;
   }
 
   const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
-  date.setUTCDate(date.getUTCDate() + 1);
+  date.setUTCDate(date.getUTCDate() + days);
 
   return formatIsoDate(
     date.getUTCFullYear(),

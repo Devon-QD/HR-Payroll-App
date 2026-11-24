@@ -4,6 +4,12 @@ import { ClipboardList, Plus, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+  hubMetricColumns,
+} from "@/src/components/layout/hub-ui";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -61,9 +67,7 @@ function RequestList({
       </div>
 
       {requests.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          {emptyMessage}
-        </p>
+        <HubEmptyState message={emptyMessage} />
       ) : (
         <div className="divide-y divide-border/70">
           {requests.map((request) => (
@@ -289,51 +293,33 @@ export function LeaveWorkspace({
         <CurrentlyOnLeaveRoster entries={data.currentlyOnLeave} />
       ) : (
         <>
-          <section
-            className={[
-              "grid grid-cols-2 gap-8",
-              statColumns === 4 ? "md:grid-cols-4" : "md:grid-cols-3",
-            ].join(" ")}
-          >
-            <div>
-              <p className="text-xs text-muted-foreground">
-                Days taken (organization)
-              </p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
-                {formatQuantity(data.stats.daysTaken)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-muted-foreground">
-                Pending requests (organization)
-              </p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
-                {data.stats.pendingRequestsCount}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-muted-foreground">
-                Approved YTD (organization)
-              </p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
-                {formatQuantity(data.stats.approvedYtdDays)}
-              </p>
-            </div>
-
+          <HubMetricGrid columns={hubMetricColumns(statColumns)}>
+            <HubMetricTile
+              label="Days taken (organization)"
+              value={formatQuantity(data.stats.daysTaken)}
+              icon={ClipboardList}
+            />
+            <HubMetricTile
+              label="Pending requests (organization)"
+              value={data.stats.pendingRequestsCount}
+              icon={ClipboardList}
+              emphasize
+            />
+            <HubMetricTile
+              label="Approved YTD (organization)"
+              value={formatQuantity(data.stats.approvedYtdDays)}
+              icon={ClipboardList}
+            />
             {showAttentionStat ? (
-              <Link
+              <HubMetricTile
                 href={attentionHref}
-                className="-mx-3 block rounded-lg border border-transparent px-3 py-2 transition-colors hover:border-border/80 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <p className="text-xs text-muted-foreground">{attentionLabel}</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums">
-                  {attentionCount}
-                </p>
-              </Link>
+                label={attentionLabel}
+                value={attentionCount}
+                icon={Users}
+                emphasize
+              />
             ) : null}
-          </section>
+          </HubMetricGrid>
 
           {showHrQueues ? (
             <>

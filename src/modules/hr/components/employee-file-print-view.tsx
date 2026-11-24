@@ -255,13 +255,11 @@ export function EmployeeFilePrintView({
           )}
         </section>
 
-        <section>
-          <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">
-            Credentials
-          </h2>
-          {pack.credentials.length === 0 ? (
-            <p className="text-muted-foreground">No credentials on file.</p>
-          ) : (
+        {pack.credentials.length > 0 ? (
+          <section>
+            <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">
+              Other credentials
+            </h2>
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-border">
@@ -291,8 +289,8 @@ export function EmployeeFilePrintView({
                 ))}
               </tbody>
             </table>
-          )}
-        </section>
+          </section>
+        ) : null}
 
         <section>
           <h2 className="mb-3 text-xs font-semibold tracking-wide uppercase">

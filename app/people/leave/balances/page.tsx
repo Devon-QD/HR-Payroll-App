@@ -6,7 +6,6 @@ import {
   CalendarRange,
   CircleDollarSign,
   Clock3,
-  Search,
   UserRound,
 } from "lucide-react";
 
@@ -14,6 +13,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+} from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
 import { LeaveBalancesSearch } from "@/src/modules/hr/components/leave-balances-search";
@@ -350,14 +355,13 @@ function LeaveBalancesDetail({
         </section>
       ) : null}
 
-      <section className="grid gap-8 md:grid-cols-3">
-        <div>
+      <HubMetricGrid columns={3}>
+        <HubPanel>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <UserRound className="size-4" />
             Employee
           </div>
-
-          <p className="mt-1 text-lg font-semibold">
+          <p className="mt-2 text-lg font-semibold">
             <Link
               href={`/people/employees/${employee.id}`}
               className="hover:underline"
@@ -365,39 +369,25 @@ function LeaveBalancesDetail({
               {employee.name}
             </Link>
           </p>
-
           <p className="mt-1 text-xs text-muted-foreground">
             {employee.employeeNumber}
             {employee.workEmail ? ` · ${employee.workEmail}` : ""}
           </p>
-        </div>
-
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <CalendarRange className="size-4" />
-            Leave types
-          </div>
-
-          <p className="mt-1 text-2xl font-semibold">{balances.length}</p>
-
-          {balances.length > 0 ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Current employment contract
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <CircleDollarSign className="size-4" />
-            Available leave
-          </div>
-
-          <p className="mt-1 text-2xl font-semibold">
-            {formatQuantity(String(totalAvailable))}
-          </p>
-        </div>
-      </section>
+        </HubPanel>
+        <HubMetricTile
+          label="Leave types"
+          value={balances.length}
+          hint={
+            balances.length > 0 ? "Current employment contract" : undefined
+          }
+          icon={CalendarRange}
+        />
+        <HubMetricTile
+          label="Available leave"
+          value={formatQuantity(String(totalAvailable))}
+          icon={CircleDollarSign}
+        />
+      </HubMetricGrid>
 
       <LeaveBreakdownPanel
         balances={balances}
@@ -422,22 +412,17 @@ function LeaveBalancesDetail({
         </div>
 
         {balances.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-sm font-medium">No leave balances found</p>
-
-            <p className="mt-1 text-xs text-muted-foreground">
-              There is no current employment contract with leave balances for
-              this employee. If you followed an older alert, the contract may
-              already have ended or been replaced.
-            </p>
-            <Button
-              nativeButton={false}
-              className="mt-4"
-              variant="outline"
-              render={<Link href={`/people/employees/${employee.id}`} />}
-            >
-              Open employee profile
-            </Button>
+          <div className="space-y-4">
+            <HubEmptyState message="No leave balances found. There is no current employment contract with leave balances for this employee. If you followed an older alert, the contract may already have ended or been replaced." />
+            <div className="text-center">
+              <Button
+                nativeButton={false}
+                variant="outline"
+                render={<Link href={`/people/employees/${employee.id}`} />}
+              >
+                Open employee profile
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -652,35 +637,15 @@ export default async function LeaveBalancesPage({
       />
 
       {showEmptyHint ? (
-        <div className="py-16 text-center">
-          <Search className="mx-auto size-7 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">
-            Search an employee to view leave balances
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Search by full or partial name, employee number, or email. Results
-            show vacation/sick available and taken so you can pick the right
-            person.
-          </p>
-        </div>
+        <HubEmptyState message="Search an employee to view leave balances. Search by full or partial name, employee number, or email. Results show vacation/sick available and taken so you can pick the right person." />
       ) : null}
 
       {showNoEmployee ? (
-        <div className="py-12 text-center">
-          <p className="text-sm font-medium">Employee not found</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            The selected employee may have been archived or removed.
-          </p>
-        </div>
+        <HubEmptyState message="Employee not found. The selected employee may have been archived or removed." />
       ) : null}
 
       {showNoMatches ? (
-        <div className="py-12 text-center">
-          <p className="text-sm font-medium">No employees found</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Try another name, employee number, or email.
-          </p>
-        </div>
+        <HubEmptyState message="No employees found. Try another name, employee number, or email." />
       ) : null}
 
       {matches.length > 0 ? (

@@ -45,12 +45,12 @@ export function StatutoryRemittanceReport({
         actions={
           <PageActionsEnd>
             <ReportPrintLink
-              href={reportPrintHref("/payroll/reports/remittance", {
+              href={reportPrintHref("/reports/payroll/remittance", {
                 month: selectedPeriodKey,
               })}
             />
             <ReportExportLinks
-              href={`/payroll/reports/remittance/export?month=${selectedPeriodKey}`}
+              href={`/reports/payroll/remittance/export?month=${selectedPeriodKey}`}
             />
           </PageActionsEnd>
         }
@@ -58,7 +58,7 @@ export function StatutoryRemittanceReport({
 
       <form
         method="get"
-        action="/payroll/reports/remittance"
+        action="/reports/payroll/remittance"
         className="mb-8 flex flex-wrap items-end gap-3"
       >
         <label className="grid gap-1.5 text-sm">

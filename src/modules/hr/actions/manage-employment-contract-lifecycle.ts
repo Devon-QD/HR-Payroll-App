@@ -580,6 +580,14 @@ export async function activateEmploymentContract(
       };
     }
 
+    if (result.scheduled) {
+      return {
+        status: "success",
+        message:
+          "Contract scheduled. It becomes current on its start date; the in-force period and salary stay on the current term until then.",
+      };
+    }
+
     let payrollMessage = "";
     try {
       const { syncPayrollReadinessAfterContractActivate } = await import(
@@ -624,6 +632,18 @@ export async function activateEmploymentContract(
   } catch (error) {
     unstable_rethrow(error);
     console.error(error);
+
+    if (
+      error instanceof Error &&
+      error.message.startsWith("CONTRACT_PERIOD_OVERLAP:")
+    ) {
+      const label = error.message.slice("CONTRACT_PERIOD_OVERLAP:".length);
+      return {
+        status: "error",
+        message: `This period overlaps contract ${label}. Activate a non-overlapping term, or amend the existing contract in place.`,
+      };
+    }
+
     return { status: "error", message: "Unable to activate the contract." };
   }
 }

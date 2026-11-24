@@ -18,6 +18,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { AdministrationNav } from "./administration-nav";
 import {
   saveDomainSettings,
@@ -231,49 +236,32 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
         </div>
       )}
 
-      <section aria-labelledby="settings-summary-heading">
-        <h2
-          id="settings-summary-heading"
-          className="mb-3 text-sm font-semibold tracking-wide uppercase"
-        >
-          Settings summary
-        </h2>
-
-        <div className="grid grid-cols-2 gap-x-8 md:grid-cols-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Total settings</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {settings.length}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Modules</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {Object.keys(groupedSettings).length}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Active</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {settings.filter((setting) => setting.status === "ACTIVE").length}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs text-muted-foreground">Sensitive</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {settings.filter((setting) => setting.isSensitive).length}
-            </p>
-          </div>
-        </div>
-      </section>
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          label="Total settings"
+          value={settings.length}
+          icon={Settings2}
+        />
+        <HubMetricTile
+          label="Modules"
+          value={Object.keys(groupedSettings).length}
+          icon={Settings2}
+        />
+        <HubMetricTile
+          label="Active"
+          value={settings.filter((setting) => setting.status === "ACTIVE").length}
+          icon={ToggleLeft}
+        />
+        <HubMetricTile
+          label="Sensitive"
+          value={settings.filter((setting) => setting.isSensitive).length}
+          icon={EyeOff}
+          emphasize
+        />
+      </HubMetricGrid>
 
       {settings.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          No domain settings are configured.
-        </p>
+        <HubEmptyState message="No domain settings are configured." />
       ) : (
         <div className="space-y-10">
           {Object.entries(groupedSettings).map(

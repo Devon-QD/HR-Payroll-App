@@ -32,6 +32,17 @@ export function safeStoredFileName(fileName: string): string {
   return fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
 }
 
+export function storedFileContentDisposition(
+  fileName: string,
+  request?: Request,
+): string {
+  const safe = fileName.replace(/["\r\n]/g, "_");
+  const inline =
+    request != null &&
+    new URL(request.url).searchParams.get("inline") === "1";
+  return `${inline ? "inline" : "attachment"}; filename="${safe}"`;
+}
+
 /**
  * Folder label under uploads/ for an employee file, e.g. `19-Dumas_Devon`.
  */

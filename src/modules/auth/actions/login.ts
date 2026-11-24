@@ -84,22 +84,45 @@ export async function login(
     };
   }
 
-  const user = await prisma.user.findUnique({
-    where: {
+  let user;
+  try {
+    user = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+      select: {
+        id: true,
+        email: true,
+        organizationId: true,
+        isActive: true,
+        status: true,
+        passwordHash: true,
+        lockedUntil: true,
+        failedLoginAttempts: true,
+        mustChangePassword: true,
+      },
+    });
+  } catch (error) {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "";
+    console.error("Login database lookup failed:", error);
+    await recordAuthAuditEvent({
+      formData,
+      action: "LOGIN_FAILED",
+      description: `Failed sign-in for ${email} (database unavailable).`,
       email,
-    },
-    select: {
-      id: true,
-      email: true,
-      organizationId: true,
-      isActive: true,
-      status: true,
-      passwordHash: true,
-      lockedUntil: true,
-      failedLoginAttempts: true,
-      mustChangePassword: true,
-    },
-  });
+      outcome: "database_unavailable",
+    });
+    return {
+      status: "error",
+      message:
+        code === "ECONNREFUSED" || code === "P1001"
+          ? "Cannot reach the database. Start Postgres (OrbStack / local-postgres) and try again."
+          : "Sign-in is temporarily unavailable. Try again in a moment.",
+    };
+  }
 
   if (!user || !user.passwordHash) {
     await recordAuthAuditEvent({

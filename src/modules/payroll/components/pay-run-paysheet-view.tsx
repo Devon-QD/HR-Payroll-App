@@ -2,21 +2,16 @@ import Link from "next/link";
 import { Printer } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
+import { PageHeader } from "@/src/components/layout/page-header";
 import { formatMoney } from "@/src/lib/format";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
-import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
-import { StickyEntityContext } from "@/src/components/layout/sticky-entity-context";
-import { payRunEntityTabs } from "@/src/modules/payroll/lib/pay-run-entity-tabs";
 import {
   ReportCsvLink,
-  ReportLayout,
   ReportXlsxLink,
 } from "@/src/modules/reports/components/report-layout";
-import { PayrollNav } from "./payroll-nav";
 
 function money(amount: number, currency: string) {
   return formatMoney(amount, { currency });
@@ -82,44 +77,29 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
   ] as const;
 
   return (
-    <ReportLayout
-      title={`Payroll register · ${data.runNumber}`}
-      description={`${data.periodName} · ${kindLabel} · ${data.includedCount} employee${data.includedCount === 1 ? "" : "s"}`}
-      backHref={`/payroll/runs/${data.payRunId}`}
-      backLabel="Pay run"
-      beforeHeader={
-        <>
-          <PayrollNav />
-          <StickyEntityContext
-            title={data.runNumber}
-            meta={`${data.periodName} · ${kindLabel} · ${data.includedCount} employee${data.includedCount === 1 ? "" : "s"}`}
-            badge={
-              <Badge variant={payRunStatusBadgeVariant(data.status)}>
-                {data.statusLabel}
-              </Badge>
-            }
-            tabs={[...payRunEntityTabs(data.payRunId, "paysheet")]}
-          />
-        </>
-      }
-      actions={
-        <PageActionsEnd>
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href={`${base}/print`} target="_blank" />}
-          >
-            <Printer />
-            Print paysheet
-          </Button>
-          <ReportCsvLink href={`${base}/export`} />
-          <ReportXlsxLink
-            href={`${base}/export?format=xlsx`}
-            label="Download Excel"
-          />
-        </PageActionsEnd>
-      }
-    >
+    <>
+      <PageHeader
+        title={`Payroll register · ${data.runNumber}`}
+        description={`${data.periodName} · ${kindLabel} · ${data.includedCount} employee${data.includedCount === 1 ? "" : "s"}`}
+        actions={
+          <PageActionsEnd>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link href={`${base}/print`} target="_blank" />}
+            >
+              <Printer />
+              Print paysheet
+            </Button>
+            <ReportCsvLink href={`${base}/export`} />
+            <ReportXlsxLink
+              href={`${base}/export?format=xlsx`}
+              label="Download Excel"
+            />
+          </PageActionsEnd>
+        }
+      />
+
       {data.isPreview ? (
         <p className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-muted-foreground">
           This is a <span className="font-medium text-foreground">preview</span>{" "}
@@ -145,7 +125,9 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
             >
               {item.label}
             </p>
-            <p className={`mt-1 ${UI_TYPOGRAPHY.moneyValue} ${item.label === "Net pay" ? UI_TYPOGRAPHY.moneyHero : ""}`}>
+            <p
+              className={`mt-1 ${UI_TYPOGRAPHY.moneyValue} ${item.label === "Net pay" ? UI_TYPOGRAPHY.moneyHero : ""}`}
+            >
               {item.value}
             </p>
           </div>
@@ -179,9 +161,9 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
               </tr>
             </thead>
             <tbody>
-              {data.rows.map((row) => (
+              {data.rows.map((row, index) => (
                 <tr
-                  key={`${row.employeeNumber}-${row.employeeName}`}
+                  key={`${row.employeeNumber}-${row.coverageNote ?? row.jobTitle ?? "row"}-${index}`}
                   className="border-b border-border/60 align-top"
                 >
                   <td className="px-3 py-2.5 tabular-nums text-muted-foreground">
@@ -192,6 +174,11 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                     {row.jobTitle ? (
                       <div className="text-xs text-muted-foreground">
                         {row.jobTitle}
+                      </div>
+                    ) : null}
+                    {row.coverageNote ? (
+                      <div className="mt-0.5 text-xs text-muted-foreground">
+                        {row.coverageNote}
                       </div>
                     ) : null}
                   </td>
@@ -310,6 +297,6 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
           </div>
         </section>
       ) : null}
-    </ReportLayout>
+    </>
   );
 }

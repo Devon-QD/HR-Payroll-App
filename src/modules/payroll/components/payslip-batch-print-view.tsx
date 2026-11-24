@@ -13,6 +13,8 @@ import {
   packPayslipPrintUnits,
   summarizePayslipPacking,
 } from "@/src/modules/payroll/lib/pack-payslip-sheets";
+import { PAYSLIP_LETTER_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
+import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import {
   isPayslipMetaAllowanceLine,
   type PayslipPreview,
@@ -88,7 +90,7 @@ function BatchToolbarActions({ closeHref }: { closeHref: string }) {
         onClick={() => window.print()}
       >
         <Printer />
-        Batch print · up to 3 per Letter
+        {PAYSLIP_PRINT_ACTION_LABEL}
       </Button>
       <Button
         nativeButton={false}
@@ -132,16 +134,12 @@ export function PayslipBatchPrintView({
 }) {
   const sheets = useMemo(() => packDocuments(documents), [documents]);
   const packing = useMemo(() => summarizePayslipPacking(sheets), [sheets]);
-  const packingHint =
-    packing.maxOnSheet >= 3
-      ? `Up to 3 per Letter · layout ${packing.packingLabel}`
-      : packing.maxOnSheet === 2
-        ? `2 per Letter · layout ${packing.packingLabel}`
-        : `1 per Letter · layout ${packing.packingLabel}`;
+  const packingHint = `Letter · ${packing.packingLabel}`;
 
   if (documents.length === 0) {
     return (
-      <div className="payslip-print-page min-h-full w-full min-w-0 bg-muted/40 print:bg-white">
+      <div className="payslip-print-page w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
+        <style>{PAYSLIP_LETTER_PAGE_STYLE}</style>
         <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
           <div className="mx-auto flex w-full max-w-[8.5in] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="min-w-0 text-sm font-medium break-words">{title}</p>
@@ -169,7 +167,8 @@ export function PayslipBatchPrintView({
   }
 
   return (
-    <div className="payslip-print-page payslip-print-batch-letter min-h-full w-full min-w-0 bg-muted/40 print:bg-white">
+    <div className="payslip-print-page payslip-print-batch-letter w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
+      <style>{PAYSLIP_LETTER_PAGE_STYLE}</style>
       <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
         <div className="mx-auto flex w-full max-w-[8.5in] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
@@ -181,9 +180,9 @@ export function PayslipBatchPrintView({
               {packingHint}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Compact slips pack 3 per Letter; slips with YTD or many lines use
-              2; very dense slips use 1. Paper: Letter · scale 100%. Disable
-              headers and footers for the cleanest printout.
+              {PAYSLIP_PRINT_ACTION_LABEL}. Set paper to Letter, scale 100%.
+              Disable headers and footers for the cleanest output. Compact slips
+              may pack two (or three) per sheet.
             </p>
           </div>
           <BatchToolbarActions closeHref={closeHref} />

@@ -353,6 +353,47 @@ describe("validation + exporter", () => {
     expect(summary.blockingErrors.join(" ")).toMatch(/No employees/);
   });
 
+  it("lets ACH pass when manual settlement lines are left outside the bank file", () => {
+    const summary = assembleAchValidationSummary({
+      rows: [
+        baseRow({
+          sequence: 1,
+          amount: 700,
+          traceNumber: "010100010000001",
+        }),
+        baseRow({
+          sequence: 2,
+          employeeId: "emp-joan",
+          employeeNumber: "Joan",
+          employeeName: "Joan",
+          amount: 9300,
+          routingNumber: null,
+          accountNumber: null,
+          accountType: null,
+          excluded: true,
+          exclusionReason: "Paid outside ACH (manual settlement)",
+          settlementMethod: "MANUAL",
+        }),
+      ],
+      settings: {
+        ...DEFAULT_ACH_EXPORT_SETTINGS,
+        allowExportWithWarnings: true,
+      },
+      paymentDate: "2026-08-31",
+    });
+
+    expect(summary.errorCount).toBe(0);
+    expect(summary.blockingErrors).toEqual([]);
+    expect(summary.includedCount).toBe(1);
+    expect(summary.excludedCount).toBe(1);
+    expect(summary.totalAmount).toBe(700);
+    expect(summary.advisoryNotes.join(" ")).toMatch(/outside ACH/);
+    const manual = summary.rows.find((row) => row.settlementMethod === "MANUAL");
+    expect(manual?.ok).toBe(true);
+    expect(manual?.excluded).toBe(true);
+    expect(manual?.issues).toEqual([]);
+  });
+
   it("exports CRLF file with no BOM/headers and all lines 94", async () => {
     const settings = parseAchExportSettings({
       ...DEFAULT_ACH_EXPORT_SETTINGS,

@@ -1,9 +1,18 @@
 import { prisma } from "@/lib/prisma";
 import {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
+  resolveEmployeePositionTitle,
+} from "@/src/modules/hr/lib/employee-position";
+import {
   resolveEmployeeLeadershipRole,
   type EmployeeLeadershipRole,
 } from "@/src/modules/hr/lib/employee-leadership-role";
 import { isFullEmployee } from "@/src/modules/hr/lib/workforce-category";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type EmployeeEntityChrome = {
   id: string;
@@ -20,6 +29,8 @@ export type EmployeeEntityChrome = {
 export async function getEmployeeEntityChrome(
   employeeId: string,
 ): Promise<EmployeeEntityChrome | null> {
+  await reconcileEmploymentContractsForEmployee(employeeId);
+
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
     select: {
@@ -34,11 +45,27 @@ export async function getEmployeeEntityChrome(
           id: true,
           title: true,
           reportsToPositionId: true,
+          jobDescriptions: currentActiveJobDescriptionTitleSelect,
           _count: {
             select: {
               directReports: true,
             },
           },
+        },
+      },
+      assignments: {
+        where: { isCurrent: true },
+        take: 1,
+        select: {
+          jobDescription: { select: { title: true } },
+        },
+      },
+      contracts: {
+        where: liveEmploymentContractWhere,
+        take: 1,
+        select: {
+          jobTitle: true,
+          jobDescription: { select: { title: true } },
         },
       },
     },
@@ -60,7 +87,15 @@ export async function getEmployeeEntityChrome(
     displayName,
     workforceCategory: employee.workforceCategory,
     isFullEmployee: isFullEmployee(employee.workforceCategory),
-    positionTitle: employee.position?.title ?? null,
+    positionTitle: resolveEmployeePositionTitle({
+      jobDescriptionTitle: attachedJobDescriptionTitle({
+        contractTitle: employee.contracts[0]?.jobDescription?.title,
+        assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+        positionTitle: employee.position?.jobDescriptions[0]?.title,
+      }),
+      positionTitle: employee.position?.title,
+      contractJobTitle: employee.contracts[0]?.jobTitle,
+    }),
     leadershipRole: resolveEmployeeLeadershipRole({
       positionTitle: employee.position?.title ?? null,
       reportsToPositionId: employee.position?.reportsToPositionId ?? null,

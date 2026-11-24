@@ -76,7 +76,6 @@ export default async function MyPayslipPage({
         backHref="/me/payslips"
         backLabel="Payslips"
         printHref={`/me/payslip/print?payslipId=${posted.id}`}
-        printLabel="Print payslip"
         title="Posted payslip"
         description={`${posted.periodName} · ${posted.runNumber} · posted`}
         isOfficial
@@ -155,7 +154,6 @@ export default async function MyPayslipPage({
       backHref="/me/payslips"
       backLabel="Payslips"
       printHref={printHref}
-      printLabel="Print preview"
       title="Payslip preview"
       isPreviewFallback
       embedded

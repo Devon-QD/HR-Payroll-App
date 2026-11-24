@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
@@ -142,9 +143,7 @@ export default async function MissingDocumentsPage({
         </p>
 
         {rows.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">
-            No incomplete employee files match these filters.
-          </p>
+          <HubEmptyState message="No incomplete employee files match these filters." />
         ) : (
           <div className="divide-y divide-border/70">
             {rows.map((row) => (

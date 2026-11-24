@@ -2,7 +2,7 @@ import { EmailDeliveryStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { payslipDeliveryStatusFromEmailQueue } from "@/src/modules/payroll/lib/payslip-release";
 
-import { getSmtpConfiguration } from "./smtp-config";
+import { resolveSmtpConfiguration } from "./smtp-config";
 import { getSmtpTransport } from "./smtp-transport";
 
 export type EmailQueueProcessingResult = {
@@ -60,7 +60,7 @@ async function syncPayslipEmailDeliveryStatus(input: {
 export async function processEmailQueue(
   batchSize = 20,
 ): Promise<EmailQueueProcessingResult> {
-  const configuration = getSmtpConfiguration();
+  const configuration = await resolveSmtpConfiguration();
 
   if (!configuration.enabled) {
     return {
@@ -105,7 +105,7 @@ export async function processEmailQueue(
     skipped: 0,
   };
 
-  const transport = getSmtpTransport();
+  const transport = await getSmtpTransport();
 
   for (const email of pending) {
     const claimed = await prisma.emailDelivery.updateMany({

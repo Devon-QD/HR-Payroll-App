@@ -1,6 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
+  resolveEmployeePositionTitle,
+} from "@/src/modules/hr/lib/employee-position";
+import {
+  reconcileEmploymentContractsForEmployee,
+  liveEmploymentContractWhere,
+} from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type EmployeeFormDepartment = {
   id: string;
@@ -162,6 +170,7 @@ export type EmployeeProfileRecord = EmployeeFormRecord & {
     positionTitle: string;
     startDate: string;
     endDate: string | null;
+    probationEndDate: string | null;
     baseSalary: string;
     currency: string;
     allowances: {
@@ -182,6 +191,8 @@ export async function getEmployeeProfile(
   if (!organizationId) {
     return null;
   }
+
+  await reconcileEmploymentContractsForEmployee(id);
 
   const employee = await prisma.employee.findFirst({
     where: {
@@ -235,6 +246,7 @@ export async function getEmployeeProfile(
           code: true,
           description: true,
           reportsToPositionId: true,
+          jobDescriptions: currentActiveJobDescriptionTitleSelect,
           _count: {
             select: {
               directReports: true,
@@ -248,6 +260,11 @@ export async function getEmployeeProfile(
         },
         take: 1,
         select: {
+          jobDescription: {
+            select: {
+              title: true,
+            },
+          },
           position: {
             select: {
               title: true,
@@ -256,9 +273,7 @@ export async function getEmployeeProfile(
         },
       },
       contracts: {
-        where: {
-          isCurrent: true,
-        },
+        where: liveEmploymentContractWhere,
         take: 1,
         orderBy: {
           startDate: "desc",
@@ -266,8 +281,14 @@ export async function getEmployeeProfile(
         select: {
           id: true,
           jobTitle: true,
+          jobDescription: {
+            select: {
+              title: true,
+            },
+          },
           startDate: true,
           endDate: true,
+          probationEndDate: true,
           baseSalary: true,
           currency: true,
           isCurrent: true,
@@ -333,7 +354,17 @@ export async function getEmployeeProfile(
     position: employee.position
       ? {
           id: employee.position.id,
-          title: employee.position.title,
+          title:
+            resolveEmployeePositionTitle({
+              jobDescriptionTitle: attachedJobDescriptionTitle({
+                contractTitle: currentContract?.jobDescription?.title,
+                assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+                positionTitle: employee.position.jobDescriptions[0]?.title,
+              }),
+              assignmentPositionTitle: employee.assignments[0]?.position?.title,
+              positionTitle: employee.position.title,
+              contractJobTitle: currentContract?.jobTitle,
+            }) ?? employee.position.title,
           code: employee.position.code,
           description: employee.position.description,
           reportsToPositionId: employee.position.reportsToPositionId,
@@ -345,6 +376,11 @@ export async function getEmployeeProfile(
           id: currentContract.id,
           positionTitle:
             resolveEmployeePositionTitle({
+              jobDescriptionTitle: attachedJobDescriptionTitle({
+                contractTitle: currentContract.jobDescription?.title,
+                assignmentTitle: employee.assignments[0]?.jobDescription?.title,
+                positionTitle: employee.position?.jobDescriptions[0]?.title,
+              }),
               assignmentPositionTitle:
                 employee.assignments[0]?.position?.title,
               positionTitle: employee.position?.title,
@@ -352,6 +388,9 @@ export async function getEmployeeProfile(
             }) ?? currentContract.jobTitle,
           startDate: currentContract.startDate.toISOString().slice(0, 10),
           endDate: currentContract.endDate?.toISOString().slice(0, 10) ?? null,
+          probationEndDate:
+            currentContract.probationEndDate?.toISOString().slice(0, 10) ??
+            null,
           baseSalary: currentContract.baseSalary.toString(),
           currency: currentContract.currency,
           allowances: currentContract.allowances.map((allowance) => ({

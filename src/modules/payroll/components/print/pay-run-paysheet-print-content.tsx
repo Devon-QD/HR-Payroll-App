@@ -82,13 +82,18 @@ export function PayRunPaysheetPrintContent({
           alignRightFrom={3}
           className="text-[11px]"
         >
-          {data.rows.map((row) => (
-            <ReportPrintTableRow key={row.employeeNumber + row.employeeName}>
+          {data.rows.map((row, index) => (
+            <ReportPrintTableRow
+              key={`${row.employeeNumber}-${row.coverageNote ?? row.jobTitle ?? "row"}-${index}`}
+            >
               <ReportPrintTableCell>{row.employeeNumber}</ReportPrintTableCell>
               <ReportPrintTableCell>
                 <div className="font-medium">{row.employeeName}</div>
                 {row.jobTitle ? (
                   <ReportPrintMuted>{row.jobTitle}</ReportPrintMuted>
+                ) : null}
+                {row.coverageNote ? (
+                  <ReportPrintMuted>{row.coverageNote}</ReportPrintMuted>
                 ) : null}
               </ReportPrintTableCell>
               <ReportPrintTableCell>

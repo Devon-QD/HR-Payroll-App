@@ -514,10 +514,12 @@ export const LifecycleTaskCode = {
   COMPLETE_REQUIRED_DOCS: 'COMPLETE_REQUIRED_DOCS',
   ACTIVATE_CONTRACT: 'ACTIVATE_CONTRACT',
   PAYROLL_READINESS: 'PAYROLL_READINESS',
+  ASSIGN_EQUIPMENT: 'ASSIGN_EQUIPMENT',
   CLOSE_CONTRACT: 'CLOSE_CONTRACT',
   FREEZE_EMPLOYEE_FILE: 'FREEZE_EMPLOYEE_FILE',
   REVOKE_ACCESS: 'REVOKE_ACCESS',
-  FINAL_PAY_CHECK: 'FINAL_PAY_CHECK'
+  FINAL_PAY_CHECK: 'FINAL_PAY_CHECK',
+  RETURN_ASSETS: 'RETURN_ASSETS'
 } as const
 
 export type LifecycleTaskCode = (typeof LifecycleTaskCode)[keyof typeof LifecycleTaskCode]
@@ -808,6 +810,14 @@ export const BankAccountType = {
 } as const
 
 export type BankAccountType = (typeof BankAccountType)[keyof typeof BankAccountType]
+
+
+export const BankSettlementMethod = {
+  ACH: 'ACH',
+  MANUAL: 'MANUAL'
+} as const
+
+export type BankSettlementMethod = (typeof BankSettlementMethod)[keyof typeof BankSettlementMethod]
 
 
 export const BankAccountVerificationStatus = {

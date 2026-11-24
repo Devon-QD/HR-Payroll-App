@@ -24,6 +24,7 @@ import {
 import { useNotifications } from "@/src/modules/notifications/context/notification-provider";
 import { cn } from "@/lib/utils";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
+import { UI_MOTION } from "@/src/config/ui-typography";
 
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) {
@@ -132,9 +133,12 @@ export function PeopleSectionMenu() {
                 const parentCount =
                   sectionCounts[item.href as PeopleSectionMenuHref] ?? 0;
                 const parentClassName = cn(
-                  "flex items-start gap-3 rounded-md px-2.5 py-2.5 transition-colors",
-                  "hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  parentSectionActive && "bg-muted font-medium",
+                  "flex items-start gap-3 rounded-md px-2.5 py-2.5",
+                  UI_MOTION.control,
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  parentSectionActive
+                    ? cn(UI_MOTION.tabActive, "font-medium")
+                    : UI_MOTION.tabIdle,
                 );
 
                 return (
@@ -153,7 +157,7 @@ export function PeopleSectionMenu() {
                           <span className="flex items-center gap-2 text-sm">
                             {item.title}
                             {parentExactActive ? (
-                              <Check className="size-3.5 text-muted-foreground" />
+                              <Check className="size-3.5 text-primary" />
                             ) : null}
                             <CountBadge count={parentCount} />
                           </span>
@@ -197,16 +201,19 @@ export function PeopleSectionMenu() {
                                 onClick={() => setOpen(false)}
                                 aria-current={childActive ? "page" : undefined}
                                 className={cn(
-                                  "flex items-start gap-2 rounded-md px-2.5 py-2 transition-colors",
-                                  "hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                  childActive && "bg-muted font-medium",
+                                  "flex items-start gap-2 rounded-md px-2.5 py-2",
+                                  UI_MOTION.control,
+                                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                  childActive
+                                    ? cn(UI_MOTION.tabActive, "font-medium")
+                                    : UI_MOTION.tabIdle,
                                 )}
                               >
                                 <span className="min-w-0 flex-1">
                                   <span className="flex items-center gap-2 text-sm">
                                     {child.title}
                                     {childActive ? (
-                                      <Check className="size-3.5 text-muted-foreground" />
+                                      <Check className="size-3.5 text-primary" />
                                     ) : null}
                                     <CountBadge count={childCount} />
                                   </span>

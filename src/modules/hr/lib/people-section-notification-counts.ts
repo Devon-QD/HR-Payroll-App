@@ -14,6 +14,7 @@ export const PEOPLE_SECTION_MENU_HREFS = [
   "/people/leave/workflow",
   "/people/leave/types",
   "/people/structure",
+  "/people/structure/job-descriptions",
 ] as const;
 
 export type PeopleSectionMenuHref = (typeof PEOPLE_SECTION_MENU_HREFS)[number];
@@ -129,6 +130,13 @@ export function mapActionUrlToPeopleSectionHref(
     path.startsWith("/people/lifecycle/")
   ) {
     return "/people/lifecycle";
+  }
+
+  if (
+    path === "/people/structure/job-descriptions" ||
+    path.startsWith("/people/structure/job-descriptions/")
+  ) {
+    return "/people/structure/job-descriptions";
   }
 
   if (

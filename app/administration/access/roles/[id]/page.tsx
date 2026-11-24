@@ -11,6 +11,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import {
   activeStateBadgeVariant,
   recordStatusBadgeVariant,
@@ -84,7 +90,7 @@ export default async function RolePage({ params }: RolePageProps) {
   })();
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <PageShell size="lg">
       <AdministrationNav />
 
       <PageHeader
@@ -155,31 +161,28 @@ export default async function RolePage({ params }: RolePageProps) {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Permissions</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {role.permissions.length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">User assignments</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {role.assignments.length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Created</p>
-          <p className="mt-1 text-sm font-medium">{dateTime(role.createdAt)}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Last updated</p>
-          <p className="mt-1 text-sm font-medium">{dateTime(role.updatedAt)}</p>
-        </div>
-      </section>
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          label="Permissions"
+          value={role.permissions.length}
+          icon={KeyRound}
+        />
+        <HubMetricTile
+          label="User assignments"
+          value={role.assignments.length}
+          icon={UsersRound}
+        />
+        <HubMetricTile
+          label="Created"
+          value={dateTime(role.createdAt)}
+          icon={ShieldCheck}
+        />
+        <HubMetricTile
+          label="Last updated"
+          value={dateTime(role.updatedAt)}
+          icon={ShieldCheck}
+        />
+      </HubMetricGrid>
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -190,9 +193,7 @@ export default async function RolePage({ params }: RolePageProps) {
         </div>
 
         {role.permissions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No permissions are assigned to this role.
-          </p>
+          <HubEmptyState message="No permissions are assigned to this role." />
         ) : (
           <div className="space-y-8">
             {groupedPermissions.map((group) => (
@@ -275,6 +276,6 @@ export default async function RolePage({ params }: RolePageProps) {
           </div>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }

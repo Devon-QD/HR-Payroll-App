@@ -28,6 +28,8 @@ export type PositionMinAggregateOutputType = {
   id: string | null
   departmentId: string | null
   reportsToPositionId: string | null
+  subDepartmentId: string | null
+  headOfDepartmentPositionId: string | null
   title: string | null
   code: string | null
   description: string | null
@@ -41,6 +43,8 @@ export type PositionMaxAggregateOutputType = {
   id: string | null
   departmentId: string | null
   reportsToPositionId: string | null
+  subDepartmentId: string | null
+  headOfDepartmentPositionId: string | null
   title: string | null
   code: string | null
   description: string | null
@@ -54,6 +58,8 @@ export type PositionCountAggregateOutputType = {
   id: number
   departmentId: number
   reportsToPositionId: number
+  subDepartmentId: number
+  headOfDepartmentPositionId: number
   title: number
   code: number
   description: number
@@ -69,6 +75,8 @@ export type PositionMinAggregateInputType = {
   id?: true
   departmentId?: true
   reportsToPositionId?: true
+  subDepartmentId?: true
+  headOfDepartmentPositionId?: true
   title?: true
   code?: true
   description?: true
@@ -82,6 +90,8 @@ export type PositionMaxAggregateInputType = {
   id?: true
   departmentId?: true
   reportsToPositionId?: true
+  subDepartmentId?: true
+  headOfDepartmentPositionId?: true
   title?: true
   code?: true
   description?: true
@@ -95,6 +105,8 @@ export type PositionCountAggregateInputType = {
   id?: true
   departmentId?: true
   reportsToPositionId?: true
+  subDepartmentId?: true
+  headOfDepartmentPositionId?: true
   title?: true
   code?: true
   description?: true
@@ -181,6 +193,8 @@ export type PositionGroupByOutputType = {
   id: string
   departmentId: string
   reportsToPositionId: string | null
+  subDepartmentId: string | null
+  headOfDepartmentPositionId: string | null
   title: string
   code: string | null
   description: string | null
@@ -215,6 +229,8 @@ export type PositionWhereInput = {
   id?: Prisma.StringFilter<"Position"> | string
   departmentId?: Prisma.StringFilter<"Position"> | string
   reportsToPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
+  subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
+  headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -223,8 +239,11 @@ export type PositionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Position"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Position"> | Date | string
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
+  subDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   reportsToPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   directReports?: Prisma.PositionListRelationFilter
+  headOfDepartmentPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  headedPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   jobDescriptions?: Prisma.PositionJobDescriptionListRelationFilter
@@ -239,6 +258,8 @@ export type PositionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
   reportsToPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  subDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  headOfDepartmentPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -247,8 +268,11 @@ export type PositionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   department?: Prisma.DepartmentOrderByWithRelationInput
+  subDepartment?: Prisma.DepartmentOrderByWithRelationInput
   reportsToPosition?: Prisma.PositionOrderByWithRelationInput
   directReports?: Prisma.PositionOrderByRelationAggregateInput
+  headOfDepartmentPosition?: Prisma.PositionOrderByWithRelationInput
+  headedPositions?: Prisma.PositionOrderByRelationAggregateInput
   employees?: Prisma.EmployeeOrderByRelationAggregateInput
   assignments?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
   jobDescriptions?: Prisma.PositionJobDescriptionOrderByRelationAggregateInput
@@ -267,6 +291,8 @@ export type PositionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PositionWhereInput | Prisma.PositionWhereInput[]
   departmentId?: Prisma.StringFilter<"Position"> | string
   reportsToPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
+  subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
+  headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -275,8 +301,11 @@ export type PositionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Position"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Position"> | Date | string
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
+  subDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   reportsToPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   directReports?: Prisma.PositionListRelationFilter
+  headOfDepartmentPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  headedPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   jobDescriptions?: Prisma.PositionJobDescriptionListRelationFilter
@@ -291,6 +320,8 @@ export type PositionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
   reportsToPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  subDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  headOfDepartmentPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -310,6 +341,8 @@ export type PositionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Position"> | string
   departmentId?: Prisma.StringWithAggregatesFilter<"Position"> | string
   reportsToPositionId?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
+  subDepartmentId?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
+  headOfDepartmentPositionId?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"Position"> | string
   code?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
@@ -329,8 +362,11 @@ export type PositionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -345,6 +381,8 @@ export type PositionUncheckedCreateInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -353,6 +391,7 @@ export type PositionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -373,8 +412,11 @@ export type PositionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -389,6 +431,8 @@ export type PositionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -397,6 +441,7 @@ export type PositionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -411,6 +456,8 @@ export type PositionCreateManyInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -435,6 +482,8 @@ export type PositionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -468,6 +517,8 @@ export type PositionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
   reportsToPositionId?: Prisma.SortOrder
+  subDepartmentId?: Prisma.SortOrder
+  headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -481,6 +532,8 @@ export type PositionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
   reportsToPositionId?: Prisma.SortOrder
+  subDepartmentId?: Prisma.SortOrder
+  headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -494,6 +547,8 @@ export type PositionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
   reportsToPositionId?: Prisma.SortOrder
+  subDepartmentId?: Prisma.SortOrder
+  headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -531,10 +586,24 @@ export type PositionCreateNestedManyWithoutDepartmentInput = {
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
 }
 
+export type PositionCreateNestedManyWithoutSubDepartmentInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput> | Prisma.PositionCreateWithoutSubDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutSubDepartmentInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutSubDepartmentInput | Prisma.PositionCreateOrConnectWithoutSubDepartmentInput[]
+  createMany?: Prisma.PositionCreateManySubDepartmentInputEnvelope
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+}
+
 export type PositionUncheckedCreateNestedManyWithoutDepartmentInput = {
   create?: Prisma.XOR<Prisma.PositionCreateWithoutDepartmentInput, Prisma.PositionUncheckedCreateWithoutDepartmentInput> | Prisma.PositionCreateWithoutDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutDepartmentInput[]
   connectOrCreate?: Prisma.PositionCreateOrConnectWithoutDepartmentInput | Prisma.PositionCreateOrConnectWithoutDepartmentInput[]
   createMany?: Prisma.PositionCreateManyDepartmentInputEnvelope
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+}
+
+export type PositionUncheckedCreateNestedManyWithoutSubDepartmentInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput> | Prisma.PositionCreateWithoutSubDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutSubDepartmentInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutSubDepartmentInput | Prisma.PositionCreateOrConnectWithoutSubDepartmentInput[]
+  createMany?: Prisma.PositionCreateManySubDepartmentInputEnvelope
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
 }
 
@@ -552,6 +621,20 @@ export type PositionUpdateManyWithoutDepartmentNestedInput = {
   deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
 }
 
+export type PositionUpdateManyWithoutSubDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput> | Prisma.PositionCreateWithoutSubDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutSubDepartmentInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutSubDepartmentInput | Prisma.PositionCreateOrConnectWithoutSubDepartmentInput[]
+  upsert?: Prisma.PositionUpsertWithWhereUniqueWithoutSubDepartmentInput | Prisma.PositionUpsertWithWhereUniqueWithoutSubDepartmentInput[]
+  createMany?: Prisma.PositionCreateManySubDepartmentInputEnvelope
+  set?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  disconnect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  delete?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  update?: Prisma.PositionUpdateWithWhereUniqueWithoutSubDepartmentInput | Prisma.PositionUpdateWithWhereUniqueWithoutSubDepartmentInput[]
+  updateMany?: Prisma.PositionUpdateManyWithWhereWithoutSubDepartmentInput | Prisma.PositionUpdateManyWithWhereWithoutSubDepartmentInput[]
+  deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
+}
+
 export type PositionUncheckedUpdateManyWithoutDepartmentNestedInput = {
   create?: Prisma.XOR<Prisma.PositionCreateWithoutDepartmentInput, Prisma.PositionUncheckedCreateWithoutDepartmentInput> | Prisma.PositionCreateWithoutDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutDepartmentInput[]
   connectOrCreate?: Prisma.PositionCreateOrConnectWithoutDepartmentInput | Prisma.PositionCreateOrConnectWithoutDepartmentInput[]
@@ -563,6 +646,20 @@ export type PositionUncheckedUpdateManyWithoutDepartmentNestedInput = {
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
   update?: Prisma.PositionUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.PositionUpdateWithWhereUniqueWithoutDepartmentInput[]
   updateMany?: Prisma.PositionUpdateManyWithWhereWithoutDepartmentInput | Prisma.PositionUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
+}
+
+export type PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput> | Prisma.PositionCreateWithoutSubDepartmentInput[] | Prisma.PositionUncheckedCreateWithoutSubDepartmentInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutSubDepartmentInput | Prisma.PositionCreateOrConnectWithoutSubDepartmentInput[]
+  upsert?: Prisma.PositionUpsertWithWhereUniqueWithoutSubDepartmentInput | Prisma.PositionUpsertWithWhereUniqueWithoutSubDepartmentInput[]
+  createMany?: Prisma.PositionCreateManySubDepartmentInputEnvelope
+  set?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  disconnect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  delete?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  update?: Prisma.PositionUpdateWithWhereUniqueWithoutSubDepartmentInput | Prisma.PositionUpdateWithWhereUniqueWithoutSubDepartmentInput[]
+  updateMany?: Prisma.PositionUpdateManyWithWhereWithoutSubDepartmentInput | Prisma.PositionUpdateManyWithWhereWithoutSubDepartmentInput[]
   deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
 }
 
@@ -579,10 +676,30 @@ export type PositionCreateNestedManyWithoutReportsToPositionInput = {
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
 }
 
+export type PositionCreateNestedOneWithoutHeadedPositionsInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadedPositionsInput, Prisma.PositionUncheckedCreateWithoutHeadedPositionsInput>
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadedPositionsInput
+  connect?: Prisma.PositionWhereUniqueInput
+}
+
+export type PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput> | Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput[] | Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput | Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput[]
+  createMany?: Prisma.PositionCreateManyHeadOfDepartmentPositionInputEnvelope
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+}
+
 export type PositionUncheckedCreateNestedManyWithoutReportsToPositionInput = {
   create?: Prisma.XOR<Prisma.PositionCreateWithoutReportsToPositionInput, Prisma.PositionUncheckedCreateWithoutReportsToPositionInput> | Prisma.PositionCreateWithoutReportsToPositionInput[] | Prisma.PositionUncheckedCreateWithoutReportsToPositionInput[]
   connectOrCreate?: Prisma.PositionCreateOrConnectWithoutReportsToPositionInput | Prisma.PositionCreateOrConnectWithoutReportsToPositionInput[]
   createMany?: Prisma.PositionCreateManyReportsToPositionInputEnvelope
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+}
+
+export type PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput> | Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput[] | Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput | Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput[]
+  createMany?: Prisma.PositionCreateManyHeadOfDepartmentPositionInputEnvelope
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
 }
 
@@ -610,6 +727,30 @@ export type PositionUpdateManyWithoutReportsToPositionNestedInput = {
   deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
 }
 
+export type PositionUpdateOneWithoutHeadedPositionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadedPositionsInput, Prisma.PositionUncheckedCreateWithoutHeadedPositionsInput>
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadedPositionsInput
+  upsert?: Prisma.PositionUpsertWithoutHeadedPositionsInput
+  disconnect?: Prisma.PositionWhereInput | boolean
+  delete?: Prisma.PositionWhereInput | boolean
+  connect?: Prisma.PositionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PositionUpdateToOneWithWhereWithoutHeadedPositionsInput, Prisma.PositionUpdateWithoutHeadedPositionsInput>, Prisma.PositionUncheckedUpdateWithoutHeadedPositionsInput>
+}
+
+export type PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput> | Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput[] | Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput | Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput[]
+  upsert?: Prisma.PositionUpsertWithWhereUniqueWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpsertWithWhereUniqueWithoutHeadOfDepartmentPositionInput[]
+  createMany?: Prisma.PositionCreateManyHeadOfDepartmentPositionInputEnvelope
+  set?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  disconnect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  delete?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  update?: Prisma.PositionUpdateWithWhereUniqueWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpdateWithWhereUniqueWithoutHeadOfDepartmentPositionInput[]
+  updateMany?: Prisma.PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput[]
+  deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
+}
+
 export type PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput = {
   create?: Prisma.XOR<Prisma.PositionCreateWithoutReportsToPositionInput, Prisma.PositionUncheckedCreateWithoutReportsToPositionInput> | Prisma.PositionCreateWithoutReportsToPositionInput[] | Prisma.PositionUncheckedCreateWithoutReportsToPositionInput[]
   connectOrCreate?: Prisma.PositionCreateOrConnectWithoutReportsToPositionInput | Prisma.PositionCreateOrConnectWithoutReportsToPositionInput[]
@@ -621,6 +762,20 @@ export type PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput = {
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
   update?: Prisma.PositionUpdateWithWhereUniqueWithoutReportsToPositionInput | Prisma.PositionUpdateWithWhereUniqueWithoutReportsToPositionInput[]
   updateMany?: Prisma.PositionUpdateManyWithWhereWithoutReportsToPositionInput | Prisma.PositionUpdateManyWithWhereWithoutReportsToPositionInput[]
+  deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
+}
+
+export type PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput> | Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput[] | Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput[]
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput | Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput[]
+  upsert?: Prisma.PositionUpsertWithWhereUniqueWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpsertWithWhereUniqueWithoutHeadOfDepartmentPositionInput[]
+  createMany?: Prisma.PositionCreateManyHeadOfDepartmentPositionInputEnvelope
+  set?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  disconnect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  delete?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+  update?: Prisma.PositionUpdateWithWhereUniqueWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpdateWithWhereUniqueWithoutHeadOfDepartmentPositionInput[]
+  updateMany?: Prisma.PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput | Prisma.PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput[]
   deleteMany?: Prisma.PositionScalarWhereInput | Prisma.PositionScalarWhereInput[]
 }
 
@@ -742,8 +897,11 @@ export type PositionCreateWithoutUserRoleGrantsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -757,6 +915,8 @@ export type PositionUncheckedCreateWithoutUserRoleGrantsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -765,6 +925,7 @@ export type PositionUncheckedCreateWithoutUserRoleGrantsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -800,8 +961,11 @@ export type PositionUpdateWithoutUserRoleGrantsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -815,6 +979,8 @@ export type PositionUncheckedUpdateWithoutUserRoleGrantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -823,6 +989,7 @@ export type PositionUncheckedUpdateWithoutUserRoleGrantsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -841,8 +1008,11 @@ export type PositionCreateWithoutDepartmentInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -856,6 +1026,8 @@ export type PositionCreateWithoutDepartmentInput = {
 export type PositionUncheckedCreateWithoutDepartmentInput = {
   id?: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -864,6 +1036,7 @@ export type PositionUncheckedCreateWithoutDepartmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -881,6 +1054,64 @@ export type PositionCreateOrConnectWithoutDepartmentInput = {
 
 export type PositionCreateManyDepartmentInputEnvelope = {
   data: Prisma.PositionCreateManyDepartmentInput | Prisma.PositionCreateManyDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type PositionCreateWithoutSubDepartmentInput = {
+  id?: string
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
+  directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionUncheckedCreateWithoutSubDepartmentInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  headOfDepartmentPositionId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionCreateOrConnectWithoutSubDepartmentInput = {
+  where: Prisma.PositionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput>
+}
+
+export type PositionCreateManySubDepartmentInputEnvelope = {
+  data: Prisma.PositionCreateManySubDepartmentInput | Prisma.PositionCreateManySubDepartmentInput[]
   skipDuplicates?: boolean
 }
 
@@ -907,6 +1138,8 @@ export type PositionScalarWhereInput = {
   id?: Prisma.StringFilter<"Position"> | string
   departmentId?: Prisma.StringFilter<"Position"> | string
   reportsToPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
+  subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
+  headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -914,6 +1147,22 @@ export type PositionScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"Position"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Position"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Position"> | Date | string
+}
+
+export type PositionUpsertWithWhereUniqueWithoutSubDepartmentInput = {
+  where: Prisma.PositionWhereUniqueInput
+  update: Prisma.XOR<Prisma.PositionUpdateWithoutSubDepartmentInput, Prisma.PositionUncheckedUpdateWithoutSubDepartmentInput>
+  create: Prisma.XOR<Prisma.PositionCreateWithoutSubDepartmentInput, Prisma.PositionUncheckedCreateWithoutSubDepartmentInput>
+}
+
+export type PositionUpdateWithWhereUniqueWithoutSubDepartmentInput = {
+  where: Prisma.PositionWhereUniqueInput
+  data: Prisma.XOR<Prisma.PositionUpdateWithoutSubDepartmentInput, Prisma.PositionUncheckedUpdateWithoutSubDepartmentInput>
+}
+
+export type PositionUpdateManyWithWhereWithoutSubDepartmentInput = {
+  where: Prisma.PositionScalarWhereInput
+  data: Prisma.XOR<Prisma.PositionUpdateManyMutationInput, Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentInput>
 }
 
 export type PositionCreateWithoutDirectReportsInput = {
@@ -926,7 +1175,10 @@ export type PositionCreateWithoutDirectReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -941,6 +1193,8 @@ export type PositionUncheckedCreateWithoutDirectReportsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -948,6 +1202,7 @@ export type PositionUncheckedCreateWithoutDirectReportsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -973,7 +1228,10 @@ export type PositionCreateWithoutReportsToPositionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -987,6 +1245,67 @@ export type PositionCreateWithoutReportsToPositionInput = {
 export type PositionUncheckedCreateWithoutReportsToPositionInput = {
   id?: string
   departmentId: string
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionCreateOrConnectWithoutReportsToPositionInput = {
+  where: Prisma.PositionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PositionCreateWithoutReportsToPositionInput, Prisma.PositionUncheckedCreateWithoutReportsToPositionInput>
+}
+
+export type PositionCreateManyReportsToPositionInputEnvelope = {
+  data: Prisma.PositionCreateManyReportsToPositionInput | Prisma.PositionCreateManyReportsToPositionInput[]
+  skipDuplicates?: boolean
+}
+
+export type PositionCreateWithoutHeadedPositionsInput = {
+  id?: string
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
+  directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionUncheckedCreateWithoutHeadedPositionsInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1005,13 +1324,66 @@ export type PositionUncheckedCreateWithoutReportsToPositionInput = {
   contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
 }
 
-export type PositionCreateOrConnectWithoutReportsToPositionInput = {
+export type PositionCreateOrConnectWithoutHeadedPositionsInput = {
   where: Prisma.PositionWhereUniqueInput
-  create: Prisma.XOR<Prisma.PositionCreateWithoutReportsToPositionInput, Prisma.PositionUncheckedCreateWithoutReportsToPositionInput>
+  create: Prisma.XOR<Prisma.PositionCreateWithoutHeadedPositionsInput, Prisma.PositionUncheckedCreateWithoutHeadedPositionsInput>
 }
 
-export type PositionCreateManyReportsToPositionInputEnvelope = {
-  data: Prisma.PositionCreateManyReportsToPositionInput | Prisma.PositionCreateManyReportsToPositionInput[]
+export type PositionCreateWithoutHeadOfDepartmentPositionInput = {
+  id?: string
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
+  directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput = {
+  where: Prisma.PositionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput>
+}
+
+export type PositionCreateManyHeadOfDepartmentPositionInputEnvelope = {
+  data: Prisma.PositionCreateManyHeadOfDepartmentPositionInput | Prisma.PositionCreateManyHeadOfDepartmentPositionInput[]
   skipDuplicates?: boolean
 }
 
@@ -1036,7 +1408,10 @@ export type PositionUpdateWithoutDirectReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1051,6 +1426,8 @@ export type PositionUncheckedUpdateWithoutDirectReportsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1058,6 +1435,7 @@ export type PositionUncheckedUpdateWithoutDirectReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1084,6 +1462,81 @@ export type PositionUpdateManyWithWhereWithoutReportsToPositionInput = {
   data: Prisma.XOR<Prisma.PositionUpdateManyMutationInput, Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionInput>
 }
 
+export type PositionUpsertWithoutHeadedPositionsInput = {
+  update: Prisma.XOR<Prisma.PositionUpdateWithoutHeadedPositionsInput, Prisma.PositionUncheckedUpdateWithoutHeadedPositionsInput>
+  create: Prisma.XOR<Prisma.PositionCreateWithoutHeadedPositionsInput, Prisma.PositionUncheckedCreateWithoutHeadedPositionsInput>
+  where?: Prisma.PositionWhereInput
+}
+
+export type PositionUpdateToOneWithWhereWithoutHeadedPositionsInput = {
+  where?: Prisma.PositionWhereInput
+  data: Prisma.XOR<Prisma.PositionUpdateWithoutHeadedPositionsInput, Prisma.PositionUncheckedUpdateWithoutHeadedPositionsInput>
+}
+
+export type PositionUpdateWithoutHeadedPositionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
+  directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateWithoutHeadedPositionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUpsertWithWhereUniqueWithoutHeadOfDepartmentPositionInput = {
+  where: Prisma.PositionWhereUniqueInput
+  update: Prisma.XOR<Prisma.PositionUpdateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedUpdateWithoutHeadOfDepartmentPositionInput>
+  create: Prisma.XOR<Prisma.PositionCreateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput>
+}
+
+export type PositionUpdateWithWhereUniqueWithoutHeadOfDepartmentPositionInput = {
+  where: Prisma.PositionWhereUniqueInput
+  data: Prisma.XOR<Prisma.PositionUpdateWithoutHeadOfDepartmentPositionInput, Prisma.PositionUncheckedUpdateWithoutHeadOfDepartmentPositionInput>
+}
+
+export type PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput = {
+  where: Prisma.PositionScalarWhereInput
+  data: Prisma.XOR<Prisma.PositionUpdateManyMutationInput, Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionInput>
+}
+
 export type PositionCreateWithoutEmployeesInput = {
   id?: string
   title: string
@@ -1094,8 +1547,11 @@ export type PositionCreateWithoutEmployeesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
@@ -1109,6 +1565,8 @@ export type PositionUncheckedCreateWithoutEmployeesInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1117,6 +1575,7 @@ export type PositionUncheckedCreateWithoutEmployeesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
@@ -1152,8 +1611,11 @@ export type PositionUpdateWithoutEmployeesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
@@ -1167,6 +1629,8 @@ export type PositionUncheckedUpdateWithoutEmployeesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1175,6 +1639,7 @@ export type PositionUncheckedUpdateWithoutEmployeesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
@@ -1194,8 +1659,11 @@ export type PositionCreateWithoutJobDescriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
@@ -1209,6 +1677,8 @@ export type PositionUncheckedCreateWithoutJobDescriptionsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1217,6 +1687,7 @@ export type PositionUncheckedCreateWithoutJobDescriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
@@ -1252,8 +1723,11 @@ export type PositionUpdateWithoutJobDescriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
@@ -1267,6 +1741,8 @@ export type PositionUncheckedUpdateWithoutJobDescriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1275,6 +1751,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
@@ -1294,8 +1771,11 @@ export type PositionCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
@@ -1309,6 +1789,8 @@ export type PositionUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1317,6 +1799,7 @@ export type PositionUncheckedCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
@@ -1352,8 +1835,11 @@ export type PositionUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
@@ -1367,6 +1853,8 @@ export type PositionUncheckedUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1375,6 +1863,7 @@ export type PositionUncheckedUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
@@ -1394,8 +1883,11 @@ export type PositionCreateWithoutLeaveApprovalStepsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -1409,6 +1901,8 @@ export type PositionUncheckedCreateWithoutLeaveApprovalStepsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1417,6 +1911,7 @@ export type PositionUncheckedCreateWithoutLeaveApprovalStepsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -1452,8 +1947,11 @@ export type PositionUpdateWithoutLeaveApprovalStepsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1467,6 +1965,8 @@ export type PositionUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1475,6 +1975,7 @@ export type PositionUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1494,8 +1995,11 @@ export type PositionCreateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -1509,6 +2013,8 @@ export type PositionUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1517,6 +2023,7 @@ export type PositionUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -1552,8 +2059,11 @@ export type PositionUpdateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1567,6 +2077,8 @@ export type PositionUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1575,6 +2087,7 @@ export type PositionUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1594,8 +2107,11 @@ export type PositionCreateWithoutEmploymentContractsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -1609,6 +2125,8 @@ export type PositionUncheckedCreateWithoutEmploymentContractsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1617,6 +2135,7 @@ export type PositionUncheckedCreateWithoutEmploymentContractsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -1652,8 +2171,11 @@ export type PositionUpdateWithoutEmploymentContractsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1667,6 +2189,8 @@ export type PositionUncheckedUpdateWithoutEmploymentContractsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1675,6 +2199,7 @@ export type PositionUncheckedUpdateWithoutEmploymentContractsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1694,8 +2219,11 @@ export type PositionCreateWithoutContractApprovalStepsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
   reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
   directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
@@ -1709,6 +2237,8 @@ export type PositionUncheckedCreateWithoutContractApprovalStepsInput = {
   id?: string
   departmentId: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1717,6 +2247,7 @@ export type PositionUncheckedCreateWithoutContractApprovalStepsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
@@ -1752,8 +2283,11 @@ export type PositionUpdateWithoutContractApprovalStepsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1767,6 +2301,8 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1775,6 +2311,7 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1787,6 +2324,22 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
 export type PositionCreateManyDepartmentInput = {
   id?: string
   reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PositionCreateManySubDepartmentInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  headOfDepartmentPositionId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1805,8 +2358,11 @@ export type PositionUpdateWithoutDepartmentInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1820,6 +2376,8 @@ export type PositionUpdateWithoutDepartmentInput = {
 export type PositionUncheckedUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1828,6 +2386,7 @@ export type PositionUncheckedUpdateWithoutDepartmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1841,6 +2400,70 @@ export type PositionUncheckedUpdateWithoutDepartmentInput = {
 export type PositionUncheckedUpdateManyWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PositionUpdateWithoutSubDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
+  directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateWithoutSubDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateManyWithoutSubDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1853,6 +2476,22 @@ export type PositionUncheckedUpdateManyWithoutDepartmentInput = {
 export type PositionCreateManyReportsToPositionInput = {
   id?: string
   departmentId: string
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PositionCreateManyHeadOfDepartmentPositionInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  subDepartmentId?: string | null
   title: string
   code?: string | null
   description?: string | null
@@ -1872,7 +2511,10 @@ export type PositionUpdateWithoutReportsToPositionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
   directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
@@ -1886,6 +2528,8 @@ export type PositionUpdateWithoutReportsToPositionInput = {
 export type PositionUncheckedUpdateWithoutReportsToPositionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1894,6 +2538,7 @@ export type PositionUncheckedUpdateWithoutReportsToPositionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
@@ -1907,6 +2552,70 @@ export type PositionUncheckedUpdateWithoutReportsToPositionInput = {
 export type PositionUncheckedUpdateManyWithoutReportsToPositionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PositionUpdateWithoutHeadOfDepartmentPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
+  directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateWithoutHeadOfDepartmentPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1923,6 +2632,7 @@ export type PositionUncheckedUpdateManyWithoutReportsToPositionInput = {
 
 export type PositionCountOutputType = {
   directReports: number
+  headedPositions: number
   employees: number
   assignments: number
   jobDescriptions: number
@@ -1935,6 +2645,7 @@ export type PositionCountOutputType = {
 
 export type PositionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   directReports?: boolean | PositionCountOutputTypeCountDirectReportsArgs
+  headedPositions?: boolean | PositionCountOutputTypeCountHeadedPositionsArgs
   employees?: boolean | PositionCountOutputTypeCountEmployeesArgs
   assignments?: boolean | PositionCountOutputTypeCountAssignmentsArgs
   jobDescriptions?: boolean | PositionCountOutputTypeCountJobDescriptionsArgs
@@ -1959,6 +2670,13 @@ export type PositionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  * PositionCountOutputType without action
  */
 export type PositionCountOutputTypeCountDirectReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PositionWhereInput
+}
+
+/**
+ * PositionCountOutputType without action
+ */
+export type PositionCountOutputTypeCountHeadedPositionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PositionWhereInput
 }
 
@@ -2023,6 +2741,8 @@ export type PositionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   departmentId?: boolean
   reportsToPositionId?: boolean
+  subDepartmentId?: boolean
+  headOfDepartmentPositionId?: boolean
   title?: boolean
   code?: boolean
   description?: boolean
@@ -2031,8 +2751,11 @@ export type PositionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   updatedAt?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
   directReports?: boolean | Prisma.Position$directReportsArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
+  headedPositions?: boolean | Prisma.Position$headedPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Position$employeesArgs<ExtArgs>
   assignments?: boolean | Prisma.Position$assignmentsArgs<ExtArgs>
   jobDescriptions?: boolean | Prisma.Position$jobDescriptionsArgs<ExtArgs>
@@ -2048,6 +2771,8 @@ export type PositionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   departmentId?: boolean
   reportsToPositionId?: boolean
+  subDepartmentId?: boolean
+  headOfDepartmentPositionId?: boolean
   title?: boolean
   code?: boolean
   description?: boolean
@@ -2056,13 +2781,17 @@ export type PositionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
 }, ExtArgs["result"]["position"]>
 
 export type PositionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   departmentId?: boolean
   reportsToPositionId?: boolean
+  subDepartmentId?: boolean
+  headOfDepartmentPositionId?: boolean
   title?: boolean
   code?: boolean
   description?: boolean
@@ -2071,13 +2800,17 @@ export type PositionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
 }, ExtArgs["result"]["position"]>
 
 export type PositionSelectScalar = {
   id?: boolean
   departmentId?: boolean
   reportsToPositionId?: boolean
+  subDepartmentId?: boolean
+  headOfDepartmentPositionId?: boolean
   title?: boolean
   code?: boolean
   description?: boolean
@@ -2087,11 +2820,14 @@ export type PositionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PositionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "departmentId" | "reportsToPositionId" | "title" | "code" | "description" | "systemRoleCode" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["position"]>
+export type PositionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "departmentId" | "reportsToPositionId" | "subDepartmentId" | "headOfDepartmentPositionId" | "title" | "code" | "description" | "systemRoleCode" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["position"]>
 export type PositionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
   directReports?: boolean | Prisma.Position$directReportsArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
+  headedPositions?: boolean | Prisma.Position$headedPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Position$employeesArgs<ExtArgs>
   assignments?: boolean | Prisma.Position$assignmentsArgs<ExtArgs>
   jobDescriptions?: boolean | Prisma.Position$jobDescriptionsArgs<ExtArgs>
@@ -2104,19 +2840,26 @@ export type PositionInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 export type PositionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
 }
 export type PositionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
+  subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
   reportsToPosition?: boolean | Prisma.Position$reportsToPositionArgs<ExtArgs>
+  headOfDepartmentPosition?: boolean | Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>
 }
 
 export type $PositionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Position"
   objects: {
     department: Prisma.$DepartmentPayload<ExtArgs>
+    subDepartment: Prisma.$DepartmentPayload<ExtArgs> | null
     reportsToPosition: Prisma.$PositionPayload<ExtArgs> | null
     directReports: Prisma.$PositionPayload<ExtArgs>[]
+    headOfDepartmentPosition: Prisma.$PositionPayload<ExtArgs> | null
+    headedPositions: Prisma.$PositionPayload<ExtArgs>[]
     employees: Prisma.$EmployeePayload<ExtArgs>[]
     assignments: Prisma.$EmployeeAssignmentPayload<ExtArgs>[]
     jobDescriptions: Prisma.$PositionJobDescriptionPayload<ExtArgs>[]
@@ -2130,6 +2873,14 @@ export type $PositionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     departmentId: string
     reportsToPositionId: string | null
+    /**
+     * Optional unit shown as Sub-Department on job descriptions.
+     */
+    subDepartmentId: string | null
+    /**
+     * Position named as Head of Department on this role's job description.
+     */
+    headOfDepartmentPositionId: string | null
     title: string
     code: string | null
     description: string | null
@@ -2535,8 +3286,11 @@ readonly fields: PositionFieldRefs;
 export interface Prisma__PositionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   department<T extends Prisma.DepartmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DepartmentDefaultArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  subDepartment<T extends Prisma.Position$subDepartmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$subDepartmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reportsToPosition<T extends Prisma.Position$reportsToPositionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$reportsToPositionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   directReports<T extends Prisma.Position$directReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$directReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  headOfDepartmentPosition<T extends Prisma.Position$headOfDepartmentPositionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$headOfDepartmentPositionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  headedPositions<T extends Prisma.Position$headedPositionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$headedPositionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employees<T extends Prisma.Position$employeesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Position$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jobDescriptions<T extends Prisma.Position$jobDescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$jobDescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2577,6 +3331,8 @@ export interface PositionFieldRefs {
   readonly id: Prisma.FieldRef<"Position", 'String'>
   readonly departmentId: Prisma.FieldRef<"Position", 'String'>
   readonly reportsToPositionId: Prisma.FieldRef<"Position", 'String'>
+  readonly subDepartmentId: Prisma.FieldRef<"Position", 'String'>
+  readonly headOfDepartmentPositionId: Prisma.FieldRef<"Position", 'String'>
   readonly title: Prisma.FieldRef<"Position", 'String'>
   readonly code: Prisma.FieldRef<"Position", 'String'>
   readonly description: Prisma.FieldRef<"Position", 'String'>
@@ -2985,6 +3741,25 @@ export type PositionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Position.subDepartment
+ */
+export type Position$subDepartmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
+}
+
+/**
  * Position.reportsToPosition
  */
 export type Position$reportsToPositionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3007,6 +3782,49 @@ export type Position$reportsToPositionArgs<ExtArgs extends runtime.Types.Extensi
  * Position.directReports
  */
 export type Position$directReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Position
+   */
+  select?: Prisma.PositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Position
+   */
+  omit?: Prisma.PositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionInclude<ExtArgs> | null
+  where?: Prisma.PositionWhereInput
+  orderBy?: Prisma.PositionOrderByWithRelationInput | Prisma.PositionOrderByWithRelationInput[]
+  cursor?: Prisma.PositionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PositionScalarFieldEnum | Prisma.PositionScalarFieldEnum[]
+}
+
+/**
+ * Position.headOfDepartmentPosition
+ */
+export type Position$headOfDepartmentPositionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Position
+   */
+  select?: Prisma.PositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Position
+   */
+  omit?: Prisma.PositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionInclude<ExtArgs> | null
+  where?: Prisma.PositionWhereInput
+}
+
+/**
+ * Position.headedPositions
+ */
+export type Position$headedPositionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Position
    */

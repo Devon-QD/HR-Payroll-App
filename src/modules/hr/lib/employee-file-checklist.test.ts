@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  applyPendingFileUpdateRequests,
+  checklistItemTypeForUpdateRequest,
   matchesAssumptionOfDutyCorrespondence,
   matchesCredentialForChecklistItem,
   resolveEmployeeFileChecklist,
   summarizeChecklistCompleteness,
   assessStandingEmployeeFileDocs,
+  excludeChecklistLinkedCredentials,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 
 describe("matchesCredentialForChecklistItem", () => {
@@ -330,5 +333,54 @@ describe("assessStandingEmployeeFileDocs", () => {
 
     expect(assessment.standingDocsComplete).toBe(false);
     expect(assessment.missingLabels).toEqual(["Academic", "Birth"]);
+  });
+});
+
+describe("applyPendingFileUpdateRequests", () => {
+  it("maps Ask HR request types onto checklist slots", () => {
+    expect(checklistItemTypeForUpdateRequest("COPY_OF_ID")).toBe("COPY_OF_ID");
+    expect(checklistItemTypeForUpdateRequest("BIRTH_CERTIFICATE")).toBe(
+      "BIRTH_CERTIFICATE",
+    );
+    expect(checklistItemTypeForUpdateRequest("QUALIFICATION_UPDATE")).toBe(
+      "ACADEMIC_CERTIFICATES",
+    );
+    expect(checklistItemTypeForUpdateRequest("TRAINING")).toBeNull();
+  });
+
+  it("marks uploaded open requests as awaiting approval instead of missing", () => {
+    const items = applyPendingFileUpdateRequests(
+      resolveEmployeeFileChecklist({
+        overrides: [],
+        qualifications: [],
+        credentials: [],
+        correspondences: [],
+      }),
+      [
+        { requestType: "COPY_OF_ID", hasAttachment: true },
+        { requestType: "BIRTH_CERTIFICATE", hasAttachment: false },
+      ],
+    );
+
+    expect(items.find((item) => item.itemType === "COPY_OF_ID")?.status).toBe(
+      "PENDING",
+    );
+    expect(
+      items.find((item) => item.itemType === "BIRTH_CERTIFICATE")?.status,
+    ).toBe("MISSING");
+  });
+});
+
+describe("excludeChecklistLinkedCredentials", () => {
+  it("keeps licences that are not on the checklist", () => {
+    const other = excludeChecklistLinkedCredentials(
+      [
+        { id: "id-scan", name: "Copy of ID" },
+        { id: "permit", name: "Work permit" },
+      ],
+      [{ credentialId: "id-scan" }, { credentialId: null }],
+    );
+
+    expect(other).toEqual([{ id: "permit", name: "Work permit" }]);
   });
 });

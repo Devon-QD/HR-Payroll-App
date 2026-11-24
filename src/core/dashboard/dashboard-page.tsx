@@ -1,81 +1,52 @@
-import Link from "next/link"
+import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
 import {
   CalendarClock,
   ClipboardCheck,
   FileSignature,
   Users,
-} from "lucide-react"
+} from "lucide-react";
 
-import { PageHeader } from "@/src/components/layout/page-header"
-import { PageShell } from "@/src/components/layout/page-shell"
-import { PageAlert } from "@/src/components/ui/page-alert"
-import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home"
-import { formatDisplayDate } from "@/src/lib/format"
-import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome"
-import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubAttentionStrip,
+  HubMetricGrid,
+  HubMetricTile,
+  HubPanel,
+  HubQueuePanel,
+  HubQueueScroll,
+  hubMetricColumns,
+} from "@/src/components/layout/hub-ui";
+import { PageAlert } from "@/src/components/ui/page-alert";
+import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { UI_MOTION } from "@/src/config/ui-typography";
+import { formatDisplayDate } from "@/src/lib/format";
+import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 
-function StatLink({
-  href,
-  label,
-  value,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  value: number
-  icon: typeof Users
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group block rounded-lg border border-transparent px-3 py-3 -mx-3",
-        "transition-colors hover:border-border/80 hover:bg-muted/30",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5 shrink-0 opacity-70" />
-        {label}
-      </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums group-hover:text-foreground">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-        View details
-      </p>
-    </Link>
-  )
+function greetingForHour(hour: number): string {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
-function StatStatic({
-  label,
-  value,
-  hint,
-  icon: Icon,
-}: {
-  label: string
-  value: number
-  hint: string
-  icon: typeof Users
-}) {
-  return (
-    <div className="px-3 py-3 -mx-3">
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5 shrink-0 opacity-70" />
-        {label}
-      </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-    </div>
-  )
+function contractUrgency(days: number): {
+  label: string;
+  variant: "destructive" | "warning" | "outline" | "secondary";
+} {
+  if (days < 0) return { label: "Expired", variant: "destructive" };
+  if (days <= 30) return { label: `${days}d`, variant: "warning" };
+  if (days <= 60) return { label: `${days}d`, variant: "outline" };
+  return { label: `${days}d`, variant: "secondary" };
 }
 
 export async function DashboardPage() {
   const [dashboard, chrome] = await Promise.all([
     getOperationalHomeDashboard(),
     getApplicationChrome(),
-  ])
+  ]);
 
   if (!dashboard) {
     return (
@@ -85,53 +56,92 @@ export async function DashboardPage() {
           description={`Sign in to see operational work for ${chrome.organizationName}.`}
         />
       </PageShell>
-    )
+    );
   }
 
-  const stats = [
-    dashboard.canViewLeave
-      ? {
-          key: "on-leave",
-          href: "/people/leave?view=on-leave",
-          label: "People currently on leave",
-          value: dashboard.currentlyOnLeaveCount,
-          icon: Users,
-        }
-      : null,
-    dashboard.canApproveLeave
-      ? {
-          key: "pending-leave",
-          href: "/people/leave#approvals",
-          label: "Pending leave approvals",
-          value: dashboard.pendingLeaveCount,
-          icon: ClipboardCheck,
-        }
-      : null,
-    dashboard.canViewContracts
-      ? {
-          key: "contracts",
-          href: "/contracts?within=90",
-          label: "Contracts within 90 days",
-          value: dashboard.contractsExpiringCount,
-          icon: FileSignature,
-        }
-      : null,
-  ].filter(Boolean) as {
-    key: string
-    href: string
-    label: string
-    value: number
-    icon: typeof Users
-  }[]
+  const hour = new Date().getHours();
+  const greeting = greetingForHour(hour);
+  const todayLabel = new Intl.DateTimeFormat("en-TT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
 
-  const statColumns =
-    stats.length <= 1 ? "sm:grid-cols-1" : stats.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+  const metrics: Array<{
+    key: string;
+    href?: string;
+    label: string;
+    value: number;
+    hint: string;
+    icon: LucideIcon;
+    emphasize?: boolean;
+  }> = [];
+
+  if (dashboard.canApproveLeave) {
+    metrics.push({
+      key: "pending-leave",
+      href: "/people/leave#approvals",
+      label: "Awaiting your decision",
+      value: dashboard.pendingLeaveCount,
+      hint:
+        dashboard.pendingLeaveCount === 0
+          ? "No leave in your queue"
+          : "Leave requests to approve",
+      icon: ClipboardCheck,
+      emphasize: true,
+    });
+  }
+
+  if (dashboard.canViewLeave) {
+    metrics.push({
+      key: "on-leave",
+      href: "/people/leave?view=on-leave",
+      label: "Currently on leave",
+      value: dashboard.currentlyOnLeaveCount,
+      hint: "Approved leave covering today",
+      icon: Users,
+    });
+  }
+
+  if (dashboard.canViewContracts) {
+    metrics.push({
+      key: "contracts-urgent",
+      href: "/contracts?expiring=30",
+      label: "Contracts · 30 days",
+      value: dashboard.contractsExpiringUrgentCount,
+      hint: "Renew or close soon",
+      icon: FileSignature,
+      emphasize: true,
+    });
+    metrics.push({
+      key: "contracts-90",
+      href: "/contracts?within=90",
+      label: "Contracts · 90 days",
+      value: dashboard.contractsExpiringCount,
+      hint: "Watch list for monitoring",
+      icon: CalendarClock,
+    });
+  }
+
+  const hasQueues =
+    dashboard.canApproveLeave || dashboard.canViewContracts;
+  const attentionParts: string[] = [];
+  if (dashboard.pendingLeaveCount > 0) {
+    attentionParts.push(
+      `${dashboard.pendingLeaveCount} leave approval${dashboard.pendingLeaveCount === 1 ? "" : "s"}`,
+    );
+  }
+  if (dashboard.contractsExpiringUrgentCount > 0) {
+    attentionParts.push(
+      `${dashboard.contractsExpiringUrgentCount} contract${dashboard.contractsExpiringUrgentCount === 1 ? "" : "s"} within 30 days`,
+    );
+  }
 
   return (
     <PageShell size="lg">
       <PageHeader
-        title="Dashboard"
-        description={`Welcome back, ${dashboard.userName}. Operational items that need attention across ${chrome.organizationName}.`}
+        title={`${greeting}, ${dashboard.firstName}`}
+        description={`${todayLabel} · ${chrome.organizationName}. Focus on what needs attention today.`}
       />
 
       {dashboard.vacationForfeitureWarning ? (
@@ -165,141 +175,171 @@ export async function DashboardPage() {
         </PageAlert>
       ) : null}
 
-      {stats.length > 0 ? (
-        <section className={cn("grid gap-2", statColumns)}>
-          {stats.map((stat) => (
-            <StatLink
-              key={stat.key}
-              href={stat.href}
-              label={stat.label}
-              value={stat.value}
-              icon={stat.icon}
+      {attentionParts.length > 0 ? (
+        <HubAttentionStrip>
+          <span className="font-medium">Needs attention · </span>
+          {attentionParts.join(" · ")}
+        </HubAttentionStrip>
+      ) : metrics.length > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nothing urgent in your queues right now.
+        </p>
+      ) : null}
+
+      {metrics.length > 0 ? (
+        <HubMetricGrid columns={hubMetricColumns(metrics.length)}>
+          {metrics.map((metric) => (
+            <HubMetricTile
+              key={metric.key}
+              href={metric.href}
+              label={metric.label}
+              value={metric.value}
+              hint={metric.hint}
+              icon={metric.icon}
+              emphasize={metric.emphasize}
             />
           ))}
-        </section>
+        </HubMetricGrid>
       ) : (
-        <section className="grid gap-2 sm:grid-cols-1">
-          <StatStatic
-            label="Operational queue"
-            value={0}
-            hint="No leave or contract monitoring permissions on this account."
-            icon={ClipboardCheck}
-          />
-        </section>
+        <HubPanel>
+          <p className="text-sm text-muted-foreground">
+            No leave or contract monitoring permissions on this account. Use the
+            sidebar, or ask an administrator for access.
+          </p>
+        </HubPanel>
       )}
 
-      <div
-        className={cn(
-          "grid gap-8",
-          dashboard.canApproveLeave && dashboard.canViewContracts
-            ? "lg:grid-cols-2"
-            : "lg:grid-cols-1",
-        )}
-      >
-        {dashboard.canApproveLeave ? (
-          <section>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
-                <ClipboardCheck className="size-4 text-muted-foreground" />
-                Leave awaiting my decision
-              </h2>
-              <Link
-                href="/people/leave#approvals"
-                className="text-xs text-muted-foreground hover:text-foreground"
-              >
-                Open leave
-              </Link>
-            </div>
+      {hasQueues ? (
+        <div
+          className={cn(
+            "grid gap-5",
+            dashboard.canApproveLeave && dashboard.canViewContracts
+              ? "lg:grid-cols-2"
+              : "lg:grid-cols-1",
+          )}
+        >
+          {dashboard.canApproveLeave ? (
+            <HubQueuePanel
+              title="Leave awaiting decision"
+              icon={ClipboardCheck}
+              href="/people/leave#approvals"
+              linkLabel="Open leave"
+              count={dashboard.pendingLeaveCount}
+              empty="No leave requests are waiting for your decision."
+            >
+              <HubQueueScroll>
+                <ul className="divide-y divide-border/70">
+                  {dashboard.pendingLeaveForMe.map((request) => (
+                    <li key={request.id}>
+                      <Link
+                        href={`/people/leave/${request.id}`}
+                        className={cn(
+                          "-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-3",
+                          UI_MOTION.interactive,
+                          "hover:bg-muted/40",
+                        )}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {request.employeeName}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {request.leaveTypeName}
+                            {request.requestNumber
+                              ? ` · ${request.requestNumber}`
+                              : ""}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-right text-xs text-muted-foreground">
+                          {formatDisplayDate(request.startDate)}
+                          <span className="mt-0.5 block">
+                            to {formatDisplayDate(request.endDate)}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </HubQueueScroll>
+              {dashboard.pendingLeaveCount >
+              dashboard.pendingLeaveForMe.length ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Showing {dashboard.pendingLeaveForMe.length} of{" "}
+                  {dashboard.pendingLeaveCount}.{" "}
+                  <Link
+                    href="/people/leave#approvals"
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    View all
+                  </Link>
+                </p>
+              ) : null}
+            </HubQueuePanel>
+          ) : null}
 
-            {dashboard.pendingLeaveForMe.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No leave requests are waiting for your decision.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border/70">
-                {dashboard.pendingLeaveForMe.map((request) => (
-                  <li key={request.id}>
-                    <Link
-                      href={`/people/leave/${request.id}`}
-                      className="block py-3 hover:bg-muted/20"
-                    >
-                      <p className="text-sm font-medium">
-                        {request.employeeName} · {request.leaveTypeName}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {formatDisplayDate(request.startDate)} to{" "}
-                        {formatDisplayDate(request.endDate)}
-                        {request.requestNumber
-                          ? ` · ${request.requestNumber}`
-                          : ""}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ) : null}
-
-        {dashboard.canViewContracts ? (
-          <section>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase">
-                <FileSignature className="size-4 text-muted-foreground" />
-                Contracts expiring
-              </h2>
-              <Link
-                href="/contracts?within=90"
-                className="text-xs text-muted-foreground hover:text-foreground"
-              >
-                Contract monitoring
-              </Link>
-            </div>
-
-            {dashboard.contractsExpiring.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No current contracts expire within 90 days.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border/70">
-                {dashboard.contractsExpiring.map((contract) => (
-                  <li key={contract.id}>
-                    <Link
-                      href={`/people/employees/${contract.employeeId}/contracts/${contract.id}`}
-                      className="flex items-start justify-between gap-3 py-3 hover:bg-muted/20"
-                    >
-                      <div>
-                        <p className="text-sm font-medium">
-                          {contract.employeeName}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {contract.positionTitle}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {contract.daysUntilExpiry < 0
-                          ? "Expired"
-                          : `${contract.daysUntilExpiry}d · ${formatDisplayDate(contract.endDate)}`}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ) : null}
-      </div>
-
-      {dashboard.canViewContracts ? (
-        <section className="flex gap-3 text-xs text-muted-foreground">
-          <CalendarClock className="mt-0.5 size-4 shrink-0" />
-          <p>
-            Contract expiry reminders are generated for HR and contract managers
-            when current contracts enter the 30 / 60 / 90-day windows
-            (deduplicated for 14 days).
-          </p>
-        </section>
+          {dashboard.canViewContracts ? (
+            <HubQueuePanel
+              title="Contracts expiring"
+              icon={FileSignature}
+              href="/contracts?within=90"
+              linkLabel="Monitor"
+              count={dashboard.contractsExpiringCount}
+              empty="No current contracts expire within 90 days."
+            >
+              <HubQueueScroll>
+                <ul className="divide-y divide-border/70">
+                  {dashboard.contractsExpiring.map((contract) => {
+                    const urgency = contractUrgency(contract.daysUntilExpiry);
+                    return (
+                      <li key={contract.id}>
+                        <Link
+                          href={`/people/employees/${contract.employeeId}/contracts/${contract.id}`}
+                          className={cn(
+                            "-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-3",
+                            UI_MOTION.interactive,
+                            "hover:bg-muted/40",
+                          )}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                              {contract.employeeName}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {contract.positionTitle}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <Badge variant={urgency.variant}>
+                              {urgency.label}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground">
+                              {formatDisplayDate(contract.endDate)}
+                            </span>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </HubQueueScroll>
+              {dashboard.contractsExpiringCount >
+              dashboard.contractsExpiring.length ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Showing {dashboard.contractsExpiring.length} of{" "}
+                  {dashboard.contractsExpiringCount}.{" "}
+                  <Link
+                    href="/contracts?within=90"
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    View all
+                  </Link>
+                </p>
+              ) : null}
+            </HubQueuePanel>
+          ) : null}
+        </div>
       ) : null}
+
     </PageShell>
-  )
+  );
 }

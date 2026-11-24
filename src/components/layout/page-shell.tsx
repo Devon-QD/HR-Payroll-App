@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -7,7 +7,7 @@ type PageShellProps = {
   /** `md` for detail/forms (max-w-5xl), `lg` for directories/workspaces (max-w-6xl), `xl` for wide monitoring. */
   size?: "md" | "lg" | "xl";
   className?: string;
-};
+} & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
 
 const sizeClass = {
   md: "max-w-5xl",
@@ -19,6 +19,7 @@ export function PageShell({
   children,
   size = "md",
   className,
+  ...props
 }: PageShellProps) {
   return (
     <div
@@ -27,6 +28,7 @@ export function PageShell({
         sizeClass[size],
         className,
       )}
+      {...props}
     >
       {children}
     </div>

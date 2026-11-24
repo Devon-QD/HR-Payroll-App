@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import {
-  getSmtpConfiguration,
+  resolveSmtpConfiguration,
   validateSmtpConfiguration,
 } from "@/src/modules/notifications/services/smtp-config";
 
 export async function getEmailAdministrationData() {
-  const configuration = getSmtpConfiguration();
+  const configuration = await resolveSmtpConfiguration();
   const configurationErrors = validateSmtpConfiguration(configuration);
 
   const [pending, processing, sent, failed, cancelled, recent] =
@@ -68,6 +68,8 @@ export async function getEmailAdministrationData() {
       fromName: configuration.fromName,
       fromEmail: configuration.fromEmail,
       replyTo: configuration.replyTo,
+      source: configuration.source,
+      provider: configuration.provider,
       configurationErrors,
     },
     totals: {

@@ -186,27 +186,21 @@
   @apply text-xs text-muted-foreground;
 }
 
-/* Default for reports / non-payslip print — follow printer tray. */
+/*
+ * Default for reports / non-payslip print — follow printer tray.
+ * Payslip Letter size is set via an inline @page in the print views
+ * (named @page + `page:` causes Chromium to emit a trailing blank page).
+ */
 @page {
   size: auto;
-  margin: 0.5in;
-}
-
-/* Individual payslip: US Letter portrait (8.5in × 11in). */
-@page payslip-letter {
-  size: letter portrait;
-  margin: 0.5in;
-}
-
-/* Batch: two payslips stacked on one Letter sheet. */
-@page payslip-batch-letter {
-  size: letter portrait;
   margin: 0.5in;
 }
 
 @media print {
   html,
   body {
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0;
     padding: 0;
     background: white !important;
@@ -221,7 +215,8 @@
   nav[aria-label="People sections"],
   nav[aria-label="Employee sections"],
   nav[aria-label="Payroll navigation"],
-  nav[aria-label="Administration navigation"] {
+  nav[aria-label="Administration navigation"],
+  [data-sonner-toaster] {
     display: none !important;
   }
 
@@ -233,14 +228,6 @@
 .payslip-print-page {
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
-}
-
-.payslip-print-letter {
-  page: payslip-letter;
-}
-
-.payslip-print-batch-letter {
-  page: payslip-batch-letter;
 }
 
 .payslip-sheet {
@@ -260,6 +247,8 @@
   .payslip-print-batch-letter {
     width: 100%;
     max-width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
     box-sizing: border-box;
     overflow: visible;
   }

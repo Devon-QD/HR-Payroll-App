@@ -1,0 +1,128 @@
+/**
+ * Org-scoped payslip background / watermark appearance (DomainSetting JSON).
+ */
+
+export const PAYSLIP_APPEARANCE_SETTING_CODE = "payroll.payslip.appearance";
+
+export const DEFAULT_PAYSLIP_WATERMARK_SRC = "/branding/payslip-watermark.png";
+
+export const PAYSLIP_WATERMARK_SERVE_PATH =
+  "/payroll/settings/payslip-appearance/watermark";
+
+export const PAYSLIP_WATERMARK_STORAGE_PREFIX = "payslip-branding";
+
+export const PAYSLIP_WATERMARK_MAX_BYTES = 2 * 1024 * 1024;
+
+export const PAYSLIP_WATERMARK_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
+export type PayslipWatermarkMode = "default" | "custom" | "none";
+
+export type PayslipAppearanceSettings = {
+  watermarkMode: PayslipWatermarkMode;
+  customFileName: string | null;
+  customMimeType: string | null;
+  customStorageKey: string | null;
+  /** ISO timestamp — cache-bust for the serve route. */
+  updatedAt: string | null;
+};
+
+export const DEFAULT_PAYSLIP_APPEARANCE: PayslipAppearanceSettings = {
+  watermarkMode: "default",
+  customFileName: null,
+  customMimeType: null,
+  customStorageKey: null,
+  updatedAt: null,
+};
+
+export function parsePayslipAppearanceSettings(
+  value: unknown,
+): PayslipAppearanceSettings {
+  if (!value || typeof value !== "object") {
+    return { ...DEFAULT_PAYSLIP_APPEARANCE };
+  }
+
+  const row = value as Record<string, unknown>;
+  const mode = row.watermarkMode;
+  const watermarkMode: PayslipWatermarkMode =
+    mode === "custom" || mode === "none" || mode === "default"
+      ? mode
+      : "default";
+
+  const customStorageKey =
+    typeof row.customStorageKey === "string" && row.customStorageKey.trim()
+      ? row.customStorageKey.trim()
+      : null;
+  const customFileName =
+    typeof row.customFileName === "string" && row.customFileName.trim()
+      ? row.customFileName.trim()
+      : null;
+  const customMimeType =
+    typeof row.customMimeType === "string" && row.customMimeType.trim()
+      ? row.customMimeType.trim()
+      : null;
+  const updatedAt =
+    typeof row.updatedAt === "string" && row.updatedAt.trim()
+      ? row.updatedAt.trim()
+      : null;
+
+  // Custom mode without a stored file falls back to the packaged default, but
+  // keep any retained upload metadata when the mode is default/none so the
+  // image can be re-enabled without re-uploading.
+  if (watermarkMode === "custom" && !customStorageKey) {
+    return {
+      watermarkMode: "default",
+      customFileName: null,
+      customMimeType: null,
+      customStorageKey: null,
+      updatedAt,
+    };
+  }
+
+  return {
+    watermarkMode,
+    customFileName,
+    customMimeType,
+    customStorageKey,
+    updatedAt,
+  };
+}
+
+/** URL for <img src>, or null when the watermark is turned off. */
+export function resolvePayslipWatermarkSrc(
+  settings: PayslipAppearanceSettings,
+): string | null {
+  if (settings.watermarkMode === "none") {
+    return null;
+  }
+  if (settings.watermarkMode === "custom" && settings.customStorageKey) {
+    const version = settings.updatedAt
+      ? `?v=${encodeURIComponent(settings.updatedAt)}`
+      : "";
+    return `${PAYSLIP_WATERMARK_SERVE_PATH}${version}`;
+  }
+  return DEFAULT_PAYSLIP_WATERMARK_SRC;
+}
+
+export function payslipWatermarkStorageKey(
+  organizationId: string,
+  extension: string,
+): string {
+  const safeExt = extension.replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+  return `${PAYSLIP_WATERMARK_STORAGE_PREFIX}/${organizationId}/watermark.${safeExt}`;
+}
+
+export function extensionForWatermarkMime(mimeType: string): string {
+  switch (mimeType) {
+    case "image/jpeg":
+      return "jpg";
+    case "image/webp":
+      return "webp";
+    case "image/png":
+    default:
+      return "png";
+  }
+}

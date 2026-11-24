@@ -96,9 +96,16 @@ export async function getPayrollReadiness(options?: {
             accountNumberLastFour: true,
             accountHolderName: true,
             accountType: true,
+            routingNumber: true,
+            settlementMethod: true,
             isPrimary: true,
             sortOrder: true,
             financialInstitutionId: true,
+            financialInstitution: {
+              select: {
+                supportsAchCredits: true,
+              },
+            },
           },
         },
         payrollAllocations: {
@@ -199,6 +206,10 @@ export async function getPayrollReadiness(options?: {
         accountNumberLastFour: account.accountNumberLastFour,
         accountHolderName: account.accountHolderName,
         accountType: account.accountType,
+        routingNumber: account.routingNumber,
+        settlementMethod: account.settlementMethod,
+        supportsAchCredits:
+          account.financialInstitution?.supportsAchCredits ?? null,
         isPrimary: account.isPrimary,
         sortOrder: account.sortOrder,
         financialInstitutionId: account.financialInstitutionId,

@@ -4,8 +4,19 @@ import { Hash, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubAttentionStrip,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
+import { formatDisplayDateTime } from "@/src/lib/format";
 import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-sequences";
 import { previewNextReference } from "@/src/modules/admin/lib/numbering-sequence";
@@ -16,6 +27,27 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+type SearchParams = Promise<{
+  filter?: string;
+}>;
+
+type SequenceFilter = "inactive";
+
+function parseFilter(value: string | undefined): SequenceFilter | null {
+  return value === "inactive" ? "inactive" : null;
+}
+
+function sequencesHref(params: { filter?: SequenceFilter | null }): string {
+  const query = new URLSearchParams();
+  if (params.filter) {
+    query.set("filter", params.filter);
+  }
+  const encoded = query.toString();
+  return encoded
+    ? `/administration/numbering-sequences?${encoded}`
+    : "/administration/numbering-sequences";
+}
+
 function label(value: string): string {
   return value
     .replaceAll("_", " ")
@@ -23,179 +55,223 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-export default async function NumberingSequencesPage() {
+function AttentionChip({
+  href,
+  label: chipLabel,
+  count,
+  active = false,
+}: {
+  href: string;
+  label: string;
+  count: number;
+  active?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
+        active
+          ? "border-amber-600/40 bg-amber-500/15 font-medium text-amber-950 dark:text-amber-100"
+          : "border-amber-500/25 bg-background/60 text-amber-950 hover:bg-amber-500/10 dark:text-amber-100",
+      )}
+    >
+      <span>{chipLabel}</span>
+      <span className="tabular-nums opacity-80">{count}</span>
+    </Link>
+  );
+}
+
+export default async function NumberingSequencesPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const filter = parseFilter(params.filter);
   const sequences = await getNumberingSequences();
 
-  const activeCount = sequences.filter((sequence) => sequence.isActive).length;
+  const inactiveSequences = sequences.filter((sequence) => !sequence.isActive);
+  const filteredSequences =
+    filter === "inactive" ? inactiveSequences : sequences;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-4 md:p-6 lg:p-8">
+    <PageShell size="lg">
       <AdministrationNav />
 
       <PageHeader
         title="Numbering Sequences"
-        description="Current prefixes, starting values, number lengths, reset rules and reference previews."
+        description="Prefixes, counters, reset rules, and next-reference previews."
         backHref="/administration"
         backLabel="Administration"
         actions={
-          <Button
-            nativeButton={false}
-            render={<Link href="/administration/numbering-sequences/edit" />}
-          >
-            <Pencil />
-            Edit sequences
-          </Button>
+          <PageActionsEnd>
+            <Button
+              nativeButton={false}
+              render={<Link href="/administration/numbering-sequences/edit" />}
+            >
+              <Pencil />
+              Edit sequences
+            </Button>
+          </PageActionsEnd>
         }
       />
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Configured</p>
-          <p className="mt-1 text-2xl font-semibold">{sequences.length}</p>
-        </div>
+      {inactiveSequences.length > 0 ? (
+        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-medium">Needs attention</span>
+          <AttentionChip
+            href={sequencesHref({
+              filter: filter === "inactive" ? null : "inactive",
+            })}
+            label="Inactive"
+            count={inactiveSequences.length}
+            active={filter === "inactive"}
+          />
+        </HubAttentionStrip>
+      ) : null}
 
-        <div>
-          <p className="text-xs text-muted-foreground">Active</p>
-          <p className="mt-1 text-2xl font-semibold">{activeCount}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Inactive</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {sequences.length - activeCount}
+      {filter ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-sm">
+          <p className="text-muted-foreground">
+            Showing inactive numbering sequences.
           </p>
+          <Link
+            href={sequencesHref({})}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Clear filter
+          </Link>
         </div>
-      </section>
+      ) : null}
 
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <Hash className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
-            Reference sequences
-          </h2>
+      <section aria-labelledby="sequences-heading">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Hash className="size-4 text-muted-foreground" />
+            <h2
+              id="sequences-heading"
+              className="text-sm font-semibold tracking-wide uppercase"
+            >
+              Reference sequences
+            </h2>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {filteredSequences.length}
+            </span>
+          </div>
         </div>
 
-        {sequences.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            No numbering sequences are configured.
-          </p>
+        {filteredSequences.length === 0 ? (
+          <HubEmptyState
+            message={
+              filter
+                ? "No inactive numbering sequences."
+                : "No numbering sequences are configured."
+            }
+          />
         ) : (
-          <div className="divide-y divide-border/70">
-            {sequences.map((sequence) => (
-              <article key={sequence.id} className="py-6">
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-medium">
-                        {label(sequence.sequenceCode)}
-                      </h3>
+          <>
+            <DirectoryMobileList>
+              {filteredSequences.map((sequence) => {
+                const preview = previewNextReference({
+                  currentNumber: sequence.currentNumber,
+                  minimumLength: sequence.minimumLength,
+                  prefix: sequence.prefix,
+                  suffix: sequence.suffix,
+                });
 
-                      <Badge variant="outline">{sequence.sequenceCode}</Badge>
-
+                return (
+                  <DirectoryListCard
+                    key={sequence.id}
+                    href="/administration/numbering-sequences/edit"
+                    title={label(sequence.sequenceCode)}
+                    subtitle={sequence.sequenceCode}
+                    meta={[
+                      `Next ${preview}`,
+                      `Last ${sequence.currentNumber}`,
+                      label(sequence.resetFrequency),
+                      sequence.lastResetAt
+                        ? `Reset ${formatDisplayDateTime(sequence.lastResetAt)}`
+                        : "Never reset",
+                    ].join(" · ")}
+                    badges={
                       <Badge
                         variant={activeStateBadgeVariant(sequence.isActive)}
                       >
                         {sequence.isActive ? "Active" : "Inactive"}
                       </Badge>
-                    </div>
+                    }
+                  />
+                );
+              })}
+            </DirectoryMobileList>
 
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Next reference preview
-                    </p>
-                    <p className="mt-1 font-mono text-lg font-semibold">
-                      {previewNextReference({
+            <DirectoryDesktopOnly>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-3 font-medium">Sequence</th>
+                      <th className="px-3 py-3 font-medium">Next preview</th>
+                      <th className="px-3 py-3 font-medium">Last issued</th>
+                      <th className="px-3 py-3 font-medium">Reset</th>
+                      <th className="px-3 py-3 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {filteredSequences.map((sequence) => {
+                      const preview = previewNextReference({
                         currentNumber: sequence.currentNumber,
                         minimumLength: sequence.minimumLength,
                         prefix: sequence.prefix,
                         suffix: sequence.suffix,
-                      })}
-                    </p>
-                  </div>
+                      });
 
-                  <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        Last issued number
-                      </p>
-                      <p className="mt-1 font-mono text-sm font-medium">
-                        {sequence.currentNumber}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">Prefix</p>
-                      <p className="mt-1 font-mono text-sm font-medium">
-                        {sequence.prefix || "None"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">Suffix</p>
-                      <p className="mt-1 font-mono text-sm font-medium">
-                        {sequence.suffix || "None"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        Minimum length
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {sequence.minimumLength}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        Reset frequency
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {label(sequence.resetFrequency)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        Last reset
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {sequence.lastResetAt
-                          ? sequence.lastResetAt
-                              .toISOString()
-                              .replace("T", " ")
-                              .slice(0, 16)
-                          : "Never"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground">Version</p>
-                      <p className="mt-1 text-sm font-medium">
-                        {sequence.version}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                      return (
+                        <tr key={sequence.id} className="hover:bg-muted/30">
+                          <td className="px-3 py-3">
+                            <p className="font-medium">
+                              {label(sequence.sequenceCode)}
+                            </p>
+                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                              {sequence.sequenceCode}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3 font-mono text-sm font-medium">
+                            {preview}
+                          </td>
+                          <td className="px-3 py-3 font-mono tabular-nums text-muted-foreground">
+                            {sequence.currentNumber}
+                          </td>
+                          <td className="px-3 py-3">
+                            <p className="text-sm">
+                              {label(sequence.resetFrequency)}
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {sequence.lastResetAt
+                                ? formatDisplayDateTime(sequence.lastResetAt)
+                                : "Never"}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3">
+                            <Badge
+                              variant={activeStateBadgeVariant(
+                                sequence.isActive,
+                              )}
+                            >
+                              {sequence.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </DirectoryDesktopOnly>
+          </>
         )}
       </section>
-
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        <p className="text-xs text-muted-foreground">
-          Editing and reset controls are available only after selecting Edit.
-        </p>
-
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link href="/administration/numbering-sequences/edit" />}
-        >
-          <Pencil />
-          Edit sequences
-        </Button>
-      </footer>
-    </div>
+    </PageShell>
   );
 }

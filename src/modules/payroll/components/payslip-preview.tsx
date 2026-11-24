@@ -1,4 +1,4 @@
-import { ChevronLeft, CircleCheck, FileDown, Printer } from "lucide-react";
+import { ChevronLeft, CircleCheck, Printer } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { payslipStatusBadgeVariant } from "@/src/config/ui-colors";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
+import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
   PayslipYtdBreakdown,
@@ -27,9 +28,7 @@ export function PayslipPreviewView({
   backLabel,
   setupHref,
   printHref,
-  printLabel = "Print · Letter",
-  pdfHref,
-  pdfLabel = "Download PDF · Letter",
+  printLabel = PAYSLIP_PRINT_ACTION_LABEL,
   title = "Payslip preview",
   description,
   isOfficial = false,
@@ -48,7 +47,9 @@ export function PayslipPreviewView({
   setupHref?: string;
   printHref: string;
   printLabel?: string;
+  /** @deprecated PDF uses the same print layout (`PayslipDocument`). Ignored. */
   pdfHref?: string;
+  /** @deprecated Ignored — use printLabel. */
   pdfLabel?: string;
   title?: string;
   description?: string;
@@ -75,21 +76,11 @@ export function PayslipPreviewView({
       <Button
         nativeButton={false}
         variant="outline"
-        render={<Link href={printHref} />}
+        render={<Link href={printHref} target="_blank" />}
       >
         <Printer />
         {printLabel}
       </Button>
-      {pdfHref ? (
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<a href={pdfHref} download />}
-        >
-          <FileDown />
-          {pdfLabel}
-        </Button>
-      ) : null}
     </PageActionsEnd>
   );
 
@@ -141,15 +132,21 @@ export function PayslipPreviewView({
         </section>
       ) : null}
 
-      <PayslipDocument
-        payslip={payslip}
-        meta={meta}
-        ytd={ytd}
-        ytdBreakdown={ytdBreakdown}
-        projectedTaxYearPosition={projectedTaxYearPosition}
-        showWarnings={!isOfficial && payslip.warnings.length > 0}
-        isOfficial={isOfficial}
-      />
+      <div className="payslip-print-page payslip-print-letter w-full min-w-0">
+        <div className="mx-auto w-full min-w-0 max-w-[8.5in]">
+          <div className="payslip-sheet min-w-0 overflow-x-auto">
+            <PayslipDocument
+              payslip={payslip}
+              meta={meta}
+              ytd={ytd}
+              ytdBreakdown={ytdBreakdown}
+              projectedTaxYearPosition={projectedTaxYearPosition}
+              showWarnings={!isOfficial && payslip.warnings.length > 0}
+              isOfficial={isOfficial}
+            />
+          </div>
+        </div>
+      </div>
     </>
   );
 

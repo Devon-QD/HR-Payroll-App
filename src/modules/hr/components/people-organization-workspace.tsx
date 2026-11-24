@@ -6,6 +6,7 @@ import { useActionState, useEffect, useMemo, useState } from "react";
 import {
   BriefcaseBusiness,
   Building2,
+  FileText,
   Network,
   Pencil,
   Plus,
@@ -16,7 +17,11 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { FieldHint, FieldLabel, MetaLabel } from "@/src/components/ui/field";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
+import { FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updatePositionReporting,
   type PositionReportingFormState,
@@ -383,6 +388,17 @@ export function PeopleOrganizationWorkspace({
 
             {canManage ? (
               <Button
+                nativeButton={false}
+                variant="outline"
+                render={<Link href="/people/structure/job-descriptions" />}
+              >
+                <FileText />
+                Job descriptions
+              </Button>
+            ) : null}
+
+            {canManage ? (
+              <Button
                 type="button"
                 variant="outline"
                 disabled={departments.length === 0}
@@ -403,42 +419,34 @@ export function PeopleOrganizationWorkspace({
         }
       />
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-5">
-        <div>
-          <MetaLabel>Departments</MetaLabel>
-          <p className="mt-1 text-2xl font-semibold">
-            {chartData.totals.departments}
-          </p>
-        </div>
-
-        <div>
-          <MetaLabel>Positions</MetaLabel>
-          <p className="mt-1 text-2xl font-semibold">
-            {chartData.totals.positions}
-          </p>
-        </div>
-
-        <div>
-          <MetaLabel>Occupied</MetaLabel>
-          <p className="mt-1 text-2xl font-semibold">
-            {chartData.totals.occupiedPositions}
-          </p>
-        </div>
-
-        <div>
-          <MetaLabel>Vacant</MetaLabel>
-          <p className="mt-1 text-2xl font-semibold">
-            {chartData.totals.vacantPositions}
-          </p>
-        </div>
-
-        <div>
-          <MetaLabel>Acting assignments</MetaLabel>
-          <p className="mt-1 text-2xl font-semibold">
-            {chartData.totals.actingAssignments}
-          </p>
-        </div>
-      </section>
+      <HubMetricGrid columns={5}>
+        <HubMetricTile
+          label="Departments"
+          value={chartData.totals.departments}
+          icon={Building2}
+        />
+        <HubMetricTile
+          label="Positions"
+          value={chartData.totals.positions}
+          icon={BriefcaseBusiness}
+        />
+        <HubMetricTile
+          label="Occupied"
+          value={chartData.totals.occupiedPositions}
+          icon={Network}
+        />
+        <HubMetricTile
+          label="Vacant"
+          value={chartData.totals.vacantPositions}
+          icon={BriefcaseBusiness}
+          emphasize
+        />
+        <HubMetricTile
+          label="Acting assignments"
+          value={chartData.totals.actingAssignments}
+          icon={UserPlus}
+        />
+      </HubMetricGrid>
 
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside>

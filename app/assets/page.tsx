@@ -79,7 +79,7 @@ export default async function AssetsPage({
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
   return (
-    <PageShell>
+    <PageShell size="lg">
       <PageHeader
         title="Asset register"
         description="Track company hardware and property, who holds it, and warranty dates."

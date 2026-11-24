@@ -17,8 +17,10 @@ import {
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
 import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
 import {
+  MANUAL_ACCOUNT_PLACEHOLDER,
   normalizeAchAccountType,
   validateAchEmployeeInstructionFields,
+  type BankSettlementMethodCode,
 } from "@/src/modules/payroll/lib/ach-employee-fields";
 
 export type PayrollProfileFormState = {
@@ -51,12 +53,13 @@ type BankAccountInput = {
   branchName: string | null;
   accountNumber: string;
   accountName: string | null;
-  accountType: "SAVINGS" | "CHEQUING";
+  accountType: "SAVINGS" | "CHEQUING" | "OTHER";
   /** ACH ABA / routing when known (optional override of institution codes). */
   routingNumber: string | null;
   amount: number | null;
   percentage: number | null;
   isPrimary: boolean;
+  settlementMethod: BankSettlementMethodCode;
 };
 
 function textValue(formData: FormData, key: string): string {
@@ -112,16 +115,24 @@ function parseBankAccounts(raw: string): BankAccountInput[] | null {
       typeof record.accountName === "string" && record.accountName.trim()
         ? record.accountName.trim()
         : null;
-    const accountType = normalizeAchAccountType(
+    const settlementMethod: BankSettlementMethodCode =
+      record.settlementMethod === "MANUAL" ? "MANUAL" : "ACH";
+    const achAccountType = normalizeAchAccountType(
       typeof record.accountType === "string" ? record.accountType : null,
     );
+    const accountType =
+      achAccountType ??
+      (settlementMethod === "MANUAL" ? ("OTHER" as const) : null);
     if (!accountType) {
       return null;
     }
     const routingNumber =
-      typeof record.routingNumber === "string" && record.routingNumber.trim()
-        ? record.routingNumber.trim()
-        : null;
+      settlementMethod === "MANUAL"
+        ? null
+        : typeof record.routingNumber === "string" &&
+            record.routingNumber.trim()
+          ? record.routingNumber.trim()
+          : null;
     const isPrimary = record.isPrimary === true;
     const rawInstitutionId =
       typeof record.financialInstitutionId === "string"
@@ -166,13 +177,17 @@ function parseBankAccounts(raw: string): BankAccountInput[] | null {
       financialInstitutionId,
       bankName,
       branchName,
-      accountNumber,
+      accountNumber:
+        settlementMethod === "MANUAL" && !accountNumber
+          ? MANUAL_ACCOUNT_PLACEHOLDER
+          : accountNumber,
       accountName,
       accountType,
       routingNumber,
       amount: isPrimary ? null : amount,
       percentage: isPrimary ? null : percentage,
       isPrimary,
+      settlementMethod,
     });
   }
 
@@ -228,6 +243,7 @@ function validateBankAccounts(
       accountHolderName: account.accountName,
       accountType: account.accountType,
       financialInstitutionId: account.financialInstitutionId,
+      settlementMethod: account.settlementMethod,
     });
     if (!ach.ok) {
       return ach.errors[0];
@@ -624,10 +640,12 @@ export async function savePayrollProfile(
                 financialInstitutionId: byId.id,
                 bankName: account.bankName || byId.displayName,
                 routingNumber:
-                  account.routingNumber ||
-                  byId.routingCode ||
-                  byId.achParticipantCode ||
-                  null,
+                  account.settlementMethod === "MANUAL"
+                    ? null
+                    : account.routingNumber ||
+                      byId.routingCode ||
+                      byId.achParticipantCode ||
+                      null,
               };
             }
 
@@ -647,10 +665,12 @@ export async function savePayrollProfile(
                 financialInstitutionId: byCatalog.id,
                 bankName: account.bankName || byCatalog.displayName,
                 routingNumber:
-                  account.routingNumber ||
-                  byCatalog.routingCode ||
-                  byCatalog.achParticipantCode ||
-                  null,
+                  account.settlementMethod === "MANUAL"
+                    ? null
+                    : account.routingNumber ||
+                      byCatalog.routingCode ||
+                      byCatalog.achParticipantCode ||
+                      null,
               };
             }
 

@@ -1,8 +1,13 @@
-import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubPanel,
+  HubShortcutGrid,
+  HubShortcutLink,
+} from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -47,22 +52,18 @@ export function ReportsHub({
         description="Operational reports across payroll, people, and administration. Posted payroll totals use frozen payslip snapshots only."
       />
 
-      <section className="mb-8 rounded-lg border border-border/70 bg-muted/20 px-4 py-4 text-sm text-muted-foreground">
+      <HubPanel className="text-sm text-muted-foreground">
         <p>
-          Route pattern: existing payroll analytics live under{" "}
-          <code className="text-foreground">/payroll/reports/…</code>; new
-          cross-module reports use{" "}
+          Reports are grouped by area under{" "}
           <code className="text-foreground">/reports/payroll/…</code> and{" "}
           <code className="text-foreground">/reports/people/…</code>. Each report
           supports CSV and styled XLSX download; audit export is on the
           administration audit trail.
         </p>
-      </section>
+      </HubPanel>
 
       {accessible.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          No reports are available for your role.
-        </p>
+        <HubEmptyState message="No reports are available for your role." />
       ) : (
         CATEGORY_ORDER.map((category) => {
           const reports = grouped[category];
@@ -71,33 +72,24 @@ export function ReportsHub({
           }
 
           return (
-            <section key={category} className="mb-10">
-              <div className="mb-4 flex items-center gap-2">
-                <ClipboardList className="size-4 text-muted-foreground" />
-                <SectionHeading>{REPORT_CATEGORY_LABELS[category]}</SectionHeading>
+            <section key={category} className="space-y-4">
+              <div className="flex items-center gap-2">
+                <SectionHeading icon={ClipboardList}>
+                  {REPORT_CATEGORY_LABELS[category]}
+                </SectionHeading>
               </div>
 
-              <div className="divide-y divide-border/70">
-                {reports.map((report) => {
-                  const Icon = report.icon;
-
-                  return (
-                    <Link
-                      key={report.id}
-                      href={report.href}
-                      className="flex gap-4 py-5 transition-colors hover:bg-muted/30"
-                    >
-                      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <div className="min-w-0">
-                        <p className="font-medium">{report.title}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {report.description}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
+              <HubShortcutGrid>
+                {reports.map((report) => (
+                  <HubShortcutLink
+                    key={report.id}
+                    href={report.href}
+                    label={report.title}
+                    description={report.description}
+                    icon={report.icon}
+                  />
+                ))}
+              </HubShortcutGrid>
             </section>
           );
         })

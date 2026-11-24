@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +14,7 @@ import {
   submitEmployeeFileUpdateRequest,
   type FileUpdateRequestActionState,
 } from "@/src/modules/hr/actions/manage-employee-file-update-requests";
+import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
 import type { EmployeeFileUpdateRequestItem } from "@/src/modules/hr/data/get-employee-file-update-requests";
 
 const initialState: FileUpdateRequestActionState = {
@@ -20,21 +23,45 @@ const initialState: FileUpdateRequestActionState = {
 };
 
 function useActionToast(state: FileUpdateRequestActionState) {
+  const router = useRouter();
+
   useEffect(() => {
     if (state.status === "success" && state.message) {
       toast.success(state.message);
+      router.refresh();
     }
     if (state.status === "error" && state.message) {
       toast.error(state.message);
     }
-  }, [state]);
+  }, [state, router]);
 }
 
 function formatDate(value: string): string {
   return formatDisplayDate(value);
 }
 
-export function QualificationUpdateRequestForm() {
+function requestTypeLabel(requestType: string): string {
+  switch (requestType) {
+    case "QUALIFICATION_UPDATE":
+      return "Qualification";
+    case "COPY_OF_ID":
+      return "Copy of ID";
+    case "BIRTH_CERTIFICATE":
+      return "Birth certificate";
+    case "CREDENTIAL":
+      return "Credential";
+    case "TRAINING":
+      return "Training";
+    default:
+      return "Other";
+  }
+}
+
+export function QualificationUpdateRequestForm({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   const [state, action, pending] = useActionState(
     submitEmployeeFileUpdateRequest,
     initialState,
@@ -43,13 +70,17 @@ export function QualificationUpdateRequestForm() {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wide uppercase">
-        Complete your file
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        Request an HR update and optionally attach a supporting document. You
-        cannot edit file records yourself.
-      </p>
+      {embedded ? null : (
+        <>
+          <h2 className="text-sm font-semibold tracking-wide uppercase">
+            Complete your file
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Request an HR update and optionally attach a supporting document. You
+            cannot edit file records yourself.
+          </p>
+        </>
+      )}
       <form action={action} className="grid max-w-xl gap-3">
         <div className="space-y-1.5">
           <label className="text-sm font-medium" htmlFor="requestType">
@@ -120,10 +151,12 @@ export function EmployeeFileUpdateRequestsList({
   requests,
   canManage = false,
   employeeId,
+  heading = "File update requests",
 }: {
   requests: EmployeeFileUpdateRequestItem[];
   canManage?: boolean;
   employeeId: string;
+  heading?: string;
 }) {
   if (requests.length === 0) {
     return null;
@@ -131,9 +164,12 @@ export function EmployeeFileUpdateRequestsList({
 
   return (
     <section>
-      <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
-        File update requests
-      </h2>
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-semibold tracking-wide uppercase">
+          {heading}
+        </h2>
+        <p className="text-xs text-muted-foreground">{requests.length}</p>
+      </div>
       <div className="divide-y divide-border/70">
         {requests.map((request) => (
           <UpdateRequestRow
@@ -161,40 +197,75 @@ function UpdateRequestRow({
     resolveQualificationUpdateRequest,
     initialState,
   );
+  const [previewOpen, setPreviewOpen] = useState(false);
   useActionToast(state);
 
   return (
-    <article className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
+    <article className="flex items-center justify-between gap-3 py-2">
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium">{request.title}</p>
-          <Badge
-            variant={request.status === "OPEN" ? "warning" : "secondary"}
-          >
-            {request.status === "OPEN" ? "Open" : "Resolved"}
+          {request.downloadHref ? (
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="truncate text-left text-sm font-medium underline-offset-2 hover:underline"
+            >
+              {request.title}
+            </button>
+          ) : (
+            <p className="truncate text-sm font-medium">{request.title}</p>
+          )}
+          <Badge variant={request.status === "OPEN" ? "warning" : "secondary"}>
+            {request.status === "OPEN" ? "Awaiting approval" : "Resolved"}
           </Badge>
         </div>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {requestTypeLabel(request.requestType)}
+          {request.fileName ? ` · ${request.fileName}` : ""}
+          {` · ${formatDate(request.createdAt)}`}
+          {request.resolvedAt ? ` · Resolved ${formatDate(request.resolvedAt)}` : ""}
+        </p>
         {request.note ? (
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
             {request.note}
           </p>
         ) : null}
-        <p className="text-xs text-muted-foreground">
-          Submitted {formatDate(request.createdAt)}
-          {request.resolvedAt
-            ? ` · Resolved ${formatDate(request.resolvedAt)}`
-            : ""}
-        </p>
       </div>
-      {canManage && request.status === "OPEN" ? (
-        <form action={action}>
-          <input type="hidden" name="requestId" value={request.id} />
-          <input type="hidden" name="employeeId" value={employeeId} />
-          <Button type="submit" size="sm" variant="outline" disabled={pending}>
-            Mark resolved
-          </Button>
-        </form>
-      ) : null}
+      <div className="flex shrink-0 items-center gap-2">
+        {request.downloadHref ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="text-xs font-medium underline underline-offset-2"
+            >
+              View
+            </button>
+            <Link
+              href={request.downloadHref}
+              className="text-xs font-medium underline underline-offset-2"
+            >
+              Download
+            </Link>
+          </>
+        ) : null}
+        {canManage && request.status === "OPEN" ? (
+          <form action={action}>
+            <input type="hidden" name="requestId" value={request.id} />
+            <input type="hidden" name="employeeId" value={employeeId} />
+            <Button type="submit" size="sm" disabled={pending}>
+              {request.hasAttachment ? "Approve" : "Mark resolved"}
+            </Button>
+          </form>
+        ) : null}
+      </div>
+      <EmployeeFileDocumentPreview
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title={request.title}
+        subtitle={request.fileName}
+        downloadHref={request.downloadHref}
+      />
     </article>
   );
 }

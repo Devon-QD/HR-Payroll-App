@@ -3,13 +3,12 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   FolderOpen,
-  History,
   FileSignature,
   FileText,
   KeyRound,
   Mail,
   Pencil,
-  ScrollText,
+  Plus,
   UserPlus,
   UserRound,
   Users,
@@ -33,8 +32,8 @@ import type {
   SelfServiceSupervisorSummary,
   SelfServiceVacationForfeitureWarning,
 } from "@/src/modules/hr/data/get-self-service-profile-extras";
+import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import { EmployeeEntityNav } from "./employee-entity-nav";
-import { MePageHeader } from "./me-page-header";
 import { PeoplePageHeader } from "./people-page-header";
 import {
   EmployeeFileCompletenessBar,
@@ -141,6 +140,13 @@ function formatSupervisorValue(
   return "Not assigned";
 }
 
+function formatLeaveQuantity(value: string): string {
+  return new Intl.NumberFormat("en-TT", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(Number(value));
+}
+
 function CurrentContractSection({
   contract,
   heading,
@@ -154,6 +160,8 @@ function CurrentContractSection({
   showContractsButton: boolean;
   contractsButtonLabel: string;
 }) {
+  const probation = resolveProbationStatus(contract?.probationEndDate ?? null);
+
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -180,40 +188,72 @@ function CurrentContractSection({
           No current employment contract is recorded.
         </p>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
-          <Detail
-            labelText="Start date"
-            value={formatDisplayDate(contract.startDate)}
-          />
-          <Detail
-            labelText="End date"
-            value={
-              contract.endDate
-                ? formatDisplayDate(contract.endDate)
-                : "No end date"
-            }
-          />
-          <Detail
-            labelText="Base salary"
-            value={formatMoney(contract.baseSalary, {
-              currency: contract.currency,
-            })}
-          />
-          {contract.allowances.length === 0 ? (
-            <Detail labelText="Allowances" value="None" />
-          ) : (
-            contract.allowances.map((allowance) => (
-              <Detail
-                key={allowance.id}
-                labelText={`${allowance.categoryName} (${label(allowance.frequency)}${
-                  allowance.isTaxable ? ", taxable" : ""
-                })`}
-                value={formatMoney(allowance.amount, {
-                  currency: contract.currency,
-                })}
-              />
-            ))
-          )}
+        <div className="space-y-5">
+          {(probation.phase === "active" ||
+            probation.phase === "upcoming" ||
+            probation.phase === "ended") &&
+          probation.label ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={
+                  probation.phase === "ended" ? "outline" : "warning"
+                }
+              >
+                {probation.label}
+              </Badge>
+              {contract.probationEndDate ? (
+                <span className="text-xs text-muted-foreground">
+                  Probation ends{" "}
+                  {formatDisplayDate(contract.probationEndDate)}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Detail labelText="Position" value={contract.positionTitle} />
+            <Detail
+              labelText="Start date"
+              value={formatDisplayDate(contract.startDate)}
+            />
+            <Detail
+              labelText="End date"
+              value={
+                contract.endDate
+                  ? formatDisplayDate(contract.endDate)
+                  : "No end date"
+              }
+            />
+            <Detail
+              labelText="Probation end"
+              value={
+                contract.probationEndDate
+                  ? formatDisplayDate(contract.probationEndDate)
+                  : "No probation period"
+              }
+            />
+            <Detail
+              labelText="Base salary"
+              value={formatMoney(contract.baseSalary, {
+                currency: contract.currency,
+              })}
+            />
+            {contract.allowances.length === 0 ? (
+              <Detail labelText="Allowances" value="None" />
+            ) : (
+              contract.allowances.map((allowance) => (
+                <Detail
+                  key={allowance.id}
+                  labelText={`${allowance.categoryName} (${label(allowance.frequency)}${
+                    allowance.isTaxable ? ", taxable" : ""
+                  })`}
+                  value={formatMoney(allowance.amount, {
+                    currency: contract.currency,
+                  })}
+                />
+              ))
+            )}
+          </div>
         </div>
       )}
     </section>
@@ -644,13 +684,133 @@ export function EmployeeProfile({
         contract={employee.currentContract}
         heading={isSelfService ? "My current contract" : "Current contract"}
         contractsHref={contractsHref}
-        showContractsButton={
-          (isSelfService || canManage) && showSectionNavButtons
-        }
+        showContractsButton={isSelfService || showSectionNavButtons}
         contractsButtonLabel={
           isSelfService ? "View all contracts" : "Contracts"
         }
       />
+
+      {isSelfService && fullEmployee ? (
+        <section>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="size-4 text-muted-foreground" />
+              <SectionHeading>Leave on current contract</SectionHeading>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                nativeButton={false}
+                size="sm"
+                variant="outline"
+                render={<Link href="/me/leave" />}
+              >
+                View leave
+              </Button>
+              {canRequestLeave ? (
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  render={<Link href="/me/leave/new" />}
+                >
+                  <Plus />
+                  Request leave
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          {vacationForfeitureWarning ? (
+            <PageAlert
+              severity={
+                vacationForfeitureWarning.isUrgent ? "critical" : "warning"
+              }
+              title="Mandatory vacation cannot roll over"
+              className="mb-4"
+            >
+              <p>{vacationForfeitureWarning.message}</p>
+            </PageAlert>
+          ) : null}
+
+          {leaveBalances.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No leave balances are on your current employment contract yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead className="border-b border-border text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2.5 font-medium">Leave type</th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Entitlement
+                    </th>
+                    <th className="px-3 py-2.5 text-right font-medium">
+                      Available
+                    </th>
+                    <th className="px-3 py-2.5 font-medium">Cycle ends</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {leaveBalances.map((balance) => (
+                    <tr key={`${balance.leaveTypeCode}-${balance.cycleEnd}`}>
+                      <td className="px-3 py-2.5">
+                        <span className="font-medium">
+                          {balance.leaveTypeName}
+                        </span>
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          {balance.leaveTypeCode}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">
+                        {formatLeaveQuantity(balance.entitlement)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                        {formatLeaveQuantity(balance.availableBalance)}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-muted-foreground">
+                        {formatDisplayDate(balance.cycleEnd)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {isSelfService && mostRecentPayslipHref ? (
+        <section>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Wallet className="size-4 text-muted-foreground" />
+              <SectionHeading>Payslip</SectionHeading>
+            </div>
+            {payslipHistoryHref ? (
+              <Button
+                nativeButton={false}
+                size="sm"
+                variant="outline"
+                render={<Link href={payslipHistoryHref} />}
+              >
+                Payslip history
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Most recent:{" "}
+            <Link
+              href={mostRecentPayslipHref}
+              className="font-medium text-foreground underline-offset-2 hover:underline"
+            >
+              {mostRecentPayslipPeriodLabel ?? "Open payslip"}
+            </Link>
+            {mostRecentPayslipIsPosted ? null : (
+              <span className="text-muted-foreground"> · live preview</span>
+            )}
+          </p>
+        </section>
+      ) : null}
 
       {!isSelfService ? (
         <footer className="border-t border-border pt-5">

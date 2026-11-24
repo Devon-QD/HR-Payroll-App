@@ -127,6 +127,8 @@ export type PayrollBankAccountRecord = {
   verifiedAt?: string | null;
   dataSource?: string | null;
   routingNumber?: string | null;
+  /** ACH (default) or MANUAL — manual skips ACH export and routing rules. */
+  settlementMethod?: "ACH" | "MANUAL" | null;
 };
 
 export type PayrollBankAccountHistoryRecord = {

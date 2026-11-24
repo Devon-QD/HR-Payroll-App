@@ -5,6 +5,11 @@ import { CalendarDays, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { getLeaveTypes } from "@/src/modules/hr/data/get-leave-types";
@@ -37,26 +42,25 @@ export default async function LeaveTypesPage() {
         }
       />
 
-      <section className="grid gap-8 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Leave types</p>
-          <p className="mt-1 text-2xl font-semibold">{leaveTypes.length}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Active</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {leaveTypes.filter((leaveType) => leaveType.isActive).length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Requires balance</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {leaveTypes.filter((leaveType) => leaveType.requiresBalance).length}
-          </p>
-        </div>
-      </section>
+      <HubMetricGrid columns={3}>
+        <HubMetricTile
+          label="Leave types"
+          value={leaveTypes.length}
+          icon={CalendarDays}
+        />
+        <HubMetricTile
+          label="Active"
+          value={leaveTypes.filter((leaveType) => leaveType.isActive).length}
+          icon={ShieldCheck}
+        />
+        <HubMetricTile
+          label="Requires balance"
+          value={
+            leaveTypes.filter((leaveType) => leaveType.requiresBalance).length
+          }
+          icon={FileCheck2}
+        />
+      </HubMetricGrid>
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -67,9 +71,7 @@ export default async function LeaveTypesPage() {
         </div>
 
         {leaveTypes.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">
-            No leave types have been configured.
-          </p>
+          <HubEmptyState message="No leave types have been configured." />
         ) : (
           <div className="divide-y divide-border/70">
             {leaveTypes.map((leaveType) => (

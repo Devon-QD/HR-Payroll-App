@@ -1,16 +1,19 @@
-"use client";
-
-import Link from "next/link";
-import { useState } from "react";
-
 import { Badge } from "@/components/ui/badge";
+import {
+  DirectoryDesktopOnly,
+  DirectoryListCard,
+  DirectoryMobileList,
+  HubEmptyState,
+} from "@/src/components/layout/hub-ui";
 import {
   activeStateBadgeVariant,
   employmentContractStatusBadgeVariant,
 } from "@/src/config/ui-colors";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import type { EmploymentContractListRecord } from "@/src/modules/hr/data/get-employment-contracts";
-import { isPreviousEmploymentContract } from "@/src/modules/hr/lib/previous-employment-contract";
+import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
+import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
+import { isLiveCurrentEmploymentContract, isScheduledEmploymentContract } from "@/src/modules/hr/lib/should-auto-expire-employment-contract";
 
 function label(value: string): string {
   return value
@@ -19,160 +22,199 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function formatCollectedAt(value: string | null): string | null {
-  if (!value) {
+function money(value: string, currency: string): string {
+  return formatMoney(value, { currency });
+}
+
+function ContractStatusBadges({
+  contract,
+}: {
+  contract: EmploymentContractListRecord;
+}) {
+  const isLiveCurrent = isLiveCurrentEmploymentContract({
+    status: contract.status,
+    isCurrent: contract.isCurrent,
+  });
+  const isScheduled = isScheduledEmploymentContract({
+    status: contract.status,
+    isCurrent: contract.isCurrent,
+    startDate: contract.startDate,
+  });
+  const probation = resolveProbationStatus(contract.probationEndDate);
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <Badge
+        variant={
+          isLiveCurrent
+            ? activeStateBadgeVariant(true)
+            : employmentContractStatusBadgeVariant(
+                isScheduled ? "APPROVED" : contract.status,
+              )
+        }
+      >
+        {isLiveCurrent
+          ? "Current"
+          : isScheduled
+            ? "Scheduled"
+            : label(contract.status)}
+      </Badge>
+      {probation.phase === "active" || probation.phase === "upcoming" ? (
+        <Badge variant="outline">{probation.label}</Badge>
+      ) : null}
+      {probation.phase === "ended" && isLiveCurrent ? (
+        <Badge variant="outline">Probation ended</Badge>
+      ) : null}
+    </div>
+  );
+}
+
+function allowanceAmount(
+  contract: EmploymentContractListRecord,
+  categoryName: string,
+): string | null {
+  const matches = contract.allowanceItems.filter(
+    (allowance) => allowance.categoryName === categoryName,
+  );
+
+  if (matches.length === 0) {
     return null;
   }
 
-  return formatDisplayDate(value);
-}
-
-function ContractRow({
-  contract,
-  employeeId,
-}: {
-  contract: EmploymentContractListRecord;
-  employeeId: string;
-}) {
-  const collectedLabel = formatCollectedAt(contract.collectedAt);
-
-  return (
-    <Link
-      href={`/people/employees/${employeeId}/contracts/${contract.id}`}
-      className="grid gap-5 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_11rem]"
-    >
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium">{contract.jobTitle}</p>
-
-          <Badge
-            variant={
-              contract.isCurrent
-                ? activeStateBadgeVariant(true)
-                : employmentContractStatusBadgeVariant(contract.status)
-            }
-          >
-            {contract.isCurrent ? "Current" : label(contract.status)}
-          </Badge>
-
-          <Badge variant="outline">{label(contract.changeType)}</Badge>
-
-          {collectedLabel ? <Badge variant="secondary">Collected</Badge> : null}
-        </div>
-
-        <p className="mt-1 font-mono text-xs text-muted-foreground">
-          {contract.contractNumber ?? "No contract number"}
-        </p>
-      </div>
-
-      <div>
-        <p className="text-xs text-muted-foreground">Period</p>
-        <p className="mt-1 text-sm font-medium">
-          {formatDisplayDate(contract.startDate)}
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          to{" "}
-          {contract.endDate
-            ? formatDisplayDate(contract.endDate)
-            : "No end date"}
-        </p>
-      </div>
-
-      <div>
-        <p className="text-xs text-muted-foreground">Base salary</p>
-        <p className="mt-1 text-sm font-medium">
-          {formatMoney(contract.baseSalary, {
-            currency: contract.currency,
-          })}
-        </p>
-      </div>
-    </Link>
-  );
+  return matches
+    .map((allowance) => {
+      const amount = money(allowance.amount, contract.currency);
+      return allowance.frequency !== "MONTHLY"
+        ? `${amount} · ${label(allowance.frequency)}`
+        : amount;
+    })
+    .join(", ");
 }
 
 export function EmployeeContractHistoryPanel({
   employeeId,
   contracts,
+  emptyMessage = "No employment contracts yet. Create a contract to start this person’s history.",
 }: {
   employeeId: string;
   contracts: EmploymentContractListRecord[];
+  emptyMessage?: string;
 }) {
-  const [tab, setTab] = useState<"current" | "previous">("current");
+  if (contracts.length === 0) {
+    return <HubEmptyState message={emptyMessage} />;
+  }
 
-  const peers = contracts.map((contract) => ({
-    id: contract.id,
-    sourceContractId: contract.sourceContractId,
-    changeType: contract.changeType,
-  }));
-
-  const currentContracts = contracts.filter((contract) => contract.isCurrent);
-  const previousContracts = contracts.filter((contract) =>
-    isPreviousEmploymentContract(contract, peers),
-  );
-
-  const visible = tab === "current" ? currentContracts : previousContracts;
+  const allowanceHeadings = Array.from(
+    new Set(
+      contracts.flatMap((contract) =>
+        contract.allowanceItems.map((allowance) => allowance.categoryName),
+      ),
+    ),
+  ).sort((left, right) => left.localeCompare(right));
 
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
-          Contracts
-        </h2>
+      <DirectoryMobileList>
+        {contracts.map((contract) => {
+          const href = `/people/employees/${employeeId}/contracts/${contract.id}`;
 
-        <div
-          className="flex gap-1 border-b border-border"
-          role="tablist"
-          aria-label="Contract history views"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "current"}
-            className={`border-b-2 px-3 py-2 text-sm transition-colors ${
-              tab === "current"
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setTab("current")}
-          >
-            Current
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "previous"}
-            className={`border-b-2 px-3 py-2 text-sm transition-colors ${
-              tab === "previous"
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setTab("previous")}
-          >
-            Previous contracts
-            {previousContracts.length > 0
-              ? ` (${previousContracts.length})`
-              : ""}
-          </button>
-        </div>
-      </div>
-
-      {visible.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
-          {tab === "current"
-            ? "No current employment contract."
-            : "No previous contracts. Completed terms (expired, terminated, or renewed) appear here. Amendments stay under version history on the current contract."}
-        </p>
-      ) : (
-        <div className="divide-y divide-border/70">
-          {visible.map((contract) => (
-            <ContractRow
+          return (
+            <DirectoryListCard
               key={contract.id}
-              contract={contract}
-              employeeId={employeeId}
+              href={href}
+              title={contract.jobTitle}
+              subtitle={[
+                formatDisplayDate(contract.startDate),
+                contract.endDate
+                  ? formatDisplayDate(contract.endDate)
+                  : "No end date",
+              ].join(" · ")}
+              meta={[
+                `${money(contract.baseSalary, contract.currency)} base`,
+                ...contract.allowanceItems.map(
+                  (allowance) =>
+                    `${allowance.categoryName} ${money(allowance.amount, contract.currency)}`,
+                ),
+              ].join(" · ")}
+              badges={<ContractStatusBadges contract={contract} />}
             />
-          ))}
+          );
+        })}
+      </DirectoryMobileList>
+
+      <DirectoryDesktopOnly>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-3 py-3 font-medium">Position</th>
+                <th className="px-3 py-3 font-medium">Start date</th>
+                <th className="px-3 py-3 font-medium">End date</th>
+                <th className="px-3 py-3 font-medium">Probation</th>
+                <th className="px-3 py-3 font-medium">Base salary</th>
+                {allowanceHeadings.length === 0 ? (
+                  <th className="px-3 py-3 font-medium">Allowances</th>
+                ) : (
+                  allowanceHeadings.map((heading) => (
+                    <th key={heading} className="px-3 py-3 font-medium">
+                      {heading}
+                    </th>
+                  ))
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {contracts.map((contract) => {
+                const href = `/people/employees/${employeeId}/contracts/${contract.id}`;
+
+                return (
+                  <EmployeeDirectoryRow
+                    key={contract.id}
+                    href={href}
+                    label={`View ${contract.jobTitle}`}
+                  >
+                    <td className="px-3 py-4">
+                      <span className="font-medium group-hover:underline">
+                        {contract.jobTitle}
+                      </span>
+                      <div className="mt-1">
+                        <ContractStatusBadges contract={contract} />
+                      </div>
+                    </td>
+                    <td className="px-3 py-4">
+                      {formatDisplayDate(contract.startDate)}
+                    </td>
+                    <td className="px-3 py-4">
+                      {contract.endDate
+                        ? formatDisplayDate(contract.endDate)
+                        : "No end date"}
+                    </td>
+                    <td className="px-3 py-4">
+                      {contract.probationEndDate
+                        ? formatDisplayDate(contract.probationEndDate)
+                        : "—"}
+                    </td>
+                    <td className="px-3 py-4">
+                      {money(contract.baseSalary, contract.currency)}
+                    </td>
+                    {allowanceHeadings.length === 0 ? (
+                      <td className="px-3 py-4 text-muted-foreground">None</td>
+                    ) : (
+                      allowanceHeadings.map((heading) => (
+                        <td key={heading} className="px-3 py-4">
+                          {allowanceAmount(contract, heading) ?? (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </td>
+                      ))
+                    )}
+                  </EmployeeDirectoryRow>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      )}
+      </DirectoryDesktopOnly>
     </section>
   );
 }

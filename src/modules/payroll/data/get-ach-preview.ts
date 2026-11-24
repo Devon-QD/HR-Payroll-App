@@ -6,6 +6,7 @@ import { getAchParticipantBanks } from "@/src/modules/payroll/data/get-ach-parti
 import {
   type AchPreviewPageData,
 } from "@/src/modules/payroll/data/ach-preview-types";
+import { isOutsideAchSettlement } from "@/src/modules/payroll/lib/ach-employee-fields";
 import { createConfiguredPrefixSequenceGenerator } from "@/src/modules/payroll/lib/ach/ach-trace-generator";
 import {
   assembleAchValidationSummary,
@@ -26,12 +27,30 @@ function moneyValue(value: { toString(): string } | number): number {
   return Number(value.toString());
 }
 
+export type AchPreviewLoadResult =
+  | { status: "ok"; data: AchPreviewPageData }
+  | { status: "not_found" }
+  | {
+      status: "not_posted";
+      payRunId: string;
+      runNumber: string;
+      runStatus: string;
+      periodName: string;
+    };
+
 export async function getAchPreviewPageData(
   payRunId: string,
 ): Promise<AchPreviewPageData | null> {
+  const result = await loadAchPreviewPage(payRunId);
+  return result.status === "ok" ? result.data : null;
+}
+
+export async function loadAchPreviewPage(
+  payRunId: string,
+): Promise<AchPreviewLoadResult> {
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
-    return null;
+    return { status: "not_found" };
   }
 
   const run = await prisma.payRun.findFirst({
@@ -66,6 +85,7 @@ export async function getAchPreviewPageData(
                   accountType: true,
                   routingNumber: true,
                   accountHolderName: true,
+                  settlementMethod: true,
                   financialInstitution: {
                     select: {
                       routingCode: true,
@@ -81,8 +101,18 @@ export async function getAchPreviewPageData(
     },
   });
 
-  if (!run || !isPayRunPosted(run.status)) {
-    return null;
+  if (!run) {
+    return { status: "not_found" };
+  }
+
+  if (!isPayRunPosted(run.status)) {
+    return {
+      status: "not_posted",
+      payRunId: run.id,
+      runNumber: run.runNumber,
+      runStatus: run.status,
+      periodName: run.payrollPeriod.name,
+    };
   }
 
   await invalidateAchBatchesIfPayrollChanged({
@@ -139,6 +169,28 @@ export async function getAchPreviewPageData(
       ]),
   );
 
+  // Snapshots prepared before settlementMethod was persisted may leave MANUAL
+  // FIXED lines unlinked — resolve by the employee's live MANUAL destinations.
+  const employeeIds = [
+    ...new Set(run.payrollPayments.map((payment) => payment.employeeId)),
+  ];
+  const manualBanks = await prisma.employeeBankAccount.findMany({
+    where: {
+      organizationId: run.organizationId,
+      employeeId: { in: employeeIds },
+      isActive: true,
+      archivedAt: null,
+      settlementMethod: "MANUAL",
+    },
+    select: { employeeId: true, bankName: true },
+  });
+  const manualBanksByEmployee = new Map<string, Set<string>>();
+  for (const account of manualBanks) {
+    const set = manualBanksByEmployee.get(account.employeeId) ?? new Set();
+    set.add(account.bankName.trim().toLowerCase());
+    manualBanksByEmployee.set(account.employeeId, set);
+  }
+
   const candidates: AchCandidateRow[] = [];
   let sequence = 0;
   for (const payment of run.payrollPayments) {
@@ -151,13 +203,29 @@ export async function getAchPreviewPageData(
         accountNumber = null;
       }
       const bank = allocation.employeeBankAccount;
-      const routing = resolveFirstCitizensAbaNumber({
-        routingNumber: bank?.routingNumber,
-        routingCode: bank?.financialInstitution?.routingCode,
-        institutionDisplayName: bank?.financialInstitution?.displayName,
+      const isManualSettlement = isOutsideAchSettlement({
+        linkedSettlementMethod: bank?.settlementMethod ?? null,
+        accountNumber,
         bankName: allocation.bankName,
+        manualBankNames: manualBanksByEmployee.get(payment.employeeId),
       });
+      const routing = isManualSettlement
+        ? null
+        : resolveFirstCitizensAbaNumber({
+            routingNumber: bank?.routingNumber,
+            routingCode: bank?.financialInstitution?.routingCode,
+            institutionDisplayName: bank?.financialInstitution?.displayName,
+            bankName: allocation.bankName,
+          });
       const exclusion = exclusionByAllocationId.get(allocation.id);
+      const excludedFromBatch = exclusion?.excludedFromExport ?? false;
+      // Manual destinations are paid outside the bank file — keep them visible
+      // but never validate/export them as ACH credits.
+      const excluded = excludedFromBatch || isManualSettlement;
+      const exclusionReason = isManualSettlement
+        ? (exclusion?.exclusionReason ??
+          "Paid outside ACH (manual settlement)")
+        : (exclusion?.exclusionReason ?? null);
       candidates.push({
         sequence,
         employeeId: payment.employeeId,
@@ -165,7 +233,7 @@ export async function getAchPreviewPageData(
         employeeName: payment.payslip.employeeName,
         bankName: allocation.bankName,
         routingNumber: routing || null,
-        accountNumber,
+        accountNumber: isManualSettlement ? null : accountNumber,
         accountNumberMasked: allocation.accountNumberMasked,
         accountType: bank?.accountType ?? allocation.accountType,
         paymentType: null,
@@ -173,8 +241,9 @@ export async function getAchPreviewPageData(
           allocation.beneficiaryName ?? bank?.accountHolderName ?? null,
         amount: moneyValue(allocation.amount),
         currencyCode: allocation.currencyCode || run.currency,
-        excluded: exclusion?.excludedFromExport ?? false,
-        exclusionReason: exclusion?.exclusionReason ?? null,
+        excluded,
+        exclusionReason,
+        settlementMethod: isManualSettlement ? "MANUAL" : "ACH",
         traceNumber: frozenTraceByAllocationId.get(allocation.id) ?? null,
       });
     }
@@ -215,30 +284,33 @@ export async function getAchPreviewPageData(
   const latest = latestAfter;
 
   return {
-    payRunId: run.id,
-    runNumber: run.runNumber,
-    status: run.status,
-    periodName: run.payrollPeriod.name,
-    paymentDate,
-    currencyCode: run.currency,
-    settingsEnabled: settings.enabled,
-    forceLegacyTransactionCode:
-      settings.transactionCodePolicy === "FORCE_LEGACY_CODE",
-    latestBatch: latest
-      ? {
-          id: latest.id,
-          batchNumber: latest.batchNumber,
-          status: latest.status,
-          fileName: latest.fileName,
-          bankValidationStatus: latest.bankValidationStatus,
-          fcbErrorMessage: latest.fcbErrorMessage,
-          exportFormat: latest.exportFormat,
-          downloadHref:
-            latest.fileStorageKey && latest.status !== "INVALIDATED"
-              ? `/payroll/runs/${run.id}/payments/${latest.id}/download`
-              : null,
-        }
-      : null,
-    validation,
+    status: "ok",
+    data: {
+      payRunId: run.id,
+      runNumber: run.runNumber,
+      status: run.status,
+      periodName: run.payrollPeriod.name,
+      paymentDate,
+      currencyCode: run.currency,
+      settingsEnabled: settings.enabled,
+      forceLegacyTransactionCode:
+        settings.transactionCodePolicy === "FORCE_LEGACY_CODE",
+      latestBatch: latest
+        ? {
+            id: latest.id,
+            batchNumber: latest.batchNumber,
+            status: latest.status,
+            fileName: latest.fileName,
+            bankValidationStatus: latest.bankValidationStatus,
+            fcbErrorMessage: latest.fcbErrorMessage,
+            exportFormat: latest.exportFormat,
+            downloadHref:
+              latest.fileStorageKey && latest.status !== "INVALIDATED"
+                ? `/payroll/runs/${run.id}/payments/${latest.id}/download`
+                : null,
+          }
+        : null,
+      validation,
+    },
   };
 }

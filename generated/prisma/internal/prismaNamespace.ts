@@ -7921,6 +7921,8 @@ export const PositionScalarFieldEnum = {
   id: 'id',
   departmentId: 'departmentId',
   reportsToPositionId: 'reportsToPositionId',
+  subDepartmentId: 'subDepartmentId',
+  headOfDepartmentPositionId: 'headOfDepartmentPositionId',
   title: 'title',
   code: 'code',
   description: 'description',
@@ -7978,8 +7980,15 @@ export const PositionJobDescriptionScalarFieldEnum = {
   positionPurpose: 'positionPurpose',
   reportsTo: 'reportsTo',
   supervisoryResponsibility: 'supervisoryResponsibility',
+  subDepartment: 'subDepartment',
+  headOfDepartment: 'headOfDepartment',
   qualifications: 'qualifications',
   requiredExperience: 'requiredExperience',
+  workingConditions: 'workingConditions',
+  decisionMakingAuthority: 'decisionMakingAuthority',
+  knowledgeSkillsAbilities: 'knowledgeSkillsAbilities',
+  confidentiality: 'confidentiality',
+  revisionsNote: 'revisionsNote',
   status: 'status',
   effectiveFrom: 'effectiveFrom',
   effectiveUntil: 'effectiveUntil',
@@ -8498,6 +8507,7 @@ export const EmploymentContractScalarFieldEnum = {
   gratuityTaxRate: 'gratuityTaxRate',
   positionId: 'positionId',
   departmentId: 'departmentId',
+  jobDescriptionId: 'jobDescriptionId',
   fte: 'fte',
   standardHoursPerWeek: 'standardHoursPerWeek',
   probationEndDate: 'probationEndDate',
@@ -9054,6 +9064,7 @@ export const EmployeeBankAccountScalarFieldEnum = {
   accountNumber: 'accountNumber',
   accountNumberLastFour: 'accountNumberLastFour',
   accountType: 'accountType',
+  settlementMethod: 'settlementMethod',
   currencyCode: 'currencyCode',
   nickname: 'nickname',
   isPrimary: 'isPrimary',
@@ -10786,6 +10797,20 @@ export type EnumBankAccountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'BankAccountType[]'
  */
 export type ListEnumBankAccountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankAccountType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BankSettlementMethod'
+ */
+export type EnumBankSettlementMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankSettlementMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'BankSettlementMethod[]'
+ */
+export type ListEnumBankSettlementMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankSettlementMethod[]'>
     
 
 

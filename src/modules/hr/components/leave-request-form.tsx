@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { CalendarDays, Send } from "lucide-react";
+import { CalendarDays, CircleDollarSign, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import {
   createLeaveRequest,
   type LeaveRequestFormState,
@@ -301,29 +305,28 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                   )}
                 </div>
 
-                <div>
-                  <p className="text-sm font-medium">Working days</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums">
-                    {workingDays}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Weekends and org holidays excluded
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-sm font-medium">Available balance</p>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums">
-                    {selectedBalance
-                      ? formatQuantity(selectedBalance.availableBalance)
-                      : "—"}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {selectedBalance
-                      ? selectedBalance.leaveTypeCode
-                      : "Select a leave type"}
-                  </p>
-                </div>
+                <HubMetricGrid columns={2} className="md:col-span-2">
+                  <HubMetricTile
+                    label="Working days"
+                    value={workingDays}
+                    hint="Weekends and org holidays excluded"
+                    icon={CalendarDays}
+                  />
+                  <HubMetricTile
+                    label="Available balance"
+                    value={
+                      selectedBalance
+                        ? formatQuantity(selectedBalance.availableBalance)
+                        : "—"
+                    }
+                    hint={
+                      selectedBalance
+                        ? selectedBalance.leaveTypeCode
+                        : "Select a leave type"
+                    }
+                    icon={CircleDollarSign}
+                  />
+                </HubMetricGrid>
 
                 <div className="md:col-span-2">
                   <label htmlFor="attachment" className="text-sm font-medium">

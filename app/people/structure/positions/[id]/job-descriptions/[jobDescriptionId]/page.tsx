@@ -32,6 +32,7 @@ export default async function JobDescriptionPage({
   return (
     <JobDescriptionForm
       position={data.position}
+      orgOptions={data.orgOptions}
       jobDescription={data.jobDescription}
     />
   );

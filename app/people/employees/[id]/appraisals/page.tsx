@@ -5,6 +5,11 @@ import { ClipboardCheck, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  HubEmptyState,
+  HubMetricGrid,
+  HubMetricTile,
+} from "@/src/components/layout/hub-ui";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeAppraisalHistory } from "@/src/modules/hr/data/get-performance-appraisals";
@@ -62,50 +67,44 @@ export default async function EmployeeAppraisalsPage({
       }
     >
 
-      <section className="grid grid-cols-2 gap-8 md:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Appraisals</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {history.appraisals.length}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Draft</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {
-              history.appraisals.filter(
-                (appraisal) => appraisal.status === "DRAFT",
-              ).length
-            }
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">In progress</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {
-              history.appraisals.filter(
-                (appraisal) =>
-                  appraisal.status === "IN_PROGRESS" ||
-                  appraisal.status === "SUBMITTED" ||
-                  appraisal.status === "SUPERVISOR_REVIEWED",
-              ).length
-            }
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Completed</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {
-              history.appraisals.filter(
-                (appraisal) => appraisal.status === "COMPLETED",
-              ).length
-            }
-          </p>
-        </div>
-      </section>
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          label="Appraisals"
+          value={history.appraisals.length}
+          icon={ClipboardCheck}
+        />
+        <HubMetricTile
+          label="Draft"
+          value={
+            history.appraisals.filter(
+              (appraisal) => appraisal.status === "DRAFT",
+            ).length
+          }
+          icon={ClipboardCheck}
+        />
+        <HubMetricTile
+          label="In progress"
+          value={
+            history.appraisals.filter(
+              (appraisal) =>
+                appraisal.status === "IN_PROGRESS" ||
+                appraisal.status === "SUBMITTED" ||
+                appraisal.status === "SUPERVISOR_REVIEWED",
+            ).length
+          }
+          icon={ClipboardCheck}
+          emphasize
+        />
+        <HubMetricTile
+          label="Completed"
+          value={
+            history.appraisals.filter(
+              (appraisal) => appraisal.status === "COMPLETED",
+            ).length
+          }
+          icon={ClipboardCheck}
+        />
+      </HubMetricGrid>
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -116,9 +115,7 @@ export default async function EmployeeAppraisalsPage({
         </div>
 
         {history.appraisals.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            No performance appraisals have been created.
-          </p>
+          <HubEmptyState message="No performance appraisals have been created." />
         ) : (
           <div className="divide-y divide-border/70">
             {history.appraisals.map((appraisal) => (

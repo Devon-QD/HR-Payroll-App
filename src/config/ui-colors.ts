@@ -254,6 +254,24 @@ export function payRunStatusBadgeVariant(status: string): BadgeVariant {
   }
 }
 
+export function assetStatusBadgeVariant(status: string): BadgeVariant {
+  switch (status) {
+    case "AVAILABLE":
+      return "success";
+    case "ASSIGNED":
+      return "default";
+    case "IN_REPAIR":
+      return "warning";
+    case "RETIRED":
+      return "secondary";
+    case "LOST":
+    case "STOLEN":
+      return "destructive";
+    default:
+      return "outline";
+  }
+}
+
 /** Payslip membership within a pay run. */
 export function payslipStatusBadgeVariant(status: string): BadgeVariant {
   switch (status) {

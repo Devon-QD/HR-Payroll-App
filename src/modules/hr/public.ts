@@ -22,6 +22,8 @@ export {
 } from "@/src/modules/hr/lib/employee-statutory-numbers";
 
 export {
+  attachedJobDescriptionTitle,
+  currentActiveJobDescriptionTitleSelect,
   resolveEmployeePositionTitle,
 } from "@/src/modules/hr/lib/employee-position";
 

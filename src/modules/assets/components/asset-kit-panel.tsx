@@ -84,13 +84,12 @@ export function AssetKitPanel({
       <h2 className="mb-1 text-sm font-semibold tracking-wide uppercase">
         Paired equipment
       </h2>
-      <p className="mb-3 text-xs text-muted-foreground">
-        Parent–child kits (for example a desktop with its monitor). Assigning
-        or returning the parent moves paired children with it.
+      <p className="mb-4 text-sm text-muted-foreground">
+        Parent–child kits move together when you assign or return the parent.
       </p>
 
       {parentAsset ? (
-        <div className="mb-4 rounded-md border border-border/70 px-3 py-2">
+        <div className="mb-4 rounded-xl border border-border/70 bg-muted/20 px-4 py-3">
           <p className="text-xs tracking-wide text-muted-foreground uppercase">
             Parent
           </p>
@@ -107,7 +106,7 @@ export function AssetKitPanel({
               : ""}
           </p>
           {canManage ? (
-            <form action={unpairAction} className="mt-2">
+            <form action={unpairAction} className="mt-3">
               <input type="hidden" name="childAssetId" value={assetId} />
               <Button
                 type="submit"
@@ -123,9 +122,12 @@ export function AssetKitPanel({
       ) : null}
 
       {childAssets.length > 0 ? (
-        <ul className="mb-3 divide-y divide-border/60 border-y border-border/60">
+        <ul className="mb-4 divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70">
           {childAssets.map((child) => (
-            <li key={child.id} className="flex items-start justify-between gap-3">
+            <li
+              key={child.id}
+              className="flex items-start justify-between gap-3 px-4"
+            >
               <KitMemberLine member={child} />
               {canManage ? (
                 <form action={unpairAction} className="shrink-0 py-2">
@@ -144,7 +146,7 @@ export function AssetKitPanel({
           ))}
         </ul>
       ) : !parentAsset ? (
-        <p className="mb-3 text-sm text-muted-foreground">
+        <p className="mb-4 rounded-xl border border-dashed border-border/70 px-4 py-6 text-center text-sm text-muted-foreground">
           No paired accessories yet.
         </p>
       ) : null}

@@ -53,7 +53,7 @@ export default async function ReadyPayslipsPrintPage({
   return (
     <PayslipBatchPrintView
       title={`Ready payslips · ${batch.periodLabel}`}
-      subtitle={`${batch.documents.length} of ${batch.readyCount} ready · period ${batch.periodKey} · up to 3 per Letter`}
+      subtitle={`${batch.documents.length} of ${batch.readyCount} ready · period ${batch.periodKey}`}
       documents={batch.documents.map((doc) => ({
         key: doc.employeeId,
         payslip: doc.payslip,
