@@ -36,6 +36,8 @@ export type UserRoleMinAggregateOutputType = {
   reason: string | null
   source: $Enums.UserRoleSource | null
   sourcePositionId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type UserRoleMaxAggregateOutputType = {
@@ -50,6 +52,8 @@ export type UserRoleMaxAggregateOutputType = {
   reason: string | null
   source: $Enums.UserRoleSource | null
   sourcePositionId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type UserRoleCountAggregateOutputType = {
@@ -64,6 +68,8 @@ export type UserRoleCountAggregateOutputType = {
   reason: number
   source: number
   sourcePositionId: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -80,6 +86,8 @@ export type UserRoleMinAggregateInputType = {
   reason?: true
   source?: true
   sourcePositionId?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type UserRoleMaxAggregateInputType = {
@@ -94,6 +102,8 @@ export type UserRoleMaxAggregateInputType = {
   reason?: true
   source?: true
   sourcePositionId?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type UserRoleCountAggregateInputType = {
@@ -108,6 +118,8 @@ export type UserRoleCountAggregateInputType = {
   reason?: true
   source?: true
   sourcePositionId?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -195,6 +207,8 @@ export type UserRoleGroupByOutputType = {
   reason: string | null
   source: $Enums.UserRoleSource
   sourcePositionId: string | null
+  createdAt: Date
+  updatedAt: Date
   _count: UserRoleCountAggregateOutputType | null
   _min: UserRoleMinAggregateOutputType | null
   _max: UserRoleMaxAggregateOutputType | null
@@ -230,6 +244,8 @@ export type UserRoleWhereInput = {
   reason?: Prisma.StringNullableFilter<"UserRole"> | string | null
   source?: Prisma.EnumUserRoleSourceFilter<"UserRole"> | $Enums.UserRoleSource
   sourcePositionId?: Prisma.StringNullableFilter<"UserRole"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
   sourcePosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
@@ -247,6 +263,8 @@ export type UserRoleOrderByWithRelationInput = {
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   sourcePositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   role?: Prisma.RoleOrderByWithRelationInput
   sourcePosition?: Prisma.PositionOrderByWithRelationInput
@@ -267,6 +285,8 @@ export type UserRoleWhereUniqueInput = Prisma.AtLeast<{
   reason?: Prisma.StringNullableFilter<"UserRole"> | string | null
   source?: Prisma.EnumUserRoleSourceFilter<"UserRole"> | $Enums.UserRoleSource
   sourcePositionId?: Prisma.StringNullableFilter<"UserRole"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
   sourcePosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
@@ -284,6 +304,8 @@ export type UserRoleOrderByWithAggregationInput = {
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   sourcePositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserRoleCountOrderByAggregateInput
   _max?: Prisma.UserRoleMaxOrderByAggregateInput
   _min?: Prisma.UserRoleMinOrderByAggregateInput
@@ -304,6 +326,8 @@ export type UserRoleScalarWhereWithAggregatesInput = {
   reason?: Prisma.StringNullableWithAggregatesFilter<"UserRole"> | string | null
   source?: Prisma.EnumUserRoleSourceWithAggregatesFilter<"UserRole"> | $Enums.UserRoleSource
   sourcePositionId?: Prisma.StringNullableWithAggregatesFilter<"UserRole"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserRole"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserRole"> | Date | string
 }
 
 export type UserRoleCreateInput = {
@@ -315,6 +339,8 @@ export type UserRoleCreateInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutRolesInput
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
   sourcePosition?: Prisma.PositionCreateNestedOneWithoutUserRoleGrantsInput
@@ -332,6 +358,8 @@ export type UserRoleUncheckedCreateInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleUpdateInput = {
@@ -343,6 +371,8 @@ export type UserRoleUpdateInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutRolesNestedInput
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
   sourcePosition?: Prisma.PositionUpdateOneWithoutUserRoleGrantsNestedInput
@@ -360,6 +390,8 @@ export type UserRoleUncheckedUpdateInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleCreateManyInput = {
@@ -374,6 +406,8 @@ export type UserRoleCreateManyInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleUpdateManyMutationInput = {
@@ -385,6 +419,8 @@ export type UserRoleUpdateManyMutationInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleUncheckedUpdateManyInput = {
@@ -399,6 +435,8 @@ export type UserRoleUncheckedUpdateManyInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleListRelationFilter = {
@@ -423,6 +461,8 @@ export type UserRoleCountOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   source?: Prisma.SortOrder
   sourcePositionId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type UserRoleMaxOrderByAggregateInput = {
@@ -437,6 +477,8 @@ export type UserRoleMaxOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   source?: Prisma.SortOrder
   sourcePositionId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type UserRoleMinOrderByAggregateInput = {
@@ -451,6 +493,8 @@ export type UserRoleMinOrderByAggregateInput = {
   reason?: Prisma.SortOrder
   source?: Prisma.SortOrder
   sourcePositionId?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type UserRoleCreateNestedManyWithoutUserInput = {
@@ -596,6 +640,8 @@ export type UserRoleCreateWithoutUserInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
   sourcePosition?: Prisma.PositionCreateNestedOneWithoutUserRoleGrantsInput
 }
@@ -611,6 +657,8 @@ export type UserRoleUncheckedCreateWithoutUserInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleCreateOrConnectWithoutUserInput = {
@@ -654,6 +702,8 @@ export type UserRoleScalarWhereInput = {
   reason?: Prisma.StringNullableFilter<"UserRole"> | string | null
   source?: Prisma.EnumUserRoleSourceFilter<"UserRole"> | $Enums.UserRoleSource
   sourcePositionId?: Prisma.StringNullableFilter<"UserRole"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"UserRole"> | Date | string
 }
 
 export type UserRoleCreateWithoutRoleInput = {
@@ -665,6 +715,8 @@ export type UserRoleCreateWithoutRoleInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutRolesInput
   sourcePosition?: Prisma.PositionCreateNestedOneWithoutUserRoleGrantsInput
 }
@@ -680,6 +732,8 @@ export type UserRoleUncheckedCreateWithoutRoleInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleCreateOrConnectWithoutRoleInput = {
@@ -717,6 +771,8 @@ export type UserRoleCreateWithoutSourcePositionInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutRolesInput
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
 }
@@ -732,6 +788,8 @@ export type UserRoleUncheckedCreateWithoutSourcePositionInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleCreateOrConnectWithoutSourcePositionInput = {
@@ -771,6 +829,8 @@ export type UserRoleCreateManyUserInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleUpdateWithoutUserInput = {
@@ -782,6 +842,8 @@ export type UserRoleUpdateWithoutUserInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
   sourcePosition?: Prisma.PositionUpdateOneWithoutUserRoleGrantsNestedInput
 }
@@ -797,6 +859,8 @@ export type UserRoleUncheckedUpdateWithoutUserInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleUncheckedUpdateManyWithoutUserInput = {
@@ -810,6 +874,8 @@ export type UserRoleUncheckedUpdateManyWithoutUserInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleCreateManyRoleInput = {
@@ -823,6 +889,8 @@ export type UserRoleCreateManyRoleInput = {
   reason?: string | null
   source?: $Enums.UserRoleSource
   sourcePositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleUpdateWithoutRoleInput = {
@@ -834,6 +902,8 @@ export type UserRoleUpdateWithoutRoleInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutRolesNestedInput
   sourcePosition?: Prisma.PositionUpdateOneWithoutUserRoleGrantsNestedInput
 }
@@ -849,6 +919,8 @@ export type UserRoleUncheckedUpdateWithoutRoleInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleUncheckedUpdateManyWithoutRoleInput = {
@@ -862,6 +934,8 @@ export type UserRoleUncheckedUpdateManyWithoutRoleInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
   sourcePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleCreateManySourcePositionInput = {
@@ -875,6 +949,8 @@ export type UserRoleCreateManySourcePositionInput = {
   revokedAt?: Date | string | null
   reason?: string | null
   source?: $Enums.UserRoleSource
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type UserRoleUpdateWithoutSourcePositionInput = {
@@ -886,6 +962,8 @@ export type UserRoleUpdateWithoutSourcePositionInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutRolesNestedInput
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
 }
@@ -901,6 +979,8 @@ export type UserRoleUncheckedUpdateWithoutSourcePositionInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserRoleUncheckedUpdateManyWithoutSourcePositionInput = {
@@ -914,6 +994,8 @@ export type UserRoleUncheckedUpdateManyWithoutSourcePositionInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumUserRoleSourceFieldUpdateOperationsInput | $Enums.UserRoleSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -930,6 +1012,8 @@ export type UserRoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reason?: boolean
   source?: boolean
   sourcePositionId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   sourcePosition?: boolean | Prisma.UserRole$sourcePositionArgs<ExtArgs>
@@ -947,6 +1031,8 @@ export type UserRoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   reason?: boolean
   source?: boolean
   sourcePositionId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   sourcePosition?: boolean | Prisma.UserRole$sourcePositionArgs<ExtArgs>
@@ -964,6 +1050,8 @@ export type UserRoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   reason?: boolean
   source?: boolean
   sourcePositionId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   sourcePosition?: boolean | Prisma.UserRole$sourcePositionArgs<ExtArgs>
@@ -981,9 +1069,11 @@ export type UserRoleSelectScalar = {
   reason?: boolean
   source?: boolean
   sourcePositionId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type UserRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "roleId" | "status" | "effectiveFrom" | "effectiveUntil" | "assignedAt" | "revokedAt" | "reason" | "source" | "sourcePositionId", ExtArgs["result"]["userRole"]>
+export type UserRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "roleId" | "status" | "effectiveFrom" | "effectiveUntil" | "assignedAt" | "revokedAt" | "reason" | "source" | "sourcePositionId" | "createdAt" | "updatedAt", ExtArgs["result"]["userRole"]>
 export type UserRoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
@@ -1025,6 +1115,8 @@ export type $UserRolePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * When source is POSITION, the Position that granted this role (optional).
      */
     sourcePositionId: string | null
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["userRole"]>
   composites: {}
 }
@@ -1462,6 +1554,8 @@ export interface UserRoleFieldRefs {
   readonly reason: Prisma.FieldRef<"UserRole", 'String'>
   readonly source: Prisma.FieldRef<"UserRole", 'UserRoleSource'>
   readonly sourcePositionId: Prisma.FieldRef<"UserRole", 'String'>
+  readonly createdAt: Prisma.FieldRef<"UserRole", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"UserRole", 'DateTime'>
 }
     
 

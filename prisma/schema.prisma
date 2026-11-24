@@ -668,6 +668,8 @@ model Organization {
   assetAssignments         AssetAssignment[]
   assetDocuments           AssetDocument[]
 
+  employeePriorEmploymentDocuments EmployeePriorEmploymentDocument[] @relation("EmployeePriorEmploymentDocumentOrganization")
+
   @@index([status])
   @@map("organizations")
   @@schema("core")
@@ -686,7 +688,6 @@ model OrganizationHoliday {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, holidayDate, name])
-  @@index([organizationId, holidayDate])
   @@index([organizationId, isActive])
   @@map("organization_holidays")
   @@schema("hr")
@@ -755,8 +756,45 @@ model User {
   employeeId String?   @unique
   employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
 
-  @@index([employeeId])
-  @@index([organizationId])
+  createdByUserEmployeeTaxProfiles                 EmployeeTaxProfile[]               @relation("EmployeeTaxProfileCreatedByUser")
+  updatedByUserEmployeeTaxProfiles                 EmployeeTaxProfile[]               @relation("EmployeeTaxProfileUpdatedByUser")
+  verifiedByUserEmployeePriorEmploymentYtds        EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdVerifiedByUser")
+  createdByUserEmployeePriorEmploymentYtds         EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdCreatedByUser")
+  updatedByUserEmployeePriorEmploymentYtds         EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdUpdatedByUser")
+  verifiedByUserEmployeeOpeningYtdBalances         EmployeeOpeningYtdBalance[]        @relation("EmployeeOpeningYtdBalanceVerifiedByUser")
+  createdByUserEmployeeOpeningYtdBalances          EmployeeOpeningYtdBalance[]        @relation("EmployeeOpeningYtdBalanceCreatedByUser")
+  updatedByUserEmployeeOpeningYtdBalances          EmployeeOpeningYtdBalance[]        @relation("EmployeeOpeningYtdBalanceUpdatedByUser")
+  uploadedByUserEmployeePriorEmploymentDocuments   EmployeePriorEmploymentDocument[]  @relation("EmployeePriorEmploymentDocumentUploadedByUser")
+  requestedByUserEmployeePayrollStatutoryOverrides EmployeePayrollStatutoryOverride[] @relation("EmployeePayrollStatutoryOverrideRequestedByUser")
+  approvedByUserEmployeePayrollStatutoryOverrides  EmployeePayrollStatutoryOverride[] @relation("EmployeePayrollStatutoryOverrideApprovedByUser")
+  generatedByUserEmployeeAnnualPayrollProjections  EmployeeAnnualPayrollProjection[]  @relation("EmployeeAnnualPayrollProjectionGeneratedByUser")
+  approvedByUserEmployeeAnnualPayrollProjections   EmployeeAnnualPayrollProjection[]  @relation("EmployeeAnnualPayrollProjectionApprovedByUser")
+  enteredByUserEmployeeTaxYearAdjustments          EmployeeTaxYearAdjustment[]        @relation("EmployeeTaxYearAdjustmentEnteredByUser")
+  approvedByUserEmployeeTaxYearAdjustments         EmployeeTaxYearAdjustment[]        @relation("EmployeeTaxYearAdjustmentApprovedByUser")
+  enteredByUserEmployeeEarningTreatmentOverrides   EmployeeEarningTreatmentOverride[] @relation("EmployeeEarningTreatmentOverrideEnteredByUser")
+  approvedByUserEmployeeEarningTreatmentOverrides  EmployeeEarningTreatmentOverride[] @relation("EmployeeEarningTreatmentOverrideApprovedByUser")
+  verifiedByUserEmployeeBankAccounts               EmployeeBankAccount[]              @relation("EmployeeBankAccountVerifiedByUser")
+  createdByUserEmployeeBankAccounts                EmployeeBankAccount[]              @relation("EmployeeBankAccountCreatedByUser")
+  createdByUserEmployeePayrollAllocations          EmployeePayrollAllocation[]        @relation("EmployeePayrollAllocationCreatedByUser")
+  generatedByUserPayrollPayments                   PayrollPayment[]                   @relation("PayrollPaymentGeneratedByUser")
+  approvedByUserPayrollPayments                    PayrollPayment[]                   @relation("PayrollPaymentApprovedByUser")
+  resolvedByUserPayrollPaymentAllocations          PayrollPaymentAllocation[]         @relation("PayrollPaymentAllocationResolvedByUser")
+  preparedByUserAchPaymentBatchs                   AchPaymentBatch[]                  @relation("AchPaymentBatchPreparedByUser")
+  approvedByUserAchPaymentBatchs                   AchPaymentBatch[]                  @relation("AchPaymentBatchApprovedByUser")
+  releasedByUserAchPaymentBatchs                   AchPaymentBatch[]                  @relation("AchPaymentBatchReleasedByUser")
+  reconciledByUserAchPaymentBatchs                 AchPaymentBatch[]                  @relation("AchPaymentBatchReconciledByUser")
+  createdByUserNisClassZRates                      NisClassZRate[]                    @relation("NisClassZRateCreatedByUser")
+  updatedByUserNisClassZRates                      NisClassZRate[]                    @relation("NisClassZRateUpdatedByUser")
+  approvedByUserPayeTaxConfigs                     PayeTaxConfig[]                    @relation("PayeTaxConfigApprovedByUser")
+  createdByPayrollPeriods                          PayrollPeriod[]                    @relation("PayrollPeriodCreatedBy")
+  approvedByPayRuns                                PayRun[]                           @relation("PayRunApprovedBy")
+  postedByPayRuns                                  PayRun[]                           @relation("PayRunPostedBy")
+  createdByPayRuns                                 PayRun[]                           @relation("PayRunCreatedBy")
+  excludedByUserPayslips                           Payslip[]                          @relation("PayslipExcludedByUser")
+  releasedByPayslips                               Payslip[]                          @relation("PayslipReleasedBy")
+  createdByPayrollLineItems                        PayrollLineItem[]                  @relation("PayrollLineItemCreatedBy")
+  recipientUserEmailDeliverys                      EmailDelivery[]                    @relation("EmailDeliveryRecipientUser")
+
   @@index([organizationId, status])
   @@map("users")
   @@schema("core")
@@ -778,7 +816,6 @@ model Role {
   permissions  RolePermission[]
 
   @@unique([organizationId, code])
-  @@index([organizationId])
   @@map("roles")
   @@schema("core")
 }
@@ -797,6 +834,8 @@ model UserRole {
   source           UserRoleSource       @default(MANUAL)
   /// When source is POSITION, the Position that granted this role (optional).
   sourcePositionId String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @default(now()) @updatedAt
 
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   role           Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
@@ -834,6 +873,8 @@ model RolePermission {
   roleId       String
   permissionId String
   grantedAt    DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
 
   role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
@@ -1018,6 +1059,7 @@ model ModuleStatus {
   health     ModuleHealth @default(OPERATIONAL)
   message    String?
   checkedAt  DateTime     @default(now())
+  createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
   @@map("module_statuses")
@@ -1043,7 +1085,6 @@ model Department {
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
-  @@index([organizationId])
   @@map("departments")
   @@schema("hr")
 }
@@ -1082,7 +1123,6 @@ model Position {
   contractApprovalSteps EmploymentContractApprovalStep[]
 
   @@unique([departmentId, title])
-  @@index([departmentId])
   @@index([reportsToPositionId])
   @@index([subDepartmentId])
   @@index([headOfDepartmentPositionId])
@@ -1174,7 +1214,6 @@ model Employee {
   user User?
 
   @@unique([organizationId, employeeNumber])
-  @@index([organizationId])
   @@index([organizationId, isArchived, employmentStatus])
   @@index([organizationId, workforceCategory])
   @@index([departmentId])
@@ -1216,7 +1255,6 @@ model PositionJobDescription {
   employmentContracts EmploymentContract[]
 
   @@unique([positionId, versionNumber])
-  @@index([positionId])
   @@index([status])
   @@index([isCurrent])
   @@map("position_job_descriptions")
@@ -1269,7 +1307,6 @@ model EmployeeAssignment {
   jobDescription PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
   appraisals     PerformanceAppraisal[]
 
-  @@index([employeeId])
   @@index([departmentId])
   @@index([positionId])
   @@index([jobDescriptionId])
@@ -1381,9 +1418,7 @@ model EmployeeLeaveBalance {
   requests LeaveRequest[]
 
   @@unique([contractId, leaveTypeId, cycleStart, cycleEnd])
-  @@index([employeeId])
   @@index([employeeId, cycleStart, cycleEnd])
-  @@index([contractId, leaveTypeId])
   @@index([leaveTypeId])
   @@index([availableBalance])
   @@map("employee_leave_balances")
@@ -1463,7 +1498,6 @@ model LeaveRequest {
   attachments      LeaveAttachment[]
 
   @@unique([organizationId, requestNumber])
-  @@index([organizationId])
   @@index([organizationId, status, createdAt])
   @@index([organizationId, status, submittedAt])
   @@index([organizationId, status, startDate, endDate])
@@ -1516,7 +1550,6 @@ model LeaveApprovalStep {
 
   @@unique([leaveRequestId, stepNumber])
   @@index([approverUserId, status])
-  @@index([approverUserId])
   @@index([approverPositionId])
   @@index([status])
   @@map("leave_approval_steps")
@@ -1614,8 +1647,6 @@ model EmployeeCorrespondence {
   responses        EmployeeCorrespondenceResponse[]
   checklistLinks   EmployeeFileChecklistItem[]
 
-  @@index([organizationId])
-  @@index([employeeId])
   @@index([status])
   @@index([category])
   @@index([subType])
@@ -1681,7 +1712,6 @@ model EmployeeCredential {
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   checklistLinks EmployeeFileChecklistItem[]
 
-  @@index([organizationId])
   @@index([organizationId, expiryDate])
   @@index([employeeId])
   @@index([expiryDate])
@@ -1709,7 +1739,6 @@ model EmployeeTrainingRecord {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@index([organizationId])
   @@index([organizationId, expiryDate])
   @@index([employeeId])
   @@index([expiryDate])
@@ -1764,7 +1793,9 @@ model EmployeeQualificationEntry {
   subjectOrName String
   gradeOrResult String?
   level         String?
-  sortOrder     Int     @default(0)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
 
   document EmployeeQualificationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
@@ -1811,7 +1842,6 @@ model EmployeeFileChecklistItem {
 
   @@unique([employeeId, itemType])
   @@index([organizationId])
-  @@index([employeeId])
   @@index([itemType])
   @@index([qualificationDocumentId])
   @@index([credentialId])
@@ -1937,7 +1967,6 @@ model PerformanceAppraisal {
   criteria       PerformanceAppraisalCriterion[]
 
   @@unique([employeeId, periodStart, periodEnd])
-  @@index([employeeId])
   @@index([assignmentId])
   @@index([jobDescriptionId])
   @@index([supervisorUserId])
@@ -2047,7 +2076,6 @@ model EmploymentContract {
   gratuitySettlement EmployeeGratuitySettlement?
   gratuityAccrualEntries GratuityAccrualEntry[]
 
-  @@index([employeeId])
   @@index([employeeId, isCurrent])
   @@index([status])
   @@index([endDate])
@@ -2156,7 +2184,6 @@ model StoredFile {
   assetDocuments AssetDocument[]
 
   @@unique([organizationId, storageKey])
-  @@index([organizationId])
   @@index([uploadedByUserId])
   @@index([retentionUntil])
   @@index([legalHold])
@@ -2486,15 +2513,20 @@ model EmployeeTaxProfile {
   updatedAt        DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   td1StoredFile StoredFile? @relation(fields: [td1StoredFileId], references: [id], onDelete: SetNull)
   priorEmploymentYtds EmployeePriorEmploymentYtd[]
   openingYtdBalances  EmployeeOpeningYtdBalance[]
+
+  createdByUser User? @relation("EmployeeTaxProfileCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser User? @relation("EmployeeTaxProfileUpdatedByUser", fields: [updatedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([employeeId, taxYear])
   @@index([organizationId, taxYear])
   @@index([organizationId, taxProfileStatus])
   @@index([td1StoredFileId])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
   @@map("employee_tax_profiles")
   @@schema("payroll")
 }
@@ -2602,14 +2634,21 @@ model EmployeePriorEmploymentYtd {
   updatedAt        DateTime                    @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   taxProfile   EmployeeTaxProfile? @relation(fields: [taxProfileId], references: [id], onDelete: SetNull)
   documents    EmployeePriorEmploymentDocument[]
+
+  verifiedByUser User? @relation("EmployeePriorEmploymentYtdVerifiedByUser", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  createdByUser  User? @relation("EmployeePriorEmploymentYtdCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser  User? @relation("EmployeePriorEmploymentYtdUpdatedByUser", fields: [updatedByUserId], references: [id], onDelete: SetNull)
 
   @@index([employeeId, taxYear])
   @@index([organizationId, taxYear])
   @@index([taxProfileId])
   @@index([organizationId, status])
+  @@index([verifiedByUserId])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
   @@map("employee_prior_employment_ytds")
   @@schema("payroll")
 }
@@ -2643,12 +2682,19 @@ model EmployeeOpeningYtdBalance {
   updatedAt        DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   taxProfile   EmployeeTaxProfile? @relation(fields: [taxProfileId], references: [id], onDelete: SetNull)
+
+  verifiedByUser User? @relation("EmployeeOpeningYtdBalanceVerifiedByUser", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  createdByUser  User? @relation("EmployeeOpeningYtdBalanceCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser  User? @relation("EmployeeOpeningYtdBalanceUpdatedByUser", fields: [updatedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([employeeId, taxYear])
   @@index([organizationId, taxYear])
   @@index([taxProfileId])
+  @@index([verifiedByUserId])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
   @@map("employee_opening_ytd_balances")
   @@schema("payroll")
 }
@@ -2666,9 +2712,13 @@ model EmployeePriorEmploymentDocument {
   priorEmploymentYtd EmployeePriorEmploymentYtd @relation(fields: [priorEmploymentYtdId], references: [id], onDelete: Cascade)
   storedFile         StoredFile                 @relation(fields: [storedFileId], references: [id], onDelete: Restrict)
 
+  organization   Organization @relation("EmployeePriorEmploymentDocumentOrganization", fields: [organizationId], references: [id], onDelete: Restrict)
+  uploadedByUser User?        @relation("EmployeePriorEmploymentDocumentUploadedByUser", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+
   @@index([priorEmploymentYtdId])
   @@index([storedFileId])
   @@index([organizationId])
+  @@index([uploadedByUserId])
   @@map("employee_prior_employment_documents")
   @@schema("payroll")
 }
@@ -2700,9 +2750,14 @@ model EmployeePayrollStatutoryOverride {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
+  requestedByUser User  @relation("EmployeePayrollStatutoryOverrideRequestedByUser", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  approvedByUser  User? @relation("EmployeePayrollStatutoryOverrideApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
   @@unique([employeeId, periodEnd])
   @@index([organizationId, taxYear, status])
   @@index([employeeId, taxYear])
+  @@index([requestedByUserId])
+  @@index([approvedByUserId])
   @@map("employee_payroll_statutory_overrides")
   @@schema("payroll")
 }
@@ -2761,11 +2816,16 @@ model EmployeeAnnualPayrollProjection {
   updatedAt                         DateTime                       @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  generatedByUser User? @relation("EmployeeAnnualPayrollProjectionGeneratedByUser", fields: [generatedByUserId], references: [id], onDelete: SetNull)
+  approvedByUser  User? @relation("EmployeeAnnualPayrollProjectionApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([employeeId, taxYear, version])
   @@index([organizationId, taxYear, status])
   @@index([employeeId, taxYear, status])
+  @@index([generatedByUserId])
+  @@index([approvedByUserId])
   @@map("employee_annual_payroll_projections")
   @@schema("payroll")
 }
@@ -2828,10 +2888,15 @@ model EmployeeTaxYearAdjustment {
   updatedAt          DateTime                 @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  enteredByUser  User  @relation("EmployeeTaxYearAdjustmentEnteredByUser", fields: [enteredByUserId], references: [id], onDelete: Restrict)
+  approvedByUser User? @relation("EmployeeTaxYearAdjustmentApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, taxYear, status])
   @@index([employeeId, taxYear, status])
+  @@index([enteredByUserId])
+  @@index([approvedByUserId])
   @@map("employee_tax_year_adjustments")
   @@schema("payroll")
 }
@@ -2859,9 +2924,14 @@ model EmployeeEarningTreatmentOverride {
   employee            Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   componentDefinition PayrollComponentDefinition @relation(fields: [componentDefinitionId], references: [id], onDelete: Cascade)
 
+  enteredByUser  User  @relation("EmployeeEarningTreatmentOverrideEnteredByUser", fields: [enteredByUserId], references: [id], onDelete: Restrict)
+  approvedByUser User? @relation("EmployeeEarningTreatmentOverrideApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
   @@index([organizationId, employeeId])
   @@index([employeeId, componentDefinitionId])
   @@index([componentDefinitionId])
+  @@index([enteredByUserId])
+  @@index([approvedByUserId])
   @@map("employee_earning_treatment_overrides")
   @@schema("payroll")
 }
@@ -2890,7 +2960,7 @@ model PayrollProfile {
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
 
-  employee Employee @relation(fields: [employeeId], references: [id])
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
 
   @@map("payroll_profiles")
   @@schema("payroll")
@@ -3051,15 +3121,23 @@ model EmployeeBankAccount {
   archivedAt               DateTime?
 
   organization         Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee             Employee                       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee             Employee                       @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   financialInstitution FinancialInstitution?          @relation(fields: [financialInstitutionId], references: [id], onDelete: SetNull)
   allocations          EmployeePayrollAllocation[]
   paymentAllocations   PayrollPaymentAllocation[]
+
+  verifiedByUser       User?                 @relation("EmployeeBankAccountVerifiedByUser", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  supersedesAccount    EmployeeBankAccount?  @relation("EmployeeBankAccountSupersedesAccount", fields: [supersedesAccountId], references: [id], onDelete: Restrict)
+  createdByUser        User?                 @relation("EmployeeBankAccountCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  supersededByAccounts EmployeeBankAccount[] @relation("EmployeeBankAccountSupersedesAccount")
 
   @@index([employeeId, isActive])
   @@index([organizationId, employeeId])
   @@index([financialInstitutionId])
   @@index([employeeId, effectiveFrom, effectiveTo])
+  @@index([verifiedByUserId])
+  @@index([supersedesAccountId])
+  @@index([createdByUserId])
   @@map("employee_bank_accounts")
   @@schema("payroll")
 }
@@ -3087,9 +3165,12 @@ model EmployeePayrollAllocation {
   employeeBankAccount EmployeeBankAccount @relation(fields: [employeeBankAccountId], references: [id], onDelete: Cascade)
   paymentAllocations  PayrollPaymentAllocation[]
 
+  createdByUser User? @relation("EmployeePayrollAllocationCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
   @@index([employeeId, isActive])
   @@index([organizationId, employeeId])
   @@index([employeeBankAccountId])
+  @@index([createdByUserId])
   @@map("employee_payroll_allocations")
   @@schema("payroll")
 }
@@ -3192,14 +3273,19 @@ model PayrollPayment {
   updatedAt         DateTime             @updatedAt
 
   organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  payRun       PayRun                     @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  payRun       PayRun                     @relation(fields: [payRunId], references: [id], onDelete: Restrict)
   payslip      Payslip                    @relation(fields: [payslipId], references: [id], onDelete: Cascade)
-  employee     Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee                   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   allocations  PayrollPaymentAllocation[]
+
+  generatedByUser User? @relation("PayrollPaymentGeneratedByUser", fields: [generatedByUserId], references: [id], onDelete: SetNull)
+  approvedByUser  User? @relation("PayrollPaymentApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, payRunId])
   @@index([payRunId, paymentStatus])
   @@index([employeeId])
+  @@index([generatedByUserId])
+  @@index([approvedByUserId])
   @@map("payroll_payments")
   @@schema("payroll")
 }
@@ -3242,11 +3328,14 @@ model PayrollPaymentAllocation {
   financialInstitution   FinancialInstitution?       @relation(fields: [financialInstitutionId], references: [id], onDelete: SetNull)
   batchDetails           AchPaymentBatchDetail[]
 
+  resolvedByUser User? @relation("PayrollPaymentAllocationResolvedByUser", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
   @@index([payrollPaymentId, sequence])
   @@index([employeeBankAccountId])
   @@index([financialInstitutionId])
   @@index([status])
   @@index([sourceAllocationId])
+  @@index([resolvedByUserId])
   @@map("payroll_payment_allocations")
   @@schema("payroll")
 }
@@ -3328,14 +3417,29 @@ model AchPaymentBatch {
   updatedAt           DateTime             @updatedAt
 
   organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  payRun            PayRun                @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  payRun            PayRun                @relation(fields: [payRunId], references: [id], onDelete: Restrict)
   bankExportProfile BankExportProfile     @relation(fields: [bankExportProfileId], references: [id], onDelete: Restrict)
   details           AchPaymentBatchDetail[]
+
+  replacementBatch    AchPaymentBatch?  @relation("AchPaymentBatchReplacementBatch", fields: [replacementBatchId], references: [id], onDelete: Restrict)
+  preparedByUser      User?             @relation("AchPaymentBatchPreparedByUser", fields: [preparedByUserId], references: [id], onDelete: SetNull)
+  approvedByUser      User?             @relation("AchPaymentBatchApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  releasedByUser      User?             @relation("AchPaymentBatchReleasedByUser", fields: [releasedByUserId], references: [id], onDelete: SetNull)
+  reconciledByUser    User?             @relation("AchPaymentBatchReconciledByUser", fields: [reconciledByUserId], references: [id], onDelete: SetNull)
+  supersedesBatch     AchPaymentBatch?  @relation("AchPaymentBatchSupersedesBatch", fields: [supersedesBatchId], references: [id], onDelete: Restrict)
+  replacedBatches     AchPaymentBatch[] @relation("AchPaymentBatchReplacementBatch")
+  supersededByBatches AchPaymentBatch[] @relation("AchPaymentBatchSupersedesBatch")
 
   @@unique([organizationId, batchNumber])
   @@index([payRunId, status])
   @@index([organizationId, status])
   @@index([bankExportProfileId])
+  @@index([replacementBatchId])
+  @@index([preparedByUserId])
+  @@index([approvedByUserId])
+  @@index([releasedByUserId])
+  @@index([reconciledByUserId])
+  @@index([supersedesBatchId])
   @@map("ach_payment_batches")
   @@schema("payroll")
 }
@@ -3432,9 +3536,14 @@ model NisClassZRate {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  createdByUser User? @relation("NisClassZRateCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUser User? @relation("NisClassZRateUpdatedByUser", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, monthlyMin, effectiveFrom])
   @@index([organizationId, effectiveFrom])
   @@index([organizationId, isActive])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
   @@map("nis_class_z_rates")
   @@schema("payroll")
 }
@@ -3490,10 +3599,13 @@ model PayeTaxConfig {
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brackets     PayeTaxBracket[]
 
+  approvedByUser User? @relation("PayeTaxConfigApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, effectiveFrom])
   @@index([organizationId, isActive])
   @@index([organizationId, taxYear])
   @@index([organizationId, countryCode, effectiveFrom])
+  @@index([approvedByUserId])
   @@map("paye_tax_configs")
   @@schema("payroll")
 }
@@ -3505,6 +3617,8 @@ model PayeTaxBracket {
   upToAmount     Decimal? @db.Decimal(14, 2)
   ratePercent    Decimal  @db.Decimal(7, 4)
   sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 
   config PayeTaxConfig @relation(fields: [payeTaxConfigId], references: [id], onDelete: Cascade)
 
@@ -3639,6 +3753,8 @@ model GratuityTaxBand {
   upToAmount       Decimal? @db.Decimal(14, 2)
   ratePercent      Decimal  @db.Decimal(7, 4)
   sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
 
   policy GratuityPolicy @relation(fields: [gratuityPolicyId], references: [id], onDelete: Cascade)
 
@@ -3690,8 +3806,8 @@ model EmployeeGratuitySettlement {
   updatedAt               DateTime                    @updatedAt
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  contract     EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  employee     Employee           @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  contract     EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
   policy       GratuityPolicy?    @relation(fields: [policyId], references: [id], onDelete: SetNull)
   payRun       PayRun?            @relation(fields: [payRunId], references: [id], onDelete: SetNull)
   payslip      Payslip?           @relation(fields: [payslipId], references: [id], onDelete: SetNull)
@@ -3740,8 +3856,8 @@ model GratuityAccrualEntry {
   updatedAt          DateTime @updatedAt
 
   organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee                    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  contract     EmploymentContract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  employee     Employee                    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  contract     EmploymentContract          @relation(fields: [contractId], references: [id], onDelete: Restrict)
   settlement   EmployeeGratuitySettlement? @relation(fields: [settlementId], references: [id], onDelete: SetNull)
   postedBy     User?                       @relation("GratuityAccrualPoster", fields: [postedByUserId], references: [id], onDelete: SetNull)
 
@@ -3848,9 +3964,12 @@ model PayrollPeriod {
   payRuns      PayRun[]
   payslips     Payslip[]
 
+  createdBy User? @relation("PayrollPeriodCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, periodKey, frequency])
   @@index([organizationId, year, month])
   @@index([organizationId, status])
+  @@index([createdById])
   @@map("payroll_periods")
   @@schema("payroll")
 }
@@ -3898,6 +4017,10 @@ model PayRun {
   achPaymentBatches AchPaymentBatch[]
   gratuitySettlements EmployeeGratuitySettlement[]
 
+  approvedBy User? @relation("PayRunApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  postedBy   User? @relation("PayRunPostedBy", fields: [postedById], references: [id], onDelete: SetNull)
+  createdBy  User? @relation("PayRunCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, runNumber])
   @@index([payrollPeriodId])
   @@index([organizationId, status])
@@ -3906,6 +4029,8 @@ model PayRun {
   @@index([organizationId, createdAt])
   @@index([sourcePayRunId])
   @@index([approvedById])
+  @@index([postedById])
+  @@index([createdById])
   @@map("pay_runs")
   @@schema("payroll")
 }
@@ -3952,12 +4077,15 @@ model Payslip {
   updatedAt              DateTime            @updatedAt
 
   organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  payRun        PayRun        @relation(fields: [payRunId], references: [id], onDelete: Cascade)
-  payrollPeriod PayrollPeriod @relation(fields: [payrollPeriodId], references: [id], onDelete: Cascade)
-  employee      Employee      @relation(fields: [employeeId], references: [id])
+  payRun        PayRun        @relation(fields: [payRunId], references: [id], onDelete: Restrict)
+  payrollPeriod PayrollPeriod @relation(fields: [payrollPeriodId], references: [id], onDelete: Restrict)
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   lineItems     PayrollLineItem[]
   payrollPayment PayrollPayment?
   gratuitySettlements EmployeeGratuitySettlement[]
+
+  excludedByUser User? @relation("PayslipExcludedByUser", fields: [excludedByUserId], references: [id], onDelete: SetNull)
+  releasedBy     User? @relation("PayslipReleasedBy", fields: [releasedById], references: [id], onDelete: SetNull)
 
   @@unique([payRunId, employeeId])
   @@index([organizationId, employeeId, status])
@@ -3966,6 +4094,8 @@ model Payslip {
   @@index([payRunId, status])
   @@index([payRunId, releasedAt])
   @@index([employeeId, releasedAt])
+  @@index([excludedByUserId])
+  @@index([releasedById])
   @@map("payslips")
   @@schema("payroll")
 }
@@ -3988,14 +4118,17 @@ model PayrollLineItem {
   updatedAt      DateTime            @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  payRun       PayRun       @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  payRun       PayRun       @relation(fields: [payRunId], references: [id], onDelete: Restrict)
   payslip      Payslip      @relation(fields: [payslipId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  createdBy User? @relation("PayrollLineItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([payRunId])
   @@index([payslipId])
   @@index([employeeId])
   @@index([organizationId, createdAt])
+  @@index([createdById])
   @@map("payroll_line_items")
   @@schema("payroll")
 }
@@ -4103,6 +4236,8 @@ model NotificationRecipient {
   status         NotificationReadStatus @default(UNREAD)
   readAt         DateTime?
   dismissedAt    DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @default(now()) @updatedAt
 
   notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -4142,6 +4277,8 @@ model EmailDelivery {
   updatedAt           DateTime            @updatedAt
 
   attempts EmailDeliveryAttempt[]
+
+  recipientUser User? @relation("EmailDeliveryRecipientUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
 
   @@index([status, nextAttemptAt])
   @@index([recipientUserId])
@@ -4196,11 +4333,8 @@ model AuditEvent {
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   @@index([userId])
-  @@index([organizationId])
   @@index([organizationId, createdAt])
-  @@index([moduleKey])
   @@index([moduleKey, action, createdAt])
-  @@index([entityType, entityId])
   @@index([entityType, entityId, createdAt])
   @@index([createdAt])
   @@map("audit_events")

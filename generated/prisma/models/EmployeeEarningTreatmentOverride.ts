@@ -273,6 +273,8 @@ export type EmployeeEarningTreatmentOverrideWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   componentDefinition?: Prisma.XOR<Prisma.PayrollComponentDefinitionScalarRelationFilter, Prisma.PayrollComponentDefinitionWhereInput>
+  enteredByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeeEarningTreatmentOverrideOrderByWithRelationInput = {
@@ -295,6 +297,8 @@ export type EmployeeEarningTreatmentOverrideOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
   componentDefinition?: Prisma.PayrollComponentDefinitionOrderByWithRelationInput
+  enteredByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeeEarningTreatmentOverrideWhereUniqueInput = Prisma.AtLeast<{
@@ -320,6 +324,8 @@ export type EmployeeEarningTreatmentOverrideWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   componentDefinition?: Prisma.XOR<Prisma.PayrollComponentDefinitionScalarRelationFilter, Prisma.PayrollComponentDefinitionWhereInput>
+  enteredByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type EmployeeEarningTreatmentOverrideOrderByWithAggregationInput = {
@@ -375,14 +381,14 @@ export type EmployeeEarningTreatmentOverrideCreateInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   status?: $Enums.TaxYearAdjustmentStatus
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeEarningTreatmentOverridesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutEarningTreatmentOverridesInput
   componentDefinition: Prisma.PayrollComponentDefinitionCreateNestedOneWithoutTreatmentOverridesInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedCreateInput = {
@@ -413,14 +419,14 @@ export type EmployeeEarningTreatmentOverrideUpdateInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeEarningTreatmentOverridesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutEarningTreatmentOverridesNestedInput
   componentDefinition?: Prisma.PayrollComponentDefinitionUpdateOneRequiredWithoutTreatmentOverridesNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeEarningTreatmentOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesNestedInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedUpdateInput = {
@@ -470,8 +476,6 @@ export type EmployeeEarningTreatmentOverrideUpdateManyMutationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -605,6 +609,90 @@ export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizati
   deleteMany?: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput | Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput[]
 }
 
+export type EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInputEnvelope
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInputEnvelope
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput[]
+  upsert?: Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInputEnvelope
+  set?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutEnteredByUserInput[]
+  updateMany?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutEnteredByUserInput[]
+  deleteMany?: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput | Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput | Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput[]
+  upsert?: Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInputEnvelope
+  set?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutEnteredByUserInput[]
+  updateMany?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutEnteredByUserInput[]
+  deleteMany?: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput | Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput[]
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput | Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput | Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput[]
+}
+
 export type EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEmployeeInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEmployeeInput[] | Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEmployeeInput | Prisma.EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEmployeeInput[]
@@ -702,13 +790,13 @@ export type EmployeeEarningTreatmentOverrideCreateWithoutOrganizationInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   status?: $Enums.TaxYearAdjustmentStatus
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutEarningTreatmentOverridesInput
   componentDefinition: Prisma.PayrollComponentDefinitionCreateNestedOneWithoutTreatmentOverridesInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedCreateWithoutOrganizationInput = {
@@ -777,6 +865,130 @@ export type EmployeeEarningTreatmentOverrideScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeEarningTreatmentOverride"> | Date | string
 }
 
+export type EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput = {
+  id?: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeEarningTreatmentOverridesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutEarningTreatmentOverridesInput
+  componentDefinition: Prisma.PayrollComponentDefinitionCreateNestedOneWithoutTreatmentOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  componentDefinitionId: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideCreateOrConnectWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInputEnvelope = {
+  data: Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput = {
+  id?: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeEarningTreatmentOverridesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutEarningTreatmentOverridesInput
+  componentDefinition: Prisma.PayrollComponentDefinitionCreateNestedOneWithoutTreatmentOverridesInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  componentDefinitionId: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  enteredByUserId: string
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInput | Prisma.EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutEnteredByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEnteredByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateWithoutEnteredByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutEnteredByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateManyMutationInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateWithoutApprovedByUserInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeEarningTreatmentOverrideScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeEarningTreatmentOverrideUpdateManyMutationInput, Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
 export type EmployeeEarningTreatmentOverrideCreateWithoutEmployeeInput = {
   id?: string
   taxTreatment: $Enums.PayrollTaxTreatment
@@ -786,13 +998,13 @@ export type EmployeeEarningTreatmentOverrideCreateWithoutEmployeeInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   status?: $Enums.TaxYearAdjustmentStatus
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeEarningTreatmentOverridesInput
   componentDefinition: Prisma.PayrollComponentDefinitionCreateNestedOneWithoutTreatmentOverridesInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedCreateWithoutEmployeeInput = {
@@ -848,13 +1060,13 @@ export type EmployeeEarningTreatmentOverrideCreateWithoutComponentDefinitionInpu
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   status?: $Enums.TaxYearAdjustmentStatus
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeEarningTreatmentOverridesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutEarningTreatmentOverridesInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedCreateWithoutComponentDefinitionInput = {
@@ -928,13 +1140,13 @@ export type EmployeeEarningTreatmentOverrideUpdateWithoutOrganizationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutEarningTreatmentOverridesNestedInput
   componentDefinition?: Prisma.PayrollComponentDefinitionUpdateOneRequiredWithoutTreatmentOverridesNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeEarningTreatmentOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesNestedInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutOrganizationInput = {
@@ -973,6 +1185,150 @@ export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizati
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeeEarningTreatmentOverrideCreateManyEnteredByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  componentDefinitionId: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  componentDefinitionId: string
+  taxTreatment: $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: boolean
+  reason: string
+  supportingReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  enteredByUserId: string
+  approvedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeEarningTreatmentOverridesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutEarningTreatmentOverridesNestedInput
+  componentDefinition?: Prisma.PayrollComponentDefinitionUpdateOneRequiredWithoutTreatmentOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesNestedInput
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  componentDefinitionId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  componentDefinitionId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeEarningTreatmentOverridesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutEarningTreatmentOverridesNestedInput
+  componentDefinition?: Prisma.PayrollComponentDefinitionUpdateOneRequiredWithoutTreatmentOverridesNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeEarningTreatmentOverridesNestedInput
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  componentDefinitionId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  componentDefinitionId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
+  includeInProjectedEarnings?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeeEarningTreatmentOverrideCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1000,13 +1356,13 @@ export type EmployeeEarningTreatmentOverrideUpdateWithoutEmployeeInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeEarningTreatmentOverridesNestedInput
   componentDefinition?: Prisma.PayrollComponentDefinitionUpdateOneRequiredWithoutTreatmentOverridesNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeEarningTreatmentOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesNestedInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutEmployeeInput = {
@@ -1072,13 +1428,13 @@ export type EmployeeEarningTreatmentOverrideUpdateWithoutComponentDefinitionInpu
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeEarningTreatmentOverridesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutEarningTreatmentOverridesNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeEarningTreatmentOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeEarningTreatmentOverridesNestedInput
 }
 
 export type EmployeeEarningTreatmentOverrideUncheckedUpdateWithoutComponentDefinitionInput = {
@@ -1139,6 +1495,8 @@ export type EmployeeEarningTreatmentOverrideSelect<ExtArgs extends runtime.Types
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeEarningTreatmentOverride"]>
 
 export type EmployeeEarningTreatmentOverrideSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1161,6 +1519,8 @@ export type EmployeeEarningTreatmentOverrideSelectCreateManyAndReturn<ExtArgs ex
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeEarningTreatmentOverride"]>
 
 export type EmployeeEarningTreatmentOverrideSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1183,6 +1543,8 @@ export type EmployeeEarningTreatmentOverrideSelectUpdateManyAndReturn<ExtArgs ex
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeEarningTreatmentOverride"]>
 
 export type EmployeeEarningTreatmentOverrideSelectScalar = {
@@ -1209,16 +1571,22 @@ export type EmployeeEarningTreatmentOverrideInclude<ExtArgs extends runtime.Type
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeEarningTreatmentOverrideIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeEarningTreatmentOverrideIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   componentDefinition?: boolean | Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>
 }
 
 export type $EmployeeEarningTreatmentOverridePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1227,6 +1595,8 @@ export type $EmployeeEarningTreatmentOverridePayload<ExtArgs extends runtime.Typ
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
     componentDefinition: Prisma.$PayrollComponentDefinitionPayload<ExtArgs>
+    enteredByUser: Prisma.$UserPayload<ExtArgs>
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1642,6 +2012,8 @@ export interface Prisma__EmployeeEarningTreatmentOverrideClient<T, Null = never,
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   componentDefinition<T extends Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollComponentDefinitionDefaultArgs<ExtArgs>>): Prisma.Prisma__PayrollComponentDefinitionClient<runtime.Types.Result.GetResult<Prisma.$PayrollComponentDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  enteredByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2085,6 +2457,25 @@ export type EmployeeEarningTreatmentOverrideDeleteManyArgs<ExtArgs extends runti
    * Limit how many EmployeeEarningTreatmentOverrides to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeEarningTreatmentOverride.approvedByUser
+ */
+export type EmployeeEarningTreatmentOverride$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

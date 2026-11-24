@@ -334,6 +334,12 @@ async function main() {
   await prisma.employeeLeaveBalance.deleteMany({
     where: { contractId: draft.id },
   });
+  await prisma.gratuityAccrualEntry.deleteMany({
+    where: { contractId: draft.id },
+  });
+  await prisma.employeeGratuitySettlement.deleteMany({
+    where: { contractId: draft.id },
+  });
   await prisma.employmentContract.delete({ where: { id: draft.id } });
 
   // Restore prior current contracts (smoke only cleared isCurrent, not status).

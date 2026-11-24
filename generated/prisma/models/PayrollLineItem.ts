@@ -292,6 +292,7 @@ export type PayrollLineItemWhereInput = {
   payRun?: Prisma.XOR<Prisma.PayRunScalarRelationFilter, Prisma.PayRunWhereInput>
   payslip?: Prisma.XOR<Prisma.PayslipScalarRelationFilter, Prisma.PayslipWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type PayrollLineItemOrderByWithRelationInput = {
@@ -313,6 +314,7 @@ export type PayrollLineItemOrderByWithRelationInput = {
   payRun?: Prisma.PayRunOrderByWithRelationInput
   payslip?: Prisma.PayslipOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  createdBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type PayrollLineItemWhereUniqueInput = Prisma.AtLeast<{
@@ -337,6 +339,7 @@ export type PayrollLineItemWhereUniqueInput = Prisma.AtLeast<{
   payRun?: Prisma.XOR<Prisma.PayRunScalarRelationFilter, Prisma.PayRunWhereInput>
   payslip?: Prisma.XOR<Prisma.PayslipScalarRelationFilter, Prisma.PayslipWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type PayrollLineItemOrderByWithAggregationInput = {
@@ -389,13 +392,13 @@ export type PayrollLineItemCreateInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: boolean
   notes?: string | null
-  createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollLineItemsInput
   payRun: Prisma.PayRunCreateNestedOneWithoutLineItemsInput
   payslip: Prisma.PayslipCreateNestedOneWithoutLineItemsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollLineItemsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollLineItemsInput
 }
 
 export type PayrollLineItemUncheckedCreateInput = {
@@ -423,13 +426,13 @@ export type PayrollLineItemUpdateInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollLineItemsNestedInput
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutLineItemsNestedInput
   payslip?: Prisma.PayslipUpdateOneRequiredWithoutLineItemsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollLineItemsNestedInput
 }
 
 export type PayrollLineItemUncheckedUpdateInput = {
@@ -474,7 +477,6 @@ export type PayrollLineItemUpdateManyMutationInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -604,6 +606,48 @@ export type PayrollLineItemUncheckedUpdateManyWithoutOrganizationNestedInput = {
   connect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
   update?: Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutOrganizationInput[]
   updateMany?: Prisma.PayrollLineItemUpdateManyWithWhereWithoutOrganizationInput | Prisma.PayrollLineItemUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.PayrollLineItemScalarWhereInput | Prisma.PayrollLineItemScalarWhereInput[]
+}
+
+export type PayrollLineItemCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput> | Prisma.PayrollLineItemCreateWithoutCreatedByInput[] | Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput | Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.PayrollLineItemCreateManyCreatedByInputEnvelope
+  connect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+}
+
+export type PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput> | Prisma.PayrollLineItemCreateWithoutCreatedByInput[] | Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput | Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.PayrollLineItemCreateManyCreatedByInputEnvelope
+  connect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+}
+
+export type PayrollLineItemUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput> | Prisma.PayrollLineItemCreateWithoutCreatedByInput[] | Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput | Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.PayrollLineItemUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.PayrollLineItemUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.PayrollLineItemCreateManyCreatedByInputEnvelope
+  set?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  disconnect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  delete?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  connect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  update?: Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.PayrollLineItemUpdateManyWithWhereWithoutCreatedByInput | Prisma.PayrollLineItemUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.PayrollLineItemScalarWhereInput | Prisma.PayrollLineItemScalarWhereInput[]
+}
+
+export type PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput> | Prisma.PayrollLineItemCreateWithoutCreatedByInput[] | Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput | Prisma.PayrollLineItemCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.PayrollLineItemUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.PayrollLineItemUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.PayrollLineItemCreateManyCreatedByInputEnvelope
+  set?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  disconnect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  delete?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  connect?: Prisma.PayrollLineItemWhereUniqueInput | Prisma.PayrollLineItemWhereUniqueInput[]
+  update?: Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.PayrollLineItemUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.PayrollLineItemUpdateManyWithWhereWithoutCreatedByInput | Prisma.PayrollLineItemUpdateManyWithWhereWithoutCreatedByInput[]
   deleteMany?: Prisma.PayrollLineItemScalarWhereInput | Prisma.PayrollLineItemScalarWhereInput[]
 }
 
@@ -749,12 +793,12 @@ export type PayrollLineItemCreateWithoutOrganizationInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: boolean
   notes?: string | null
-  createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   payRun: Prisma.PayRunCreateNestedOneWithoutLineItemsInput
   payslip: Prisma.PayslipCreateNestedOneWithoutLineItemsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollLineItemsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollLineItemsInput
 }
 
 export type PayrollLineItemUncheckedCreateWithoutOrganizationInput = {
@@ -819,6 +863,64 @@ export type PayrollLineItemScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PayrollLineItem"> | Date | string
 }
 
+export type PayrollLineItemCreateWithoutCreatedByInput = {
+  id?: string
+  lineType: $Enums.PayrollLineItemType
+  code: $Enums.PayrollLineItemCode
+  label: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: boolean
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPayrollLineItemsInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutLineItemsInput
+  payslip: Prisma.PayslipCreateNestedOneWithoutLineItemsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutPayrollLineItemsInput
+}
+
+export type PayrollLineItemUncheckedCreateWithoutCreatedByInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  payslipId: string
+  employeeId: string
+  lineType: $Enums.PayrollLineItemType
+  code: $Enums.PayrollLineItemCode
+  label: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: boolean
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PayrollLineItemCreateOrConnectWithoutCreatedByInput = {
+  where: Prisma.PayrollLineItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput>
+}
+
+export type PayrollLineItemCreateManyCreatedByInputEnvelope = {
+  data: Prisma.PayrollLineItemCreateManyCreatedByInput | Prisma.PayrollLineItemCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type PayrollLineItemUpsertWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.PayrollLineItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.PayrollLineItemUpdateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedUpdateWithoutCreatedByInput>
+  create: Prisma.XOR<Prisma.PayrollLineItemCreateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedCreateWithoutCreatedByInput>
+}
+
+export type PayrollLineItemUpdateWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.PayrollLineItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.PayrollLineItemUpdateWithoutCreatedByInput, Prisma.PayrollLineItemUncheckedUpdateWithoutCreatedByInput>
+}
+
+export type PayrollLineItemUpdateManyWithWhereWithoutCreatedByInput = {
+  where: Prisma.PayrollLineItemScalarWhereInput
+  data: Prisma.XOR<Prisma.PayrollLineItemUpdateManyMutationInput, Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByInput>
+}
+
 export type PayrollLineItemCreateWithoutEmployeeInput = {
   id?: string
   lineType: $Enums.PayrollLineItemType
@@ -827,12 +929,12 @@ export type PayrollLineItemCreateWithoutEmployeeInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: boolean
   notes?: string | null
-  createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollLineItemsInput
   payRun: Prisma.PayRunCreateNestedOneWithoutLineItemsInput
   payslip: Prisma.PayslipCreateNestedOneWithoutLineItemsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollLineItemsInput
 }
 
 export type PayrollLineItemUncheckedCreateWithoutEmployeeInput = {
@@ -885,12 +987,12 @@ export type PayrollLineItemCreateWithoutPayRunInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: boolean
   notes?: string | null
-  createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollLineItemsInput
   payslip: Prisma.PayslipCreateNestedOneWithoutLineItemsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollLineItemsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollLineItemsInput
 }
 
 export type PayrollLineItemUncheckedCreateWithoutPayRunInput = {
@@ -943,12 +1045,12 @@ export type PayrollLineItemCreateWithoutPayslipInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: boolean
   notes?: string | null
-  createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollLineItemsInput
   payRun: Prisma.PayRunCreateNestedOneWithoutLineItemsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollLineItemsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollLineItemsInput
 }
 
 export type PayrollLineItemUncheckedCreateWithoutPayslipInput = {
@@ -1017,12 +1119,12 @@ export type PayrollLineItemUpdateWithoutOrganizationInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutLineItemsNestedInput
   payslip?: Prisma.PayslipUpdateOneRequiredWithoutLineItemsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollLineItemsNestedInput
 }
 
 export type PayrollLineItemUncheckedUpdateWithoutOrganizationInput = {
@@ -1057,6 +1159,70 @@ export type PayrollLineItemUncheckedUpdateManyWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type PayrollLineItemCreateManyCreatedByInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  payslipId: string
+  employeeId: string
+  lineType: $Enums.PayrollLineItemType
+  code: $Enums.PayrollLineItemCode
+  label: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: boolean
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PayrollLineItemUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lineType?: Prisma.EnumPayrollLineItemTypeFieldUpdateOperationsInput | $Enums.PayrollLineItemType
+  code?: Prisma.EnumPayrollLineItemCodeFieldUpdateOperationsInput | $Enums.PayrollLineItemCode
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutLineItemsNestedInput
+  payslip?: Prisma.PayslipUpdateOneRequiredWithoutLineItemsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+}
+
+export type PayrollLineItemUncheckedUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  payslipId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  lineType?: Prisma.EnumPayrollLineItemTypeFieldUpdateOperationsInput | $Enums.PayrollLineItemType
+  code?: Prisma.EnumPayrollLineItemCodeFieldUpdateOperationsInput | $Enums.PayrollLineItemCode
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PayrollLineItemUncheckedUpdateManyWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  payslipId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  lineType?: Prisma.EnumPayrollLineItemTypeFieldUpdateOperationsInput | $Enums.PayrollLineItemType
+  code?: Prisma.EnumPayrollLineItemCodeFieldUpdateOperationsInput | $Enums.PayrollLineItemCode
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type PayrollLineItemCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1081,12 +1247,12 @@ export type PayrollLineItemUpdateWithoutEmployeeInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollLineItemsNestedInput
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutLineItemsNestedInput
   payslip?: Prisma.PayslipUpdateOneRequiredWithoutLineItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollLineItemsNestedInput
 }
 
 export type PayrollLineItemUncheckedUpdateWithoutEmployeeInput = {
@@ -1145,12 +1311,12 @@ export type PayrollLineItemUpdateWithoutPayRunInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollLineItemsNestedInput
   payslip?: Prisma.PayslipUpdateOneRequiredWithoutLineItemsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollLineItemsNestedInput
 }
 
 export type PayrollLineItemUncheckedUpdateWithoutPayRunInput = {
@@ -1209,12 +1375,12 @@ export type PayrollLineItemUpdateWithoutPayslipInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isTaxable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollLineItemsNestedInput
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutLineItemsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollLineItemsNestedInput
 }
 
 export type PayrollLineItemUncheckedUpdateWithoutPayslipInput = {
@@ -1270,6 +1436,7 @@ export type PayrollLineItemSelect<ExtArgs extends runtime.Types.Extensions.Inter
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }, ExtArgs["result"]["payrollLineItem"]>
 
 export type PayrollLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1291,6 +1458,7 @@ export type PayrollLineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }, ExtArgs["result"]["payrollLineItem"]>
 
 export type PayrollLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1312,6 +1480,7 @@ export type PayrollLineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }, ExtArgs["result"]["payrollLineItem"]>
 
 export type PayrollLineItemSelectScalar = {
@@ -1337,18 +1506,21 @@ export type PayrollLineItemInclude<ExtArgs extends runtime.Types.Extensions.Inte
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }
 export type PayrollLineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }
 export type PayrollLineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   payslip?: boolean | Prisma.PayslipDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.PayrollLineItem$createdByArgs<ExtArgs>
 }
 
 export type $PayrollLineItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1358,6 +1530,7 @@ export type $PayrollLineItemPayload<ExtArgs extends runtime.Types.Extensions.Int
     payRun: Prisma.$PayRunPayload<ExtArgs>
     payslip: Prisma.$PayslipPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    createdBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1772,6 +1945,7 @@ export interface Prisma__PayrollLineItemClient<T, Null = never, ExtArgs extends 
   payRun<T extends Prisma.PayRunDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayRunDefaultArgs<ExtArgs>>): Prisma.Prisma__PayRunClient<runtime.Types.Result.GetResult<Prisma.$PayRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   payslip<T extends Prisma.PayslipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayslipDefaultArgs<ExtArgs>>): Prisma.Prisma__PayslipClient<runtime.Types.Result.GetResult<Prisma.$PayslipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  createdBy<T extends Prisma.PayrollLineItem$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollLineItem$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2213,6 +2387,25 @@ export type PayrollLineItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many PayrollLineItems to delete.
    */
   limit?: number
+}
+
+/**
+ * PayrollLineItem.createdBy
+ */
+export type PayrollLineItem$createdByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

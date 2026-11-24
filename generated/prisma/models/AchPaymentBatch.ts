@@ -532,6 +532,14 @@ export type AchPaymentBatchWhereInput = {
   payRun?: Prisma.XOR<Prisma.PayRunScalarRelationFilter, Prisma.PayRunWhereInput>
   bankExportProfile?: Prisma.XOR<Prisma.BankExportProfileScalarRelationFilter, Prisma.BankExportProfileWhereInput>
   details?: Prisma.AchPaymentBatchDetailListRelationFilter
+  replacementBatch?: Prisma.XOR<Prisma.AchPaymentBatchNullableScalarRelationFilter, Prisma.AchPaymentBatchWhereInput> | null
+  preparedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  releasedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  reconciledByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersedesBatch?: Prisma.XOR<Prisma.AchPaymentBatchNullableScalarRelationFilter, Prisma.AchPaymentBatchWhereInput> | null
+  replacedBatches?: Prisma.AchPaymentBatchListRelationFilter
+  supersededByBatches?: Prisma.AchPaymentBatchListRelationFilter
 }
 
 export type AchPaymentBatchOrderByWithRelationInput = {
@@ -583,6 +591,14 @@ export type AchPaymentBatchOrderByWithRelationInput = {
   payRun?: Prisma.PayRunOrderByWithRelationInput
   bankExportProfile?: Prisma.BankExportProfileOrderByWithRelationInput
   details?: Prisma.AchPaymentBatchDetailOrderByRelationAggregateInput
+  replacementBatch?: Prisma.AchPaymentBatchOrderByWithRelationInput
+  preparedByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
+  releasedByUser?: Prisma.UserOrderByWithRelationInput
+  reconciledByUser?: Prisma.UserOrderByWithRelationInput
+  supersedesBatch?: Prisma.AchPaymentBatchOrderByWithRelationInput
+  replacedBatches?: Prisma.AchPaymentBatchOrderByRelationAggregateInput
+  supersededByBatches?: Prisma.AchPaymentBatchOrderByRelationAggregateInput
 }
 
 export type AchPaymentBatchWhereUniqueInput = Prisma.AtLeast<{
@@ -638,6 +654,14 @@ export type AchPaymentBatchWhereUniqueInput = Prisma.AtLeast<{
   payRun?: Prisma.XOR<Prisma.PayRunScalarRelationFilter, Prisma.PayRunWhereInput>
   bankExportProfile?: Prisma.XOR<Prisma.BankExportProfileScalarRelationFilter, Prisma.BankExportProfileWhereInput>
   details?: Prisma.AchPaymentBatchDetailListRelationFilter
+  replacementBatch?: Prisma.XOR<Prisma.AchPaymentBatchNullableScalarRelationFilter, Prisma.AchPaymentBatchWhereInput> | null
+  preparedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  releasedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  reconciledByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersedesBatch?: Prisma.XOR<Prisma.AchPaymentBatchNullableScalarRelationFilter, Prisma.AchPaymentBatchWhereInput> | null
+  replacedBatches?: Prisma.AchPaymentBatchListRelationFilter
+  supersededByBatches?: Prisma.AchPaymentBatchListRelationFilter
 }, "id" | "organizationId_batchNumber">
 
 export type AchPaymentBatchOrderByWithAggregationInput = {
@@ -768,19 +792,13 @@ export type AchPaymentBatchCreateInput = {
   fcbErrorMessage?: string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Date | string | null
-  replacementBatchId?: string | null
   isRegenerated?: boolean
-  preparedByUserId?: string | null
   preparedAt?: Date | string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   generatedAt?: Date | string | null
   exportedAt?: Date | string | null
   releasedAt?: Date | string | null
-  releasedByUserId?: string | null
   reconciledAt?: Date | string | null
-  reconciledByUserId?: string | null
-  supersedesBatchId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -788,6 +806,14 @@ export type AchPaymentBatchCreateInput = {
   payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
   bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
   details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUncheckedCreateInput = {
@@ -836,6 +862,8 @@ export type AchPaymentBatchUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUpdateInput = {
@@ -864,19 +892,13 @@ export type AchPaymentBatchUpdateInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -884,6 +906,14 @@ export type AchPaymentBatchUpdateInput = {
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
   details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateInput = {
@@ -932,6 +962,8 @@ export type AchPaymentBatchUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchCreateManyInput = {
@@ -1007,19 +1039,13 @@ export type AchPaymentBatchUpdateManyMutationInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1080,6 +1106,11 @@ export type AchPaymentBatchListRelationFilter = {
 
 export type AchPaymentBatchOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type AchPaymentBatchNullableScalarRelationFilter = {
+  is?: Prisma.AchPaymentBatchWhereInput | null
+  isNot?: Prisma.AchPaymentBatchWhereInput | null
 }
 
 export type AchPaymentBatchOrganizationIdBatchNumberCompoundUniqueInput = {
@@ -1283,6 +1314,174 @@ export type AchPaymentBatchUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
 }
 
+export type AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput> | Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyPreparedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput> | Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput> | Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReleasedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput> | Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReconciledByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput> | Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyPreparedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput> | Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput> | Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReleasedByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput> | Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReconciledByUserInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput> | Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutPreparedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyPreparedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutPreparedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutPreparedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput> | Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput> | Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReleasedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReleasedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReleasedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReleasedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput> | Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReconciledByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReconciledByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReconciledByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReconciledByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput> | Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutPreparedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyPreparedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutPreparedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutPreparedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutPreparedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput> | Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput> | Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReleasedByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReleasedByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReleasedByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReleasedByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReleasedByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput> | Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReconciledByUserInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReconciledByUserInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReconciledByUserInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReconciledByUserInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReconciledByUserInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
 export type AchPaymentBatchCreateNestedManyWithoutBankExportProfileInput = {
   create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutBankExportProfileInput, Prisma.AchPaymentBatchUncheckedCreateWithoutBankExportProfileInput> | Prisma.AchPaymentBatchCreateWithoutBankExportProfileInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutBankExportProfileInput[]
   connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutBankExportProfileInput | Prisma.AchPaymentBatchCreateOrConnectWithoutBankExportProfileInput[]
@@ -1325,12 +1524,128 @@ export type AchPaymentBatchUncheckedUpdateManyWithoutBankExportProfileNestedInpu
   deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
 }
 
+export type AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacedBatchesInput>
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacedBatchesInput
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput
+}
+
+export type AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersededByBatchesInput>
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersededByBatchesInput
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput
+}
+
+export type AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput> | Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReplacementBatchInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput> | Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManySupersedesBatchInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput> | Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReplacementBatchInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
+export type AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput> | Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManySupersedesBatchInputEnvelope
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+}
+
 export type EnumAchPaymentBatchStatusFieldUpdateOperationsInput = {
   set?: $Enums.AchPaymentBatchStatus
 }
 
 export type NullableEnumAchBankValidationStatusFieldUpdateOperationsInput = {
   set?: $Enums.AchBankValidationStatus | null
+}
+
+export type AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacedBatchesInput>
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacedBatchesInput
+  upsert?: Prisma.AchPaymentBatchUpsertWithoutReplacedBatchesInput
+  disconnect?: Prisma.AchPaymentBatchWhereInput | boolean
+  delete?: Prisma.AchPaymentBatchWhereInput | boolean
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AchPaymentBatchUpdateToOneWithWhereWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUpdateWithoutReplacedBatchesInput>, Prisma.AchPaymentBatchUncheckedUpdateWithoutReplacedBatchesInput>
+}
+
+export type AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersededByBatchesInput>
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersededByBatchesInput
+  upsert?: Prisma.AchPaymentBatchUpsertWithoutSupersededByBatchesInput
+  disconnect?: Prisma.AchPaymentBatchWhereInput | boolean
+  delete?: Prisma.AchPaymentBatchWhereInput | boolean
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AchPaymentBatchUpdateToOneWithWhereWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUpdateWithoutSupersededByBatchesInput>, Prisma.AchPaymentBatchUncheckedUpdateWithoutSupersededByBatchesInput>
+}
+
+export type AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput> | Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReplacementBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReplacementBatchInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReplacementBatchInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReplacementBatchInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput> | Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutSupersedesBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManySupersedesBatchInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutSupersedesBatchInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutSupersedesBatchInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput> | Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutReplacementBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManyReplacementBatchInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutReplacementBatchInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReplacementBatchInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutReplacementBatchInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput> | Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput[] | Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput[]
+  connectOrCreate?: Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput | Prisma.AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput[]
+  upsert?: Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpsertWithWhereUniqueWithoutSupersedesBatchInput[]
+  createMany?: Prisma.AchPaymentBatchCreateManySupersedesBatchInputEnvelope
+  set?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  disconnect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  delete?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  connect?: Prisma.AchPaymentBatchWhereUniqueInput | Prisma.AchPaymentBatchWhereUniqueInput[]
+  update?: Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpdateWithWhereUniqueWithoutSupersedesBatchInput[]
+  updateMany?: Prisma.AchPaymentBatchUpdateManyWithWhereWithoutSupersedesBatchInput | Prisma.AchPaymentBatchUpdateManyWithWhereWithoutSupersedesBatchInput[]
+  deleteMany?: Prisma.AchPaymentBatchScalarWhereInput | Prisma.AchPaymentBatchScalarWhereInput[]
 }
 
 export type AchPaymentBatchCreateNestedOneWithoutDetailsInput = {
@@ -1415,25 +1730,27 @@ export type AchPaymentBatchCreateWithoutOrganizationInput = {
   fcbErrorMessage?: string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Date | string | null
-  replacementBatchId?: string | null
   isRegenerated?: boolean
-  preparedByUserId?: string | null
   preparedAt?: Date | string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   generatedAt?: Date | string | null
   exportedAt?: Date | string | null
   releasedAt?: Date | string | null
-  releasedByUserId?: string | null
   reconciledAt?: Date | string | null
-  reconciledByUserId?: string | null
-  supersedesBatchId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
   bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
   details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUncheckedCreateWithoutOrganizationInput = {
@@ -1481,6 +1798,8 @@ export type AchPaymentBatchUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchCreateOrConnectWithoutOrganizationInput = {
@@ -1559,8 +1878,384 @@ export type AchPaymentBatchScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AchPaymentBatch"> | Date | string
 }
 
-export type AchPaymentBatchCreateWithoutBankExportProfileInput = {
+export type AchPaymentBatchCreateWithoutPreparedByUserInput = {
   id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutPreparedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput>
+}
+
+export type AchPaymentBatchCreateManyPreparedByUserInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManyPreparedByUserInput | Prisma.AchPaymentBatchCreateManyPreparedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchCreateWithoutApprovedByUserInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type AchPaymentBatchCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManyApprovedByUserInput | Prisma.AchPaymentBatchCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchCreateWithoutReleasedByUserInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutReleasedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput>
+}
+
+export type AchPaymentBatchCreateManyReleasedByUserInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManyReleasedByUserInput | Prisma.AchPaymentBatchCreateManyReleasedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchCreateWithoutReconciledByUserInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
   batchNumber: string
   status?: $Enums.AchPaymentBatchStatus
   currencyCode?: string
@@ -1596,14 +2291,136 @@ export type AchPaymentBatchCreateWithoutBankExportProfileInput = {
   releasedAt?: Date | string | null
   releasedByUserId?: string | null
   reconciledAt?: Date | string | null
-  reconciledByUserId?: string | null
   supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutReconciledByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput>
+}
+
+export type AchPaymentBatchCreateManyReconciledByUserInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManyReconciledByUserInput | Prisma.AchPaymentBatchCreateManyReconciledByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutPreparedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutPreparedByUserInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutPreparedByUserInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutPreparedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutPreparedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutPreparedByUserInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutPreparedByUserInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserInput>
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutApprovedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutReleasedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReleasedByUserInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReleasedByUserInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutReleasedByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReleasedByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReleasedByUserInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutReleasedByUserInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserInput>
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutReconciledByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReconciledByUserInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReconciledByUserInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutReconciledByUserInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReconciledByUserInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReconciledByUserInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutReconciledByUserInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserInput>
+}
+
+export type AchPaymentBatchCreateWithoutBankExportProfileInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
   payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
   details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUncheckedCreateWithoutBankExportProfileInput = {
@@ -1651,6 +2468,8 @@ export type AchPaymentBatchUncheckedCreateWithoutBankExportProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchCreateOrConnectWithoutBankExportProfileInput = {
@@ -1679,8 +2498,60 @@ export type AchPaymentBatchUpdateManyWithWhereWithoutBankExportProfileInput = {
   data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutBankExportProfileInput>
 }
 
-export type AchPaymentBatchCreateWithoutDetailsInput = {
+export type AchPaymentBatchCreateWithoutReplacedBatchesInput = {
   id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutReplacedBatchesInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
   batchNumber: string
   status?: $Enums.AchPaymentBatchStatus
   currencyCode?: string
@@ -1721,9 +2592,631 @@ export type AchPaymentBatchCreateWithoutDetailsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutReplacedBatchesInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacedBatchesInput>
+}
+
+export type AchPaymentBatchCreateWithoutSupersededByBatchesInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
   payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
   bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutSupersededByBatchesInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutSupersededByBatchesInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersededByBatchesInput>
+}
+
+export type AchPaymentBatchCreateWithoutReplacementBatchInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutReplacementBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput>
+}
+
+export type AchPaymentBatchCreateManyReplacementBatchInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManyReplacementBatchInput | Prisma.AchPaymentBatchCreateManyReplacementBatchInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchCreateWithoutSupersedesBatchInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
+}
+
+export type AchPaymentBatchCreateOrConnectWithoutSupersedesBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput>
+}
+
+export type AchPaymentBatchCreateManySupersedesBatchInputEnvelope = {
+  data: Prisma.AchPaymentBatchCreateManySupersedesBatchInput | Prisma.AchPaymentBatchCreateManySupersedesBatchInput[]
+  skipDuplicates?: boolean
+}
+
+export type AchPaymentBatchUpsertWithoutReplacedBatchesInput = {
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReplacedBatchesInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacedBatchesInput>
+  where?: Prisma.AchPaymentBatchWhereInput
+}
+
+export type AchPaymentBatchUpdateToOneWithWhereWithoutReplacedBatchesInput = {
+  where?: Prisma.AchPaymentBatchWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReplacedBatchesInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReplacedBatchesInput>
+}
+
+export type AchPaymentBatchUpdateWithoutReplacedBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutReplacedBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUpsertWithoutSupersededByBatchesInput = {
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutSupersededByBatchesInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersededByBatchesInput>
+  where?: Prisma.AchPaymentBatchWhereInput
+}
+
+export type AchPaymentBatchUpdateToOneWithWhereWithoutSupersededByBatchesInput = {
+  where?: Prisma.AchPaymentBatchWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutSupersededByBatchesInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutSupersededByBatchesInput>
+}
+
+export type AchPaymentBatchUpdateWithoutSupersededByBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutSupersededByBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutReplacementBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReplacementBatchInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutReplacementBatchInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutReplacementBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutReplacementBatchInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutReplacementBatchInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutReplacementBatchInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchInput>
+}
+
+export type AchPaymentBatchUpsertWithWhereUniqueWithoutSupersedesBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  update: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutSupersedesBatchInput>
+  create: Prisma.XOR<Prisma.AchPaymentBatchCreateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedCreateWithoutSupersedesBatchInput>
+}
+
+export type AchPaymentBatchUpdateWithWhereUniqueWithoutSupersedesBatchInput = {
+  where: Prisma.AchPaymentBatchWhereUniqueInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateWithoutSupersedesBatchInput, Prisma.AchPaymentBatchUncheckedUpdateWithoutSupersedesBatchInput>
+}
+
+export type AchPaymentBatchUpdateManyWithWhereWithoutSupersedesBatchInput = {
+  where: Prisma.AchPaymentBatchScalarWhereInput
+  data: Prisma.XOR<Prisma.AchPaymentBatchUpdateManyMutationInput, Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchInput>
+}
+
+export type AchPaymentBatchCreateWithoutDetailsInput = {
+  id?: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
+  payRun: Prisma.PayRunCreateNestedOneWithoutAchPaymentBatchesInput
+  bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUncheckedCreateWithoutDetailsInput = {
@@ -1771,6 +3264,8 @@ export type AchPaymentBatchUncheckedCreateWithoutDetailsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchCreateOrConnectWithoutDetailsInput = {
@@ -1815,25 +3310,27 @@ export type AchPaymentBatchUpdateWithoutDetailsInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateWithoutDetailsInput = {
@@ -1881,6 +3378,8 @@ export type AchPaymentBatchUncheckedUpdateWithoutDetailsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchCreateWithoutPayRunInput = {
@@ -1909,25 +3408,27 @@ export type AchPaymentBatchCreateWithoutPayRunInput = {
   fcbErrorMessage?: string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Date | string | null
-  replacementBatchId?: string | null
   isRegenerated?: boolean
-  preparedByUserId?: string | null
   preparedAt?: Date | string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   generatedAt?: Date | string | null
   exportedAt?: Date | string | null
   releasedAt?: Date | string | null
-  releasedByUserId?: string | null
   reconciledAt?: Date | string | null
-  reconciledByUserId?: string | null
-  supersedesBatchId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAchPaymentBatchesInput
   bankExportProfile: Prisma.BankExportProfileCreateNestedOneWithoutBatchesInput
   details?: Prisma.AchPaymentBatchDetailCreateNestedManyWithoutAchPaymentBatchInput
+  replacementBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutReplacedBatchesInput
+  preparedByUser?: Prisma.UserCreateNestedOneWithoutPreparedByUserAchPaymentBatchsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserAchPaymentBatchsInput
+  releasedByUser?: Prisma.UserCreateNestedOneWithoutReleasedByUserAchPaymentBatchsInput
+  reconciledByUser?: Prisma.UserCreateNestedOneWithoutReconciledByUserAchPaymentBatchsInput
+  supersedesBatch?: Prisma.AchPaymentBatchCreateNestedOneWithoutSupersededByBatchesInput
+  replacedBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchUncheckedCreateWithoutPayRunInput = {
@@ -1975,6 +3476,8 @@ export type AchPaymentBatchUncheckedCreateWithoutPayRunInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedCreateNestedManyWithoutAchPaymentBatchInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReplacementBatchInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutSupersedesBatchInput
 }
 
 export type AchPaymentBatchCreateOrConnectWithoutPayRunInput = {
@@ -2075,25 +3578,27 @@ export type AchPaymentBatchUpdateWithoutOrganizationInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
   details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateWithoutOrganizationInput = {
@@ -2141,6 +3646,8 @@ export type AchPaymentBatchUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2183,6 +3690,766 @@ export type AchPaymentBatchUncheckedUpdateManyWithoutOrganizationInput = {
   releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchCreateManyPreparedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchCreateManyReleasedByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchCreateManyReconciledByUserInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutPreparedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutPreparedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutReleasedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutReleasedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutReconciledByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutReconciledByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2261,25 +4528,27 @@ export type AchPaymentBatchUpdateWithoutBankExportProfileInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateWithoutBankExportProfileInput = {
@@ -2327,6 +4596,8 @@ export type AchPaymentBatchUncheckedUpdateWithoutBankExportProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateManyWithoutBankExportProfileInput = {
@@ -2370,6 +4641,386 @@ export type AchPaymentBatchUncheckedUpdateManyWithoutBankExportProfileInput = {
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchCreateManyReplacementBatchInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  supersedesBatchId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchCreateManySupersedesBatchInput = {
+  id?: string
+  organizationId: string
+  payRunId: string
+  bankExportProfileId: string
+  batchNumber: string
+  status?: $Enums.AchPaymentBatchStatus
+  currencyCode?: string
+  controlTotalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: number
+  effectivePaymentDate?: Date | string | null
+  exportFormat?: string | null
+  achType?: string | null
+  purposeCode?: string | null
+  entryDescription?: string | null
+  globalAddenda?: string | null
+  discretionaryData?: string | null
+  transactionType?: string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: string | null
+  fileStorageKey?: string | null
+  fileContentHash?: string | null
+  fileMimeType?: string | null
+  bankValidationStatus?: $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: string | null
+  fcbErrorMessage?: string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Date | string | null
+  replacementBatchId?: string | null
+  isRegenerated?: boolean
+  preparedByUserId?: string | null
+  preparedAt?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  generatedAt?: Date | string | null
+  exportedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  releasedByUserId?: string | null
+  reconciledAt?: Date | string | null
+  reconciledByUserId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutReplacementBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutReplacementBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AchPaymentBatchUpdateWithoutSupersedesBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  payRun?: Prisma.PayRunUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
+  bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
+  details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateWithoutSupersedesBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
+}
+
+export type AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  payRunId?: Prisma.StringFieldUpdateOperationsInput | string
+  bankExportProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAchPaymentBatchStatusFieldUpdateOperationsInput | $Enums.AchPaymentBatchStatus
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  controlTotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payrollNetTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  detailCount?: Prisma.IntFieldUpdateOperationsInput | number
+  effectivePaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportFormat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  achType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purposeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalAddenda?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discretionaryData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validationSummaryJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileContentHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankValidationStatus?: Prisma.NullableEnumAchBankValidationStatusFieldUpdateOperationsInput | $Enums.AchBankValidationStatus | null
+  fcbErrorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2447,25 +5098,27 @@ export type AchPaymentBatchUpdateWithoutPayRunInput = {
   fcbErrorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcbValidationErrorJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   correctedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  replacementBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRegenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  preparedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   generatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exportedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  releasedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  reconciledByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAchPaymentBatchesNestedInput
   bankExportProfile?: Prisma.BankExportProfileUpdateOneRequiredWithoutBatchesNestedInput
   details?: Prisma.AchPaymentBatchDetailUpdateManyWithoutAchPaymentBatchNestedInput
+  replacementBatch?: Prisma.AchPaymentBatchUpdateOneWithoutReplacedBatchesNestedInput
+  preparedByUser?: Prisma.UserUpdateOneWithoutPreparedByUserAchPaymentBatchsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserAchPaymentBatchsNestedInput
+  releasedByUser?: Prisma.UserUpdateOneWithoutReleasedByUserAchPaymentBatchsNestedInput
+  reconciledByUser?: Prisma.UserUpdateOneWithoutReconciledByUserAchPaymentBatchsNestedInput
+  supersedesBatch?: Prisma.AchPaymentBatchUpdateOneWithoutSupersededByBatchesNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateWithoutPayRunInput = {
@@ -2513,6 +5166,8 @@ export type AchPaymentBatchUncheckedUpdateWithoutPayRunInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   details?: Prisma.AchPaymentBatchDetailUncheckedUpdateManyWithoutAchPaymentBatchNestedInput
+  replacedBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReplacementBatchNestedInput
+  supersededByBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutSupersedesBatchNestedInput
 }
 
 export type AchPaymentBatchUncheckedUpdateManyWithoutPayRunInput = {
@@ -2568,10 +5223,14 @@ export type AchPaymentBatchUncheckedUpdateManyWithoutPayRunInput = {
 
 export type AchPaymentBatchCountOutputType = {
   details: number
+  replacedBatches: number
+  supersededByBatches: number
 }
 
 export type AchPaymentBatchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   details?: boolean | AchPaymentBatchCountOutputTypeCountDetailsArgs
+  replacedBatches?: boolean | AchPaymentBatchCountOutputTypeCountReplacedBatchesArgs
+  supersededByBatches?: boolean | AchPaymentBatchCountOutputTypeCountSupersededByBatchesArgs
 }
 
 /**
@@ -2589,6 +5248,20 @@ export type AchPaymentBatchCountOutputTypeDefaultArgs<ExtArgs extends runtime.Ty
  */
 export type AchPaymentBatchCountOutputTypeCountDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AchPaymentBatchDetailWhereInput
+}
+
+/**
+ * AchPaymentBatchCountOutputType without action
+ */
+export type AchPaymentBatchCountOutputTypeCountReplacedBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AchPaymentBatchWhereInput
+}
+
+/**
+ * AchPaymentBatchCountOutputType without action
+ */
+export type AchPaymentBatchCountOutputTypeCountSupersededByBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AchPaymentBatchWhereInput
 }
 
 
@@ -2641,6 +5314,14 @@ export type AchPaymentBatchSelect<ExtArgs extends runtime.Types.Extensions.Inter
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
   details?: boolean | Prisma.AchPaymentBatch$detailsArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
+  replacedBatches?: boolean | Prisma.AchPaymentBatch$replacedBatchesArgs<ExtArgs>
+  supersededByBatches?: boolean | Prisma.AchPaymentBatch$supersededByBatchesArgs<ExtArgs>
   _count?: boolean | Prisma.AchPaymentBatchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["achPaymentBatch"]>
 
@@ -2692,6 +5373,12 @@ export type AchPaymentBatchSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
 }, ExtArgs["result"]["achPaymentBatch"]>
 
 export type AchPaymentBatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2742,6 +5429,12 @@ export type AchPaymentBatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
 }, ExtArgs["result"]["achPaymentBatch"]>
 
 export type AchPaymentBatchSelectScalar = {
@@ -2797,17 +5490,37 @@ export type AchPaymentBatchInclude<ExtArgs extends runtime.Types.Extensions.Inte
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
   details?: boolean | Prisma.AchPaymentBatch$detailsArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
+  replacedBatches?: boolean | Prisma.AchPaymentBatch$replacedBatchesArgs<ExtArgs>
+  supersededByBatches?: boolean | Prisma.AchPaymentBatch$supersededByBatchesArgs<ExtArgs>
   _count?: boolean | Prisma.AchPaymentBatchCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AchPaymentBatchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
 }
 export type AchPaymentBatchIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRun?: boolean | Prisma.PayRunDefaultArgs<ExtArgs>
   bankExportProfile?: boolean | Prisma.BankExportProfileDefaultArgs<ExtArgs>
+  replacementBatch?: boolean | Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>
+  preparedByUser?: boolean | Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>
+  releasedByUser?: boolean | Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>
+  reconciledByUser?: boolean | Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>
+  supersedesBatch?: boolean | Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>
 }
 
 export type $AchPaymentBatchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2817,6 +5530,14 @@ export type $AchPaymentBatchPayload<ExtArgs extends runtime.Types.Extensions.Int
     payRun: Prisma.$PayRunPayload<ExtArgs>
     bankExportProfile: Prisma.$BankExportProfilePayload<ExtArgs>
     details: Prisma.$AchPaymentBatchDetailPayload<ExtArgs>[]
+    replacementBatch: Prisma.$AchPaymentBatchPayload<ExtArgs> | null
+    preparedByUser: Prisma.$UserPayload<ExtArgs> | null
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
+    releasedByUser: Prisma.$UserPayload<ExtArgs> | null
+    reconciledByUser: Prisma.$UserPayload<ExtArgs> | null
+    supersedesBatch: Prisma.$AchPaymentBatchPayload<ExtArgs> | null
+    replacedBatches: Prisma.$AchPaymentBatchPayload<ExtArgs>[]
+    supersededByBatches: Prisma.$AchPaymentBatchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3273,6 +5994,14 @@ export interface Prisma__AchPaymentBatchClient<T, Null = never, ExtArgs extends 
   payRun<T extends Prisma.PayRunDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayRunDefaultArgs<ExtArgs>>): Prisma.Prisma__PayRunClient<runtime.Types.Result.GetResult<Prisma.$PayRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   bankExportProfile<T extends Prisma.BankExportProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankExportProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__BankExportProfileClient<runtime.Types.Result.GetResult<Prisma.$BankExportProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   details<T extends Prisma.AchPaymentBatch$detailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$detailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AchPaymentBatchDetailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  replacementBatch<T extends Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$replacementBatchArgs<ExtArgs>>): Prisma.Prisma__AchPaymentBatchClient<runtime.Types.Result.GetResult<Prisma.$AchPaymentBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  preparedByUser<T extends Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$preparedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  releasedByUser<T extends Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$releasedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reconciledByUser<T extends Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$reconciledByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supersedesBatch<T extends Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$supersedesBatchArgs<ExtArgs>>): Prisma.Prisma__AchPaymentBatchClient<runtime.Types.Result.GetResult<Prisma.$AchPaymentBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  replacedBatches<T extends Prisma.AchPaymentBatch$replacedBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$replacedBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AchPaymentBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supersededByBatches<T extends Prisma.AchPaymentBatch$supersededByBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AchPaymentBatch$supersededByBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AchPaymentBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3768,6 +6497,168 @@ export type AchPaymentBatch$detailsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AchPaymentBatchDetailScalarFieldEnum | Prisma.AchPaymentBatchDetailScalarFieldEnum[]
+}
+
+/**
+ * AchPaymentBatch.replacementBatch
+ */
+export type AchPaymentBatch$replacementBatchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AchPaymentBatch
+   */
+  select?: Prisma.AchPaymentBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AchPaymentBatch
+   */
+  omit?: Prisma.AchPaymentBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AchPaymentBatchInclude<ExtArgs> | null
+  where?: Prisma.AchPaymentBatchWhereInput
+}
+
+/**
+ * AchPaymentBatch.preparedByUser
+ */
+export type AchPaymentBatch$preparedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * AchPaymentBatch.approvedByUser
+ */
+export type AchPaymentBatch$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * AchPaymentBatch.releasedByUser
+ */
+export type AchPaymentBatch$releasedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * AchPaymentBatch.reconciledByUser
+ */
+export type AchPaymentBatch$reconciledByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * AchPaymentBatch.supersedesBatch
+ */
+export type AchPaymentBatch$supersedesBatchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AchPaymentBatch
+   */
+  select?: Prisma.AchPaymentBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AchPaymentBatch
+   */
+  omit?: Prisma.AchPaymentBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AchPaymentBatchInclude<ExtArgs> | null
+  where?: Prisma.AchPaymentBatchWhereInput
+}
+
+/**
+ * AchPaymentBatch.replacedBatches
+ */
+export type AchPaymentBatch$replacedBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AchPaymentBatch
+   */
+  select?: Prisma.AchPaymentBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AchPaymentBatch
+   */
+  omit?: Prisma.AchPaymentBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AchPaymentBatchInclude<ExtArgs> | null
+  where?: Prisma.AchPaymentBatchWhereInput
+  orderBy?: Prisma.AchPaymentBatchOrderByWithRelationInput | Prisma.AchPaymentBatchOrderByWithRelationInput[]
+  cursor?: Prisma.AchPaymentBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AchPaymentBatchScalarFieldEnum | Prisma.AchPaymentBatchScalarFieldEnum[]
+}
+
+/**
+ * AchPaymentBatch.supersededByBatches
+ */
+export type AchPaymentBatch$supersededByBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AchPaymentBatch
+   */
+  select?: Prisma.AchPaymentBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AchPaymentBatch
+   */
+  omit?: Prisma.AchPaymentBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AchPaymentBatchInclude<ExtArgs> | null
+  where?: Prisma.AchPaymentBatchWhereInput
+  orderBy?: Prisma.AchPaymentBatchOrderByWithRelationInput | Prisma.AchPaymentBatchOrderByWithRelationInput[]
+  cursor?: Prisma.AchPaymentBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AchPaymentBatchScalarFieldEnum | Prisma.AchPaymentBatchScalarFieldEnum[]
 }
 
 /**

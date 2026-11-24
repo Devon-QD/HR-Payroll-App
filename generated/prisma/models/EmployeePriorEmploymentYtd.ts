@@ -445,6 +445,9 @@ export type EmployeePriorEmploymentYtdWhereInput = {
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   taxProfile?: Prisma.XOR<Prisma.EmployeeTaxProfileNullableScalarRelationFilter, Prisma.EmployeeTaxProfileWhereInput> | null
   documents?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
+  verifiedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeePriorEmploymentYtdOrderByWithRelationInput = {
@@ -481,6 +484,9 @@ export type EmployeePriorEmploymentYtdOrderByWithRelationInput = {
   employee?: Prisma.EmployeeOrderByWithRelationInput
   taxProfile?: Prisma.EmployeeTaxProfileOrderByWithRelationInput
   documents?: Prisma.EmployeePriorEmploymentDocumentOrderByRelationAggregateInput
+  verifiedByUser?: Prisma.UserOrderByWithRelationInput
+  createdByUser?: Prisma.UserOrderByWithRelationInput
+  updatedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeePriorEmploymentYtdWhereUniqueInput = Prisma.AtLeast<{
@@ -520,6 +526,9 @@ export type EmployeePriorEmploymentYtdWhereUniqueInput = Prisma.AtLeast<{
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   taxProfile?: Prisma.XOR<Prisma.EmployeeTaxProfileNullableScalarRelationFilter, Prisma.EmployeeTaxProfileWhereInput> | null
   documents?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
+  verifiedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type EmployeePriorEmploymentYtdOrderByWithAggregationInput = {
@@ -615,16 +624,16 @@ export type EmployeePriorEmploymentYtdCreateInput = {
   status?: $Enums.PriorEmploymentRecordStatus
   verified?: boolean
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
   taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
   documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedCreateInput = {
@@ -681,16 +690,16 @@ export type EmployeePriorEmploymentYtdUpdateInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
   taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
   documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedUpdateInput = {
@@ -779,10 +788,7 @@ export type EmployeePriorEmploymentYtdUpdateManyMutationInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -996,6 +1002,132 @@ export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNest
   deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
 }
 
+export type EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutVerifiedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutVerifiedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutVerifiedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutVerifiedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput | Prisma.EmployeePriorEmploymentYtdWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentYtdScalarWhereInput | Prisma.EmployeePriorEmploymentYtdScalarWhereInput[]
+}
+
 export type EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutEmployeeInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeePriorEmploymentYtdCreateWithoutEmployeeInput[] | Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutEmployeeInput | Prisma.EmployeePriorEmploymentYtdCreateOrConnectWithoutEmployeeInput[]
@@ -1123,15 +1255,15 @@ export type EmployeePriorEmploymentYtdCreateWithoutOrganizationInput = {
   status?: $Enums.PriorEmploymentRecordStatus
   verified?: boolean
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
   taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
   documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedCreateWithoutOrganizationInput = {
@@ -1227,9 +1359,192 @@ export type EmployeePriorEmploymentYtdScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeePriorEmploymentYtd"> | Date | string
 }
 
-export type EmployeePriorEmploymentYtdCreateWithoutEmployeeInput = {
+export type EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput = {
   id?: string
   taxYear: number
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
+  taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutPriorEmploymentYtdInput
+}
+
+export type EmployeePriorEmploymentYtdCreateOrConnectWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdCreateManyVerifiedByUserInputEnvelope = {
+  data: Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateManyVerifiedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput = {
+  id?: string
+  taxYear: number
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
+  taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  notes?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutPriorEmploymentYtdInput
+}
+
+export type EmployeePriorEmploymentYtdCreateOrConnectWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdCreateManyCreatedByUserInputEnvelope = {
+  data: Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateManyCreatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput = {
+  id?: string
+  taxYear: number
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
+  taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
   employerName: string
   employerBirNumber?: string | null
   employmentStartDate?: Date | string | null
@@ -1251,12 +1566,99 @@ export type EmployeePriorEmploymentYtdCreateWithoutEmployeeInput = {
   verifiedByUserId?: string | null
   notes?: string | null
   createdByUserId?: string | null
-  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutPriorEmploymentYtdInput
+}
+
+export type EmployeePriorEmploymentYtdCreateOrConnectWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdCreateManyUpdatedByUserInputEnvelope = {
+  data: Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInput | Prisma.EmployeePriorEmploymentYtdCreateManyUpdatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutVerifiedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutVerifiedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutVerifiedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutVerifiedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateManyMutationInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutCreatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutCreatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutCreatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateManyMutationInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpsertWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutUpdatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdCreateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateWithoutUpdatedByUserInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateWithoutUpdatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdUpdateManyWithWhereWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentYtdScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdUpdateManyMutationInput, Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserInput>
+}
+
+export type EmployeePriorEmploymentYtdCreateWithoutEmployeeInput = {
+  id?: string
+  taxYear: number
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
   taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
   documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedCreateWithoutEmployeeInput = {
@@ -1338,15 +1740,15 @@ export type EmployeePriorEmploymentYtdCreateWithoutTaxProfileInput = {
   status?: $Enums.PriorEmploymentRecordStatus
   verified?: boolean
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
   documents?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutPriorEmploymentYtdInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedCreateWithoutTaxProfileInput = {
@@ -1428,15 +1830,15 @@ export type EmployeePriorEmploymentYtdCreateWithoutDocumentsInput = {
   status?: $Enums.PriorEmploymentRecordStatus
   verified?: boolean
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentYtdsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPriorEmploymentYtdsInput
   taxProfile?: Prisma.EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePriorEmploymentYtdsInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedCreateWithoutDocumentsInput = {
@@ -1508,15 +1910,15 @@ export type EmployeePriorEmploymentYtdUpdateWithoutDocumentsInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
   taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutDocumentsInput = {
@@ -1603,15 +2005,15 @@ export type EmployeePriorEmploymentYtdUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
   taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
   documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutOrganizationInput = {
@@ -1677,6 +2079,384 @@ export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationInpu
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeePriorEmploymentYtdCreateManyVerifiedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePriorEmploymentYtdCreateManyCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  notes?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePriorEmploymentYtdCreateManyUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxProfileId?: string | null
+  employerName: string
+  employerBirNumber?: string | null
+  employmentStartDate?: Date | string | null
+  employmentEndDate?: Date | string | null
+  asOfDate: Date | string
+  currencyCode?: string
+  taxableIncomeEntryMode?: $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PriorEmploymentRecordStatus
+  verified?: boolean
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
+  taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutPriorEmploymentYtdNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
+  taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutPriorEmploymentYtdNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePriorEmploymentYtdUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
+  taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
+  documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutPriorEmploymentYtdNestedInput
+}
+
+export type EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employerName?: Prisma.StringFieldUpdateOperationsInput | string
+  employerBirNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employmentStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employmentEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  asOfDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxableIncomeEntryMode?: Prisma.EnumPriorTaxableIncomeEntryModeFieldUpdateOperationsInput | $Enums.PriorTaxableIncomeEntryMode
+  grossEarningsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nonTaxableAllowancesYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  taxableIncomeYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payeDeductedYtd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisEmployeeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  otherApprovedDeductionsYtd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeePriorEmploymentYtdCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1729,15 +2509,15 @@ export type EmployeePriorEmploymentYtdUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
   taxProfile?: Prisma.EmployeeTaxProfileUpdateOneWithoutPriorEmploymentYtdsNestedInput
   documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutEmployeeInput = {
@@ -1855,15 +2635,15 @@ export type EmployeePriorEmploymentYtdUpdateWithoutTaxProfileInput = {
   status?: Prisma.EnumPriorEmploymentRecordStatusFieldUpdateOperationsInput | $Enums.PriorEmploymentRecordStatus
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentYtdsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPriorEmploymentYtdsNestedInput
   documents?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutPriorEmploymentYtdNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeePriorEmploymentYtdsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePriorEmploymentYtdsNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeePriorEmploymentYtdsNestedInput
 }
 
 export type EmployeePriorEmploymentYtdUncheckedUpdateWithoutTaxProfileInput = {
@@ -1994,6 +2774,9 @@ export type EmployeePriorEmploymentYtdSelect<ExtArgs extends runtime.Types.Exten
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
   documents?: boolean | Prisma.EmployeePriorEmploymentYtd$documentsArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeePriorEmploymentYtdCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentYtd"]>
 
@@ -2030,6 +2813,9 @@ export type EmployeePriorEmploymentYtdSelectCreateManyAndReturn<ExtArgs extends 
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentYtd"]>
 
 export type EmployeePriorEmploymentYtdSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2065,6 +2851,9 @@ export type EmployeePriorEmploymentYtdSelectUpdateManyAndReturn<ExtArgs extends 
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentYtd"]>
 
 export type EmployeePriorEmploymentYtdSelectScalar = {
@@ -2105,17 +2894,26 @@ export type EmployeePriorEmploymentYtdInclude<ExtArgs extends runtime.Types.Exte
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
   documents?: boolean | Prisma.EmployeePriorEmploymentYtd$documentsArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeePriorEmploymentYtdCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeePriorEmploymentYtdIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
 }
 export type EmployeePriorEmploymentYtdIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   taxProfile?: boolean | Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>
 }
 
 export type $EmployeePriorEmploymentYtdPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2125,6 +2923,9 @@ export type $EmployeePriorEmploymentYtdPayload<ExtArgs extends runtime.Types.Ext
     employee: Prisma.$EmployeePayload<ExtArgs>
     taxProfile: Prisma.$EmployeeTaxProfilePayload<ExtArgs> | null
     documents: Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>[]
+    verifiedByUser: Prisma.$UserPayload<ExtArgs> | null
+    createdByUser: Prisma.$UserPayload<ExtArgs> | null
+    updatedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2569,6 +3370,9 @@ export interface Prisma__EmployeePriorEmploymentYtdClient<T, Null = never, ExtAr
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   taxProfile<T extends Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtd$taxProfileArgs<ExtArgs>>): Prisma.Prisma__EmployeeTaxProfileClient<runtime.Types.Result.GetResult<Prisma.$EmployeeTaxProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   documents<T extends Prisma.EmployeePriorEmploymentYtd$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtd$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  verifiedByUser<T extends Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdByUser<T extends Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  updatedByUser<T extends Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3068,6 +3872,63 @@ export type EmployeePriorEmploymentYtd$documentsArgs<ExtArgs extends runtime.Typ
   take?: number
   skip?: number
   distinct?: Prisma.EmployeePriorEmploymentDocumentScalarFieldEnum | Prisma.EmployeePriorEmploymentDocumentScalarFieldEnum[]
+}
+
+/**
+ * EmployeePriorEmploymentYtd.verifiedByUser
+ */
+export type EmployeePriorEmploymentYtd$verifiedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeePriorEmploymentYtd.createdByUser
+ */
+export type EmployeePriorEmploymentYtd$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeePriorEmploymentYtd.updatedByUser
+ */
+export type EmployeePriorEmploymentYtd$updatedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

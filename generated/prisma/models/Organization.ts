@@ -390,6 +390,7 @@ export type OrganizationWhereInput = {
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -470,6 +471,7 @@ export type OrganizationOrderByWithRelationInput = {
   assets?: Prisma.AssetOrderByRelationAggregateInput
   assetAssignments?: Prisma.AssetAssignmentOrderByRelationAggregateInput
   assetDocuments?: Prisma.AssetDocumentOrderByRelationAggregateInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -553,6 +555,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
 }, "id" | "code">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -685,6 +688,7 @@ export type OrganizationCreateInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -765,6 +769,7 @@ export type OrganizationUncheckedCreateInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -845,6 +850,7 @@ export type OrganizationUpdateInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -925,6 +931,7 @@ export type OrganizationUncheckedUpdateInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -1549,6 +1556,20 @@ export type OrganizationUpdateOneRequiredWithoutEmployeeOpeningYtdBalancesNested
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEmployeeOpeningYtdBalancesInput, Prisma.OrganizationUpdateWithoutEmployeeOpeningYtdBalancesInput>, Prisma.OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutEmployeePriorEmploymentDocumentsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmployeePriorEmploymentDocumentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmployeePriorEmploymentDocumentsInput
+  upsert?: Prisma.OrganizationUpsertWithoutEmployeePriorEmploymentDocumentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput>, Prisma.OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutEmployeePayrollStatutoryOverridesInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmployeePayrollStatutoryOverridesInput, Prisma.OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmployeePayrollStatutoryOverridesInput
@@ -2006,6 +2027,7 @@ export type OrganizationCreateWithoutOrganizationHolidaysInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOrganizationHolidaysInput = {
@@ -2085,6 +2107,7 @@ export type OrganizationUncheckedCreateWithoutOrganizationHolidaysInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOrganizationHolidaysInput = {
@@ -2180,6 +2203,7 @@ export type OrganizationUpdateWithoutOrganizationHolidaysInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOrganizationHolidaysInput = {
@@ -2259,6 +2283,7 @@ export type OrganizationUncheckedUpdateWithoutOrganizationHolidaysInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsersInput = {
@@ -2338,6 +2363,7 @@ export type OrganizationCreateWithoutUsersInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -2417,6 +2443,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -2512,6 +2539,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -2591,6 +2619,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRolesInput = {
@@ -2670,6 +2699,7 @@ export type OrganizationCreateWithoutRolesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRolesInput = {
@@ -2749,6 +2779,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRolesInput = {
@@ -2844,6 +2875,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRolesInput = {
@@ -2923,6 +2955,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusinessUnitsInput = {
@@ -3002,6 +3035,7 @@ export type OrganizationCreateWithoutBusinessUnitsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBusinessUnitsInput = {
@@ -3081,6 +3115,7 @@ export type OrganizationUncheckedCreateWithoutBusinessUnitsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBusinessUnitsInput = {
@@ -3176,6 +3211,7 @@ export type OrganizationUpdateWithoutBusinessUnitsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBusinessUnitsInput = {
@@ -3255,6 +3291,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessUnitsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLocationsInput = {
@@ -3334,6 +3371,7 @@ export type OrganizationCreateWithoutLocationsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLocationsInput = {
@@ -3413,6 +3451,7 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLocationsInput = {
@@ -3508,6 +3547,7 @@ export type OrganizationUpdateWithoutLocationsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLocationsInput = {
@@ -3587,6 +3627,7 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReferenceDataSetsInput = {
@@ -3666,6 +3707,7 @@ export type OrganizationCreateWithoutReferenceDataSetsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReferenceDataSetsInput = {
@@ -3745,6 +3787,7 @@ export type OrganizationUncheckedCreateWithoutReferenceDataSetsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReferenceDataSetsInput = {
@@ -3840,6 +3883,7 @@ export type OrganizationUpdateWithoutReferenceDataSetsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReferenceDataSetsInput = {
@@ -3919,6 +3963,7 @@ export type OrganizationUncheckedUpdateWithoutReferenceDataSetsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutFeatureControlsInput = {
@@ -3998,6 +4043,7 @@ export type OrganizationCreateWithoutFeatureControlsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutFeatureControlsInput = {
@@ -4077,6 +4123,7 @@ export type OrganizationUncheckedCreateWithoutFeatureControlsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutFeatureControlsInput = {
@@ -4172,6 +4219,7 @@ export type OrganizationUpdateWithoutFeatureControlsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutFeatureControlsInput = {
@@ -4251,6 +4299,7 @@ export type OrganizationUncheckedUpdateWithoutFeatureControlsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDomainSettingsInput = {
@@ -4330,6 +4379,7 @@ export type OrganizationCreateWithoutDomainSettingsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDomainSettingsInput = {
@@ -4409,6 +4459,7 @@ export type OrganizationUncheckedCreateWithoutDomainSettingsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDomainSettingsInput = {
@@ -4504,6 +4555,7 @@ export type OrganizationUpdateWithoutDomainSettingsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDomainSettingsInput = {
@@ -4583,6 +4635,7 @@ export type OrganizationUncheckedUpdateWithoutDomainSettingsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNumberingSequencesInput = {
@@ -4662,6 +4715,7 @@ export type OrganizationCreateWithoutNumberingSequencesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNumberingSequencesInput = {
@@ -4741,6 +4795,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSequencesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNumberingSequencesInput = {
@@ -4836,6 +4891,7 @@ export type OrganizationUpdateWithoutNumberingSequencesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNumberingSequencesInput = {
@@ -4915,6 +4971,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSequencesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDepartmentsInput = {
@@ -4994,6 +5051,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
@@ -5073,6 +5131,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDepartmentsInput = {
@@ -5168,6 +5227,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
@@ -5247,6 +5307,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeesInput = {
@@ -5326,6 +5387,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -5405,6 +5467,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -5500,6 +5563,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -5579,6 +5643,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLeaveTypesInput = {
@@ -5658,6 +5723,7 @@ export type OrganizationCreateWithoutLeaveTypesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLeaveTypesInput = {
@@ -5737,6 +5803,7 @@ export type OrganizationUncheckedCreateWithoutLeaveTypesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLeaveTypesInput = {
@@ -5832,6 +5899,7 @@ export type OrganizationUpdateWithoutLeaveTypesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLeaveTypesInput = {
@@ -5911,6 +5979,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveTypesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLeaveEntitlementRulesInput = {
@@ -5990,6 +6059,7 @@ export type OrganizationCreateWithoutLeaveEntitlementRulesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLeaveEntitlementRulesInput = {
@@ -6069,6 +6139,7 @@ export type OrganizationUncheckedCreateWithoutLeaveEntitlementRulesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLeaveEntitlementRulesInput = {
@@ -6164,6 +6235,7 @@ export type OrganizationUpdateWithoutLeaveEntitlementRulesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLeaveEntitlementRulesInput = {
@@ -6243,6 +6315,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveEntitlementRulesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLeaveRequestsInput = {
@@ -6322,6 +6395,7 @@ export type OrganizationCreateWithoutLeaveRequestsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLeaveRequestsInput = {
@@ -6401,6 +6475,7 @@ export type OrganizationUncheckedCreateWithoutLeaveRequestsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLeaveRequestsInput = {
@@ -6496,6 +6571,7 @@ export type OrganizationUpdateWithoutLeaveRequestsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -6575,6 +6651,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveRequestsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeCorrespondencesInput = {
@@ -6654,6 +6731,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondencesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeCorrespondencesInput = {
@@ -6733,6 +6811,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondencesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeCorrespondencesInput = {
@@ -6828,6 +6907,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondencesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondencesInput = {
@@ -6907,6 +6987,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondencesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCorrespondenceTemplatesInput = {
@@ -6986,6 +7067,7 @@ export type OrganizationCreateWithoutCorrespondenceTemplatesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCorrespondenceTemplatesInput = {
@@ -7065,6 +7147,7 @@ export type OrganizationUncheckedCreateWithoutCorrespondenceTemplatesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCorrespondenceTemplatesInput = {
@@ -7160,6 +7243,7 @@ export type OrganizationUpdateWithoutCorrespondenceTemplatesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCorrespondenceTemplatesInput = {
@@ -7239,6 +7323,7 @@ export type OrganizationUncheckedUpdateWithoutCorrespondenceTemplatesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeCredentialsInput = {
@@ -7318,6 +7403,7 @@ export type OrganizationCreateWithoutEmployeeCredentialsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeCredentialsInput = {
@@ -7397,6 +7483,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCredentialsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeCredentialsInput = {
@@ -7492,6 +7579,7 @@ export type OrganizationUpdateWithoutEmployeeCredentialsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeCredentialsInput = {
@@ -7571,6 +7659,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCredentialsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeTrainingRecordsInput = {
@@ -7650,6 +7739,7 @@ export type OrganizationCreateWithoutEmployeeTrainingRecordsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
@@ -7729,6 +7819,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeTrainingRecordsInput = {
@@ -7824,6 +7915,7 @@ export type OrganizationUpdateWithoutEmployeeTrainingRecordsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
@@ -7903,6 +7995,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeQualificationDocumentsInput = {
@@ -7982,6 +8075,7 @@ export type OrganizationCreateWithoutEmployeeQualificationDocumentsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeQualificationDocumentsInput = {
@@ -8061,6 +8155,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeQualificationDocumentsInpu
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeQualificationDocumentsInput = {
@@ -8156,6 +8251,7 @@ export type OrganizationUpdateWithoutEmployeeQualificationDocumentsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeQualificationDocumentsInput = {
@@ -8235,6 +8331,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeQualificationDocumentsInpu
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeFileChecklistItemsInput = {
@@ -8314,6 +8411,7 @@ export type OrganizationCreateWithoutEmployeeFileChecklistItemsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeFileChecklistItemsInput = {
@@ -8393,6 +8491,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileChecklistItemsInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeFileChecklistItemsInput = {
@@ -8488,6 +8587,7 @@ export type OrganizationUpdateWithoutEmployeeFileChecklistItemsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = {
@@ -8567,6 +8667,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = 
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeFileUpdateRequestsInput = {
@@ -8646,6 +8747,7 @@ export type OrganizationCreateWithoutEmployeeFileUpdateRequestsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeFileUpdateRequestsInput = {
@@ -8725,6 +8827,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileUpdateRequestsInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeFileUpdateRequestsInput = {
@@ -8820,6 +8923,7 @@ export type OrganizationUpdateWithoutEmployeeFileUpdateRequestsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeFileUpdateRequestsInput = {
@@ -8899,6 +9003,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileUpdateRequestsInput = 
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeCorrespondenceResponsesInput = {
@@ -8978,6 +9083,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondenceResponsesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeCorrespondenceResponsesInput = {
@@ -9057,6 +9163,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondenceResponsesInp
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeCorrespondenceResponsesInput = {
@@ -9152,6 +9259,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondenceResponsesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondenceResponsesInput = {
@@ -9231,6 +9339,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondenceResponsesInp
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAllowanceCategoriesInput = {
@@ -9310,6 +9419,7 @@ export type OrganizationCreateWithoutAllowanceCategoriesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAllowanceCategoriesInput = {
@@ -9389,6 +9499,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoriesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAllowanceCategoriesInput = {
@@ -9484,6 +9595,7 @@ export type OrganizationUpdateWithoutAllowanceCategoriesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAllowanceCategoriesInput = {
@@ -9563,6 +9675,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoriesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStoredFilesInput = {
@@ -9642,6 +9755,7 @@ export type OrganizationCreateWithoutStoredFilesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStoredFilesInput = {
@@ -9721,6 +9835,7 @@ export type OrganizationUncheckedCreateWithoutStoredFilesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStoredFilesInput = {
@@ -9816,6 +9931,7 @@ export type OrganizationUpdateWithoutStoredFilesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStoredFilesInput = {
@@ -9895,6 +10011,7 @@ export type OrganizationUncheckedUpdateWithoutStoredFilesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeFilePacksInput = {
@@ -9974,6 +10091,7 @@ export type OrganizationCreateWithoutEmployeeFilePacksInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeFilePacksInput = {
@@ -10053,6 +10171,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFilePacksInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeFilePacksInput = {
@@ -10148,6 +10267,7 @@ export type OrganizationUpdateWithoutEmployeeFilePacksInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeFilePacksInput = {
@@ -10227,6 +10347,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFilePacksInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeLifecycleTemplatesInput = {
@@ -10306,6 +10427,7 @@ export type OrganizationCreateWithoutEmployeeLifecycleTemplatesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeLifecycleTemplatesInput = {
@@ -10385,6 +10507,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeLifecycleTemplatesInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeLifecycleTemplatesInput = {
@@ -10480,6 +10603,7 @@ export type OrganizationUpdateWithoutEmployeeLifecycleTemplatesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeLifecycleTemplatesInput = {
@@ -10559,6 +10683,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeLifecycleTemplatesInput = 
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeOnboardingCasesInput = {
@@ -10638,6 +10763,7 @@ export type OrganizationCreateWithoutEmployeeOnboardingCasesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeOnboardingCasesInput = {
@@ -10717,6 +10843,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOnboardingCasesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeOnboardingCasesInput = {
@@ -10812,6 +10939,7 @@ export type OrganizationUpdateWithoutEmployeeOnboardingCasesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeOnboardingCasesInput = {
@@ -10891,6 +11019,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOnboardingCasesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeOffboardingCasesInput = {
@@ -10970,6 +11099,7 @@ export type OrganizationCreateWithoutEmployeeOffboardingCasesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeOffboardingCasesInput = {
@@ -11049,6 +11179,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOffboardingCasesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeOffboardingCasesInput = {
@@ -11144,6 +11275,7 @@ export type OrganizationUpdateWithoutEmployeeOffboardingCasesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeOffboardingCasesInput = {
@@ -11223,6 +11355,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOffboardingCasesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeTaxProfilesInput = {
@@ -11302,6 +11435,7 @@ export type OrganizationCreateWithoutEmployeeTaxProfilesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeTaxProfilesInput = {
@@ -11381,6 +11515,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeTaxProfilesInput = {
@@ -11476,6 +11611,7 @@ export type OrganizationUpdateWithoutEmployeeTaxProfilesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
@@ -11555,6 +11691,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeePriorEmploymentYtdsInput = {
@@ -11634,6 +11771,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentYtdsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentYtdsInput = {
@@ -11713,6 +11851,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentYtdsInput =
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeePriorEmploymentYtdsInput = {
@@ -11808,6 +11947,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentYtdsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentYtdsInput = {
@@ -11887,6 +12027,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentYtdsInput =
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeOpeningYtdBalancesInput = {
@@ -11966,6 +12107,7 @@ export type OrganizationCreateWithoutEmployeeOpeningYtdBalancesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeOpeningYtdBalancesInput = {
@@ -12045,6 +12187,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOpeningYtdBalancesInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeOpeningYtdBalancesInput = {
@@ -12140,6 +12283,7 @@ export type OrganizationUpdateWithoutEmployeeOpeningYtdBalancesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput = {
@@ -12200,6 +12344,343 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput = 
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlUncheckedCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutEmployeePriorEmploymentDocumentsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsInput>
+}
+
+export type OrganizationUpsertWithoutEmployeePriorEmploymentDocumentsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutEmployeePriorEmploymentDocumentsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput, Prisma.OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsInput>
+}
+
+export type OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUncheckedUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
   employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12298,6 +12779,7 @@ export type OrganizationCreateWithoutEmployeePayrollStatutoryOverridesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesInput = {
@@ -12377,6 +12859,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesI
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeePayrollStatutoryOverridesInput = {
@@ -12472,6 +12955,7 @@ export type OrganizationUpdateWithoutEmployeePayrollStatutoryOverridesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeePayrollStatutoryOverridesInput = {
@@ -12551,6 +13035,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollStatutoryOverridesI
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
@@ -12630,6 +13115,7 @@ export type OrganizationCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
@@ -12709,6 +13195,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeAnnualPayrollProjectionsIn
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeAnnualPayrollProjectionsInput = {
@@ -12804,6 +13291,7 @@ export type OrganizationUpdateWithoutEmployeeAnnualPayrollProjectionsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeAnnualPayrollProjectionsInput = {
@@ -12883,6 +13371,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeAnnualPayrollProjectionsIn
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeTaxYearAdjustmentsInput = {
@@ -12962,6 +13451,7 @@ export type OrganizationCreateWithoutEmployeeTaxYearAdjustmentsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeTaxYearAdjustmentsInput = {
@@ -13041,6 +13531,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxYearAdjustmentsInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeTaxYearAdjustmentsInput = {
@@ -13136,6 +13627,7 @@ export type OrganizationUpdateWithoutEmployeeTaxYearAdjustmentsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeTaxYearAdjustmentsInput = {
@@ -13215,6 +13707,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxYearAdjustmentsInput = 
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeEarningTreatmentOverridesInput = {
@@ -13294,6 +13787,7 @@ export type OrganizationCreateWithoutEmployeeEarningTreatmentOverridesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeEarningTreatmentOverridesInput = {
@@ -13373,6 +13867,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeEarningTreatmentOverridesI
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeEarningTreatmentOverridesInput = {
@@ -13468,6 +13963,7 @@ export type OrganizationUpdateWithoutEmployeeEarningTreatmentOverridesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeEarningTreatmentOverridesInput = {
@@ -13547,6 +14043,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeEarningTreatmentOverridesI
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeeBankAccountsInput = {
@@ -13626,6 +14123,7 @@ export type OrganizationCreateWithoutEmployeeBankAccountsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeeBankAccountsInput = {
@@ -13705,6 +14203,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeBankAccountsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeeBankAccountsInput = {
@@ -13800,6 +14299,7 @@ export type OrganizationUpdateWithoutEmployeeBankAccountsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeeBankAccountsInput = {
@@ -13879,6 +14379,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeBankAccountsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeePayrollAllocationsInput = {
@@ -13958,6 +14459,7 @@ export type OrganizationCreateWithoutEmployeePayrollAllocationsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeePayrollAllocationsInput = {
@@ -14037,6 +14539,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollAllocationsInput = 
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeePayrollAllocationsInput = {
@@ -14132,6 +14635,7 @@ export type OrganizationUpdateWithoutEmployeePayrollAllocationsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeePayrollAllocationsInput = {
@@ -14211,6 +14715,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollAllocationsInput = 
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayrollPaymentsInput = {
@@ -14290,6 +14795,7 @@ export type OrganizationCreateWithoutPayrollPaymentsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayrollPaymentsInput = {
@@ -14369,6 +14875,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPaymentsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayrollPaymentsInput = {
@@ -14464,6 +14971,7 @@ export type OrganizationUpdateWithoutPayrollPaymentsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayrollPaymentsInput = {
@@ -14543,6 +15051,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPaymentsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBankExportProfilesInput = {
@@ -14622,6 +15131,7 @@ export type OrganizationCreateWithoutBankExportProfilesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBankExportProfilesInput = {
@@ -14701,6 +15211,7 @@ export type OrganizationUncheckedCreateWithoutBankExportProfilesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBankExportProfilesInput = {
@@ -14796,6 +15307,7 @@ export type OrganizationUpdateWithoutBankExportProfilesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBankExportProfilesInput = {
@@ -14875,6 +15387,7 @@ export type OrganizationUncheckedUpdateWithoutBankExportProfilesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAchPaymentBatchesInput = {
@@ -14954,6 +15467,7 @@ export type OrganizationCreateWithoutAchPaymentBatchesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAchPaymentBatchesInput = {
@@ -15033,6 +15547,7 @@ export type OrganizationUncheckedCreateWithoutAchPaymentBatchesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAchPaymentBatchesInput = {
@@ -15128,6 +15643,7 @@ export type OrganizationUpdateWithoutAchPaymentBatchesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAchPaymentBatchesInput = {
@@ -15207,6 +15723,7 @@ export type OrganizationUncheckedUpdateWithoutAchPaymentBatchesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNisEarningsClassesInput = {
@@ -15286,6 +15803,7 @@ export type OrganizationCreateWithoutNisEarningsClassesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNisEarningsClassesInput = {
@@ -15365,6 +15883,7 @@ export type OrganizationUncheckedCreateWithoutNisEarningsClassesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNisEarningsClassesInput = {
@@ -15460,6 +15979,7 @@ export type OrganizationUpdateWithoutNisEarningsClassesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNisEarningsClassesInput = {
@@ -15539,6 +16059,7 @@ export type OrganizationUncheckedUpdateWithoutNisEarningsClassesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNisClassZRatesInput = {
@@ -15618,6 +16139,7 @@ export type OrganizationCreateWithoutNisClassZRatesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNisClassZRatesInput = {
@@ -15697,6 +16219,7 @@ export type OrganizationUncheckedCreateWithoutNisClassZRatesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNisClassZRatesInput = {
@@ -15792,6 +16315,7 @@ export type OrganizationUpdateWithoutNisClassZRatesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNisClassZRatesInput = {
@@ -15871,6 +16395,7 @@ export type OrganizationUncheckedUpdateWithoutNisClassZRatesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNisEligibilityConfigsInput = {
@@ -15950,6 +16475,7 @@ export type OrganizationCreateWithoutNisEligibilityConfigsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNisEligibilityConfigsInput = {
@@ -16029,6 +16555,7 @@ export type OrganizationUncheckedCreateWithoutNisEligibilityConfigsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNisEligibilityConfigsInput = {
@@ -16124,6 +16651,7 @@ export type OrganizationUpdateWithoutNisEligibilityConfigsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNisEligibilityConfigsInput = {
@@ -16203,6 +16731,7 @@ export type OrganizationUncheckedUpdateWithoutNisEligibilityConfigsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayeTaxConfigsInput = {
@@ -16282,6 +16811,7 @@ export type OrganizationCreateWithoutPayeTaxConfigsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayeTaxConfigsInput = {
@@ -16361,6 +16891,7 @@ export type OrganizationUncheckedCreateWithoutPayeTaxConfigsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayeTaxConfigsInput = {
@@ -16456,6 +16987,7 @@ export type OrganizationUpdateWithoutPayeTaxConfigsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayeTaxConfigsInput = {
@@ -16535,6 +17067,7 @@ export type OrganizationUncheckedUpdateWithoutPayeTaxConfigsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutHealthSurchargeConfigsInput = {
@@ -16614,6 +17147,7 @@ export type OrganizationCreateWithoutHealthSurchargeConfigsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutHealthSurchargeConfigsInput = {
@@ -16693,6 +17227,7 @@ export type OrganizationUncheckedCreateWithoutHealthSurchargeConfigsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutHealthSurchargeConfigsInput = {
@@ -16788,6 +17323,7 @@ export type OrganizationUpdateWithoutHealthSurchargeConfigsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutHealthSurchargeConfigsInput = {
@@ -16867,6 +17403,7 @@ export type OrganizationUncheckedUpdateWithoutHealthSurchargeConfigsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGratuityPoliciesInput = {
@@ -16946,6 +17483,7 @@ export type OrganizationCreateWithoutGratuityPoliciesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGratuityPoliciesInput = {
@@ -17025,6 +17563,7 @@ export type OrganizationUncheckedCreateWithoutGratuityPoliciesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGratuityPoliciesInput = {
@@ -17120,6 +17659,7 @@ export type OrganizationUpdateWithoutGratuityPoliciesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGratuityPoliciesInput = {
@@ -17199,6 +17739,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityPoliciesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGratuitySettlementsInput = {
@@ -17278,6 +17819,7 @@ export type OrganizationCreateWithoutGratuitySettlementsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGratuitySettlementsInput = {
@@ -17357,6 +17899,7 @@ export type OrganizationUncheckedCreateWithoutGratuitySettlementsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGratuitySettlementsInput = {
@@ -17452,6 +17995,7 @@ export type OrganizationUpdateWithoutGratuitySettlementsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGratuitySettlementsInput = {
@@ -17531,6 +18075,7 @@ export type OrganizationUncheckedUpdateWithoutGratuitySettlementsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutGratuityAccrualEntriesInput = {
@@ -17610,6 +18155,7 @@ export type OrganizationCreateWithoutGratuityAccrualEntriesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutGratuityAccrualEntriesInput = {
@@ -17689,6 +18235,7 @@ export type OrganizationUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutGratuityAccrualEntriesInput = {
@@ -17784,6 +18331,7 @@ export type OrganizationUpdateWithoutGratuityAccrualEntriesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
@@ -17863,6 +18411,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayrollPeriodsInput = {
@@ -17942,6 +18491,7 @@ export type OrganizationCreateWithoutPayrollPeriodsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayrollPeriodsInput = {
@@ -18021,6 +18571,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPeriodsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayrollPeriodsInput = {
@@ -18116,6 +18667,7 @@ export type OrganizationUpdateWithoutPayrollPeriodsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayrollPeriodsInput = {
@@ -18195,6 +18747,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPeriodsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayRunsInput = {
@@ -18274,6 +18827,7 @@ export type OrganizationCreateWithoutPayRunsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayRunsInput = {
@@ -18353,6 +18907,7 @@ export type OrganizationUncheckedCreateWithoutPayRunsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayRunsInput = {
@@ -18448,6 +19003,7 @@ export type OrganizationUpdateWithoutPayRunsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayRunsInput = {
@@ -18527,6 +19083,7 @@ export type OrganizationUncheckedUpdateWithoutPayRunsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayslipsInput = {
@@ -18606,6 +19163,7 @@ export type OrganizationCreateWithoutPayslipsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayslipsInput = {
@@ -18685,6 +19243,7 @@ export type OrganizationUncheckedCreateWithoutPayslipsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayslipsInput = {
@@ -18780,6 +19339,7 @@ export type OrganizationUpdateWithoutPayslipsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayslipsInput = {
@@ -18859,6 +19419,7 @@ export type OrganizationUncheckedUpdateWithoutPayslipsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayrollLineItemsInput = {
@@ -18938,6 +19499,7 @@ export type OrganizationCreateWithoutPayrollLineItemsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayrollLineItemsInput = {
@@ -19017,6 +19579,7 @@ export type OrganizationUncheckedCreateWithoutPayrollLineItemsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayrollLineItemsInput = {
@@ -19112,6 +19675,7 @@ export type OrganizationUpdateWithoutPayrollLineItemsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayrollLineItemsInput = {
@@ -19191,6 +19755,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollLineItemsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPayrollComponentDefinitionsInput = {
@@ -19270,6 +19835,7 @@ export type OrganizationCreateWithoutPayrollComponentDefinitionsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPayrollComponentDefinitionsInput = {
@@ -19349,6 +19915,7 @@ export type OrganizationUncheckedCreateWithoutPayrollComponentDefinitionsInput =
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPayrollComponentDefinitionsInput = {
@@ -19444,6 +20011,7 @@ export type OrganizationUpdateWithoutPayrollComponentDefinitionsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPayrollComponentDefinitionsInput = {
@@ -19523,6 +20091,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollComponentDefinitionsInput =
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEmployeePayrollRecurringItemsInput = {
@@ -19602,6 +20171,7 @@ export type OrganizationCreateWithoutEmployeePayrollRecurringItemsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEmployeePayrollRecurringItemsInput = {
@@ -19681,6 +20251,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollRecurringItemsInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEmployeePayrollRecurringItemsInput = {
@@ -19776,6 +20347,7 @@ export type OrganizationUpdateWithoutEmployeePayrollRecurringItemsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEmployeePayrollRecurringItemsInput = {
@@ -19855,6 +20427,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollRecurringItemsInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditEventsInput = {
@@ -19934,6 +20507,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
@@ -20013,6 +20587,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditEventsInput = {
@@ -20108,6 +20683,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
@@ -20187,6 +20763,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAssetsInput = {
@@ -20266,6 +20843,7 @@ export type OrganizationCreateWithoutAssetsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAssetsInput = {
@@ -20345,6 +20923,7 @@ export type OrganizationUncheckedCreateWithoutAssetsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAssetsInput = {
@@ -20440,6 +21019,7 @@ export type OrganizationUpdateWithoutAssetsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAssetsInput = {
@@ -20519,6 +21099,7 @@ export type OrganizationUncheckedUpdateWithoutAssetsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAssetAssignmentsInput = {
@@ -20598,6 +21179,7 @@ export type OrganizationCreateWithoutAssetAssignmentsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAssetAssignmentsInput = {
@@ -20677,6 +21259,7 @@ export type OrganizationUncheckedCreateWithoutAssetAssignmentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAssetAssignmentsInput = {
@@ -20772,6 +21355,7 @@ export type OrganizationUpdateWithoutAssetAssignmentsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAssetAssignmentsInput = {
@@ -20851,6 +21435,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAssignmentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAssetDocumentsInput = {
@@ -20930,6 +21515,7 @@ export type OrganizationCreateWithoutAssetDocumentsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
   assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAssetDocumentsInput = {
@@ -21009,6 +21595,7 @@ export type OrganizationUncheckedCreateWithoutAssetDocumentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAssetDocumentsInput = {
@@ -21104,6 +21691,7 @@ export type OrganizationUpdateWithoutAssetDocumentsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
   assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAssetDocumentsInput = {
@@ -21183,6 +21771,7 @@ export type OrganizationUncheckedUpdateWithoutAssetDocumentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -21249,6 +21838,7 @@ export type OrganizationCountOutputType = {
   assets: number
   assetAssignments: number
   assetDocuments: number
+  employeePriorEmploymentDocuments: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -21310,6 +21900,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   assets?: boolean | OrganizationCountOutputTypeCountAssetsArgs
   assetAssignments?: boolean | OrganizationCountOutputTypeCountAssetAssignmentsArgs
   assetDocuments?: boolean | OrganizationCountOutputTypeCountAssetDocumentsArgs
+  employeePriorEmploymentDocuments?: boolean | OrganizationCountOutputTypeCountEmployeePriorEmploymentDocumentsArgs
 }
 
 /**
@@ -21728,6 +22319,13 @@ export type OrganizationCountOutputTypeCountAssetDocumentsArgs<ExtArgs extends r
   where?: Prisma.AssetDocumentWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountEmployeePriorEmploymentDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeePriorEmploymentDocumentWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -21807,6 +22405,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   assets?: boolean | Prisma.Organization$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Organization$assetAssignmentsArgs<ExtArgs>
   assetDocuments?: boolean | Prisma.Organization$assetDocumentsArgs<ExtArgs>
+  employeePriorEmploymentDocuments?: boolean | Prisma.Organization$employeePriorEmploymentDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -21936,6 +22535,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   assets?: boolean | Prisma.Organization$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Organization$assetAssignmentsArgs<ExtArgs>
   assetDocuments?: boolean | Prisma.Organization$assetDocumentsArgs<ExtArgs>
+  employeePriorEmploymentDocuments?: boolean | Prisma.Organization$employeePriorEmploymentDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -22002,6 +22602,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     assets: Prisma.$AssetPayload<ExtArgs>[]
     assetAssignments: Prisma.$AssetAssignmentPayload<ExtArgs>[]
     assetDocuments: Prisma.$AssetDocumentPayload<ExtArgs>[]
+    employeePriorEmploymentDocuments: Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -22475,6 +23076,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   assets<T extends Prisma.Organization$assetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetAssignments<T extends Prisma.Organization$assetAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$assetAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetDocuments<T extends Prisma.Organization$assetDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$assetDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employeePriorEmploymentDocuments<T extends Prisma.Organization$employeePriorEmploymentDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$employeePriorEmploymentDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -24305,6 +24907,30 @@ export type Organization$assetDocumentsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.AssetDocumentScalarFieldEnum | Prisma.AssetDocumentScalarFieldEnum[]
+}
+
+/**
+ * Organization.employeePriorEmploymentDocuments
+ */
+export type Organization$employeePriorEmploymentDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeePriorEmploymentDocument
+   */
+  select?: Prisma.EmployeePriorEmploymentDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeePriorEmploymentDocument
+   */
+  omit?: Prisma.EmployeePriorEmploymentDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeePriorEmploymentDocumentInclude<ExtArgs> | null
+  where?: Prisma.EmployeePriorEmploymentDocumentWhereInput
+  orderBy?: Prisma.EmployeePriorEmploymentDocumentOrderByWithRelationInput | Prisma.EmployeePriorEmploymentDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeePriorEmploymentDocumentScalarFieldEnum | Prisma.EmployeePriorEmploymentDocumentScalarFieldEnum[]
 }
 
 /**

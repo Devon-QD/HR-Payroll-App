@@ -297,6 +297,8 @@ export type NisClassZRateWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"NisClassZRate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NisClassZRate"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type NisClassZRateOrderByWithRelationInput = {
@@ -315,6 +317,8 @@ export type NisClassZRateOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  createdByUser?: Prisma.UserOrderByWithRelationInput
+  updatedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type NisClassZRateWhereUniqueInput = Prisma.AtLeast<{
@@ -337,6 +341,8 @@ export type NisClassZRateWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"NisClassZRate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NisClassZRate"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "organizationId_monthlyMin_effectiveFrom">
 
 export type NisClassZRateOrderByWithAggregationInput = {
@@ -391,11 +397,11 @@ export type NisClassZRateCreateInput = {
   versionLabel?: string | null
   notes?: string | null
   isActive?: boolean
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutNisClassZRatesInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserNisClassZRatesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserNisClassZRatesInput
 }
 
 export type NisClassZRateUncheckedCreateInput = {
@@ -425,11 +431,11 @@ export type NisClassZRateUpdateInput = {
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNisClassZRatesNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserNisClassZRatesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserNisClassZRatesNestedInput
 }
 
 export type NisClassZRateUncheckedUpdateInput = {
@@ -476,8 +482,6 @@ export type NisClassZRateUpdateManyMutationInput = {
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -620,6 +624,90 @@ export type NisClassZRateUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.NisClassZRateScalarWhereInput | Prisma.NisClassZRateScalarWhereInput[]
 }
 
+export type NisClassZRateCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput> | Prisma.NisClassZRateCreateWithoutCreatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+}
+
+export type NisClassZRateCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput> | Prisma.NisClassZRateCreateWithoutUpdatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+}
+
+export type NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput> | Prisma.NisClassZRateCreateWithoutCreatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+}
+
+export type NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput> | Prisma.NisClassZRateCreateWithoutUpdatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+}
+
+export type NisClassZRateUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput> | Prisma.NisClassZRateCreateWithoutCreatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.NisClassZRateUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.NisClassZRateUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  disconnect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  delete?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  update?: Prisma.NisClassZRateUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.NisClassZRateUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.NisClassZRateUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.NisClassZRateUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.NisClassZRateScalarWhereInput | Prisma.NisClassZRateScalarWhereInput[]
+}
+
+export type NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput> | Prisma.NisClassZRateCreateWithoutUpdatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.NisClassZRateUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.NisClassZRateUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  disconnect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  delete?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  update?: Prisma.NisClassZRateUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.NisClassZRateUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.NisClassZRateUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.NisClassZRateUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.NisClassZRateScalarWhereInput | Prisma.NisClassZRateScalarWhereInput[]
+}
+
+export type NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput> | Prisma.NisClassZRateCreateWithoutCreatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.NisClassZRateUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.NisClassZRateUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  disconnect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  delete?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  update?: Prisma.NisClassZRateUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.NisClassZRateUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.NisClassZRateUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.NisClassZRateUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.NisClassZRateScalarWhereInput | Prisma.NisClassZRateScalarWhereInput[]
+}
+
+export type NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput> | Prisma.NisClassZRateCreateWithoutUpdatedByUserInput[] | Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput | Prisma.NisClassZRateCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.NisClassZRateUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.NisClassZRateUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.NisClassZRateCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  disconnect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  delete?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  connect?: Prisma.NisClassZRateWhereUniqueInput | Prisma.NisClassZRateWhereUniqueInput[]
+  update?: Prisma.NisClassZRateUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.NisClassZRateUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.NisClassZRateUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.NisClassZRateUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.NisClassZRateScalarWhereInput | Prisma.NisClassZRateScalarWhereInput[]
+}
+
 export type NisClassZRateCreateWithoutOrganizationInput = {
   id?: string
   monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -630,10 +718,10 @@ export type NisClassZRateCreateWithoutOrganizationInput = {
   versionLabel?: string | null
   notes?: string | null
   isActive?: boolean
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserNisClassZRatesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserNisClassZRatesInput
 }
 
 export type NisClassZRateUncheckedCreateWithoutOrganizationInput = {
@@ -698,6 +786,122 @@ export type NisClassZRateScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"NisClassZRate"> | Date | string
 }
 
+export type NisClassZRateCreateWithoutCreatedByUserInput = {
+  id?: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNisClassZRatesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserNisClassZRatesInput
+}
+
+export type NisClassZRateUncheckedCreateWithoutCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NisClassZRateCreateOrConnectWithoutCreatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  create: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type NisClassZRateCreateManyCreatedByUserInputEnvelope = {
+  data: Prisma.NisClassZRateCreateManyCreatedByUserInput | Prisma.NisClassZRateCreateManyCreatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type NisClassZRateCreateWithoutUpdatedByUserInput = {
+  id?: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNisClassZRatesInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserNisClassZRatesInput
+}
+
+export type NisClassZRateUncheckedCreateWithoutUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NisClassZRateCreateOrConnectWithoutUpdatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  create: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type NisClassZRateCreateManyUpdatedByUserInputEnvelope = {
+  data: Prisma.NisClassZRateCreateManyUpdatedByUserInput | Prisma.NisClassZRateCreateManyUpdatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type NisClassZRateUpsertWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  update: Prisma.XOR<Prisma.NisClassZRateUpdateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedUpdateWithoutCreatedByUserInput>
+  create: Prisma.XOR<Prisma.NisClassZRateCreateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type NisClassZRateUpdateWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  data: Prisma.XOR<Prisma.NisClassZRateUpdateWithoutCreatedByUserInput, Prisma.NisClassZRateUncheckedUpdateWithoutCreatedByUserInput>
+}
+
+export type NisClassZRateUpdateManyWithWhereWithoutCreatedByUserInput = {
+  where: Prisma.NisClassZRateScalarWhereInput
+  data: Prisma.XOR<Prisma.NisClassZRateUpdateManyMutationInput, Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserInput>
+}
+
+export type NisClassZRateUpsertWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  update: Prisma.XOR<Prisma.NisClassZRateUpdateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedUpdateWithoutUpdatedByUserInput>
+  create: Prisma.XOR<Prisma.NisClassZRateCreateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type NisClassZRateUpdateWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.NisClassZRateWhereUniqueInput
+  data: Prisma.XOR<Prisma.NisClassZRateUpdateWithoutUpdatedByUserInput, Prisma.NisClassZRateUncheckedUpdateWithoutUpdatedByUserInput>
+}
+
+export type NisClassZRateUpdateManyWithWhereWithoutUpdatedByUserInput = {
+  where: Prisma.NisClassZRateScalarWhereInput
+  data: Prisma.XOR<Prisma.NisClassZRateUpdateManyMutationInput, Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserInput>
+}
+
 export type NisClassZRateCreateManyOrganizationInput = {
   id?: string
   monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -724,10 +928,10 @@ export type NisClassZRateUpdateWithoutOrganizationInput = {
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserNisClassZRatesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserNisClassZRatesNestedInput
 }
 
 export type NisClassZRateUncheckedUpdateWithoutOrganizationInput = {
@@ -762,6 +966,134 @@ export type NisClassZRateUncheckedUpdateManyWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type NisClassZRateCreateManyCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NisClassZRateCreateManyUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  monthlyMin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  notes?: string | null
+  isActive?: boolean
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NisClassZRateUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNisClassZRatesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserNisClassZRatesNestedInput
+}
+
+export type NisClassZRateUncheckedUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NisClassZRateUncheckedUpdateManyWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NisClassZRateUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNisClassZRatesNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserNisClassZRatesNestedInput
+}
+
+export type NisClassZRateUncheckedUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyMin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  monthlyMax?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  employerWeeklyAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type NisClassZRateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -780,6 +1112,8 @@ export type NisClassZRateSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["nisClassZRate"]>
 
 export type NisClassZRateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -798,6 +1132,8 @@ export type NisClassZRateSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["nisClassZRate"]>
 
 export type NisClassZRateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -816,6 +1152,8 @@ export type NisClassZRateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["nisClassZRate"]>
 
 export type NisClassZRateSelectScalar = {
@@ -838,18 +1176,26 @@ export type NisClassZRateSelectScalar = {
 export type NisClassZRateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "monthlyMin" | "monthlyMax" | "employerWeeklyAmount" | "effectiveFrom" | "effectiveTo" | "versionLabel" | "notes" | "isActive" | "createdByUserId" | "updatedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["nisClassZRate"]>
 export type NisClassZRateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }
 export type NisClassZRateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }
 export type NisClassZRateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.NisClassZRate$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>
 }
 
 export type $NisClassZRatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "NisClassZRate"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    createdByUser: Prisma.$UserPayload<ExtArgs> | null
+    updatedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1261,6 +1607,8 @@ readonly fields: NisClassZRateFieldRefs;
 export interface Prisma__NisClassZRateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  createdByUser<T extends Prisma.NisClassZRate$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NisClassZRate$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  updatedByUser<T extends Prisma.NisClassZRate$updatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NisClassZRate$updatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1702,6 +2050,44 @@ export type NisClassZRateDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many NisClassZRates to delete.
    */
   limit?: number
+}
+
+/**
+ * NisClassZRate.createdByUser
+ */
+export type NisClassZRate$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * NisClassZRate.updatedByUser
+ */
+export type NisClassZRate$updatedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

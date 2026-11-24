@@ -326,6 +326,7 @@ export type PayeTaxConfigWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   brackets?: Prisma.PayeTaxBracketListRelationFilter
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type PayeTaxConfigOrderByWithRelationInput = {
@@ -348,6 +349,7 @@ export type PayeTaxConfigOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   brackets?: Prisma.PayeTaxBracketOrderByRelationAggregateInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type PayeTaxConfigWhereUniqueInput = Prisma.AtLeast<{
@@ -374,6 +376,7 @@ export type PayeTaxConfigWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   brackets?: Prisma.PayeTaxBracketListRelationFilter
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "organizationId_effectiveFrom">
 
 export type PayeTaxConfigOrderByWithAggregationInput = {
@@ -436,13 +439,13 @@ export type PayeTaxConfigCreateInput = {
   effectiveTo?: Date | string | null
   versionLabel?: string | null
   sourceReference?: string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayeTaxConfigsInput
   brackets?: Prisma.PayeTaxBracketCreateNestedManyWithoutConfigInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserPayeTaxConfigsInput
 }
 
 export type PayeTaxConfigUncheckedCreateInput = {
@@ -478,13 +481,13 @@ export type PayeTaxConfigUpdateInput = {
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayeTaxConfigsNestedInput
   brackets?: Prisma.PayeTaxBracketUpdateManyWithoutConfigNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserPayeTaxConfigsNestedInput
 }
 
 export type PayeTaxConfigUncheckedUpdateInput = {
@@ -540,7 +543,6 @@ export type PayeTaxConfigUpdateManyMutationInput = {
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -703,6 +705,48 @@ export type PayeTaxConfigUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.PayeTaxConfigScalarWhereInput | Prisma.PayeTaxConfigScalarWhereInput[]
 }
 
+export type PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput> | Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput[] | Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput | Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.PayeTaxConfigCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+}
+
+export type PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput> | Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput[] | Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput | Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.PayeTaxConfigCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+}
+
+export type PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput> | Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput[] | Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput | Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.PayeTaxConfigUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.PayeTaxConfigCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  disconnect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  delete?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  connect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  update?: Prisma.PayeTaxConfigUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.PayeTaxConfigUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.PayeTaxConfigScalarWhereInput | Prisma.PayeTaxConfigScalarWhereInput[]
+}
+
+export type PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput> | Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput[] | Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput | Prisma.PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.PayeTaxConfigUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.PayeTaxConfigCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  disconnect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  delete?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  connect?: Prisma.PayeTaxConfigWhereUniqueInput | Prisma.PayeTaxConfigWhereUniqueInput[]
+  update?: Prisma.PayeTaxConfigUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.PayeTaxConfigUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.PayeTaxConfigUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.PayeTaxConfigScalarWhereInput | Prisma.PayeTaxConfigScalarWhereInput[]
+}
+
 export type PayeTaxConfigCreateNestedOneWithoutBracketsInput = {
   create?: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutBracketsInput, Prisma.PayeTaxConfigUncheckedCreateWithoutBracketsInput>
   connectOrCreate?: Prisma.PayeTaxConfigCreateOrConnectWithoutBracketsInput
@@ -729,12 +773,12 @@ export type PayeTaxConfigCreateWithoutOrganizationInput = {
   effectiveTo?: Date | string | null
   versionLabel?: string | null
   sourceReference?: string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   brackets?: Prisma.PayeTaxBracketCreateNestedManyWithoutConfigInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserPayeTaxConfigsInput
 }
 
 export type PayeTaxConfigUncheckedCreateWithoutOrganizationInput = {
@@ -806,6 +850,72 @@ export type PayeTaxConfigScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
 }
 
+export type PayeTaxConfigCreateWithoutApprovedByUserInput = {
+  id?: string
+  countryCode?: string
+  taxYear?: number | null
+  currencyCode?: string
+  personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  sourceReference?: string | null
+  approvedAt?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPayeTaxConfigsInput
+  brackets?: Prisma.PayeTaxBracketCreateNestedManyWithoutConfigInput
+}
+
+export type PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  countryCode?: string
+  taxYear?: number | null
+  currencyCode?: string
+  personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  sourceReference?: string | null
+  approvedAt?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  brackets?: Prisma.PayeTaxBracketUncheckedCreateNestedManyWithoutConfigInput
+}
+
+export type PayeTaxConfigCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.PayeTaxConfigWhereUniqueInput
+  create: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type PayeTaxConfigCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.PayeTaxConfigCreateManyApprovedByUserInput | Prisma.PayeTaxConfigCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type PayeTaxConfigUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.PayeTaxConfigWhereUniqueInput
+  update: Prisma.XOR<Prisma.PayeTaxConfigUpdateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.PayeTaxConfigCreateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type PayeTaxConfigUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.PayeTaxConfigWhereUniqueInput
+  data: Prisma.XOR<Prisma.PayeTaxConfigUpdateWithoutApprovedByUserInput, Prisma.PayeTaxConfigUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type PayeTaxConfigUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.PayeTaxConfigScalarWhereInput
+  data: Prisma.XOR<Prisma.PayeTaxConfigUpdateManyMutationInput, Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
 export type PayeTaxConfigCreateWithoutBracketsInput = {
   id?: string
   countryCode?: string
@@ -818,12 +928,12 @@ export type PayeTaxConfigCreateWithoutBracketsInput = {
   effectiveTo?: Date | string | null
   versionLabel?: string | null
   sourceReference?: string | null
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayeTaxConfigsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserPayeTaxConfigsInput
 }
 
 export type PayeTaxConfigUncheckedCreateWithoutBracketsInput = {
@@ -874,12 +984,12 @@ export type PayeTaxConfigUpdateWithoutBracketsInput = {
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayeTaxConfigsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserPayeTaxConfigsNestedInput
 }
 
 export type PayeTaxConfigUncheckedUpdateWithoutBracketsInput = {
@@ -933,12 +1043,12 @@ export type PayeTaxConfigUpdateWithoutOrganizationInput = {
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brackets?: Prisma.PayeTaxBracketUpdateManyWithoutConfigNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserPayeTaxConfigsNestedInput
 }
 
 export type PayeTaxConfigUncheckedUpdateWithoutOrganizationInput = {
@@ -974,6 +1084,84 @@ export type PayeTaxConfigUncheckedUpdateManyWithoutOrganizationInput = {
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PayeTaxConfigCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  countryCode?: string
+  taxYear?: number | null
+  currencyCode?: string
+  personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  versionLabel?: string | null
+  sourceReference?: string | null
+  approvedAt?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PayeTaxConfigUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayeTaxConfigsNestedInput
+  brackets?: Prisma.PayeTaxBracketUpdateManyWithoutConfigNestedInput
+}
+
+export type PayeTaxConfigUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  brackets?: Prisma.PayeTaxBracketUncheckedUpdateManyWithoutConfigNestedInput
+}
+
+export type PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1031,6 +1219,7 @@ export type PayeTaxConfigSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   brackets?: boolean | Prisma.PayeTaxConfig$bracketsArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.PayeTaxConfigCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxConfig"]>
 
@@ -1053,6 +1242,7 @@ export type PayeTaxConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxConfig"]>
 
 export type PayeTaxConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1074,6 +1264,7 @@ export type PayeTaxConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxConfig"]>
 
 export type PayeTaxConfigSelectScalar = {
@@ -1100,13 +1291,16 @@ export type PayeTaxConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalA
 export type PayeTaxConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   brackets?: boolean | Prisma.PayeTaxConfig$bracketsArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.PayeTaxConfigCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PayeTaxConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
 }
 export type PayeTaxConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>
 }
 
 export type $PayeTaxConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1114,6 +1308,7 @@ export type $PayeTaxConfigPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     brackets: Prisma.$PayeTaxBracketPayload<ExtArgs>[]
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1547,6 +1742,7 @@ export interface Prisma__PayeTaxConfigClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   brackets<T extends Prisma.PayeTaxConfig$bracketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayeTaxConfig$bracketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayeTaxBracketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvedByUser<T extends Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayeTaxConfig$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2015,6 +2211,25 @@ export type PayeTaxConfig$bracketsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PayeTaxBracketScalarFieldEnum | Prisma.PayeTaxBracketScalarFieldEnum[]
+}
+
+/**
+ * PayeTaxConfig.approvedByUser
+ */
+export type PayeTaxConfig$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

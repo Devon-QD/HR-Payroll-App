@@ -308,6 +308,7 @@ export type EmployeePayrollAllocationWhereInput = {
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   employeeBankAccount?: Prisma.XOR<Prisma.EmployeeBankAccountScalarRelationFilter, Prisma.EmployeeBankAccountWhereInput>
   paymentAllocations?: Prisma.PayrollPaymentAllocationListRelationFilter
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeePayrollAllocationOrderByWithRelationInput = {
@@ -330,6 +331,7 @@ export type EmployeePayrollAllocationOrderByWithRelationInput = {
   employee?: Prisma.EmployeeOrderByWithRelationInput
   employeeBankAccount?: Prisma.EmployeeBankAccountOrderByWithRelationInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationOrderByRelationAggregateInput
+  createdByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeePayrollAllocationWhereUniqueInput = Prisma.AtLeast<{
@@ -355,6 +357,7 @@ export type EmployeePayrollAllocationWhereUniqueInput = Prisma.AtLeast<{
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   employeeBankAccount?: Prisma.XOR<Prisma.EmployeeBankAccountScalarRelationFilter, Prisma.EmployeeBankAccountWhereInput>
   paymentAllocations?: Prisma.PayrollPaymentAllocationListRelationFilter
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type EmployeePayrollAllocationOrderByWithAggregationInput = {
@@ -411,13 +414,13 @@ export type EmployeePayrollAllocationCreateInput = {
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollAllocationsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollAllocationsInput
   employeeBankAccount: Prisma.EmployeeBankAccountCreateNestedOneWithoutAllocationsInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutSourceAllocationInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePayrollAllocationsInput
 }
 
 export type EmployeePayrollAllocationUncheckedCreateInput = {
@@ -449,13 +452,13 @@ export type EmployeePayrollAllocationUpdateInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollAllocationsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollAllocationsNestedInput
   employeeBankAccount?: Prisma.EmployeeBankAccountUpdateOneRequiredWithoutAllocationsNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutSourceAllocationNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePayrollAllocationsNestedInput
 }
 
 export type EmployeePayrollAllocationUncheckedUpdateInput = {
@@ -505,7 +508,6 @@ export type EmployeePayrollAllocationUpdateManyMutationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -651,6 +653,48 @@ export type EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationNeste
   deleteMany?: Prisma.EmployeePayrollAllocationScalarWhereInput | Prisma.EmployeePayrollAllocationScalarWhereInput[]
 }
 
+export type EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput[] | Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+}
+
+export type EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput[] | Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+}
+
+export type EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput[] | Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeePayrollAllocationUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollAllocationUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollAllocationUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollAllocationScalarWhereInput | Prisma.EmployeePayrollAllocationScalarWhereInput[]
+}
+
+export type EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput[] | Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeePayrollAllocationUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollAllocationWhereUniqueInput | Prisma.EmployeePayrollAllocationWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollAllocationUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollAllocationUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeePayrollAllocationUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollAllocationScalarWhereInput | Prisma.EmployeePayrollAllocationScalarWhereInput[]
+}
+
 export type EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutEmployeeInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeePayrollAllocationCreateWithoutEmployeeInput[] | Prisma.EmployeePayrollAllocationUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeePayrollAllocationCreateOrConnectWithoutEmployeeInput | Prisma.EmployeePayrollAllocationCreateOrConnectWithoutEmployeeInput[]
@@ -765,12 +809,12 @@ export type EmployeePayrollAllocationCreateWithoutOrganizationInput = {
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollAllocationsInput
   employeeBankAccount: Prisma.EmployeeBankAccountCreateNestedOneWithoutAllocationsInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutSourceAllocationInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePayrollAllocationsInput
 }
 
 export type EmployeePayrollAllocationUncheckedCreateWithoutOrganizationInput = {
@@ -838,6 +882,68 @@ export type EmployeePayrollAllocationScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeePayrollAllocation"> | Date | string
 }
 
+export type EmployeePayrollAllocationCreateWithoutCreatedByUserInput = {
+  id?: string
+  allocationType: $Enums.PayrollAllocationType
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: number
+  receivesRemainder?: boolean
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollAllocationsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutPayrollAllocationsInput
+  employeeBankAccount: Prisma.EmployeeBankAccountCreateNestedOneWithoutAllocationsInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutSourceAllocationInput
+}
+
+export type EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  employeeBankAccountId: string
+  allocationType: $Enums.PayrollAllocationType
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: number
+  receivesRemainder?: boolean
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutSourceAllocationInput
+}
+
+export type EmployeePayrollAllocationCreateOrConnectWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePayrollAllocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeePayrollAllocationCreateManyCreatedByUserInputEnvelope = {
+  data: Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInput | Prisma.EmployeePayrollAllocationCreateManyCreatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePayrollAllocationUpsertWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePayrollAllocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePayrollAllocationUpdateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedUpdateWithoutCreatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePayrollAllocationCreateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeePayrollAllocationUpdateWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePayrollAllocationWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePayrollAllocationUpdateWithoutCreatedByUserInput, Prisma.EmployeePayrollAllocationUncheckedUpdateWithoutCreatedByUserInput>
+}
+
+export type EmployeePayrollAllocationUpdateManyWithWhereWithoutCreatedByUserInput = {
+  where: Prisma.EmployeePayrollAllocationScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePayrollAllocationUpdateManyMutationInput, Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserInput>
+}
+
 export type EmployeePayrollAllocationCreateWithoutEmployeeInput = {
   id?: string
   allocationType: $Enums.PayrollAllocationType
@@ -848,12 +954,12 @@ export type EmployeePayrollAllocationCreateWithoutEmployeeInput = {
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollAllocationsInput
   employeeBankAccount: Prisma.EmployeeBankAccountCreateNestedOneWithoutAllocationsInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutSourceAllocationInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePayrollAllocationsInput
 }
 
 export type EmployeePayrollAllocationUncheckedCreateWithoutEmployeeInput = {
@@ -910,12 +1016,12 @@ export type EmployeePayrollAllocationCreateWithoutEmployeeBankAccountInput = {
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollAllocationsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollAllocationsInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutSourceAllocationInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePayrollAllocationsInput
 }
 
 export type EmployeePayrollAllocationUncheckedCreateWithoutEmployeeBankAccountInput = {
@@ -972,12 +1078,12 @@ export type EmployeePayrollAllocationCreateWithoutPaymentAllocationsInput = {
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollAllocationsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPayrollAllocationsInput
   employeeBankAccount: Prisma.EmployeeBankAccountCreateNestedOneWithoutAllocationsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeePayrollAllocationsInput
 }
 
 export type EmployeePayrollAllocationUncheckedCreateWithoutPaymentAllocationsInput = {
@@ -1024,12 +1130,12 @@ export type EmployeePayrollAllocationUpdateWithoutPaymentAllocationsInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollAllocationsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollAllocationsNestedInput
   employeeBankAccount?: Prisma.EmployeeBankAccountUpdateOneRequiredWithoutAllocationsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePayrollAllocationsNestedInput
 }
 
 export type EmployeePayrollAllocationUncheckedUpdateWithoutPaymentAllocationsInput = {
@@ -1077,12 +1183,12 @@ export type EmployeePayrollAllocationUpdateWithoutOrganizationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollAllocationsNestedInput
   employeeBankAccount?: Prisma.EmployeeBankAccountUpdateOneRequiredWithoutAllocationsNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutSourceAllocationNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePayrollAllocationsNestedInput
 }
 
 export type EmployeePayrollAllocationUncheckedUpdateWithoutOrganizationInput = {
@@ -1120,6 +1226,76 @@ export type EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationInput
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeePayrollAllocationCreateManyCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  employeeBankAccountId: string
+  allocationType: $Enums.PayrollAllocationType
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: number
+  receivesRemainder?: boolean
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePayrollAllocationUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  allocationType?: Prisma.EnumPayrollAllocationTypeFieldUpdateOperationsInput | $Enums.PayrollAllocationType
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  receivesRemainder?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollAllocationsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollAllocationsNestedInput
+  employeeBankAccount?: Prisma.EmployeeBankAccountUpdateOneRequiredWithoutAllocationsNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutSourceAllocationNestedInput
+}
+
+export type EmployeePayrollAllocationUncheckedUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeBankAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  allocationType?: Prisma.EnumPayrollAllocationTypeFieldUpdateOperationsInput | $Enums.PayrollAllocationType
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  receivesRemainder?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutSourceAllocationNestedInput
+}
+
+export type EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeBankAccountId?: Prisma.StringFieldUpdateOperationsInput | string
+  allocationType?: Prisma.EnumPayrollAllocationTypeFieldUpdateOperationsInput | $Enums.PayrollAllocationType
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fixedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  receivesRemainder?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeePayrollAllocationCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1147,12 +1323,12 @@ export type EmployeePayrollAllocationUpdateWithoutEmployeeInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollAllocationsNestedInput
   employeeBankAccount?: Prisma.EmployeeBankAccountUpdateOneRequiredWithoutAllocationsNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutSourceAllocationNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePayrollAllocationsNestedInput
 }
 
 export type EmployeePayrollAllocationUncheckedUpdateWithoutEmployeeInput = {
@@ -1217,12 +1393,12 @@ export type EmployeePayrollAllocationUpdateWithoutEmployeeBankAccountInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollAllocationsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPayrollAllocationsNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutSourceAllocationNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeePayrollAllocationsNestedInput
 }
 
 export type EmployeePayrollAllocationUncheckedUpdateWithoutEmployeeBankAccountInput = {
@@ -1311,6 +1487,7 @@ export type EmployeePayrollAllocationSelect<ExtArgs extends runtime.Types.Extens
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
   paymentAllocations?: boolean | Prisma.EmployeePayrollAllocation$paymentAllocationsArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeePayrollAllocationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollAllocation"]>
 
@@ -1333,6 +1510,7 @@ export type EmployeePayrollAllocationSelectCreateManyAndReturn<ExtArgs extends r
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollAllocation"]>
 
 export type EmployeePayrollAllocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1354,6 +1532,7 @@ export type EmployeePayrollAllocationSelectUpdateManyAndReturn<ExtArgs extends r
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollAllocation"]>
 
 export type EmployeePayrollAllocationSelectScalar = {
@@ -1380,17 +1559,20 @@ export type EmployeePayrollAllocationInclude<ExtArgs extends runtime.Types.Exten
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
   paymentAllocations?: boolean | Prisma.EmployeePayrollAllocation$paymentAllocationsArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeePayrollAllocationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeePayrollAllocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
 }
 export type EmployeePayrollAllocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   employeeBankAccount?: boolean | Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>
 }
 
 export type $EmployeePayrollAllocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1400,6 +1582,7 @@ export type $EmployeePayrollAllocationPayload<ExtArgs extends runtime.Types.Exte
     employee: Prisma.$EmployeePayload<ExtArgs>
     employeeBankAccount: Prisma.$EmployeeBankAccountPayload<ExtArgs>
     paymentAllocations: Prisma.$PayrollPaymentAllocationPayload<ExtArgs>[]
+    createdByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1815,6 +1998,7 @@ export interface Prisma__EmployeePayrollAllocationClient<T, Null = never, ExtArg
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employeeBankAccount<T extends Prisma.EmployeeBankAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeBankAccountClient<runtime.Types.Result.GetResult<Prisma.$EmployeeBankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   paymentAllocations<T extends Prisma.EmployeePayrollAllocation$paymentAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePayrollAllocation$paymentAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayrollPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdByUser<T extends Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePayrollAllocation$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2281,6 +2465,25 @@ export type EmployeePayrollAllocation$paymentAllocationsArgs<ExtArgs extends run
   take?: number
   skip?: number
   distinct?: Prisma.PayrollPaymentAllocationScalarFieldEnum | Prisma.PayrollPaymentAllocationScalarFieldEnum[]
+}
+
+/**
+ * EmployeePayrollAllocation.createdByUser
+ */
+export type EmployeePayrollAllocation$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

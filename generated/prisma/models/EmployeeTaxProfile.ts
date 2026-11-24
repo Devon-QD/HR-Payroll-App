@@ -422,6 +422,8 @@ export type EmployeeTaxProfileWhereInput = {
   td1StoredFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeeTaxProfileOrderByWithRelationInput = {
@@ -459,6 +461,8 @@ export type EmployeeTaxProfileOrderByWithRelationInput = {
   td1StoredFile?: Prisma.StoredFileOrderByWithRelationInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdOrderByRelationAggregateInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceOrderByRelationAggregateInput
+  createdByUser?: Prisma.UserOrderByWithRelationInput
+  updatedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeeTaxProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -500,6 +504,8 @@ export type EmployeeTaxProfileWhereUniqueInput = Prisma.AtLeast<{
   td1StoredFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "employeeId_taxYear">
 
 export type EmployeeTaxProfileOrderByWithAggregationInput = {
@@ -597,8 +603,6 @@ export type EmployeeTaxProfileCreateInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
@@ -606,6 +610,8 @@ export type EmployeeTaxProfileCreateInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateInput = {
@@ -665,8 +671,6 @@ export type EmployeeTaxProfileUpdateInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
@@ -674,6 +678,8 @@ export type EmployeeTaxProfileUpdateInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateInput = {
@@ -765,8 +771,6 @@ export type EmployeeTaxProfileUpdateManyMutationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -973,6 +977,90 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput 
   deleteMany?: Prisma.EmployeeTaxProfileScalarWhereInput | Prisma.EmployeeTaxProfileScalarWhereInput[]
 }
 
+export type EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+}
+
+export type EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+}
+
+export type EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+}
+
+export type EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+}
+
+export type EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxProfileScalarWhereInput | Prisma.EmployeeTaxProfileScalarWhereInput[]
+}
+
+export type EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxProfileScalarWhereInput | Prisma.EmployeeTaxProfileScalarWhereInput[]
+}
+
+export type EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxProfileScalarWhereInput | Prisma.EmployeeTaxProfileScalarWhereInput[]
+}
+
+export type EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput> | Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput[]
+  upsert?: Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpsertWithWhereUniqueWithoutUpdatedByUserInput[]
+  createMany?: Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput | Prisma.EmployeeTaxProfileWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpdateWithWhereUniqueWithoutUpdatedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutUpdatedByUserInput | Prisma.EmployeeTaxProfileUpdateManyWithWhereWithoutUpdatedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxProfileScalarWhereInput | Prisma.EmployeeTaxProfileScalarWhereInput[]
+}
+
 export type EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutEmployeeInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeeTaxProfileCreateWithoutEmployeeInput[] | Prisma.EmployeeTaxProfileUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutEmployeeInput | Prisma.EmployeeTaxProfileCreateOrConnectWithoutEmployeeInput[]
@@ -1132,14 +1220,14 @@ export type EmployeeTaxProfileCreateWithoutOrganizationInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateWithoutOrganizationInput = {
@@ -1236,6 +1324,190 @@ export type EmployeeTaxProfileScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTaxProfile"> | Date | string
 }
 
+export type EmployeeTaxProfileCreateWithoutCreatedByUserInput = {
+  id?: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
+  td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
+}
+
+export type EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+}
+
+export type EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeeTaxProfileCreateManyCreatedByUserInputEnvelope = {
+  data: Prisma.EmployeeTaxProfileCreateManyCreatedByUserInput | Prisma.EmployeeTaxProfileCreateManyCreatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeTaxProfileCreateWithoutUpdatedByUserInput = {
+  id?: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
+  td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+}
+
+export type EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+}
+
+export type EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type EmployeeTaxProfileCreateManyUpdatedByUserInputEnvelope = {
+  data: Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInput | Prisma.EmployeeTaxProfileCreateManyUpdatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeTaxProfileUpsertWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutCreatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeeTaxProfileUpdateWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutCreatedByUserInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutCreatedByUserInput>
+}
+
+export type EmployeeTaxProfileUpdateManyWithWhereWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateManyMutationInput, Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserInput>
+}
+
+export type EmployeeTaxProfileUpsertWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutUpdatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput>
+}
+
+export type EmployeeTaxProfileUpdateWithWhereUniqueWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutUpdatedByUserInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutUpdatedByUserInput>
+}
+
+export type EmployeeTaxProfileUpdateManyWithWhereWithoutUpdatedByUserInput = {
+  where: Prisma.EmployeeTaxProfileScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateManyMutationInput, Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserInput>
+}
+
 export type EmployeeTaxProfileCreateWithoutEmployeeInput = {
   id?: string
   taxYear: number
@@ -1259,14 +1531,14 @@ export type EmployeeTaxProfileCreateWithoutEmployeeInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateWithoutEmployeeInput = {
@@ -1351,14 +1623,14 @@ export type EmployeeTaxProfileCreateWithoutTd1StoredFileInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateWithoutTd1StoredFileInput = {
@@ -1443,14 +1715,14 @@ export type EmployeeTaxProfileCreateWithoutPriorEmploymentYtdsInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateWithoutPriorEmploymentYtdsInput = {
@@ -1525,14 +1797,14 @@ export type EmployeeTaxProfileUpdateWithoutPriorEmploymentYtdsInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
@@ -1591,14 +1863,14 @@ export type EmployeeTaxProfileCreateWithoutOpeningYtdBalancesInput = {
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   notes?: string | null
-  createdByUserId?: string | null
-  updatedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
 export type EmployeeTaxProfileUncheckedCreateWithoutOpeningYtdBalancesInput = {
@@ -1673,14 +1945,14 @@ export type EmployeeTaxProfileUpdateWithoutOpeningYtdBalancesInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateWithoutOpeningYtdBalancesInput = {
@@ -1770,14 +2042,14 @@ export type EmployeeTaxProfileUpdateWithoutOrganizationInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateWithoutOrganizationInput = {
@@ -1844,6 +2116,262 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeeTaxProfileCreateManyCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxProfileCreateManyUpdatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxProfileUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
+  td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
+}
+
+export type EmployeeTaxProfileUncheckedUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+}
+
+export type EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTaxProfileUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
+  td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+}
+
+export type EmployeeTaxProfileUncheckedUpdateWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+}
+
+export type EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeeTaxProfileCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1898,14 +2426,14 @@ export type EmployeeTaxProfileUpdateWithoutEmployeeInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateWithoutEmployeeInput = {
@@ -2026,14 +2554,14 @@ export type EmployeeTaxProfileUpdateWithoutTd1StoredFileInput = {
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateWithoutTd1StoredFileInput = {
@@ -2175,6 +2703,8 @@ export type EmployeeTaxProfileSelect<ExtArgs extends runtime.Types.Extensions.In
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeTaxProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxProfile"]>
 
@@ -2211,6 +2741,8 @@ export type EmployeeTaxProfileSelectCreateManyAndReturn<ExtArgs extends runtime.
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxProfile"]>
 
 export type EmployeeTaxProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2246,6 +2778,8 @@ export type EmployeeTaxProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxProfile"]>
 
 export type EmployeeTaxProfileSelectScalar = {
@@ -2287,17 +2821,23 @@ export type EmployeeTaxProfileInclude<ExtArgs extends runtime.Types.Extensions.I
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeTaxProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeTaxProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
 }
 export type EmployeeTaxProfileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
+  updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
 }
 
 export type $EmployeeTaxProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2308,6 +2848,8 @@ export type $EmployeeTaxProfilePayload<ExtArgs extends runtime.Types.Extensions.
     td1StoredFile: Prisma.$StoredFilePayload<ExtArgs> | null
     priorEmploymentYtds: Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>[]
     openingYtdBalances: Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>[]
+    createdByUser: Prisma.$UserPayload<ExtArgs> | null
+    updatedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2750,6 +3292,8 @@ export interface Prisma__EmployeeTaxProfileClient<T, Null = never, ExtArgs exten
   td1StoredFile<T extends Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   priorEmploymentYtds<T extends Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openingYtdBalances<T extends Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdByUser<T extends Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  updatedByUser<T extends Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3273,6 +3817,44 @@ export type EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs extends runtime.Ty
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum | Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum[]
+}
+
+/**
+ * EmployeeTaxProfile.createdByUser
+ */
+export type EmployeeTaxProfile$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeeTaxProfile.updatedByUser
+ */
+export type EmployeeTaxProfile$updatedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

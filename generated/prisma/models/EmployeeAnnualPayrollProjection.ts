@@ -550,6 +550,8 @@ export type EmployeeAnnualPayrollProjectionWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeAnnualPayrollProjection"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  generatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeeAnnualPayrollProjectionOrderByWithRelationInput = {
@@ -593,6 +595,8 @@ export type EmployeeAnnualPayrollProjectionOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  generatedByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeeAnnualPayrollProjectionWhereUniqueInput = Prisma.AtLeast<{
@@ -640,6 +644,8 @@ export type EmployeeAnnualPayrollProjectionWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"EmployeeAnnualPayrollProjection"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  generatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "employeeId_taxYear_version">
 
 export type EmployeeAnnualPayrollProjectionOrderByWithAggregationInput = {
@@ -760,9 +766,7 @@ export type EmployeeAnnualPayrollProjectionCreateInput = {
   statutoryConfigurationId?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
-  generatedByUserId?: string | null
   generatedAt?: Date | string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   appliedToPeriodEnd?: Date | string | null
   appliedStatutoryOverrideId?: string | null
@@ -771,6 +775,8 @@ export type EmployeeAnnualPayrollProjectionCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeAnnualPayrollProjectionsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAnnualPayrollProjectionsInput
+  generatedByUser?: Prisma.UserCreateNestedOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedCreateInput = {
@@ -842,9 +848,7 @@ export type EmployeeAnnualPayrollProjectionUpdateInput = {
   statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
-  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -853,6 +857,8 @@ export type EmployeeAnnualPayrollProjectionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeAnnualPayrollProjectionsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAnnualPayrollProjectionsNestedInput
+  generatedByUser?: Prisma.UserUpdateOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsNestedInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedUpdateInput = {
@@ -965,9 +971,7 @@ export type EmployeeAnnualPayrollProjectionUpdateManyMutationInput = {
   statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
-  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1248,6 +1252,90 @@ export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizatio
   deleteMany?: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput | Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput[]
 }
 
+export type EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInputEnvelope
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInputEnvelope
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput[]
+  upsert?: Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutGeneratedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInputEnvelope
+  set?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  delete?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  update?: Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutGeneratedByUserInput[]
+  updateMany?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutGeneratedByUserInput[]
+  deleteMany?: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput | Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  delete?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  update?: Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput | Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput[]
+  upsert?: Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutGeneratedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInputEnvelope
+  set?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  delete?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  update?: Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutGeneratedByUserInput[]
+  updateMany?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutGeneratedByUserInput[]
+  deleteMany?: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput | Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput[]
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  delete?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  connect?: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput | Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput[]
+  update?: Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput | Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput[]
+}
+
 export type EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput[] | Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutEmployeeInput | Prisma.EmployeeAnnualPayrollProjectionCreateOrConnectWithoutEmployeeInput[]
@@ -1331,9 +1419,7 @@ export type EmployeeAnnualPayrollProjectionCreateWithoutOrganizationInput = {
   statutoryConfigurationId?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
-  generatedByUserId?: string | null
   generatedAt?: Date | string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   appliedToPeriodEnd?: Date | string | null
   appliedStatutoryOverrideId?: string | null
@@ -1341,6 +1427,8 @@ export type EmployeeAnnualPayrollProjectionCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutAnnualPayrollProjectionsInput
+  generatedByUser?: Prisma.UserCreateNestedOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedCreateWithoutOrganizationInput = {
@@ -1453,8 +1541,140 @@ export type EmployeeAnnualPayrollProjectionScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeAnnualPayrollProjection"> | Date | string
 }
 
-export type EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput = {
+export type EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput = {
   id?: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedAt?: Date | string
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeAnnualPayrollProjectionsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAnnualPayrollProjectionsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedAt?: Date | string
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionCreateOrConnectWithoutGeneratedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInputEnvelope = {
+  data: Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput = {
+  id?: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedAt?: Date | string
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeAnnualPayrollProjectionsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAnnualPayrollProjectionsInput
+  generatedByUser?: Prisma.UserCreateNestedOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
   taxYear: number
   calculationDate: Date | string
   version?: number
@@ -1483,7 +1703,85 @@ export type EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput = {
   warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
   generatedByUserId?: string | null
   generatedAt?: Date | string
-  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInput | Prisma.EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutGeneratedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutGeneratedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutGeneratedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutGeneratedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateWithoutGeneratedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutGeneratedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutGeneratedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateManyMutationInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionCreateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateWithoutApprovedByUserInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeAnnualPayrollProjectionScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeAnnualPayrollProjectionUpdateManyMutationInput, Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
+export type EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput = {
+  id?: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedAt?: Date | string
   approvedAt?: Date | string | null
   appliedToPeriodEnd?: Date | string | null
   appliedStatutoryOverrideId?: string | null
@@ -1491,6 +1789,8 @@ export type EmployeeAnnualPayrollProjectionCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeAnnualPayrollProjectionsInput
+  generatedByUser?: Prisma.UserCreateNestedOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedCreateWithoutEmployeeInput = {
@@ -1627,9 +1927,7 @@ export type EmployeeAnnualPayrollProjectionUpdateWithoutOrganizationInput = {
   statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
-  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1637,6 +1935,8 @@ export type EmployeeAnnualPayrollProjectionUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAnnualPayrollProjectionsNestedInput
+  generatedByUser?: Prisma.UserUpdateOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsNestedInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutOrganizationInput = {
@@ -1719,6 +2019,326 @@ export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizatio
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeeAnnualPayrollProjectionCreateManyGeneratedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedAt?: Date | string
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  calculationDate: Date | string
+  version?: number
+  status?: $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome: runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye: runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability: runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods: number
+  recommendedPayePerPeriod?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency: string
+  statutoryConfigurationId?: string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionCreatewarningsInput | string[]
+  generatedByUserId?: string | null
+  generatedAt?: Date | string
+  approvedAt?: Date | string | null
+  appliedToPeriodEnd?: Date | string | null
+  appliedStatutoryOverrideId?: string | null
+  supersedesProjectionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateWithoutGeneratedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeAnnualPayrollProjectionsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAnnualPayrollProjectionsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsNestedInput
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutGeneratedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeAnnualPayrollProjectionsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAnnualPayrollProjectionsNestedInput
+  generatedByUser?: Prisma.UserUpdateOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsNestedInput
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  calculationDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumAnnualPayrollProjectionStatusFieldUpdateOperationsInput | $Enums.AnnualPayrollProjectionStatus
+  previousEmployerTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerActualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedRemainingTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedEmployeeNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedQualifyingNis?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedPension?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedOtherQualifyingContributions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  personalAllowance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowableQualifyingDeduction?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedChargeableIncome?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  projectedAnnualTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  previousEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentEmployerPaye?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  manualTaxAdjustment?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingTaxLiability?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  remainingPayrollPeriods?: Prisma.IntFieldUpdateOperationsInput | number
+  recommendedPayePerPeriod?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  payFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
+  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesProjectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeeAnnualPayrollProjectionCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1787,9 +2407,7 @@ export type EmployeeAnnualPayrollProjectionUpdateWithoutEmployeeInput = {
   statutoryConfigurationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   warnings?: Prisma.EmployeeAnnualPayrollProjectionUpdatewarningsInput | string[]
-  generatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedToPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appliedStatutoryOverrideId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1797,6 +2415,8 @@ export type EmployeeAnnualPayrollProjectionUpdateWithoutEmployeeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeAnnualPayrollProjectionsNestedInput
+  generatedByUser?: Prisma.UserUpdateOneWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeAnnualPayrollProjectionsNestedInput
 }
 
 export type EmployeeAnnualPayrollProjectionUncheckedUpdateWithoutEmployeeInput = {
@@ -1922,6 +2542,8 @@ export type EmployeeAnnualPayrollProjectionSelect<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeAnnualPayrollProjection"]>
 
 export type EmployeeAnnualPayrollProjectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1965,6 +2587,8 @@ export type EmployeeAnnualPayrollProjectionSelectCreateManyAndReturn<ExtArgs ext
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeAnnualPayrollProjection"]>
 
 export type EmployeeAnnualPayrollProjectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2008,6 +2632,8 @@ export type EmployeeAnnualPayrollProjectionSelectUpdateManyAndReturn<ExtArgs ext
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeAnnualPayrollProjection"]>
 
 export type EmployeeAnnualPayrollProjectionSelectScalar = {
@@ -2055,14 +2681,20 @@ export type EmployeeAnnualPayrollProjectionOmit<ExtArgs extends runtime.Types.Ex
 export type EmployeeAnnualPayrollProjectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeAnnualPayrollProjectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeAnnualPayrollProjectionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  generatedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>
 }
 
 export type $EmployeeAnnualPayrollProjectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2070,6 +2702,8 @@ export type $EmployeeAnnualPayrollProjectionPayload<ExtArgs extends runtime.Type
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    generatedByUser: Prisma.$UserPayload<ExtArgs> | null
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2506,6 +3140,8 @@ export interface Prisma__EmployeeAnnualPayrollProjectionClient<T, Null = never, 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  generatedByUser<T extends Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2971,6 +3607,44 @@ export type EmployeeAnnualPayrollProjectionDeleteManyArgs<ExtArgs extends runtim
    * Limit how many EmployeeAnnualPayrollProjections to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeAnnualPayrollProjection.generatedByUser
+ */
+export type EmployeeAnnualPayrollProjection$generatedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeeAnnualPayrollProjection.approvedByUser
+ */
+export type EmployeeAnnualPayrollProjection$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

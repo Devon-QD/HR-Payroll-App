@@ -44,6 +44,8 @@ export type GratuityTaxBandMinAggregateOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type GratuityTaxBandMaxAggregateOutputType = {
@@ -52,6 +54,8 @@ export type GratuityTaxBandMaxAggregateOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type GratuityTaxBandCountAggregateOutputType = {
@@ -60,6 +64,8 @@ export type GratuityTaxBandCountAggregateOutputType = {
   upToAmount: number
   ratePercent: number
   sortOrder: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -82,6 +88,8 @@ export type GratuityTaxBandMinAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type GratuityTaxBandMaxAggregateInputType = {
@@ -90,6 +98,8 @@ export type GratuityTaxBandMaxAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type GratuityTaxBandCountAggregateInputType = {
@@ -98,6 +108,8 @@ export type GratuityTaxBandCountAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -193,6 +205,8 @@ export type GratuityTaxBandGroupByOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal
   sortOrder: number
+  createdAt: Date
+  updatedAt: Date
   _count: GratuityTaxBandCountAggregateOutputType | null
   _avg: GratuityTaxBandAvgAggregateOutputType | null
   _sum: GratuityTaxBandSumAggregateOutputType | null
@@ -224,6 +238,8 @@ export type GratuityTaxBandWhereInput = {
   upToAmount?: Prisma.DecimalNullableFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"GratuityTaxBand"> | number
+  createdAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
   policy?: Prisma.XOR<Prisma.GratuityPolicyScalarRelationFilter, Prisma.GratuityPolicyWhereInput>
 }
 
@@ -233,6 +249,8 @@ export type GratuityTaxBandOrderByWithRelationInput = {
   upToAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   policy?: Prisma.GratuityPolicyOrderByWithRelationInput
 }
 
@@ -245,6 +263,8 @@ export type GratuityTaxBandWhereUniqueInput = Prisma.AtLeast<{
   upToAmount?: Prisma.DecimalNullableFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"GratuityTaxBand"> | number
+  createdAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
   policy?: Prisma.XOR<Prisma.GratuityPolicyScalarRelationFilter, Prisma.GratuityPolicyWhereInput>
 }, "id">
 
@@ -254,6 +274,8 @@ export type GratuityTaxBandOrderByWithAggregationInput = {
   upToAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.GratuityTaxBandCountOrderByAggregateInput
   _avg?: Prisma.GratuityTaxBandAvgOrderByAggregateInput
   _max?: Prisma.GratuityTaxBandMaxOrderByAggregateInput
@@ -270,6 +292,8 @@ export type GratuityTaxBandScalarWhereWithAggregatesInput = {
   upToAmount?: Prisma.DecimalNullableWithAggregatesFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalWithAggregatesFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"GratuityTaxBand"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"GratuityTaxBand"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GratuityTaxBand"> | Date | string
 }
 
 export type GratuityTaxBandCreateInput = {
@@ -277,6 +301,8 @@ export type GratuityTaxBandCreateInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
   policy: Prisma.GratuityPolicyCreateNestedOneWithoutTaxBandsInput
 }
 
@@ -286,6 +312,8 @@ export type GratuityTaxBandUncheckedCreateInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type GratuityTaxBandUpdateInput = {
@@ -293,6 +321,8 @@ export type GratuityTaxBandUpdateInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   policy?: Prisma.GratuityPolicyUpdateOneRequiredWithoutTaxBandsNestedInput
 }
 
@@ -302,6 +332,8 @@ export type GratuityTaxBandUncheckedUpdateInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GratuityTaxBandCreateManyInput = {
@@ -310,6 +342,8 @@ export type GratuityTaxBandCreateManyInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type GratuityTaxBandUpdateManyMutationInput = {
@@ -317,6 +351,8 @@ export type GratuityTaxBandUpdateManyMutationInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GratuityTaxBandUncheckedUpdateManyInput = {
@@ -325,6 +361,8 @@ export type GratuityTaxBandUncheckedUpdateManyInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GratuityTaxBandListRelationFilter = {
@@ -343,6 +381,8 @@ export type GratuityTaxBandCountOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type GratuityTaxBandAvgOrderByAggregateInput = {
@@ -357,6 +397,8 @@ export type GratuityTaxBandMaxOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type GratuityTaxBandMinOrderByAggregateInput = {
@@ -365,6 +407,8 @@ export type GratuityTaxBandMinOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type GratuityTaxBandSumOrderByAggregateInput = {
@@ -420,6 +464,8 @@ export type GratuityTaxBandCreateWithoutPolicyInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type GratuityTaxBandUncheckedCreateWithoutPolicyInput = {
@@ -427,6 +473,8 @@ export type GratuityTaxBandUncheckedCreateWithoutPolicyInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type GratuityTaxBandCreateOrConnectWithoutPolicyInput = {
@@ -464,6 +512,8 @@ export type GratuityTaxBandScalarWhereInput = {
   upToAmount?: Prisma.DecimalNullableFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"GratuityTaxBand"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"GratuityTaxBand"> | number
+  createdAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"GratuityTaxBand"> | Date | string
 }
 
 export type GratuityTaxBandCreateManyPolicyInput = {
@@ -471,6 +521,8 @@ export type GratuityTaxBandCreateManyPolicyInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type GratuityTaxBandUpdateWithoutPolicyInput = {
@@ -478,6 +530,8 @@ export type GratuityTaxBandUpdateWithoutPolicyInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GratuityTaxBandUncheckedUpdateWithoutPolicyInput = {
@@ -485,6 +539,8 @@ export type GratuityTaxBandUncheckedUpdateWithoutPolicyInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GratuityTaxBandUncheckedUpdateManyWithoutPolicyInput = {
@@ -492,6 +548,8 @@ export type GratuityTaxBandUncheckedUpdateManyWithoutPolicyInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -502,6 +560,8 @@ export type GratuityTaxBandSelect<ExtArgs extends runtime.Types.Extensions.Inter
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   policy?: boolean | Prisma.GratuityPolicyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gratuityTaxBand"]>
 
@@ -511,6 +571,8 @@ export type GratuityTaxBandSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   policy?: boolean | Prisma.GratuityPolicyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gratuityTaxBand"]>
 
@@ -520,6 +582,8 @@ export type GratuityTaxBandSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   policy?: boolean | Prisma.GratuityPolicyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gratuityTaxBand"]>
 
@@ -529,9 +593,11 @@ export type GratuityTaxBandSelectScalar = {
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type GratuityTaxBandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gratuityPolicyId" | "upToAmount" | "ratePercent" | "sortOrder", ExtArgs["result"]["gratuityTaxBand"]>
+export type GratuityTaxBandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gratuityPolicyId" | "upToAmount" | "ratePercent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["gratuityTaxBand"]>
 export type GratuityTaxBandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   policy?: boolean | Prisma.GratuityPolicyDefaultArgs<ExtArgs>
 }
@@ -556,6 +622,8 @@ export type $GratuityTaxBandPayload<ExtArgs extends runtime.Types.Extensions.Int
     upToAmount: runtime.Decimal | null
     ratePercent: runtime.Decimal
     sortOrder: number
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["gratuityTaxBand"]>
   composites: {}
 }
@@ -985,6 +1053,8 @@ export interface GratuityTaxBandFieldRefs {
   readonly upToAmount: Prisma.FieldRef<"GratuityTaxBand", 'Decimal'>
   readonly ratePercent: Prisma.FieldRef<"GratuityTaxBand", 'Decimal'>
   readonly sortOrder: Prisma.FieldRef<"GratuityTaxBand", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"GratuityTaxBand", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"GratuityTaxBand", 'DateTime'>
 }
     
 

@@ -47,6 +47,7 @@ const PRISMA_SCHEMA_CANARY = [
   Prisma.PositionScalarFieldEnum.subDepartmentId,
   Prisma.PositionScalarFieldEnum.headOfDepartmentPositionId,
   Prisma.EmploymentContractScalarFieldEnum.jobDescriptionId,
+  Prisma.UserRoleScalarFieldEnum.createdAt,
 ].join("|");
 
 function createPrismaClient() {

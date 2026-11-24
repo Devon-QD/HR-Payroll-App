@@ -350,6 +350,8 @@ export type EmployeePayrollStatutoryOverrideWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeePayrollStatutoryOverride"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  requestedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeePayrollStatutoryOverrideOrderByWithRelationInput = {
@@ -374,6 +376,8 @@ export type EmployeePayrollStatutoryOverrideOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  requestedByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeePayrollStatutoryOverrideWhereUniqueInput = Prisma.AtLeast<{
@@ -402,6 +406,8 @@ export type EmployeePayrollStatutoryOverrideWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"EmployeePayrollStatutoryOverride"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  requestedByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "employeeId_periodEnd">
 
 export type EmployeePayrollStatutoryOverrideOrderByWithAggregationInput = {
@@ -468,14 +474,14 @@ export type EmployeePayrollStatutoryOverrideCreateInput = {
   reason: string
   applyScope?: $Enums.StatutoryOverrideApplyScope
   status?: $Enums.StatutoryOverrideStatus
-  requestedByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollStatutoryOverridesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutStatutoryOverridesInput
+  requestedByUser: Prisma.UserCreateNestedOneWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedCreateInput = {
@@ -512,14 +518,14 @@ export type EmployeePayrollStatutoryOverrideUpdateInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
   status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
-  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollStatutoryOverridesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutStatutoryOverridesNestedInput
+  requestedByUser?: Prisma.UserUpdateOneRequiredWithoutRequestedByUserEmployeePayrollStatutoryOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesNestedInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedUpdateInput = {
@@ -578,8 +584,6 @@ export type EmployeePayrollStatutoryOverrideUpdateManyMutationInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
   status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
-  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -749,6 +753,90 @@ export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizati
   deleteMany?: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput | Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput[]
 }
 
+export type EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput[]
+  upsert?: Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutRequestedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutRequestedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutRequestedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput | Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput | Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput[]
+  upsert?: Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutRequestedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutRequestedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutRequestedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput | Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput[]
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  delete?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  connect?: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput | Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput[]
+  update?: Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput | Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput[]
+}
+
 export type EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutEmployeeInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeePayrollStatutoryOverrideCreateWithoutEmployeeInput[] | Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutEmployeeInput | Prisma.EmployeePayrollStatutoryOverrideCreateOrConnectWithoutEmployeeInput[]
@@ -811,13 +899,13 @@ export type EmployeePayrollStatutoryOverrideCreateWithoutOrganizationInput = {
   reason: string
   applyScope?: $Enums.StatutoryOverrideApplyScope
   status?: $Enums.StatutoryOverrideStatus
-  requestedByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutStatutoryOverridesInput
+  requestedByUser: Prisma.UserCreateNestedOneWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedCreateWithoutOrganizationInput = {
@@ -892,6 +980,142 @@ export type EmployeePayrollStatutoryOverrideScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeePayrollStatutoryOverride"> | Date | string
 }
 
+export type EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput = {
+  id?: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollStatutoryOverridesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutStatutoryOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideCreateOrConnectWithoutRequestedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInputEnvelope = {
+  data: Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput = {
+  id?: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollStatutoryOverridesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutStatutoryOverridesInput
+  requestedByUser: Prisma.UserCreateNestedOneWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  requestedByUserId: string
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInput | Prisma.EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutRequestedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutRequestedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutRequestedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutRequestedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateWithoutRequestedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutRequestedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutRequestedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateManyMutationInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideCreateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateWithoutApprovedByUserInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.EmployeePayrollStatutoryOverrideScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePayrollStatutoryOverrideUpdateManyMutationInput, Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
 export type EmployeePayrollStatutoryOverrideCreateWithoutEmployeeInput = {
   id?: string
   taxYear: number
@@ -904,13 +1128,13 @@ export type EmployeePayrollStatutoryOverrideCreateWithoutEmployeeInput = {
   reason: string
   applyScope?: $Enums.StatutoryOverrideApplyScope
   status?: $Enums.StatutoryOverrideStatus
-  requestedByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePayrollStatutoryOverridesInput
+  requestedByUser: Prisma.UserCreateNestedOneWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedCreateWithoutEmployeeInput = {
@@ -993,13 +1217,13 @@ export type EmployeePayrollStatutoryOverrideUpdateWithoutOrganizationInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
   status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
-  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutStatutoryOverridesNestedInput
+  requestedByUser?: Prisma.UserUpdateOneRequiredWithoutRequestedByUserEmployeePayrollStatutoryOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesNestedInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutOrganizationInput = {
@@ -1044,6 +1268,174 @@ export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizati
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeePayrollStatutoryOverrideCreateManyRequestedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd: Date | string
+  payeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason: string
+  applyScope?: $Enums.StatutoryOverrideApplyScope
+  status?: $Enums.StatutoryOverrideStatus
+  requestedByUserId: string
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateWithoutRequestedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollStatutoryOverridesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutStatutoryOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesNestedInput
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutRequestedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollStatutoryOverridesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutStatutoryOverridesNestedInput
+  requestedByUser?: Prisma.UserUpdateOneRequiredWithoutRequestedByUserEmployeePayrollStatutoryOverridesNestedInput
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployeeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisEmployerAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nisClassZAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  healthSurchargeAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
+  status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
+  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeePayrollStatutoryOverrideCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1077,13 +1469,13 @@ export type EmployeePayrollStatutoryOverrideUpdateWithoutEmployeeInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   applyScope?: Prisma.EnumStatutoryOverrideApplyScopeFieldUpdateOperationsInput | $Enums.StatutoryOverrideApplyScope
   status?: Prisma.EnumStatutoryOverrideStatusFieldUpdateOperationsInput | $Enums.StatutoryOverrideStatus
-  requestedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePayrollStatutoryOverridesNestedInput
+  requestedByUser?: Prisma.UserUpdateOneRequiredWithoutRequestedByUserEmployeePayrollStatutoryOverridesNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeePayrollStatutoryOverridesNestedInput
 }
 
 export type EmployeePayrollStatutoryOverrideUncheckedUpdateWithoutEmployeeInput = {
@@ -1152,6 +1544,8 @@ export type EmployeePayrollStatutoryOverrideSelect<ExtArgs extends runtime.Types
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollStatutoryOverride"]>
 
 export type EmployeePayrollStatutoryOverrideSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1176,6 +1570,8 @@ export type EmployeePayrollStatutoryOverrideSelectCreateManyAndReturn<ExtArgs ex
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollStatutoryOverride"]>
 
 export type EmployeePayrollStatutoryOverrideSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1200,6 +1596,8 @@ export type EmployeePayrollStatutoryOverrideSelectUpdateManyAndReturn<ExtArgs ex
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePayrollStatutoryOverride"]>
 
 export type EmployeePayrollStatutoryOverrideSelectScalar = {
@@ -1228,14 +1626,20 @@ export type EmployeePayrollStatutoryOverrideOmit<ExtArgs extends runtime.Types.E
 export type EmployeePayrollStatutoryOverrideInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }
 export type EmployeePayrollStatutoryOverrideIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }
 export type EmployeePayrollStatutoryOverrideIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  requestedByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>
 }
 
 export type $EmployeePayrollStatutoryOverridePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1243,6 +1647,8 @@ export type $EmployeePayrollStatutoryOverridePayload<ExtArgs extends runtime.Typ
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    requestedByUser: Prisma.$UserPayload<ExtArgs>
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1666,6 +2072,8 @@ export interface Prisma__EmployeePayrollStatutoryOverrideClient<T, Null = never,
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  requestedByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2112,6 +2520,25 @@ export type EmployeePayrollStatutoryOverrideDeleteManyArgs<ExtArgs extends runti
    * Limit how many EmployeePayrollStatutoryOverrides to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeePayrollStatutoryOverride.approvedByUser
+ */
+export type EmployeePayrollStatutoryOverride$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

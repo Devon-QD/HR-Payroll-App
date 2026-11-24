@@ -30,6 +30,8 @@ export type NotificationRecipientMinAggregateOutputType = {
   status: $Enums.NotificationReadStatus | null
   readAt: Date | null
   dismissedAt: Date | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type NotificationRecipientMaxAggregateOutputType = {
@@ -38,6 +40,8 @@ export type NotificationRecipientMaxAggregateOutputType = {
   status: $Enums.NotificationReadStatus | null
   readAt: Date | null
   dismissedAt: Date | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type NotificationRecipientCountAggregateOutputType = {
@@ -46,6 +50,8 @@ export type NotificationRecipientCountAggregateOutputType = {
   status: number
   readAt: number
   dismissedAt: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -56,6 +62,8 @@ export type NotificationRecipientMinAggregateInputType = {
   status?: true
   readAt?: true
   dismissedAt?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type NotificationRecipientMaxAggregateInputType = {
@@ -64,6 +72,8 @@ export type NotificationRecipientMaxAggregateInputType = {
   status?: true
   readAt?: true
   dismissedAt?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type NotificationRecipientCountAggregateInputType = {
@@ -72,6 +82,8 @@ export type NotificationRecipientCountAggregateInputType = {
   status?: true
   readAt?: true
   dismissedAt?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -153,6 +165,8 @@ export type NotificationRecipientGroupByOutputType = {
   status: $Enums.NotificationReadStatus
   readAt: Date | null
   dismissedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
   _count: NotificationRecipientCountAggregateOutputType | null
   _min: NotificationRecipientMinAggregateOutputType | null
   _max: NotificationRecipientMaxAggregateOutputType | null
@@ -182,6 +196,8 @@ export type NotificationRecipientWhereInput = {
   status?: Prisma.EnumNotificationReadStatusFilter<"NotificationRecipient"> | $Enums.NotificationReadStatus
   readAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
   dismissedAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
   notification?: Prisma.XOR<Prisma.NotificationScalarRelationFilter, Prisma.NotificationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -192,6 +208,8 @@ export type NotificationRecipientOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   dismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   notification?: Prisma.NotificationOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -206,6 +224,8 @@ export type NotificationRecipientWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumNotificationReadStatusFilter<"NotificationRecipient"> | $Enums.NotificationReadStatus
   readAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
   dismissedAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
   notification?: Prisma.XOR<Prisma.NotificationScalarRelationFilter, Prisma.NotificationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "notificationId_userId">
@@ -216,6 +236,8 @@ export type NotificationRecipientOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   dismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.NotificationRecipientCountOrderByAggregateInput
   _max?: Prisma.NotificationRecipientMaxOrderByAggregateInput
   _min?: Prisma.NotificationRecipientMinOrderByAggregateInput
@@ -230,12 +252,16 @@ export type NotificationRecipientScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumNotificationReadStatusWithAggregatesFilter<"NotificationRecipient"> | $Enums.NotificationReadStatus
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationRecipient"> | Date | string | null
   dismissedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NotificationRecipient"> | Date | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"NotificationRecipient"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"NotificationRecipient"> | Date | string
 }
 
 export type NotificationRecipientCreateInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   notification: Prisma.NotificationCreateNestedOneWithoutRecipientsInput
   user: Prisma.UserCreateNestedOneWithoutNotificationsInput
 }
@@ -246,12 +272,16 @@ export type NotificationRecipientUncheckedCreateInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientUpdateInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notification?: Prisma.NotificationUpdateOneRequiredWithoutRecipientsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
 }
@@ -262,6 +292,8 @@ export type NotificationRecipientUncheckedUpdateInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientCreateManyInput = {
@@ -270,12 +302,16 @@ export type NotificationRecipientCreateManyInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientUpdateManyMutationInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientUncheckedUpdateManyInput = {
@@ -284,6 +320,8 @@ export type NotificationRecipientUncheckedUpdateManyInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientListRelationFilter = {
@@ -307,6 +345,8 @@ export type NotificationRecipientCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   dismissedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type NotificationRecipientMaxOrderByAggregateInput = {
@@ -315,6 +355,8 @@ export type NotificationRecipientMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   dismissedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type NotificationRecipientMinOrderByAggregateInput = {
@@ -323,6 +365,8 @@ export type NotificationRecipientMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   dismissedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type NotificationRecipientCreateNestedManyWithoutUserInput = {
@@ -417,6 +461,8 @@ export type NotificationRecipientCreateWithoutUserInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   notification: Prisma.NotificationCreateNestedOneWithoutRecipientsInput
 }
 
@@ -425,6 +471,8 @@ export type NotificationRecipientUncheckedCreateWithoutUserInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientCreateOrConnectWithoutUserInput = {
@@ -462,12 +510,16 @@ export type NotificationRecipientScalarWhereInput = {
   status?: Prisma.EnumNotificationReadStatusFilter<"NotificationRecipient"> | $Enums.NotificationReadStatus
   readAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
   dismissedAt?: Prisma.DateTimeNullableFilter<"NotificationRecipient"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"NotificationRecipient"> | Date | string
 }
 
 export type NotificationRecipientCreateWithoutNotificationInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutNotificationsInput
 }
 
@@ -476,6 +528,8 @@ export type NotificationRecipientUncheckedCreateWithoutNotificationInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientCreateOrConnectWithoutNotificationInput = {
@@ -509,12 +563,16 @@ export type NotificationRecipientCreateManyUserInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientUpdateWithoutUserInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notification?: Prisma.NotificationUpdateOneRequiredWithoutRecipientsNestedInput
 }
 
@@ -523,6 +581,8 @@ export type NotificationRecipientUncheckedUpdateWithoutUserInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientUncheckedUpdateManyWithoutUserInput = {
@@ -530,6 +590,8 @@ export type NotificationRecipientUncheckedUpdateManyWithoutUserInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientCreateManyNotificationInput = {
@@ -537,12 +599,16 @@ export type NotificationRecipientCreateManyNotificationInput = {
   status?: $Enums.NotificationReadStatus
   readAt?: Date | string | null
   dismissedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type NotificationRecipientUpdateWithoutNotificationInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
 }
 
@@ -551,6 +617,8 @@ export type NotificationRecipientUncheckedUpdateWithoutNotificationInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type NotificationRecipientUncheckedUpdateManyWithoutNotificationInput = {
@@ -558,6 +626,8 @@ export type NotificationRecipientUncheckedUpdateManyWithoutNotificationInput = {
   status?: Prisma.EnumNotificationReadStatusFieldUpdateOperationsInput | $Enums.NotificationReadStatus
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -568,6 +638,8 @@ export type NotificationRecipientSelect<ExtArgs extends runtime.Types.Extensions
   status?: boolean
   readAt?: boolean
   dismissedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationRecipient"]>
@@ -578,6 +650,8 @@ export type NotificationRecipientSelectCreateManyAndReturn<ExtArgs extends runti
   status?: boolean
   readAt?: boolean
   dismissedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationRecipient"]>
@@ -588,6 +662,8 @@ export type NotificationRecipientSelectUpdateManyAndReturn<ExtArgs extends runti
   status?: boolean
   readAt?: boolean
   dismissedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationRecipient"]>
@@ -598,9 +674,11 @@ export type NotificationRecipientSelectScalar = {
   status?: boolean
   readAt?: boolean
   dismissedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type NotificationRecipientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"notificationId" | "userId" | "status" | "readAt" | "dismissedAt", ExtArgs["result"]["notificationRecipient"]>
+export type NotificationRecipientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"notificationId" | "userId" | "status" | "readAt" | "dismissedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationRecipient"]>
 export type NotificationRecipientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   notification?: boolean | Prisma.NotificationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -626,6 +704,8 @@ export type $NotificationRecipientPayload<ExtArgs extends runtime.Types.Extensio
     status: $Enums.NotificationReadStatus
     readAt: Date | null
     dismissedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["notificationRecipient"]>
   composites: {}
 }
@@ -1056,6 +1136,8 @@ export interface NotificationRecipientFieldRefs {
   readonly status: Prisma.FieldRef<"NotificationRecipient", 'NotificationReadStatus'>
   readonly readAt: Prisma.FieldRef<"NotificationRecipient", 'DateTime'>
   readonly dismissedAt: Prisma.FieldRef<"NotificationRecipient", 'DateTime'>
+  readonly createdAt: Prisma.FieldRef<"NotificationRecipient", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"NotificationRecipient", 'DateTime'>
 }
     
 

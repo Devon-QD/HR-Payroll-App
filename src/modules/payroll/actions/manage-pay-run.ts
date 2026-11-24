@@ -28,6 +28,7 @@ import {
   normalizeExclusionReason,
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
+import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
 import { planPeriodAfterPayRunDelete } from "@/src/modules/payroll/lib/pay-run-delete";
 import {
   collectPayRunNotificationRefs,
@@ -2357,12 +2358,15 @@ export async function deleteDraftPayRun(
       );
       await purgeNotificationsForRelatedEntities(transaction, notificationRefs);
 
-      // Payslips, payments, ACH batches cascade via payRunId.
+      await deletePayRunDependents(transaction, { id: payRun.id });
       await transaction.payRun.delete({
         where: { id: payRun.id },
       });
 
       if (periodPlan.action === "delete_period") {
+        await transaction.payslip.deleteMany({
+          where: { payrollPeriodId: periodPlan.periodId },
+        });
         await transaction.payrollPeriod.delete({
           where: { id: periodPlan.periodId },
         });

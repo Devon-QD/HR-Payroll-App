@@ -18,6 +18,8 @@ import {
 import { resolveLeaveAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-leave-attachment";
 import { resolveCorrespondenceAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-correspondence-attachment";
 import { resolveEmployeeFileAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-employee-file-attachment";
+import { deleteEmployeePayrollHistory } from "@/src/modules/payroll/lib/delete-employee-payroll-history";
+import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
 import { resolveAchExportAbsolutePath } from "@/src/modules/payroll/services/ach-payment-batch";
 
 export type ClearDemoDataFormState = {
@@ -215,7 +217,7 @@ export async function clearPayRuns(
         });
 
         // ACH batch details Restrict payment allocations — remove batches first
-        // so pay-run cascade can delete payments/allocations cleanly.
+        // so payments/allocations can be deleted cleanly.
         const achBatches = await transaction.achPaymentBatch.findMany({
           where: { organizationId, fileStorageKey: { not: null } },
           select: { fileStorageKey: true },
@@ -233,8 +235,12 @@ export async function clearPayRuns(
           data: { sourcePayRunId: null },
         });
 
+        await deletePayRunDependents(transaction, { organizationId });
         const deletedPayRuns = await transaction.payRun.deleteMany({
           where: { organizationId },
+        });
+        await transaction.payslip.deleteMany({
+          where: { payrollPeriod: { organizationId } },
         });
         const deletedPeriods = await transaction.payrollPeriod.deleteMany({
           where: { organizationId },
@@ -470,8 +476,12 @@ export async function clearEmployeesAndUsers(
           where: { organizationId },
           data: { sourcePayRunId: null },
         });
+        await deletePayRunDependents(transaction, { organizationId });
         const deletedPayRuns = await transaction.payRun.deleteMany({
           where: { organizationId },
+        });
+        await transaction.payslip.deleteMany({
+          where: { payrollPeriod: { organizationId } },
         });
         const deletedPeriods = await transaction.payrollPeriod.deleteMany({
           where: { organizationId },
@@ -481,6 +491,10 @@ export async function clearEmployeesAndUsers(
           await transaction.payrollProfile.deleteMany({
             where: { employeeId: { in: employeeIds } },
           });
+
+          // Payroll/tax/gratuity/bank history Restricts employee and contract
+          // deletion — clear it before contracts and employees.
+          await deleteEmployeePayrollHistory(transaction, employeeIds);
 
           // Leave requests reference contracts with Restrict — delete first.
           await transaction.leaveRequest.deleteMany({

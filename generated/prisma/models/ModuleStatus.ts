@@ -31,6 +31,7 @@ export type ModuleStatusMinAggregateOutputType = {
   health: $Enums.ModuleHealth | null
   message: string | null
   checkedAt: Date | null
+  createdAt: Date | null
   updatedAt: Date | null
 }
 
@@ -41,6 +42,7 @@ export type ModuleStatusMaxAggregateOutputType = {
   health: $Enums.ModuleHealth | null
   message: string | null
   checkedAt: Date | null
+  createdAt: Date | null
   updatedAt: Date | null
 }
 
@@ -51,6 +53,7 @@ export type ModuleStatusCountAggregateOutputType = {
   health: number
   message: number
   checkedAt: number
+  createdAt: number
   updatedAt: number
   _all: number
 }
@@ -63,6 +66,7 @@ export type ModuleStatusMinAggregateInputType = {
   health?: true
   message?: true
   checkedAt?: true
+  createdAt?: true
   updatedAt?: true
 }
 
@@ -73,6 +77,7 @@ export type ModuleStatusMaxAggregateInputType = {
   health?: true
   message?: true
   checkedAt?: true
+  createdAt?: true
   updatedAt?: true
 }
 
@@ -83,6 +88,7 @@ export type ModuleStatusCountAggregateInputType = {
   health?: true
   message?: true
   checkedAt?: true
+  createdAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -166,6 +172,7 @@ export type ModuleStatusGroupByOutputType = {
   health: $Enums.ModuleHealth
   message: string | null
   checkedAt: Date
+  createdAt: Date
   updatedAt: Date
   _count: ModuleStatusCountAggregateOutputType | null
   _min: ModuleStatusMinAggregateOutputType | null
@@ -197,6 +204,7 @@ export type ModuleStatusWhereInput = {
   health?: Prisma.EnumModuleHealthFilter<"ModuleStatus"> | $Enums.ModuleHealth
   message?: Prisma.StringNullableFilter<"ModuleStatus"> | string | null
   checkedAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
 }
 
@@ -207,6 +215,7 @@ export type ModuleStatusOrderByWithRelationInput = {
   health?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   checkedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -220,6 +229,7 @@ export type ModuleStatusWhereUniqueInput = Prisma.AtLeast<{
   health?: Prisma.EnumModuleHealthFilter<"ModuleStatus"> | $Enums.ModuleHealth
   message?: Prisma.StringNullableFilter<"ModuleStatus"> | string | null
   checkedAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ModuleStatus"> | Date | string
 }, "id" | "moduleKey">
 
@@ -230,6 +240,7 @@ export type ModuleStatusOrderByWithAggregationInput = {
   health?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   checkedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ModuleStatusCountOrderByAggregateInput
   _max?: Prisma.ModuleStatusMaxOrderByAggregateInput
@@ -246,6 +257,7 @@ export type ModuleStatusScalarWhereWithAggregatesInput = {
   health?: Prisma.EnumModuleHealthWithAggregatesFilter<"ModuleStatus"> | $Enums.ModuleHealth
   message?: Prisma.StringNullableWithAggregatesFilter<"ModuleStatus"> | string | null
   checkedAt?: Prisma.DateTimeWithAggregatesFilter<"ModuleStatus"> | Date | string
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"ModuleStatus"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ModuleStatus"> | Date | string
 }
 
@@ -256,6 +268,7 @@ export type ModuleStatusCreateInput = {
   health?: $Enums.ModuleHealth
   message?: string | null
   checkedAt?: Date | string
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -266,6 +279,7 @@ export type ModuleStatusUncheckedCreateInput = {
   health?: $Enums.ModuleHealth
   message?: string | null
   checkedAt?: Date | string
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -276,6 +290,7 @@ export type ModuleStatusUpdateInput = {
   health?: Prisma.EnumModuleHealthFieldUpdateOperationsInput | $Enums.ModuleHealth
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -286,6 +301,7 @@ export type ModuleStatusUncheckedUpdateInput = {
   health?: Prisma.EnumModuleHealthFieldUpdateOperationsInput | $Enums.ModuleHealth
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +312,7 @@ export type ModuleStatusCreateManyInput = {
   health?: $Enums.ModuleHealth
   message?: string | null
   checkedAt?: Date | string
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -306,6 +323,7 @@ export type ModuleStatusUpdateManyMutationInput = {
   health?: Prisma.EnumModuleHealthFieldUpdateOperationsInput | $Enums.ModuleHealth
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +334,7 @@ export type ModuleStatusUncheckedUpdateManyInput = {
   health?: Prisma.EnumModuleHealthFieldUpdateOperationsInput | $Enums.ModuleHealth
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -326,6 +345,7 @@ export type ModuleStatusCountOrderByAggregateInput = {
   health?: Prisma.SortOrder
   message?: Prisma.SortOrder
   checkedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -336,6 +356,7 @@ export type ModuleStatusMaxOrderByAggregateInput = {
   health?: Prisma.SortOrder
   message?: Prisma.SortOrder
   checkedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -346,6 +367,7 @@ export type ModuleStatusMinOrderByAggregateInput = {
   health?: Prisma.SortOrder
   message?: Prisma.SortOrder
   checkedAt?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -362,6 +384,7 @@ export type ModuleStatusSelect<ExtArgs extends runtime.Types.Extensions.Internal
   health?: boolean
   message?: boolean
   checkedAt?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["moduleStatus"]>
 
@@ -372,6 +395,7 @@ export type ModuleStatusSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   health?: boolean
   message?: boolean
   checkedAt?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["moduleStatus"]>
 
@@ -382,6 +406,7 @@ export type ModuleStatusSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   health?: boolean
   message?: boolean
   checkedAt?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["moduleStatus"]>
 
@@ -392,10 +417,11 @@ export type ModuleStatusSelectScalar = {
   health?: boolean
   message?: boolean
   checkedAt?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ModuleStatusOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "moduleKey" | "moduleName" | "health" | "message" | "checkedAt" | "updatedAt", ExtArgs["result"]["moduleStatus"]>
+export type ModuleStatusOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "moduleKey" | "moduleName" | "health" | "message" | "checkedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["moduleStatus"]>
 
 export type $ModuleStatusPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ModuleStatus"
@@ -407,6 +433,7 @@ export type $ModuleStatusPayload<ExtArgs extends runtime.Types.Extensions.Intern
     health: $Enums.ModuleHealth
     message: string | null
     checkedAt: Date
+    createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["moduleStatus"]>
   composites: {}
@@ -837,6 +864,7 @@ export interface ModuleStatusFieldRefs {
   readonly health: Prisma.FieldRef<"ModuleStatus", 'ModuleHealth'>
   readonly message: Prisma.FieldRef<"ModuleStatus", 'String'>
   readonly checkedAt: Prisma.FieldRef<"ModuleStatus", 'DateTime'>
+  readonly createdAt: Prisma.FieldRef<"ModuleStatus", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ModuleStatus", 'DateTime'>
 }
     

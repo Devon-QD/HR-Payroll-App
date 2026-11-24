@@ -41,6 +41,8 @@ export type EmployeeQualificationEntryMinAggregateOutputType = {
   gradeOrResult: string | null
   level: string | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type EmployeeQualificationEntryMaxAggregateOutputType = {
@@ -50,6 +52,8 @@ export type EmployeeQualificationEntryMaxAggregateOutputType = {
   gradeOrResult: string | null
   level: string | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type EmployeeQualificationEntryCountAggregateOutputType = {
@@ -59,6 +63,8 @@ export type EmployeeQualificationEntryCountAggregateOutputType = {
   gradeOrResult: number
   level: number
   sortOrder: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -78,6 +84,8 @@ export type EmployeeQualificationEntryMinAggregateInputType = {
   gradeOrResult?: true
   level?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type EmployeeQualificationEntryMaxAggregateInputType = {
@@ -87,6 +95,8 @@ export type EmployeeQualificationEntryMaxAggregateInputType = {
   gradeOrResult?: true
   level?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type EmployeeQualificationEntryCountAggregateInputType = {
@@ -96,6 +106,8 @@ export type EmployeeQualificationEntryCountAggregateInputType = {
   gradeOrResult?: true
   level?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -192,6 +204,8 @@ export type EmployeeQualificationEntryGroupByOutputType = {
   gradeOrResult: string | null
   level: string | null
   sortOrder: number
+  createdAt: Date
+  updatedAt: Date
   _count: EmployeeQualificationEntryCountAggregateOutputType | null
   _avg: EmployeeQualificationEntryAvgAggregateOutputType | null
   _sum: EmployeeQualificationEntrySumAggregateOutputType | null
@@ -224,6 +238,8 @@ export type EmployeeQualificationEntryWhereInput = {
   gradeOrResult?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   level?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   sortOrder?: Prisma.IntFilter<"EmployeeQualificationEntry"> | number
+  createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
   document?: Prisma.XOR<Prisma.EmployeeQualificationDocumentScalarRelationFilter, Prisma.EmployeeQualificationDocumentWhereInput>
 }
 
@@ -234,6 +250,8 @@ export type EmployeeQualificationEntryOrderByWithRelationInput = {
   gradeOrResult?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   document?: Prisma.EmployeeQualificationDocumentOrderByWithRelationInput
 }
 
@@ -247,6 +265,8 @@ export type EmployeeQualificationEntryWhereUniqueInput = Prisma.AtLeast<{
   gradeOrResult?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   level?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   sortOrder?: Prisma.IntFilter<"EmployeeQualificationEntry"> | number
+  createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
   document?: Prisma.XOR<Prisma.EmployeeQualificationDocumentScalarRelationFilter, Prisma.EmployeeQualificationDocumentWhereInput>
 }, "id">
 
@@ -257,6 +277,8 @@ export type EmployeeQualificationEntryOrderByWithAggregationInput = {
   gradeOrResult?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeQualificationEntryCountOrderByAggregateInput
   _avg?: Prisma.EmployeeQualificationEntryAvgOrderByAggregateInput
   _max?: Prisma.EmployeeQualificationEntryMaxOrderByAggregateInput
@@ -274,6 +296,8 @@ export type EmployeeQualificationEntryScalarWhereWithAggregatesInput = {
   gradeOrResult?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationEntry"> | string | null
   level?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationEntry"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"EmployeeQualificationEntry"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeQualificationEntry"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeQualificationEntry"> | Date | string
 }
 
 export type EmployeeQualificationEntryCreateInput = {
@@ -282,6 +306,8 @@ export type EmployeeQualificationEntryCreateInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
   document: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutEntriesInput
 }
 
@@ -292,6 +318,8 @@ export type EmployeeQualificationEntryUncheckedCreateInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type EmployeeQualificationEntryUpdateInput = {
@@ -300,6 +328,8 @@ export type EmployeeQualificationEntryUpdateInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.EmployeeQualificationDocumentUpdateOneRequiredWithoutEntriesNestedInput
 }
 
@@ -310,6 +340,8 @@ export type EmployeeQualificationEntryUncheckedUpdateInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EmployeeQualificationEntryCreateManyInput = {
@@ -319,6 +351,8 @@ export type EmployeeQualificationEntryCreateManyInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type EmployeeQualificationEntryUpdateManyMutationInput = {
@@ -327,6 +361,8 @@ export type EmployeeQualificationEntryUpdateManyMutationInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EmployeeQualificationEntryUncheckedUpdateManyInput = {
@@ -336,6 +372,8 @@ export type EmployeeQualificationEntryUncheckedUpdateManyInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EmployeeQualificationEntryListRelationFilter = {
@@ -355,6 +393,8 @@ export type EmployeeQualificationEntryCountOrderByAggregateInput = {
   gradeOrResult?: Prisma.SortOrder
   level?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EmployeeQualificationEntryAvgOrderByAggregateInput = {
@@ -368,6 +408,8 @@ export type EmployeeQualificationEntryMaxOrderByAggregateInput = {
   gradeOrResult?: Prisma.SortOrder
   level?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EmployeeQualificationEntryMinOrderByAggregateInput = {
@@ -377,6 +419,8 @@ export type EmployeeQualificationEntryMinOrderByAggregateInput = {
   gradeOrResult?: Prisma.SortOrder
   level?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EmployeeQualificationEntrySumOrderByAggregateInput = {
@@ -431,6 +475,8 @@ export type EmployeeQualificationEntryCreateWithoutDocumentInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type EmployeeQualificationEntryUncheckedCreateWithoutDocumentInput = {
@@ -439,6 +485,8 @@ export type EmployeeQualificationEntryUncheckedCreateWithoutDocumentInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type EmployeeQualificationEntryCreateOrConnectWithoutDocumentInput = {
@@ -477,6 +525,8 @@ export type EmployeeQualificationEntryScalarWhereInput = {
   gradeOrResult?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   level?: Prisma.StringNullableFilter<"EmployeeQualificationEntry"> | string | null
   sortOrder?: Prisma.IntFilter<"EmployeeQualificationEntry"> | number
+  createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationEntry"> | Date | string
 }
 
 export type EmployeeQualificationEntryCreateManyDocumentInput = {
@@ -485,6 +535,8 @@ export type EmployeeQualificationEntryCreateManyDocumentInput = {
   gradeOrResult?: string | null
   level?: string | null
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type EmployeeQualificationEntryUpdateWithoutDocumentInput = {
@@ -493,6 +545,8 @@ export type EmployeeQualificationEntryUpdateWithoutDocumentInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EmployeeQualificationEntryUncheckedUpdateWithoutDocumentInput = {
@@ -501,6 +555,8 @@ export type EmployeeQualificationEntryUncheckedUpdateWithoutDocumentInput = {
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EmployeeQualificationEntryUncheckedUpdateManyWithoutDocumentInput = {
@@ -509,6 +565,8 @@ export type EmployeeQualificationEntryUncheckedUpdateManyWithoutDocumentInput = 
   gradeOrResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -520,6 +578,8 @@ export type EmployeeQualificationEntrySelect<ExtArgs extends runtime.Types.Exten
   gradeOrResult?: boolean
   level?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   document?: boolean | Prisma.EmployeeQualificationDocumentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeQualificationEntry"]>
 
@@ -530,6 +590,8 @@ export type EmployeeQualificationEntrySelectCreateManyAndReturn<ExtArgs extends 
   gradeOrResult?: boolean
   level?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   document?: boolean | Prisma.EmployeeQualificationDocumentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeQualificationEntry"]>
 
@@ -540,6 +602,8 @@ export type EmployeeQualificationEntrySelectUpdateManyAndReturn<ExtArgs extends 
   gradeOrResult?: boolean
   level?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   document?: boolean | Prisma.EmployeeQualificationDocumentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeQualificationEntry"]>
 
@@ -550,9 +614,11 @@ export type EmployeeQualificationEntrySelectScalar = {
   gradeOrResult?: boolean
   level?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type EmployeeQualificationEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "subjectOrName" | "gradeOrResult" | "level" | "sortOrder", ExtArgs["result"]["employeeQualificationEntry"]>
+export type EmployeeQualificationEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "subjectOrName" | "gradeOrResult" | "level" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeQualificationEntry"]>
 export type EmployeeQualificationEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.EmployeeQualificationDocumentDefaultArgs<ExtArgs>
 }
@@ -575,6 +641,8 @@ export type $EmployeeQualificationEntryPayload<ExtArgs extends runtime.Types.Ext
     gradeOrResult: string | null
     level: string | null
     sortOrder: number
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["employeeQualificationEntry"]>
   composites: {}
 }
@@ -1005,6 +1073,8 @@ export interface EmployeeQualificationEntryFieldRefs {
   readonly gradeOrResult: Prisma.FieldRef<"EmployeeQualificationEntry", 'String'>
   readonly level: Prisma.FieldRef<"EmployeeQualificationEntry", 'String'>
   readonly sortOrder: Prisma.FieldRef<"EmployeeQualificationEntry", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"EmployeeQualificationEntry", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"EmployeeQualificationEntry", 'DateTime'>
 }
     
 

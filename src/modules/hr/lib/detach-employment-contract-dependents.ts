@@ -68,21 +68,22 @@ export async function collectEmploymentContractDeleteDependents(
 }
 
 /**
- * Clears Restrict leave requests and related inbox/email soft links so the
- * contract row (and Prisma Cascade children) can be deleted cleanly.
+ * Clears Restrict dependents (leave requests, gratuity accrual entries and
+ * settlements) and related inbox/email soft links so the contract row (and
+ * Prisma Cascade children) can be deleted cleanly.
  *
  * Cascade children handled by the DB on contract delete:
- * allowances, approval steps, leave balances, leave transactions,
- * gratuity settlements, gratuity accrual entries.
+ * allowances, approval steps, leave balances, leave transactions.
  * Successor contracts keep their row; sourceContractId is SetNull.
  */
 export async function detachEmploymentContractRestrictDependents(
   client: DbClient,
   contractIds: readonly string[],
 ): Promise<{ leaveAttachmentStorageKeys: string[] }> {
+  const ids = [...new Set(contractIds.filter(Boolean))];
   const dependents = await collectEmploymentContractDeleteDependents(
     client,
-    contractIds,
+    ids,
   );
 
   await purgeNotificationsForRelatedEntities(
@@ -93,8 +94,17 @@ export async function detachEmploymentContractRestrictDependents(
   if (dependents.leaveRequestCount > 0) {
     await client.leaveRequest.deleteMany({
       where: {
-        contractId: { in: [...new Set(contractIds.filter(Boolean))] },
+        contractId: { in: ids },
       },
+    });
+  }
+
+  if (ids.length > 0) {
+    await client.gratuityAccrualEntry.deleteMany({
+      where: { contractId: { in: ids } },
+    });
+    await client.employeeGratuitySettlement.deleteMany({
+      where: { contractId: { in: ids } },
     });
   }
 

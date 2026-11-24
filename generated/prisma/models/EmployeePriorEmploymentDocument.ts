@@ -208,6 +208,8 @@ export type EmployeePriorEmploymentDocumentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"EmployeePriorEmploymentDocument"> | Date | string
   priorEmploymentYtd?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdScalarRelationFilter, Prisma.EmployeePriorEmploymentYtdWhereInput>
   storedFile?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  uploadedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeePriorEmploymentDocumentOrderByWithRelationInput = {
@@ -221,6 +223,8 @@ export type EmployeePriorEmploymentDocumentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   priorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdOrderByWithRelationInput
   storedFile?: Prisma.StoredFileOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
+  uploadedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeePriorEmploymentDocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -237,6 +241,8 @@ export type EmployeePriorEmploymentDocumentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"EmployeePriorEmploymentDocument"> | Date | string
   priorEmploymentYtd?: Prisma.XOR<Prisma.EmployeePriorEmploymentYtdScalarRelationFilter, Prisma.EmployeePriorEmploymentYtdWhereInput>
   storedFile?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  uploadedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type EmployeePriorEmploymentDocumentOrderByWithAggregationInput = {
@@ -269,13 +275,13 @@ export type EmployeePriorEmploymentDocumentScalarWhereWithAggregatesInput = {
 
 export type EmployeePriorEmploymentDocumentCreateInput = {
   id?: string
-  organizationId: string
   documentType?: $Enums.PriorEmploymentDocumentType
   label?: string | null
-  uploadedByUserId?: string | null
   createdAt?: Date | string
   priorEmploymentYtd: Prisma.EmployeePriorEmploymentYtdCreateNestedOneWithoutDocumentsInput
   storedFile: Prisma.StoredFileCreateNestedOneWithoutPriorEmploymentDocumentsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentDocumentsInput
+  uploadedByUser?: Prisma.UserCreateNestedOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedCreateInput = {
@@ -291,13 +297,13 @@ export type EmployeePriorEmploymentDocumentUncheckedCreateInput = {
 
 export type EmployeePriorEmploymentDocumentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdUpdateOneRequiredWithoutDocumentsNestedInput
   storedFile?: Prisma.StoredFileUpdateOneRequiredWithoutPriorEmploymentDocumentsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentDocumentsNestedInput
+  uploadedByUser?: Prisma.UserUpdateOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsNestedInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedUpdateInput = {
@@ -324,10 +330,8 @@ export type EmployeePriorEmploymentDocumentCreateManyInput = {
 
 export type EmployeePriorEmploymentDocumentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -383,6 +387,90 @@ export type EmployeePriorEmploymentDocumentMinOrderByAggregateInput = {
   storedFileId?: Prisma.SortOrder
   uploadedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutOrganizationInput | Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInputEnvelope
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutUploadedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutUploadedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutUploadedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput> | Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput[] | Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput[]
+  connectOrCreate?: Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput[]
+  upsert?: Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutUploadedByUserInput[]
+  createMany?: Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInputEnvelope
+  set?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput | Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutUploadedByUserInput[]
+  updateMany?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutUploadedByUserInput[]
+  deleteMany?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
 }
 
 export type EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput = {
@@ -473,14 +561,120 @@ export type EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput = {
   set?: $Enums.PriorEmploymentDocumentType
 }
 
-export type EmployeePriorEmploymentDocumentCreateWithoutStoredFileInput = {
+export type EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput = {
   id?: string
-  organizationId: string
   documentType?: $Enums.PriorEmploymentDocumentType
   label?: string | null
-  uploadedByUserId?: string | null
   createdAt?: Date | string
   priorEmploymentYtd: Prisma.EmployeePriorEmploymentYtdCreateNestedOneWithoutDocumentsInput
+  storedFile: Prisma.StoredFileCreateNestedOneWithoutPriorEmploymentDocumentsInput
+  uploadedByUser?: Prisma.UserCreateNestedOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  priorEmploymentYtdId: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  storedFileId: string
+  uploadedByUserId?: string | null
+  createdAt?: Date | string
+}
+
+export type EmployeePriorEmploymentDocumentCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput>
+}
+
+export type EmployeePriorEmploymentDocumentCreateManyOrganizationInputEnvelope = {
+  data: Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInput | Prisma.EmployeePriorEmploymentDocumentCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutOrganizationInput>
+}
+
+export type EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateWithoutOrganizationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateManyMutationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type EmployeePriorEmploymentDocumentScalarWhereInput = {
+  AND?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+  OR?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+  NOT?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
+  id?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
+  organizationId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
+  priorEmploymentYtdId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFilter<"EmployeePriorEmploymentDocument"> | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.StringNullableFilter<"EmployeePriorEmploymentDocument"> | string | null
+  storedFileId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
+  uploadedByUserId?: Prisma.StringNullableFilter<"EmployeePriorEmploymentDocument"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"EmployeePriorEmploymentDocument"> | Date | string
+}
+
+export type EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput = {
+  id?: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  createdAt?: Date | string
+  priorEmploymentYtd: Prisma.EmployeePriorEmploymentYtdCreateNestedOneWithoutDocumentsInput
+  storedFile: Prisma.StoredFileCreateNestedOneWithoutPriorEmploymentDocumentsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentDocumentsInput
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput = {
+  id?: string
+  organizationId: string
+  priorEmploymentYtdId: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  storedFileId: string
+  createdAt?: Date | string
+}
+
+export type EmployeePriorEmploymentDocumentCreateOrConnectWithoutUploadedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput>
+}
+
+export type EmployeePriorEmploymentDocumentCreateManyUploadedByUserInputEnvelope = {
+  data: Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInput | Prisma.EmployeePriorEmploymentDocumentCreateManyUploadedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeePriorEmploymentDocumentUpsertWithWhereUniqueWithoutUploadedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateWithoutUploadedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentCreateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedCreateWithoutUploadedByUserInput>
+}
+
+export type EmployeePriorEmploymentDocumentUpdateWithWhereUniqueWithoutUploadedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateWithoutUploadedByUserInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateWithoutUploadedByUserInput>
+}
+
+export type EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutUploadedByUserInput = {
+  where: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateManyMutationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserInput>
+}
+
+export type EmployeePriorEmploymentDocumentCreateWithoutStoredFileInput = {
+  id?: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  createdAt?: Date | string
+  priorEmploymentYtd: Prisma.EmployeePriorEmploymentYtdCreateNestedOneWithoutDocumentsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentDocumentsInput
+  uploadedByUser?: Prisma.UserCreateNestedOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedCreateWithoutStoredFileInput = {
@@ -519,28 +713,14 @@ export type EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutStoredFileI
   data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateManyMutationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileInput>
 }
 
-export type EmployeePriorEmploymentDocumentScalarWhereInput = {
-  AND?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
-  OR?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
-  NOT?: Prisma.EmployeePriorEmploymentDocumentScalarWhereInput | Prisma.EmployeePriorEmploymentDocumentScalarWhereInput[]
-  id?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
-  organizationId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
-  priorEmploymentYtdId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
-  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFilter<"EmployeePriorEmploymentDocument"> | $Enums.PriorEmploymentDocumentType
-  label?: Prisma.StringNullableFilter<"EmployeePriorEmploymentDocument"> | string | null
-  storedFileId?: Prisma.StringFilter<"EmployeePriorEmploymentDocument"> | string
-  uploadedByUserId?: Prisma.StringNullableFilter<"EmployeePriorEmploymentDocument"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"EmployeePriorEmploymentDocument"> | Date | string
-}
-
 export type EmployeePriorEmploymentDocumentCreateWithoutPriorEmploymentYtdInput = {
   id?: string
-  organizationId: string
   documentType?: $Enums.PriorEmploymentDocumentType
   label?: string | null
-  uploadedByUserId?: string | null
   createdAt?: Date | string
   storedFile: Prisma.StoredFileCreateNestedOneWithoutPriorEmploymentDocumentsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeePriorEmploymentDocumentsInput
+  uploadedByUser?: Prisma.UserCreateNestedOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedCreateWithoutPriorEmploymentYtdInput = {
@@ -579,6 +759,86 @@ export type EmployeePriorEmploymentDocumentUpdateManyWithWhereWithoutPriorEmploy
   data: Prisma.XOR<Prisma.EmployeePriorEmploymentDocumentUpdateManyMutationInput, Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutPriorEmploymentYtdInput>
 }
 
+export type EmployeePriorEmploymentDocumentCreateManyOrganizationInput = {
+  id?: string
+  priorEmploymentYtdId: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  storedFileId: string
+  uploadedByUserId?: string | null
+  createdAt?: Date | string
+}
+
+export type EmployeePriorEmploymentDocumentUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdUpdateOneRequiredWithoutDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneRequiredWithoutPriorEmploymentDocumentsNestedInput
+  uploadedByUser?: Prisma.UserUpdateOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsNestedInput
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  priorEmploymentYtdId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storedFileId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  priorEmploymentYtdId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storedFileId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePriorEmploymentDocumentCreateManyUploadedByUserInput = {
+  id?: string
+  organizationId: string
+  priorEmploymentYtdId: string
+  documentType?: $Enums.PriorEmploymentDocumentType
+  label?: string | null
+  storedFileId: string
+  createdAt?: Date | string
+}
+
+export type EmployeePriorEmploymentDocumentUpdateWithoutUploadedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdUpdateOneRequiredWithoutDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneRequiredWithoutPriorEmploymentDocumentsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentDocumentsNestedInput
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateWithoutUploadedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  priorEmploymentYtdId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storedFileId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  priorEmploymentYtdId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storedFileId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeePriorEmploymentDocumentCreateManyStoredFileInput = {
   id?: string
   organizationId: string
@@ -591,12 +851,12 @@ export type EmployeePriorEmploymentDocumentCreateManyStoredFileInput = {
 
 export type EmployeePriorEmploymentDocumentUpdateWithoutStoredFileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdUpdateOneRequiredWithoutDocumentsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentDocumentsNestedInput
+  uploadedByUser?: Prisma.UserUpdateOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsNestedInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedUpdateWithoutStoredFileInput = {
@@ -631,12 +891,12 @@ export type EmployeePriorEmploymentDocumentCreateManyPriorEmploymentYtdInput = {
 
 export type EmployeePriorEmploymentDocumentUpdateWithoutPriorEmploymentYtdInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumPriorEmploymentDocumentTypeFieldUpdateOperationsInput | $Enums.PriorEmploymentDocumentType
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   storedFile?: Prisma.StoredFileUpdateOneRequiredWithoutPriorEmploymentDocumentsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeePriorEmploymentDocumentsNestedInput
+  uploadedByUser?: Prisma.UserUpdateOneWithoutUploadedByUserEmployeePriorEmploymentDocumentsNestedInput
 }
 
 export type EmployeePriorEmploymentDocumentUncheckedUpdateWithoutPriorEmploymentYtdInput = {
@@ -672,6 +932,8 @@ export type EmployeePriorEmploymentDocumentSelect<ExtArgs extends runtime.Types.
   createdAt?: boolean
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentDocument"]>
 
 export type EmployeePriorEmploymentDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -685,6 +947,8 @@ export type EmployeePriorEmploymentDocumentSelectCreateManyAndReturn<ExtArgs ext
   createdAt?: boolean
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentDocument"]>
 
 export type EmployeePriorEmploymentDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -698,6 +962,8 @@ export type EmployeePriorEmploymentDocumentSelectUpdateManyAndReturn<ExtArgs ext
   createdAt?: boolean
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeePriorEmploymentDocument"]>
 
 export type EmployeePriorEmploymentDocumentSelectScalar = {
@@ -715,14 +981,20 @@ export type EmployeePriorEmploymentDocumentOmit<ExtArgs extends runtime.Types.Ex
 export type EmployeePriorEmploymentDocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }
 export type EmployeePriorEmploymentDocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }
 export type EmployeePriorEmploymentDocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   priorEmploymentYtd?: boolean | Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>
   storedFile?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  uploadedByUser?: boolean | Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>
 }
 
 export type $EmployeePriorEmploymentDocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -730,6 +1002,8 @@ export type $EmployeePriorEmploymentDocumentPayload<ExtArgs extends runtime.Type
   objects: {
     priorEmploymentYtd: Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>
     storedFile: Prisma.$StoredFilePayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs>
+    uploadedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1136,6 +1410,8 @@ export interface Prisma__EmployeePriorEmploymentDocumentClient<T, Null = never, 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   priorEmploymentYtd<T extends Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentYtdDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeePriorEmploymentYtdClient<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   storedFile<T extends Prisma.StoredFileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFileDefaultArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  uploadedByUser<T extends Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1571,6 +1847,25 @@ export type EmployeePriorEmploymentDocumentDeleteManyArgs<ExtArgs extends runtim
    * Limit how many EmployeePriorEmploymentDocuments to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeePriorEmploymentDocument.uploadedByUser
+ */
+export type EmployeePriorEmploymentDocument$uploadedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

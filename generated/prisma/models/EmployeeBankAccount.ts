@@ -447,6 +447,10 @@ export type EmployeeBankAccountWhereInput = {
   financialInstitution?: Prisma.XOR<Prisma.FinancialInstitutionNullableScalarRelationFilter, Prisma.FinancialInstitutionWhereInput> | null
   allocations?: Prisma.EmployeePayrollAllocationListRelationFilter
   paymentAllocations?: Prisma.PayrollPaymentAllocationListRelationFilter
+  verifiedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersedesAccount?: Prisma.XOR<Prisma.EmployeeBankAccountNullableScalarRelationFilter, Prisma.EmployeeBankAccountWhereInput> | null
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersededByAccounts?: Prisma.EmployeeBankAccountListRelationFilter
 }
 
 export type EmployeeBankAccountOrderByWithRelationInput = {
@@ -488,6 +492,10 @@ export type EmployeeBankAccountOrderByWithRelationInput = {
   financialInstitution?: Prisma.FinancialInstitutionOrderByWithRelationInput
   allocations?: Prisma.EmployeePayrollAllocationOrderByRelationAggregateInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationOrderByRelationAggregateInput
+  verifiedByUser?: Prisma.UserOrderByWithRelationInput
+  supersedesAccount?: Prisma.EmployeeBankAccountOrderByWithRelationInput
+  createdByUser?: Prisma.UserOrderByWithRelationInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountOrderByRelationAggregateInput
 }
 
 export type EmployeeBankAccountWhereUniqueInput = Prisma.AtLeast<{
@@ -532,6 +540,10 @@ export type EmployeeBankAccountWhereUniqueInput = Prisma.AtLeast<{
   financialInstitution?: Prisma.XOR<Prisma.FinancialInstitutionNullableScalarRelationFilter, Prisma.FinancialInstitutionWhereInput> | null
   allocations?: Prisma.EmployeePayrollAllocationListRelationFilter
   paymentAllocations?: Prisma.PayrollPaymentAllocationListRelationFilter
+  verifiedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersedesAccount?: Prisma.XOR<Prisma.EmployeeBankAccountNullableScalarRelationFilter, Prisma.EmployeeBankAccountWhereInput> | null
+  createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  supersededByAccounts?: Prisma.EmployeeBankAccountListRelationFilter
 }, "id">
 
 export type EmployeeBankAccountOrderByWithAggregationInput = {
@@ -633,15 +645,12 @@ export type EmployeeBankAccountCreateInput = {
   verificationStatus?: $Enums.BankAccountVerificationStatus
   verificationMethod?: string | null
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
   sortOrder?: number
   dataSource?: $Enums.BankingDataSource
   changeReason?: string | null
-  supersedesAccountId?: string | null
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -650,6 +659,10 @@ export type EmployeeBankAccountCreateInput = {
   financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
   allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateInput = {
@@ -688,6 +701,7 @@ export type EmployeeBankAccountUncheckedCreateInput = {
   archivedAt?: Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUpdateInput = {
@@ -709,15 +723,12 @@ export type EmployeeBankAccountUpdateInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -726,6 +737,10 @@ export type EmployeeBankAccountUpdateInput = {
   financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
   allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateInput = {
@@ -764,6 +779,7 @@ export type EmployeeBankAccountUncheckedUpdateInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountCreateManyInput = {
@@ -821,15 +837,12 @@ export type EmployeeBankAccountUpdateManyMutationInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -879,6 +892,11 @@ export type EmployeeBankAccountListRelationFilter = {
 
 export type EmployeeBankAccountOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type EmployeeBankAccountNullableScalarRelationFilter = {
+  is?: Prisma.EmployeeBankAccountWhereInput | null
+  isNot?: Prisma.EmployeeBankAccountWhereInput | null
 }
 
 export type EmployeeBankAccountCountOrderByAggregateInput = {
@@ -1002,11 +1020,6 @@ export type EmployeeBankAccountScalarRelationFilter = {
   isNot?: Prisma.EmployeeBankAccountWhereInput
 }
 
-export type EmployeeBankAccountNullableScalarRelationFilter = {
-  is?: Prisma.EmployeeBankAccountWhereInput | null
-  isNot?: Prisma.EmployeeBankAccountWhereInput | null
-}
-
 export type EmployeeBankAccountCreateNestedManyWithoutOrganizationInput = {
   create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutOrganizationInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutOrganizationInput> | Prisma.EmployeeBankAccountCreateWithoutOrganizationInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutOrganizationInput[]
   connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutOrganizationInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutOrganizationInput[]
@@ -1046,6 +1059,90 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
   update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutOrganizationInput[]
   updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutOrganizationInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
+}
+
+export type EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyVerifiedByUserInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
+export type EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
+export type EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyVerifiedByUserInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
+export type EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyCreatedByUserInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
+export type EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyVerifiedByUserInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutVerifiedByUserInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutVerifiedByUserInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
+}
+
+export type EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutCreatedByUserInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutVerifiedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyVerifiedByUserInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutVerifiedByUserInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutVerifiedByUserInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutVerifiedByUserInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput> | Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutCreatedByUserInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManyCreatedByUserInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutCreatedByUserInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutCreatedByUserInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutCreatedByUserInput[]
   deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
 }
 
@@ -1133,6 +1230,26 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionNes
   deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
 }
 
+export type EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersededByAccountsInput>
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersededByAccountsInput
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput
+}
+
+export type EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput> | Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManySupersedesAccountInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
+export type EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput> | Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManySupersedesAccountInputEnvelope
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+}
+
 export type EnumBankAccountTypeFieldUpdateOperationsInput = {
   set?: $Enums.BankAccountType
 }
@@ -1147,6 +1264,44 @@ export type EnumBankAccountVerificationStatusFieldUpdateOperationsInput = {
 
 export type EnumBankingDataSourceFieldUpdateOperationsInput = {
   set?: $Enums.BankingDataSource
+}
+
+export type EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersededByAccountsInput>
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersededByAccountsInput
+  upsert?: Prisma.EmployeeBankAccountUpsertWithoutSupersededByAccountsInput
+  disconnect?: Prisma.EmployeeBankAccountWhereInput | boolean
+  delete?: Prisma.EmployeeBankAccountWhereInput | boolean
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeBankAccountUpdateToOneWithWhereWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUpdateWithoutSupersededByAccountsInput>, Prisma.EmployeeBankAccountUncheckedUpdateWithoutSupersededByAccountsInput>
+}
+
+export type EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput> | Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutSupersedesAccountInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManySupersedesAccountInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutSupersedesAccountInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutSupersedesAccountInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput> | Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput[] | Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput[]
+  connectOrCreate?: Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput[]
+  upsert?: Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpsertWithWhereUniqueWithoutSupersedesAccountInput[]
+  createMany?: Prisma.EmployeeBankAccountCreateManySupersedesAccountInputEnvelope
+  set?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  delete?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  connect?: Prisma.EmployeeBankAccountWhereUniqueInput | Prisma.EmployeeBankAccountWhereUniqueInput[]
+  update?: Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpdateWithWhereUniqueWithoutSupersedesAccountInput[]
+  updateMany?: Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutSupersedesAccountInput | Prisma.EmployeeBankAccountUpdateManyWithWhereWithoutSupersedesAccountInput[]
+  deleteMany?: Prisma.EmployeeBankAccountScalarWhereInput | Prisma.EmployeeBankAccountScalarWhereInput[]
 }
 
 export type EmployeeBankAccountCreateNestedOneWithoutAllocationsInput = {
@@ -1198,15 +1353,12 @@ export type EmployeeBankAccountCreateWithoutOrganizationInput = {
   verificationStatus?: $Enums.BankAccountVerificationStatus
   verificationMethod?: string | null
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
   sortOrder?: number
   dataSource?: $Enums.BankingDataSource
   changeReason?: string | null
-  supersedesAccountId?: string | null
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -1214,6 +1366,10 @@ export type EmployeeBankAccountCreateWithoutOrganizationInput = {
   financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
   allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateWithoutOrganizationInput = {
@@ -1251,6 +1407,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutOrganizationInput = {
   archivedAt?: Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountCreateOrConnectWithoutOrganizationInput = {
@@ -1318,8 +1475,135 @@ export type EmployeeBankAccountScalarWhereInput = {
   archivedAt?: Prisma.DateTimeNullableFilter<"EmployeeBankAccount"> | Date | string | null
 }
 
-export type EmployeeBankAccountCreateWithoutEmployeeInput = {
+export type EmployeeBankAccountCreateWithoutVerifiedByUserInput = {
   id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeBankAccountsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
+  financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
+  allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  supersedesAccountId?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountCreateOrConnectWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput>
+}
+
+export type EmployeeBankAccountCreateManyVerifiedByUserInputEnvelope = {
+  data: Prisma.EmployeeBankAccountCreateManyVerifiedByUserInput | Prisma.EmployeeBankAccountCreateManyVerifiedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeBankAccountCreateWithoutCreatedByUserInput = {
+  id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeBankAccountsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
+  financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
+  allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
   bankName: string
   routingNumber?: string | null
   branchCode?: string | null
@@ -1345,7 +1629,81 @@ export type EmployeeBankAccountCreateWithoutEmployeeInput = {
   dataSource?: $Enums.BankingDataSource
   changeReason?: string | null
   supersedesAccountId?: string | null
-  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountCreateOrConnectWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeeBankAccountCreateManyCreatedByUserInputEnvelope = {
+  data: Prisma.EmployeeBankAccountCreateManyCreatedByUserInput | Prisma.EmployeeBankAccountCreateManyCreatedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeBankAccountUpsertWithWhereUniqueWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutVerifiedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutVerifiedByUserInput>
+}
+
+export type EmployeeBankAccountUpdateWithWhereUniqueWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutVerifiedByUserInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutVerifiedByUserInput>
+}
+
+export type EmployeeBankAccountUpdateManyWithWhereWithoutVerifiedByUserInput = {
+  where: Prisma.EmployeeBankAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateManyMutationInput, Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserInput>
+}
+
+export type EmployeeBankAccountUpsertWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutCreatedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutCreatedByUserInput>
+}
+
+export type EmployeeBankAccountUpdateWithWhereUniqueWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutCreatedByUserInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutCreatedByUserInput>
+}
+
+export type EmployeeBankAccountUpdateManyWithWhereWithoutCreatedByUserInput = {
+  where: Prisma.EmployeeBankAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateManyMutationInput, Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserInput>
+}
+
+export type EmployeeBankAccountCreateWithoutEmployeeInput = {
+  id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -1353,6 +1711,10 @@ export type EmployeeBankAccountCreateWithoutEmployeeInput = {
   financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
   allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateWithoutEmployeeInput = {
@@ -1390,6 +1752,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutEmployeeInput = {
   archivedAt?: Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountCreateOrConnectWithoutEmployeeInput = {
@@ -1437,15 +1800,12 @@ export type EmployeeBankAccountCreateWithoutFinancialInstitutionInput = {
   verificationStatus?: $Enums.BankAccountVerificationStatus
   verificationMethod?: string | null
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
   sortOrder?: number
   dataSource?: $Enums.BankingDataSource
   changeReason?: string | null
-  supersedesAccountId?: string | null
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -1453,6 +1813,10 @@ export type EmployeeBankAccountCreateWithoutFinancialInstitutionInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
   allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateWithoutFinancialInstitutionInput = {
@@ -1490,6 +1854,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutFinancialInstitutionInput =
   archivedAt?: Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountCreateOrConnectWithoutFinancialInstitutionInput = {
@@ -1518,8 +1883,49 @@ export type EmployeeBankAccountUpdateManyWithWhereWithoutFinancialInstitutionInp
   data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateManyMutationInput, Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionInput>
 }
 
-export type EmployeeBankAccountCreateWithoutAllocationsInput = {
+export type EmployeeBankAccountCreateWithoutSupersededByAccountsInput = {
   id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeBankAccountsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
+  financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
+  allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+}
+
+export type EmployeeBankAccountUncheckedCreateWithoutSupersededByAccountsInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
   bankName: string
   routingNumber?: string | null
   branchCode?: string | null
@@ -1549,10 +1955,240 @@ export type EmployeeBankAccountCreateWithoutAllocationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+}
+
+export type EmployeeBankAccountCreateOrConnectWithoutSupersededByAccountsInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersededByAccountsInput>
+}
+
+export type EmployeeBankAccountCreateWithoutSupersedesAccountInput = {
+  id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeBankAccountsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
+  financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
+  allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
+}
+
+export type EmployeeBankAccountCreateOrConnectWithoutSupersedesAccountInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput>
+}
+
+export type EmployeeBankAccountCreateManySupersedesAccountInputEnvelope = {
+  data: Prisma.EmployeeBankAccountCreateManySupersedesAccountInput | Prisma.EmployeeBankAccountCreateManySupersedesAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeBankAccountUpsertWithoutSupersededByAccountsInput = {
+  update: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutSupersededByAccountsInput>
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersededByAccountsInput>
+  where?: Prisma.EmployeeBankAccountWhereInput
+}
+
+export type EmployeeBankAccountUpdateToOneWithWhereWithoutSupersededByAccountsInput = {
+  where?: Prisma.EmployeeBankAccountWhereInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutSupersededByAccountsInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutSupersededByAccountsInput>
+}
+
+export type EmployeeBankAccountUpdateWithoutSupersededByAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeBankAccountsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
+  financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
+  allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateWithoutSupersededByAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+}
+
+export type EmployeeBankAccountUpsertWithWhereUniqueWithoutSupersedesAccountInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutSupersedesAccountInput>
+  create: Prisma.XOR<Prisma.EmployeeBankAccountCreateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedCreateWithoutSupersedesAccountInput>
+}
+
+export type EmployeeBankAccountUpdateWithWhereUniqueWithoutSupersedesAccountInput = {
+  where: Prisma.EmployeeBankAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateWithoutSupersedesAccountInput, Prisma.EmployeeBankAccountUncheckedUpdateWithoutSupersedesAccountInput>
+}
+
+export type EmployeeBankAccountUpdateManyWithWhereWithoutSupersedesAccountInput = {
+  where: Prisma.EmployeeBankAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeBankAccountUpdateManyMutationInput, Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountInput>
+}
+
+export type EmployeeBankAccountCreateWithoutAllocationsInput = {
+  id?: string
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeBankAccountsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
   financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateWithoutAllocationsInput = {
@@ -1590,6 +2226,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutAllocationsInput = {
   updatedAt?: Date | string
   archivedAt?: Date | string | null
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountCreateOrConnectWithoutAllocationsInput = {
@@ -1627,15 +2264,12 @@ export type EmployeeBankAccountUpdateWithoutAllocationsInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1643,6 +2277,10 @@ export type EmployeeBankAccountUpdateWithoutAllocationsInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
   financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateWithoutAllocationsInput = {
@@ -1680,6 +2318,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutAllocationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountCreateWithoutPaymentAllocationsInput = {
@@ -1701,15 +2340,12 @@ export type EmployeeBankAccountCreateWithoutPaymentAllocationsInput = {
   verificationStatus?: $Enums.BankAccountVerificationStatus
   verificationMethod?: string | null
   verifiedAt?: Date | string | null
-  verifiedByUserId?: string | null
   effectiveFrom?: Date | string
   effectiveTo?: Date | string | null
   isActive?: boolean
   sortOrder?: number
   dataSource?: $Enums.BankingDataSource
   changeReason?: string | null
-  supersedesAccountId?: string | null
-  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
@@ -1717,6 +2353,10 @@ export type EmployeeBankAccountCreateWithoutPaymentAllocationsInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutBankAccountsInput
   financialInstitution?: Prisma.FinancialInstitutionCreateNestedOneWithoutEmployeeBankAccountsInput
   allocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeBankAccountInput
+  verifiedByUser?: Prisma.UserCreateNestedOneWithoutVerifiedByUserEmployeeBankAccountsInput
+  supersedesAccount?: Prisma.EmployeeBankAccountCreateNestedOneWithoutSupersededByAccountsInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeBankAccountsInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountUncheckedCreateWithoutPaymentAllocationsInput = {
@@ -1754,6 +2394,7 @@ export type EmployeeBankAccountUncheckedCreateWithoutPaymentAllocationsInput = {
   updatedAt?: Date | string
   archivedAt?: Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeBankAccountInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutSupersedesAccountInput
 }
 
 export type EmployeeBankAccountCreateOrConnectWithoutPaymentAllocationsInput = {
@@ -1791,15 +2432,12 @@ export type EmployeeBankAccountUpdateWithoutPaymentAllocationsInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1807,6 +2445,10 @@ export type EmployeeBankAccountUpdateWithoutPaymentAllocationsInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
   financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
   allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateWithoutPaymentAllocationsInput = {
@@ -1844,6 +2486,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutPaymentAllocationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountCreateManyOrganizationInput = {
@@ -1900,15 +2543,12 @@ export type EmployeeBankAccountUpdateWithoutOrganizationInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1916,6 +2556,10 @@ export type EmployeeBankAccountUpdateWithoutOrganizationInput = {
   financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
   allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateWithoutOrganizationInput = {
@@ -1953,6 +2597,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutOrganizationInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1985,6 +2630,298 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationInput = {
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type EmployeeBankAccountCreateManyVerifiedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  supersedesAccountId?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+}
+
+export type EmployeeBankAccountCreateManyCreatedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  supersedesAccountId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+}
+
+export type EmployeeBankAccountUpdateWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeBankAccountsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
+  financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
+  allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type EmployeeBankAccountUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeBankAccountsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
+  financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
+  allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2044,15 +2981,12 @@ export type EmployeeBankAccountUpdateWithoutEmployeeInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2060,6 +2994,10 @@ export type EmployeeBankAccountUpdateWithoutEmployeeInput = {
   financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
   allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateWithoutEmployeeInput = {
@@ -2097,6 +3035,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutEmployeeInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeInput = {
@@ -2188,15 +3127,12 @@ export type EmployeeBankAccountUpdateWithoutFinancialInstitutionInput = {
   verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
   verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
   changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  supersedesAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2204,6 +3140,10 @@ export type EmployeeBankAccountUpdateWithoutFinancialInstitutionInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
   allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  supersedesAccount?: Prisma.EmployeeBankAccountUpdateOneWithoutSupersededByAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateWithoutFinancialInstitutionInput = {
@@ -2241,6 +3181,7 @@ export type EmployeeBankAccountUncheckedUpdateWithoutFinancialInstitutionInput =
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
   paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
 }
 
 export type EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionInput = {
@@ -2278,6 +3219,152 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionInp
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+export type EmployeeBankAccountCreateManySupersedesAccountInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  financialInstitutionId?: string | null
+  bankName: string
+  routingNumber?: string | null
+  branchCode?: string | null
+  branchName?: string | null
+  accountHolderName?: string | null
+  accountNumber: string
+  accountNumberLastFour: string
+  accountType?: $Enums.BankAccountType
+  settlementMethod?: $Enums.BankSettlementMethod
+  currencyCode?: string
+  nickname?: string | null
+  isPrimary?: boolean
+  isPayrollEnabled?: boolean
+  isVerified?: boolean
+  verificationStatus?: $Enums.BankAccountVerificationStatus
+  verificationMethod?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  effectiveFrom?: Date | string
+  effectiveTo?: Date | string | null
+  isActive?: boolean
+  sortOrder?: number
+  dataSource?: $Enums.BankingDataSource
+  changeReason?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+}
+
+export type EmployeeBankAccountUpdateWithoutSupersedesAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeBankAccountsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutBankAccountsNestedInput
+  financialInstitution?: Prisma.FinancialInstitutionUpdateOneWithoutEmployeeBankAccountsNestedInput
+  allocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutEmployeeBankAccountNestedInput
+  verifiedByUser?: Prisma.UserUpdateOneWithoutVerifiedByUserEmployeeBankAccountsNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeBankAccountsNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateWithoutSupersedesAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  paymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutEmployeeBankAccountNestedInput
+  supersededByAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountNestedInput
+}
+
+export type EmployeeBankAccountUncheckedUpdateManyWithoutSupersedesAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  financialInstitutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  routingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountHolderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumberLastFour?: Prisma.StringFieldUpdateOperationsInput | string
+  accountType?: Prisma.EnumBankAccountTypeFieldUpdateOperationsInput | $Enums.BankAccountType
+  settlementMethod?: Prisma.EnumBankSettlementMethodFieldUpdateOperationsInput | $Enums.BankSettlementMethod
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPayrollEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumBankAccountVerificationStatusFieldUpdateOperationsInput | $Enums.BankAccountVerificationStatus
+  verificationMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  dataSource?: Prisma.EnumBankingDataSourceFieldUpdateOperationsInput | $Enums.BankingDataSource
+  changeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 
 /**
  * Count Type EmployeeBankAccountCountOutputType
@@ -2286,11 +3373,13 @@ export type EmployeeBankAccountUncheckedUpdateManyWithoutFinancialInstitutionInp
 export type EmployeeBankAccountCountOutputType = {
   allocations: number
   paymentAllocations: number
+  supersededByAccounts: number
 }
 
 export type EmployeeBankAccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   allocations?: boolean | EmployeeBankAccountCountOutputTypeCountAllocationsArgs
   paymentAllocations?: boolean | EmployeeBankAccountCountOutputTypeCountPaymentAllocationsArgs
+  supersededByAccounts?: boolean | EmployeeBankAccountCountOutputTypeCountSupersededByAccountsArgs
 }
 
 /**
@@ -2315,6 +3404,13 @@ export type EmployeeBankAccountCountOutputTypeCountAllocationsArgs<ExtArgs exten
  */
 export type EmployeeBankAccountCountOutputTypeCountPaymentAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PayrollPaymentAllocationWhereInput
+}
+
+/**
+ * EmployeeBankAccountCountOutputType without action
+ */
+export type EmployeeBankAccountCountOutputTypeCountSupersededByAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeBankAccountWhereInput
 }
 
 
@@ -2357,6 +3453,10 @@ export type EmployeeBankAccountSelect<ExtArgs extends runtime.Types.Extensions.I
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
   allocations?: boolean | Prisma.EmployeeBankAccount$allocationsArgs<ExtArgs>
   paymentAllocations?: boolean | Prisma.EmployeeBankAccount$paymentAllocationsArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
+  supersededByAccounts?: boolean | Prisma.EmployeeBankAccount$supersededByAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeBankAccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeBankAccount"]>
 
@@ -2397,6 +3497,9 @@ export type EmployeeBankAccountSelectCreateManyAndReturn<ExtArgs extends runtime
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeBankAccount"]>
 
 export type EmployeeBankAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2436,6 +3539,9 @@ export type EmployeeBankAccountSelectUpdateManyAndReturn<ExtArgs extends runtime
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeBankAccount"]>
 
 export type EmployeeBankAccountSelectScalar = {
@@ -2481,17 +3587,27 @@ export type EmployeeBankAccountInclude<ExtArgs extends runtime.Types.Extensions.
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
   allocations?: boolean | Prisma.EmployeeBankAccount$allocationsArgs<ExtArgs>
   paymentAllocations?: boolean | Prisma.EmployeeBankAccount$paymentAllocationsArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
+  supersededByAccounts?: boolean | Prisma.EmployeeBankAccount$supersededByAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeBankAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeBankAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
 }
 export type EmployeeBankAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   financialInstitution?: boolean | Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>
+  verifiedByUser?: boolean | Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>
+  supersedesAccount?: boolean | Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>
+  createdByUser?: boolean | Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>
 }
 
 export type $EmployeeBankAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2502,6 +3618,10 @@ export type $EmployeeBankAccountPayload<ExtArgs extends runtime.Types.Extensions
     financialInstitution: Prisma.$FinancialInstitutionPayload<ExtArgs> | null
     allocations: Prisma.$EmployeePayrollAllocationPayload<ExtArgs>[]
     paymentAllocations: Prisma.$PayrollPaymentAllocationPayload<ExtArgs>[]
+    verifiedByUser: Prisma.$UserPayload<ExtArgs> | null
+    supersedesAccount: Prisma.$EmployeeBankAccountPayload<ExtArgs> | null
+    createdByUser: Prisma.$UserPayload<ExtArgs> | null
+    supersededByAccounts: Prisma.$EmployeeBankAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2955,6 +4075,10 @@ export interface Prisma__EmployeeBankAccountClient<T, Null = never, ExtArgs exte
   financialInstitution<T extends Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$financialInstitutionArgs<ExtArgs>>): Prisma.Prisma__FinancialInstitutionClient<runtime.Types.Result.GetResult<Prisma.$FinancialInstitutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   allocations<T extends Prisma.EmployeeBankAccount$allocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$allocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayrollAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentAllocations<T extends Prisma.EmployeeBankAccount$paymentAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$paymentAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayrollPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  verifiedByUser<T extends Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$verifiedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supersedesAccount<T extends Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$supersedesAccountArgs<ExtArgs>>): Prisma.Prisma__EmployeeBankAccountClient<runtime.Types.Result.GetResult<Prisma.$EmployeeBankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdByUser<T extends Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supersededByAccounts<T extends Prisma.EmployeeBankAccount$supersededByAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeBankAccount$supersededByAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeBankAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3482,6 +4606,87 @@ export type EmployeeBankAccount$paymentAllocationsArgs<ExtArgs extends runtime.T
   take?: number
   skip?: number
   distinct?: Prisma.PayrollPaymentAllocationScalarFieldEnum | Prisma.PayrollPaymentAllocationScalarFieldEnum[]
+}
+
+/**
+ * EmployeeBankAccount.verifiedByUser
+ */
+export type EmployeeBankAccount$verifiedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeeBankAccount.supersedesAccount
+ */
+export type EmployeeBankAccount$supersedesAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeBankAccount
+   */
+  select?: Prisma.EmployeeBankAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeBankAccount
+   */
+  omit?: Prisma.EmployeeBankAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeBankAccountInclude<ExtArgs> | null
+  where?: Prisma.EmployeeBankAccountWhereInput
+}
+
+/**
+ * EmployeeBankAccount.createdByUser
+ */
+export type EmployeeBankAccount$createdByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * EmployeeBankAccount.supersededByAccounts
+ */
+export type EmployeeBankAccount$supersededByAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeBankAccount
+   */
+  select?: Prisma.EmployeeBankAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeBankAccount
+   */
+  omit?: Prisma.EmployeeBankAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeBankAccountInclude<ExtArgs> | null
+  where?: Prisma.EmployeeBankAccountWhereInput
+  orderBy?: Prisma.EmployeeBankAccountOrderByWithRelationInput | Prisma.EmployeeBankAccountOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeBankAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeBankAccountScalarFieldEnum | Prisma.EmployeeBankAccountScalarFieldEnum[]
 }
 
 /**

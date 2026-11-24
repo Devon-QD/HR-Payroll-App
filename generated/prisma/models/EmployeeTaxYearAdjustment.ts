@@ -358,6 +358,8 @@ export type EmployeeTaxYearAdjustmentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTaxYearAdjustment"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  enteredByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type EmployeeTaxYearAdjustmentOrderByWithRelationInput = {
@@ -384,6 +386,8 @@ export type EmployeeTaxYearAdjustmentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  enteredByUser?: Prisma.UserOrderByWithRelationInput
+  approvedByUser?: Prisma.UserOrderByWithRelationInput
 }
 
 export type EmployeeTaxYearAdjustmentWhereUniqueInput = Prisma.AtLeast<{
@@ -413,6 +417,8 @@ export type EmployeeTaxYearAdjustmentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTaxYearAdjustment"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  enteredByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  approvedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type EmployeeTaxYearAdjustmentOrderByWithAggregationInput = {
@@ -485,14 +491,14 @@ export type EmployeeTaxYearAdjustmentCreateInput = {
   status?: $Enums.TaxYearAdjustmentStatus
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxYearAdjustmentsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxYearAdjustmentsInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedCreateInput = {
@@ -533,14 +539,14 @@ export type EmployeeTaxYearAdjustmentUpdateInput = {
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxYearAdjustmentsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxYearAdjustmentsNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeTaxYearAdjustmentsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsNestedInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedUpdateInput = {
@@ -605,8 +611,6 @@ export type EmployeeTaxYearAdjustmentUpdateManyMutationInput = {
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -775,6 +779,90 @@ export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNeste
   deleteMany?: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput | Prisma.EmployeeTaxYearAdjustmentScalarWhereInput[]
 }
 
+export type EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+}
+
+export type EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInputEnvelope
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput[]
+  upsert?: Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInputEnvelope
+  set?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutEnteredByUserInput[]
+  updateMany?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutEnteredByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput | Prisma.EmployeeTaxYearAdjustmentScalarWhereInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput | Prisma.EmployeeTaxYearAdjustmentScalarWhereInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput[]
+  upsert?: Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutEnteredByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInputEnvelope
+  set?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutEnteredByUserInput[]
+  updateMany?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutEnteredByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput | Prisma.EmployeeTaxYearAdjustmentScalarWhereInput[]
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput[]
+  connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput[]
+  upsert?: Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutApprovedByUserInput[]
+  createMany?: Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInputEnvelope
+  set?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput | Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput[]
+  update?: Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutApprovedByUserInput[]
+  updateMany?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutApprovedByUserInput[]
+  deleteMany?: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput | Prisma.EmployeeTaxYearAdjustmentScalarWhereInput[]
+}
+
 export type EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEmployeeInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEmployeeInput> | Prisma.EmployeeTaxYearAdjustmentCreateWithoutEmployeeInput[] | Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEmployeeInput | Prisma.EmployeeTaxYearAdjustmentCreateOrConnectWithoutEmployeeInput[]
@@ -839,13 +927,13 @@ export type EmployeeTaxYearAdjustmentCreateWithoutOrganizationInput = {
   status?: $Enums.TaxYearAdjustmentStatus
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxYearAdjustmentsInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedCreateWithoutOrganizationInput = {
@@ -924,6 +1012,150 @@ export type EmployeeTaxYearAdjustmentScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTaxYearAdjustment"> | Date | string
 }
 
+export type EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput = {
+  id?: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxYearAdjustmentsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTaxYearAdjustmentsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxYearAdjustmentCreateOrConnectWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentCreateManyEnteredByUserInputEnvelope = {
+  data: Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateManyEnteredByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput = {
+  id?: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxYearAdjustmentsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTaxYearAdjustmentsInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  enteredByUserId: string
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxYearAdjustmentCreateOrConnectWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentCreateManyApprovedByUserInputEnvelope = {
+  data: Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInput | Prisma.EmployeeTaxYearAdjustmentCreateManyApprovedByUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateWithoutEnteredByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutEnteredByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateWithoutEnteredByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateWithoutEnteredByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutEnteredByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateManyMutationInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentUpsertWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateWithoutApprovedByUserInput>
+  create: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentCreateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedCreateWithoutApprovedByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentUpdateWithWhereUniqueWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateWithoutApprovedByUserInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateWithoutApprovedByUserInput>
+}
+
+export type EmployeeTaxYearAdjustmentUpdateManyWithWhereWithoutApprovedByUserInput = {
+  where: Prisma.EmployeeTaxYearAdjustmentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTaxYearAdjustmentUpdateManyMutationInput, Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserInput>
+}
+
 export type EmployeeTaxYearAdjustmentCreateWithoutEmployeeInput = {
   id?: string
   taxYear: number
@@ -938,13 +1170,13 @@ export type EmployeeTaxYearAdjustmentCreateWithoutEmployeeInput = {
   status?: $Enums.TaxYearAdjustmentStatus
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
-  enteredByUserId: string
-  approvedByUserId?: string | null
   approvedAt?: Date | string | null
   rejectedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxYearAdjustmentsInput
+  enteredByUser: Prisma.UserCreateNestedOneWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput
+  approvedByUser?: Prisma.UserCreateNestedOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedCreateWithoutEmployeeInput = {
@@ -1033,13 +1265,13 @@ export type EmployeeTaxYearAdjustmentUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxYearAdjustmentsNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeTaxYearAdjustmentsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsNestedInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedUpdateWithoutOrganizationInput = {
@@ -1088,6 +1320,190 @@ export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationInput
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EmployeeTaxYearAdjustmentCreateManyEnteredByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  approvedByUserId?: string | null
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxYearAdjustmentCreateManyApprovedByUserInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  periodEnd?: Date | string | null
+  adjustmentType: $Enums.TaxYearAdjustmentType
+  originalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue: runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: string | null
+  reason: string
+  supportingReference?: string | null
+  status?: $Enums.TaxYearAdjustmentStatus
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  enteredByUserId: string
+  approvedAt?: Date | string | null
+  rejectedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTaxYearAdjustmentUpdateWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxYearAdjustmentsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxYearAdjustmentsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsNestedInput
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTaxYearAdjustmentUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxYearAdjustmentsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxYearAdjustmentsNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeTaxYearAdjustmentsNestedInput
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adjustmentType?: Prisma.EnumTaxYearAdjustmentTypeFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentType
+  originalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  adjustmentValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  finalValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  supportingReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type EmployeeTaxYearAdjustmentCreateManyEmployeeInput = {
   id?: string
   organizationId: string
@@ -1125,13 +1541,13 @@ export type EmployeeTaxYearAdjustmentUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumTaxYearAdjustmentStatusFieldUpdateOperationsInput | $Enums.TaxYearAdjustmentStatus
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  enteredByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxYearAdjustmentsNestedInput
+  enteredByUser?: Prisma.UserUpdateOneRequiredWithoutEnteredByUserEmployeeTaxYearAdjustmentsNestedInput
+  approvedByUser?: Prisma.UserUpdateOneWithoutApprovedByUserEmployeeTaxYearAdjustmentsNestedInput
 }
 
 export type EmployeeTaxYearAdjustmentUncheckedUpdateWithoutEmployeeInput = {
@@ -1206,6 +1622,8 @@ export type EmployeeTaxYearAdjustmentSelect<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxYearAdjustment"]>
 
 export type EmployeeTaxYearAdjustmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1232,6 +1650,8 @@ export type EmployeeTaxYearAdjustmentSelectCreateManyAndReturn<ExtArgs extends r
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxYearAdjustment"]>
 
 export type EmployeeTaxYearAdjustmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1258,6 +1678,8 @@ export type EmployeeTaxYearAdjustmentSelectUpdateManyAndReturn<ExtArgs extends r
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTaxYearAdjustment"]>
 
 export type EmployeeTaxYearAdjustmentSelectScalar = {
@@ -1288,14 +1710,20 @@ export type EmployeeTaxYearAdjustmentOmit<ExtArgs extends runtime.Types.Extensio
 export type EmployeeTaxYearAdjustmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeTaxYearAdjustmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }
 export type EmployeeTaxYearAdjustmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  enteredByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedByUser?: boolean | Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>
 }
 
 export type $EmployeeTaxYearAdjustmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1303,6 +1731,8 @@ export type $EmployeeTaxYearAdjustmentPayload<ExtArgs extends runtime.Types.Exte
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    enteredByUser: Prisma.$UserPayload<ExtArgs>
+    approvedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1722,6 +2152,8 @@ export interface Prisma__EmployeeTaxYearAdjustmentClient<T, Null = never, ExtArg
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  enteredByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  approvedByUser<T extends Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2170,6 +2602,25 @@ export type EmployeeTaxYearAdjustmentDeleteManyArgs<ExtArgs extends runtime.Type
    * Limit how many EmployeeTaxYearAdjustments to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeTaxYearAdjustment.approvedByUser
+ */
+export type EmployeeTaxYearAdjustment$approvedByUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

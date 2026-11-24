@@ -44,6 +44,8 @@ export type PayeTaxBracketMinAggregateOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type PayeTaxBracketMaxAggregateOutputType = {
@@ -52,6 +54,8 @@ export type PayeTaxBracketMaxAggregateOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal | null
   sortOrder: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type PayeTaxBracketCountAggregateOutputType = {
@@ -60,6 +64,8 @@ export type PayeTaxBracketCountAggregateOutputType = {
   upToAmount: number
   ratePercent: number
   sortOrder: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -82,6 +88,8 @@ export type PayeTaxBracketMinAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type PayeTaxBracketMaxAggregateInputType = {
@@ -90,6 +98,8 @@ export type PayeTaxBracketMaxAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type PayeTaxBracketCountAggregateInputType = {
@@ -98,6 +108,8 @@ export type PayeTaxBracketCountAggregateInputType = {
   upToAmount?: true
   ratePercent?: true
   sortOrder?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -193,6 +205,8 @@ export type PayeTaxBracketGroupByOutputType = {
   upToAmount: runtime.Decimal | null
   ratePercent: runtime.Decimal
   sortOrder: number
+  createdAt: Date
+  updatedAt: Date
   _count: PayeTaxBracketCountAggregateOutputType | null
   _avg: PayeTaxBracketAvgAggregateOutputType | null
   _sum: PayeTaxBracketSumAggregateOutputType | null
@@ -224,6 +238,8 @@ export type PayeTaxBracketWhereInput = {
   upToAmount?: Prisma.DecimalNullableFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"PayeTaxBracket"> | number
+  createdAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
   config?: Prisma.XOR<Prisma.PayeTaxConfigScalarRelationFilter, Prisma.PayeTaxConfigWhereInput>
 }
 
@@ -233,6 +249,8 @@ export type PayeTaxBracketOrderByWithRelationInput = {
   upToAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   config?: Prisma.PayeTaxConfigOrderByWithRelationInput
 }
 
@@ -245,6 +263,8 @@ export type PayeTaxBracketWhereUniqueInput = Prisma.AtLeast<{
   upToAmount?: Prisma.DecimalNullableFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"PayeTaxBracket"> | number
+  createdAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
   config?: Prisma.XOR<Prisma.PayeTaxConfigScalarRelationFilter, Prisma.PayeTaxConfigWhereInput>
 }, "id">
 
@@ -254,6 +274,8 @@ export type PayeTaxBracketOrderByWithAggregationInput = {
   upToAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.PayeTaxBracketCountOrderByAggregateInput
   _avg?: Prisma.PayeTaxBracketAvgOrderByAggregateInput
   _max?: Prisma.PayeTaxBracketMaxOrderByAggregateInput
@@ -270,6 +292,8 @@ export type PayeTaxBracketScalarWhereWithAggregatesInput = {
   upToAmount?: Prisma.DecimalNullableWithAggregatesFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalWithAggregatesFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"PayeTaxBracket"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"PayeTaxBracket"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PayeTaxBracket"> | Date | string
 }
 
 export type PayeTaxBracketCreateInput = {
@@ -277,6 +301,8 @@ export type PayeTaxBracketCreateInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
   config: Prisma.PayeTaxConfigCreateNestedOneWithoutBracketsInput
 }
 
@@ -286,6 +312,8 @@ export type PayeTaxBracketUncheckedCreateInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type PayeTaxBracketUpdateInput = {
@@ -293,6 +321,8 @@ export type PayeTaxBracketUpdateInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   config?: Prisma.PayeTaxConfigUpdateOneRequiredWithoutBracketsNestedInput
 }
 
@@ -302,6 +332,8 @@ export type PayeTaxBracketUncheckedUpdateInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PayeTaxBracketCreateManyInput = {
@@ -310,6 +342,8 @@ export type PayeTaxBracketCreateManyInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type PayeTaxBracketUpdateManyMutationInput = {
@@ -317,6 +351,8 @@ export type PayeTaxBracketUpdateManyMutationInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PayeTaxBracketUncheckedUpdateManyInput = {
@@ -325,6 +361,8 @@ export type PayeTaxBracketUncheckedUpdateManyInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PayeTaxBracketListRelationFilter = {
@@ -343,6 +381,8 @@ export type PayeTaxBracketCountOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type PayeTaxBracketAvgOrderByAggregateInput = {
@@ -357,6 +397,8 @@ export type PayeTaxBracketMaxOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type PayeTaxBracketMinOrderByAggregateInput = {
@@ -365,6 +407,8 @@ export type PayeTaxBracketMinOrderByAggregateInput = {
   upToAmount?: Prisma.SortOrder
   ratePercent?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type PayeTaxBracketSumOrderByAggregateInput = {
@@ -420,6 +464,8 @@ export type PayeTaxBracketCreateWithoutConfigInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type PayeTaxBracketUncheckedCreateWithoutConfigInput = {
@@ -427,6 +473,8 @@ export type PayeTaxBracketUncheckedCreateWithoutConfigInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type PayeTaxBracketCreateOrConnectWithoutConfigInput = {
@@ -464,6 +512,8 @@ export type PayeTaxBracketScalarWhereInput = {
   upToAmount?: Prisma.DecimalNullableFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFilter<"PayeTaxBracket"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFilter<"PayeTaxBracket"> | number
+  createdAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"PayeTaxBracket"> | Date | string
 }
 
 export type PayeTaxBracketCreateManyConfigInput = {
@@ -471,6 +521,8 @@ export type PayeTaxBracketCreateManyConfigInput = {
   upToAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent: runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type PayeTaxBracketUpdateWithoutConfigInput = {
@@ -478,6 +530,8 @@ export type PayeTaxBracketUpdateWithoutConfigInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PayeTaxBracketUncheckedUpdateWithoutConfigInput = {
@@ -485,6 +539,8 @@ export type PayeTaxBracketUncheckedUpdateWithoutConfigInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PayeTaxBracketUncheckedUpdateManyWithoutConfigInput = {
@@ -492,6 +548,8 @@ export type PayeTaxBracketUncheckedUpdateManyWithoutConfigInput = {
   upToAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   ratePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -502,6 +560,8 @@ export type PayeTaxBracketSelect<ExtArgs extends runtime.Types.Extensions.Intern
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   config?: boolean | Prisma.PayeTaxConfigDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxBracket"]>
 
@@ -511,6 +571,8 @@ export type PayeTaxBracketSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   config?: boolean | Prisma.PayeTaxConfigDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxBracket"]>
 
@@ -520,6 +582,8 @@ export type PayeTaxBracketSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   config?: boolean | Prisma.PayeTaxConfigDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payeTaxBracket"]>
 
@@ -529,9 +593,11 @@ export type PayeTaxBracketSelectScalar = {
   upToAmount?: boolean
   ratePercent?: boolean
   sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type PayeTaxBracketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "payeTaxConfigId" | "upToAmount" | "ratePercent" | "sortOrder", ExtArgs["result"]["payeTaxBracket"]>
+export type PayeTaxBracketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "payeTaxConfigId" | "upToAmount" | "ratePercent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["payeTaxBracket"]>
 export type PayeTaxBracketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   config?: boolean | Prisma.PayeTaxConfigDefaultArgs<ExtArgs>
 }
@@ -556,6 +622,8 @@ export type $PayeTaxBracketPayload<ExtArgs extends runtime.Types.Extensions.Inte
     upToAmount: runtime.Decimal | null
     ratePercent: runtime.Decimal
     sortOrder: number
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["payeTaxBracket"]>
   composites: {}
 }
@@ -985,6 +1053,8 @@ export interface PayeTaxBracketFieldRefs {
   readonly upToAmount: Prisma.FieldRef<"PayeTaxBracket", 'Decimal'>
   readonly ratePercent: Prisma.FieldRef<"PayeTaxBracket", 'Decimal'>
   readonly sortOrder: Prisma.FieldRef<"PayeTaxBracket", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"PayeTaxBracket", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"PayeTaxBracket", 'DateTime'>
 }
     
 

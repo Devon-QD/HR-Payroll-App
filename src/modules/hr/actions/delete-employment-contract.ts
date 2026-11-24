@@ -174,7 +174,7 @@ async function deleteContractRowsTipFirst(input: {
     }
 
     // Prisma Cascade removes: allowances, approval steps, leave balances,
-    // leave transactions, gratuity settlements, gratuity accrual entries.
+    // leave transactions. Gratuity rows Restrict and were cleared above.
     // Live successors keep their rows; sourceContractId is SetNull.
     await input.transaction.employmentContract.delete({
       where: {

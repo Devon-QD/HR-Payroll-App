@@ -7731,7 +7731,9 @@ export const UserRoleScalarFieldEnum = {
   revokedAt: 'revokedAt',
   reason: 'reason',
   source: 'source',
-  sourcePositionId: 'sourcePositionId'
+  sourcePositionId: 'sourcePositionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type UserRoleScalarFieldEnum = (typeof UserRoleScalarFieldEnum)[keyof typeof UserRoleScalarFieldEnum]
@@ -7754,7 +7756,9 @@ export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof
 export const RolePermissionScalarFieldEnum = {
   roleId: 'roleId',
   permissionId: 'permissionId',
-  grantedAt: 'grantedAt'
+  grantedAt: 'grantedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type RolePermissionScalarFieldEnum = (typeof RolePermissionScalarFieldEnum)[keyof typeof RolePermissionScalarFieldEnum]
@@ -7897,6 +7901,7 @@ export const ModuleStatusScalarFieldEnum = {
   health: 'health',
   message: 'message',
   checkedAt: 'checkedAt',
+  createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -8348,7 +8353,9 @@ export const EmployeeQualificationEntryScalarFieldEnum = {
   subjectOrName: 'subjectOrName',
   gradeOrResult: 'gradeOrResult',
   level: 'level',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type EmployeeQualificationEntryScalarFieldEnum = (typeof EmployeeQualificationEntryScalarFieldEnum)[keyof typeof EmployeeQualificationEntryScalarFieldEnum]
@@ -9349,7 +9356,9 @@ export const PayeTaxBracketScalarFieldEnum = {
   payeTaxConfigId: 'payeTaxConfigId',
   upToAmount: 'upToAmount',
   ratePercent: 'ratePercent',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type PayeTaxBracketScalarFieldEnum = (typeof PayeTaxBracketScalarFieldEnum)[keyof typeof PayeTaxBracketScalarFieldEnum]
@@ -9408,7 +9417,9 @@ export const GratuityTaxBandScalarFieldEnum = {
   gratuityPolicyId: 'gratuityPolicyId',
   upToAmount: 'upToAmount',
   ratePercent: 'ratePercent',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type GratuityTaxBandScalarFieldEnum = (typeof GratuityTaxBandScalarFieldEnum)[keyof typeof GratuityTaxBandScalarFieldEnum]
@@ -9645,7 +9656,9 @@ export const NotificationRecipientScalarFieldEnum = {
   userId: 'userId',
   status: 'status',
   readAt: 'readAt',
-  dismissedAt: 'dismissedAt'
+  dismissedAt: 'dismissedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type NotificationRecipientScalarFieldEnum = (typeof NotificationRecipientScalarFieldEnum)[keyof typeof NotificationRecipientScalarFieldEnum]
