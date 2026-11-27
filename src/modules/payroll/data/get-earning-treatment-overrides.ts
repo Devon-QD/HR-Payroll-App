@@ -66,23 +66,50 @@ export async function getApprovedEarningTreatmentOverridesForPeriod(
   employeeId: string,
   periodEnd: Date,
 ): Promise<Map<string, ApprovedEarningTreatmentOverride>> {
+  const byEmployee = await getApprovedEarningTreatmentOverridesForPeriodBatch(
+    [employeeId],
+    periodEnd,
+  );
+  return byEmployee.get(employeeId) ?? new Map();
+}
+
+/**
+ * Batch of {@link getApprovedEarningTreatmentOverridesForPeriod}: one query,
+ * every requested employee gets a (possibly empty) map.
+ */
+export async function getApprovedEarningTreatmentOverridesForPeriodBatch(
+  employeeIds: string[],
+  periodEnd: Date,
+): Promise<Map<string, Map<string, ApprovedEarningTreatmentOverride>>> {
+  const result = new Map<string, Map<string, ApprovedEarningTreatmentOverride>>();
+  for (const employeeId of employeeIds) {
+    result.set(employeeId, new Map());
+  }
+  if (employeeIds.length === 0) {
+    return result;
+  }
+
   const rows = await prisma.employeeEarningTreatmentOverride.findMany({
     where: {
-      employeeId,
+      employeeId: { in: employeeIds },
       status: "APPROVED",
       effectiveFrom: { lte: periodEnd },
       OR: [{ effectiveTo: null }, { effectiveTo: { gte: periodEnd } }],
     },
     orderBy: [{ effectiveFrom: "asc" }, { createdAt: "asc" }],
     select: {
+      employeeId: true,
       componentDefinitionId: true,
       taxTreatment: true,
       includeInProjectedEarnings: true,
     },
   });
 
-  const map = new Map<string, ApprovedEarningTreatmentOverride>();
   for (const row of rows) {
+    const map = result.get(row.employeeId);
+    if (!map) {
+      continue;
+    }
     const taxTreatment = row.taxTreatment as ApprovedEarningTreatmentOverride["taxTreatment"];
     map.set(row.componentDefinitionId, {
       taxTreatment,
@@ -90,5 +117,5 @@ export async function getApprovedEarningTreatmentOverridesForPeriod(
       isTaxable: isTaxableFromTreatment(taxTreatment),
     });
   }
-  return map;
+  return result;
 }

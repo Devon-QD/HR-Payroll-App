@@ -25,9 +25,27 @@ export async function loadEmployeeRecurringItems(
   client: DbClient,
   employeeId: string,
 ): Promise<RecurringItemInput[]> {
+  const byEmployee = await loadEmployeesRecurringItems(client, [employeeId]);
+  return byEmployee.get(employeeId) ?? [];
+}
+
+/** Batch of {@link loadEmployeeRecurringItems}: one query, keyed by employeeId. */
+export async function loadEmployeesRecurringItems(
+  client: DbClient,
+  employeeIds: string[],
+): Promise<Map<string, RecurringItemInput[]>> {
+  const result = new Map<string, RecurringItemInput[]>();
+  for (const employeeId of employeeIds) {
+    result.set(employeeId, []);
+  }
+  if (employeeIds.length === 0) {
+    return result;
+  }
+
   const rows = await client.employeePayrollRecurringItem.findMany({
-    where: { employeeId },
+    where: { employeeId: { in: employeeIds } },
     select: {
+      employeeId: true,
       id: true,
       amount: true,
       remainingBalance: true,
@@ -49,23 +67,26 @@ export async function loadEmployeeRecurringItems(
     orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
   });
 
-  return rows.map((row) => ({
-    id: row.id,
-    amount: Number(row.amount.toString()),
-    remainingBalance: toNumber(row.remainingBalance),
-    startDate: row.startDate,
-    endDate: row.endDate,
-    isActive: row.isActive,
-    definition: {
-      id: row.definition.id,
-      code: row.definition.code,
-      name: row.definition.name,
-      kind: row.definition.kind,
-      category: row.definition.category,
-      isTaxable: row.definition.isTaxable,
-      isActive: row.definition.isActive,
-    },
-  }));
+  for (const row of rows) {
+    result.get(row.employeeId)?.push({
+      id: row.id,
+      amount: Number(row.amount.toString()),
+      remainingBalance: toNumber(row.remainingBalance),
+      startDate: row.startDate,
+      endDate: row.endDate,
+      isActive: row.isActive,
+      definition: {
+        id: row.definition.id,
+        code: row.definition.code,
+        name: row.definition.name,
+        kind: row.definition.kind,
+        category: row.definition.category,
+        isTaxable: row.definition.isTaxable,
+        isActive: row.definition.isActive,
+      },
+    });
+  }
+  return result;
 }
 
 /**

@@ -61,20 +61,44 @@ export async function getEmployeeOpeningYtd(
   employeeId: string,
   taxYear?: number,
 ): Promise<EmployeeOpeningYtdRecord | null> {
+  const map = await getEmployeeOpeningYtdBatch([employeeId], taxYear);
+  return map.get(employeeId) ?? null;
+}
+
+/** Opening YTD rows for many employees in one query, keyed by employeeId. */
+export async function getEmployeeOpeningYtdBatch(
+  employeeIds: string[],
+  taxYear?: number,
+): Promise<Map<string, EmployeeOpeningYtdRecord>> {
+  const result = new Map<string, EmployeeOpeningYtdRecord>();
+  if (employeeIds.length === 0) {
+    return result;
+  }
+
   const year =
     taxYear ?? taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
 
-  const row = await prisma.employeeOpeningYtdBalance.findUnique({
+  const rows = await prisma.employeeOpeningYtdBalance.findMany({
     where: {
-      employeeId_taxYear: {
-        employeeId,
-        taxYear: year,
-      },
+      employeeId: { in: employeeIds },
+      taxYear: year,
     },
   });
 
-  return row ? mapRow(row) : null;
+  for (const row of rows) {
+    result.set(row.employeeId, mapRow(row));
+  }
+  return result;
 }
+
+const UNVERIFIED_OPENING_YTD_AMOUNTS: EmployeeOpeningYtdAmounts = {
+  taxableIncomeYtd: 0,
+  payeDeductedYtd: 0,
+  nisEmployeeYtd: 0,
+  healthSurchargeYtd: 0,
+  verified: false,
+  asOfDate: null,
+};
 
 /**
  * Verified opening amounts only — unverified balances stay out of calc.
@@ -83,14 +107,33 @@ export async function getVerifiedEmployeeOpeningYtdAmounts(
   employeeId: string,
   taxYear: number,
 ): Promise<EmployeeOpeningYtdAmounts> {
-  const row = await prisma.employeeOpeningYtdBalance.findUnique({
+  const map = await getVerifiedEmployeeOpeningYtdAmountsBatch(
+    [employeeId],
+    taxYear,
+  );
+  return map.get(employeeId) ?? { ...UNVERIFIED_OPENING_YTD_AMOUNTS };
+}
+
+/**
+ * Batch of {@link getVerifiedEmployeeOpeningYtdAmounts}. Every requested
+ * employee gets an entry (zeros when missing or unverified).
+ */
+export async function getVerifiedEmployeeOpeningYtdAmountsBatch(
+  employeeIds: string[],
+  taxYear: number,
+): Promise<Map<string, EmployeeOpeningYtdAmounts>> {
+  const result = new Map<string, EmployeeOpeningYtdAmounts>();
+  if (employeeIds.length === 0) {
+    return result;
+  }
+
+  const rows = await prisma.employeeOpeningYtdBalance.findMany({
     where: {
-      employeeId_taxYear: {
-        employeeId,
-        taxYear,
-      },
+      employeeId: { in: employeeIds },
+      taxYear,
     },
     select: {
+      employeeId: true,
       asOfDate: true,
       taxableIncomeYtd: true,
       payeDeductedYtd: true,
@@ -99,28 +142,27 @@ export async function getVerifiedEmployeeOpeningYtdAmounts(
       verified: true,
     },
   });
+  const rowByEmployee = new Map(rows.map((row) => [row.employeeId, row]));
 
-  if (!row || !row.verified) {
-    return {
-      taxableIncomeYtd: 0,
-      payeDeductedYtd: 0,
-      nisEmployeeYtd: 0,
-      healthSurchargeYtd: 0,
-      verified: false,
-      asOfDate: null,
-    };
+  for (const employeeId of employeeIds) {
+    const row = rowByEmployee.get(employeeId);
+    if (!row || !row.verified) {
+      result.set(employeeId, { ...UNVERIFIED_OPENING_YTD_AMOUNTS });
+      continue;
+    }
+
+    result.set(employeeId, {
+      taxableIncomeYtd: Number(row.taxableIncomeYtd.toString()),
+      payeDeductedYtd: Number(row.payeDeductedYtd.toString()),
+      nisEmployeeYtd:
+        row.nisEmployeeYtd != null ? Number(row.nisEmployeeYtd.toString()) : 0,
+      healthSurchargeYtd:
+        row.healthSurchargeYtd != null
+          ? Number(row.healthSurchargeYtd.toString())
+          : 0,
+      verified: true,
+      asOfDate: row.asOfDate.toISOString().slice(0, 10),
+    });
   }
-
-  return {
-    taxableIncomeYtd: Number(row.taxableIncomeYtd.toString()),
-    payeDeductedYtd: Number(row.payeDeductedYtd.toString()),
-    nisEmployeeYtd:
-      row.nisEmployeeYtd != null ? Number(row.nisEmployeeYtd.toString()) : 0,
-    healthSurchargeYtd:
-      row.healthSurchargeYtd != null
-        ? Number(row.healthSurchargeYtd.toString())
-        : 0,
-    verified: true,
-    asOfDate: row.asOfDate.toISOString().slice(0, 10),
-  };
+  return result;
 }

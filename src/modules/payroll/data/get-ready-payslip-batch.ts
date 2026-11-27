@@ -1,5 +1,5 @@
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
-import { getEmployeePayslipPreview } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { getEmployeePayslipPreviews } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import {
   getPayslipYtdBreakdownBatch,
@@ -45,42 +45,12 @@ export type ReadyPayslipBatchResult = {
   readyCount: number;
 };
 
-const PREVIEW_CONCURRENCY = 6;
-
-async function mapPool<T, R>(
-  items: T[],
-  concurrency: number,
-  mapper: (item: T) => Promise<R>,
-): Promise<R[]> {
-  if (items.length === 0) {
-    return [];
-  }
-
-  const results = new Array<R>(items.length);
-  let nextIndex = 0;
-
-  async function worker() {
-    while (nextIndex < items.length) {
-      const index = nextIndex;
-      nextIndex += 1;
-      results[index] = await mapper(items[index]!);
-    }
-  }
-
-  const workers = Array.from(
-    { length: Math.min(concurrency, items.length) },
-    () => worker(),
-  );
-  await Promise.all(workers);
-  return results;
-}
-
 /**
  * Build printable preview documents for every payroll-ready employee.
  * Default period = previous Trinidad calendar month (most recent completed month).
  *
- * Shares statutory config + org name across the batch; previews run with
- * limited concurrency; YTD uses one batched year query.
+ * Shares statutory config + org name across the batch; preview inputs and YTD
+ * load with batched queries, so query count does not grow with headcount.
  */
 export async function getReadyPayslipBatch(options?: {
   periodKey?: string;
@@ -111,18 +81,18 @@ export async function getReadyPayslipBatch(options?: {
 
   const readyRows = readiness.rows.filter((row) => row.isReady);
 
-  const previewResults = await mapPool(
-    readyRows,
-    PREVIEW_CONCURRENCY,
-    async (row) => {
-      const result = await getEmployeePayslipPreview(row.employeeId, {
-        asOf,
-        statutoryBundle,
-        organizationName,
-      });
-      return { row, result };
+  const previews = await getEmployeePayslipPreviews(
+    readyRows.map((row) => row.employeeId),
+    {
+      asOf,
+      statutoryBundle,
+      organizationName,
     },
   );
+  const previewResults = readyRows.map((row) => ({
+    row,
+    result: previews.get(row.employeeId) ?? null,
+  }));
 
   const skipped: ReadyPayslipBatchResult["skipped"] = [];
   const successful: Array<{

@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   attachedJobDescriptionTitle,
@@ -43,9 +44,17 @@ import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
 } from "@/src/modules/payroll/lib/statutory-as-of";
-import { getEmployeeOpeningYtd } from "@/src/modules/payroll/data/get-employee-opening-ytd";
-import { getEmployeePriorEmploymentYtds } from "@/src/modules/payroll/data/get-employee-prior-employment";
+import {
+  getEmployeeOpeningYtdBatch,
+  type EmployeeOpeningYtdRecord,
+} from "@/src/modules/payroll/data/get-employee-opening-ytd";
+import {
+  getEmployeePriorEmploymentYtdsBatch,
+  type EmployeePriorEmploymentYtds,
+} from "@/src/modules/payroll/data/get-employee-prior-employment";
 import { getSetupBankingFlags } from "@/src/modules/payroll/data/get-payroll-banking-features";
+
+type EmployeeTaxProfileRow = Prisma.EmployeeTaxProfileGetPayload<object>;
 
 export type {
   EmployeePayrollSetup,
@@ -62,159 +71,312 @@ function allowanceFrequencyLabel(frequency: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+export type EmployeePayrollSetupOptions = {
+  includeStatutoryPreview?: boolean;
+  includeFinancialInstitutions?: boolean;
+  includePriorDocuments?: boolean;
+};
+
 export async function getEmployeePayrollSetup(
   employeeId: string,
-  options?: {
-    includeStatutoryPreview?: boolean;
-    includeFinancialInstitutions?: boolean;
-    includePriorDocuments?: boolean;
-  },
+  options?: EmployeePayrollSetupOptions,
 ): Promise<EmployeePayrollSetup | null> {
+  const setups = await getEmployeePayrollSetups([employeeId], options);
+  return setups.get(employeeId) ?? null;
+}
+
+/**
+ * Batch of {@link getEmployeePayrollSetup}: a fixed number of queries for any
+ * number of employees. Unknown employee ids are absent from the map.
+ */
+export async function getEmployeePayrollSetups(
+  employeeIds: string[],
+  options?: EmployeePayrollSetupOptions,
+): Promise<Map<string, EmployeePayrollSetup>> {
   const includeStatutoryPreview = options?.includeStatutoryPreview !== false;
   const includeFinancialInstitutions =
     options?.includeFinancialInstitutions !== false;
   const includePriorDocuments = options?.includePriorDocuments !== false;
+  const result = new Map<string, EmployeePayrollSetup>();
 
-  const employee = await prisma.employee.findUnique({
+  if (employeeIds.length === 0) {
+    return result;
+  }
+
+  const employees = await prisma.employee.findMany({
     where: {
-      id: employeeId,
+      id: { in: employeeIds },
     },
+    select: employeePayrollSetupSelect,
+  });
+
+  if (employees.length === 0) {
+    return result;
+  }
+
+  const foundIds = employees.map((employee) => employee.id);
+  const taxYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
+
+  const [
+    historyRows,
+    financialInstitutions,
+    bankingFlags,
+    taxProfileRows,
+    priorEmploymentByEmployee,
+    openingYtdByEmployee,
+  ] = await Promise.all([
+    prisma.employeeBankAccount.findMany({
+      where: {
+        employeeId: { in: foundIds },
+        OR: [{ isActive: false }, { archivedAt: { not: null } }],
+      },
+      orderBy: [{ archivedAt: "desc" }, { updatedAt: "desc" }],
+      select: bankAccountHistorySelect,
+    }),
+    includeFinancialInstitutions
+      ? getSelectableFinancialInstitutionOptions()
+      : Promise.resolve([] as Awaited<
+          ReturnType<typeof getSelectableFinancialInstitutionOptions>
+        >),
+    getSetupBankingFlags(),
+    prisma.employeeTaxProfile.findMany({
+      where: {
+        employeeId: { in: foundIds },
+        taxYear,
+      },
+    }),
+    getEmployeePriorEmploymentYtdsBatch(foundIds, taxYear, {
+      includeDocuments: includePriorDocuments,
+    }),
+    getEmployeeOpeningYtdBatch(foundIds, taxYear),
+  ]);
+
+  const historyByEmployee = new Map<string, typeof historyRows>();
+  for (const row of historyRows) {
+    const list = historyByEmployee.get(row.employeeId) ?? [];
+    if (list.length < BANK_ACCOUNT_HISTORY_LIMIT) {
+      list.push(row);
+    }
+    historyByEmployee.set(row.employeeId, list);
+  }
+  const taxProfileByEmployee = new Map(
+    taxProfileRows.map((row) => [row.employeeId, row]),
+  );
+  const statutoryBundleByPeriodEnd = new Map<
+    string,
+    ReturnType<typeof resolveStatutoryConfigBundle>
+  >();
+
+  for (const employee of employees) {
+    result.set(
+      employee.id,
+      await buildEmployeePayrollSetup(employee, {
+        includeStatutoryPreview,
+        taxYear,
+        historyRows: historyByEmployee.get(employee.id) ?? [],
+        financialInstitutions,
+        bankingFlags,
+        taxProfileRow: taxProfileByEmployee.get(employee.id) ?? null,
+        priorEmploymentBundle: priorEmploymentByEmployee.get(employee.id)!,
+        openingYtdRow: openingYtdByEmployee.get(employee.id) ?? null,
+        resolvePreviewStatutoryBundle: (periodEnd) => {
+          const key = periodEnd.toISOString();
+          let bundle = statutoryBundleByPeriodEnd.get(key);
+          if (!bundle) {
+            bundle = resolveStatutoryConfigBundle(periodEnd);
+            statutoryBundleByPeriodEnd.set(key, bundle);
+          }
+          return bundle;
+        },
+      }),
+    );
+  }
+
+  return result;
+}
+
+const BANK_ACCOUNT_HISTORY_LIMIT = 25;
+
+const bankAccountHistorySelect = {
+  employeeId: true,
+  id: true,
+  bankName: true,
+  accountNumberLastFour: true,
+  accountType: true,
+  verificationStatus: true,
+  dataSource: true,
+  isPrimary: true,
+  effectiveFrom: true,
+  effectiveTo: true,
+  archivedAt: true,
+  changeReason: true,
+} satisfies Prisma.EmployeeBankAccountSelect;
+
+const employeePayrollSetupSelect = {
+  id: true,
+  organizationId: true,
+  employeeNumber: true,
+  firstName: true,
+  lastName: true,
+  employmentStatus: true,
+  dateOfBirth: true,
+  hireDate: true,
+  terminationDate: true,
+  nisNumber: true,
+  birNumber: true,
+  department: {
+    select: {
+      name: true,
+    },
+  },
+  bankAccounts: {
+    where: { isActive: true, archivedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     select: {
       id: true,
-      organizationId: true,
-      employeeNumber: true,
-      firstName: true,
-      lastName: true,
-      employmentStatus: true,
-      dateOfBirth: true,
-      hireDate: true,
-      terminationDate: true,
-      nisNumber: true,
-      birNumber: true,
-      department: {
+      bankName: true,
+      branchName: true,
+      accountNumber: true,
+      accountNumberLastFour: true,
+      accountHolderName: true,
+      accountType: true,
+      isPrimary: true,
+      sortOrder: true,
+      financialInstitutionId: true,
+      verificationStatus: true,
+      isVerified: true,
+      verifiedAt: true,
+      dataSource: true,
+      routingNumber: true,
+      settlementMethod: true,
+    },
+  },
+  payrollAllocations: {
+    where: { isActive: true },
+    orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
+    select: {
+      employeeBankAccountId: true,
+      allocationType: true,
+      fixedAmount: true,
+      percentage: true,
+      receivesRemainder: true,
+      isActive: true,
+      priority: true,
+    },
+  },
+  position: {
+    select: {
+      title: true,
+      jobDescriptions: currentActiveJobDescriptionTitleSelect,
+    },
+  },
+  assignments: {
+    where: {
+      isCurrent: true,
+    },
+    take: 1,
+    select: {
+      jobDescription: {
         select: {
-          name: true,
-        },
-      },
-      bankAccounts: {
-        where: { isActive: true, archivedAt: null },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        select: {
-          id: true,
-          bankName: true,
-          branchName: true,
-          accountNumber: true,
-          accountNumberLastFour: true,
-          accountHolderName: true,
-          accountType: true,
-          isPrimary: true,
-          sortOrder: true,
-          financialInstitutionId: true,
-          verificationStatus: true,
-          isVerified: true,
-          verifiedAt: true,
-          dataSource: true,
-          routingNumber: true,
-          settlementMethod: true,
-        },
-      },
-      payrollAllocations: {
-        where: { isActive: true },
-        orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
-        select: {
-          employeeBankAccountId: true,
-          allocationType: true,
-          fixedAmount: true,
-          percentage: true,
-          receivesRemainder: true,
-          isActive: true,
-          priority: true,
+          title: true,
         },
       },
       position: {
         select: {
           title: true,
-          jobDescriptions: currentActiveJobDescriptionTitleSelect,
         },
       },
-      assignments: {
-        where: {
-          isCurrent: true,
-        },
-        take: 1,
+    },
+  },
+  payrollProfile: {
+    select: {
+      id: true,
+      payFrequency: true,
+      paymentMethod: true,
+      notes: true,
+      pensionOnlyIncome: true,
+      exemptFromNis: true,
+      exemptFromHealthSurcharge: true,
+      exemptFromPaye: true,
+      receivingNisRetirementBenefit: true,
+      nisCategoryOverride: true,
+      nisOverrideReason: true,
+      nisOverrideEffectiveFrom: true,
+      nisOverrideEffectiveTo: true,
+      updatedAt: true,
+    },
+  },
+  contracts: {
+    where: {
+      isCurrent: true,
+      status: "ACTIVE",
+    },
+    orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
+    take: 1,
+    select: {
+      id: true,
+      jobTitle: true,
+      jobDescription: {
         select: {
-          jobDescription: {
-            select: {
-              title: true,
-            },
-          },
-          position: {
-            select: {
-              title: true,
-            },
-          },
+          title: true,
         },
       },
-      payrollProfile: {
-        select: {
-          id: true,
-          payFrequency: true,
-          paymentMethod: true,
-          notes: true,
-          pensionOnlyIncome: true,
-          exemptFromNis: true,
-          exemptFromHealthSurcharge: true,
-          exemptFromPaye: true,
-          receivingNisRetirementBenefit: true,
-          nisCategoryOverride: true,
-          nisOverrideReason: true,
-          nisOverrideEffectiveFrom: true,
-          nisOverrideEffectiveTo: true,
-          updatedAt: true,
-        },
-      },
-      contracts: {
-        where: {
-          isCurrent: true,
-          status: "ACTIVE",
-        },
-        orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
-        take: 1,
+      baseSalary: true,
+      currency: true,
+      startDate: true,
+      endDate: true,
+      terminationDate: true,
+      allowances: {
         select: {
           id: true,
-          jobTitle: true,
-          jobDescription: {
+          amount: true,
+          frequency: true,
+          isTaxable: true,
+          category: {
             select: {
-              title: true,
-            },
-          },
-          baseSalary: true,
-          currency: true,
-          startDate: true,
-          endDate: true,
-          terminationDate: true,
-          allowances: {
-            select: {
-              id: true,
-              amount: true,
-              frequency: true,
-              isTaxable: true,
-              category: {
-                select: {
-                  name: true,
-                },
-              },
+              name: true,
             },
           },
         },
       },
     },
-  });
+  },
+} satisfies Prisma.EmployeeSelect;
 
-  if (!employee) {
-    return null;
-  }
+type EmployeePayrollSetupRow = Prisma.EmployeeGetPayload<{
+  select: typeof employeePayrollSetupSelect;
+}>;
 
+async function buildEmployeePayrollSetup(
+  employee: EmployeePayrollSetupRow,
+  context: {
+    includeStatutoryPreview: boolean;
+    taxYear: number;
+    historyRows: Prisma.EmployeeBankAccountGetPayload<{
+      select: typeof bankAccountHistorySelect;
+    }>[];
+    financialInstitutions: Awaited<
+      ReturnType<typeof getSelectableFinancialInstitutionOptions>
+    >;
+    bankingFlags: Awaited<ReturnType<typeof getSetupBankingFlags>>;
+    taxProfileRow: EmployeeTaxProfileRow | null;
+    priorEmploymentBundle: EmployeePriorEmploymentYtds;
+    openingYtdRow: EmployeeOpeningYtdRecord | null;
+    resolvePreviewStatutoryBundle: (
+      periodEnd: Date,
+    ) => ReturnType<typeof resolveStatutoryConfigBundle>;
+  },
+): Promise<EmployeePayrollSetup> {
+  const {
+    includeStatutoryPreview,
+    taxYear,
+    historyRows,
+    financialInstitutions,
+    bankingFlags,
+    taxProfileRow,
+    priorEmploymentBundle,
+    openingYtdRow,
+  } = context;
   const contract = employee.contracts[0] ?? null;
   const profile = employee.payrollProfile;
   const positionTitle = resolveEmployeePositionTitle({
@@ -281,27 +443,6 @@ export async function getEmployeePayrollSetup(
     });
   }
 
-  const historyRows = await prisma.employeeBankAccount.findMany({
-    where: {
-      employeeId: employee.id,
-      OR: [{ isActive: false }, { archivedAt: { not: null } }],
-    },
-    orderBy: [{ archivedAt: "desc" }, { updatedAt: "desc" }],
-    take: 25,
-    select: {
-      id: true,
-      bankName: true,
-      accountNumberLastFour: true,
-      accountType: true,
-      verificationStatus: true,
-      dataSource: true,
-      isPrimary: true,
-      effectiveFrom: true,
-      effectiveTo: true,
-      archivedAt: true,
-      changeReason: true,
-    },
-  });
   const bankAccountHistory = historyRows.map((row) => ({
     id: row.id,
     bankName: row.bankName,
@@ -317,35 +458,6 @@ export async function getEmployeePayrollSetup(
     archivedAt: row.archivedAt?.toISOString() ?? null,
     changeReason: row.changeReason,
   }));
-
-  const taxYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
-
-  const [
-    financialInstitutions,
-    bankingFlags,
-    taxProfileRow,
-    priorEmploymentBundle,
-    openingYtdRow,
-  ] = await Promise.all([
-    includeFinancialInstitutions
-      ? getSelectableFinancialInstitutionOptions()
-      : Promise.resolve([] as Awaited<
-          ReturnType<typeof getSelectableFinancialInstitutionOptions>
-        >),
-    getSetupBankingFlags(),
-    prisma.employeeTaxProfile.findUnique({
-      where: {
-        employeeId_taxYear: {
-          employeeId: employee.id,
-          taxYear,
-        },
-      },
-    }),
-    getEmployeePriorEmploymentYtds(employee.id, taxYear, {
-      includeDocuments: includePriorDocuments,
-    }),
-    getEmployeeOpeningYtd(employee.id, taxYear),
-  ]);
 
   const {
     bankingEnabled,
@@ -451,7 +563,8 @@ export async function getEmployeePayrollSetup(
     const periodEnd = new Date(
       Date.UTC(previewYear, previewMonth, 0, 0, 0, 0, 0),
     );
-    const statutoryBundle = await resolveStatutoryConfigBundle(periodEnd);
+    const statutoryBundle =
+      await context.resolvePreviewStatutoryBundle(periodEnd);
 
     const exemptFromNis = profile?.exemptFromNis ?? false;
     const exemptFromPaye = profile?.exemptFromPaye ?? false;

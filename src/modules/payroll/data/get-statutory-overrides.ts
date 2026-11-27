@@ -17,22 +17,53 @@ export async function getApprovedStatutoryOverrideForPeriod(input: {
   employeeId: string;
   periodEnd: Date | string;
 }): Promise<StatutoryOverrideAmounts | null> {
+  const map = await getApprovedStatutoryOverridesForPeriodBatch({
+    employeeIds: [input.employeeId],
+    periodEnd: input.periodEnd,
+  });
+  return map.get(input.employeeId) ?? null;
+}
+
+/** Latest approved override per employee for one period end (one query). */
+export async function getApprovedStatutoryOverridesForPeriodBatch(input: {
+  employeeIds: string[];
+  periodEnd: Date | string;
+}): Promise<Map<string, StatutoryOverrideAmounts>> {
+  const result = new Map<string, StatutoryOverrideAmounts>();
+  if (input.employeeIds.length === 0) {
+    return result;
+  }
+
   const periodEndKey = toStatutoryAsOfKey(input.periodEnd);
   const periodEnd = new Date(`${periodEndKey}T00:00:00.000Z`);
 
-  const row = await prisma.employeePayrollStatutoryOverride.findFirst({
+  const rows = await prisma.employeePayrollStatutoryOverride.findMany({
     where: {
-      employeeId: input.employeeId,
+      employeeId: { in: input.employeeIds },
       periodEnd,
       status: { in: ["APPROVED", "APPLIED"] },
     },
     orderBy: { updatedAt: "desc" },
   });
 
-  if (!row) {
-    return null;
+  for (const row of rows) {
+    if (!result.has(row.employeeId)) {
+      result.set(row.employeeId, toStatutoryOverrideAmounts(row));
+    }
   }
+  return result;
+}
 
+function toStatutoryOverrideAmounts(row: {
+  id: string;
+  payeAmount: { toString(): string } | null;
+  nisEmployeeAmount: { toString(): string } | null;
+  nisEmployerAmount: { toString(): string } | null;
+  nisClassZAmount: { toString(): string } | null;
+  healthSurchargeAmount: { toString(): string } | null;
+  reason: string;
+  status: string;
+}): StatutoryOverrideAmounts {
   return {
     id: row.id,
     payeAmount:

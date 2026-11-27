@@ -1,9 +1,19 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { prisma } from "@/lib/prisma";
-import { getVerifiedEmployeeOpeningYtdAmounts } from "@/src/modules/payroll/data/get-employee-opening-ytd";
-import { getEmployeePayrollSetup } from "@/src/modules/payroll/data/get-employee-payroll-setup";
+import {
+  getVerifiedEmployeeOpeningYtdAmountsBatch,
+  type EmployeeOpeningYtdAmounts,
+} from "@/src/modules/payroll/data/get-employee-opening-ytd";
+import {
+  getEmployeePayrollSetups,
+  type EmployeePayrollSetup,
+} from "@/src/modules/payroll/data/get-employee-payroll-setup";
 import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
-import { getEmployeeStatutoryYtdBeforePeriod } from "@/src/modules/payroll/data/get-payslip-ytd";
+import {
+  getEmployeesStatutoryYtdBeforePeriod,
+  type EmployeeStatutoryYtdBeforePeriod,
+} from "@/src/modules/payroll/data/get-payslip-ytd";
 import {
   resolveStatutoryConfigBundle,
   toPayslipStatutorySnapshot,
@@ -21,7 +31,10 @@ import {
   shouldUseCumulativePaye,
 } from "@/src/modules/payroll/lib/cumulative-paye";
 import { evaluatePayeExceptions } from "@/src/modules/payroll/lib/paye-exceptions";
-import { getApprovedStatutoryOverrideForPeriod } from "@/src/modules/payroll/data/get-statutory-overrides";
+import {
+  getApprovedStatutoryOverridesForPeriodBatch,
+  type StatutoryOverrideAmounts,
+} from "@/src/modules/payroll/data/get-statutory-overrides";
 import {
   assemblePayslipPreview,
   type PayslipEarningInput,
@@ -41,9 +54,15 @@ import {
   prorateMoney,
   resolveContractPaySegments,
 } from "@/src/modules/payroll/lib/payroll-period-adjustments";
-import { getApprovedEarningTreatmentOverridesForPeriod } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
-import { applyRecurringItemsForPeriod } from "@/src/modules/payroll/lib/recurring-payroll-items";
-import { loadEmployeeRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
+import {
+  getApprovedEarningTreatmentOverridesForPeriodBatch,
+  type ApprovedEarningTreatmentOverride,
+} from "@/src/modules/payroll/data/get-earning-treatment-overrides";
+import {
+  applyRecurringItemsForPeriod,
+  type RecurringItemInput,
+} from "@/src/modules/payroll/lib/recurring-payroll-items";
+import { loadEmployeesRecurringItems } from "@/src/modules/payroll/services/recurring-payroll-balances";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -87,37 +106,80 @@ function allowanceFrequencyLabel(frequency: string): string {
  */
 export async function getEmployeePayslipPreview(
   employeeId: string,
-  options?: {
-    asOf?: Date;
-    periodStart?: Date;
-    periodEnd?: Date;
-    /** Shared period bundle for batch previews (avoids N statutory lookups). */
-    statutoryBundle?: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
-    /** Shared org display name for batch previews. */
-    organizationName?: string | null;
-    variableEarnings?: Array<{
-      label: string;
-      amount: number;
-      isTaxable: boolean;
-      detail?: string;
-    }>;
-    variableDeductions?: Array<{
-      label: string;
-      amount: number;
-      detail?: string;
-    }>;
-  },
+  options?: EmployeePayslipPreviewOptions,
 ): Promise<EmployeePayslipPreviewResult | null> {
-  const setup = await getEmployeePayrollSetup(employeeId, {
-    includeStatutoryPreview: false,
-    includeFinancialInstitutions: false,
-    includePriorDocuments: false,
-  });
+  const period = resolvePayslipPreviewPeriod(options);
+  const loaded = await loadPayslipPreviewInputs([employeeId], period, options);
+  const inputs = loaded.byEmployee.get(employeeId);
 
-  if (!setup) {
+  if (!inputs) {
     return null;
   }
 
+  return buildEmployeePayslipPreview(inputs, loaded.shared, period, options);
+}
+
+/**
+ * Batch of {@link getEmployeePayslipPreview} for one pay period: inputs load
+ * with a fixed number of queries, then each payslip is assembled in memory.
+ * Unknown employee ids are absent from the map.
+ */
+export async function getEmployeePayslipPreviews(
+  employeeIds: string[],
+  options?: Omit<
+    EmployeePayslipPreviewOptions,
+    "variableEarnings" | "variableDeductions"
+  >,
+): Promise<Map<string, EmployeePayslipPreviewResult>> {
+  const period = resolvePayslipPreviewPeriod(options);
+  const loaded = await loadPayslipPreviewInputs(employeeIds, period, options);
+  const result = new Map<string, EmployeePayslipPreviewResult>();
+
+  for (const employeeId of employeeIds) {
+    const inputs = loaded.byEmployee.get(employeeId);
+    if (inputs) {
+      result.set(
+        employeeId,
+        buildEmployeePayslipPreview(inputs, loaded.shared, period, options),
+      );
+    }
+  }
+
+  return result;
+}
+
+export type EmployeePayslipPreviewOptions = {
+  asOf?: Date;
+  periodStart?: Date;
+  periodEnd?: Date;
+  /** Shared period bundle for batch previews (avoids N statutory lookups). */
+  statutoryBundle?: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
+  /** Shared org display name for batch previews. */
+  organizationName?: string | null;
+  variableEarnings?: Array<{
+    label: string;
+    amount: number;
+    isTaxable: boolean;
+    detail?: string;
+  }>;
+  variableDeductions?: Array<{
+    label: string;
+    amount: number;
+    detail?: string;
+  }>;
+};
+
+type PayslipPreviewPeriod = {
+  asOf: Date;
+  periodStart: Date;
+  periodEnd: Date;
+  statutoryAsOf: string;
+  taxYear: number;
+};
+
+function resolvePayslipPreviewPeriod(
+  options?: Pick<EmployeePayslipPreviewOptions, "asOf" | "periodStart" | "periodEnd">,
+): PayslipPreviewPeriod {
   const asOf = options?.asOf ?? new Date();
   const periodStart =
     options?.periodStart ??
@@ -130,9 +192,190 @@ export async function getEmployeePayslipPreview(
   const statutoryAsOf = toStatutoryAsOfKey(periodEnd);
   const taxYear = taxYearFromAsOfKey(statutoryAsOf);
 
+  return { asOf, periodStart, periodEnd, statutoryAsOf, taxYear };
+}
+
+const previewContractSelect = {
+  employeeId: true,
+  id: true,
+  contractNumber: true,
+  isCurrent: true,
+  status: true,
+  startDate: true,
+  endDate: true,
+  terminationDate: true,
+  baseSalary: true,
+  jobTitle: true,
+  currency: true,
+  jobDescription: {
+    select: { title: true },
+  },
+  position: {
+    select: { title: true },
+  },
+  allowances: {
+    select: {
+      amount: true,
+      frequency: true,
+      isTaxable: true,
+      category: { select: { name: true } },
+    },
+  },
+} satisfies Prisma.EmploymentContractSelect;
+
+type PayslipPreviewInputs = {
+  setup: EmployeePayrollSetup;
+  employeeExtras: {
+    leaveRequests: Array<{
+      startDate: Date;
+      endDate: Date;
+      leaveType: { name: string };
+    }>;
+  } | null;
+  contracts: Prisma.EmploymentContractGetPayload<{
+    select: typeof previewContractSelect;
+  }>[];
+  recurringItems: RecurringItemInput[];
+  postedEmployerYtdBefore: EmployeeStatutoryYtdBeforePeriod;
+  openingYtd: EmployeeOpeningYtdAmounts;
+  statutoryOverride: StatutoryOverrideAmounts | null;
+  treatmentOverrides: Map<string, ApprovedEarningTreatmentOverride>;
+};
+
+type SharedPayslipPreviewInputs = {
+  statutoryBundle: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
+  organization: Awaited<ReturnType<typeof getOrganizationProfile>> | null;
+  watermarkSrc: string | null;
+};
+
+async function loadPayslipPreviewInputs(
+  employeeIds: string[],
+  period: PayslipPreviewPeriod,
+  options?: Pick<
+    EmployeePayslipPreviewOptions,
+    "statutoryBundle" | "organizationName"
+  >,
+): Promise<{
+  shared: SharedPayslipPreviewInputs;
+  byEmployee: Map<string, PayslipPreviewInputs>;
+}> {
+  const { periodStart, periodEnd, statutoryAsOf, taxYear } = period;
+  const ids = [...new Set(employeeIds)];
+
   const [
+    setups,
     statutoryBundle,
     organization,
+    employeeExtrasRows,
+    contractRows,
+    recurringItemsByEmployee,
+    postedEmployerYtdByEmployee,
+    openingYtdByEmployee,
+    statutoryOverrideByEmployee,
+    treatmentOverridesByEmployee,
+    watermarkSrc,
+  ] = await Promise.all([
+    getEmployeePayrollSetups(ids, {
+      includeStatutoryPreview: false,
+      includeFinancialInstitutions: false,
+      includePriorDocuments: false,
+    }),
+    options?.statutoryBundle
+      ? Promise.resolve(options.statutoryBundle)
+      : resolveStatutoryConfigBundle(statutoryAsOf),
+    options?.organizationName != null
+      ? Promise.resolve(null)
+      : getOrganizationProfile(),
+    prisma.employee.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        leaveRequests: {
+          where: {
+            status: "APPROVED",
+            leaveType: { isPaid: false },
+            startDate: { lte: periodEnd },
+            endDate: { gte: periodStart },
+          },
+          select: {
+            startDate: true,
+            endDate: true,
+            leaveType: { select: { name: true } },
+          },
+        },
+      },
+    }),
+    prisma.employmentContract.findMany({
+      where: employmentContractsOverlappingPeriodWhere(
+        { in: ids },
+        periodStart,
+        periodEnd,
+      ),
+      orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
+      select: previewContractSelect,
+    }),
+    loadEmployeesRecurringItems(prisma, ids),
+    getEmployeesStatutoryYtdBeforePeriod({
+      employeeIds: ids,
+      taxYear,
+      periodEnd,
+    }),
+    getVerifiedEmployeeOpeningYtdAmountsBatch(ids, taxYear),
+    getApprovedStatutoryOverridesForPeriodBatch({
+      employeeIds: ids,
+      periodEnd,
+    }),
+    getApprovedEarningTreatmentOverridesForPeriodBatch(ids, periodEnd),
+    getSessionPayslipWatermarkSrc(),
+  ]);
+
+  const employeeExtrasById = new Map(
+    employeeExtrasRows.map((row) => [row.id, row]),
+  );
+  const contractsByEmployee = new Map<string, typeof contractRows>();
+  for (const row of contractRows) {
+    const list = contractsByEmployee.get(row.employeeId) ?? [];
+    list.push(row);
+    contractsByEmployee.set(row.employeeId, list);
+  }
+
+  const byEmployee = new Map<string, PayslipPreviewInputs>();
+  for (const employeeId of ids) {
+    const setup = setups.get(employeeId);
+    if (!setup) {
+      continue;
+    }
+    byEmployee.set(employeeId, {
+      setup,
+      employeeExtras: employeeExtrasById.get(employeeId) ?? null,
+      contracts: contractsByEmployee.get(employeeId) ?? [],
+      recurringItems: recurringItemsByEmployee.get(employeeId) ?? [],
+      postedEmployerYtdBefore: postedEmployerYtdByEmployee.get(employeeId)!,
+      openingYtd: openingYtdByEmployee.get(employeeId)!,
+      statutoryOverride: statutoryOverrideByEmployee.get(employeeId) ?? null,
+      treatmentOverrides:
+        treatmentOverridesByEmployee.get(employeeId) ?? new Map(),
+    });
+  }
+
+  return {
+    shared: { statutoryBundle, organization, watermarkSrc },
+    byEmployee,
+  };
+}
+
+function buildEmployeePayslipPreview(
+  inputs: PayslipPreviewInputs,
+  shared: SharedPayslipPreviewInputs,
+  period: PayslipPreviewPeriod,
+  options?: Pick<
+    EmployeePayslipPreviewOptions,
+    "organizationName" | "variableEarnings" | "variableDeductions"
+  >,
+): EmployeePayslipPreviewResult {
+  const { asOf, periodStart, periodEnd, taxYear } = period;
+  const {
+    setup,
     employeeExtras,
     contracts,
     recurringItems,
@@ -140,78 +383,8 @@ export async function getEmployeePayslipPreview(
     openingYtd,
     statutoryOverride,
     treatmentOverrides,
-  ] = await Promise.all([
-      options?.statutoryBundle
-        ? Promise.resolve(options.statutoryBundle)
-        : resolveStatutoryConfigBundle(statutoryAsOf),
-      options?.organizationName != null
-        ? Promise.resolve(null)
-        : getOrganizationProfile(),
-      prisma.employee.findUnique({
-        where: { id: employeeId },
-        select: {
-          leaveRequests: {
-            where: {
-              status: "APPROVED",
-              leaveType: { isPaid: false },
-              startDate: { lte: periodEnd },
-              endDate: { gte: periodStart },
-            },
-            select: {
-              startDate: true,
-              endDate: true,
-              leaveType: { select: { name: true } },
-            },
-          },
-        },
-      }),
-      prisma.employmentContract.findMany({
-        where: employmentContractsOverlappingPeriodWhere(
-          employeeId,
-          periodStart,
-          periodEnd,
-        ),
-        orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
-        select: {
-          id: true,
-          contractNumber: true,
-          isCurrent: true,
-          status: true,
-          startDate: true,
-          endDate: true,
-          terminationDate: true,
-          baseSalary: true,
-          jobTitle: true,
-          currency: true,
-          jobDescription: {
-            select: { title: true },
-          },
-          position: {
-            select: { title: true },
-          },
-          allowances: {
-            select: {
-              amount: true,
-              frequency: true,
-              isTaxable: true,
-              category: { select: { name: true } },
-            },
-          },
-        },
-      }),
-      loadEmployeeRecurringItems(prisma, employeeId),
-      getEmployeeStatutoryYtdBeforePeriod({
-        employeeId,
-        taxYear,
-        periodEnd,
-      }),
-      getVerifiedEmployeeOpeningYtdAmounts(employeeId, taxYear),
-      getApprovedStatutoryOverrideForPeriod({
-        employeeId,
-        periodEnd,
-      }),
-      getApprovedEarningTreatmentOverridesForPeriod(employeeId, periodEnd),
-    ]);
+  } = inputs;
+  const { statutoryBundle, organization, watermarkSrc } = shared;
 
   // Opening YTD (same employer / go-live) folds into current-employer bucket —
   // never into prior-employer totals.
@@ -645,7 +818,6 @@ export async function getEmployeePayslipPreview(
   const periodJobTitles = [
     ...new Set(contractPeriods.map((period) => period.jobTitle.trim()).filter(Boolean)),
   ];
-  const watermarkSrc = await getSessionPayslipWatermarkSrc();
 
   return {
     payslip,

@@ -114,6 +114,14 @@ function mapRecord(row: {
   };
 }
 
+export type EmployeePriorEmploymentYtds = {
+  taxYear: number;
+  records: PriorEmploymentYtdRecord[];
+  totals: PriorEmploymentYtdTotals;
+  /** Verified ACTIVE only — use for payslip / pay-run PAYE inputs. */
+  verifiedTotals: PriorEmploymentYtdTotals;
+};
+
 export async function getEmployeePriorEmploymentYtds(
   employeeId: string,
   taxYear?: number,
@@ -121,38 +129,83 @@ export async function getEmployeePriorEmploymentYtds(
     /** Include supporting documents (default true). Calc/YTD can skip. */
     includeDocuments?: boolean;
   },
-): Promise<{
-  taxYear: number;
-  records: PriorEmploymentYtdRecord[];
-  totals: PriorEmploymentYtdTotals;
-  /** Verified ACTIVE only — use for payslip / pay-run PAYE inputs. */
-  verifiedTotals: PriorEmploymentYtdTotals;
-}> {
+): Promise<EmployeePriorEmploymentYtds> {
+  const map = await getEmployeePriorEmploymentYtdsBatch(
+    [employeeId],
+    taxYear,
+    options,
+  );
+  return map.get(employeeId)!;
+}
+
+/**
+ * Batch of {@link getEmployeePriorEmploymentYtds}: one query, every requested
+ * employee gets a bundle (empty totals when no records).
+ */
+export async function getEmployeePriorEmploymentYtdsBatch(
+  employeeIds: string[],
+  taxYear?: number,
+  options?: {
+    /** Include supporting documents (default true). Calc/YTD can skip. */
+    includeDocuments?: boolean;
+  },
+): Promise<Map<string, EmployeePriorEmploymentYtds>> {
+  const result = new Map<string, EmployeePriorEmploymentYtds>();
   const year =
     taxYear ?? taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   const includeDocuments = options?.includeDocuments !== false;
 
-  const rows = await prisma.employeePriorEmploymentYtd.findMany({
-    where: {
-      employeeId,
-      taxYear: year,
-      status: { in: ["ACTIVE", "DRAFT"] },
-    },
-    orderBy: [{ asOfDate: "desc" }, { createdAt: "desc" }],
-    include: includeDocuments
-      ? {
-          documents: {
-            orderBy: { createdAt: "asc" },
-            include: {
-              storedFile: {
-                select: { fileName: true },
-              },
-            },
+  const rows =
+    employeeIds.length === 0
+      ? []
+      : await prisma.employeePriorEmploymentYtd.findMany({
+          where: {
+            employeeId: { in: employeeIds },
+            taxYear: year,
+            status: { in: ["ACTIVE", "DRAFT"] },
           },
-        }
-      : undefined,
-  });
+          orderBy: [{ asOfDate: "desc" }, { createdAt: "desc" }],
+          include: includeDocuments
+            ? {
+                documents: {
+                  orderBy: { createdAt: "asc" },
+                  include: {
+                    storedFile: {
+                      select: { fileName: true },
+                    },
+                  },
+                },
+              }
+            : undefined,
+        });
 
+  const rowsByEmployee = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const list = rowsByEmployee.get(row.employeeId) ?? [];
+    list.push(row);
+    rowsByEmployee.set(row.employeeId, list);
+  }
+
+  for (const employeeId of employeeIds) {
+    result.set(
+      employeeId,
+      buildPriorEmploymentYtds(
+        year,
+        rowsByEmployee.get(employeeId) ?? [],
+        includeDocuments,
+      ),
+    );
+  }
+  return result;
+}
+
+type PriorEmploymentYtdRow = Omit<Parameters<typeof mapRecord>[0], "documents">;
+
+function buildPriorEmploymentYtds(
+  year: number,
+  rows: PriorEmploymentYtdRow[],
+  includeDocuments: boolean,
+): EmployeePriorEmploymentYtds {
   const activeForTotals = rows.filter((row) => row.status === "ACTIVE");
   const amountRows = activeForTotals.map((row) => ({
     taxableIncomeYtd: Number(row.taxableIncomeYtd.toString()),

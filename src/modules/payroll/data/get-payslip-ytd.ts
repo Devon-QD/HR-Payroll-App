@@ -382,9 +382,35 @@ export async function getEmployeeStatutoryYtdBeforePeriod(input: {
   healthSurcharge: number;
   periodCount: number;
 }> {
+  const map = await getEmployeesStatutoryYtdBeforePeriod({
+    employeeIds: [input.employeeId],
+    taxYear: input.taxYear,
+    periodEnd: input.periodEnd,
+  });
+  return map.get(input.employeeId)!;
+}
+
+export type EmployeeStatutoryYtdBeforePeriod = Awaited<
+  ReturnType<typeof getEmployeeStatutoryYtdBeforePeriod>
+>;
+
+/**
+ * Batch of {@link getEmployeeStatutoryYtdBeforePeriod}: one query, every
+ * requested employee gets an entry (zeros when no posted slips).
+ */
+export async function getEmployeesStatutoryYtdBeforePeriod(input: {
+  employeeIds: string[];
+  taxYear: number;
+  periodEnd: Date;
+}): Promise<Map<string, EmployeeStatutoryYtdBeforePeriod>> {
+  const result = new Map<string, EmployeeStatutoryYtdBeforePeriod>();
+  if (input.employeeIds.length === 0) {
+    return result;
+  }
+
   const rows = await prisma.payslip.findMany({
     where: {
-      employeeId: input.employeeId,
+      employeeId: { in: input.employeeIds },
       status: "POSTED",
       payrollPeriod: {
         year: input.taxYear,
@@ -392,6 +418,7 @@ export async function getEmployeeStatutoryYtdBeforePeriod(input: {
       },
     },
     select: {
+      employeeId: true,
       grossPay: true,
       totalDeductions: true,
       netPay: true,
@@ -402,18 +429,27 @@ export async function getEmployeeStatutoryYtdBeforePeriod(input: {
     },
   });
 
-  const totals = assemblePayslipYtd({
-    year: input.taxYear,
-    priorPosted: rows.map(toContribution),
-  });
+  const rowsByEmployee = new Map<string, PayslipYtdContribution[]>();
+  for (const row of rows) {
+    const list = rowsByEmployee.get(row.employeeId) ?? [];
+    list.push(toContribution(row));
+    rowsByEmployee.set(row.employeeId, list);
+  }
 
-  return {
-    taxableEarnings: totals.taxableEarnings,
-    paye: totals.paye,
-    nisEmployee: totals.nisEmployee,
-    healthSurcharge: totals.healthSurcharge,
-    periodCount: totals.periodCount,
-  };
+  for (const employeeId of input.employeeIds) {
+    const totals = assemblePayslipYtd({
+      year: input.taxYear,
+      priorPosted: rowsByEmployee.get(employeeId) ?? [],
+    });
+    result.set(employeeId, {
+      taxableEarnings: totals.taxableEarnings,
+      paye: totals.paye,
+      nisEmployee: totals.nisEmployee,
+      healthSurcharge: totals.healthSurcharge,
+      periodCount: totals.periodCount,
+    });
+  }
+  return result;
 }
 
 /**

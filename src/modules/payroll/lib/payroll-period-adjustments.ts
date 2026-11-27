@@ -433,12 +433,14 @@ export function resolveContractPaySegments(input: {
 }
 
 /** Prisma-friendly where clause for contracts that may earn in a pay period. */
-export function employmentContractsOverlappingPeriodWhere(
-  employeeId: string,
+export function employmentContractsOverlappingPeriodWhere<
+  TEmployeeId extends string | { in: string[] },
+>(
+  employeeId: TEmployeeId,
   periodStart: Date,
   periodEnd: Date,
 ): {
-  employeeId: string;
+  employeeId: TEmployeeId;
   status: { in: Array<"ACTIVE" | "SUPERSEDED" | "EXPIRED" | "TERMINATED"> };
   startDate: { lte: Date };
   AND: Array<{
