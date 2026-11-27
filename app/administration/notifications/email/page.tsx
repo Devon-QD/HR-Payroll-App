@@ -176,8 +176,8 @@ export default async function SystemEmailPage({
       <PageHeader
         title="System Email"
         description="SMTP configuration, delivery queue, and system notification email status."
-        backHref="/administration"
-        backLabel="Administration"
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button

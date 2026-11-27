@@ -158,7 +158,10 @@ function ClearDemoDataDialog({
 
 export function DemoDataDangerZone() {
   return (
-    <section className="border-t border-destructive/30 pt-8">
+    <section
+      id="danger-zone"
+      className="scroll-mt-28 border-t border-destructive/30 pt-8"
+    >
       <div className="mb-4 flex items-center gap-2">
         <AlertTriangle className="size-4 text-destructive" />
         <h2 className="text-sm font-semibold tracking-wide text-destructive uppercase">

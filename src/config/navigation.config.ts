@@ -11,6 +11,8 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
+
 export type NavSectionId = "platform" | "modules" | "insights" | "system";
 
 export type NavItem = {
@@ -22,10 +24,36 @@ export type NavItem = {
   anyOf?: string[];
   /**
    * Path prefix used for sidebar active state when `href` points at a
-   * nested default route (e.g. Administration → /administration/organization).
+   * nested default route.
    */
   matchPrefix?: string;
+  /**
+   * Extra path prefixes that also belong to this item (sidebar active state
+   * and breadcrumb root), e.g. Settings → legacy /administration routes.
+   */
+  alsoMatchPrefixes?: string[];
 };
+
+/** Every path prefix owned by a nav item, primary prefix first. */
+export function navItemPrefixes(item: NavItem): string[] {
+  return [item.matchPrefix ?? item.href, ...(item.alsoMatchPrefixes ?? [])];
+}
+
+/** Prefix of `item` that owns `pathname`, or null. Root `/` never matches. */
+export function matchNavItemPrefix(
+  item: NavItem,
+  pathname: string,
+): string | null {
+  if (item.href === "/") {
+    return null;
+  }
+
+  return (
+    navItemPrefixes(item).find(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    ) ?? null
+  );
+}
 
 export type NavSection = {
   id: NavSectionId;
@@ -121,12 +149,12 @@ export const navigationConfig: NavSection[] = [
     showLabel: true,
     items: [
       {
-        title: "Administration",
-        href: "/administration/organization",
-        matchPrefix: "/administration",
+        title: "Settings",
+        href: "/settings",
+        alsoMatchPrefixes: ["/administration"],
         icon: Settings,
         module: "admin",
-        anyOf: ["administration.view"],
+        anyOf: [...SETTINGS_ACCESS_PERMISSIONS],
       },
     ],
   },

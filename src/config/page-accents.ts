@@ -183,6 +183,7 @@ const PAGE_ACCENT_ROUTES: Array<{
   exact?: boolean;
 }> = ([
   { prefix: "/administration", id: "admin" },
+  { prefix: "/settings", id: "admin" },
   { prefix: "/payroll", id: "payroll" },
   { prefix: "/assets", id: "assets" },
   { prefix: "/reports", id: "reports" },

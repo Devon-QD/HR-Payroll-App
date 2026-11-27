@@ -145,6 +145,8 @@ async function OrganizationPageContent() {
       <PageHeader
         title={organization.name}
         icon={Building2}
+        backHref="/settings"
+        backLabel="Settings"
         description={`${headerMeta ? `${headerMeta}. ` : ""}Contact and regional defaults for this workspace. Structure and reporting live under People → Organization.`}
         badge={
           <div className="flex flex-wrap items-center gap-1.5">

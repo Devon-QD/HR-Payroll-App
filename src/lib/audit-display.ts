@@ -166,7 +166,7 @@ const ENTITY_LABELS: Record<string, string> = {
   AllowanceCategory: "Allowance category",
   FeatureFlag: "Feature flag",
   ApplicationSetting: "Application setting",
-  DomainSetting: "Domain setting",
+  DomainSetting: "Advanced setting",
   JobDescription: "Job description",
   PositionJobDescription: "Job description",
   DemoData: "Demo data",

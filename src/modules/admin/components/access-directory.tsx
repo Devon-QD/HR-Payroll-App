@@ -183,8 +183,8 @@ export function AccessDirectory({
       <PageHeader
         title="Users and Roles"
         description="Manage platform accounts and security role assignments."
-        backHref="/administration"
-        backLabel="Administration"
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button

@@ -10,6 +10,7 @@ describe("resolvePageAccent", () => {
     expect(resolvePageAccent("/reports/payroll/employee").id).toBe("reports");
     expect(resolvePageAccent("/contracts").id).toBe("contracts");
     expect(resolvePageAccent("/administration/settings").id).toBe("admin");
+    expect(resolvePageAccent("/settings").id).toBe("admin");
     expect(resolvePageAccent("/notifications").id).toBe("notifications");
     expect(resolvePageAccent("/me/leave").id).toBe("me");
   });

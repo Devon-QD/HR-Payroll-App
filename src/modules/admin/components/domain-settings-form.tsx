@@ -210,10 +210,10 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
       <AdministrationNav />
 
       <PageHeader
-        title="Domain Settings"
-        description="Manage shared Organization and module configuration values, effective dates and operational status."
+        title="Advanced Settings"
+        description="Raw key/value configuration for advanced use — values, effective dates, and status. Prefer the dedicated pages in Settings where one exists."
         backHref="/administration/settings"
-        backLabel="Settings"
+        backLabel="Advanced settings"
         actions={
           <FormPageActions cancelHref="/administration/settings">
             <Button type="submit" disabled={isPending}>
@@ -262,7 +262,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
       </HubMetricGrid>
 
       {settings.length === 0 ? (
-        <HubEmptyState message="No domain settings are configured." />
+        <HubEmptyState message="No advanced settings are configured." />
       ) : (
         <div className="space-y-10">
           {Object.entries(groupedSettings).map(

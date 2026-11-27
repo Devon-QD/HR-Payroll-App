@@ -4,7 +4,7 @@ import { DomainSettingsForm } from "@/src/modules/admin/components/domain-settin
 import { getDomainSettings } from "@/src/modules/admin/data/get-domain-settings";
 
 export const metadata: Metadata = {
-  title: "Edit Domain Settings",
+  title: "Edit Advanced Settings",
 };
 
 export const dynamic = "force-dynamic";

@@ -15,12 +15,80 @@ function labels(pathname: string): string[] {
 }
 
 describe("administration route breadcrumbs", () => {
-  it("keeps Administration as the nav root across nested admin routes", () => {
-    // Organization is the sidebar landing route, so it is the nav root itself.
-    expect(labels("/administration/organization")).toEqual(["Administration"]);
+  it("roots legacy /administration routes under Settings", () => {
+    expect(resolveBreadcrumb("/administration/organization")[1]).toEqual({
+      label: "Settings",
+      href: "/settings",
+      current: false,
+    });
+    expect(labels("/administration/organization")).toEqual([
+      "Settings",
+      "Organization",
+    ]);
     expect(labels("/administration/access")).toEqual([
-      "Administration",
+      "Settings",
       "Users and roles",
+    ]);
+    expect(labels(`/administration/access/users/${recordId}`)).toEqual([
+      "Settings",
+      "Users and roles",
+      "User",
+    ]);
+    expect(labels("/administration/allowances")).toEqual([
+      "Settings",
+      "Allowances",
+    ]);
+    expect(labels("/administration/allowances/new")).toEqual([
+      "Settings",
+      "New allowance",
+    ]);
+  });
+
+  it("labels Advanced settings and skips page-less intermediate paths", () => {
+    expect(labels("/administration/settings")).toEqual([
+      "Settings",
+      "Advanced settings",
+    ]);
+    expect(labels("/administration/settings/edit")).toEqual([
+      "Settings",
+      "Advanced settings",
+      "Edit",
+    ]);
+    expect(labels("/administration/notifications/email")).toEqual([
+      "Settings",
+      "System email",
+    ]);
+    expect(labels("/administration/notifications/email/setup")).toEqual([
+      "Settings",
+      "System email",
+      "Setup",
+    ]);
+  });
+
+  it("treats the Settings hub as a top-level root", () => {
+    expect(resolveBreadcrumb("/settings").map((crumb) => crumb.label)).toEqual(
+      ["Dashboard", "Settings"],
+    );
+  });
+});
+
+describe("module-owned settings breadcrumbs", () => {
+  it("keeps module roots for settings that live beside their module", () => {
+    expect(labels("/contracts/workflow")).toEqual(["Contracts", "Workflow"]);
+    expect(labels("/people/documents/templates")).toEqual([
+      "Employees",
+      "Documents",
+      "Letter templates",
+    ]);
+    expect(labels("/payroll/settings/paye")).toEqual([
+      "Payroll",
+      "Settings",
+      "PAYE",
+    ]);
+    expect(labels("/payroll/settings/nis/class-z")).toEqual([
+      "Settings",
+      "NIS",
+      "Class Z",
     ]);
   });
 });

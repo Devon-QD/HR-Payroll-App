@@ -102,8 +102,8 @@ export default async function NumberingSequencesPage({
       <PageHeader
         title="Numbering Sequences"
         description="Prefixes, counters, reset rules, and next-reference previews."
-        backHref="/administration"
-        backLabel="Administration"
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button

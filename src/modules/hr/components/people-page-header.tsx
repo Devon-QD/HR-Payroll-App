@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { navigationConfig } from "@/src/config/navigation.config";
+import {
+  matchNavItemPrefix,
+  navigationConfig,
+} from "@/src/config/navigation.config";
 import { UI_MOTION, UI_SURFACE, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { PeopleSectionMenu } from "@/src/modules/hr/components/people-section-menu";
 import { resolvePeopleSectionIcon } from "@/src/modules/hr/lib/people-section-nav";
@@ -44,12 +47,7 @@ function resolveSidebarNavIcon(pathname: string): LucideIcon | null {
         continue;
       }
 
-      const prefix = item.matchPrefix ?? item.href;
-      if (
-        pathname === item.href ||
-        pathname === prefix ||
-        pathname.startsWith(`${prefix}/`)
-      ) {
+      if (pathname === item.href || matchNavItemPrefix(item, pathname)) {
         return item.icon;
       }
     }

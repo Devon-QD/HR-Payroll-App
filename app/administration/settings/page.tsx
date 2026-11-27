@@ -25,7 +25,7 @@ import {
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Domain Settings",
+  title: "Advanced Settings",
 };
 
 export const dynamic = "force-dynamic";
@@ -162,10 +162,10 @@ export default async function DomainSettingsPage({
       <AdministrationNav />
 
       <PageHeader
-        title="Domain Settings"
-        description="Business, security, and module configuration. See the privacy notice for how personal data is processed."
-        backHref="/administration"
-        backLabel="Administration"
+        title="Advanced Settings"
+        description="Raw key/value configuration for advanced use. Most of these values have a dedicated page in Settings — prefer those. See the privacy notice for how personal data is processed."
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button
@@ -203,7 +203,7 @@ export default async function DomainSettingsPage({
       {filter ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-sm">
           <p className="text-muted-foreground">
-            Showing inactive domain settings.
+            Showing inactive advanced settings.
           </p>
           <Link
             href={settingsHref({})}
@@ -218,8 +218,8 @@ export default async function DomainSettingsPage({
         <HubEmptyState
           message={
             filter
-              ? "No inactive domain settings."
-              : "No domain settings are configured."
+              ? "No inactive advanced settings."
+              : "No advanced settings are configured."
           }
         />
       ) : (

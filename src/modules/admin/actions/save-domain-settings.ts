@@ -369,7 +369,7 @@ export async function saveDomainSettings(
 
     return {
       status: "success",
-      message: "Domain settings saved successfully.",
+      message: "Advanced settings saved successfully.",
     };
   } catch (error: unknown) {
     console.error("Unable to save domain settings:", error);
@@ -377,7 +377,7 @@ export async function saveDomainSettings(
     return {
       status: "error",
       message:
-        "Domain settings could not be saved. Check the server log and try again.",
+        "Advanced settings could not be saved. Check the server log and try again.",
     };
   }
 }

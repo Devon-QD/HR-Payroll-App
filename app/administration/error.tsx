@@ -6,5 +6,5 @@ export default function AdministrationError(props: {
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
-  return <RouteErrorState {...props} homeHref="/administration" homeLabel="Administration" />;
+  return <RouteErrorState {...props} homeHref="/settings" homeLabel="Settings" />;
 }

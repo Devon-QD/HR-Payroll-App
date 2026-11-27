@@ -127,8 +127,8 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
       <PageHeader
         title="Audit Trail"
         description="Review immutable records of administrative and system activity across the platform."
-        backHref="/administration"
-        backLabel="Administration"
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           data.total > 0 ? (
             <PageActionsEnd>

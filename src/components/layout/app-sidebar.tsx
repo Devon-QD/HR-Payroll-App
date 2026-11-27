@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { filterNavigationForCapabilities } from "@/src/config/navigation.config";
+import {
+  filterNavigationForCapabilities,
+  matchNavItemPrefix,
+} from "@/src/config/navigation.config";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import {
@@ -56,11 +59,10 @@ export function AppSidebar() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {section.items.map((item) => {
-                    const activePrefix = item.matchPrefix ?? item.href;
                     const isActive =
                       item.href === "/"
                         ? pathname === "/"
-                        : pathname.startsWith(activePrefix);
+                        : matchNavItemPrefix(item, pathname) !== null;
                     const Icon = item.icon;
 
                     return (

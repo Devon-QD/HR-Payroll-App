@@ -31,8 +31,8 @@ export default async function AllowanceCategoriesPage() {
       <PageHeader
         title="Allowance Categories"
         description="Manage the allowance categories available during employment contract entry."
-        backHref="/administration"
-        backLabel="Administration"
+        backHref="/settings"
+        backLabel="Settings"
         actions={
           <Button
             nativeButton={false}
