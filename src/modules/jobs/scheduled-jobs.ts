@@ -1,3 +1,4 @@
+import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
@@ -127,6 +128,23 @@ export async function runScheduledJobsOnce(): Promise<ScheduledJobResult[]> {
   return results;
 }
 
+/**
+ * Runs one pass unless another process (another app instance, or cron) is
+ * already running one. Returns null when skipped.
+ */
+export async function runScheduledJobsExclusive(): Promise<
+  ScheduledJobResult[] | null
+> {
+  const outcome = await withScheduledJobsLock(() => runScheduledJobsOnce());
+
+  if (!outcome.ran) {
+    console.log("[jobs] Skipped: another process is already running scheduled jobs.");
+    return null;
+  }
+
+  return outcome.value;
+}
+
 const JOB_INTERVAL_MS = 15 * 60 * 1000;
 
 // Survives module reloads (dev HMR) so the interval is never registered twice
@@ -158,7 +176,9 @@ export function startBackgroundJobScheduler(): void {
     running = true;
 
     try {
-      await runScheduledJobsOnce();
+      await runScheduledJobsExclusive();
+    } catch (error) {
+      console.error("[jobs] Scheduled job pass failed:", error);
     } finally {
       running = false;
     }

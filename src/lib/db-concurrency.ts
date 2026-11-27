@@ -1,0 +1,87 @@
+/**
+ * Helpers for making multi-user writes safe under Postgres READ COMMITTED:
+ * conditional "claim" updates, transaction-scoped advisory locks, and
+ * recognising unique-constraint races so users see a friendly message.
+ */
+
+type RawExecutor = {
+  $executeRaw: (
+    query: TemplateStringsArray,
+    ...values: unknown[]
+  ) => PromiseLike<number>;
+};
+
+/** Thrown when another user changed the record between read and write. */
+export class ConcurrentChangeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConcurrentChangeError";
+  }
+}
+
+export function advisoryLockKey(...parts: string[]): string {
+  return parts.join(":");
+}
+
+/**
+ * Serialises concurrent transactions on the same key until commit/rollback.
+ * Only effective inside an interactive `$transaction` client.
+ */
+export async function lockAdvisoryXact(
+  transaction: RawExecutor,
+  ...parts: string[]
+): Promise<void> {
+  const key = advisoryLockKey(...parts);
+  await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+}
+
+/**
+ * Asserts that a conditional `updateMany` (e.g. `where: { id, status: "DRAFT" }`)
+ * matched exactly the expected number of rows. A miss means another request
+ * already moved the record on.
+ */
+export function assertClaimed(
+  result: { count: number },
+  message: string,
+  expected = 1,
+): void {
+  if (result.count !== expected) {
+    throw new ConcurrentChangeError(message);
+  }
+}
+
+function prismaErrorCode(error: unknown): string | null {
+  if (error && typeof error === "object" && "code" in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === "string" ? code : null;
+  }
+  return null;
+}
+
+export function isUniqueConstraintError(error: unknown): boolean {
+  return prismaErrorCode(error) === "P2002";
+}
+
+export function isRecordNotFoundError(error: unknown): boolean {
+  return prismaErrorCode(error) === "P2025";
+}
+
+/**
+ * Message for catch blocks in server actions: keeps intentional errors,
+ * translates Prisma race failures, and hides raw driver text.
+ */
+export function concurrencyAwareErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (error instanceof ConcurrentChangeError) {
+    return error.message;
+  }
+  if (isUniqueConstraintError(error)) {
+    return "Someone else just saved a conflicting record. Refresh and try again.";
+  }
+  if (isRecordNotFoundError(error)) {
+    return "This record was changed or removed by someone else. Refresh and try again.";
+  }
+  return error instanceof Error ? error.message : fallback;
+}

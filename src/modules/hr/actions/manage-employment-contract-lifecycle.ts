@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { ConcurrentChangeError, assertClaimed } from "@/src/lib/db-concurrency";
 import {
   employeeStorageFolderLabel,
   resolveStoredFileAbsolutePath,
@@ -41,6 +42,9 @@ export type ContractLifecycleState = {
   status: "idle" | "error" | "success";
   message: string;
 };
+
+const CONTRACT_CHANGED_MESSAGE =
+  "This contract was just updated by someone else. Refresh to see its current status.";
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -127,6 +131,21 @@ export async function submitEmploymentContract(
 
   try {
     await prisma.$transaction(async (transaction) => {
+      const claimed = await transaction.employmentContract.updateMany({
+        where: { id: contractId, status: contract.status },
+        data:
+          workflow.mode === "FINAL_APPROVER_POSITION" &&
+          workflow.finalApproverPositionId
+            ? { status: "PENDING_APPROVAL" }
+            : {
+                // Auto-approve (PEOPLE_MANAGE_AUTO) → APPROVED until first signature.
+                status: "APPROVED",
+                approvedAt: new Date(),
+                approvedByUserId: actor.actor.userId,
+              },
+      });
+      assertClaimed(claimed, CONTRACT_CHANGED_MESSAGE);
+
       if (
         workflow.mode === "FINAL_APPROVER_POSITION" &&
         workflow.finalApproverPositionId
@@ -137,21 +156,6 @@ export async function submitEmploymentContract(
             stepNumber: 1,
             approverPositionId: workflow.finalApproverPositionId,
             status: "PENDING",
-          },
-        });
-
-        await transaction.employmentContract.update({
-          where: { id: contractId },
-          data: { status: "PENDING_APPROVAL" },
-        });
-      } else {
-        // Auto-approve (PEOPLE_MANAGE_AUTO) → APPROVED until first signature.
-        await transaction.employmentContract.update({
-          where: { id: contractId },
-          data: {
-            status: "APPROVED",
-            approvedAt: new Date(),
-            approvedByUserId: actor.actor.userId,
           },
         });
       }
@@ -206,6 +210,9 @@ export async function submitEmploymentContract(
     return { status: "success", message: "Contract submitted." };
   } catch (error) {
     unstable_rethrow(error);
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
     console.error(error);
     return { status: "error", message: "Unable to submit the contract." };
   }
@@ -242,6 +249,19 @@ export async function decideEmploymentContract(
 
   try {
     await prisma.$transaction(async (transaction) => {
+      const claimed = await transaction.employmentContract.updateMany({
+        where: { id: contractId, status: contract.status },
+        data:
+          decision === "REJECT"
+            ? { status: "DRAFT" }
+            : {
+                status: "APPROVED",
+                approvedAt: new Date(),
+                approvedByUserId: actor.actor.userId,
+              },
+      });
+      assertClaimed(claimed, CONTRACT_CHANGED_MESSAGE);
+
       if (pendingStep) {
         await transaction.employmentContractApprovalStep.update({
           where: { id: pendingStep.id },
@@ -250,22 +270,6 @@ export async function decideEmploymentContract(
             approverUserId: actor.actor.userId,
             decidedAt: new Date(),
             decisionComment: comment,
-          },
-        });
-      }
-
-      if (decision === "REJECT") {
-        await transaction.employmentContract.update({
-          where: { id: contractId },
-          data: { status: "DRAFT" },
-        });
-      } else {
-        await transaction.employmentContract.update({
-          where: { id: contractId },
-          data: {
-            status: "APPROVED",
-            approvedAt: new Date(),
-            approvedByUserId: actor.actor.userId,
           },
         });
       }
@@ -322,6 +326,9 @@ export async function decideEmploymentContract(
     };
   } catch (error) {
     unstable_rethrow(error);
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
     console.error(error);
     return { status: "error", message: "Unable to record the decision." };
   }
@@ -369,15 +376,18 @@ export async function signEmploymentContract(
       return { status: "error", message: "Employee has already accepted." };
     }
 
-    await prisma.$transaction(async (transaction) => {
-      await transaction.employmentContract.update({
-        where: { id: contractId },
+    const signed = await prisma.$transaction(async (transaction) => {
+      const claimed = await transaction.employmentContract.updateMany({
+        where: { id: contractId, employeeSignedAt: null },
         data: {
           employeeSignedAt: new Date(),
           status: statusAfterSignatureStarted(contract.status),
           signedDate: new Date(),
         },
       });
+      if (claimed.count === 0) {
+        return false;
+      }
 
       await transaction.auditEvent.create({
         data: {
@@ -393,7 +403,11 @@ export async function signEmploymentContract(
           clientHostName: metadata.clientHostName,
         },
       });
+      return true;
     });
+    if (!signed) {
+      return { status: "error", message: "Employee has already accepted." };
+    }
   } else if (party === "org") {
     const actor = await requireActor("contracts.manage", "people.manage");
     if (!actor.ok) {
@@ -407,14 +421,17 @@ export async function signEmploymentContract(
       };
     }
 
-    await prisma.$transaction(async (transaction) => {
-      await transaction.employmentContract.update({
-        where: { id: contractId },
+    const signed = await prisma.$transaction(async (transaction) => {
+      const claimed = await transaction.employmentContract.updateMany({
+        where: { id: contractId, orgSignedAt: null },
         data: {
           orgSignedAt: new Date(),
           status: statusAfterSignatureStarted(contract.status),
         },
       });
+      if (claimed.count === 0) {
+        return false;
+      }
 
       await transaction.auditEvent.create({
         data: {
@@ -430,7 +447,11 @@ export async function signEmploymentContract(
           clientHostName: metadata.clientHostName,
         },
       });
+      return true;
     });
+    if (!signed) {
+      return { status: "error", message: "Organization has already signed." };
+    }
   } else {
     return { status: "error", message: "Select employee or organization." };
   }

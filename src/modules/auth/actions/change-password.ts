@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/src/modules/auth/lib/password";
+import {
+  hashPassword,
+  verifyPasswordAsync,
+} from "@/src/modules/auth/lib/password";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { setSessionCookie } from "@/src/modules/auth/lib/session-cookie";
 
@@ -81,7 +84,7 @@ export async function changePassword(
     };
   }
 
-  if (!verifyPassword(currentPassword, account.passwordHash)) {
+  if (!(await verifyPasswordAsync(currentPassword, account.passwordHash))) {
     return {
       status: "error",
       message: "Current password is incorrect.",

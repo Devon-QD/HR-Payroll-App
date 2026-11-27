@@ -3,6 +3,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
+  ConcurrentChangeError,
+  concurrencyAwareErrorMessage,
+  lockAdvisoryXact,
+} from "@/src/lib/db-concurrency";
+import {
   buildCorrectionDeltaEmployeeSnapshot,
   buildEmployeePayRunSnapshot,
   toPayslipRecalcUpdateData,
@@ -238,6 +243,19 @@ export async function recalculateDraftPayRunCore(
 
   try {
     const totals = await prisma.$transaction(async (transaction) => {
+      // Serialise with approve / post / delete on the same run, then make
+      // sure nobody moved it on while figures were being built.
+      await lockAdvisoryXact(transaction, "pay-run", input.payRun.id);
+      const current = await transaction.payRun.findUnique({
+        where: { id: input.payRun.id },
+        select: { status: true },
+      });
+      if (!current || current.status !== input.payRun.status) {
+        throw new ConcurrentChangeError(
+          `Pay run ${input.payRun.runNumber} was changed by someone else while recalculating. Refresh and try again.`,
+        );
+      }
+
       if (isCorrectionDelta && organizationId) {
         for (const entry of snapshots) {
           const slip = included.find((row) => row.id === entry.payslipId);
@@ -385,10 +403,10 @@ export async function recalculateDraftPayRunCore(
   } catch (error) {
     return {
       ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not recalculate the pay run.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not recalculate the pay run.",
+      ),
     };
   }
 }

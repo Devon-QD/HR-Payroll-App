@@ -10,6 +10,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -413,6 +414,38 @@ export async function createLeaveRequest(
 
   try {
     const leaveRequest = await prisma.$transaction(async (transaction) => {
+      // Request numbers are `count + 1` and the overlap check above ran
+      // outside this transaction; serialise per org and re-check under lock.
+      await lockAdvisoryXact(
+        transaction,
+        "leave-request-create",
+        targetEmployee.organizationId,
+      );
+      const racedOverlap = await transaction.leaveRequest.findFirst({
+        where: {
+          employeeId: targetEmployee.id,
+          status: {
+            in: [
+              LeaveRequestStatus.SUBMITTED,
+              LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT,
+              LeaveRequestStatus.PENDING_APPROVAL,
+              LeaveRequestStatus.MANAGER_APPROVED,
+              LeaveRequestStatus.APPROVED,
+            ],
+          },
+          startDate: { lte: endDate! },
+          endDate: { gte: startDate! },
+        },
+        select: { requestNumber: true },
+      });
+      if (racedOverlap) {
+        throw new ConcurrentChangeError(
+          racedOverlap.requestNumber
+            ? `These dates overlap leave request ${racedOverlap.requestNumber}, which was just submitted. Refresh to see it.`
+            : "These dates overlap a leave request that was just submitted. Refresh to see it.",
+        );
+      }
+
       const sequence =
         (await transaction.leaveRequest.count({
           where: {

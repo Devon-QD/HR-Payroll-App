@@ -6,6 +6,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  ConcurrentChangeError,
+  assertClaimed,
+  concurrencyAwareErrorMessage,
+  lockAdvisoryXact,
+} from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
@@ -409,8 +415,42 @@ export async function createMonthlyPayPeriod(
 
   try {
     payRunId = await prisma.$transaction(async (transaction) => {
+      // Serialise run creation per period so two officers cannot both pass
+      // the duplicate-group check above and create twin regular runs.
+      await lockAdvisoryXact(
+        transaction,
+        "payroll-period",
+        organization.id,
+        bounds.periodKey,
+      );
+      const currentPeriod = await transaction.payrollPeriod.findUnique({
+        where: {
+          organizationId_periodKey_frequency: {
+            organizationId: organization.id,
+            periodKey: bounds.periodKey,
+            frequency: "MONTHLY",
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          payRuns: {
+            where: { runKind: "REGULAR" },
+            select: { runNumber: true, payeeGroup: true },
+          },
+        },
+      });
+      const racedRun = currentPeriod?.payRuns.find(
+        (run) => effectivePayRunPayeeGroup(run.payeeGroup) === payeeGroup,
+      );
+      if (racedRun) {
+        throw new ConcurrentChangeError(
+          `Someone else just created regular run ${racedRun.runNumber} for ${currentPeriod!.name}. Open that run instead.`,
+        );
+      }
+
       const period =
-        existingPeriod ??
+        currentPeriod ??
         (await transaction.payrollPeriod.create({
           data: {
             organizationId: organization.id,
@@ -429,9 +469,9 @@ export async function createMonthlyPayPeriod(
         }));
 
       // If period already existed, keep its OPEN status for additional group runs.
-      if (existingPeriod) {
+      if (currentPeriod) {
         await transaction.payrollPeriod.updateMany({
-          where: { id: existingPeriod.id, status: "CLOSED" },
+          where: { id: currentPeriod.id, status: "CLOSED" },
           data: { status: "OPEN" },
         });
 
@@ -508,10 +548,10 @@ export async function createMonthlyPayPeriod(
     console.error("createMonthlyPayPeriod failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not create the payroll period.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not create the payroll period.",
+      ),
     };
   }
 
@@ -1741,8 +1781,9 @@ export async function approveDraftPayRun(
 
   try {
     await prisma.$transaction(async (transaction) => {
-      await transaction.payRun.update({
-        where: { id: payRun.id },
+      await lockAdvisoryXact(transaction, "pay-run", payRun.id);
+      const claimed = await transaction.payRun.updateMany({
+        where: { id: payRun.id, status: "DRAFT" },
         data: {
           status: "APPROVED",
           approvedAt,
@@ -1750,6 +1791,10 @@ export async function approveDraftPayRun(
           approvalNote,
         },
       });
+      assertClaimed(
+        claimed,
+        `Pay run ${payRun.runNumber} was already approved or changed by someone else. Refresh to see its current status.`,
+      );
 
       await transaction.auditEvent.create({
         data: {
@@ -1783,8 +1828,10 @@ export async function approveDraftPayRun(
     console.error("approveDraftPayRun failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error ? error.message : "Could not approve the pay run.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not approve the pay run.",
+      ),
     };
   }
 
@@ -2003,14 +2050,17 @@ export async function postPayRun(
         actorUserId: actor.actor.userId,
         postedAt,
         metadata,
+        expectedApprovedById: payRun.approvedById,
       });
     });
   } catch (error) {
     console.error("postPayRun failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error ? error.message : "Could not post the pay run.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not post the pay run.",
+      ),
     };
   }
 
@@ -2074,10 +2124,14 @@ export async function reconcilePayRun(
 
   try {
     await prisma.$transaction(async (transaction) => {
-      await transaction.payRun.update({
-        where: { id: payRun.id },
+      const claimed = await transaction.payRun.updateMany({
+        where: { id: payRun.id, status: "POSTED" },
         data: { status: "RECONCILED" },
       });
+      assertClaimed(
+        claimed,
+        `Pay run ${payRun.runNumber} was already reconciled or changed by someone else. Refresh to see its current status.`,
+      );
 
       await transaction.auditEvent.create({
         data: {
@@ -2099,8 +2153,10 @@ export async function reconcilePayRun(
     console.error("reconcilePayRun failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error ? error.message : "Could not reconcile the pay run.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not reconcile the pay run.",
+      ),
     };
   }
 
@@ -2149,10 +2205,14 @@ export async function closePayRun(
 
   try {
     await prisma.$transaction(async (transaction) => {
-      await transaction.payRun.update({
-        where: { id: payRun.id },
+      const claimed = await transaction.payRun.updateMany({
+        where: { id: payRun.id, status: { in: ["POSTED", "RECONCILED"] } },
         data: { status: "CLOSED" },
       });
+      assertClaimed(
+        claimed,
+        `Pay run ${payRun.runNumber} was already closed or changed by someone else. Refresh to see its current status.`,
+      );
 
       await transaction.auditEvent.create({
         data: {
@@ -2174,7 +2234,7 @@ export async function closePayRun(
     console.error("closePayRun failed:", error);
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "Could not close the pay run.",
+      message: concurrencyAwareErrorMessage(error, "Could not close the pay run."),
     };
   }
 
@@ -2306,6 +2366,17 @@ export async function deleteDraftPayRun(
 
   try {
     await prisma.$transaction(async (transaction) => {
+      await lockAdvisoryXact(transaction, "pay-run", payRun.id);
+      const stillExists = await transaction.payRun.findUnique({
+        where: { id: payRun.id },
+        select: { id: true },
+      });
+      if (!stillExists) {
+        throw new ConcurrentChangeError(
+          `Pay run ${runNumber} was already deleted by someone else.`,
+        );
+      }
+
       const remainingPayRunCount = await transaction.payRun.count({
         where: {
           payrollPeriodId: payRun.payrollPeriodId,
@@ -2381,10 +2452,10 @@ export async function deleteDraftPayRun(
     console.error("deleteDraftPayRun failed:", error);
     return {
       status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not delete the pay run.",
+      message: concurrencyAwareErrorMessage(
+        error,
+        "Could not delete the pay run.",
+      ),
     };
   }
 

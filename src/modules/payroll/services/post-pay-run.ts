@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { Prisma as PrismaNamespace } from "@/generated/prisma/client";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { assertClaimed, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import {
   aggregateIncludedPayRunTotals,
@@ -33,6 +34,8 @@ export type PostPayRunServiceInput = {
   actorUserId: string;
   postedAt: Date;
   metadata: AuditRequestMetadata;
+  /** Approval the poster validated; posting fails if it changed meanwhile. */
+  expectedApprovedById?: string | null;
 };
 
 function decimalNumber(value: DecimalLike): number {
@@ -64,16 +67,18 @@ export async function postPayRunInTransaction(
   );
   const excludedCount = input.payRun.payslips.length - includedPayslips.length;
 
-  await transaction.payslip.updateMany({
-    where: {
-      payRunId: input.payRun.id,
-      status: "DRAFT",
-    },
-    data: { status: "POSTED" },
-  });
+  await lockAdvisoryXact(transaction, "pay-run", input.payRun.id);
 
-  await transaction.payRun.update({
-    where: { id: input.payRun.id },
+  // Claim APPROVED → POSTED first: a concurrent post blocks on this row and
+  // then matches zero rows, so balances are never decremented twice.
+  const claimed = await transaction.payRun.updateMany({
+    where: {
+      id: input.payRun.id,
+      status: "APPROVED",
+      ...(input.expectedApprovedById !== undefined
+        ? { approvedById: input.expectedApprovedById }
+        : {}),
+    },
     data: {
       status: "POSTED",
       postedAt: input.postedAt,
@@ -83,6 +88,18 @@ export async function postPayRunInTransaction(
       totalDeductions: new PrismaNamespace.Decimal(totals.totalDeductions),
       totalNet: new PrismaNamespace.Decimal(totals.totalNet),
     },
+  });
+  assertClaimed(
+    claimed,
+    `Pay run ${input.payRun.runNumber} was already posted or changed by someone else. Refresh to see its current status.`,
+  );
+
+  await transaction.payslip.updateMany({
+    where: {
+      payRunId: input.payRun.id,
+      status: "DRAFT",
+    },
+    data: { status: "POSTED" },
   });
 
   await transaction.payrollPeriod.update({

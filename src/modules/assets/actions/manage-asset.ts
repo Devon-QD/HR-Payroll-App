@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -28,6 +29,38 @@ export type AssetFormState = {
 };
 
 /** Lazy employee roster for assign form — not loaded on every asset detail view. */
+const CUSTODY_CHANGED_MESSAGE =
+  "This asset was just assigned, returned, or moved by someone else. Refresh to see its current custody and try again.";
+
+/**
+ * Serialise custody changes per asset and refuse to act on a stale view:
+ * without this two officers could both assign the same available asset and
+ * leave two open assignments.
+ */
+async function lockAssetCustody(
+  tx: Prisma.TransactionClient,
+  expected: {
+    id: string;
+    status: string;
+    assignedEmployeeId: string | null;
+    locationId: string | null;
+  },
+): Promise<void> {
+  await lockAdvisoryXact(tx, "asset-custody", expected.id);
+  const current = await tx.asset.findUnique({
+    where: { id: expected.id },
+    select: { status: true, assignedEmployeeId: true, locationId: true },
+  });
+  if (
+    !current ||
+    current.status !== expected.status ||
+    current.assignedEmployeeId !== expected.assignedEmployeeId ||
+    current.locationId !== expected.locationId
+  ) {
+    throw new ConcurrentChangeError(CUSTODY_CHANGED_MESSAGE);
+  }
+}
+
 export async function loadAssetAssignEmployees(): Promise<AssetEmployeeOption[]> {
   if (!(await isFeatureEnabled("assets"))) {
     return [];
@@ -543,6 +576,7 @@ export async function assignAsset(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await lockAssetCustody(tx, asset);
       const children = await listChildAssets(tx, assetId, organizationId);
       const targets = [
         {
@@ -646,6 +680,9 @@ export async function assignAsset(
       });
     });
   } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
     if (error instanceof Error) {
       if (error.message === "PREVIOUS_RETURN_BEFORE_ASSIGN") {
         return {
@@ -766,6 +803,7 @@ export async function returnAsset(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await lockAssetCustody(tx, asset);
       const children = asset.parentAssetId
         ? []
         : await listChildAssets(tx, assetId, organizationId);
@@ -862,6 +900,9 @@ export async function returnAsset(
       });
     });
   } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
     if (error instanceof Error) {
       if (error.message === "RETURN_BEFORE_ASSIGN") {
         return {
@@ -978,62 +1019,91 @@ export async function updateAssetAssignment(
 
   const audit = await getAuditRequestMetadata(formData);
 
-  await prisma.$transaction(async (tx) => {
-    await tx.assetAssignment.update({
-      where: { id: assignmentId },
-      data: {
-        assignedAt,
-        returnedAt,
-      },
-    });
+  try {
+    await prisma.$transaction(async (tx) => {
+      await lockAdvisoryXact(tx, "asset-custody", assetId);
+      const current = await tx.assetAssignment.findUnique({
+        where: { id: assignmentId },
+        select: { returnedAt: true },
+      });
+      if (!current || (current.returnedAt === null) !== wasOpen) {
+        throw new ConcurrentChangeError(CUSTODY_CHANGED_MESSAGE);
+      }
+      if (willBeOpen && !wasOpen) {
+        const otherOpen = await tx.assetAssignment.count({
+          where: {
+            assetId,
+            organizationId,
+            returnedAt: null,
+            id: { not: assignmentId },
+          },
+        });
+        if (otherOpen > 0) {
+          throw new ConcurrentChangeError(CUSTODY_CHANGED_MESSAGE);
+        }
+      }
 
-    if (wasOpen && !willBeOpen) {
-      const wasOfficeAssignment =
-        Boolean(assignment.locationId) && !assignment.employeeId;
-      await tx.asset.update({
-        where: { id: assetId },
+      await tx.assetAssignment.update({
+        where: { id: assignmentId },
         data: {
-          assignedEmployeeId: null,
-          ...(wasOfficeAssignment ? { locationId: null } : {}),
-          status: "AVAILABLE",
+          assignedAt,
+          returnedAt,
         },
       });
-    }
 
-    if (!wasOpen && willBeOpen) {
-      await tx.asset.update({
-        where: { id: assetId },
+      if (wasOpen && !willBeOpen) {
+        const wasOfficeAssignment =
+          Boolean(assignment.locationId) && !assignment.employeeId;
+        await tx.asset.update({
+          where: { id: assetId },
+          data: {
+            assignedEmployeeId: null,
+            ...(wasOfficeAssignment ? { locationId: null } : {}),
+            status: "AVAILABLE",
+          },
+        });
+      }
+
+      if (!wasOpen && willBeOpen) {
+        await tx.asset.update({
+          where: { id: assetId },
+          data: {
+            assignedEmployeeId: assignment.employeeId,
+            locationId: assignment.locationId ?? undefined,
+            status: "ASSIGNED",
+          },
+        });
+      }
+
+      await tx.auditEvent.create({
         data: {
-          assignedEmployeeId: assignment.employeeId,
-          locationId: assignment.locationId ?? undefined,
-          status: "ASSIGNED",
+          userId: actor.actor.userId,
+          organizationId,
+          moduleKey: "assets",
+          action: "ASSET_ASSIGNMENT_UPDATED",
+          entityType: "AssetAssignment",
+          entityId: assignmentId,
+          description: `Updated custody dates for ${assignment.asset.assetNumber}.`,
+          oldValues: {
+            assignedAt: toDateOnlyIso(assignment.assignedAt),
+            returnedAt: assignment.returnedAt
+              ? toDateOnlyIso(assignment.returnedAt)
+              : null,
+          },
+          newValues: {
+            assignedAt: toDateOnlyIso(assignedAt),
+            returnedAt: returnedAt ? toDateOnlyIso(returnedAt) : null,
+          },
+          ...audit,
         },
       });
-    }
-
-    await tx.auditEvent.create({
-      data: {
-        userId: actor.actor.userId,
-        organizationId,
-        moduleKey: "assets",
-        action: "ASSET_ASSIGNMENT_UPDATED",
-        entityType: "AssetAssignment",
-        entityId: assignmentId,
-        description: `Updated custody dates for ${assignment.asset.assetNumber}.`,
-        oldValues: {
-          assignedAt: toDateOnlyIso(assignment.assignedAt),
-          returnedAt: assignment.returnedAt
-            ? toDateOnlyIso(assignment.returnedAt)
-            : null,
-        },
-        newValues: {
-          assignedAt: toDateOnlyIso(assignedAt),
-          returnedAt: returnedAt ? toDateOnlyIso(returnedAt) : null,
-        },
-        ...audit,
-      },
     });
-  });
+  } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
+    throw error;
+  }
 
   revalidateAssetPaths(assetId, assignment.employeeId);
   redirect(`/assets/${assetId}`);

@@ -82,7 +82,7 @@ export async function releasePayRunPayslipsCore(input: {
   const eligible = payRun.payslips.filter((slip) =>
     isPayslipEligibleForRelease(slip),
   );
-  const alreadyReleased = payRun.payslips.length - eligible.length;
+  let alreadyReleased = payRun.payslips.length - eligible.length;
 
   if (eligible.length === 0) {
     return {
@@ -96,19 +96,28 @@ export async function releasePayRunPayslipsCore(input: {
   const releasedAt = new Date();
   let queued = 0;
   let skipped = 0;
+  const released: ReleasePayslipRow[] = [];
 
   for (const slip of eligible) {
     const email = resolveRecipientEmail(slip);
     const deliveryStatus = email ? "PENDING" : "SKIPPED";
 
-    await prisma.payslip.update({
-      where: { id: slip.id },
+    // Only the request that flips releasedAt queues the email, so a double
+    // click or two officers releasing together never sends twice.
+    const claimed = await prisma.payslip.updateMany({
+      where: { id: slip.id, status: "POSTED", releasedAt: null },
       data: {
         releasedAt,
         releasedById: input.actorUserId,
         emailDeliveryStatus: deliveryStatus,
       },
     });
+
+    if (claimed.count === 0) {
+      alreadyReleased += 1;
+      continue;
+    }
+    released.push(slip);
 
     if (!email) {
       skipped += 1;
@@ -133,6 +142,10 @@ export async function releasePayRunPayslipsCore(input: {
     queued += 1;
   }
 
+  if (released.length === 0) {
+    return { released: 0, queued: 0, skipped: 0, alreadyReleased };
+  }
+
   await prisma.auditEvent.create({
     data: {
       userId: input.actorUserId,
@@ -140,9 +153,9 @@ export async function releasePayRunPayslipsCore(input: {
       action: "UPDATE",
       entityType: "PayRun",
       entityId: payRun.id,
-      description: `Released ${eligible.length} payslip${eligible.length === 1 ? "" : "s"} for ${payRun.runNumber} (${queued} emailed, ${skipped} skipped).`,
+      description: `Released ${released.length} payslip${released.length === 1 ? "" : "s"} for ${payRun.runNumber} (${queued} emailed, ${skipped} skipped).`,
       newValues: {
-        released: eligible.length,
+        released: released.length,
         queued,
         skipped,
         alreadyReleased,
@@ -157,7 +170,7 @@ export async function releasePayRunPayslipsCore(input: {
     payRunId: payRun.id,
     runNumber: payRun.runNumber,
     periodName: payRun.payrollPeriod.name,
-    employees: eligible.map((slip) => ({
+    employees: released.map((slip) => ({
       userId: slip.employee.user?.id ?? null,
       email: slip.employee.user?.email ?? slip.employee.workEmail,
       firstName: slip.employee.firstName,
@@ -166,7 +179,7 @@ export async function releasePayRunPayslipsCore(input: {
   });
 
   return {
-    released: eligible.length,
+    released: released.length,
     queued,
     skipped,
     alreadyReleased,

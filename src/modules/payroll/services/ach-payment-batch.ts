@@ -6,6 +6,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
+  ConcurrentChangeError,
+  concurrencyAwareErrorMessage,
+  isUniqueConstraintError,
+  lockAdvisoryXact,
+} from "@/src/lib/db-concurrency";
+import {
   deleteStoredFile,
   resolveStoredFileAbsolutePath,
   safeStoredFileName,
@@ -38,18 +44,23 @@ function money(value: { toString(): string }): number {
 
 
 async function nextBatchNumber(
+  client: Prisma.TransactionClient,
   organizationId: string,
   payRunId: string,
 ): Promise<string> {
-  const count = await prisma.achPaymentBatch.count({
+  const count = await client.achPaymentBatch.count({
     where: { organizationId, payRunId },
   });
-  const run = await prisma.payRun.findUnique({
+  const run = await client.payRun.findUnique({
     where: { id: payRunId },
     select: { runNumber: true },
   });
   const seq = String(count + 1).padStart(3, "0");
   return `ACH-${run?.runNumber ?? payRunId.slice(0, 8)}-${seq}`;
+}
+
+function batchChangedMessage(batchNumber: string): string {
+  return `Batch ${batchNumber} was just updated by someone else. Refresh to see its current status.`;
 }
 
 async function storeAchExportFile(input: {
@@ -359,7 +370,6 @@ export async function createAchPaymentBatch(input: {
     };
   }
 
-  const batchNumber = await nextBatchNumber(run.organizationId, run.id);
   // ACH batch total = ACH allocation lines only (MANUAL settlement is paid outside
   // the bank file and must not create a TOTAL_MISMATCH).
   const controlTotalAmount = sumMoney(
@@ -534,80 +544,112 @@ export async function createAchPaymentBatch(input: {
       : "READY_FOR_APPROVAL";
   const now = new Date();
 
-  const batch = await prisma.$transaction(async (tx) => {
-    const created = await tx.achPaymentBatch.create({
-      data: {
-        organizationId: run.organizationId,
-        payRunId: run.id,
-        bankExportProfileId: profile.id,
-        batchNumber,
-        status: initialStatus,
-        currencyCode: run.currency,
-        controlTotalAmount: new Prisma.Decimal(controlTotalAmount.toFixed(2)),
-        payrollNetTotal: new Prisma.Decimal(payrollDisbursementTotal.toFixed(2)),
-        detailCount: available.length,
-        effectivePaymentDate: run.payrollPeriod.periodEnd,
-        exportFormat:
-          profile.adapterKind === "FIRST_CITIZENS_IMPORT"
-            ? "FCB_TT_LEGACY_NACHA_NO_HEADER_V1"
-            : null,
-        achType: fcbConfig?.achType ?? "PPD",
-        purposeCode: fcbHeader?.purposeCode ?? null,
-        entryDescription: fcbHeader?.entryDescription ?? null,
-        globalAddenda: fcbHeader?.globalAddenda ?? null,
-        discretionaryData: fcbHeader?.discretionaryData ?? null,
-        transactionType: fcbHeader?.transactionType ?? "Credit",
-        validationSummaryJson: readiness,
-        preparedByUserId: input.actorUserId,
-        preparedAt: now,
-        details: {
-          create: available.map(({ payment, allocation }, index) => {
-            const bank = allocation.employeeBankAccount;
-            const aba = resolveFirstCitizensAbaNumber({
-              routingNumber: bank?.routingNumber,
-              routingCode: bank?.financialInstitution?.routingCode,
-              institutionDisplayName: bank?.financialInstitution?.displayName,
-              bankName: allocation.bankName,
-            });
-            const paymentType =
-              resolveFirstCitizensPaymentType({
-                accountType: bank?.accountType ?? allocation.accountType,
-              }) ?? "";
-            return {
-              payrollPaymentAllocationId: allocation.id,
-              sequence: index + 1,
-              amount: allocation.amount,
-              currencyCode: allocation.currencyCode,
-              employeeNumber: payment.payslip.employeeNumber,
-              employeeName: payment.payslip.employeeName,
-              individualId: payment.payslip.employeeNumber,
-              bankName: allocation.bankName,
-              abaNumber: aba,
-              accountNumberMasked: allocation.accountNumberMasked,
-              paymentType,
-              purposeCode: fcbHeader?.purposeCode ?? null,
-              addenda: fcbHeader?.globalAddenda ?? null,
-              allocationKind: allocation.allocationKind,
-            };
-          }),
+  let batch;
+  try {
+    batch = await prisma.$transaction(async (tx) => {
+      // One batch creation per run at a time: re-check allocations under the
+      // lock so two officers cannot put the same payments in two bank files.
+      await lockAdvisoryXact(tx, "ach-batch-create", run.id);
+      const raced = await tx.achPaymentBatchDetail.count({
+        where: {
+          payrollPaymentAllocationId: {
+            in: available.map(({ allocation }) => allocation.id),
+          },
+          achPaymentBatch: { status: { not: "CANCELLED" } },
         },
-      },
-    });
+      });
+      if (raced > 0) {
+        throw new ConcurrentChangeError(
+          "Someone else just created a payment batch for these allocations. Refresh to see it.",
+        );
+      }
+      const batchNumber = await nextBatchNumber(tx, run.organizationId, run.id);
 
-    await tx.payrollPaymentAllocation.updateMany({
-      where: { id: { in: available.map(({ allocation }) => allocation.id) } },
-      data: { status: "INCLUDED_IN_BATCH" },
-    });
+      const created = await tx.achPaymentBatch.create({
+        data: {
+          organizationId: run.organizationId,
+          payRunId: run.id,
+          bankExportProfileId: profile.id,
+          batchNumber,
+          status: initialStatus,
+          currencyCode: run.currency,
+          controlTotalAmount: new Prisma.Decimal(controlTotalAmount.toFixed(2)),
+          payrollNetTotal: new Prisma.Decimal(payrollDisbursementTotal.toFixed(2)),
+          detailCount: available.length,
+          effectivePaymentDate: run.payrollPeriod.periodEnd,
+          exportFormat:
+            profile.adapterKind === "FIRST_CITIZENS_IMPORT"
+              ? "FCB_TT_LEGACY_NACHA_NO_HEADER_V1"
+              : null,
+          achType: fcbConfig?.achType ?? "PPD",
+          purposeCode: fcbHeader?.purposeCode ?? null,
+          entryDescription: fcbHeader?.entryDescription ?? null,
+          globalAddenda: fcbHeader?.globalAddenda ?? null,
+          discretionaryData: fcbHeader?.discretionaryData ?? null,
+          transactionType: fcbHeader?.transactionType ?? "Credit",
+          validationSummaryJson: readiness,
+          preparedByUserId: input.actorUserId,
+          preparedAt: now,
+          details: {
+            create: available.map(({ payment, allocation }, index) => {
+              const bank = allocation.employeeBankAccount;
+              const aba = resolveFirstCitizensAbaNumber({
+                routingNumber: bank?.routingNumber,
+                routingCode: bank?.financialInstitution?.routingCode,
+                institutionDisplayName: bank?.financialInstitution?.displayName,
+                bankName: allocation.bankName,
+              });
+              const paymentType =
+                resolveFirstCitizensPaymentType({
+                  accountType: bank?.accountType ?? allocation.accountType,
+                }) ?? "";
+              return {
+                payrollPaymentAllocationId: allocation.id,
+                sequence: index + 1,
+                amount: allocation.amount,
+                currencyCode: allocation.currencyCode,
+                employeeNumber: payment.payslip.employeeNumber,
+                employeeName: payment.payslip.employeeName,
+                individualId: payment.payslip.employeeNumber,
+                bankName: allocation.bankName,
+                abaNumber: aba,
+                accountNumberMasked: allocation.accountNumberMasked,
+                paymentType,
+                purposeCode: fcbHeader?.purposeCode ?? null,
+                addenda: fcbHeader?.globalAddenda ?? null,
+                allocationKind: allocation.allocationKind,
+              };
+            }),
+          },
+        },
+      });
 
-    await tx.payrollPayment.updateMany({
-      where: {
-        id: { in: [...new Set(available.map(({ payment }) => payment.id))] },
-      },
-      data: { paymentStatus: "INCLUDED_IN_BATCH" },
-    });
+      await tx.payrollPaymentAllocation.updateMany({
+        where: { id: { in: available.map(({ allocation }) => allocation.id) } },
+        data: { status: "INCLUDED_IN_BATCH" },
+      });
 
-    return created;
-  });
+      await tx.payrollPayment.updateMany({
+        where: {
+          id: { in: [...new Set(available.map(({ payment }) => payment.id))] },
+        },
+        data: { paymentStatus: "INCLUDED_IN_BATCH" },
+      });
+
+      return created;
+    });
+  } catch (error) {
+    if (error instanceof ConcurrentChangeError || isUniqueConstraintError(error)) {
+      return {
+        ok: false,
+        error: concurrencyAwareErrorMessage(
+          error,
+          "Could not create the payment batch.",
+        ),
+      };
+    }
+    throw error;
+  }
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -691,14 +733,18 @@ export async function approveAchPaymentBatch(input: {
     }
   }
 
-  const updated = await prisma.achPaymentBatch.update({
-    where: { id: batch.id },
+  const claimed = await prisma.achPaymentBatch.updateMany({
+    where: { id: batch.id, status: batch.status },
     data: {
       status: "APPROVED",
       approvedByUserId: input.actorUserId,
       approvedAt: new Date(),
     },
   });
+  if (claimed.count === 0) {
+    return { ok: false, error: batchChangedMessage(batch.batchNumber) };
+  }
+  const updated = { id: batch.id, status: "APPROVED" as const };
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -1081,14 +1127,18 @@ export async function markAchPaymentBatchReleased(input: {
     };
   }
 
-  const updated = await prisma.achPaymentBatch.update({
-    where: { id: batch.id },
+  const claimed = await prisma.achPaymentBatch.updateMany({
+    where: { id: batch.id, status: batch.status },
     data: {
       status: "RELEASED",
       releasedAt: new Date(),
       releasedByUserId: input.actorUserId,
     },
   });
+  if (claimed.count === 0) {
+    return { ok: false, error: batchChangedMessage(batch.batchNumber) };
+  }
+  const updated = { id: batch.id, status: "RELEASED" as const };
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,
@@ -1126,14 +1176,18 @@ export async function markAchPaymentBatchReconciled(input: {
     };
   }
 
-  const updated = await prisma.achPaymentBatch.update({
-    where: { id: batch.id },
+  const claimed = await prisma.achPaymentBatch.updateMany({
+    where: { id: batch.id, status: batch.status },
     data: {
       status: "RECONCILED",
       reconciledAt: new Date(),
       reconciledByUserId: input.actorUserId,
     },
   });
+  if (claimed.count === 0) {
+    return { ok: false, error: batchChangedMessage(batch.batchNumber) };
+  }
+  const updated = { id: batch.id, status: "RECONCILED" as const };
 
   await recordAuditEvent(prisma, {
     userId: input.actorUserId,

@@ -9,6 +9,7 @@ import {
   NotificationSeverity,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -157,6 +158,9 @@ export async function acknowledgeLeaveRequest(
 
   try {
     const advancedToApproval = await prisma.$transaction(async (transaction) => {
+      // Parallel acknowledgers must see each other's commits, otherwise both
+      // read "not complete" and the request never advances to approval.
+      await lockAdvisoryXact(transaction, "leave-request", request.id);
       const ackResult = await transaction.leaveRequestAcknowledgement.updateMany(
         {
           where: {

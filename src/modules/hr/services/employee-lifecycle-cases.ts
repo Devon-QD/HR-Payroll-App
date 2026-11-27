@@ -4,6 +4,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
   defaultLifecycleTaskDueAt,
   isLifecycleCaseAtRisk,
@@ -17,6 +18,26 @@ import {
 export { lifecycleTaskProgress };
 
 type Tx = Prisma.TransactionClient | typeof prisma;
+
+/**
+ * Case numbers are `count + 1`, so opening two cases at once would collide.
+ * Run the open-case check, numbering and insert under one per-org lock.
+ */
+async function withLifecycleCaseLock<T>(
+  client: Tx,
+  organizationId: string,
+  prefix: "ONB" | "OFB",
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  if ("$transaction" in client) {
+    return client.$transaction(async (tx) => {
+      await lockAdvisoryXact(tx, "lifecycle-case", organizationId, prefix);
+      return fn(tx);
+    });
+  }
+  await lockAdvisoryXact(client, "lifecycle-case", organizationId, prefix);
+  return fn(client);
+}
 
 async function allocateLifecycleCaseNumber(
   client: Tx,
@@ -88,11 +109,6 @@ export async function openEmployeeOnboardingCase(input: {
     priorContractCount,
     input.caseType,
   );
-  const caseNumber = await allocateLifecycleCaseNumber(
-    client,
-    input.organizationId,
-    "ONB",
-  );
   const caseNotes = [
     input.notes?.trim() || null,
     continuingEmployee
@@ -112,33 +128,61 @@ export async function openEmployeeOnboardingCase(input: {
   const openedAt = new Date();
   const defaultDueAt = defaultLifecycleTaskDueAt(openedAt);
 
-  const created = await client.employeeOnboardingCase.create({
-    data: {
-      organizationId: input.organizationId,
-      employeeId: input.employeeId,
-      caseNumber,
-      caseType,
-      openedByUserId: input.openedByUserId,
-      ownerUserId,
-      proposedStartDate: input.proposedStartDate ?? null,
-      confirmedStartDate: input.confirmedStartDate ?? null,
-      openedAt,
-      notes: caseNotes || null,
-      tasks: {
-        create: templateTasks.map((task) => ({
-          code: task.code,
-          label: task.label,
-          sortOrder: task.sortOrder,
-          assigneeUserId: ownerUserId ?? null,
-          dueAt: (task.mandatory ?? true) ? defaultDueAt : null,
-        })),
-      },
+  const opened = await withLifecycleCaseLock(
+    client,
+    input.organizationId,
+    "ONB",
+    async (tx) => {
+      const raced = await tx.employeeOnboardingCase.findFirst({
+        where: {
+          employeeId: input.employeeId,
+          status: { in: ["OPEN", "READY"] },
+        },
+        select: { id: true },
+      });
+      if (raced) {
+        return { existing: raced, created: null };
+      }
+      const caseNumber = await allocateLifecycleCaseNumber(
+        tx,
+        input.organizationId,
+        "ONB",
+      );
+      const created = await tx.employeeOnboardingCase.create({
+        data: {
+          organizationId: input.organizationId,
+          employeeId: input.employeeId,
+          caseNumber,
+          caseType,
+          openedByUserId: input.openedByUserId,
+          ownerUserId,
+          proposedStartDate: input.proposedStartDate ?? null,
+          confirmedStartDate: input.confirmedStartDate ?? null,
+          openedAt,
+          notes: caseNotes || null,
+          tasks: {
+            create: templateTasks.map((task) => ({
+              code: task.code,
+              label: task.label,
+              sortOrder: task.sortOrder,
+              assigneeUserId: ownerUserId ?? null,
+              dueAt: (task.mandatory ?? true) ? defaultDueAt : null,
+            })),
+          },
+        },
+        select: {
+          id: true,
+          tasks: { select: { id: true, code: true } },
+        },
+      });
+      return { existing: null, created };
     },
-    select: {
-      id: true,
-      tasks: { select: { id: true, code: true } },
-    },
-  });
+  );
+
+  if (opened.existing !== null) {
+    return opened.existing;
+  }
+  const { created } = opened;
 
   await applyExistingFileStateToOnboardingCase({
     caseId: created.id,
@@ -278,12 +322,6 @@ export async function openEmployeeOffboardingCase(input: {
     return existing;
   }
 
-  const caseNumber = await allocateLifecycleCaseNumber(
-    client,
-    input.organizationId,
-    "OFB",
-  );
-
   const templateTasks = await resolveTasksForOffboardingCase({
     organizationId: input.organizationId,
     reasonCode: input.reasonCode ?? null,
@@ -294,31 +332,53 @@ export async function openEmployeeOffboardingCase(input: {
   const openedAt = new Date();
   const defaultDueAt = defaultLifecycleTaskDueAt(openedAt);
 
-  return client.employeeOffboardingCase.create({
-    data: {
-      organizationId: input.organizationId,
-      employeeId: input.employeeId,
-      caseNumber,
-      openedByUserId: input.openedByUserId,
-      ownerUserId,
-      reason: input.reason ?? null,
-      reasonCode: input.reasonCode ?? null,
-      lastWorkingDate: input.lastWorkingDate ?? null,
-      separationDate: input.separationDate ?? null,
-      openedAt,
-      notes: input.notes ?? null,
-      tasks: {
-        create: templateTasks.map((task) => ({
-          code: task.code,
-          label: task.label,
-          sortOrder: task.sortOrder,
-          assigneeUserId: ownerUserId ?? null,
-          dueAt: (task.mandatory ?? true) ? defaultDueAt : null,
-        })),
-      },
+  return withLifecycleCaseLock(
+    client,
+    input.organizationId,
+    "OFB",
+    async (tx) => {
+      const raced = await tx.employeeOffboardingCase.findFirst({
+        where: {
+          employeeId: input.employeeId,
+          status: { in: ["OPEN", "CLEARED"] },
+        },
+        select: { id: true },
+      });
+      if (raced) {
+        return raced;
+      }
+      const caseNumber = await allocateLifecycleCaseNumber(
+        tx,
+        input.organizationId,
+        "OFB",
+      );
+      return tx.employeeOffboardingCase.create({
+        data: {
+          organizationId: input.organizationId,
+          employeeId: input.employeeId,
+          caseNumber,
+          openedByUserId: input.openedByUserId,
+          ownerUserId,
+          reason: input.reason ?? null,
+          reasonCode: input.reasonCode ?? null,
+          lastWorkingDate: input.lastWorkingDate ?? null,
+          separationDate: input.separationDate ?? null,
+          openedAt,
+          notes: input.notes ?? null,
+          tasks: {
+            create: templateTasks.map((task) => ({
+              code: task.code,
+              label: task.label,
+              sortOrder: task.sortOrder,
+              assigneeUserId: ownerUserId ?? null,
+              dueAt: (task.mandatory ?? true) ? defaultDueAt : null,
+            })),
+          },
+        },
+        select: { id: true },
+      });
     },
-    select: { id: true },
-  });
+  );
 }
 
 export async function completeOnboardingTask(input: {

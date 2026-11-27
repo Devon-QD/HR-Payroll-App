@@ -1,9 +1,12 @@
 import "dotenv/config";
 
-import { runScheduledJobsOnce } from "../src/modules/jobs/scheduled-jobs";
+import { runScheduledJobsExclusive } from "../src/modules/jobs/scheduled-jobs";
 
 async function main() {
-  const results = await runScheduledJobsOnce();
+  const results = await runScheduledJobsExclusive();
+  if (!results) {
+    return;
+  }
   const failed = results.filter((result) => !result.ok);
 
   console.log(JSON.stringify(results, null, 2));

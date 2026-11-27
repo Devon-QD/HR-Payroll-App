@@ -232,6 +232,11 @@ export function NotificationProvider({
     }
 
     const intervalId = window.setInterval(() => {
+      // Background tabs catch up on visibilitychange; skipping them keeps
+      // server load proportional to people actually looking at the app.
+      if (document.visibilityState === "hidden") {
+        return;
+      }
       void refresh();
     }, POLL_INTERVAL_MS);
 
