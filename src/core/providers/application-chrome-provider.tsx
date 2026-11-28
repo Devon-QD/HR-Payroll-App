@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 import { appConfig } from "@/src/config/app.config";
+import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 import type { ApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 
 const ApplicationChromeContext = createContext<ApplicationChrome>({
@@ -10,6 +11,7 @@ const ApplicationChromeContext = createContext<ApplicationChrome>({
   shortName: appConfig.shortName,
   organizationName: appConfig.organizationName,
   organizationCode: appConfig.shortName,
+  brandAccent: DEFAULT_BRAND_ACCENT,
 });
 
 export function ApplicationChromeProvider({

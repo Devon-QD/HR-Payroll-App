@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { EmploymentContractStatus, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
@@ -96,7 +98,7 @@ async function expireMatchingContracts(
       action: "EXPIRE",
       entityType: "EmploymentContract",
       entityId: contract.id,
-      description: `Auto-expired employment contract for ${contract.employee.employeeNumber} — ${contract.employee.firstName} ${contract.employee.lastName}.`,
+      description: `Auto-expired employment contract for ${contract.employee.employeeNumber} — ${contract.employee.firstName} ${contract.employee.lastName} (contract status only; employment not terminated).`,
       oldValues: {
         status: contract.status,
         isCurrent: contract.isCurrent,
@@ -108,6 +110,7 @@ async function expireMatchingContracts(
         isCurrent: false,
         endDate: contract.endDate,
         reason: "end_date_passed",
+        employmentTerminated: false,
       },
     });
   }
@@ -122,6 +125,10 @@ async function expireMatchingContracts(
  * Marks past-end ACTIVE and SUPERSEDED contracts as EXPIRED and clears
  * isCurrent so history shows Expired and live surfaces stop treating them
  * as the current term.
+ *
+ * Product policy (`docs/contract-expire-policy.md`): this is contract status
+ * hygiene only. It must never terminate employment, disable user access, or
+ * open offboarding — those require an approved human workflow.
  */
 export async function expireEndedEmploymentContracts(): Promise<ExpireEndedEmploymentContractsResult> {
   return prisma.$transaction((transaction) =>
@@ -145,23 +152,26 @@ export async function expireEndedEmploymentContractsForEmployee(
  * Keep employment currency aligned to today's period:
  * expire ended terms, demote wrongly current future terms, commence
  * scheduled terms whose start date has arrived.
+ *
+ * Cached per React request — `/me` layout + profile + leave extras otherwise
+ * each run a full expire/heal/commence pass for the same employee.
  */
-export async function reconcileEmploymentContractsForEmployee(
-  employeeId: string,
-): Promise<void> {
-  if (!employeeId) {
-    return;
-  }
+export const reconcileEmploymentContractsForEmployee = cache(
+  async (employeeId: string): Promise<void> => {
+    if (!employeeId) {
+      return;
+    }
 
-  await expireEndedEmploymentContractsForEmployee(employeeId);
+    await expireEndedEmploymentContractsForEmployee(employeeId);
 
-  const { healMisflaggedCurrentEmploymentContractsForEmployee } = await import(
-    "@/src/modules/hr/services/commence-scheduled-employment-contracts"
-  );
-  const { commenceScheduledEmploymentContractsForEmployee } = await import(
-    "@/src/modules/hr/services/commence-scheduled-employment-contracts"
-  );
+    const { healMisflaggedCurrentEmploymentContractsForEmployee } = await import(
+      "@/src/modules/hr/services/commence-scheduled-employment-contracts"
+    );
+    const { commenceScheduledEmploymentContractsForEmployee } = await import(
+      "@/src/modules/hr/services/commence-scheduled-employment-contracts"
+    );
 
-  await healMisflaggedCurrentEmploymentContractsForEmployee(employeeId);
-  await commenceScheduledEmploymentContractsForEmployee(employeeId);
-}
+    await healMisflaggedCurrentEmploymentContractsForEmployee(employeeId);
+    await commenceScheduledEmploymentContractsForEmployee(employeeId);
+  },
+);

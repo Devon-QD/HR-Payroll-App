@@ -1,4 +1,4 @@
-import { ChevronLeft, CircleCheck, Printer } from "lucide-react";
+import { ChevronLeft, CircleCheck, Download, Printer } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -6,11 +6,15 @@ import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { payslipStatusBadgeVariant } from "@/src/config/ui-colors";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
-import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
+import {
+  PAYSLIP_PDF_DOWNLOAD_LABEL,
+  PAYSLIP_PRINT_ACTION_LABEL,
+} from "@/src/modules/payroll/lib/payslip-print";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
   PayslipYtdBreakdown,
@@ -25,31 +29,38 @@ export function PayslipPreviewView({
   ytdBreakdown = null,
   projectedTaxYearPosition = null,
   backHref,
-  backLabel,
+  backLabel = "Back",
   setupHref,
   printHref,
   printLabel = PAYSLIP_PRINT_ACTION_LABEL,
+  pdfHref,
+  pdfLabel = PAYSLIP_PDF_DOWNLOAD_LABEL,
   title = "Payslip preview",
   description,
   isOfficial = false,
   isPreviewFallback = false,
   /** Skip PageShell + page header when nested under `/me` layout. */
   embedded = false,
+  /**
+   * When true (pay-run workspace), omit page header — parent identity +
+   * AppHeader crumbs own navigation.
+   */
+  nestUnderWorkspace = false,
 }: {
   payslip: PayslipPreview;
   meta: PayslipDocumentMeta;
   ytd?: PayslipYtdTotals | null;
   ytdBreakdown?: PayslipYtdBreakdown | null;
   projectedTaxYearPosition?: ProjectedTaxYearPosition | null;
-  backHref: string;
-  backLabel: string;
+  /** Frosted back — omit when AppHeader crumbs already show the trail. */
+  backHref?: string;
+  backLabel?: string;
   /** Optional link to payroll setup (manage users). */
   setupHref?: string;
   printHref: string;
   printLabel?: string;
-  /** @deprecated PDF uses the same print layout (`PayslipDocument`). Ignored. */
+  /** Server Playwright PDF download (branded Letter layout). */
   pdfHref?: string;
-  /** @deprecated Ignored — use printLabel. */
   pdfLabel?: string;
   title?: string;
   description?: string;
@@ -57,20 +68,24 @@ export function PayslipPreviewView({
   /** When true, clearly labels that no posted payslip exists yet. */
   isPreviewFallback?: boolean;
   embedded?: boolean;
+  nestUnderWorkspace?: boolean;
 }) {
   const headerDescription =
     description ??
-    `${payslip.employee.displayName} · ${payslip.employee.employeeNumber} · ${payslip.period.label}`;
+    `${payslip.period.label}${
+      isOfficial ? " · Posted" : isPreviewFallback ? " · Preview" : ""
+    }`;
 
   const actions = (
     <PageActionsEnd>
-      {setupHref ? (
+      {pdfHref ? (
         <Button
           nativeButton={false}
           variant="outline"
-          render={<Link href={setupHref} />}
+          render={<Link href={pdfHref} />}
         >
-          Payroll setup
+          <Download />
+          {pdfLabel}
         </Button>
       ) : null}
       <Button
@@ -81,6 +96,18 @@ export function PayslipPreviewView({
         <Printer />
         {printLabel}
       </Button>
+      {setupHref ? (
+        <OverflowMenu
+          label="Payslip actions"
+          items={[
+            {
+              key: "setup",
+              label: "Payroll setup",
+              href: setupHref,
+            },
+          ]}
+        />
+      ) : null}
     </PageActionsEnd>
   );
 
@@ -89,21 +116,27 @@ export function PayslipPreviewView({
       {embedded ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <Link href={backHref} className={UI_MOTION.backLink}>
-              <ChevronLeft className="size-3.5" aria-hidden />
-              {backLabel}
-            </Link>
+            {backHref ? (
+              <Link href={backHref} className={UI_MOTION.backLink}>
+                <ChevronLeft className="size-3.5" aria-hidden />
+                {backLabel}
+              </Link>
+            ) : null}
             <p className="text-sm font-medium">{title}</p>
             <p className="text-xs text-muted-foreground">{headerDescription}</p>
           </div>
           {actions}
         </div>
+      ) : nestUnderWorkspace ? (
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+          {actions}
+        </div>
       ) : (
         <PageHeader
-          title={title}
+          code={payslip.employee.employeeNumber}
+          title={payslip.employee.displayName}
+          section="Payslip"
           description={headerDescription}
-          backHref={backHref}
-          backLabel={backLabel}
           actions={actions}
         />
       )}
@@ -150,7 +183,7 @@ export function PayslipPreviewView({
     </>
   );
 
-  if (embedded) {
+  if (embedded || nestUnderWorkspace) {
     return body;
   }
 

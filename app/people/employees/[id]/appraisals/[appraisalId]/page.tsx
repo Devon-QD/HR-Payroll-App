@@ -62,10 +62,23 @@ export default async function PerformanceAppraisalPage({
   return (
     <PageShell size="lg">
       <PeoplePageHeader
+        code={appraisal.appraisalNumber ?? appraisal.employee.employeeNumber}
         title={appraisal.title}
-        description={`${appraisal.employee.firstName} ${appraisal.employee.lastName} · ${appraisal.employee.employeeNumber}`}
-        backHref={`/people/employees/${id}/appraisals`}
-        backLabel="Appraisals"
+        section="Appraisal"
+        description={`${appraisal.employee.firstName} ${appraisal.employee.lastName} · ${appraisal.periodStart} to ${appraisal.periodEnd}`}
+        status={
+          <Badge
+            variant={
+              appraisal.status === "COMPLETED"
+                ? "success"
+                : appraisal.status === "DRAFT"
+                  ? "warning"
+                  : "secondary"
+            }
+          >
+            {label(appraisal.status)}
+          </Badge>
+        }
         actions={
           editable ? (
             <Button
@@ -171,41 +184,6 @@ export default async function PerformanceAppraisalPage({
               </Button>
             </form>
           )}
-        </div>
-      </section>
-
-      <section>
-        <div className="flex items-start justify-between gap-5">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <ClipboardCheck className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {appraisal.title}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {appraisal.appraisalNumber ?? "No appraisal reference"}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {appraisal.periodStart} to{" "}
-                {appraisal.periodEnd}
-              </p>
-            </div>
-          </div>
-
-          <Badge
-            variant={
-              appraisal.status === "COMPLETED"
-                ? "success"
-                : appraisal.status === "DRAFT"
-                  ? "warning"
-                  : "secondary"
-            }
-          >
-            {label(appraisal.status)}
-          </Badge>
         </div>
       </section>
 

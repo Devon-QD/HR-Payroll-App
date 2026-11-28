@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 
+import { prisma } from "@/lib/prisma";
 import {
   getEmployeePayslipPreview,
   type PayslipDocumentMeta,
@@ -13,6 +14,23 @@ import {
   sumPayRunTotals,
   type PayslipSnapshotPayload,
 } from "@/src/modules/payroll/lib/payslip-snapshot";
+
+/** Script-safe org display name (no session cookies). */
+async function resolveOrganizationNameForEmployee(
+  employeeId: string,
+): Promise<string> {
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: {
+      organization: { select: { name: true, shortName: true } },
+    },
+  });
+  return (
+    employee?.organization.shortName ||
+    employee?.organization.name ||
+    "Organization"
+  );
+}
 
 /**
  * Draft pay-run snapshot builders.
@@ -55,6 +73,8 @@ export async function buildEmployeePayRunSnapshot(
   options?: {
     periodStart?: Date;
     periodEnd?: Date;
+    /** When set, skips session-scoped org profile lookup (scripts / batch). */
+    organizationName?: string | null;
     lineItems?: Array<{
       lineType: "EARNING" | "DEDUCTION";
       code: string;
@@ -65,10 +85,15 @@ export async function buildEmployeePayRunSnapshot(
     }>;
   },
 ): Promise<PayRunEmployeeSnapshot | null> {
+  const organizationName =
+    options?.organizationName?.trim() ||
+    (await resolveOrganizationNameForEmployee(employeeId));
+
   const result = await getEmployeePayslipPreview(employeeId, {
     asOf,
     periodStart: options?.periodStart,
     periodEnd: options?.periodEnd,
+    organizationName,
     variableEarnings: options?.lineItems
       ?.filter((line) => line.lineType === "EARNING")
       .map((line) => ({

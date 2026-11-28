@@ -8,7 +8,7 @@ import {
   xlsxTableFont,
 } from "@/src/lib/xlsx-typography";
 import { getAssetRegisterExportRows } from "@/src/modules/assets/data/get-assets";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { checkAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import {
   labelAssetEnum,
   parseAssetStatus,
@@ -64,7 +64,13 @@ const COLUMNS: Array<{ header: string; key: string; width: number }> = [
 ];
 
 export async function GET(request: NextRequest) {
-  await requireAssetsViewAccess();
+  const access = await checkAssetsViewAccess();
+  if (!access.ok) {
+    return new Response(
+      access.status === 401 ? "Unauthorized" : "Forbidden",
+      { status: access.status === 404 ? 404 : access.status },
+    );
+  }
 
   const { searchParams } = request.nextUrl;
   const warranty = parseWarrantyFilter(searchParams.get("warranty"));

@@ -6,7 +6,13 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
+import {
+  ConcurrentChangeError,
+  STALE_EDIT_MESSAGE,
+  assertClaimed,
+  lockAdvisoryXact,
+  parseExpectedUpdatedAt,
+} from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -20,6 +26,15 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 
 import { getDefaultOrganizationId, getAssetAssignEmployees } from "@/src/modules/assets/data/get-assets";
 import type { AssetEmployeeOption } from "@/src/modules/assets/data/get-assets";
+import {
+  CUSTODY_CHANGED_MESSAGE,
+  lockAssetCustody,
+  pairedChildAssignRefusal,
+} from "@/src/modules/assets/lib/asset-custody";
+import {
+  isAssetDisposalStatus,
+  type AssetDisposalStatus,
+} from "@/src/modules/assets/lib/asset-loan";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
 
 export type AssetFormState = {
@@ -27,39 +42,6 @@ export type AssetFormState = {
   message: string;
   fieldErrors?: Record<string, string>;
 };
-
-/** Lazy employee roster for assign form — not loaded on every asset detail view. */
-const CUSTODY_CHANGED_MESSAGE =
-  "This asset was just assigned, returned, or moved by someone else. Refresh to see its current custody and try again.";
-
-/**
- * Serialise custody changes per asset and refuse to act on a stale view:
- * without this two officers could both assign the same available asset and
- * leave two open assignments.
- */
-async function lockAssetCustody(
-  tx: Prisma.TransactionClient,
-  expected: {
-    id: string;
-    status: string;
-    assignedEmployeeId: string | null;
-    locationId: string | null;
-  },
-): Promise<void> {
-  await lockAdvisoryXact(tx, "asset-custody", expected.id);
-  const current = await tx.asset.findUnique({
-    where: { id: expected.id },
-    select: { status: true, assignedEmployeeId: true, locationId: true },
-  });
-  if (
-    !current ||
-    current.status !== expected.status ||
-    current.assignedEmployeeId !== expected.assignedEmployeeId ||
-    current.locationId !== expected.locationId
-  ) {
-    throw new ConcurrentChangeError(CUSTODY_CHANGED_MESSAGE);
-  }
-}
 
 export async function loadAssetAssignEmployees(): Promise<AssetEmployeeOption[]> {
   if (!(await isFeatureEnabled("assets"))) {
@@ -158,6 +140,10 @@ function validateAssetFields(formData: FormData) {
   if (!assetType) fieldErrors.assetType = "Select an asset type.";
   if (!condition) fieldErrors.condition = "Select a condition.";
   if (!status) fieldErrors.status = "Select a status.";
+  if (status && isAssetDisposalStatus(status)) {
+    fieldErrors.status =
+      "Use Dispose / lost / stolen on the asset page — free status edit cannot set disposal statuses.";
+  }
 
   const purchaseCostRaw = nullableText(formData, "purchaseCost");
   const purchaseCost = parseOptionalDecimal(purchaseCostRaw);
@@ -194,6 +180,8 @@ function validateAssetFields(formData: FormData) {
       serialNumber: nullableText(formData, "serialNumber"),
       description: nullableText(formData, "description"),
       notes: nullableText(formData, "notes"),
+      supplierName: nullableText(formData, "supplierName"),
+      supplierRef: nullableText(formData, "supplierRef"),
       locationId: nullableText(formData, "locationId"),
       currencyCode: nullableText(formData, "currencyCode") ?? "TTD",
       purchaseCost,
@@ -211,8 +199,247 @@ function revalidateAssetPaths(assetId?: string, employeeId?: string | null) {
     revalidatePath(`/assets/${assetId}/edit`);
   }
   if (employeeId) {
+    revalidatePath(`/people/employees/${employeeId}`);
     revalidatePath(`/people/employees/${employeeId}/assets`);
+    revalidatePath(`/people/employees/${employeeId}/lifecycle`);
   }
+}
+
+type AssetReturnNextStatus = "AVAILABLE" | "IN_REPAIR" | "RETIRED";
+
+type ExecuteAssetReturnInput = {
+  organizationId: string;
+  assetId: string;
+  actorUserId: string;
+  returnedAt: Date;
+  conditionAtReturn?: ReturnType<typeof parseAssetCondition>;
+  nextStatus: AssetReturnNextStatus;
+  notes: string | null;
+  audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>;
+  /** When set, asset must currently be assigned to this employee. */
+  expectedEmployeeId?: string | null;
+};
+
+type ExecuteAssetReturnResult =
+  | {
+      ok: true;
+      previousEmployeeId: string | null;
+      assetNumber: string;
+    }
+  | { ok: false; message: string };
+
+/**
+ * Shared custody return / check-in used by Assets UI and offboarding modal.
+ * Closes open assignment(s), clears assignee, updates register status/condition,
+ * writes ASSET_RETURNED audit (paired children return with parent).
+ */
+async function executeAssetReturn(
+  input: ExecuteAssetReturnInput,
+): Promise<ExecuteAssetReturnResult> {
+  const {
+    organizationId,
+    assetId,
+    actorUserId,
+    returnedAt,
+    conditionAtReturn,
+    nextStatus,
+    notes,
+    audit,
+    expectedEmployeeId,
+  } = input;
+
+  const asset = await prisma.asset.findFirst({
+    where: { id: assetId, organizationId, archivedAt: null },
+  });
+
+  if (!asset) {
+    return { ok: false, message: "Asset not found." };
+  }
+
+  if (
+    expectedEmployeeId &&
+    asset.assignedEmployeeId !== expectedEmployeeId
+  ) {
+    return {
+      ok: false,
+      message: "This asset is not currently assigned to that employee.",
+    };
+  }
+
+  const isAssigned =
+    Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED";
+
+  if (!isAssigned) {
+    return { ok: false, message: "This asset is not currently assigned." };
+  }
+
+  const openAssignment = await prisma.assetAssignment.findFirst({
+    where: {
+      assetId,
+      organizationId,
+      returnedAt: null,
+    },
+    select: {
+      id: true,
+      assignedAt: true,
+      employeeId: true,
+      locationId: true,
+    },
+  });
+
+  if (!openAssignment) {
+    return {
+      ok: false,
+      message: "No open assignment was found to return.",
+    };
+  }
+
+  if (
+    expectedEmployeeId &&
+    openAssignment.employeeId !== expectedEmployeeId
+  ) {
+    return {
+      ok: false,
+      message: "This asset is not currently assigned to that employee.",
+    };
+  }
+
+  if (returnedAt < openAssignment.assignedAt) {
+    return {
+      ok: false,
+      message: "The return date cannot be before the assignment date.",
+    };
+  }
+
+  const previousEmployeeId = asset.assignedEmployeeId;
+  const wasOfficeAssignment =
+    Boolean(openAssignment.locationId) && !openAssignment.employeeId;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await lockAssetCustody(tx, asset);
+      const children = asset.parentAssetId
+        ? []
+        : await listChildAssets(tx, assetId, organizationId);
+      const targets = [
+        {
+          id: asset.id,
+          assetNumber: asset.assetNumber,
+          condition: asset.condition,
+        },
+        ...children.map((child) => ({
+          id: child.id,
+          assetNumber: child.assetNumber,
+          condition: child.condition,
+        })),
+      ];
+
+      for (const target of targets) {
+        const open = await tx.assetAssignment.findFirst({
+          where: {
+            assetId: target.id,
+            organizationId,
+            returnedAt: null,
+          },
+          select: {
+            id: true,
+            assignedAt: true,
+            employeeId: true,
+            locationId: true,
+          },
+        });
+
+        if (!open) {
+          if (target.id === assetId) {
+            throw new Error("NO_OPEN_ASSIGNMENT");
+          }
+          continue;
+        }
+
+        if (returnedAt < open.assignedAt) {
+          throw new Error("RETURN_BEFORE_ASSIGN");
+        }
+
+        const targetWasOffice =
+          Boolean(open.locationId) && !open.employeeId;
+
+        await tx.assetAssignment.update({
+          where: { id: open.id },
+          data: {
+            returnedAt,
+            conditionAtReturn,
+            notes:
+              target.id === assetId
+                ? (notes ?? undefined)
+                : notes
+                  ? `${notes} (returned with parent ${asset.assetNumber})`
+                  : `Returned with parent ${asset.assetNumber}`,
+          },
+        });
+
+        await tx.asset.update({
+          where: { id: target.id },
+          data: {
+            assignedEmployeeId: null,
+            ...(targetWasOffice ||
+            (target.id === assetId && wasOfficeAssignment)
+              ? { locationId: null }
+              : {}),
+            status: nextStatus,
+            condition: conditionAtReturn ?? target.condition,
+          },
+        });
+      }
+
+      await tx.auditEvent.create({
+        data: {
+          userId: actorUserId,
+          organizationId,
+          moduleKey: "assets",
+          action: "ASSET_RETURNED",
+          entityType: "Asset",
+          entityId: assetId,
+          description: `Returned ${asset.assetNumber} on ${toDateOnlyIso(returnedAt)}; status ${nextStatus}${
+            children.length
+              ? ` (with ${children.length} paired item${children.length === 1 ? "" : "s"})`
+              : ""
+          }.`,
+          newValues: {
+            nextStatus,
+            returnedAt: toDateOnlyIso(returnedAt),
+            childAssetIds: children.map((child) => child.id),
+          },
+          ...audit,
+        },
+      });
+    });
+  } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { ok: false, message: error.message };
+    }
+    if (error instanceof Error) {
+      if (error.message === "RETURN_BEFORE_ASSIGN") {
+        return {
+          ok: false,
+          message:
+            "The return date cannot be before an assignment started (including a paired item).",
+        };
+      }
+      if (error.message === "NO_OPEN_ASSIGNMENT") {
+        return {
+          ok: false,
+          message: "No open assignment was found to return.",
+        };
+      }
+    }
+    throw error;
+  }
+
+  return {
+    ok: true,
+    previousEmployeeId,
+    assetNumber: asset.assetNumber,
+  };
 }
 
 export async function createAsset(
@@ -361,24 +588,39 @@ export async function updateAsset(
   // Keep custody status in sync: employee or office assignment stays ASSIGNED.
   const isInCustody =
     Boolean(existing.assignedEmployeeId) || existing.status === "ASSIGNED";
-  const nextStatus = isInCustody
+  const nextStatus: typeof validation.values.status = isInCustody
     ? "ASSIGNED"
     : validation.values.status === "ASSIGNED"
       ? "AVAILABLE"
       : validation.values.status;
 
+  const expectedUpdatedAt = parseExpectedUpdatedAt(
+    nullableText(formData, "expectedUpdatedAt"),
+  );
   const audit = await getAuditRequestMetadata(formData);
+  const updateData = {
+    ...validation.values,
+    status: nextStatus,
+    assignedEmployeeId: existing.assignedEmployeeId,
+  };
 
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.asset.update({
-        where: { id },
-        data: {
-          ...validation.values,
-          status: nextStatus,
-          assignedEmployeeId: existing.assignedEmployeeId,
-        },
-      });
+      if (expectedUpdatedAt) {
+        const claimed = await tx.asset.updateMany({
+          where: {
+            id,
+            updatedAt: expectedUpdatedAt,
+          },
+          data: updateData,
+        });
+        assertClaimed(claimed, STALE_EDIT_MESSAGE);
+      } else {
+        await tx.asset.update({
+          where: { id },
+          data: updateData,
+        });
+      }
 
       await tx.auditEvent.create({
         data: {
@@ -394,6 +636,9 @@ export async function updateAsset(
       });
     });
   } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
@@ -437,6 +682,15 @@ export async function assignAsset(
   }
   const assignedAt = assignedAtResult.value;
 
+  const expectedReturnAtRaw = nullableText(formData, "expectedReturnAt");
+  const expectedReturnAt = parseOptionalDate(expectedReturnAtRaw);
+  if (expectedReturnAtRaw && !expectedReturnAt) {
+    return {
+      status: "error",
+      message: "Enter a valid expected return date (YYYY-MM-DD).",
+    };
+  }
+
   const previousReturnedAtRaw = nullableText(formData, "previousReturnedAt");
   const previousReturnedAt =
     parseOptionalDate(previousReturnedAtRaw) ?? assignedAt;
@@ -479,12 +733,9 @@ export async function assignAsset(
     return { status: "error", message: "Asset not found." };
   }
 
-  if (asset.parentAssetId) {
-    return {
-      status: "error",
-      message:
-        "This asset is paired under a parent. Assign the parent asset (paired children move with it), or unpair first.",
-    };
+  const pairedRefusal = pairedChildAssignRefusal(asset);
+  if (pairedRefusal) {
+    return { status: "error", message: pairedRefusal };
   }
 
   if (
@@ -571,6 +822,20 @@ export async function assignAsset(
         ? (assignmentTypeParsed ?? "OFFICE")
         : (assignmentTypeParsed ?? "ISSUE");
 
+  // expectedReturnAt: required for LOAN; optional otherwise. Metrics/jobs read open rows.
+  if (effectiveType === "LOAN" && !expectedReturnAt) {
+    return {
+      status: "error",
+      message: "Enter the expected return date for a loan.",
+    };
+  }
+  if (expectedReturnAt && expectedReturnAt < assignedAt) {
+    return {
+      status: "error",
+      message: "Expected return cannot be before the assignment date.",
+    };
+  }
+
   const previousEmployeeId = asset.assignedEmployeeId;
   const audit = await getAuditRequestMetadata(formData);
 
@@ -624,6 +889,7 @@ export async function assignAsset(
             locationId: assigneeKind === "location" ? locationId : null,
             assignmentType: effectiveType,
             assignedAt,
+            expectedReturnAt,
             notes:
               target.id === assetId
                 ? notes
@@ -673,6 +939,9 @@ export async function assignAsset(
             locationId: assigneeKind === "location" ? locationId : null,
             assignmentType: effectiveType,
             assignedAt: toDateOnlyIso(assignedAt),
+            expectedReturnAt: expectedReturnAt
+              ? toDateOnlyIso(expectedReturnAt)
+              : null,
             childAssetIds: children.map((child) => child.id),
           },
           ...audit,
@@ -706,9 +975,59 @@ export async function assignAsset(
   if (employeeId) {
     revalidateAssetPaths(assetId, employeeId);
   }
+  const redirectTo = nullableText(formData, "redirectTo");
+  if (redirectTo?.startsWith("/") && !redirectTo.startsWith("//")) {
+    redirect(redirectTo);
+  }
   redirect(`/assets/${assetId}`);
 }
 
+function parseAssetReturnForm(formData: FormData):
+  | {
+      ok: true;
+      assetId: string;
+      notes: string | null;
+      conditionAtReturn: ReturnType<typeof parseAssetCondition> | undefined;
+      nextStatus: AssetReturnNextStatus;
+      returnedAt: Date;
+    }
+  | { ok: false; message: string } {
+  const assetId = textValue(formData, "assetId");
+  if (!assetId) {
+    return { ok: false, message: "Asset id is required." };
+  }
+
+  const returnedAtResult = parseRequiredDate(formData, "returnedAt");
+  if (!returnedAtResult.ok) {
+    return { ok: false, message: "Enter the date this asset was returned." };
+  }
+
+  const nextStatusRaw =
+    parseAssetStatus(textValue(formData, "nextStatus")) ?? "AVAILABLE";
+  if (
+    nextStatusRaw !== "AVAILABLE" &&
+    nextStatusRaw !== "IN_REPAIR" &&
+    nextStatusRaw !== "RETIRED"
+  ) {
+    return {
+      ok: false,
+      message: "After return, status must be Available, In repair, or Retired.",
+    };
+  }
+
+  return {
+    ok: true,
+    assetId,
+    notes: nullableText(formData, "notes"),
+    conditionAtReturn:
+      parseAssetCondition(textValue(formData, "conditionAtReturn")) ??
+      undefined,
+    nextStatus: nextStatusRaw,
+    returnedAt: returnedAtResult.value,
+  };
+}
+
+/** Assets detail/register return — redirects to the asset page on success. */
 export async function returnAsset(
   _previousState: AssetFormState,
   formData: FormData,
@@ -722,207 +1041,99 @@ export async function returnAsset(
     return { status: "error", message: actor.message };
   }
 
-  const assetId = textValue(formData, "assetId");
-  const notes = nullableText(formData, "notes");
-  const conditionAtReturn =
-    parseAssetCondition(textValue(formData, "conditionAtReturn")) ?? undefined;
-  const nextStatus =
-    parseAssetStatus(textValue(formData, "nextStatus")) ?? "AVAILABLE";
-  const returnedAtResult = parseRequiredDate(formData, "returnedAt");
-  if (!returnedAtResult.ok) {
-    return { status: "error", message: "Enter the date this asset was returned." };
-  }
-  const returnedAt = returnedAtResult.value;
-
-  if (!assetId) {
-    return { status: "error", message: "Asset id is required." };
-  }
-
-  if (
-    nextStatus !== "AVAILABLE" &&
-    nextStatus !== "IN_REPAIR" &&
-    nextStatus !== "RETIRED"
-  ) {
-    return {
-      status: "error",
-      message: "After return, status must be Available, In repair, or Retired.",
-    };
+  const parsed = parseAssetReturnForm(formData);
+  if (!parsed.ok) {
+    return { status: "error", message: parsed.message };
   }
 
   const organizationId = await resolveOrganizationId();
   if (!organizationId) {
     return { status: "error", message: "No organization is configured." };
   }
-  const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+
+  const result = await executeAssetReturn({
+    organizationId,
+    assetId: parsed.assetId,
+    actorUserId: actor.actor.userId,
+    returnedAt: parsed.returnedAt,
+    conditionAtReturn: parsed.conditionAtReturn,
+    nextStatus: parsed.nextStatus,
+    notes: parsed.notes,
+    audit: await getAuditRequestMetadata(formData),
   });
 
-  if (!asset) {
-    return { status: "error", message: "Asset not found." };
+  if (!result.ok) {
+    return { status: "error", message: result.message };
   }
 
-  const isAssigned =
-    Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED";
+  revalidateAssetPaths(parsed.assetId, result.previousEmployeeId);
+  redirect(`/assets/${parsed.assetId}`);
+}
 
-  if (!isAssigned) {
-    return { status: "error", message: "This asset is not currently assigned." };
+export type ReturnEmployeeAssetState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
+
+/**
+ * Modal-friendly employee check-in / return.
+ * Same custody + register + audit effects as `returnAsset`, but:
+ * - requires `employeeId` and verifies the asset is assigned to that employee
+ * - returns success/error (no redirect) for offboarding / people surfaces
+ *
+ * FormData: assetId, employeeId, returnedAt (YYYY-MM-DD),
+ * optional conditionAtReturn, nextStatus, notes.
+ * Authz: assets.manage.
+ */
+export async function returnEmployeeAsset(
+  _previousState: ReturnEmployeeAssetState,
+  formData: FormData,
+): Promise<ReturnEmployeeAssetState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
   }
 
-  const openAssignment = await prisma.assetAssignment.findFirst({
-    where: {
-      assetId,
-      organizationId,
-      returnedAt: null,
-    },
-    select: {
-      id: true,
-      assignedAt: true,
-      employeeId: true,
-      locationId: true,
-    },
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const employeeId = textValue(formData, "employeeId");
+  if (!employeeId) {
+    return { status: "error", message: "Employee id is required." };
+  }
+
+  const parsed = parseAssetReturnForm(formData);
+  if (!parsed.ok) {
+    return { status: "error", message: parsed.message };
+  }
+
+  const organizationId = await resolveOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const result = await executeAssetReturn({
+    organizationId,
+    assetId: parsed.assetId,
+    actorUserId: actor.actor.userId,
+    returnedAt: parsed.returnedAt,
+    conditionAtReturn: parsed.conditionAtReturn,
+    nextStatus: parsed.nextStatus,
+    notes: parsed.notes,
+    audit: await getAuditRequestMetadata(formData),
+    expectedEmployeeId: employeeId,
   });
 
-  if (!openAssignment) {
-    return {
-      status: "error",
-      message: "No open assignment was found to return.",
-    };
+  if (!result.ok) {
+    return { status: "error", message: result.message };
   }
 
-  if (returnedAt < openAssignment.assignedAt) {
-    return {
-      status: "error",
-      message: "The return date cannot be before the assignment date.",
-    };
-  }
-
-  const previousEmployeeId = asset.assignedEmployeeId;
-  const audit = await getAuditRequestMetadata(formData);
-  const wasOfficeAssignment =
-    Boolean(openAssignment.locationId) && !openAssignment.employeeId;
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      await lockAssetCustody(tx, asset);
-      const children = asset.parentAssetId
-        ? []
-        : await listChildAssets(tx, assetId, organizationId);
-      const targets = [
-        {
-          id: asset.id,
-          assetNumber: asset.assetNumber,
-          condition: asset.condition,
-        },
-        ...children.map((child) => ({
-          id: child.id,
-          assetNumber: child.assetNumber,
-          condition: child.condition,
-        })),
-      ];
-
-      for (const target of targets) {
-        const open = await tx.assetAssignment.findFirst({
-          where: {
-            assetId: target.id,
-            organizationId,
-            returnedAt: null,
-          },
-          select: {
-            id: true,
-            assignedAt: true,
-            employeeId: true,
-            locationId: true,
-          },
-        });
-
-        if (!open) {
-          if (target.id === assetId) {
-            throw new Error("NO_OPEN_ASSIGNMENT");
-          }
-          continue;
-        }
-
-        if (returnedAt < open.assignedAt) {
-          throw new Error("RETURN_BEFORE_ASSIGN");
-        }
-
-        const targetWasOffice =
-          Boolean(open.locationId) && !open.employeeId;
-
-        await tx.assetAssignment.update({
-          where: { id: open.id },
-          data: {
-            returnedAt,
-            conditionAtReturn,
-            notes:
-              target.id === assetId
-                ? (notes ?? undefined)
-                : notes
-                  ? `${notes} (returned with parent ${asset.assetNumber})`
-                  : `Returned with parent ${asset.assetNumber}`,
-          },
-        });
-
-        await tx.asset.update({
-          where: { id: target.id },
-          data: {
-            assignedEmployeeId: null,
-            ...(targetWasOffice ||
-            (target.id === assetId && wasOfficeAssignment)
-              ? { locationId: null }
-              : {}),
-            status: nextStatus,
-            condition: conditionAtReturn ?? target.condition,
-          },
-        });
-      }
-
-      await tx.auditEvent.create({
-        data: {
-          userId: actor.actor.userId,
-          organizationId,
-          moduleKey: "assets",
-          action: "ASSET_RETURNED",
-          entityType: "Asset",
-          entityId: assetId,
-          description: `Returned ${asset.assetNumber} on ${toDateOnlyIso(returnedAt)}; status ${nextStatus}${
-            children.length
-              ? ` (with ${children.length} paired item${children.length === 1 ? "" : "s"})`
-              : ""
-          }.`,
-          newValues: {
-            nextStatus,
-            returnedAt: toDateOnlyIso(returnedAt),
-            childAssetIds: children.map((child) => child.id),
-          },
-          ...audit,
-        },
-      });
-    });
-  } catch (error) {
-    if (error instanceof ConcurrentChangeError) {
-      return { status: "error", message: error.message };
-    }
-    if (error instanceof Error) {
-      if (error.message === "RETURN_BEFORE_ASSIGN") {
-        return {
-          status: "error",
-          message:
-            "The return date cannot be before an assignment started (including a paired item).",
-        };
-      }
-      if (error.message === "NO_OPEN_ASSIGNMENT") {
-        return {
-          status: "error",
-          message: "No open assignment was found to return.",
-        };
-      }
-    }
-    throw error;
-  }
-
-  revalidateAssetPaths(assetId, previousEmployeeId);
-  redirect(`/assets/${assetId}`);
+  revalidateAssetPaths(parsed.assetId, employeeId);
+  return {
+    status: "success",
+    message: `Returned ${result.assetNumber}.`,
+  };
 }
 
 /**
@@ -969,6 +1180,21 @@ export async function updateAssetAssignment(
     };
   }
 
+  const expectedReturnAtRaw = nullableText(formData, "expectedReturnAt");
+  const expectedReturnAt = parseOptionalDate(expectedReturnAtRaw);
+  if (expectedReturnAtRaw && !expectedReturnAt) {
+    return {
+      status: "error",
+      message: "Enter a valid expected return date (YYYY-MM-DD).",
+    };
+  }
+  if (expectedReturnAt && expectedReturnAt < assignedAt) {
+    return {
+      status: "error",
+      message: "Expected return cannot be before the assignment date.",
+    };
+  }
+
   if (!assignmentId || !assetId) {
     return { status: "error", message: "Assignment is required." };
   }
@@ -983,6 +1209,7 @@ export async function updateAssetAssignment(
     select: {
       id: true,
       assignedAt: true,
+      expectedReturnAt: true,
       returnedAt: true,
       employeeId: true,
       locationId: true,
@@ -1047,6 +1274,7 @@ export async function updateAssetAssignment(
         where: { id: assignmentId },
         data: {
           assignedAt,
+          expectedReturnAt,
           returnedAt,
         },
       });
@@ -1086,12 +1314,18 @@ export async function updateAssetAssignment(
           description: `Updated custody dates for ${assignment.asset.assetNumber}.`,
           oldValues: {
             assignedAt: toDateOnlyIso(assignment.assignedAt),
+            expectedReturnAt: assignment.expectedReturnAt
+              ? toDateOnlyIso(assignment.expectedReturnAt)
+              : null,
             returnedAt: assignment.returnedAt
               ? toDateOnlyIso(assignment.returnedAt)
               : null,
           },
           newValues: {
             assignedAt: toDateOnlyIso(assignedAt),
+            expectedReturnAt: expectedReturnAt
+              ? toDateOnlyIso(expectedReturnAt)
+              : null,
             returnedAt: returnedAt ? toDateOnlyIso(returnedAt) : null,
           },
           ...audit,
@@ -1106,6 +1340,183 @@ export async function updateAssetAssignment(
   }
 
   revalidateAssetPaths(assetId, assignment.employeeId);
+  redirect(`/assets/${assetId}`);
+}
+
+/**
+ * Guided disposal / lost / stolen — closes open custody, sets terminal status,
+ * writes ASSET_DISPOSED audit. Assignment history is preserved (returnedAt set).
+ * Assign already refuses RETIRED/LOST/STOLEN without a reactivation path.
+ */
+export async function disposeAsset(
+  _previousState: AssetFormState,
+  formData: FormData,
+): Promise<AssetFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const assetId = textValue(formData, "assetId");
+  const confirmed = textValue(formData, "confirmDispose") === "yes";
+  const disposalStatusRaw = textValue(formData, "disposalStatus");
+  const notes = nullableText(formData, "notes");
+  const disposedAtResult = parseRequiredDate(formData, "disposedAt");
+  if (!disposedAtResult.ok) {
+    return {
+      status: "error",
+      message: "Enter the date this asset was disposed / reported.",
+    };
+  }
+  const disposedAt = disposedAtResult.value;
+
+  if (!assetId) {
+    return { status: "error", message: "Asset id is required." };
+  }
+
+  if (!confirmed) {
+    return {
+      status: "error",
+      message: "Confirm disposal before continuing.",
+    };
+  }
+
+  if (!isAssetDisposalStatus(disposalStatusRaw)) {
+    return {
+      status: "error",
+      message: "Choose Retired, Lost, or Stolen.",
+    };
+  }
+  const disposalStatus: AssetDisposalStatus = disposalStatusRaw;
+
+  if (!notes || notes.length < 3) {
+    return {
+      status: "error",
+      message: "Add a short reason / notes for the audit trail.",
+    };
+  }
+
+  const organizationId = await resolveOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const asset = await prisma.asset.findFirst({
+    where: { id: assetId, organizationId, archivedAt: null },
+  });
+
+  if (!asset) {
+    return { status: "error", message: "Asset not found." };
+  }
+
+  if (asset.parentAssetId) {
+    return {
+      status: "error",
+      message:
+        "This asset is paired under a parent. Dispose the parent (or unpair first).",
+    };
+  }
+
+  if (isAssetDisposalStatus(asset.status)) {
+    return {
+      status: "error",
+      message: `This asset is already ${asset.status.toLowerCase()}.`,
+    };
+  }
+
+  const previousEmployeeId = asset.assignedEmployeeId;
+  const audit = await getAuditRequestMetadata(formData);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await lockAssetCustody(tx, asset);
+      const children = await listChildAssets(tx, assetId, organizationId);
+      const targets = [
+        {
+          id: asset.id,
+          assetNumber: asset.assetNumber,
+          condition: asset.condition,
+        },
+        ...children.map((child) => ({
+          id: child.id,
+          assetNumber: child.assetNumber,
+          condition: child.condition,
+        })),
+      ];
+
+      for (const target of targets) {
+        const open = await tx.assetAssignment.findFirst({
+          where: {
+            assetId: target.id,
+            organizationId,
+            returnedAt: null,
+          },
+          select: { id: true, assignedAt: true },
+        });
+
+        if (open) {
+          const returnAt =
+            disposedAt < open.assignedAt ? open.assignedAt : disposedAt;
+          await tx.assetAssignment.update({
+            where: { id: open.id },
+            data: {
+              returnedAt: returnAt,
+              conditionAtReturn: target.condition,
+              notes: notes
+                ? `Closed on disposal: ${notes}`
+                : "Closed on disposal",
+            },
+          });
+        }
+
+        await tx.asset.update({
+          where: { id: target.id },
+          data: {
+            assignedEmployeeId: null,
+            status: disposalStatus,
+          },
+        });
+      }
+
+      await tx.auditEvent.create({
+        data: {
+          userId: actor.actor.userId,
+          organizationId,
+          moduleKey: "assets",
+          action: "ASSET_DISPOSED",
+          entityType: "Asset",
+          entityId: assetId,
+          description: `Marked ${asset.assetNumber} as ${disposalStatus.toLowerCase()} on ${toDateOnlyIso(disposedAt)}${
+            children.length
+              ? ` (with ${children.length} paired item${children.length === 1 ? "" : "s"})`
+              : ""
+          }.`,
+          oldValues: {
+            status: asset.status,
+            assignedEmployeeId: asset.assignedEmployeeId,
+          },
+          newValues: {
+            status: disposalStatus,
+            disposedAt: toDateOnlyIso(disposedAt),
+            notes,
+            childAssetIds: children.map((child) => child.id),
+          },
+          ...audit,
+        },
+      });
+    });
+  } catch (error) {
+    if (error instanceof ConcurrentChangeError) {
+      return { status: "error", message: error.message };
+    }
+    throw error;
+  }
+
+  revalidateAssetPaths(assetId, previousEmployeeId);
   redirect(`/assets/${assetId}`);
 }
 

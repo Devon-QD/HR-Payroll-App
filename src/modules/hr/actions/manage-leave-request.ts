@@ -11,7 +11,11 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireCurrentEmployeeUser } from "@/src/modules/auth/data/get-current-user";
+import {
+  requireCurrentEmployeeUser,
+  requireCurrentUser,
+} from "@/src/modules/auth/data/get-current-user";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
@@ -19,6 +23,7 @@ import {
   applyLeaveRelease,
 } from "@/src/modules/hr/lib/leave-balance-math";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
+import { deleteLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 
 export type LeaveLifecycleFormState = {
   status: "idle" | "error" | "success";
@@ -596,6 +601,314 @@ export async function cancelLeaveRequest(
         error instanceof Error
           ? error.message
           : "The leave request could not be cancelled.",
+    };
+  }
+}
+
+/**
+ * Balance impact still on the ledger for this request status.
+ * Terminal statuses that already released/reversed balance must not restore again.
+ */
+function leaveDeleteBalanceRestore(
+  status: LeaveRequestStatus,
+): "release" | "cancelTaken" | "none" {
+  switch (status) {
+    case LeaveRequestStatus.SUBMITTED:
+    case LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT:
+    case LeaveRequestStatus.PENDING_APPROVAL:
+    case LeaveRequestStatus.MANAGER_APPROVED:
+      return "release";
+    case LeaveRequestStatus.APPROVED:
+    case LeaveRequestStatus.RECEIVED:
+      return "cancelTaken";
+    case LeaveRequestStatus.DRAFT:
+    case LeaveRequestStatus.REJECTED:
+    case LeaveRequestStatus.CANCELLED:
+    case LeaveRequestStatus.WITHDRAWN:
+      return "none";
+    default:
+      return "none";
+  }
+}
+
+/**
+ * Admin hard-delete (leave.manage). Removes the request from active lists and
+ * reverses reserved/taken balance when the request still consumes balance.
+ * Already-released statuses (rejected / cancelled / withdrawn) skip restore.
+ */
+export async function deleteLeaveRequest(
+  _previousState: LeaveLifecycleFormState,
+  formData: FormData,
+): Promise<LeaveLifecycleFormState> {
+  const leaveRequestId = textValue(formData, "leaveRequestId");
+  const comment = nullableText(formData, "comment");
+
+  if (!leaveRequestId) {
+    return {
+      status: "error",
+      message: "The leave request could not be found.",
+    };
+  }
+
+  const gate = await requireActor("leave.manage");
+  if (!gate.ok) {
+    return { status: "error", message: gate.message };
+  }
+
+  let organizationId: string | null = null;
+  let actorUser: Awaited<ReturnType<typeof requireCurrentUser>>;
+
+  try {
+    actorUser = await requireCurrentUser();
+    organizationId =
+      actorUser.employee?.organizationId ?? actorUser.organizationId;
+  } catch (error) {
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "An active user account is required.",
+    };
+  }
+
+  if (!organizationId) {
+    return {
+      status: "error",
+      message: "No organization is associated with this session.",
+    };
+  }
+
+  const request = await prisma.leaveRequest.findFirst({
+    where: {
+      id: leaveRequestId,
+      organizationId,
+    },
+    include: {
+      leaveType: {
+        select: {
+          name: true,
+          code: true,
+        },
+      },
+      employee: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          employeeNumber: true,
+          user: {
+            select: {
+              id: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+              isActive: true,
+            },
+          },
+        },
+      },
+      attachments: {
+        select: {
+          storageKey: true,
+        },
+      },
+    },
+  });
+
+  if (!request) {
+    return {
+      status: "error",
+      message: "The leave request could not be found.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const now = new Date();
+  const quantity = request.requestedQuantity.toString();
+  const restoreKind = leaveDeleteBalanceRestore(request.status);
+  const attachmentKeys = request.attachments.map((item) => item.storageKey);
+  const requestNumber = request.requestNumber;
+  const employeeUser = request.employee.user;
+  const leaveTypeName = request.leaveType.name;
+  const employeeDisplayName = `${request.employee.firstName} ${request.employee.lastName}`;
+
+  try {
+    await prisma.$transaction(async (transaction) => {
+      if (request.leaveBalanceId && restoreKind !== "none") {
+        const balance = await transaction.employeeLeaveBalance.findUnique({
+          where: {
+            id: request.leaveBalanceId,
+          },
+          select: {
+            id: true,
+            reserved: true,
+            taken: true,
+            availableBalance: true,
+          },
+        });
+
+        if (!balance) {
+          throw new Error(
+            "The leave balance for this request no longer exists.",
+          );
+        }
+
+        const snapshot = {
+          reserved: balance.reserved.toString(),
+          taken: balance.taken.toString(),
+          availableBalance: balance.availableBalance.toString(),
+        };
+
+        const next =
+          restoreKind === "release"
+            ? applyLeaveRelease(snapshot, quantity)
+            : applyLeaveCancelTaken(snapshot, quantity);
+
+        const balanceResult = await transaction.employeeLeaveBalance.updateMany(
+          {
+            where: {
+              id: balance.id,
+              reserved: balance.reserved,
+              taken: balance.taken,
+              availableBalance: balance.availableBalance,
+            },
+            data: {
+              reserved: new Prisma.Decimal(next.reserved),
+              taken: new Prisma.Decimal(next.taken),
+              availableBalance: new Prisma.Decimal(next.availableBalance),
+              lastCalculatedAt: now,
+            },
+          },
+        );
+
+        if (balanceResult.count !== 1) {
+          throw new Error(
+            "Leave balance changed concurrently. Refresh and try again.",
+          );
+        }
+
+        await transaction.leaveBalanceTransaction.create({
+          data: {
+            employeeId: request.employeeId,
+            contractId: request.contractId,
+            leaveTypeId: request.leaveTypeId,
+            leaveBalanceId: balance.id,
+            transactionType:
+              restoreKind === "release"
+                ? LeaveBalanceTransactionType.REQUEST_RELEASED
+                : LeaveBalanceTransactionType.REVERSAL,
+            quantity: request.requestedQuantity,
+            balanceBefore: balance.availableBalance,
+            balanceAfter: new Prisma.Decimal(next.availableBalance),
+            effectiveDate: now,
+            referenceType: "LeaveRequest",
+            referenceId: request.id,
+            description:
+              restoreKind === "release"
+                ? `Released reserved leave for admin-deleted request${leaveRequestAuditSuffix(requestNumber)}.`
+                : `Reversed taken leave for admin-deleted request${leaveRequestAuditSuffix(requestNumber)}.`,
+            createdByUserId: actorUser.id,
+          },
+        });
+      }
+
+      await transaction.leaveRequest.delete({
+        where: {
+          id: request.id,
+        },
+      });
+
+      await transaction.auditEvent.create({
+        data: {
+          userId: actorUser.id,
+          moduleKey: "hr",
+          action: "DELETE",
+          entityType: "LeaveRequest",
+          entityId: request.id,
+          description: `Deleted leave request${leaveRequestAuditSuffix(requestNumber)} for ${request.employee.employeeNumber} (admin void).`,
+          oldValues: {
+            requestNumber,
+            status: request.status,
+            employeeId: request.employeeId,
+            leaveTypeId: request.leaveTypeId,
+            leaveBalanceId: request.leaveBalanceId,
+            startDate: request.startDate.toISOString(),
+            endDate: request.endDate.toISOString(),
+            requestedQuantity: quantity,
+            balanceRestore: restoreKind,
+            comment,
+          },
+          ipAddress: metadata.ipAddress,
+          userAgent: metadata.userAgent,
+          clientHostName: metadata.clientHostName,
+        },
+      });
+    });
+
+    for (const storageKey of attachmentKeys) {
+      try {
+        await deleteLeaveAttachmentFile(storageKey);
+      } catch (attachmentError) {
+        console.error(
+          "Leave request deleted but attachment file cleanup failed:",
+          attachmentError,
+        );
+      }
+    }
+
+    // One in-app notice to the employee when linked; skip approvers (avoid spam).
+    if (employeeUser?.isActive) {
+      try {
+        const restoredNote =
+          restoreKind === "none"
+            ? "The request was removed from leave records."
+            : "Any leave balance deducted for this request has been restored.";
+        await createSystemNotification({
+          title: "Leave request deleted",
+          message: `HR deleted your ${leaveTypeName} request (${requestNumber ?? "leave request"}). ${restoredNote}`,
+          severity: NotificationSeverity.WARNING,
+          moduleKey: "hr",
+          actionUrl: "/people/leave",
+          relatedType: "LeaveRequest",
+          relatedId: leaveRequestId,
+          recipients: [
+            {
+              userId: employeeUser.id,
+              email: employeeUser.email,
+              name: `${employeeUser.firstName} ${employeeUser.lastName}`,
+              sendEmail: false,
+            },
+          ],
+        });
+      } catch (notificationError) {
+        console.error(
+          "Leave request deleted but employee notification failed:",
+          notificationError,
+        );
+      }
+    }
+
+    revalidatePath("/people/leave");
+    revalidatePath(`/people/leave/${leaveRequestId}`);
+    revalidatePath("/people/leave/balances");
+    revalidatePath("/people/leave/calendar");
+    revalidatePath("/notifications");
+    revalidatePath(`/people/employees/${request.employeeId}`);
+
+    return {
+      status: "success",
+      message: `Deleted leave request for ${employeeDisplayName}. Balance restored where applicable.`,
+    };
+  } catch (error) {
+    console.error("Unable to delete leave request:", error);
+
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "The leave request could not be deleted.",
     };
   }
 }

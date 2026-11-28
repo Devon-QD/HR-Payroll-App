@@ -4,6 +4,14 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  countEmployeeOpenCustody,
+  hasOffboardingAssetExceptionReason,
+  offboardingOpenWithAssetsBlockMessage,
+  openCustodyOffboardingBlockMessage,
+  requiresOffboardingAssetException,
+  shouldBlockOffboardingReturnAssets,
+} from "@/src/modules/assets/lib/employee-open-custody";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
   assignLifecycleTask,
@@ -27,6 +35,12 @@ function textValue(formData: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function revalidateEmployeeLifecycle(employeeId: string) {
+  revalidatePath(`/people/employees/${employeeId}`);
+  revalidatePath(`/people/employees/${employeeId}/lifecycle`);
+  revalidatePath("/people/lifecycle");
+}
+
 export async function startEmployeeOnboarding(
   _prev: LifecycleActionState,
   formData: FormData,
@@ -39,7 +53,17 @@ export async function startEmployeeOnboarding(
   const employeeId = textValue(formData, "employeeId");
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
-    select: { id: true, organizationId: true },
+    select: {
+      id: true,
+      organizationId: true,
+      hireDate: true,
+      contracts: {
+        where: { isCurrent: true, status: { not: "CANCELLED" } },
+        orderBy: { startDate: "desc" },
+        take: 1,
+        select: { startDate: true },
+      },
+    },
   });
 
   if (!employee) {
@@ -49,6 +73,7 @@ export async function startEmployeeOnboarding(
   const metadata = await getAuditRequestMetadata(formData);
   const proposedStartRaw = textValue(formData, "proposedStartDate");
   const caseTypeRaw = textValue(formData, "caseType");
+  const contractStart = employee.contracts[0]?.startDate ?? null;
   const opened = await openEmployeeOnboardingCase({
     organizationId: employee.organizationId,
     employeeId,
@@ -61,9 +86,10 @@ export async function startEmployeeOnboarding(
       caseTypeRaw === "CONTINUING"
         ? caseTypeRaw
         : null,
+    // Prefer submitted date; otherwise contract start / hireDate (service also defaults).
     proposedStartDate: proposedStartRaw
       ? new Date(`${proposedStartRaw}T00:00:00.000Z`)
-      : null,
+      : (contractStart ?? employee.hireDate),
   });
 
   await prisma.auditEvent.create({
@@ -80,8 +106,7 @@ export async function startEmployeeOnboarding(
     },
   });
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding case opened." };
 }
 
@@ -108,6 +133,8 @@ export async function startEmployeeOffboarding(
   const reasonCodeRaw = textValue(formData, "reasonCode");
   const lastWorkingRaw = textValue(formData, "lastWorkingDate");
   const separationRaw = textValue(formData, "separationDate");
+  const assetExceptionReason =
+    textValue(formData, "assetExceptionReason") || null;
   const reasonCodes = [
     "RESIGNATION",
     "RETIREMENT",
@@ -123,20 +150,49 @@ export async function startEmployeeOffboarding(
     ? (reasonCodeRaw as (typeof reasonCodes)[number])
     : null;
 
-  const opened = await openEmployeeOffboardingCase({
-    organizationId: employee.organizationId,
+  const openCustodyCount = await countEmployeeOpenCustody(
     employeeId,
-    openedByUserId: actor.actor.userId,
-    reason: textValue(formData, "reason") || null,
-    reasonCode,
-    notes: textValue(formData, "notes") || null,
-    lastWorkingDate: lastWorkingRaw
-      ? new Date(`${lastWorkingRaw}T00:00:00.000Z`)
-      : null,
-    separationDate: separationRaw
-      ? new Date(`${separationRaw}T00:00:00.000Z`)
-      : null,
-  });
+    employee.organizationId,
+  );
+  if (
+    requiresOffboardingAssetException(openCustodyCount) &&
+    !hasOffboardingAssetExceptionReason(assetExceptionReason)
+  ) {
+    return {
+      status: "error",
+      message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
+    };
+  }
+
+  let opened: { id: string };
+  try {
+    opened = await openEmployeeOffboardingCase({
+      organizationId: employee.organizationId,
+      employeeId,
+      openedByUserId: actor.actor.userId,
+      reason: textValue(formData, "reason") || null,
+      reasonCode,
+      notes: textValue(formData, "notes") || null,
+      assetExceptionReason,
+      lastWorkingDate: lastWorkingRaw
+        ? new Date(`${lastWorkingRaw}T00:00:00.000Z`)
+        : null,
+      separationDate: separationRaw
+        ? new Date(`${separationRaw}T00:00:00.000Z`)
+        : null,
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "OFFBOARDING_ASSETS_EXCEPTION_REQUIRED"
+    ) {
+      return {
+        status: "error",
+        message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
+      };
+    }
+    throw error;
+  }
 
   await prisma.auditEvent.create({
     data: {
@@ -152,8 +208,7 @@ export async function startEmployeeOffboarding(
     },
   });
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Offboarding case opened." };
 }
 
@@ -267,8 +322,7 @@ export async function markOnboardingTaskComplete(
     notes: textValue(formData, "notes") || null,
   });
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding task completed." };
 }
 
@@ -367,14 +421,27 @@ export async function markOffboardingTaskComplete(
     }
   }
 
+  if (task.code === "RETURN_ASSETS") {
+    const openCount = await countEmployeeOpenCustody(employeeId);
+    if (shouldBlockOffboardingReturnAssets(openCount)) {
+      return {
+        status: "error",
+        message: openCustodyOffboardingBlockMessage({
+          employeeId,
+          openCount,
+        }),
+      };
+    }
+  }
+
   await completeOffboardingTask({
     taskId,
     completedByUserId: actor.actor.userId,
     notes: notes || null,
   });
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
+  revalidatePath(`/people/employees/${employeeId}/assets`);
   return { status: "success", message: "Offboarding task completed." };
 }
 
@@ -414,8 +481,7 @@ export async function cancelEmployeeOnboarding(
       },
     });
 
-    revalidatePath(`/people/employees/${result.employeeId || employeeId}`);
-    revalidatePath("/people/lifecycle");
+    revalidateEmployeeLifecycle(result.employeeId || employeeId);
     return {
       status: "success",
       message: "Onboarding cancelled. You can start again if needed.",
@@ -469,8 +535,7 @@ export async function cancelEmployeeOffboarding(
       },
     });
 
-    revalidatePath(`/people/employees/${result.employeeId || employeeId}`);
-    revalidatePath("/people/lifecycle");
+    revalidateEmployeeLifecycle(result.employeeId || employeeId);
 
     if (result.accessRevoked) {
       return {
@@ -547,8 +612,7 @@ export async function assignEmployeeLifecycleTask(
     return { status: "error", message: "Unable to assign task." };
   }
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return {
     status: "success",
     message: assigneeUserId ? "Task assigned." : "Assignee cleared.",
@@ -595,8 +659,7 @@ export async function setEmployeeLifecycleTaskDueDate(
     return { status: "error", message: "Unable to set due date." };
   }
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Due date updated." };
 }
 
@@ -646,7 +709,6 @@ export async function blockEmployeeLifecycleTask(
     return { status: "error", message: "Unable to block task." };
   }
 
-  revalidatePath(`/people/employees/${employeeId}`);
-  revalidatePath("/people/lifecycle");
+  revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Task marked blocked." };
 }

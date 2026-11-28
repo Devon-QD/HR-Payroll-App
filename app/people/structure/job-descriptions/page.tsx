@@ -39,8 +39,6 @@ export default async function JobDescriptionCatalogPage() {
       <PeoplePageHeader
         title="Job descriptions"
         description="Upload the Word files once. Attach any of them to an employee for the period of their contract."
-        backHref="/people/structure"
-        backLabel="Organization"
         actions={
           <DeleteAllJobDescriptionsButton versionCount={catalog.versionCount} />
         }

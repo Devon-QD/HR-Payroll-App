@@ -104,19 +104,18 @@ export type StyledReportXlsxInput = {
   table: ReportExportTable;
 };
 
-/** Build a professionally styled XLSX workbook buffer for a report table. */
-export async function buildStyledReportXlsx(
-  input: StyledReportXlsxInput,
-): Promise<Buffer> {
-  // Lazy-load ExcelJS so export routes boot without compiling the full package.
-  const ExcelJS = (await import("exceljs")).default;
-  const { table, organizationName } = input;
-  const generatedAt = input.generatedAt ?? new Date();
+export type StyledMultiSheetReportXlsxInput = {
+  organizationName?: string | null;
+  generatedAt?: Date;
+  tables: ReportExportTable[];
+};
 
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Q-NXUS";
-  workbook.created = generatedAt;
-
+function appendStyledReportSheet(
+  workbook: import("exceljs").Workbook,
+  table: ReportExportTable,
+  organizationName: string | null | undefined,
+  generatedAt: Date,
+) {
   const sheetName = (table.sheetName ?? "Report").slice(0, 31);
   const sheet = workbook.addWorksheet(sheetName, {
     views: [
@@ -307,6 +306,53 @@ export async function buildStyledReportXlsx(
     sheet.getColumn(columnIndex + 1).width = estimateColumnWidth(
       column,
       values,
+    );
+  }
+}
+
+/** Build a professionally styled XLSX workbook buffer for a report table. */
+export async function buildStyledReportXlsx(
+  input: StyledReportXlsxInput,
+): Promise<Buffer> {
+  return buildStyledMultiSheetReportXlsx({
+    organizationName: input.organizationName,
+    generatedAt: input.generatedAt,
+    tables: [input.table],
+  });
+}
+
+/** Multi-sheet pack (e.g. remittance totals + NIS detail). */
+export async function buildStyledMultiSheetReportXlsx(
+  input: StyledMultiSheetReportXlsxInput,
+): Promise<Buffer> {
+  if (input.tables.length === 0) {
+    throw new Error("At least one report table is required.");
+  }
+
+  // Lazy-load ExcelJS so export routes boot without compiling the full package.
+  const ExcelJS = (await import("exceljs")).default;
+  const generatedAt = input.generatedAt ?? new Date();
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Q-NXUS";
+  workbook.created = generatedAt;
+
+  const usedNames = new Set<string>();
+  for (const table of input.tables) {
+    const base = (table.sheetName ?? "Report").slice(0, 31);
+    let sheetName = base;
+    let suffix = 2;
+    while (usedNames.has(sheetName.toLowerCase())) {
+      const trimmed = base.slice(0, Math.max(1, 31 - ` (${suffix})`.length));
+      sheetName = `${trimmed} (${suffix})`;
+      suffix += 1;
+    }
+    usedNames.add(sheetName.toLowerCase());
+    appendStyledReportSheet(
+      workbook,
+      { ...table, sheetName },
+      input.organizationName,
+      generatedAt,
     );
   }
 

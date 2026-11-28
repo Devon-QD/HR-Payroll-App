@@ -69,6 +69,7 @@ export const ModelName = {
   Department: 'Department',
   Position: 'Position',
   Employee: 'Employee',
+  LeaveWorkflowProfile: 'LeaveWorkflowProfile',
   PositionJobDescription: 'PositionJobDescription',
   JobDescriptionCriterion: 'JobDescriptionCriterion',
   EmployeeAssignment: 'EmployeeAssignment',
@@ -134,6 +135,7 @@ export const ModelName = {
   EmployeeGratuitySettlement: 'EmployeeGratuitySettlement',
   GratuityAccrualEntry: 'GratuityAccrualEntry',
   PayrollPeriod: 'PayrollPeriod',
+  StatutoryRemittanceLedgerEntry: 'StatutoryRemittanceLedgerEntry',
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
@@ -146,7 +148,10 @@ export const ModelName = {
   AuditEvent: 'AuditEvent',
   Asset: 'Asset',
   AssetAssignment: 'AssetAssignment',
-  AssetDocument: 'AssetDocument'
+  AssetEssReport: 'AssetEssReport',
+  AssetDocument: 'AssetDocument',
+  AssetVerificationCampaign: 'AssetVerificationCampaign',
+  AssetVerificationLine: 'AssetVerificationLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -455,6 +460,7 @@ export const PositionScalarFieldEnum = {
   code: 'code',
   description: 'description',
   systemRoleCode: 'systemRoleCode',
+  defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -468,6 +474,7 @@ export const EmployeeScalarFieldEnum = {
   organizationId: 'organizationId',
   departmentId: 'departmentId',
   positionId: 'positionId',
+  leaveWorkflowProfileId: 'leaveWorkflowProfileId',
   employeeNumber: 'employeeNumber',
   firstName: 'firstName',
   middleName: 'middleName',
@@ -497,6 +504,20 @@ export const EmployeeScalarFieldEnum = {
 } as const
 
 export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
+
+
+export const LeaveWorkflowProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  categoryPipelines: 'categoryPipelines',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveWorkflowProfileScalarFieldEnum = (typeof LeaveWorkflowProfileScalarFieldEnum)[keyof typeof LeaveWorkflowProfileScalarFieldEnum]
 
 
 export const PositionJobDescriptionScalarFieldEnum = {
@@ -572,6 +593,7 @@ export const LeaveTypeScalarFieldEnum = {
   code: 'code',
   name: 'name',
   description: 'description',
+  category: 'category',
   unit: 'unit',
   isPaid: 'isPaid',
   requiresBalance: 'requiresBalance',
@@ -681,11 +703,13 @@ export const LeaveRequestScalarFieldEnum = {
   status: 'status',
   submittedAt: 'submittedAt',
   approvedAt: 'approvedAt',
+  receivedAt: 'receivedAt',
   rejectedAt: 'rejectedAt',
   cancelledAt: 'cancelledAt',
   withdrawnAt: 'withdrawnAt',
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
+  pipelineSnapshot: 'pipelineSnapshot',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -817,6 +841,7 @@ export const EmployeeCredentialScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -837,6 +862,7 @@ export const EmployeeTrainingRecordScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -862,6 +888,7 @@ export const EmployeeQualificationDocumentScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -898,6 +925,7 @@ export const EmployeeFileChecklistItemScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   assumptionOfDutySignedAt: 'assumptionOfDutySignedAt',
   assumptionOfDutyConfirmedByUserId: 'assumptionOfDutyConfirmedByUserId',
   employeeVisible: 'employeeVisible',
@@ -1130,6 +1158,7 @@ export const StoredFileScalarFieldEnum = {
   retentionUntil: 'retentionUntil',
   legalHold: 'legalHold',
   archivedAt: 'archivedAt',
+  replacesFileId: 'replacesFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2034,6 +2063,27 @@ export const PayrollPeriodScalarFieldEnum = {
 export type PayrollPeriodScalarFieldEnum = (typeof PayrollPeriodScalarFieldEnum)[keyof typeof PayrollPeriodScalarFieldEnum]
 
 
+export const StatutoryRemittanceLedgerEntryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  payrollPeriodId: 'payrollPeriodId',
+  agency: 'agency',
+  status: 'status',
+  amountDue: 'amountDue',
+  currencyCode: 'currencyCode',
+  reference: 'reference',
+  preparedAt: 'preparedAt',
+  preparedByUserId: 'preparedByUserId',
+  paidFiledAt: 'paidFiledAt',
+  paidFiledByUserId: 'paidFiledByUserId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StatutoryRemittanceLedgerEntryScalarFieldEnum = (typeof StatutoryRemittanceLedgerEntryScalarFieldEnum)[keyof typeof StatutoryRemittanceLedgerEntryScalarFieldEnum]
+
+
 export const PayRunScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -2275,6 +2325,8 @@ export const AssetScalarFieldEnum = {
   purchaseCost: 'purchaseCost',
   currencyCode: 'currencyCode',
   warrantyEndsOn: 'warrantyEndsOn',
+  supplierName: 'supplierName',
+  supplierRef: 'supplierRef',
   notes: 'notes',
   assignedEmployeeId: 'assignedEmployeeId',
   locationId: 'locationId',
@@ -2301,11 +2353,30 @@ export const AssetAssignmentScalarFieldEnum = {
   conditionAtReturn: 'conditionAtReturn',
   notes: 'notes',
   assignedByUserId: 'assignedByUserId',
+  receiptAcknowledgedAt: 'receiptAcknowledgedAt',
+  receiptAcknowledgedByUserId: 'receiptAcknowledgedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AssetAssignmentScalarFieldEnum = (typeof AssetAssignmentScalarFieldEnum)[keyof typeof AssetAssignmentScalarFieldEnum]
+
+
+export const AssetEssReportScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  assetId: 'assetId',
+  assignmentId: 'assignmentId',
+  employeeId: 'employeeId',
+  reportType: 'reportType',
+  conditionReported: 'conditionReported',
+  markedInRepair: 'markedInRepair',
+  notes: 'notes',
+  reportedByUserId: 'reportedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AssetEssReportScalarFieldEnum = (typeof AssetEssReportScalarFieldEnum)[keyof typeof AssetEssReportScalarFieldEnum]
 
 
 export const AssetDocumentScalarFieldEnum = {
@@ -2321,6 +2392,58 @@ export const AssetDocumentScalarFieldEnum = {
 } as const
 
 export type AssetDocumentScalarFieldEnum = (typeof AssetDocumentScalarFieldEnum)[keyof typeof AssetDocumentScalarFieldEnum]
+
+
+export const AssetVerificationCampaignScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  status: 'status',
+  notes: 'notes',
+  scopeLocationId: 'scopeLocationId',
+  scopeCategory: 'scopeCategory',
+  scopeAssetType: 'scopeAssetType',
+  expectedCount: 'expectedCount',
+  observedCount: 'observedCount',
+  varianceCount: 'varianceCount',
+  startedAt: 'startedAt',
+  closedAt: 'closedAt',
+  createdByUserId: 'createdByUserId',
+  closedByUserId: 'closedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetVerificationCampaignScalarFieldEnum = (typeof AssetVerificationCampaignScalarFieldEnum)[keyof typeof AssetVerificationCampaignScalarFieldEnum]
+
+
+export const AssetVerificationLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  campaignId: 'campaignId',
+  assetId: 'assetId',
+  isUnexpected: 'isUnexpected',
+  snapshotAssetNumber: 'snapshotAssetNumber',
+  snapshotAssetTag: 'snapshotAssetTag',
+  snapshotStatus: 'snapshotStatus',
+  snapshotCondition: 'snapshotCondition',
+  snapshotEmployeeId: 'snapshotEmployeeId',
+  snapshotEmployeeLabel: 'snapshotEmployeeLabel',
+  snapshotLocationId: 'snapshotLocationId',
+  snapshotLocationLabel: 'snapshotLocationLabel',
+  observation: 'observation',
+  observedCondition: 'observedCondition',
+  observedNotes: 'observedNotes',
+  observedAt: 'observedAt',
+  observedByUserId: 'observedByUserId',
+  reconcileAction: 'reconcileAction',
+  reconciledAt: 'reconciledAt',
+  reconciledByUserId: 'reconciledByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetVerificationLineScalarFieldEnum = (typeof AssetVerificationLineScalarFieldEnum)[keyof typeof AssetVerificationLineScalarFieldEnum]
 
 
 export const SortOrder = {

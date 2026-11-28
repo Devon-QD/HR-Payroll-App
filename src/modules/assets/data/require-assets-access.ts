@@ -11,25 +11,53 @@ export const ASSETS_VIEW_CAPABILITIES = [
   "assets.manage",
 ] as const;
 
-export async function requireAssetsViewAccess(): Promise<UserCapabilities> {
+export type AssetsAccessDenial = {
+  ok: false;
+  status: 401 | 403 | 404;
+};
+
+export type AssetsAccessOk = {
+  ok: true;
+  capabilities: UserCapabilities;
+};
+
+/**
+ * Non-throwing check for API/export routes (prefer 403 over notFound).
+ */
+export async function checkAssetsViewAccess(): Promise<
+  AssetsAccessOk | AssetsAccessDenial
+> {
   const [enabled, capabilities] = await Promise.all([
     isFeatureEnabled("assets"),
     getUserCapabilities(),
   ]);
 
   if (!enabled) {
-    notFound();
+    return { ok: false, status: 404 };
   }
 
   if (!capabilities) {
-    redirect("/login");
+    return { ok: false, status: 401 };
   }
 
   if (!capabilities.canAny(...ASSETS_VIEW_CAPABILITIES)) {
+    return { ok: false, status: 403 };
+  }
+
+  return { ok: true, capabilities };
+}
+
+export async function requireAssetsViewAccess(): Promise<UserCapabilities> {
+  const result = await checkAssetsViewAccess();
+
+  if (!result.ok) {
+    if (result.status === 401) {
+      redirect("/login");
+    }
     notFound();
   }
 
-  return capabilities;
+  return result.capabilities;
 }
 
 export async function requireAssetsManageAccess(): Promise<UserCapabilities> {

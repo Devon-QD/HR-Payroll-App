@@ -6,7 +6,6 @@ import { useActionState, useEffect, useMemo, useState } from "react";
 import {
   BriefcaseBusiness,
   Building2,
-  FileText,
   Network,
   Pencil,
   Plus,
@@ -21,6 +20,10 @@ import {
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import { FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updatePositionReporting,
@@ -377,44 +380,39 @@ export function PeopleOrganizationWorkspace({
         description="Create departments and positions, and set who reports where — all in one place."
         actions={
           <>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={chartHref} />}
-            >
-              <Network />
-              View chart
-            </Button>
-
-            {canManage ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href="/people/structure/job-descriptions" />}
-              >
-                <FileText />
-                Job descriptions
-              </Button>
-            ) : null}
-
-            {canManage ? (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={departments.length === 0}
-                onClick={() => openNewPosition()}
-              >
-                <BriefcaseBusiness />
-                New position
-              </Button>
-            ) : null}
-
             {canManage ? (
               <Button type="button" onClick={openNewDepartment}>
                 <Plus />
                 New department
               </Button>
             ) : null}
+            <OverflowMenu
+              label="Organization actions"
+              items={
+                [
+                  {
+                    key: "chart",
+                    label: "View chart",
+                    href: chartHref,
+                  },
+                  ...(canManage
+                    ? ([
+                        {
+                          key: "job-descriptions",
+                          label: "Job descriptions",
+                          href: "/people/structure/job-descriptions",
+                        },
+                        {
+                          key: "new-position",
+                          label: "New position",
+                          disabled: departments.length === 0,
+                          onSelect: () => openNewPosition(),
+                        },
+                      ] satisfies OverflowMenuItem[])
+                    : []),
+                ] satisfies OverflowMenuItem[]
+              }
+            />
           </>
         }
       />

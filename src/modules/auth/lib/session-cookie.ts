@@ -28,8 +28,13 @@ export async function clearSessionCookie() {
 }
 
 export async function readSessionUserId(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const session = parseSessionToken(token);
-  return session?.userId ?? null;
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    const session = parseSessionToken(token);
+    return session?.userId ?? null;
+  } catch {
+    // Scripts / background jobs have no Next request store.
+    return null;
+  }
 }

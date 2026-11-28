@@ -36,9 +36,49 @@ function apiAuthFailure(status: 401 | 403) {
   )
 }
 
+function actionPasswordChangeRequired() {
+  return NextResponse.json(
+    { error: "password_change_required" },
+    { status: 403 },
+  )
+}
+
+/**
+ * Server-action gate (defense in depth — actions still call requireActor /
+ * assertSession; vitest audit enforces helpers).
+ *
+ * Unauthenticated actions always pass: login has no session, and logout must
+ * still clear a missing/expired cookie from any page URL. Action IDs are not
+ * path-bound, so we cannot safely require a session by pathname alone.
+ *
+ * Authenticated `mustChangePassword` sessions may only invoke actions from
+ * `/account/change-password` (or public paths). See `docs/authz-matrix.md`.
+ */
+async function handleServerAction(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const isPublic = matchesPath(pathname, PUBLIC_PATHS)
+  const isPasswordChange =
+    pathname === PASSWORD_CHANGE_PATH ||
+    pathname.startsWith(`${PASSWORD_CHANGE_PATH}/`)
+
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
+  const secret = process.env.AUTH_SECRET ?? ""
+  const session = await parseSessionTokenEdge(token, secret)
+
+  if (!session) {
+    return NextResponse.next()
+  }
+
+  if (session.mustChangePassword && !isPasswordChange && !isPublic) {
+    return actionPasswordChangeRequired()
+  }
+
+  return NextResponse.next()
+}
+
 export async function proxy(request: NextRequest) {
   if (isServerAction(request)) {
-    return NextResponse.next()
+    return handleServerAction(request)
   }
 
   const { pathname } = request.nextUrl

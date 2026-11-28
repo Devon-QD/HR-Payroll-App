@@ -33,11 +33,11 @@ export default async function StoredPayslipPage({
       ytd={result.ytd}
       ytdBreakdown={result.ytdBreakdown}
       projectedTaxYearPosition={result.projectedTaxYearPosition}
-      backHref={`/payroll/runs/${result.payRunId}/payslips`}
-      backLabel="Payslips"
+      nestUnderWorkspace
       printHref={`/payroll/runs/${result.payRunId}/payslips/${result.id}/print`}
+      pdfHref={`/payroll/runs/${result.payRunId}/payslips/${result.id}/pdf`}
       title={result.isPosted ? "Posted payslip" : "Draft payslip"}
-      description={`${result.payslip.employee.displayName} · ${result.periodName} · ${result.runNumber}`}
+      description={`${result.payslip.employee.displayName} · ${result.periodName}`}
       isOfficial={result.isPosted}
     />
   );

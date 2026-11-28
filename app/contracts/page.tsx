@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { FileSignature } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -13,8 +12,10 @@ import {
   HubAttentionStrip,
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { PageHeader } from "@/src/components/layout/page-header";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
+import { ContractsKanbanBoard } from "@/src/modules/hr/components/contracts-kanban-board";
 import { ExpiredContractsCleanupList } from "@/src/modules/hr/components/expired-contracts-cleanup-list";
 import { formatMoney, formatDisplayDate } from "@/src/lib/format";
 import {
@@ -23,12 +24,16 @@ import {
 } from "@/src/modules/hr/data/get-employment-contracts";
 import { requireContractViewAccess } from "@/src/modules/hr/data/require-people-access";
 import {
+  CONTRACTS_HEADER_ACTIONS_SLOT_CLASS,
+  CONTRACTS_SHELL_SIZE,
+} from "@/src/modules/hr/lib/contracts-shell";
+import {
   BOARD_MEMBER_UI,
   WorkforceCategory,
 } from "@/src/modules/hr/lib/workforce-category";
 
 export const metadata: Metadata = {
-  title: "Contract Monitoring",
+  title: "Contracts",
 };
 
 export const dynamic = "force-dynamic";
@@ -37,6 +42,7 @@ type ExpiringFilter = "30" | "60" | "90" | "none";
 type StatusFilter = "pending" | "signature" | "draft";
 type CategoryFilter = "EMPLOYEE" | "BOARD";
 type ViewFilter = "active" | "expired";
+type LayoutFilter = "list" | "board";
 
 type SearchParams = Promise<{
   expiring?: string;
@@ -44,6 +50,7 @@ type SearchParams = Promise<{
   status?: string;
   category?: string;
   view?: string;
+  layout?: string;
 }>;
 
 function label(value: string): string {
@@ -205,6 +212,7 @@ function contractsHref(params: {
   expiring?: ExpiringFilter | null;
   within?: 90 | null;
   status?: StatusFilter | null;
+  layout?: LayoutFilter | null;
 }): string {
   const query = new URLSearchParams();
   if (params.category) {
@@ -221,6 +229,9 @@ function contractsHref(params: {
   }
   if (params.status) {
     query.set("status", params.status);
+  }
+  if (params.layout === "board") {
+    query.set("layout", "board");
   }
   const encoded = query.toString();
   return encoded ? `/contracts?${encoded}` : "/contracts";
@@ -399,9 +410,13 @@ export default async function ContractsPage({
       ? params.status
       : null;
   const hasListFilter = Boolean(expiringFilter || withinDays || statusFilter);
+  const layoutFilter: LayoutFilter =
+    params.layout === "board" ? "board" : "list";
+  const isBoardLayout = layoutFilter === "board";
   const hrefBase = {
     category: categoryFilter,
     view: viewFilter,
+    layout: layoutFilter === "board" ? ("board" as const) : null,
   } as const;
 
   const categoryContracts = categoryFilter
@@ -475,6 +490,25 @@ export default async function ContractsPage({
             matchesWithinDays(contract.expiryCategory, withinDays),
           )
         : monitoredContracts;
+
+  /** Board pipeline: workflow queues + active + ended (same dashboard rows). */
+  const boardContracts =
+    isBoardLayout && !isExpiredView && !hasListFilter
+      ? categoryContracts.filter((contract) => {
+          if (
+            contract.status === "DRAFT" ||
+            contract.status === "PENDING_APPROVAL" ||
+            contract.status === "APPROVED" ||
+            contract.status === "AWAITING_SIGNATURE"
+          ) {
+            return true;
+          }
+          if (isActiveMonitoringContract(contract)) {
+            return true;
+          }
+          return isExpiredMonitoringContract(contract);
+        })
+      : filteredContracts;
 
   const watch90Count =
     summary.expiringWithin30Days +
@@ -581,22 +615,61 @@ export default async function ContractsPage({
     : [];
 
   return (
-    <PageShell size="xl">
-      <PeoplePageHeader
-        title="Contract Monitoring"
+    <PageShell size={CONTRACTS_SHELL_SIZE}>
+      <PageHeader
+        title="Contracts"
+        icon={FileSignature}
         description="Monitor current employment contracts, upcoming expirations and estimated gratuity exposure."
         actions={
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/contracts/workflow" />}
-          >
-            Workflow settings
-          </Button>
+          <div className={CONTRACTS_HEADER_ACTIONS_SLOT_CLASS}>
+            <OverflowMenu
+              label="Contracts actions"
+              items={[
+                {
+                  key: "workflow",
+                  label: "Workflow settings",
+                  href: "/contracts/workflow",
+                },
+              ]}
+            />
+          </div>
         }
       />
 
       <div className="flex flex-wrap items-center gap-3">
+        <div
+          role="tablist"
+          aria-label="List or board layout"
+          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
+        >
+          {(
+            [
+              { value: "list" as const, label: "List" },
+              { value: "board" as const, label: "Board" },
+            ] as const
+          ).map((segment) => {
+            const active = layoutFilter === segment.value;
+            return (
+              <Link
+                key={segment.value}
+                href={contractsHref({
+                  ...hrefBase,
+                  layout: segment.value === "board" ? "board" : null,
+                })}
+                role="tab"
+                aria-selected={active}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm",
+                  active
+                    ? "bg-background font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {segment.label}
+              </Link>
+            );
+          })}
+        </div>
         <div
           role="tablist"
           aria-label="Filter by active or expired contracts"
@@ -766,10 +839,16 @@ export default async function ContractsPage({
           <div className="flex items-center gap-2">
             <FileSignature className="size-4 text-muted-foreground" />
             <h2 className="text-sm font-semibold tracking-wide uppercase">
-              Contracts
+              {isExpiredView
+                ? "Expired contracts"
+                : isBoardLayout
+                  ? "Contract pipeline"
+                  : "Active contracts"}
             </h2>
             <span className="text-xs tabular-nums text-muted-foreground">
-              {filteredContracts.length}
+              {isBoardLayout && !isExpiredView
+                ? boardContracts.length
+                : filteredContracts.length}
             </span>
           </div>
           {!isExpiredView ? (
@@ -784,13 +863,19 @@ export default async function ContractsPage({
           ) : null}
         </div>
 
-        {isExpiredView ? (
+        {isBoardLayout && !isExpiredView ? (
+          <ContractsKanbanBoard
+            contracts={boardContracts}
+            canManage={canManageContracts}
+          />
+        ) : isExpiredView ? (
           <ExpiredContractsCleanupList
             contracts={expiredCleanupRows}
             canManage={canManageContracts}
             redirectTo={contractsHref({
               category: categoryFilter,
               view: "expired",
+              layout: layoutFilter === "board" ? "board" : null,
             })}
           />
         ) : filteredContracts.length === 0 ? (

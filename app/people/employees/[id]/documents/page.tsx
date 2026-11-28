@@ -1,16 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Plus, ScrollText } from "lucide-react";
+import { FileUp, PenLine } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { HubSectionNav } from "@/src/components/layout/hub-ui";
 import { PageAlert } from "@/src/components/ui/page-alert";
-import { CorrespondenceList } from "@/src/modules/hr/components/correspondence-list";
-import { EmployeeFileDocumentRow } from "@/src/modules/hr/components/employee-file-document-row";
+import {
+  EmployeeFileAttentionList,
+  EmployeeFileStatusBand,
+} from "@/src/modules/hr/components/employee-file-attention";
+import { EmployeeFileBulkUpload } from "@/src/modules/hr/components/employee-file-bulk-upload";
 import { EmployeeFileChecklist } from "@/src/modules/hr/components/employee-file-checklist";
-import { EmployeeFileExtrasList } from "@/src/modules/hr/components/employee-file-extras-list";
+import { EmployeeFileIndex } from "@/src/modules/hr/components/employee-file-index";
 import { EmployeeFileMoreActions } from "@/src/modules/hr/components/employee-file-more-actions";
 import { EmployeeFileUpdateRequestsList } from "@/src/modules/hr/components/employee-file-update-requests";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
@@ -21,9 +24,15 @@ import { getEmployeeFileExtras } from "@/src/modules/hr/data/get-employee-file-e
 import { getEmployeeFileUpdateRequests } from "@/src/modules/hr/data/get-employee-file-update-requests";
 import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
 import { resolveEmployeeCorrespondenceAccess } from "@/src/modules/hr/data/require-people-access";
-import { excludeChecklistLinkedCredentials } from "@/src/modules/hr/lib/employee-file-checklist";
+import { buildEmployeeFileAttention } from "@/src/modules/hr/lib/employee-file-attention";
+import {
+  credentialMatchesFacet,
+  letterMatchesFacet,
+  parseEmployeeFileFacet,
+  qualificationMatchesFacet,
+  trainingMatchesFacet,
+} from "@/src/modules/hr/lib/employee-file-index";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Employee File",
@@ -32,6 +41,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{
+  facet?: string;
   category?: string;
   status?: string;
   subType?: string;
@@ -67,18 +77,24 @@ export default async function EmployeeDocumentsPage({
     notFound();
   }
 
-  const filters = {
-    category: query.category,
-    status: query.status,
-    subType: query.subType,
-    overdueAck: query.overdueAck === "1",
-    expiringRetention: query.expiringRetention === "1",
-  };
+  // Legacy letter chips map onto the shared facet model.
+  const facetFromLegacy =
+    query.overdueAck === "1"
+      ? "needsAck"
+      : query.expiringRetention === "1"
+        ? "expiring"
+        : query.category === "POLICY"
+          ? "letters"
+          : undefined;
+  const facet = parseEmployeeFileFacet(query.facet ?? facetFromLegacy);
 
   const [list, extras, checklist, updateRequests] = await Promise.all([
     getEmployeeCorrespondenceList(id, {
       managerView: access.isManagerView,
-      filters: access.canManage ? filters : undefined,
+      filters:
+        access.canManage && query.category === "POLICY"
+          ? { category: "POLICY" }
+          : undefined,
     }),
     access.canManage || access.isManagerView
       ? getEmployeeFileExtras(id, {
@@ -101,64 +117,74 @@ export default async function EmployeeDocumentsPage({
 
   const employeeId = list.employee.id;
   const baseHref = `/people/employees/${employeeId}/documents`;
-  const otherCredentials = extras
-    ? excludeChecklistLinkedCredentials(extras.credentials, checklist?.items ?? [])
-    : [];
-  const uploadedFileItems =
-    checklist?.items.filter(
-      (item) =>
-        item.itemType !== "ACADEMIC_CERTIFICATES" &&
-        (item.status === "UPLOADED" || item.status === "SIGNED") &&
-        Boolean(item.downloadHref || item.linkedLabel),
-    ) ?? [];
-  const hasOtherRecords =
-    otherCredentials.length > 0 || (extras?.trainingRecords.length ?? 0) > 0;
-  const hasOnFileDocuments =
-    uploadedFileItems.length > 0 || hasOtherRecords;
-  const openRequests = updateRequests.filter((request) => request.status === "OPEN");
-  const missingItems =
-    checklist?.items.filter((item) => item.status === "MISSING") ?? [];
-  const awaitingItems =
-    checklist?.items.filter((item) => item.status === "PENDING") ?? [];
-  const letterFilter =
-    query.overdueAck === "1"
-      ? "overdueAck"
-      : query.expiringRetention === "1"
-        ? "expiringRetention"
-        : query.category === "POLICY"
-          ? "policy"
-          : "all";
+  const qualifications = extras?.qualifications ?? [];
+  const credentials = extras?.credentials ?? [];
+  const trainingRecords = extras?.trainingRecords ?? [];
+
+  const attention = buildEmployeeFileAttention({
+    employeeId,
+    checklist,
+    updateRequests,
+    letters: list.items,
+    credentials,
+    trainingRecords,
+    includeUpdateRequests: access.canManage,
+  });
+
+  const filteredLetters = list.items.filter((item) =>
+    letterMatchesFacet(item, facet),
+  );
+  const filteredQualifications = qualifications.filter((item) =>
+    qualificationMatchesFacet(item, facet),
+  );
+  const filteredCredentials = credentials.filter((item) =>
+    credentialMatchesFacet(item, facet),
+  );
+  const filteredTraining = trainingRecords.filter((item) =>
+    trainingMatchesFacet(item, facet),
+  );
+
+  const hasRecords =
+    qualifications.length > 0 ||
+    credentials.length > 0 ||
+    trainingRecords.length > 0;
+  const showRequired = Boolean(checklist || access.canManage);
 
   const jumpItems = [
-    { href: "#qualifications", label: "Qualifications" },
-    ...(hasOnFileDocuments
-      ? [{ href: "#on-file", label: "On file" }]
+    ...(!attention.isQuiet
+      ? [{ href: "#needs-attention", label: "Needs attention" }]
       : []),
-    { href: "#letters", label: "Letters" },
-    ...(checklist || access.canManage
-      ? [{ href: "#checklist", label: "Checklist" }]
+    ...(showRequired ? [{ href: "#required", label: "Required" }] : []),
+    ...(list.items.length > 0
+      ? [{ href: "#letters", label: "Letters" }]
       : []),
+    ...(hasRecords ? [{ href: "#records", label: "Records" }] : []),
   ];
 
   return (
     <EmployeeSectionChrome
       chrome={chrome}
       current="file"
-      title="Employee file"
-      description={`${list.employee.firstName} ${list.employee.lastName} · ${list.employee.employeeNumber}${
-        access.isManagerView ? " · Manager view" : ""
-      }`}
+      description={access.isManagerView ? "Manager view" : undefined}
       actions={
         access.canManage ? (
           <PageActionsEnd>
             <Button
               nativeButton={false}
+              variant="outline"
+              render={<Link href={`${baseHref}#upload`} />}
+            >
+              <FileUp />
+              Upload
+            </Button>
+            <Button
+              nativeButton={false}
               render={
-                <Link href={`/people/employees/${employeeId}/qualifications/new`} />
+                <Link href={`/people/employees/${employeeId}/documents/new`} />
               }
             >
-              <ScrollText />
-              Add qualification
+              <PenLine />
+              New letter
             </Button>
             <EmployeeFileMoreActions employeeId={employeeId} />
           </PageActionsEnd>
@@ -171,185 +197,88 @@ export default async function EmployeeDocumentsPage({
         </PageAlert>
       ) : null}
 
-      <HubSectionNav items={jumpItems} />
-
-      <div id="qualifications" className="scroll-mt-24">
-        <EmployeeFileExtrasList
-          qualifications={extras?.qualifications ?? []}
-          sections={["qualifications"]}
-          showEmptyQualifications
-          showConfidentialBadge={access.canManage}
-          qualificationEditHref={
-            access.canManage
-              ? (documentId) =>
-                  `/people/employees/${employeeId}/qualifications/${documentId}/edit`
-              : undefined
-          }
-          qualificationHeadingAction={
-            access.canManage ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                size="sm"
-                render={
-                  <Link
-                    href={`/people/employees/${employeeId}/qualifications/new`}
-                  />
+      <div className="space-y-6">
+        <EmployeeFileStatusBand
+          attention={attention}
+          completeness={
+            checklist
+              ? {
+                  completeCount: checklist.completeCount,
+                  totalCount: checklist.totalCount,
+                  percentComplete: checklist.percentComplete,
+                  isComplete: checklist.isComplete,
                 }
-              >
-                <Plus />
-                Add
-              </Button>
-            ) : null
+              : null
+          }
+        />
+
+        <HubSectionNav items={jumpItems} />
+
+        {!attention.isQuiet ? (
+          <EmployeeFileAttentionList items={attention.items} />
+        ) : null}
+
+        {showRequired ? (
+          <section
+            id="required"
+            className="scroll-mt-24 space-y-4 border-t border-border/60 pt-6"
+          >
+            {/* Legacy / Overview deep-links */}
+            <div id="checklist" className="sr-only" aria-hidden>
+              Checklist
+            </div>
+
+            {access.canManage ? (
+              <EmployeeFileUpdateRequestsList
+                requests={updateRequests}
+                canManage
+                employeeId={employeeId}
+                heading="Uploads to review"
+              />
+            ) : null}
+
+            {access.canManage && checklist ? (
+              <EmployeeFileBulkUpload
+                employeeId={employeeId}
+                slots={checklist.packSlots}
+                packName={checklist.pack?.name ?? null}
+                openOnHash
+                showTrigger={false}
+              />
+            ) : null}
+
+            {checklist ? (
+              <EmployeeFileChecklist
+                employeeId={employeeId}
+                checklist={checklist}
+                canManage={access.canManage}
+                readOnly={access.isManagerView}
+                heading={checklist.requiredLabel}
+                compact
+                showVisibilityBadge={access.canManage}
+              />
+            ) : null}
+          </section>
+        ) : null}
+
+        <EmployeeFileIndex
+          employeeId={employeeId}
+          baseHref={baseHref}
+          facet={facet}
+          letters={filteredLetters}
+          qualifications={filteredQualifications}
+          credentials={filteredCredentials}
+          trainingRecords={filteredTraining}
+          showConfidentialBadge={access.canManage}
+          canManage={access.canManage}
+          showFacetChips={access.canManage || access.isManagerView}
+          emptyMessage={
+            access.isManagerView
+              ? "No manager-visible letters or records match this filter."
+              : "Nothing matches this filter on the employee file."
           }
         />
       </div>
-
-      {hasOnFileDocuments ? (
-        <section id="on-file" className="scroll-mt-24 space-y-6">
-          {uploadedFileItems.length > 0 ? (
-            <div>
-              <h2 className="mb-2 text-sm font-semibold tracking-wide uppercase">
-                Uploaded documents
-              </h2>
-              <ul className="divide-y divide-border/70">
-                {uploadedFileItems.map((item) => (
-                  <li key={item.itemType} className="py-2">
-                    <EmployeeFileDocumentRow
-                      title={item.label}
-                      subtitle={item.linkedLabel}
-                      downloadHref={item.downloadHref}
-                      editHref={
-                        access.canManage && item.credentialId
-                          ? `/people/employees/${employeeId}/credentials/${item.credentialId}/edit`
-                          : access.canManage && item.qualificationDocumentId
-                            ? `/people/employees/${employeeId}/qualifications/${item.qualificationDocumentId}/edit`
-                            : item.correspondenceId
-                              ? `/people/employees/${employeeId}/documents/${item.correspondenceId}`
-                              : null
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {hasOtherRecords && extras ? (
-            <EmployeeFileExtrasList
-              credentials={otherCredentials}
-              trainingRecords={extras.trainingRecords}
-              showConfidentialBadge={access.canManage}
-              sections={["credentials", "training"]}
-              credentialEditHref={
-                access.canManage
-                  ? (credentialId) =>
-                      `/people/employees/${employeeId}/credentials/${credentialId}/edit`
-                  : undefined
-              }
-              trainingEditHref={
-                access.canManage
-                  ? (trainingId) =>
-                      `/people/employees/${employeeId}/training/${trainingId}/edit`
-                  : undefined
-              }
-            />
-          ) : null}
-        </section>
-      ) : null}
-
-      <section id="letters" className="scroll-mt-24">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
-              Letters
-            </h2>
-            <p className="text-xs text-muted-foreground">{list.items.length}</p>
-          </div>
-          {access.canManage ? (
-            <div className="flex flex-wrap gap-1.5 text-xs">
-              {(
-                [
-                  ["all", baseHref, "All"],
-                  ["overdueAck", `${baseHref}?overdueAck=1`, "Overdue ack"],
-                  [
-                    "expiringRetention",
-                    `${baseHref}?expiringRetention=1`,
-                    "Expiring",
-                  ],
-                  ["policy", `${baseHref}?category=POLICY`, "Policy"],
-                ] as const
-              ).map(([key, href, label]) => (
-                <Link
-                  key={key}
-                  href={href}
-                  className={cn(
-                    "rounded-md px-2 py-1",
-                    letterFilter === key
-                      ? "bg-muted font-medium"
-                      : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-                  )}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <CorrespondenceList
-          items={list.items}
-          itemHref={(correspondenceId) =>
-            `/people/employees/${employeeId}/documents/${correspondenceId}`
-          }
-          emptyMessage={
-            access.isManagerView
-              ? "No manager-visible letters have been shared for this employee."
-              : "No correspondence has been filed for this employee."
-          }
-          showConfidentialBadge={access.canManage}
-        />
-      </section>
-
-      {checklist || access.canManage ? (
-        <section
-          id="checklist"
-          className="scroll-mt-24 space-y-4 border-t border-border/60 pt-6"
-        >
-          <p className="text-xs text-muted-foreground">
-            {missingItems.length > 0
-              ? `${missingItems.length} still missing`
-              : awaitingItems.length > 0
-                ? `${awaitingItems.length} awaiting approval`
-                : checklist
-                  ? `${checklist.completeCount} of ${checklist.totalCount} complete`
-                  : "File checklist"}
-            {openRequests.length > 0
-              ? ` · ${openRequests.length} upload${openRequests.length === 1 ? "" : "s"} to review`
-              : ""}
-          </p>
-
-          {access.canManage ? (
-            <EmployeeFileUpdateRequestsList
-              requests={updateRequests}
-              canManage
-              employeeId={employeeId}
-              heading="Uploads to review"
-            />
-          ) : null}
-
-          {checklist ? (
-            <EmployeeFileChecklist
-              employeeId={employeeId}
-              checklist={checklist}
-              canManage={access.canManage}
-              readOnly={access.isManagerView}
-              heading="Checklist"
-              compact
-            />
-          ) : null}
-        </section>
-      ) : null}
     </EmployeeSectionChrome>
   );
 }

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
@@ -25,7 +26,7 @@ export function HubAttentionStrip({
   return (
     <div
       className={cn(
-        "rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground dark:text-warning",
+        "rounded-none border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground dark:text-warning",
         className,
       )}
     >
@@ -44,6 +45,7 @@ export function HubMetricTile({
   tone = "default",
   active = false,
   scroll = true,
+  density = "default",
 }: {
   href?: string;
   label: string;
@@ -57,7 +59,13 @@ export function HubMetricTile({
   /** Selected filter state (e.g. contract monitoring). */
   active?: boolean;
   scroll?: boolean;
+  /**
+   * `compact` — denser padding + `moneyValue` figure (dashboard KPI row).
+   * Default keeps hub/detail hero scale.
+   */
+  density?: "default" | "compact";
 }) {
+  const compact = density === "compact";
   const numericHot =
     emphasize &&
     typeof value === "number" &&
@@ -66,18 +74,6 @@ export function HubMetricTile({
     typeof value === "number" || typeof value === "string";
 
   const resolvedTone = numericHot ? "warning" : tone;
-  const iconToneClass =
-    resolvedTone === "success"
-      ? "bg-success/15 text-success"
-      : resolvedTone === "warning"
-        ? "bg-warning/15 text-warning-foreground dark:text-warning"
-        : resolvedTone === "danger"
-          ? "bg-destructive/15 text-destructive"
-          : resolvedTone === "info"
-            ? "bg-info/15 text-info-foreground dark:text-info"
-            : resolvedTone === "neutral"
-              ? "bg-muted text-muted-foreground"
-              : "bg-primary/10 text-primary";
   const valueToneClass =
     resolvedTone === "success"
       ? "text-success"
@@ -95,44 +91,52 @@ export function HubMetricTile({
           {isScalar ? (
             <p
               className={cn(
-                "mt-2 tabular-nums tracking-tight",
-                UI_TYPOGRAPHY.moneyHero,
+                compact ? "mt-1" : "mt-2",
+                "tabular-nums tracking-tight",
+                compact ? UI_TYPOGRAPHY.moneyValue : UI_TYPOGRAPHY.moneyHero,
                 valueToneClass,
               )}
             >
               {value}
             </p>
           ) : (
-            <div className="mt-2">{value}</div>
+            <div className={compact ? "mt-1" : "mt-2"}>{value}</div>
           )}
         </div>
         {Icon ? (
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
-              iconToneClass,
+              "nx-icon-badge",
+              compact ? "size-8" : "size-9",
             )}
+            data-tone={resolvedTone}
           >
             <Icon className="size-4" aria-hidden />
           </span>
         ) : null}
       </div>
       {hint ? (
-        <p className="mt-3 text-xs text-muted-foreground">{hint}</p>
+        <p
+          className={cn(
+            "text-xs text-muted-foreground",
+            compact ? "mt-1.5" : "mt-3",
+          )}
+        >
+          {hint}
+        </p>
       ) : null}
     </>
   );
 
   const className = cn(
-    "flex h-full min-w-0 flex-col rounded-xl p-4",
+    "flex h-full min-w-0 flex-col rounded-none",
+    compact ? "p-3" : "p-4",
     UI_ELEVATION.surface,
     href
       ? cn(
           UI_MOTION.interactive,
           "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          active
-            ? "border-primary/30 bg-primary/5"
-            : "hover:border-border hover:bg-muted/30",
+          active ? "bg-muted/40" : "hover:bg-muted/20",
         )
       : null,
   );
@@ -175,7 +179,7 @@ export function HubSectionNav({
             <a
               href={item.href}
               className={cn(
-                "inline-flex rounded-md px-2.5 py-1.5 text-xs font-medium",
+                "inline-flex rounded-none px-2.5 py-1.5 text-xs font-medium",
                 UI_MOTION.control,
                 UI_MOTION.tabIdle,
               )}
@@ -224,19 +228,23 @@ export function HubMetricGrid({
 
 export function HubEmptyState({
   message,
+  action,
   className,
 }: {
   message: string;
+  /** Primary CTA under the empty copy (Button / Link). */
+  action?: ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-dashed border-border/80 px-4 py-8 text-center",
+        "rounded-none border border-dashed border-border/80 px-4 py-8 text-center",
         className,
       )}
     >
       <p className="text-sm text-muted-foreground">{message}</p>
+      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>
   );
 }
@@ -244,12 +252,16 @@ export function HubEmptyState({
 export function HubPanel({
   children,
   className,
+  ...props
 }: {
   children: ReactNode;
   className?: string;
-}) {
+} & Omit<ComponentPropsWithoutRef<"section">, "children" | "className">) {
   return (
-    <section className={cn("rounded-xl p-4", UI_ELEVATION.surface, className)}>
+    <section
+      className={cn("rounded-none p-4", UI_ELEVATION.surface, className)}
+      {...props}
+    >
       {children}
     </section>
   );
@@ -331,14 +343,14 @@ export function HubShortcutLink({
     <Link
       href={href}
       className={cn(
-        "group flex items-start gap-3 rounded-xl p-3.5",
+        "group flex items-start gap-3 rounded-none p-3.5",
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
-        "hover:border-border hover:bg-muted/30",
+        "hover:bg-muted/20",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <span className="nx-icon-badge size-9" data-tone="default">
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
@@ -389,10 +401,10 @@ export function DirectoryListCard({
     <Link
       href={href}
       className={cn(
-        "flex items-start gap-3 rounded-xl p-4",
+        "flex items-start gap-3 rounded-none p-4",
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
-        "hover:border-border hover:bg-muted/30",
+        "hover:bg-muted/20",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "min-h-14 touch-manipulation",
       )}

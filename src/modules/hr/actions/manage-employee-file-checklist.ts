@@ -13,9 +13,13 @@ import {
   supportsCredentialUpload,
 } from "@/src/modules/hr/lib/employee-file-checklist";
 import {
-  deleteEmployeeFileAttachment,
-  storeEmployeeFileAttachment,
-} from "@/src/modules/hr/lib/store-employee-file-attachment";
+  EMPLOYEE_FILE_FROZEN_MESSAGE,
+  isEmployeeFileFrozen,
+} from "@/src/modules/hr/lib/employee-file-editable";
+import {
+  storeVersionedEmployeeFileAttachment,
+  versionedAttachmentUpdateData,
+} from "@/src/modules/hr/lib/store-versioned-employee-file-attachment";
 
 export type ChecklistActionState = {
   status: "idle" | "error" | "success";
@@ -60,11 +64,16 @@ async function requireManageEmployee(employeeId: string) {
       firstName: true,
       lastName: true,
       employeeNumber: true,
+      fileFrozenAt: true,
     },
   });
 
   if (!employee) {
     return { ok: false as const, message: "Employee not found." };
+  }
+
+  if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
+    return { ok: false as const, message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   return { ok: true as const, userId: actor.actor.userId, employee };
@@ -222,7 +231,6 @@ export async function uploadChecklistCredentialDocument(
 
   await getAuditRequestMetadata(formData);
   const credentialName = checklistCredentialDefaultName(itemType);
-  let previousCredentialStorageKey: string | null = null;
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -238,16 +246,32 @@ export async function uploadChecklistCredentialDocument(
         });
 
       let credentialId = existingChecklist?.credentialId ?? null;
+      let previousStoredFileId: string | null = null;
+      let previousStorageKey: string | null = null;
+      let previousFileName: string | null = null;
+      let previousMimeType: string | null = null;
+      let previousFileSize: number | null = null;
 
       if (credentialId) {
         const existing = await transaction.employeeCredential.findFirst({
           where: { id: credentialId, employeeId: access.employee.id },
-          select: { id: true, storageKey: true },
+          select: {
+            id: true,
+            storageKey: true,
+            fileName: true,
+            mimeType: true,
+            fileSize: true,
+            storedFileId: true,
+          },
         });
         if (!existing) {
           credentialId = null;
         } else {
-          previousCredentialStorageKey = existing.storageKey;
+          previousStoredFileId = existing.storedFileId;
+          previousStorageKey = existing.storageKey;
+          previousFileName = existing.fileName;
+          previousMimeType = existing.mimeType;
+          previousFileSize = existing.fileSize;
         }
       }
 
@@ -257,9 +281,23 @@ export async function uploadChecklistCredentialDocument(
             employeeId: access.employee.id,
             name: credentialName,
           },
-          select: { id: true },
+          select: {
+            id: true,
+            storageKey: true,
+            fileName: true,
+            mimeType: true,
+            fileSize: true,
+            storedFileId: true,
+          },
         });
-        credentialId = namedMatch?.id ?? null;
+        if (namedMatch) {
+          credentialId = namedMatch.id;
+          previousStoredFileId = namedMatch.storedFileId;
+          previousStorageKey = namedMatch.storageKey;
+          previousFileName = namedMatch.fileName;
+          previousMimeType = namedMatch.mimeType;
+          previousFileSize = namedMatch.fileSize;
+        }
       }
 
       if (!credentialId) {
@@ -275,21 +313,26 @@ export async function uploadChecklistCredentialDocument(
         credentialId = created.id;
       }
 
-      const stored = await storeEmployeeFileAttachment({
-        employee: access.employee,
-        recordType: "credentials",
-        recordId: credentialId,
-        file: attachmentFile,
-      });
+      const stored = await storeVersionedEmployeeFileAttachment(
+        {
+          organizationId: access.employee.organizationId,
+          employee: access.employee,
+          recordType: "credentials",
+          recordId: credentialId,
+          file: attachmentFile,
+          uploadedByUserId: access.userId,
+          previousStoredFileId,
+          previousStorageKey,
+          previousFileName,
+          previousMimeType,
+          previousFileSize,
+        },
+        transaction,
+      );
 
       await transaction.employeeCredential.update({
         where: { id: credentialId },
-        data: {
-          fileName: stored.fileName,
-          storageKey: stored.storageKey,
-          mimeType: stored.mimeType,
-          fileSize: stored.fileSize,
-        },
+        data: versionedAttachmentUpdateData(stored),
       });
 
       await transaction.employeeFileChecklistItem.upsert({
@@ -319,10 +362,6 @@ export async function uploadChecklistCredentialDocument(
       message:
         error instanceof Error ? error.message : "Unable to upload document.",
     };
-  }
-
-  if (previousCredentialStorageKey) {
-    await deleteEmployeeFileAttachment(previousCredentialStorageKey);
   }
 
   revalidateChecklistPaths(employeeId);
@@ -373,35 +412,39 @@ export async function uploadChecklistDirectAttachment(
       },
     });
 
-    const previousStorageKey = (
-      await prisma.employeeFileChecklistItem.findUnique({
-        where: { id: row.id },
-        select: { storageKey: true },
-      })
-    )?.storageKey;
+    const previous = await prisma.employeeFileChecklistItem.findUnique({
+      where: { id: row.id },
+      select: {
+        storageKey: true,
+        fileName: true,
+        mimeType: true,
+        fileSize: true,
+        storedFileId: true,
+      },
+    });
 
-    const stored = await storeEmployeeFileAttachment({
+    const stored = await storeVersionedEmployeeFileAttachment({
+      organizationId: access.employee.organizationId,
       employee: access.employee,
       recordType: "checklist",
       recordId: row.id,
       file: attachmentFile,
+      uploadedByUserId: access.userId,
+      previousStoredFileId: previous?.storedFileId,
+      previousStorageKey: previous?.storageKey,
+      previousFileName: previous?.fileName,
+      previousMimeType: previous?.mimeType,
+      previousFileSize: previous?.fileSize,
     });
 
     await prisma.employeeFileChecklistItem.update({
       where: { id: row.id },
       data: {
-        fileName: stored.fileName,
-        storageKey: stored.storageKey,
-        mimeType: stored.mimeType,
-        fileSize: stored.fileSize,
+        ...versionedAttachmentUpdateData(stored),
         assumptionOfDutySignedAt: new Date(),
         assumptionOfDutyConfirmedByUserId: access.userId,
       },
     });
-
-    if (previousStorageKey) {
-      await deleteEmployeeFileAttachment(previousStorageKey);
-    }
   } catch (error) {
     return {
       status: "error",

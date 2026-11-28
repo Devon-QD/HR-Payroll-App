@@ -16,25 +16,47 @@ export type EmployeeEntityTab = {
   current: boolean;
 };
 
+export type EmployeeEntityTabModel = {
+  /** Primary strip: Overview · Contracts · File · Assets · Payroll */
+  primary: EmployeeEntityTab[];
+  /**
+   * More overflow — Job description + Appraisals stay on dedicated routes
+   * so chrome keeps an active state without crowding the strip.
+   */
+  more: EmployeeEntityTab[];
+};
+
+const MORE_TAB_IDS: ReadonlySet<EmployeeEntityTabId> = new Set([
+  "job-description",
+  "appraisals",
+]);
+
 /**
- * Sibling navigation for an employee record and its linked sections.
+ * Shared HR employee workspace tabs (capability / feature gated).
+ * Job description + Appraisals live in More — not the primary strip.
  */
 export function employeeEntityTabs(input: {
   employeeId: string;
   current: EmployeeEntityTabId;
   workforceCategory?: string | null;
-  /** Full EMPLOYEE category — appraisals / job description apply. */
+  /** Full EMPLOYEE category — used for file checklist / JD / appraisals eligibility. */
   isFullEmployee?: boolean;
-}): EmployeeEntityTab[] {
+  /** When false, hide the Assets tab (module feature off). */
+  assetsEnabled?: boolean;
+  /** When false, hide the Payroll tab (module feature off). */
+  payrollEnabled?: boolean;
+}): EmployeeEntityTabModel {
   const base = `/people/employees/${input.employeeId}`;
   const showFile = requiresEmployeeFile(input.workforceCategory);
-  const isFullEmployee = input.isFullEmployee ?? showFile;
+  const assetsEnabled = input.assetsEnabled ?? true;
+  const payrollEnabled = input.payrollEnabled ?? true;
+  const fullEmployee = input.isFullEmployee ?? false;
 
-  const tabs: EmployeeEntityTab[] = [
+  const primary: EmployeeEntityTab[] = [
     {
       id: "profile",
       href: base,
-      label: "Profile",
+      label: "Overview",
       current: input.current === "profile",
     },
     {
@@ -46,7 +68,7 @@ export function employeeEntityTabs(input: {
   ];
 
   if (showFile) {
-    tabs.push({
+    primary.push({
       id: "file",
       href: `${base}/documents`,
       label: "Employee file",
@@ -54,37 +76,48 @@ export function employeeEntityTabs(input: {
     });
   }
 
-  if (isFullEmployee) {
-    tabs.push(
-      {
-        id: "job-description",
-        href: `${base}/job-description`,
-        label: "Job description",
-        current: input.current === "job-description",
-      },
-      {
-        id: "appraisals",
-        href: `${base}/appraisals`,
-        label: "Appraisals",
-        current: input.current === "appraisals",
-      },
-    );
-  }
-
-  tabs.push(
-    {
+  if (assetsEnabled) {
+    primary.push({
       id: "assets",
       href: `${base}/assets`,
       label: "Assets",
       current: input.current === "assets",
-    },
-    {
+    });
+  }
+
+  if (payrollEnabled) {
+    primary.push({
       id: "payroll",
       href: `/payroll/employees/${input.employeeId}`,
       label: "Payroll",
       current: input.current === "payroll",
-    },
-  );
+    });
+  }
 
-  return tabs;
+  const more: EmployeeEntityTab[] = [];
+  if (fullEmployee || showFile) {
+    more.push({
+      id: "job-description",
+      href: `${base}/job-description`,
+      label: "Job description",
+      current: input.current === "job-description",
+    });
+  }
+  if (fullEmployee) {
+    more.push({
+      id: "appraisals",
+      href: `${base}/appraisals`,
+      label: "Appraisals",
+      current: input.current === "appraisals",
+    });
+  }
+
+  return { primary, more };
+}
+
+/** True when `current` is a More-overflow destination (JD / appraisals). */
+export function isEmployeeEntityMoreTab(
+  current: EmployeeEntityTabId,
+): boolean {
+  return MORE_TAB_IDS.has(current);
 }

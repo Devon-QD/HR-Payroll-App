@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { ThemeProvider } from "@wrksz/themes/next";
+import { Geist_Mono, Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeProvider, getTheme } from "@wrksz/themes/next";
 
+import { cn } from "@/lib/utils";
+import { OrgBranding } from "@/src/components/layout/org-branding";
 import { appConfig } from "@/src/config/app.config";
 import { AppProviders } from "@/src/core/providers/app-providers";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
 
 import "./globals.css";
 
-const geistSans = Geist({
+// Variable fonts — omit `weight` (arrays break Turbopack: "exactly one entry").
+const manrope = Manrope({
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,13 +48,29 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const { user, capabilities, chrome } = await getSessionContext();
+  const [{ user, capabilities, chrome }, themePreference] = await Promise.all([
+    getSessionContext(),
+    getTheme({ defaultTheme: "system" }),
+  ]);
+
+  // Cookie-backed light/dark can be applied on the server to avoid FOUC.
+  // "system" stays unresolved here; the blocking theme script handles it.
+  const themeClass =
+    themePreference === "light" || themePreference === "dark"
+      ? themePreference
+      : undefined;
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${plusJakarta.variable} h-full antialiased`}
+      className={cn(
+        manrope.variable,
+        geistMono.variable,
+        plusJakarta.variable,
+        "h-full antialiased",
+        themeClass,
+      )}
     >
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider
@@ -57,7 +78,12 @@ export default async function RootLayout({
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          // Hybrid: cookie for SSR/zero-flash + localStorage fallback for
+          // preferences set before cookie storage was enabled.
+          storage="hybrid"
+          storageKey="theme"
         >
+          <OrgBranding accentHex={chrome.brandAccent} />
           <AppProviders
             user={user}
             chrome={chrome}

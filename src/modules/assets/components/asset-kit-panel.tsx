@@ -22,7 +22,13 @@ const initialState: AssetFormState = {
   message: "",
 };
 
-function KitMemberLine({ member }: { member: AssetKitMember }) {
+function KitMemberLine({
+  member,
+  detailBasePath,
+}: {
+  member: AssetKitMember;
+  detailBasePath: string;
+}) {
   const model = [member.manufacturer, member.modelName]
     .filter(Boolean)
     .join(" ");
@@ -30,7 +36,7 @@ function KitMemberLine({ member }: { member: AssetKitMember }) {
     <div className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
       <div>
         <Link
-          href={`/assets/${member.id}`}
+          href={`${detailBasePath}/${member.id}`}
           className="font-medium underline-offset-2 hover:underline"
         >
           {member.assetNumber}
@@ -54,12 +60,14 @@ export function AssetKitPanel({
   childAssets,
   pairableChildren,
   canManage,
+  detailBasePath = "/assets",
 }: {
   assetId: string;
   parentAsset: AssetKitMember | null;
   childAssets: AssetKitMember[];
   pairableChildren: AssetPairOption[];
   canManage: boolean;
+  detailBasePath?: string;
 }) {
   const [pairOpen, setPairOpen] = useState(false);
   const [pairState, pairAction, pairPending] = useActionState(
@@ -94,7 +102,7 @@ export function AssetKitPanel({
             Parent
           </p>
           <Link
-            href={`/assets/${parentAsset.id}`}
+            href={`${detailBasePath}/${parentAsset.id}`}
             className="text-sm font-medium underline-offset-2 hover:underline"
           >
             {kitLabel(parentAsset)}
@@ -128,7 +136,7 @@ export function AssetKitPanel({
               key={child.id}
               className="flex items-start justify-between gap-3 px-4"
             >
-              <KitMemberLine member={child} />
+              <KitMemberLine member={child} detailBasePath={detailBasePath} />
               {canManage ? (
                 <form action={unpairAction} className="shrink-0 py-2">
                   <input type="hidden" name="childAssetId" value={child.id} />

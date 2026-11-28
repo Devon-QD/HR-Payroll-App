@@ -24,3 +24,15 @@ export const severityAccentClass: Record<Severity, string> = {
   error: "text-destructive",
   critical: "text-rose-700 dark:text-rose-400",
 };
+
+/** Maps severity → `.nx-icon-badge` data-tone. */
+export const severityBadgeTone: Record<
+  Severity,
+  "success" | "info" | "warning" | "danger" | "neutral"
+> = {
+  success: "success",
+  information: "info",
+  warning: "warning",
+  error: "danger",
+  critical: "danger",
+};

@@ -1,34 +1,34 @@
 /**
  * Workforce Hub typography conventions.
  *
- * Page title — PageHeader / PeoplePageHeader h1: Plus Jakarta Sans
- * Page description — shared subtitle under the title
- * Entity title — detail hero name under PageHeader
- * Section heading — in-page section titles: uppercase body sans
- * Field label — form labels: text-sm font-medium
- * Field hint — helper copy under inputs: text-xs text-muted-foreground
- * Field error — validation messages: text-xs text-destructive
- * Meta label — stat / metadata captions: text-xs text-muted-foreground
- * Auth hero — login / change-password: same size as PageHeader
+ * Body: Manrope (500+) · Headings: Plus Jakarta Sans (600+)
+ * Base ~16px; labels/nav lean semibold for readability.
+ * Page identity row: compact `[code] [name] / [section]` — never stack a
+ * second bold page title under that row.
  */
 export const UI_TYPOGRAPHY = {
+  /** Compact identity / page title — prefer code+section row when available. */
   pageTitle:
-    "font-heading text-2xl font-semibold tracking-tight text-foreground",
-  pageDescription: "max-w-2xl text-sm text-muted-foreground",
+    "font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl",
+  /** Identity-row h1 — slightly denser than standalone page titles. */
+  identityTitle:
+    "font-heading text-[1.0625rem] font-semibold tracking-tight text-foreground sm:text-lg",
+  pageDescription: "max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground",
   entityTitle:
     "font-heading text-xl font-semibold tracking-tight text-foreground",
   sectionHeading:
-    "text-sm font-semibold tracking-wide uppercase text-foreground",
-  fieldLabel: "text-sm font-medium",
-  fieldHint: "text-xs text-muted-foreground",
-  fieldError: "text-xs text-destructive",
-  metaLabel: "text-xs text-muted-foreground",
+    "text-[0.8125rem] font-semibold tracking-[0.06em] uppercase text-foreground",
+  fieldLabel: "text-[0.9375rem] font-semibold tracking-tight text-foreground",
+  fieldHint: "text-sm leading-snug text-muted-foreground",
+  fieldError: "text-sm leading-snug text-destructive",
+  metaLabel: "text-sm font-medium text-muted-foreground",
   authHero:
-    "font-heading text-2xl font-semibold tracking-tight text-foreground",
+    "font-heading text-3xl font-bold tracking-tight text-foreground",
   /** KPI / money figures on detail pages. */
-  moneyValue: "text-lg font-semibold tabular-nums tracking-tight text-foreground",
+  moneyValue:
+    "text-xl font-semibold tabular-nums tracking-tight text-foreground",
   moneyHero:
-    "font-heading text-xl font-semibold tabular-nums tracking-tight text-foreground",
+    "font-heading text-2xl font-semibold tabular-nums tracking-tight text-foreground",
 } as const;
 
 /**
@@ -38,26 +38,24 @@ export const UI_TYPOGRAPHY = {
  */
 export const UI_SURFACE = {
   appHeader:
-    "border-b border-border/60 bg-background/90 supports-backdrop-filter:bg-background/75 backdrop-blur",
+    "border-b border-border/60 bg-card/70 supports-backdrop-filter:bg-card/60 backdrop-blur-xl",
   /**
-   * Main content canvas behind PageShell — soft primary wash, not a flat slab.
+   * Main content canvas behind PageShell — flat canvas (no blue wash).
    * Applied on the AppShell content region (not the sidebar).
    */
   contentCanvas: "ui-content-canvas",
   /** Page title row — breathing room without a hard band border. */
   pageHeaderBand: "pb-1",
   /**
-   * Title block accent — primary wash + left bar.
-   * Pair with `group/page-header` on the parent for icon hover.
+   * @deprecated Left accent bars removed — no-op kept for callers.
    */
-  pageTitleAccent:
-    "rounded-r-md border-l-[3px] border-primary bg-primary/5 py-2 pl-3 pr-3",
+  pageTitleAccent: "",
   /**
    * Sticky entity strip under the app header (top-14).
    * Keeps run/employee identity visible while scrolling long pages.
    */
   stickyEntityContext:
-    "sticky top-14 z-10 -mx-4 border-b border-border/50 bg-background/90 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-background/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
+    "sticky top-14 z-10 -mx-4 border-b border-border/50 bg-card/80 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-card/70 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
   /** Soft list / inbox frames (no outer border-y). */
   listFrame: "divide-y divide-border/70",
   /** Compact directory rows (desktop-friendly density). */
@@ -106,7 +104,7 @@ export const UI_MOTION = {
   iconHover:
     "text-primary transition-colors transition-transform duration-200 ease-out group-hover/page-header:scale-105 group-hover/page-header:text-primary motion-reduce:group-hover/page-header:scale-100",
   backLink:
-    "inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-200 ease-out hover:text-primary",
+    "inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors duration-200 ease-out hover:text-primary",
   /** Soft page enter — keep under ~200ms; pair with PageTransition. */
   pageEnter:
     "animate-in fade-in-0 slide-in-from-bottom-1 duration-200 fill-mode-both ease-out motion-reduce:animate-none",

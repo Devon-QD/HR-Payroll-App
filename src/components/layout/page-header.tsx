@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { ChevronLeft, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { PageActions } from "@/src/components/layout/page-actions";
-import { UI_MOTION, UI_SURFACE, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
+import {
+  PageBreadcrumbs,
+  type PageCrumb,
+} from "@/src/components/page-breadcrumbs";
+import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 
 export {
   FormPageActions,
@@ -13,24 +17,37 @@ export {
   PageActionsStart,
 } from "@/src/components/layout/page-actions";
 
+export type { PageCrumb };
+
 type PageHeaderProps = {
   title: string;
   description?: string;
   /**
-   * Parent navigation — always top-left above the title (chevron link).
-   * Use on nested list → detail → edit flows. Prefer this over ArrowLeft
-   * buttons in the actions slot or footer Back links.
+   * Compact identity row: `[code] [name] / [section]`.
+   * When `code` + `section` are set, renders the one-line workspace header
+   * instead of a stacked bold title.
+   */
+  code?: string;
+  section?: string;
+  /** Status / health cluster on the right of the identity row. */
+  status?: ReactNode;
+  /**
+   * Parent navigation — themed frosted back + crumbs on sub-pages.
    */
   backHref?: string;
   backLabel?: string;
-  /** Lucide icon beside the title (same visual language as sidebar). */
+  crumbs?: PageCrumb[];
+  /** Lucide icon beside the title (legacy pages without code/section). */
   icon?: LucideIcon;
   /** Optional badge beside the title (e.g. position). */
   badge?: ReactNode;
   /**
-   * Optional role/identity wash on the full header band (e.g. employee
-   * leadership gradient). When set, the default title left-bar accent is
-   * skipped so color lives on the band instead.
+   * Initials (or custom node) for People/Me identity avatars.
+   * Photo upload can replace this later — slot is ready.
+   */
+  avatar?: ReactNode | string;
+  /**
+   * @deprecated Left accent bar removed — kept so callers compile; ignored.
    */
   titleAccentClassName?: string;
   /**
@@ -41,54 +58,118 @@ type PageHeaderProps = {
   className?: string;
 };
 
+function IdentityAvatar({ avatar }: { avatar: ReactNode | string }) {
+  if (typeof avatar !== "string") {
+    return <>{avatar}</>;
+  }
+  return (
+    <Avatar size="sm" className="shrink-0" aria-hidden>
+      <AvatarFallback className="text-[0.65rem] font-semibold tracking-wide">
+        {avatar}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
 export function PageHeader({
   title,
   description,
+  code,
+  section,
+  status,
   backHref,
   backLabel = "Back",
+  crumbs,
   icon: Icon,
   badge,
-  titleAccentClassName,
+  avatar,
   actions,
   className,
 }: PageHeaderProps) {
+  const useIdentityRow = Boolean(code || section);
+  const themedNav =
+    backHref || (crumbs && crumbs.length > 0) ? (
+      <PageBreadcrumbs
+        backHref={backHref}
+        backLabel={backLabel}
+        crumbs={crumbs}
+      />
+    ) : null;
+
   return (
     <div
       data-slot="page-header"
-      className={cn(
-        "group/page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
-        UI_SURFACE.pageHeaderBand,
-        titleAccentClassName,
-        className,
-      )}
+      className={cn("group/page-header flex flex-col gap-2", className)}
     >
-      <div
-        className={cn(
-          "min-w-0 space-y-1.5",
-          !titleAccentClassName && UI_SURFACE.pageTitleAccent,
-        )}
-      >
-        {backHref ? (
-          <Link href={backHref} className={UI_MOTION.backLink}>
-            <ChevronLeft className="size-3.5" aria-hidden />
-            {backLabel}
-          </Link>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {Icon ? (
-            <Icon
-              className={cn("size-5 shrink-0", UI_MOTION.iconHover)}
-              aria-hidden
-            />
-          ) : null}
-          <h1 className={UI_TYPOGRAPHY.pageTitle}>{title}</h1>
-          {badge}
+      {themedNav}
+
+      {useIdentityRow ? (
+        <div className="grid grid-cols-1 items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <h1
+            className={cn(
+              "flex min-w-0 items-center gap-2.5",
+              UI_TYPOGRAPHY.identityTitle,
+            )}
+          >
+            {avatar != null ? <IdentityAvatar avatar={avatar} /> : null}
+            {code ? (
+              <span
+                data-slot="page-code"
+                className="text-muted-foreground font-mono text-xs font-semibold tracking-tight sm:text-[0.8125rem]"
+              >
+                {code}
+              </span>
+            ) : null}
+            <span data-slot="page-header-name" className="min-w-0 truncate">
+              {title}
+            </span>
+            {section ? (
+              <>
+                <span
+                  className="text-muted-foreground/40 font-normal"
+                  aria-hidden
+                >
+                  /
+                </span>
+                <span
+                  data-slot="page-section"
+                  className="text-muted-foreground shrink-0 text-[0.9375rem] font-semibold"
+                >
+                  {section}
+                </span>
+              </>
+            ) : null}
+            {badge}
+          </h1>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {status}
+            {actions != null ? <PageActions>{actions}</PageActions> : null}
+          </div>
         </div>
-        {description ? (
-          <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
-        ) : null}
-      </div>
-      {actions != null ? <PageActions>{actions}</PageActions> : null}
+      ) : (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {Icon ? (
+                <Icon
+                  className={cn("size-5 shrink-0", UI_MOTION.iconHover)}
+                  aria-hidden
+                />
+              ) : null}
+              <h1 className={UI_TYPOGRAPHY.pageTitle}>{title}</h1>
+              {badge}
+            </div>
+            {description ? (
+              <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
+            ) : null}
+          </div>
+          {actions != null ? <PageActions>{actions}</PageActions> : null}
+        </div>
+      )}
+
+      {useIdentityRow && description ? (
+        <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
+      ) : null}
     </div>
   );
 }

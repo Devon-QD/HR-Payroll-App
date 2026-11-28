@@ -1,16 +1,38 @@
-import { CircleCheck, Download, FileText, MessageSquareText } from "lucide-react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import {
+  CalendarDays,
+  ChevronRight,
+  CircleCheck,
+  ClipboardList,
+  Download,
+  FileText,
+  GitBranch,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { SectionHeading } from "@/src/components/ui/section-heading";
+import { ListFrame, PageSection } from "@/src/components/layout/page-section";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
+import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
+import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
+import { cn } from "@/lib/utils";
 import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowledge-form";
+import { LeaveApproverDecisionPanel } from "@/src/modules/hr/components/leave-approver-decision-panel";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecycle-actions";
+import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
+import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import {
+  PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
+  PEOPLE_SHELL_SIZE,
+} from "@/src/modules/hr/lib/people-shell";
 
 function label(value: string): string {
   return value
@@ -50,131 +72,598 @@ function formatFileSize(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function Fact({
+  labelText,
+  value,
+  hint,
+}: {
+  labelText: string;
+  value: ReactNode;
+  hint?: ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        {labelText}
+      </p>
+      <div className="mt-1 text-sm font-medium leading-snug">{value}</div>
+      {hint ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+type PipelineItem = {
+  key: string;
+  title: string;
+  meta: string | null;
+  comment: string | null;
+  status: string;
+  at: string | null;
+};
+
+function buildPipeline(request: LeaveRequestDetail): PipelineItem[] {
+  const items: PipelineItem[] = [];
+
+  for (const item of request.acknowledgements) {
+    items.push({
+      key: `ack-${item.id}`,
+      title:
+        item.acknowledgerName ??
+        item.positionTitle ??
+        "Leave acknowledgement",
+      meta: item.positionTitle,
+      comment: item.comment,
+      status: item.status,
+      at: item.acknowledgedAt,
+    });
+  }
+
+  for (const step of request.approvalSteps) {
+    const isHrStep =
+      step.stepNumber > 1 &&
+      !step.approverName &&
+      !step.approverPositionTitle;
+    items.push({
+      key: `step-${step.id}`,
+      title: isHrStep
+        ? "HR confirmation"
+        : (step.approverName ??
+          step.approverPositionTitle ??
+          `Step ${step.stepNumber}`),
+      meta: isHrStep
+        ? "Anyone with leave management access"
+        : [step.approverName ? step.approverPositionTitle : null, step.approverEmail]
+            .filter(Boolean)
+            .join(" · ") || "Approver",
+      comment: step.decisionComment,
+      status: step.status,
+      at: step.decidedAt,
+    });
+  }
+
+  return items;
+}
+
+function pipelineStepTone(status: string): string {
+  const normalized = status.toUpperCase();
+  if (
+    normalized === "APPROVED" ||
+    normalized === "ACKNOWLEDGED" ||
+    normalized === "COMPLETED"
+  ) {
+    return "border-success/40 bg-success/10 text-success";
+  }
+  if (
+    normalized === "REJECTED" ||
+    normalized === "CANCELLED" ||
+    normalized === "WITHDRAWN"
+  ) {
+    return "border-destructive/40 bg-destructive/10 text-destructive";
+  }
+  if (normalized === "PENDING" || normalized === "IN_PROGRESS") {
+    return "border-primary/30 bg-primary/10 text-primary";
+  }
+  return "border-border/60 bg-muted/40 text-muted-foreground";
+}
+
+function resolveNextAction(args: {
+  request: LeaveRequestDetail;
+  pipeline: PipelineItem[];
+  needsAction: boolean;
+}): { title: string; detail: string } {
+  const { request, pipeline, needsAction } = args;
+  const pending = pipeline.find(
+    (item) => item.status.toUpperCase() === "PENDING",
+  );
+  const status = request.status.toUpperCase();
+
+  if (needsAction) {
+    if (request.canAcknowledge && request.canDecide) {
+      return {
+        title: "Your action required",
+        detail: "Acknowledge, then decide on this request.",
+      };
+    }
+    if (request.canAcknowledge) {
+      return {
+        title: "Your acknowledgement needed",
+        detail: pending
+          ? `Waiting on you as ${pending.title}.`
+          : "Confirm you have seen this request.",
+      };
+    }
+    return {
+      title:
+        request.decisionMode === "hr"
+          ? "Your HR confirmation needed"
+          : "Your approval needed",
+      detail: pending
+        ? `Waiting on you as ${pending.title}.`
+        : "Approve or reject this leave request.",
+    };
+  }
+
+  if (status === "APPROVED") {
+    return {
+      title: "Approved",
+      detail: request.finalDecisionByName
+        ? `Finalized by ${request.finalDecisionByName}.`
+        : "Leave is approved and on the calendar.",
+    };
+  }
+  if (status === "REJECTED") {
+    return {
+      title: "Rejected",
+      detail: request.finalDecisionByName
+        ? `Rejected by ${request.finalDecisionByName}.`
+        : "This request was rejected.",
+    };
+  }
+  if (status === "WITHDRAWN") {
+    return { title: "Withdrawn", detail: "The requester pulled this back." };
+  }
+  if (status === "CANCELLED") {
+    return {
+      title: "Cancelled",
+      detail: "Approved leave was cancelled before it started.",
+    };
+  }
+
+  if (pending) {
+    return {
+      title: `Waiting on ${pending.title}`,
+      detail: pending.meta ?? "Next step in the leave workflow.",
+    };
+  }
+
+  return {
+    title: label(request.status),
+    detail: "No further action on this request.",
+  };
+}
+
+function DisclosureSection({
+  id,
+  title,
+  summary,
+  children,
+}: {
+  id: string;
+  title: string;
+  summary?: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className="group border-t border-border/60 pt-4">
+      <summary
+        className={cn(
+          "flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-0.5 outline-none marker:content-none",
+          "focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden",
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+            aria-hidden
+          />
+          <SectionHeading id={id} as="h2">
+            {title}
+          </SectionHeading>
+        </span>
+        {summary ? (
+          <span className="text-xs text-muted-foreground">{summary}</span>
+        ) : null}
+      </summary>
+      <div className="mt-3 space-y-3 pl-6">{children}</div>
+    </details>
+  );
+}
+
 export function LeaveRequestDetailView({
   request,
+  approverContext = null,
 }: {
   request: LeaveRequestDetail;
+  approverContext?: {
+    overlapHints: {
+      id: string;
+      employeeName: string;
+      leaveTypeName: string;
+      startDate: string;
+      endDate: string;
+      status: string;
+    }[];
+    balance: LeaveApproverBalanceContext | null;
+  } | null;
 }) {
   const dayLabel = Number(request.requestedQuantity) === 1 ? "day" : "days";
+  const dateRange = `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`;
+  const pipeline = buildPipeline(request);
+  const needsAction = request.canAcknowledge || request.canDecide;
+  const showLifecycle = request.canWithdraw || request.canCancel;
+  const hasNotes = Boolean(request.reason || request.employeeComment);
+  const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
+  const employeeHref = `/people/employees/${request.employeeId}`;
+  const nextAction = resolveNextAction({ request, pipeline, needsAction });
+  const completedSteps = pipeline.filter((item) => {
+    const status = item.status.toUpperCase();
+    return (
+      status === "APPROVED" ||
+      status === "ACKNOWLEDGED" ||
+      status === "COMPLETED" ||
+      status === "REJECTED" ||
+      status === "CANCELLED" ||
+      status === "WITHDRAWN"
+    );
+  }).length;
+
+  const headerDescription = [
+    request.leaveTypeName,
+    dateRange,
+    `${formatQuantity(request.requestedQuantity)} ${dayLabel}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <PageShell>
+    <PageShell size={PEOPLE_SHELL_SIZE} className="gap-5 sm:gap-6">
       <PeoplePageHeader
-        title={request.leaveTypeName}
-        description={
-          request.requestNumber
-            ? `${request.requestNumber} · ${request.employeeName}`
-            : request.employeeName
+        code={request.requestNumber ?? request.employeeNumber}
+        title={request.employeeName}
+        section="Leave"
+        description={headerDescription}
+        avatar={personInitialsFromDisplayName(request.employeeName)}
+        status={
+          <Badge variant={leaveStatusBadgeVariant(request.status)}>
+            {label(request.status)}
+          </Badge>
         }
-        backHref="/people/leave"
-        backLabel="Leave"
+        actions={
+          <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+              render={<Link href={calendarHref} />}
+            >
+              <CalendarDays />
+              Who’s Out
+            </Button>
+            {request.canDelete ? (
+              <LeaveRequestDeleteAction
+                leaveRequestId={request.id}
+                requestLabel={
+                  request.requestNumber
+                    ? `${request.requestNumber} · ${request.leaveTypeName}`
+                    : `${request.employeeName} · ${request.leaveTypeName}`
+                }
+                leadingItems={[
+                  {
+                    key: "employee",
+                    label: "Open employee",
+                    href: employeeHref,
+                  },
+                  {
+                    key: "leave-list",
+                    label: "All leave requests",
+                    href: "/people/leave",
+                  },
+                  {
+                    key: "calendar",
+                    label: "Who’s Out calendar",
+                    href: calendarHref,
+                  },
+                ]}
+              />
+            ) : (
+              <OverflowMenu
+                label="Leave request actions"
+                items={[
+                  {
+                    key: "employee",
+                    label: "Open employee",
+                    href: employeeHref,
+                  },
+                  {
+                    key: "leave-list",
+                    label: "All leave requests",
+                    href: "/people/leave",
+                  },
+                  {
+                    key: "calendar",
+                    label: "Who’s Out calendar",
+                    href: calendarHref,
+                  },
+                ]}
+              />
+            )}
+          </div>
+        }
       />
 
-      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Status</p>
-          <div className="mt-2">
-            <Badge variant={leaveStatusBadgeVariant(request.status)}>
-              {label(request.status)}
-            </Badge>
+      {/* Glanceable summary + status / next action */}
+      <PageSection
+        aria-labelledby="leave-summary-heading"
+        className="space-y-3"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <SectionHeading id="leave-summary-heading" icon={ClipboardList}>
+            Request
+          </SectionHeading>
+          <p className="text-xs text-muted-foreground">
+            {request.positionTitle || "—"}
+            {request.employeeNumber ? ` · #${request.employeeNumber}` : ""}
+            {request.contractNumber ? ` · ${request.contractNumber}` : ""}
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,1fr)] lg:gap-6">
+          <div
+            className="border-l-[3px] pl-3.5"
+            style={{ borderLeftColor: request.leaveTypeColour }}
+          >
+            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              <Fact
+                labelText="Leave type"
+                value={request.leaveTypeName}
+                hint={`${request.leaveTypeCode} · ${label(request.leaveTypeCategory)}`}
+              />
+              <Fact labelText="Dates" value={dateRange} />
+              <Fact
+                labelText="Working days"
+                value={
+                  <span className="tabular-nums">
+                    {formatQuantity(request.requestedQuantity)} {dayLabel}
+                  </span>
+                }
+              />
+              <Fact
+                labelText="Submitted"
+                value={
+                  request.submittedAt
+                    ? formatDateTime(request.submittedAt)
+                    : "—"
+                }
+              />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              <Link
+                href={employeeHref}
+                className={cn(
+                  "font-medium text-foreground underline-offset-2 hover:underline",
+                  UI_MOTION.interactive,
+                )}
+              >
+                {request.employeeName}
+              </Link>
+              {request.positionTitle ? (
+                <span> · {request.positionTitle}</span>
+              ) : null}
+            </p>
           </div>
+
+          <aside
+            className={cn(
+              "flex flex-col gap-3 border border-border/70 bg-muted/20 p-3.5 sm:p-4",
+              needsAction && "border-primary/35 bg-primary/[0.04]",
+            )}
+            aria-labelledby="leave-next-heading"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p
+                  id="leave-next-heading"
+                  className={UI_TYPOGRAPHY.sectionHeading}
+                >
+                  What’s next
+                </p>
+                <p className="mt-1.5 text-sm font-semibold leading-snug">
+                  {nextAction.title}
+                </p>
+                <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                  {nextAction.detail}
+                </p>
+              </div>
+              <Badge variant={leaveStatusBadgeVariant(request.status)}>
+                {label(request.status)}
+              </Badge>
+            </div>
+
+            {needsAction ? (
+              <div className="space-y-4 border-t border-border/60 pt-3">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
+                  <CircleCheck className="size-3.5" aria-hidden />
+                  {request.canAcknowledge && !request.canDecide
+                    ? "Acknowledge"
+                    : request.canDecide && !request.canAcknowledge
+                      ? "Decision"
+                      : "Action required"}
+                </p>
+                {request.canAcknowledge ? (
+                  <LeaveAcknowledgeForm leaveRequestId={request.id} />
+                ) : null}
+                {request.canDecide ? (
+                  <LeaveDecisionForm
+                    leaveRequestId={request.id}
+                    mode={request.decisionMode}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </aside>
+        </div>
+      </PageSection>
+
+      {approverContext ? (
+        <LeaveApproverDecisionPanel
+          request={request}
+          overlapHints={approverContext.overlapHints}
+          balance={approverContext.balance}
+        />
+      ) : null}
+
+      <PageSection
+        aria-labelledby="leave-pipeline-heading"
+        className="space-y-3"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <SectionHeading id="leave-pipeline-heading" icon={GitBranch}>
+            Workflow
+          </SectionHeading>
+          {pipeline.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {completedSteps}/{pipeline.length} complete
+            </p>
+          ) : null}
         </div>
 
-        <div>
-          <p className="text-xs text-muted-foreground">Date range</p>
-          <p className="mt-2 text-sm font-medium">
-            {formatDate(request.startDate)} –{" "}
-            {formatDate(request.endDate)}
+        {pipeline.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No acknowledgement or approval steps on this request.
           </p>
-        </div>
+        ) : (
+          <ol className="space-y-0">
+            {pipeline.map((item, index) => (
+              <li
+                key={item.key}
+                className="relative flex gap-3 pb-3.5 last:pb-0"
+              >
+                <div className="flex flex-col items-center">
+                  <span
+                    className={cn(
+                      "flex size-6 shrink-0 items-center justify-center border text-[11px] font-semibold tabular-nums",
+                      pipelineStepTone(item.status),
+                    )}
+                  >
+                    {index + 1}
+                  </span>
+                  {index < pipeline.length - 1 ? (
+                    <span
+                      className="mt-1 w-px flex-1 bg-border/70"
+                      aria-hidden
+                    />
+                  ) : null}
+                </div>
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium leading-snug">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {[item.meta, item.at ? formatDateTime(item.at) : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      {item.comment ? (
+                        <p className="mt-1.5 text-sm whitespace-pre-wrap text-muted-foreground">
+                          {item.comment}
+                        </p>
+                      ) : null}
+                    </div>
+                    <Badge
+                      variant={leaveStatusBadgeVariant(item.status)}
+                      className="shrink-0"
+                    >
+                      {label(item.status)}
+                    </Badge>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
 
-        <div>
-          <p className="text-xs text-muted-foreground">Working days</p>
-          <p className="mt-2 text-sm font-medium">
-            {formatQuantity(request.requestedQuantity)} {dayLabel}
+        {request.finalDecisionByName ? (
+          <p className="text-xs text-muted-foreground">
+            Final decision by {request.finalDecisionByName}
+            {request.finalDecisionComment
+              ? ` — ${request.finalDecisionComment}`
+              : ""}
           </p>
-        </div>
+        ) : null}
+      </PageSection>
 
-        <div>
-          <p className="text-xs text-muted-foreground">Submitted</p>
-          <p className="mt-2 text-sm font-medium">
-            {request.submittedAt
-              ? formatDateTime(request.submittedAt)
-              : "—"}
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-6 border-b border-border py-6 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-muted-foreground">Employee</p>
-          <p className="mt-1 font-medium">{request.employeeName}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {request.employeeNumber}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Contract</p>
-          <p className="mt-1 font-medium">{request.contractNumber ?? "—"}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-foreground">Position</p>
-          <p className="mt-1 font-medium">{request.positionTitle}</p>
-        </div>
-      </section>
-
-      {(request.reason || request.employeeComment) && (
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <MessageSquareText className="size-4 text-muted-foreground" />
-            <SectionHeading>Request notes</SectionHeading>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {request.reason && (
+      {hasNotes ? (
+        <DisclosureSection
+          id="leave-notes-heading"
+          title="Request notes"
+          summary={
+            [
+              request.reason ? "Reason" : null,
+              request.employeeComment ? "Comment" : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            {request.reason ? (
               <div>
-                <p className="text-xs text-muted-foreground">Reason</p>
-                <p className="mt-2 text-sm whitespace-pre-wrap">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Reason
+                </p>
+                <p className="mt-1 text-sm whitespace-pre-wrap">
                   {request.reason}
                 </p>
               </div>
-            )}
-
-            {request.employeeComment && (
+            ) : null}
+            {request.employeeComment ? (
               <div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                   Comment for approver
                 </p>
-                <p className="mt-2 text-sm whitespace-pre-wrap">
+                <p className="mt-1 text-sm whitespace-pre-wrap">
                   {request.employeeComment}
                 </p>
               </div>
-            )}
+            ) : null}
           </div>
-        </section>
-      )}
+        </DisclosureSection>
+      ) : null}
 
       {request.attachments.length > 0 ? (
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <FileText className="size-4 text-muted-foreground" />
-            <SectionHeading>Supporting documents</SectionHeading>
-          </div>
-
-          <ul className="divide-y divide-border/70">
+        <DisclosureSection
+          id="leave-docs-heading"
+          title="Supporting documents"
+          summary={`${request.attachments.length} file${request.attachments.length === 1 ? "" : "s"}`}
+        >
+          <ListFrame>
             {request.attachments.map((attachment) => {
               const sizeLabel = formatFileSize(attachment.fileSize);
 
               return (
-                <li
+                <div
                   key={attachment.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 py-2.5"
                 >
-                  <div>
-                    <p className="font-medium">{attachment.fileName}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {attachment.fileName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {[
                         attachment.mimeType,
                         sizeLabel || null,
@@ -211,124 +700,29 @@ export function LeaveRequestDetailView({
                       Download
                     </Button>
                   </div>
-                </li>
+                </div>
               );
             })}
-          </ul>
-        </section>
+          </ListFrame>
+        </DisclosureSection>
       ) : null}
 
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <CircleCheck className="size-4 text-muted-foreground" />
-          <SectionHeading>Approval</SectionHeading>
-        </div>
-
-        <div className="space-y-5">
-          {request.acknowledgements.length > 0 ? (
-            <div className="space-y-4">
-              <p className="text-sm font-medium">Reporting-line acknowledgements</p>
-              {request.acknowledgements.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-wrap items-start justify-between gap-3"
-                >
-                  <div>
-                    <p className="font-medium">
-                      {item.acknowledgerName ?? item.positionTitle}
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {[
-                        item.positionTitle,
-                        item.acknowledgedAt
-                          ? formatDateTime(item.acknowledgedAt)
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    {item.comment ? (
-                      <p className="mt-2 text-sm">{item.comment}</p>
-                    ) : null}
-                  </div>
-
-                  <Badge variant={leaveStatusBadgeVariant(item.status)}>
-                    {label(item.status)}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          {request.approvalSteps.map((step) => {
-            const isHrStep =
-              step.stepNumber > 1 &&
-              !step.approverName &&
-              !step.approverPositionTitle;
-            const stepTitle = isHrStep
-              ? "HR confirmation"
-              : (step.approverName ??
-                step.approverPositionTitle ??
-                `Step ${step.stepNumber}`);
-            const stepMeta = isHrStep
-              ? "Anyone with leave management access"
-              : [step.approverName ? step.approverPositionTitle : null, step.approverEmail]
-                  .filter(Boolean)
-                  .join(" ·") || "Approver";
-
-            return (
-              <div
-                key={step.id}
-                className="flex flex-wrap items-start justify-between gap-3"
-              >
-                <div>
-                  <p className="font-medium">{stepTitle}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{stepMeta}</p>
-                  {step.decisionComment && (
-                    <p className="mt-2 text-sm">{step.decisionComment}</p>
-                  )}
-                </div>
-
-                <Badge variant={leaveStatusBadgeVariant(step.status)}>
-                  {label(step.status)}
-                </Badge>
-              </div>
-            );
-          })}
-
-          {request.finalDecisionByName && (
-            <p className="text-sm text-muted-foreground">
-              Final decision by {request.finalDecisionByName}
-              {request.finalDecisionComment
-                ? ` — ${request.finalDecisionComment}`
-                : ""}
-            </p>
-          )}
-
-          {request.canAcknowledge && (
-            <div className="border-t border-border pt-5">
-              <LeaveAcknowledgeForm leaveRequestId={request.id} />
-            </div>
-          )}
-
-          {request.canDecide && (
-            <div className="border-t border-border pt-5">
-              <LeaveDecisionForm
-                leaveRequestId={request.id}
-                mode={request.decisionMode}
-              />
-            </div>
-          )}
-
-          {(request.canWithdraw || request.canCancel) && (
-            <LeaveLifecycleActions
-              leaveRequestId={request.id}
-              canWithdraw={request.canWithdraw}
-              canCancel={request.canCancel}
-            />
-          )}
-        </div>
-      </section>
+      {showLifecycle ? (
+        <DisclosureSection
+          id="leave-lifecycle-heading"
+          title={
+            request.canWithdraw ? "Withdraw request" : "Cancel approved leave"
+          }
+          summary="Secondary action"
+        >
+          <LeaveLifecycleActions
+            leaveRequestId={request.id}
+            canWithdraw={request.canWithdraw}
+            canCancel={request.canCancel}
+            hideHeading
+          />
+        </DisclosureSection>
+      ) : null}
     </PageShell>
   );
 }

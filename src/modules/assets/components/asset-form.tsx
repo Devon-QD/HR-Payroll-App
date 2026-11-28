@@ -26,6 +26,7 @@ import {
   labelAssetEnum,
   type AssetTypeValue,
 } from "@/src/modules/assets/lib/asset-enums";
+import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 const initialState: AssetFormState = {
@@ -58,12 +59,17 @@ export function AssetForm({
       className={pageShellClassName("md")}
     >
       {asset ? <input type="hidden" name="id" value={asset.id} /> : null}
+      {asset?.updatedAt ? (
+        <input
+          type="hidden"
+          name="expectedUpdatedAt"
+          value={asset.updatedAt}
+        />
+      ) : null}
 
       <PageHeader
         title={asset ? `Edit ${asset.assetNumber}` : "New asset"}
         description="Register company hardware and property. Assign to an employee from the asset detail page."
-        backHref={asset ? `/assets/${asset.id}` : "/assets"}
-        backLabel={asset ? asset.assetNumber : "Assets"}
         actions={
           <FormPageActions
             cancelHref={asset ? `/assets/${asset.id}` : "/assets"}
@@ -136,11 +142,13 @@ export function AssetForm({
             )}
             className="h-9 rounded-md border border-input bg-transparent px-3 disabled:opacity-70"
           >
-            {ASSET_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {labelAssetEnum(value)}
-              </option>
-            ))}
+            {ASSET_STATUSES.filter((value) => !isAssetDisposalStatus(value)).map(
+              (value) => (
+                <option key={value} value={value}>
+                  {labelAssetEnum(value)}
+                </option>
+              ),
+            )}
           </select>
           {asset?.assignedEmployeeId || asset?.status === "ASSIGNED" ? (
             <>
@@ -150,7 +158,12 @@ export function AssetForm({
                 Return on the asset page to change it.
               </span>
             </>
-          ) : null}
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              Retired / lost / stolen use Dispose on the asset page (guided
+              audit).
+            </span>
+          )}
         </label>
 
         <label className="grid gap-1.5 text-sm">
@@ -238,6 +251,24 @@ export function AssetForm({
             type="date"
             name="warrantyEndsOn"
             defaultValue={asset?.warrantyEndsOn ?? ""}
+          />
+        </label>
+
+        <label className="grid gap-1.5 text-sm">
+          <span className="font-medium">Supplier</span>
+          <Input
+            name="supplierName"
+            defaultValue={asset?.supplierName ?? ""}
+            placeholder="Vendor / reseller name"
+          />
+        </label>
+
+        <label className="grid gap-1.5 text-sm">
+          <span className="font-medium">Supplier ref</span>
+          <Input
+            name="supplierRef"
+            defaultValue={asset?.supplierRef ?? ""}
+            placeholder="PO / invoice / claim #"
           />
         </label>
 

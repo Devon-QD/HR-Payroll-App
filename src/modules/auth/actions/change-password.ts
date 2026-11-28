@@ -8,7 +8,7 @@ import {
   hashPassword,
   verifyPasswordAsync,
 } from "@/src/modules/auth/lib/password";
-import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { setSessionCookie } from "@/src/modules/auth/lib/session-cookie";
 
 export type ChangePasswordFormState = {
@@ -26,7 +26,7 @@ export async function changePassword(
   _previousState: ChangePasswordFormState,
   formData: FormData,
 ): Promise<ChangePasswordFormState> {
-  const user = await requireCurrentUser();
+  const user = await assertSession({ allowMustChangePassword: true });
 
   const currentPassword = textValue(formData, "currentPassword");
   const newPassword = textValue(formData, "newPassword");

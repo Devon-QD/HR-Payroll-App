@@ -1,18 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Plus, WalletCards } from "lucide-react";
+import { WalletCards } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
+import { CreateAllowanceCategoryButton } from "@/src/modules/admin/components/create-allowance-category-button";
 import { getAllowanceCategoryList } from "@/src/modules/admin/data/get-allowance-categories";
 
 export const metadata: Metadata = {
@@ -25,25 +23,11 @@ export default async function AllowanceCategoriesPage() {
   const categories = await getAllowanceCategoryList();
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Allowance Categories"
         description="Manage the allowance categories available during employment contract entry."
-        backHref="/settings"
-        backLabel="Settings"
-        actions={
-          <Button
-            nativeButton={false}
-            render={<Link href="/administration/allowances/new" />}
-          >
-            <Plus />
-            New category
-          </Button>
-        }
-      />
-
+        actions={<CreateAllowanceCategoryButton />}
+    >
       <HubMetricGrid columns={3}>
         <HubMetricTile
           label="Categories"
@@ -123,6 +107,6 @@ export default async function AllowanceCategoriesPage() {
           </div>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

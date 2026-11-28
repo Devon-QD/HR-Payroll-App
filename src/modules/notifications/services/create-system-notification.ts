@@ -43,7 +43,7 @@ function absoluteActionUrl(
   }
 
   const baseUrl =
-    process.env.APP_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+    process.env.APP_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:3100";
 
   return `${baseUrl}${actionUrl.startsWith("/") ? "" : "/"}${actionUrl}`;
 }

@@ -1,10 +1,14 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CreateModal } from "@/src/components/create-modal";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import {
   createOrganizationHoliday,
   deactivateOrganizationHoliday,
@@ -22,6 +26,7 @@ export function OrganizationHolidaysWorkspace({
 }: {
   holidays: OrganizationHolidayRecord[];
 }) {
+  const [createOpen, setCreateOpen] = useState(false);
   const [createState, createAction, createPending] = useActionState(
     createOrganizationHoliday,
     createInitial,
@@ -37,6 +42,7 @@ export function OrganizationHolidaysWorkspace({
     }
     if (createState.status === "success") {
       toast.success(createState.message);
+      setCreateOpen(false);
     }
   }, [createState]);
 
@@ -50,44 +56,60 @@ export function OrganizationHolidaysWorkspace({
   }, [deactivateState]);
 
   return (
-    <div className="space-y-8">
-      <form
-        action={createAction}
-        className="grid gap-4 md:grid-cols-[1fr_1fr_auto_auto]"
+    <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button type="button" onClick={() => setCreateOpen(true)}>
+          <Plus className="size-4" aria-hidden />
+          Add holiday
+        </Button>
+      </div>
+
+      <CreateModal
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        title="Add holiday"
+        description="Public holidays reduce working-day counts for leave."
+        hideFooter
       >
-        <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="name">
-            Holiday name
+        <form action={createAction} className="grid gap-3">
+          <div className="space-y-1.5">
+            <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="name">
+              Holiday name
+            </label>
+            <Input id="name" name="name" required />
+          </div>
+          <div className="space-y-1.5">
+            <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="holidayDate">
+              Date
+            </label>
+            <Input id="holidayDate" name="holidayDate" type="date" required />
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="isRecurring"
+              className="size-4 rounded border-border"
+            />
+            Recurring yearly
           </label>
-          <Input id="name" name="name" required />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="holidayDate">
-            Date
-          </label>
-          <Input id="holidayDate" name="holidayDate" type="date" required />
-        </div>
-        <label className="flex items-end gap-2 pb-2 text-sm">
-          <input
-            type="checkbox"
-            name="isRecurring"
-            className="size-4 rounded border-border"
-          />
-          Recurring yearly
-        </label>
-        <div className="flex items-end">
-          <Button type="submit" disabled={createPending}>
-            {createPending ? "Adding…" : "Add holiday"}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCreateOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={createPending}>
+              {createPending ? "Adding…" : "Add holiday"}
+            </Button>
+          </div>
+        </form>
+      </CreateModal>
 
       <section>
         {holidays.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            No organization holidays configured. Weekends are still excluded
-            from leave day counts.
-          </p>
+          <HubEmptyState message="No organization holidays configured. Weekends are still excluded from leave day counts." />
         ) : (
           <div className="divide-y divide-border/70">
             {holidays.map((holiday) => (

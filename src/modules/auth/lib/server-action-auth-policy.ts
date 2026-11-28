@@ -1,0 +1,21 @@
+/**
+ * Recognized session / capability gates for `"use server"` action modules.
+ * The vitest audit in `server-action-auth-audit.test.ts` fails CI when an
+ * action file exports handlers without referencing one of these helpers
+ * (unless the file is allowlisted below).
+ */
+export const SERVER_ACTION_AUTH_HELPERS = [
+  "requireActor",
+  "requireCapability",
+  "assertSession",
+  "requireCurrentUser",
+  "requireCurrentEmployeeUser",
+] as const;
+
+/**
+ * Action modules that intentionally omit session helpers.
+ * Keep this list tiny — login must work without a session; logout clears one.
+ */
+export const SERVER_ACTION_AUTH_ALLOWLIST = [
+  "src/modules/auth/actions/login.ts",
+] as const;

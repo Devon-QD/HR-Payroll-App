@@ -4,8 +4,18 @@ import type {
   WorkforceCategory,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { matchEmployeeFilePack } from "@/src/modules/hr/lib/employee-file-pack-match";
 
-const DEFAULT_PACK_ITEMS: Array<{
+export {
+  matchEmployeeFilePack,
+  packSlotsFromItems,
+} from "@/src/modules/hr/lib/employee-file-pack-match";
+export type {
+  EmployeeFilePackCandidate,
+  EmployeeFilePackMatchInput,
+} from "@/src/modules/hr/lib/employee-file-pack-match";
+
+export const DEFAULT_EMPLOYEE_FILE_PACK_ITEMS: Array<{
   itemType: EmployeeFileChecklistItemType;
   required: boolean;
   sortOrder: number;
@@ -40,7 +50,7 @@ export async function ensureDefaultEmployeeFilePack(organizationId: string) {
       isDefault: true,
       isActive: true,
       items: {
-        create: DEFAULT_PACK_ITEMS.map((item) => ({
+        create: DEFAULT_EMPLOYEE_FILE_PACK_ITEMS.map((item) => ({
           itemType: item.itemType,
           required: item.required,
           sortOrder: item.sortOrder,
@@ -69,19 +79,22 @@ export async function resolveEmployeeFilePack(input: {
     orderBy: [{ isDefault: "desc" }, { name: "asc" }],
   });
 
-  const matched =
-    packs.find(
-      (pack) =>
-        pack.workforceCategory === input.workforceCategory &&
-        pack.contractType === input.contractType,
-    ) ??
-    packs.find((pack) => pack.workforceCategory === input.workforceCategory) ??
-    packs.find((pack) => pack.contractType === input.contractType) ??
-    packs.find((pack) => pack.isDefault) ??
-    packs[0] ??
-    null;
+  return matchEmployeeFilePack(packs, input);
+}
 
-  return matched;
+export async function listActiveEmployeeFilePacks(organizationId: string) {
+  await ensureDefaultEmployeeFilePack(organizationId);
+
+  return prisma.employeeFilePack.findMany({
+    where: {
+      organizationId,
+      isActive: true,
+    },
+    include: {
+      items: { orderBy: { sortOrder: "asc" } },
+    },
+    orderBy: [{ isDefault: "desc" }, { name: "asc" }],
+  });
 }
 
 export async function seedChecklistFromPack(input: {

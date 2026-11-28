@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { formatMoney } from "@/src/lib/format";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   getPayslipYtdBreakdown,
@@ -21,10 +20,6 @@ import type {
 } from "@/src/modules/payroll/lib/payslip-ytd";
 import type { ProjectedTaxYearPosition } from "@/src/modules/payroll/lib/projected-tax-year-position";
 import { getApprovedProjectedTaxYearPosition } from "@/src/modules/payroll/data/get-annual-paye-projections";
-
-function decimalLabel(value: { toString(): string }, currency: string) {
-  return formatMoney(Number(value.toString()), { currency });
-}
 
 export type StoredPayslipResult = {
   id: string;
@@ -270,12 +265,13 @@ export type SelfServicePayslipHistoryItem = {
   year: number;
   runNumber: string;
   runKind: "REGULAR" | "CORRECTION" | "OFF_CYCLE";
-  grossPay: string;
-  paye: string;
-  nis: string;
-  healthSurcharge: string;
-  totalDeductions: string;
-  netPay: string;
+  currency: string;
+  grossPay: number;
+  paye: number;
+  nis: number;
+  healthSurcharge: number;
+  totalDeductions: number;
+  netPay: number;
   postedAt: string | null;
   viewHref: string;
   printHref: string;
@@ -358,12 +354,13 @@ export async function getEmployeePostedPayslipHistory(
       year: slip.payrollPeriod.year,
       runNumber: slip.payRun.runNumber,
       runKind: slip.payRun.runKind,
-      grossPay: decimalLabel(slip.grossPay, slip.currency),
-      paye: decimalLabel(slip.payeAmount, slip.currency),
-      nis: decimalLabel(slip.nisEmployeeAmount, slip.currency),
-      healthSurcharge: decimalLabel(slip.healthSurchargeAmount, slip.currency),
-      totalDeductions: decimalLabel(slip.totalDeductions, slip.currency),
-      netPay: decimalLabel(slip.netPay, slip.currency),
+      currency: slip.currency,
+      grossPay: Number(slip.grossPay.toString()),
+      paye: Number(slip.payeAmount.toString()),
+      nis: Number(slip.nisEmployeeAmount.toString()),
+      healthSurcharge: Number(slip.healthSurchargeAmount.toString()),
+      totalDeductions: Number(slip.totalDeductions.toString()),
+      netPay: Number(slip.netPay.toString()),
       postedAt: slip.payRun.postedAt?.toISOString() ?? null,
       viewHref: `/me/payslip?payslipId=${slip.id}`,
       printHref: `/me/payslip/print?payslipId=${slip.id}`,

@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
+import { MeEmploymentPulse } from "@/src/modules/hr/components/me-employment-pulse";
+import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
+import { MeOverviewTimeline } from "@/src/modules/hr/components/me-overview-timeline";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
 import { countExpiringEmployeeFileItems } from "@/src/modules/hr/data/get-employee-file-extras";
 import { getSelfServiceProfileExtras } from "@/src/modules/hr/data/get-self-service-profile-extras";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import { buildMeOverviewAttentionItems } from "@/src/modules/hr/lib/me-overview-attention-items";
+import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 import { getMostRecentPostedPayslip } from "@/src/modules/payroll/data/get-pay-runs";
 import {
   formatPayslipPeriodLabel,
@@ -19,6 +25,13 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/**
+ * My profile Overview — same block order as HR employee Overview:
+ * 1. Needs attention (ESS)
+ * 2. Current employment pulse
+ * 3. Personal information (record)
+ * 4. Timeline (span graph + activity)
+ */
 export default async function MyProfilePage() {
   const capabilities = await requireAuthenticatedCapabilities();
 
@@ -27,17 +40,26 @@ export default async function MyProfilePage() {
   }
 
   if (!capabilities.employeeId) {
-    redirect("/");
+    return (
+      <HubEmptyState message="No employee record is linked to your account." />
+    );
   }
 
-  const [employee, extras, postedPayslip, pendingCorrespondenceCount, expiringFileCount] =
-    await Promise.all([
-      getEmployeeProfile(capabilities.employeeId),
-      getSelfServiceProfileExtras(capabilities.employeeId),
-      getMostRecentPostedPayslip(capabilities.employeeId),
-      countPendingCorrespondenceAcknowledgements(capabilities.employeeId),
-      countExpiringEmployeeFileItems(capabilities.employeeId),
-    ]);
+  const employeeId = capabilities.employeeId;
+
+  const [
+    employee,
+    extras,
+    postedPayslip,
+    pendingCorrespondenceCount,
+    expiringFileCount,
+  ] = await Promise.all([
+    getEmployeeProfile(employeeId),
+    getSelfServiceProfileExtras(employeeId),
+    getMostRecentPostedPayslip(employeeId),
+    countPendingCorrespondenceAcknowledgements(employeeId),
+    countExpiringEmployeeFileItems(employeeId),
+  ]);
 
   if (!employee) {
     notFound();
@@ -59,22 +81,48 @@ export default async function MyProfilePage() {
     ? `${postedPayslip.periodName} (posted)`
     : `${formatPayslipPeriodLabel(previewPeriod) ?? "current period"} (preview)`;
 
+  const attentionItems = buildMeOverviewAttentionItems({
+    pendingCorrespondenceCount,
+    expiringFileCount,
+    leaveBalances: extras.leaveBalances,
+    vacationForfeitureWarning: extras.vacationForfeitureWarning,
+    canRequestLeave:
+      capabilities.can("leave.request") &&
+      requiresEmployeeFile(employee.workforceCategory),
+    mostRecentPayslipHref,
+    mostRecentPayslipPeriodLabel,
+    mostRecentPayslipIsPosted: Boolean(postedPayslip),
+  });
+
   return (
-    <EmployeeProfile
-      employee={employee}
-      isOwnProfile
-      isSelfService
-      canRequestLeave={capabilities.can("leave.request")}
-      mostRecentPayslipHref={mostRecentPayslipHref}
-      mostRecentPayslipPeriodLabel={mostRecentPayslipPeriodLabel}
-      mostRecentPayslipIsPosted={Boolean(postedPayslip)}
-      payslipHistoryHref="/me/payslips"
-      payslipHistoryCount={postedPayslip ? 1 : 0}
-      supervisor={extras.supervisor}
-      leaveBalances={extras.leaveBalances}
-      vacationForfeitureWarning={extras.vacationForfeitureWarning}
-      pendingCorrespondenceCount={pendingCorrespondenceCount}
-      expiringFileCount={expiringFileCount}
-    />
+    <>
+      <MeOverviewAttention items={attentionItems} />
+
+      <MeEmploymentPulse
+        employee={employee}
+        supervisor={extras.supervisor}
+        showPayAmounts
+      />
+
+      <EmployeeProfile
+        employee={employee}
+        isOwnProfile
+        isSelfService
+        embedded
+        recordOnly
+        supervisor={extras.supervisor}
+      />
+
+      <MeOverviewTimeline
+        employment={{
+          hireDate: employee.hireDate,
+          terminationDate: employee.terminationDate,
+          contractStartDate: employee.currentContract?.startDate ?? null,
+          contractEndDate: employee.currentContract?.endDate ?? null,
+          probationEndDate: employee.currentContract?.probationEndDate ?? null,
+          offboardingHref: null,
+        }}
+      />
+    </>
   );
 }

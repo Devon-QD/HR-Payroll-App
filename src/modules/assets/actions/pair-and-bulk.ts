@@ -19,6 +19,10 @@ import {
   type AssetTypeValue,
 } from "@/src/modules/assets/lib/asset-enums";
 import { kitLabel } from "@/src/modules/assets/lib/asset-kit";
+import {
+  validateKitPair,
+  validateKitUnpair,
+} from "@/src/modules/assets/lib/kit-pair-rules";
 
 import type { AssetFormState } from "@/src/modules/assets/actions/manage-asset";
 
@@ -117,10 +121,6 @@ export async function pairAsset(
     };
   }
 
-  if (parentAssetId === childAssetId) {
-    return { status: "error", message: "An asset cannot be paired with itself." };
-  }
-
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
     return { status: "error", message: "No organization is configured." };
@@ -156,27 +156,13 @@ export async function pairAsset(
     return { status: "error", message: "One of the assets was not found." };
   }
 
-  if (parent.parentAssetId) {
-    return {
-      status: "error",
-      message:
-        "The parent is already paired under another asset. Unpair it first.",
-    };
-  }
-
-  if (child.parentAssetId) {
-    return {
-      status: "error",
-      message: "That accessory is already paired. Unpair it first.",
-    };
-  }
-
-  if (child._count.childAssets > 0) {
-    return {
-      status: "error",
-      message:
-        "That asset already has paired children. Unpair them before making it a child.",
-    };
+  const pairRefusal = validateKitPair(parent, {
+    id: child.id,
+    parentAssetId: child.parentAssetId,
+    childCount: child._count.childAssets,
+  });
+  if (pairRefusal) {
+    return { status: "error", message: pairRefusal };
   }
 
   const audit = await getAuditRequestMetadata(formData);
@@ -249,8 +235,12 @@ export async function unpairAsset(
     return { status: "error", message: "Asset not found." };
   }
 
-  if (!child.parentAssetId) {
-    return { status: "error", message: "This asset is not paired." };
+  const unpairRefusal = validateKitUnpair(child);
+  if (unpairRefusal || !child.parentAssetId) {
+    return {
+      status: "error",
+      message: unpairRefusal ?? "This asset is not paired.",
+    };
   }
 
   const parentAssetId = child.parentAssetId;

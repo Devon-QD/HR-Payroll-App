@@ -3,6 +3,10 @@ import { formatMoney } from "@/src/lib/format";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { PayRunLifecycleStatus } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
+  batchStatusCountsAsBankWorksheet,
+  batchStatusCountsAsMarkedSent,
+} from "@/src/modules/payroll/lib/pay-run-disburse-flow";
+import {
   isPayrollBankingFeatureEnabled,
   PAYROLL_BANKING_FEATURE_FLAGS,
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
@@ -42,12 +46,21 @@ export type PayRunPaymentBatchListItem = {
   fcbWorksheetHref: string;
 };
 
+export type PayRunDisburseProgress = {
+  hasBankWorksheet: boolean;
+  hasMarkedSent: boolean;
+  hasReconciled: boolean;
+  /** Preferred batch for Mark sent / Reconcile deep links. */
+  activeBatchId: string | null;
+};
+
 export type PayRunPaymentsPageData = {
   payRunId: string;
   runNumber: string;
   currency: string;
   status: PayRunLifecycleStatus;
   paymentSummary: PayRunPaymentSummary;
+  disburse: PayRunDisburseProgress;
   batches: PayRunPaymentBatchListItem[];
   payments: Array<{
     id: string;
@@ -208,7 +221,7 @@ export async function getPayRunPaymentsPage(
     return null;
   }
 
-  const [flags, exportProfiles] = await Promise.all([
+  const [flags, exportProfiles, exportEvents] = await Promise.all([
     getPayRunPaymentFlags(),
     prisma.bankExportProfile.findMany({
       where: { organizationId: run.organizationId, isActive: true },
@@ -221,6 +234,17 @@ export async function getPayRunPaymentsPage(
         isDefault: true,
         isPlaceholder: true,
       },
+    }),
+    prisma.auditEvent.findMany({
+      where: {
+        moduleKey: "payroll",
+        entityType: "PayRun",
+        entityId: run.id,
+        action: "EXPORT",
+      },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { newValues: true },
     }),
   ]);
 
@@ -236,6 +260,36 @@ export async function getPayRunPaymentsPage(
     (sum, row) => sum + money(row.allocatedAmount),
     0,
   );
+
+  const hasBankExportAudit = exportEvents.some((event) => {
+    if (
+      !event.newValues ||
+      typeof event.newValues !== "object" ||
+      Array.isArray(event.newValues)
+    ) {
+      return false;
+    }
+    return (event.newValues as Record<string, unknown>).exportKind === "BANK";
+  });
+  const hasWorksheetFromBatch = run.achPaymentBatches.some((batch) =>
+    batchStatusCountsAsBankWorksheet(batch.status),
+  );
+  const hasMarkedSent = run.achPaymentBatches.some((batch) =>
+    batchStatusCountsAsMarkedSent(batch.status),
+  );
+  const hasReconciled = run.achPaymentBatches.some(
+    (batch) => batch.status === "RECONCILED",
+  );
+  // Prefer a batch that still needs mark-sent / reconcile; else latest.
+  const activeBatch =
+    run.achPaymentBatches.find(
+      (batch) =>
+        batch.status !== "CANCELLED" &&
+        batch.status !== "RECONCILED" &&
+        batch.status !== "INVALIDATED",
+    ) ??
+    run.achPaymentBatches.find((batch) => batch.status !== "CANCELLED") ??
+    null;
 
   return {
     payRunId: run.id,
@@ -257,6 +311,12 @@ export async function getPayRunPaymentsPage(
         status,
         count,
       })),
+    },
+    disburse: {
+      hasBankWorksheet: hasBankExportAudit || hasWorksheetFromBatch,
+      hasMarkedSent,
+      hasReconciled,
+      activeBatchId: activeBatch?.id ?? null,
     },
     batches: run.achPaymentBatches.map((batch) => ({
       id: batch.id,
@@ -363,7 +423,13 @@ export async function getAchPaymentBatchDetail(
     batch.status,
   );
   const canRelease =
-    batch.status === "EXPORTED" || batch.status === "GENERATED";
+    batch.status === "EXPORTED" ||
+    batch.status === "GENERATED" ||
+    (isManual &&
+      (batch.status === "DRAFT" ||
+        batch.status === "APPROVED" ||
+        batch.status === "READY_FOR_APPROVAL" ||
+        batch.status === "PENDING_APPROVAL"));
   const canReconcile =
     batch.status === "RELEASED" || batch.status === "EXPORTED";
 
@@ -447,13 +513,15 @@ export async function getAchPaymentBatchDetail(
   };
 }
 
-/** Compact summary for pay-run detail header. */
+/** Compact summary for pay-run detail header + close gates. */
 export async function getPayRunPaymentStatusSummary(payRunId: string): Promise<{
   prepared: boolean;
   paymentCount: number;
   readyCount: number;
   batchCount: number;
   latestBatchStatus: string | null;
+  /** True when any batch is RELEASED/RECONCILED (worksheet or ACH sent). */
+  hasMarkedSent: boolean;
 } | null> {
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) {
@@ -477,6 +545,13 @@ export async function getPayRunPaymentStatusSummary(payRunId: string): Promise<{
     return null;
   }
 
+  const sentBatchCount = await prisma.achPaymentBatch.count({
+    where: {
+      payRunId,
+      status: { in: ["RELEASED", "RECONCILED"] },
+    },
+  });
+
   return {
     prepared: run.payrollPayments.length > 0,
     paymentCount: run.payrollPayments.length,
@@ -487,5 +562,6 @@ export async function getPayRunPaymentStatusSummary(payRunId: string): Promise<{
     ).length,
     batchCount: await prisma.achPaymentBatch.count({ where: { payRunId } }),
     latestBatchStatus: run.achPaymentBatches[0]?.status ?? null,
+    hasMarkedSent: sentBatchCount > 0,
   };
 }

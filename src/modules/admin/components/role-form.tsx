@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { AdministrationNav } from "./administration-nav";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   saveRole,
   type RoleFormState,
@@ -28,7 +28,6 @@ import {
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
 import { slugifyRoleCode } from "@/src/modules/admin/lib/role-code";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type RoleFormProps = {
   role?: RoleRecord | null;
@@ -44,17 +43,6 @@ const initialState: RoleFormState = {
   message: "",
 };
 
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <p id={id} className="mt-1 text-xs text-destructive">
-      {message}
-    </p>
-  );
-}
 
 export function RoleForm({
   role,
@@ -156,27 +144,21 @@ export function RoleForm({
 
   if (role?.isSystem) {
     return (
-      <div className={pageShellClassName("lg")}>
-        <AdministrationNav />
-        <PageHeader
+      <SettingsSectionChrome
           title="System role"
           description="Built-in roles are managed by the platform and cannot be edited."
-          backHref={`/administration/access/roles/${role.id}`}
-          backLabel="Role"
-        />
+        >
+
         <p className="text-sm text-muted-foreground">
           Use <strong>Duplicate as custom role</strong> on the role page to
           create an editable copy with the same permissions.
         </p>
-      </div>
+      </SettingsSectionChrome>
     );
   }
 
   return (
-    <form
-      action={formAction}
-      className={pageShellClassName("lg")}
-    >
+    <form action={formAction}>
       <input type="hidden" name="id" value={role?.id ?? ""} />
       <input
         type="hidden"
@@ -184,17 +166,10 @@ export function RoleForm({
         value={role?.updatedAt.toISOString() ?? ""}
       />
 
-      <AdministrationNav />
 
-      <PageHeader
+      <SettingsSectionChrome
         title={role ? "Edit role" : "Create role"}
         description="Compose a custom role from platform permissions. Assigning the role grants those capabilities."
-        backHref={
-          role
-            ? `/administration/access/roles/${role.id}`
-            : "/administration/access"
-        }
-        backLabel={role ? "Role" : "Users and roles"}
         actions={
           <FormPageActions
             cancelHref={
@@ -209,7 +184,8 @@ export function RoleForm({
             </Button>
           </FormPageActions>
         }
-      />
+      >
+
 
       {state.status !== "idle" && (
         <div
@@ -235,9 +211,9 @@ export function RoleForm({
 
         {!role && templates.length > 0 && (
           <div className="mb-5">
-            <label htmlFor="templateId" className="text-sm font-medium">
+            <FieldLabel htmlFor="templateId">
               Start from an existing role
-            </label>
+            </FieldLabel>
             <select
               id="templateId"
               className="mt-2 flex h-9 w-full max-w-md rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -253,18 +229,16 @@ export function RoleForm({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <FieldHint className="mt-1">
               Prefills name, code, and permissions. You can change anything
               before saving.
-            </p>
+            </FieldHint>
           </div>
         )}
 
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="name" className="text-sm font-medium">
-              Role name
-            </label>
+            <FieldLabel htmlFor="name">Role name</FieldLabel>
             <Input
               id="name"
               name="name"
@@ -280,13 +254,13 @@ export function RoleForm({
               required
               className="mt-2"
             />
-            <FieldError id="name-error" message={state.errors?.name} />
+            {state.errors?.name ? (
+              <FieldError id="name-error">{state.errors.name}</FieldError>
+            ) : null}
           </div>
 
           <div>
-            <label htmlFor="code" className="text-sm font-medium">
-              Role code
-            </label>
+            <FieldLabel htmlFor="code">Role code</FieldLabel>
             <Input
               id="code"
               name="code"
@@ -298,16 +272,16 @@ export function RoleForm({
               placeholder="Auto-generated from name"
               className="mt-2 font-mono uppercase"
             />
-            <p className="mt-1 text-xs text-muted-foreground">
+            <FieldHint className="mt-1">
               Optional. Leave blank or edit the suggested slug.
-            </p>
-            <FieldError id="code-error" message={state.errors?.code} />
+            </FieldHint>
+            {state.errors?.code ? (
+              <FieldError id="code-error">{state.errors.code}</FieldError>
+            ) : null}
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="description" className="text-sm font-medium">
-              Description
-            </label>
+            <FieldLabel htmlFor="description">Description</FieldLabel>
             <Textarea
               id="description"
               name="description"
@@ -317,10 +291,11 @@ export function RoleForm({
               maxLength={1000}
               className="mt-2 min-h-28"
             />
-            <FieldError
-              id="description-error"
-              message={state.errors?.description}
-            />
+            {state.errors?.description ? (
+              <FieldError id="description-error">
+                {state.errors.description}
+              </FieldError>
+            ) : null}
           </div>
 
           <div className="flex items-start gap-3 md:col-span-2">
@@ -332,13 +307,11 @@ export function RoleForm({
               className="mt-0.5 size-4"
             />
             <div>
-              <label htmlFor="isActive" className="text-sm font-medium">
-                Role is active
-              </label>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <FieldLabel htmlFor="isActive">Role is active</FieldLabel>
+              <FieldHint className="mt-1">
                 Inactive roles remain in audit history but should not be
                 assigned to new users.
-              </p>
+              </FieldHint>
             </div>
           </div>
         </div>
@@ -399,6 +372,7 @@ export function RoleForm({
           ))}
         </div>
       </section>
-    </form>
+    
+    </SettingsSectionChrome></form>
   );
 }

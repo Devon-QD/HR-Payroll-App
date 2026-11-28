@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FieldError } from "@/src/components/ui/field";
+import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -106,9 +106,7 @@ export function DepartmentRecordForm({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="name" className="text-sm font-medium">
-                Department name
-              </label>
+              <FieldLabel htmlFor="name">Department name</FieldLabel>
               <Input
                 id="name"
                 name="name"
@@ -123,9 +121,7 @@ export function DepartmentRecordForm({
             </div>
 
             <div>
-              <label htmlFor="code" className="text-sm font-medium">
-                Code
-              </label>
+              <FieldLabel htmlFor="code">Code</FieldLabel>
               <Input
                 id="code"
                 name="code"
@@ -139,9 +135,7 @@ export function DepartmentRecordForm({
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="description" className="text-sm font-medium">
-                Description
-              </label>
+              <FieldLabel htmlFor="description">Description</FieldLabel>
               <Textarea
                 id="description"
                 name="description"
@@ -230,9 +224,7 @@ export function PositionRecordForm({
           <div className="grid gap-5 md:grid-cols-2">
             {!position && (
               <div>
-                <label htmlFor="departmentId" className="text-sm font-medium">
-                  Department
-                </label>
+                <FieldLabel htmlFor="departmentId">Department</FieldLabel>
                 <select
                   id="departmentId"
                   name="departmentId"
@@ -259,9 +251,7 @@ export function PositionRecordForm({
             )}
 
             <div>
-              <label htmlFor="title" className="text-sm font-medium">
-                Position
-              </label>
+              <FieldLabel htmlFor="title">Position</FieldLabel>
               <Input
                 id="title"
                 name="title"
@@ -272,9 +262,7 @@ export function PositionRecordForm({
             </div>
 
             <div>
-              <label htmlFor="code" className="text-sm font-medium">
-                Code
-              </label>
+              <FieldLabel htmlFor="code">Code</FieldLabel>
               <Input
                 id="code"
                 name="code"
@@ -284,9 +272,7 @@ export function PositionRecordForm({
             </div>
 
             <div>
-              <label htmlFor="systemRoleCode" className="text-sm font-medium">
-                System access role
-              </label>
+              <FieldLabel htmlFor="systemRoleCode">System access role</FieldLabel>
               <select
                 id="systemRoleCode"
                 name="systemRoleCode"
@@ -300,16 +286,14 @@ export function PositionRecordForm({
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <FieldHint>
                 Holders of this position receive the selected elevated access in
                 addition to employee self-service.
-              </p>
+              </FieldHint>
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="description" className="text-sm font-medium">
-                Description
-              </label>
+              <FieldLabel htmlFor="description">Description</FieldLabel>
               <Textarea
                 id="description"
                 name="description"

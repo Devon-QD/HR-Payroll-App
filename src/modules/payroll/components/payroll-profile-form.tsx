@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   CircleAlert,
   CircleCheck,
-  FileText,
   Landmark,
   Plus,
   Save,
@@ -22,8 +21,10 @@ import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { HubSectionNav } from "@/src/components/layout/hub-ui";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   deactivatePaymentInstruction,
   verifyPaymentInstruction,
@@ -34,7 +35,6 @@ import {
   type PayrollProfileFormState,
 } from "@/src/modules/payroll/actions/save-payroll-profile";
 import { FinancialInstitutionSelect } from "@/src/modules/payroll/components/financial-institution-select";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
 import {
   ACH_FIELD_HELP,
@@ -380,7 +380,46 @@ export function PayrollProfileForm({
     <>
     <form action={formAction}>
       <PageShell size="lg" className="min-w-0">
-        <PayrollNav />
+        <PageHeader
+          code={setup.employee.employeeNumber}
+          title={setup.employee.displayName}
+          section="Payroll setup"
+          description={
+            setup.currentContract?.positionTitle ??
+            "Configure pay profile, bank, and statutory setup."
+          }
+          actions={
+            <FormPageActions cancelHref={payrollHref}>
+              <Button
+                type="submit"
+                disabled={pending || (showBankSection && exceedsSalary)}
+              >
+                <Save />
+                {pending ? "Saving…" : "Save payroll setup"}
+              </Button>
+              <OverflowMenu
+                label="Payroll setup actions"
+                items={[
+                  ...(taxYearHref
+                    ? [
+                        {
+                          key: "tax-year",
+                          label: "Tax year",
+                          href: taxYearHref,
+                        },
+                      ]
+                    : []),
+                  {
+                    key: "payslip",
+                    label: "View payslip",
+                    href: setupPayslipHref,
+                  },
+                ]}
+              />
+            </FormPageActions>
+          }
+        />
+
         <HubSectionNav
           items={[
             { href: "#profile", label: "Profile & bank" },
@@ -392,6 +431,13 @@ export function PayrollProfileForm({
           ]}
         />
         <input type="hidden" name="employeeId" value={setup.employee.id} />
+        {setup.profile?.updatedAt ? (
+          <input
+            type="hidden"
+            name="expectedUpdatedAt"
+            value={setup.profile.updatedAt}
+          />
+        ) : null}
         <input type="hidden" name="bankAccountsJson" value={bankAccountsJson} />
         <input
           type="hidden"
@@ -400,41 +446,6 @@ export function PayrollProfileForm({
         />
 
         <div id="profile" className="scroll-mt-28">
-        <PageHeader
-          title="Payroll Setup"
-          description={`${setup.employee.displayName} · ${setup.employee.employeeNumber}`}
-          backHref={payrollHref}
-          backLabel="Payroll"
-          actions={
-            <FormPageActions cancelHref={payrollHref}>
-              {taxYearHref ? (
-                <Button
-                  nativeButton={false}
-                  variant="outline"
-                  render={<Link href={taxYearHref} />}
-                >
-                  Tax year
-                </Button>
-              ) : null}
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href={setupPayslipHref} />}
-              >
-                <FileText />
-                View payslip
-              </Button>
-              <Button
-                type="submit"
-                disabled={pending || (showBankSection && exceedsSalary)}
-              >
-                <Save />
-                {pending ? "Saving…" : "Save payroll setup"}
-              </Button>
-            </FormPageActions>
-          }
-        />
-
         {state.status === "error" && (
           <div
             role="alert"
@@ -496,9 +507,7 @@ export function PayrollProfileForm({
 
           <div className="grid min-w-0 gap-5 md:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium" htmlFor="payFrequency">
-                Pay frequency
-              </label>
+              <FieldLabel htmlFor="payFrequency">Pay frequency</FieldLabel>
               <select
                 id="payFrequency"
                 name="payFrequency"
@@ -514,17 +523,15 @@ export function PayrollProfileForm({
                 <option value="WEEKLY">Weekly</option>
                 <option value="SEMI_MONTHLY">Semi-monthly</option>
               </select>
-              {state.fieldErrors?.payFrequency && (
-                <p className="text-xs text-destructive">
+              {state.fieldErrors?.payFrequency ? (
+                <FieldError className="mt-0">
                   {state.fieldErrors.payFrequency}
-                </p>
-              )}
+                </FieldError>
+              ) : null}
             </div>
 
             <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium" htmlFor="paymentMethod">
-                Payment method
-              </label>
+              <FieldLabel htmlFor="paymentMethod">Payment method</FieldLabel>
               <select
                 id="paymentMethod"
                 name="paymentMethod"
@@ -536,17 +543,15 @@ export function PayrollProfileForm({
                 <option value="CHEQUE">Cheque</option>
                 <option value="CASH">Cash</option>
               </select>
-              {state.fieldErrors?.paymentMethod && (
-                <p className="text-xs text-destructive">
+              {state.fieldErrors?.paymentMethod ? (
+                <FieldError className="mt-0">
                   {state.fieldErrors.paymentMethod}
-                </p>
-              )}
+                </FieldError>
+              ) : null}
             </div>
 
             <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium" htmlFor="nisNumber">
-                NIS number
-              </label>
+              <FieldLabel htmlFor="nisNumber">NIS number</FieldLabel>
               {setup.employee.nisNumber ? (
                 <>
                   <Input
@@ -560,9 +565,9 @@ export function PayrollProfileForm({
                     name="nisNumber"
                     value={setup.employee.nisNumber}
                   />
-                  <p className="text-pretty text-xs text-muted-foreground">
+                  <FieldHint className="mt-0">
                     From the employee record — edit on the employee profile.
-                  </p>
+                  </FieldHint>
                 </>
               ) : (
                 <>
@@ -572,19 +577,17 @@ export function PayrollProfileForm({
                     defaultValue={setup.statutoryNumbers.nisNumber ?? ""}
                     placeholder="National insurance number"
                   />
-                  <p className="text-pretty text-xs text-muted-foreground">
+                  <FieldHint className="mt-0">
                     Not on the employee record yet. Saving writes this to the
                     employee profile when you have people.manage.
-                  </p>
+                  </FieldHint>
                 </>
               )}
             </div>
 
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-sm font-medium" htmlFor="birNumber">
-                  BIR number
-                </label>
+                <FieldLabel htmlFor="birNumber">BIR number</FieldLabel>
                 {!setup.employee.birNumber &&
                 !setup.statutoryNumbers.birNumber &&
                 !(setup.profile?.exemptFromPaye ?? false) ? (
@@ -604,9 +607,9 @@ export function PayrollProfileForm({
                     name="birNumber"
                     value={setup.employee.birNumber}
                   />
-                  <p className="text-pretty text-xs text-muted-foreground">
+                  <FieldHint className="mt-0">
                     From the employee record — edit on the employee profile.
-                  </p>
+                  </FieldHint>
                 </>
               ) : (
                 <>
@@ -616,10 +619,10 @@ export function PayrollProfileForm({
                     defaultValue={setup.statutoryNumbers.birNumber ?? ""}
                     placeholder="Board of Inland Revenue file number"
                   />
-                  <p className="text-pretty text-xs text-muted-foreground">
+                  <FieldHint className="mt-0">
                     Not on the employee record yet. Saving writes this to the
                     employee profile when you have people.manage.
-                  </p>
+                  </FieldHint>
                 </>
               )}
             </div>
@@ -712,9 +715,12 @@ export function PayrollProfileForm({
                 </label>
               </div>
               <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <label className="grid gap-1.5 text-sm">
-                  <span className="font-medium">NIS category override</span>
+                <div className="grid gap-1.5">
+                  <FieldLabel htmlFor="nisCategoryOverride">
+                    NIS category override
+                  </FieldLabel>
                   <select
+                    id="nisCategoryOverride"
                     name="nisCategoryOverride"
                     defaultValue={setup.profile?.nisCategoryOverride ?? ""}
                     className="h-8 rounded-lg border border-border bg-background px-2.5 text-sm"
@@ -724,40 +730,47 @@ export function PayrollProfileForm({
                     <option value="CLASS_Z">Class Z</option>
                     <option value="EXEMPT">Exempt / not applicable</option>
                   </select>
-                </label>
-                <label className="grid gap-1.5 text-sm">
-                  <span className="font-medium">Override effective from</span>
+                </div>
+                <div className="grid gap-1.5">
+                  <FieldLabel htmlFor="nisOverrideEffectiveFrom">
+                    Override effective from
+                  </FieldLabel>
                   <Input
+                    id="nisOverrideEffectiveFrom"
                     type="date"
                     name="nisOverrideEffectiveFrom"
                     defaultValue={
                       setup.profile?.nisOverrideEffectiveFrom ?? ""
                     }
                   />
-                </label>
-                <label className="grid gap-1.5 text-sm">
-                  <span className="font-medium">Override effective to</span>
+                </div>
+                <div className="grid gap-1.5">
+                  <FieldLabel htmlFor="nisOverrideEffectiveTo">
+                    Override effective to
+                  </FieldLabel>
                   <Input
+                    id="nisOverrideEffectiveTo"
                     type="date"
                     name="nisOverrideEffectiveTo"
                     defaultValue={setup.profile?.nisOverrideEffectiveTo ?? ""}
                   />
-                </label>
-                <label className="grid gap-1.5 text-sm md:col-span-2 xl:col-span-1">
-                  <span className="font-medium">Override reason</span>
+                </div>
+                <div className="grid gap-1.5 md:col-span-2 xl:col-span-1">
+                  <FieldLabel htmlFor="nisOverrideReason">
+                    Override reason
+                  </FieldLabel>
                   <Input
+                    id="nisOverrideReason"
                     name="nisOverrideReason"
                     defaultValue={setup.profile?.nisOverrideReason ?? ""}
                     placeholder="Optional note for audit"
                   />
-                </label>
+                </div>
               </div>
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium" htmlFor="notes">
-                Notes
-              </label>
+              <FieldLabel htmlFor="notes">Notes</FieldLabel>
               <Textarea
                 id="notes"
                 name="notes"
@@ -773,9 +786,12 @@ export function PayrollProfileForm({
             <p className="text-sm font-medium">Estimated statutory deductions</p>
             <p className="mt-1 text-pretty text-xs text-muted-foreground">
               Based on taxable pay{" "}
-              {formatMoney(setup.statutoryPreview.monthlyTaxableEarnings, {
-                currency,
-              })}
+              <MoneyAmount
+                value={setup.statutoryPreview.monthlyTaxableEarnings}
+                currency={currency}
+                size="sm"
+                className="inline text-xs"
+              />
               /mo from current contract base salary plus taxable allowances.
               Non-taxable allowances remain in gross pay only.
             </p>
@@ -783,37 +799,80 @@ export function PayrollProfileForm({
             <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">NIS (employee)</p>
-                <p className="mt-1 text-pretty text-sm font-medium">
-                  {setup.profile?.exemptFromNis
-                    ? "Exempt (opt-out)"
-                    : setup.statutoryPreview.nis
-                      ? setup.statutoryPreview.nis.belowMinimum
-                        ? "Below Class I — none"
-                        : `Class ${setup.statutoryPreview.nis.classCode}: ${formatMoney(setup.statutoryPreview.nis.employeeMonthly, { currency: "TTD" })}/mo (${setup.statutoryPreview.nis.weeksInPeriod} wk)`
-                      : "No NIS classes configured"}
-                </p>
+                <div className="mt-1.5 text-pretty text-sm font-medium">
+                  {setup.profile?.exemptFromNis ? (
+                    "Exempt (opt-out)"
+                  ) : setup.statutoryPreview.nis ? (
+                    setup.statutoryPreview.nis.belowMinimum ? (
+                      "Below Class I — none"
+                    ) : (
+                      <span className="inline-flex flex-wrap items-baseline gap-1">
+                        Class {setup.statutoryPreview.nis.classCode}:
+                        <MoneyAmount
+                          value={
+                            setup.statutoryPreview.nis.employeeMonthly
+                          }
+                          currency="TTD"
+                          size="sm"
+                        />
+                        /mo ({setup.statutoryPreview.nis.weeksInPeriod} wk)
+                      </span>
+                    )
+                  ) : (
+                    "No NIS classes configured"
+                  )}
+                </div>
               </div>
 
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">PAYE</p>
-                <p className="mt-1 text-pretty text-sm font-medium">
-                  {setup.profile?.exemptFromPaye
-                    ? "Exempt (opt-out)"
-                    : setup.statutoryPreview.paye
-                      ? `${formatMoney(setup.statutoryPreview.paye.monthlyPaye, { currency: "TTD" })}/mo`
-                      : "No PAYE config"}
-                </p>
+                <div className="mt-1.5 text-pretty text-sm font-medium">
+                  {setup.profile?.exemptFromPaye ? (
+                    "Exempt (opt-out)"
+                  ) : setup.statutoryPreview.paye ? (
+                    <span className="inline-flex flex-wrap items-baseline gap-1">
+                      <MoneyAmount
+                        value={setup.statutoryPreview.paye.monthlyPaye}
+                        currency="TTD"
+                        size="sm"
+                      />
+                      /mo
+                    </span>
+                  ) : (
+                    "No PAYE config"
+                  )}
+                </div>
               </div>
 
               <div className="min-w-0 sm:col-span-2 xl:col-span-1">
                 <p className="text-xs text-muted-foreground">Health Surcharge</p>
-                <p className="mt-1 text-pretty text-sm font-medium">
-                  {setup.statutoryPreview.health
-                    ? setup.statutoryPreview.health.exempt
-                      ? `Exempt (${setup.statutoryPreview.health.exemptionReason?.replaceAll("_", " ").toLowerCase()})`
-                      : `${formatMoney(setup.statutoryPreview.health.periodAmount, { currency: "TTD" })}/mo (${formatMoney(setup.statutoryPreview.health.weeklyAmount)}/wk × ${setup.statutoryPreview.health.weeksInPeriod})`
-                    : "No Health config"}
-                </p>
+                <div className="mt-1.5 text-pretty text-sm font-medium">
+                  {setup.statutoryPreview.health ? (
+                    setup.statutoryPreview.health.exempt ? (
+                      `Exempt (${setup.statutoryPreview.health.exemptionReason?.replaceAll("_", " ").toLowerCase()})`
+                    ) : (
+                      <span className="inline-flex flex-wrap items-baseline gap-1">
+                        <MoneyAmount
+                          value={
+                            setup.statutoryPreview.health.periodAmount
+                          }
+                          currency="TTD"
+                          size="sm"
+                        />
+                        /mo (
+                        <MoneyAmount
+                          value={
+                            setup.statutoryPreview.health.weeklyAmount
+                          }
+                          size="sm"
+                        />
+                        /wk × {setup.statutoryPreview.health.weeksInPeriod})
+                      </span>
+                    )
+                  ) : (
+                    "No Health config"
+                  )}
+                </div>
               </div>
             </div>
 
@@ -879,16 +938,29 @@ export function PayrollProfileForm({
                     <p className="text-xs text-muted-foreground">
                       Reference base salary
                     </p>
-                    <p className="mt-0.5 text-pretty text-sm font-medium">
-                      {formatMoney(baseSalary, { currency })}
-                      <span className="ml-1.5 font-normal text-muted-foreground">
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
+                      <MoneyAmount
+                        value={baseSalary}
+                        currency={currency}
+                        size="card"
+                      />
+                      <span className="text-xs font-normal text-muted-foreground">
                         (current contract)
                       </span>
-                    </p>
+                    </div>
                   </div>
-                  <div className="flex min-w-0 flex-wrap gap-2 text-xs">
-                    <Badge variant="outline" className="max-w-full truncate">
-                      Allocated {formatMoney(allocatedTotal, { currency })}
+                  <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+                    <Badge
+                      variant="outline"
+                      className="max-w-full gap-1.5 truncate"
+                    >
+                      Allocated
+                      <MoneyAmount
+                        value={allocatedTotal}
+                        currency={currency}
+                        size="sm"
+                        className="text-xs"
+                      />
                     </Badge>
                     <Badge
                       variant={
@@ -898,9 +970,15 @@ export function PayrollProfileForm({
                             ? "success"
                             : "outline"
                       }
+                      className="gap-1.5"
                     >
-                      Remainder{" "}
-                      {formatMoney(primaryRemainder ?? 0, { currency })}
+                      Remainder
+                      <MoneyAmount
+                        value={primaryRemainder ?? 0}
+                        currency={currency}
+                        size="sm"
+                        className="text-xs"
+                      />
                     </Badge>
                   </div>
                 </div>
@@ -945,12 +1023,9 @@ export function PayrollProfileForm({
                     className="grid min-w-0 gap-4 rounded-md border border-border/70 p-4 sm:grid-cols-2 xl:grid-cols-3"
                   >
                     <div className="min-w-0 space-y-1.5 sm:col-span-2 xl:col-span-1">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`institution-${row.rowId}`}
-                      >
+                      <FieldLabel htmlFor={`institution-${row.rowId}`}>
                         Bank / institution
-                      </label>
+                      </FieldLabel>
                       <FinancialInstitutionSelect
                         id={`institution-${row.rowId}`}
                         institutionId={row.institutionId}
@@ -1019,12 +1094,9 @@ export function PayrollProfileForm({
                     {row.settlementMethod === "ACH" ? (
                       <>
                         <div className="min-w-0 space-y-1.5">
-                          <label
-                            className="text-xs text-muted-foreground"
-                            htmlFor={`routingNumber-${row.rowId}`}
-                          >
+                          <FieldLabel htmlFor={`routingNumber-${row.rowId}`}>
                             ABA / routing
-                          </label>
+                          </FieldLabel>
                           <Input
                             id={`routingNumber-${row.rowId}`}
                             value={row.routingNumber}
@@ -1036,19 +1108,16 @@ export function PayrollProfileForm({
                             placeholder="Auto-filled when known"
                             className="font-mono text-sm"
                           />
-                          <p className="text-pretty text-[11px] text-muted-foreground">
+                          <FieldHint className="mt-0 text-pretty">
                             Auto-filled from the institution when known; edit to
                             override. ACH uses this value when set.
-                          </p>
+                          </FieldHint>
                         </div>
 
                         <div className="min-w-0 space-y-1.5">
-                          <label
-                            className="text-xs text-muted-foreground"
-                            htmlFor={`accountName-${row.rowId}`}
-                          >
+                          <FieldLabel htmlFor={`accountName-${row.rowId}`}>
                             Account holder (Individual Name)
-                          </label>
+                          </FieldLabel>
                           <Input
                             id={`accountName-${row.rowId}`}
                             value={row.accountName}
@@ -1062,12 +1131,9 @@ export function PayrollProfileForm({
                         </div>
 
                         <div className="min-w-0 space-y-1.5">
-                          <label
-                            className="text-xs text-muted-foreground"
-                            htmlFor={`accountNumber-${row.rowId}`}
-                          >
+                          <FieldLabel htmlFor={`accountNumber-${row.rowId}`}>
                             Account number
-                          </label>
+                          </FieldLabel>
                           <Input
                             id={`accountNumber-${row.rowId}`}
                             value={row.accountNumber}
@@ -1081,12 +1147,9 @@ export function PayrollProfileForm({
                         </div>
 
                         <div className="min-w-0 space-y-1.5">
-                          <label
-                            className="text-xs text-muted-foreground"
-                            htmlFor={`accountType-${row.rowId}`}
-                          >
+                          <FieldLabel htmlFor={`accountType-${row.rowId}`}>
                             Account type (Payment Type)
-                          </label>
+                          </FieldLabel>
                           <select
                             id={`accountType-${row.rowId}`}
                             className="h-9 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
@@ -1117,12 +1180,9 @@ export function PayrollProfileForm({
                           are not required. Set the fixed amount below; pay this
                           institution outside the ACH file.
                         </p>
-                        <label
-                          className="text-xs text-muted-foreground"
-                          htmlFor={`accountName-${row.rowId}`}
-                        >
+                        <FieldLabel htmlFor={`accountName-${row.rowId}`}>
                           Payee / reference (optional)
-                        </label>
+                        </FieldLabel>
                         <Input
                           id={`accountName-${row.rowId}`}
                           value={row.accountName}
@@ -1137,17 +1197,14 @@ export function PayrollProfileForm({
                     )}
 
                     <div className="min-w-0 space-y-1.5">
-                      <label
-                        className="text-xs text-muted-foreground"
-                        htmlFor={`amount-${row.rowId}`}
-                      >
+                      <FieldLabel htmlFor={`amount-${row.rowId}`}>
                         {row.isPrimary
                           ? `Remainder (${currency})`
                           : bankingFlags.percentageAllocationEnabled &&
                               row.splitMode === "percentage"
                             ? "Percentage (%)"
                             : `Amount (${currency})`}
-                      </label>
+                      </FieldLabel>
                       {row.isPrimary ? (
                         <div className="space-y-1">
                           <Input
@@ -1365,11 +1422,13 @@ export function PayrollProfileForm({
 
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">Amount</p>
-                        <p className="mt-1 text-sm font-medium">
-                          {formatMoney(element.amount, {
-                            currency: element.currency,
-                          })}
-                        </p>
+                        <div className="mt-1.5">
+                          <MoneyAmount
+                            value={element.amount}
+                            currency={element.currency}
+                            size="card"
+                          />
+                        </div>
                       </div>
 
                       <div className="min-w-0">

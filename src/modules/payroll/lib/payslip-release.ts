@@ -35,7 +35,7 @@ export function buildPayslipSecureUrl(
 
   const rawBase =
     (baseUrl ?? process.env.APP_BASE_URL)?.replace(/\/$/, "") ||
-    "http://localhost:3000";
+    "http://localhost:3100";
   const path = `/me/payslip?payslipId=${encodeURIComponent(trimmedId)}`;
 
   if (rawBase.startsWith("http://") || rawBase.startsWith("https://")) {
@@ -127,4 +127,40 @@ export function payslipDeliveryStatusFromEmailQueue(
     return "PENDING";
   }
   return null;
+}
+
+/** Short label for row / badge copy. */
+export function payslipEmailDeliveryStatusLabel(
+  status: PayslipEmailDeliveryStatusValue | null | undefined,
+): string | null {
+  switch (status) {
+    case "PENDING":
+      return "Email pending";
+    case "SENT":
+      return "Emailed";
+    case "FAILED":
+      return "Email failed";
+    case "SKIPPED":
+      return "No email";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Safe to retry: failed queue rows, or skipped (no address) once an address
+ * exists. Never invents a "sent" outcome.
+ */
+export function canRetryPayslipEmailDelivery(row: {
+  status: string;
+  releasedAt: Date | string | null;
+  emailDeliveryStatus?: PayslipEmailDeliveryStatusValue | null;
+}): boolean {
+  if (row.status !== "POSTED" || row.releasedAt == null) {
+    return false;
+  }
+  return (
+    row.emailDeliveryStatus === "FAILED" ||
+    row.emailDeliveryStatus === "SKIPPED"
+  );
 }

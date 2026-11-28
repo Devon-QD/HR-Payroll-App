@@ -50,6 +50,7 @@ export type LeaveTypeMinAggregateOutputType = {
   code: string | null
   name: string | null
   description: string | null
+  category: $Enums.LeaveTypeCategory | null
   unit: $Enums.LeaveUnit | null
   isPaid: boolean | null
   requiresBalance: boolean | null
@@ -76,6 +77,7 @@ export type LeaveTypeMaxAggregateOutputType = {
   code: string | null
   name: string | null
   description: string | null
+  category: $Enums.LeaveTypeCategory | null
   unit: $Enums.LeaveUnit | null
   isPaid: boolean | null
   requiresBalance: boolean | null
@@ -102,6 +104,7 @@ export type LeaveTypeCountAggregateOutputType = {
   code: number
   name: number
   description: number
+  category: number
   unit: number
   isPaid: number
   requiresBalance: number
@@ -148,6 +151,7 @@ export type LeaveTypeMinAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  category?: true
   unit?: true
   isPaid?: true
   requiresBalance?: true
@@ -174,6 +178,7 @@ export type LeaveTypeMaxAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  category?: true
   unit?: true
   isPaid?: true
   requiresBalance?: true
@@ -200,6 +205,7 @@ export type LeaveTypeCountAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  category?: true
   unit?: true
   isPaid?: true
   requiresBalance?: true
@@ -313,6 +319,7 @@ export type LeaveTypeGroupByOutputType = {
   code: string
   name: string
   description: string | null
+  category: $Enums.LeaveTypeCategory
   unit: $Enums.LeaveUnit
   isPaid: boolean
   requiresBalance: boolean
@@ -362,6 +369,7 @@ export type LeaveTypeWhereInput = {
   code?: Prisma.StringFilter<"LeaveType"> | string
   name?: Prisma.StringFilter<"LeaveType"> | string
   description?: Prisma.StringNullableFilter<"LeaveType"> | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFilter<"LeaveType"> | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFilter<"LeaveType"> | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFilter<"LeaveType"> | boolean
   requiresBalance?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -393,6 +401,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   requiresBalance?: Prisma.SortOrder
@@ -429,6 +438,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"LeaveType"> | string
   name?: Prisma.StringFilter<"LeaveType"> | string
   description?: Prisma.StringNullableFilter<"LeaveType"> | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFilter<"LeaveType"> | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFilter<"LeaveType"> | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFilter<"LeaveType"> | boolean
   requiresBalance?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -460,6 +470,7 @@ export type LeaveTypeOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   requiresBalance?: Prisma.SortOrder
@@ -494,6 +505,7 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"LeaveType"> | string
   name?: Prisma.StringWithAggregatesFilter<"LeaveType"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"LeaveType"> | string | null
+  category?: Prisma.EnumLeaveTypeCategoryWithAggregatesFilter<"LeaveType"> | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitWithAggregatesFilter<"LeaveType"> | $Enums.LeaveUnit
   isPaid?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   requiresBalance?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
@@ -519,6 +531,7 @@ export type LeaveTypeCreateInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -550,6 +563,7 @@ export type LeaveTypeUncheckedCreateInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -579,6 +593,7 @@ export type LeaveTypeUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -610,6 +625,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -640,6 +656,7 @@ export type LeaveTypeCreateManyInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -665,6 +682,7 @@ export type LeaveTypeUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -691,6 +709,7 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -737,6 +756,7 @@ export type LeaveTypeCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   requiresBalance?: Prisma.SortOrder
@@ -772,6 +792,7 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   requiresBalance?: Prisma.SortOrder
@@ -798,6 +819,7 @@ export type LeaveTypeMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   requiresBalance?: Prisma.SortOrder
@@ -872,6 +894,10 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput = {
   update?: Prisma.LeaveTypeUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.LeaveTypeUpdateWithWhereUniqueWithoutOrganizationInput[]
   updateMany?: Prisma.LeaveTypeUpdateManyWithWhereWithoutOrganizationInput | Prisma.LeaveTypeUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.LeaveTypeScalarWhereInput | Prisma.LeaveTypeScalarWhereInput[]
+}
+
+export type EnumLeaveTypeCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.LeaveTypeCategory
 }
 
 export type EnumLeaveUnitFieldUpdateOperationsInput = {
@@ -955,6 +981,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -984,6 +1011,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1043,6 +1071,7 @@ export type LeaveTypeScalarWhereInput = {
   code?: Prisma.StringFilter<"LeaveType"> | string
   name?: Prisma.StringFilter<"LeaveType"> | string
   description?: Prisma.StringNullableFilter<"LeaveType"> | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFilter<"LeaveType"> | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFilter<"LeaveType"> | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFilter<"LeaveType"> | boolean
   requiresBalance?: Prisma.BoolFilter<"LeaveType"> | boolean
@@ -1068,6 +1097,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1098,6 +1128,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1142,6 +1173,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1172,6 +1204,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1200,6 +1233,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1230,6 +1264,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1274,6 +1309,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1304,6 +1340,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1332,6 +1369,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1362,6 +1400,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1406,6 +1445,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1436,6 +1476,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1464,6 +1505,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1494,6 +1536,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1538,6 +1581,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1568,6 +1612,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1596,6 +1641,7 @@ export type LeaveTypeCreateManyOrganizationInput = {
   code: string
   name: string
   description?: string | null
+  category?: $Enums.LeaveTypeCategory
   unit?: $Enums.LeaveUnit
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1621,6 +1667,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1650,6 +1697,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1679,6 +1727,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
   unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1763,6 +1812,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   code?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
   unit?: boolean
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1795,6 +1845,7 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   code?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
   unit?: boolean
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1822,6 +1873,7 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   code?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
   unit?: boolean
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1849,6 +1901,7 @@ export type LeaveTypeSelectScalar = {
   code?: boolean
   name?: boolean
   description?: boolean
+  category?: boolean
   unit?: boolean
   isPaid?: boolean
   requiresBalance?: boolean
@@ -1869,7 +1922,7 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
@@ -1900,6 +1953,7 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     code: string
     name: string
     description: string | null
+    category: $Enums.LeaveTypeCategory
     unit: $Enums.LeaveUnit
     isPaid: boolean
     requiresBalance: boolean
@@ -2351,6 +2405,7 @@ export interface LeaveTypeFieldRefs {
   readonly code: Prisma.FieldRef<"LeaveType", 'String'>
   readonly name: Prisma.FieldRef<"LeaveType", 'String'>
   readonly description: Prisma.FieldRef<"LeaveType", 'String'>
+  readonly category: Prisma.FieldRef<"LeaveType", 'LeaveTypeCategory'>
   readonly unit: Prisma.FieldRef<"LeaveType", 'LeaveUnit'>
   readonly isPaid: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly requiresBalance: Prisma.FieldRef<"LeaveType", 'Boolean'>

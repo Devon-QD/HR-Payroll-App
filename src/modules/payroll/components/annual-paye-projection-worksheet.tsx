@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
 import type { AnnualPayeProjectionResult } from "@/src/modules/payroll/lib/annual-paye-projection";
 
 function MetaBlock({
@@ -12,7 +13,7 @@ function MetaBlock({
   hint,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   hint?: string;
 }) {
   return (
@@ -20,7 +21,7 @@ function MetaBlock({
       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-0.5 text-sm font-medium text-foreground">{value}</p>
+      <div className="mt-0.5 text-sm font-medium text-foreground">{value}</div>
       {hint ? (
         <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
       ) : null}
@@ -28,8 +29,16 @@ function MetaBlock({
   );
 }
 
-function money(value: number, currency: string): string {
-  return formatMoney(value, { currency });
+function MoneyCell({
+  value,
+  currency,
+}: {
+  value: number;
+  currency: string;
+}) {
+  return (
+    <MoneyAmount value={value} currency={currency} size="sm" align="end" />
+  );
 }
 
 export function AnnualPayeProjectionWorksheet({
@@ -105,18 +114,36 @@ export function AnnualPayeProjectionWorksheet({
         />
         <MetaBlock
           label="Projected annual taxable"
-          value={money(projection.projectedAnnual.taxableEarnings, currency)}
+          value={
+            <MoneyAmount
+              value={projection.projectedAnnual.taxableEarnings}
+              currency={currency}
+              size="sm"
+            />
+          }
         />
         <MetaBlock
           label="Projected annual tax"
-          value={money(projection.projectedAnnualTaxLiability, currency)}
+          value={
+            <MoneyAmount
+              value={projection.projectedAnnualTaxLiability}
+              currency={currency}
+              size="sm"
+            />
+          }
         />
         <MetaBlock
           label="Recommended PAYE / period"
           value={
-            projection.recommendedPayePerPeriod != null
-              ? money(projection.recommendedPayePerPeriod, currency)
-              : "—"
+            projection.recommendedPayePerPeriod != null ? (
+              <MoneyAmount
+                value={projection.recommendedPayePerPeriod}
+                currency={currency}
+                size="sm"
+              />
+            ) : (
+              "—"
+            )
           }
           hint="Preview only — does not alter payroll"
         />
@@ -138,14 +165,23 @@ export function AnnualPayeProjectionWorksheet({
                 Previous employer{" "}
                 <span className="text-xs text-muted-foreground">(actual)</span>
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.previousEmployer.taxableEarnings, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.previousEmployer.taxableEarnings}
+                  currency={currency}
+                />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.previousEmployerPaye, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.previousEmployerPaye}
+                  currency={currency}
+                />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.previousEmployer.employeeNis, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.previousEmployer.employeeNis}
+                  currency={currency}
+                />
               </td>
             </tr>
             <tr className="border-b">
@@ -153,17 +189,23 @@ export function AnnualPayeProjectionWorksheet({
                 Current employer YTD{" "}
                 <span className="text-xs text-muted-foreground">(actual)</span>
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(
-                  projection.currentEmployerActual.taxableEarnings,
-                  currency,
-                )}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.currentEmployerActual.taxableEarnings}
+                  currency={currency}
+                />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.currentEmployerPaye, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.currentEmployerPaye}
+                  currency={currency}
+                />
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.currentEmployerActual.employeeNis, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.currentEmployerActual.employeeNis}
+                  currency={currency}
+                />
               </td>
             </tr>
             <tr className="border-b bg-muted/10">
@@ -171,26 +213,38 @@ export function AnnualPayeProjectionWorksheet({
                 Projected remaining{" "}
                 <span className="text-xs text-muted-foreground">(not paid)</span>
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.projectedRemaining.taxableEarnings, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.projectedRemaining.taxableEarnings}
+                  currency={currency}
+                />
               </td>
               <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                 —
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.projectedRemaining.employeeNis, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.projectedRemaining.employeeNis}
+                  currency={currency}
+                />
               </td>
             </tr>
             <tr className="border-b font-medium">
               <td className="px-3 py-2.5">Projected calendar-year total</td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.projectedAnnual.taxableEarnings, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.projectedAnnual.taxableEarnings}
+                  currency={currency}
+                />
               </td>
               <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
                 —
               </td>
-              <td className="px-3 py-2.5 text-right tabular-nums">
-                {money(projection.projectedAnnual.employeeNis, currency)}
+              <td className="px-3 py-2.5 text-right">
+                <MoneyCell
+                  value={projection.projectedAnnual.employeeNis}
+                  currency={currency}
+                />
               </td>
             </tr>
           </tbody>
@@ -201,32 +255,55 @@ export function AnnualPayeProjectionWorksheet({
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Tax calculation
         </p>
-        <dl className="mt-3 space-y-1.5 tabular-nums">
+        <dl className="mt-3 space-y-1.5">
           <div className="flex justify-between gap-4">
             <dt>Projected annual taxable earnings</dt>
-            <dd>{money(projection.projectedAnnual.taxableEarnings, currency)}</dd>
+            <dd>
+              <MoneyAmount
+                value={projection.projectedAnnual.taxableEarnings}
+                currency={currency}
+                size="sm"
+                align="end"
+              />
+            </dd>
           </div>
           <div className="flex justify-between gap-4 text-muted-foreground">
             <dt>Less personal allowance</dt>
-            <dd>({money(projection.personalAllowance, currency)})</dd>
+            <dd className="inline-flex items-baseline gap-0.5">
+              (
+              <MoneyAmount
+                value={projection.personalAllowance}
+                currency={currency}
+                size="sm"
+              />
+              )
+            </dd>
           </div>
           <div className="flex justify-between gap-4 text-muted-foreground">
             <dt>
               Less qualifying deductions
               {projection.qualifying.capped ? " (capped)" : ""}
             </dt>
-            <dd>
+            <dd className="inline-flex items-baseline gap-0.5">
               (
-              {money(
-                projection.qualifying.allowableQualifyingDeduction,
-                currency,
-              )}
+              <MoneyAmount
+                value={projection.qualifying.allowableQualifyingDeduction}
+                currency={currency}
+                size="sm"
+              />
               )
             </dd>
           </div>
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 font-medium">
             <dt>Projected chargeable income</dt>
-            <dd>{money(projection.projectedChargeableIncome, currency)}</dd>
+            <dd>
+              <MoneyAmount
+                value={projection.projectedChargeableIncome}
+                currency={currency}
+                size="sm"
+                align="end"
+              />
+            </dd>
           </div>
           {projection.taxByBand.map((band) => (
             <div
@@ -234,24 +311,61 @@ export function AnnualPayeProjectionWorksheet({
               className="flex justify-between gap-4 text-muted-foreground"
             >
               <dt>Tax at {band.ratePercent}%</dt>
-              <dd>{money(band.taxAmount, currency)}</dd>
+              <dd>
+                <MoneyAmount
+                  value={band.taxAmount}
+                  currency={currency}
+                  size="sm"
+                  align="end"
+                />
+              </dd>
             </div>
           ))}
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 font-medium">
             <dt>Projected annual tax liability</dt>
-            <dd>{money(projection.projectedAnnualTaxLiability, currency)}</dd>
+            <dd>
+              <MoneyAmount
+                value={projection.projectedAnnualTaxLiability}
+                currency={currency}
+                size="sm"
+                align="end"
+              />
+            </dd>
           </div>
           <div className="flex justify-between gap-4 text-muted-foreground">
             <dt>Less previous-employer PAYE</dt>
-            <dd>({money(projection.previousEmployerPaye, currency)})</dd>
+            <dd className="inline-flex items-baseline gap-0.5">
+              (
+              <MoneyAmount
+                value={projection.previousEmployerPaye}
+                currency={currency}
+                size="sm"
+              />
+              )
+            </dd>
           </div>
           <div className="flex justify-between gap-4 text-muted-foreground">
             <dt>Less current-employer PAYE</dt>
-            <dd>({money(projection.currentEmployerPaye, currency)})</dd>
+            <dd className="inline-flex items-baseline gap-0.5">
+              (
+              <MoneyAmount
+                value={projection.currentEmployerPaye}
+                currency={currency}
+                size="sm"
+              />
+              )
+            </dd>
           </div>
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 font-medium">
             <dt>Remaining projected PAYE liability</dt>
-            <dd>{money(projection.remainingTaxLiability, currency)}</dd>
+            <dd>
+              <MoneyAmount
+                value={projection.remainingTaxLiability}
+                currency={currency}
+                size="sm"
+                align="end"
+              />
+            </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt>Remaining payroll periods</dt>
@@ -260,9 +374,16 @@ export function AnnualPayeProjectionWorksheet({
           <div className="flex justify-between gap-4 font-medium">
             <dt>Recommended PAYE per remaining period</dt>
             <dd>
-              {projection.recommendedPayePerPeriod != null
-                ? money(projection.recommendedPayePerPeriod, currency)
-                : "—"}
+              {projection.recommendedPayePerPeriod != null ? (
+                <MoneyAmount
+                  value={projection.recommendedPayePerPeriod}
+                  currency={currency}
+                  size="sm"
+                  align="end"
+                />
+              ) : (
+                "—"
+              )}
             </dd>
           </div>
         </dl>

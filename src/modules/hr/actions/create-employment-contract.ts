@@ -16,6 +16,12 @@ import {
   effectiveContractOccupancyEnd,
   findConflictingEmployeeContractPeriod,
 } from "@/src/lib/contract-overlap";
+import {
+  ConcurrentChangeError,
+  STALE_EDIT_MESSAGE,
+  assertClaimed,
+  parseExpectedUpdatedAt,
+} from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -204,6 +210,9 @@ export async function createEmploymentContract(
   );
   const submittedJobTitle = normalizeJobTitle(textValue(formData, "jobTitle"));
   const employeeUpdatedAt = nullableText(formData, "employeeUpdatedAt");
+  const expectedUpdatedAt = parseExpectedUpdatedAt(
+    nullableText(formData, "expectedUpdatedAt"),
+  );
   let contractNumber = nullableText(formData, "contractNumber");
   const contractTypeValue = textValue(formData, "contractType");
   const changeTypeValue = textValue(formData, "changeType");
@@ -511,7 +520,12 @@ export async function createEmploymentContract(
     };
   }
 
-  if (startDate < employee.hireDate) {
+  // INITIAL contracts define hire SoT from startDate (synced below).
+  // Later contracts cannot start before the established hire date.
+  if (
+    changeTypeValue !== "INITIAL" &&
+    startDate < employee.hireDate
+  ) {
     return {
       status: "error",
       message: "The contract cannot begin before the employee’s hire date.",
@@ -833,43 +847,60 @@ export async function createEmploymentContract(
             }
           }
 
-          const updated = await transaction.employmentContract.update({
-            where: { id: sourceContractId },
-            data: {
-              ...(isInPlaceEdit && contractNumber
-                ? { contractNumber }
-                : {}),
-              contractType: contractTypeValue as EmploymentContractType,
-              changeType: changeTypeValue as ContractChangeType,
-              startDate: startDate!,
-              endDate: endDate!,
-              jobTitle: jobTitle!,
-              baseSalary: baseSalary!,
-              currency,
-              gratuityEligible,
-              gratuityRate: gratuityEligible ? gratuityRate : null,
-              gratuityTaxRate:
-                gratuityEligible && gratuityTaxRate !== null
-                  ? gratuityTaxRate
-                  : null,
-              signedDate,
-              documentReference,
-              notes,
-              positionId: selectedPosition?.id ?? employee.positionId,
-              departmentId:
-                selectedPosition?.departmentId ?? employee.departmentId,
-              jobDescriptionId,
-              fte,
-              standardHoursPerWeek,
-              probationEndDate,
-              noticePeriodDays:
-                noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
-                  ? noticePeriodDays
-                  : null,
-              vacationLeaveDaysOverride: vacationLeaveDays,
-              sickLeaveDaysOverride: sickLeaveDays,
-            },
-          });
+          const contractUpdateData = {
+            ...(isInPlaceEdit && contractNumber
+              ? { contractNumber }
+              : {}),
+            contractType: contractTypeValue as EmploymentContractType,
+            changeType: changeTypeValue as ContractChangeType,
+            startDate: startDate!,
+            endDate: endDate!,
+            jobTitle: jobTitle!,
+            baseSalary: baseSalary!,
+            currency,
+            gratuityEligible,
+            gratuityRate: gratuityEligible ? gratuityRate : null,
+            gratuityTaxRate:
+              gratuityEligible && gratuityTaxRate !== null
+                ? gratuityTaxRate
+                : null,
+            signedDate,
+            documentReference,
+            notes,
+            positionId: selectedPosition?.id ?? employee.positionId,
+            departmentId:
+              selectedPosition?.departmentId ?? employee.departmentId,
+            jobDescriptionId,
+            fte,
+            standardHoursPerWeek,
+            probationEndDate,
+            noticePeriodDays:
+              noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
+                ? noticePeriodDays
+                : null,
+            vacationLeaveDaysOverride: vacationLeaveDays,
+            sickLeaveDaysOverride: sickLeaveDays,
+          };
+
+          let updated;
+          if (expectedUpdatedAt) {
+            const claimed = await transaction.employmentContract.updateMany({
+              where: {
+                id: sourceContractId,
+                updatedAt: expectedUpdatedAt,
+              },
+              data: contractUpdateData,
+            });
+            assertClaimed(claimed, STALE_EDIT_MESSAGE);
+            updated = await transaction.employmentContract.findUniqueOrThrow({
+              where: { id: sourceContractId },
+            });
+          } else {
+            updated = await transaction.employmentContract.update({
+              where: { id: sourceContractId },
+              data: contractUpdateData,
+            });
+          }
 
           await transaction.employmentContractAllowance.deleteMany({
             where: { contractId: updated.id },
@@ -1142,6 +1173,18 @@ export async function createEmploymentContract(
           if (resolved?.title) {
             jobTitle = resolved.title;
           }
+        }
+
+        // INITIAL contract start is the hire-date SoT — keep employee.hireDate aligned.
+        if (
+          changeTypeValue === "INITIAL" &&
+          startDate &&
+          startDate.getTime() !== employee.hireDate.getTime()
+        ) {
+          await transaction.employee.update({
+            where: { id: employeeId },
+            data: { hireDate: startDate },
+          });
         }
 
         const created = await transaction.employmentContract.create({
@@ -1482,6 +1525,13 @@ export async function createEmploymentContract(
           startDate: `This period overlaps contract ${label}. Each employee may only have one contract for a given period.`,
           endDate: `This period overlaps contract ${label}. Adjust the dates or amend the existing contract in place.`,
         },
+      };
+    }
+
+    if (error instanceof ConcurrentChangeError) {
+      return {
+        status: "error",
+        message: error.message,
       };
     }
 

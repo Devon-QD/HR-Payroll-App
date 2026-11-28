@@ -59,8 +59,6 @@ export function AssetBulkReceiveForm({
       <PageHeader
         title="Bulk receive"
         description="Add multiple items to inventory as Available. Optionally create paired accessories (for example monitors under desktops) in the same batch."
-        backHref="/assets"
-        backLabel="Assets"
         actions={
           <FormPageActions cancelHref="/assets">
             <Button type="submit" disabled={pending}>

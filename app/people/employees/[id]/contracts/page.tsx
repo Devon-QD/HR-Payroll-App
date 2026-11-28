@@ -3,23 +3,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { cn } from "@/lib/utils";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { EmployeeContractHistoryPanel } from "@/src/modules/hr/components/employee-contract-history-panel";
-import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
+import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
-import {
-  employeeLeadershipAccentClass,
-  employeeLeadershipBadgeClass,
-  employeeHeaderBadgeLabel,
-} from "@/src/modules/hr/lib/employee-leadership-role";
+import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 
 export const metadata: Metadata = {
   title: "Employment Contracts",
@@ -45,90 +40,88 @@ export default async function EmployeeContractsPage({
     notFound();
   }
 
-  const profileHref = access.isSelfService
-    ? "/me"
-    : `/people/employees/${history.employee.id}`;
-
-  const headerTitle = access.isSelfService
-    ? "My Contracts"
-    : "Employment Contracts";
-  const headerDescription = access.isSelfService
-    ? `Your employment contracts · ${history.employee.employeeNumber}`
-    : `${history.employee.firstName} ${history.employee.lastName} · ${history.employee.employeeNumber}`;
+  const displayName = `${history.employee.firstName} ${history.employee.lastName}`;
+  const lifecycleHref = employeeLifecycleHref(
+    history.employee.id,
+    "offboarding",
+  );
   const headerActions = access.canManage ? (
-    <Button
-      nativeButton={false}
-      render={
-        <Link
-          href={`/people/employees/${history.employee.id}/contracts/new`}
+    <PageActionsEnd>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          nativeButton={false}
+          render={
+            <Link
+              href={`/people/employees/${history.employee.id}/contracts/new`}
+            />
+          }
+        >
+          <Plus />
+          New contract
+        </Button>
+        <OverflowMenu
+          label="Contract list actions"
+          items={[
+            {
+              key: "hire-exit",
+              label: "Hire / exit",
+              href: employeeLifecycleHref(history.employee.id),
+            },
+            {
+              key: "offboarding",
+              label: "Start / continue offboarding",
+              href: lifecycleHref,
+              separatorBefore: true,
+              destructive: true,
+            },
+          ]}
         />
-      }
-    >
-      <Plus />
-      New contract
-    </Button>
+      </div>
+    </PageActionsEnd>
   ) : undefined;
 
-  const leadershipBadge =
-    chrome != null ? (
-      <Badge
-        variant="outline"
-        className={cn(employeeLeadershipBadgeClass(chrome.leadershipRole))}
+  const panel = (
+    <EmployeeContractHistoryPanel
+      employeeId={history.employee.id}
+      contracts={history.contracts}
+    />
+  );
+
+  if (access.showPeopleNav && chrome) {
+    return (
+      <EmployeeSectionChrome
+        chrome={chrome}
+        current="contracts"
+        actions={headerActions}
       >
-        {employeeHeaderBadgeLabel(
-          chrome.leadershipRole,
-          chrome.positionTitle,
-        )}
-      </Badge>
-    ) : null;
+        {panel}
+      </EmployeeSectionChrome>
+    );
+  }
 
   return (
     <PageShell size="lg">
-      {access.showPeopleNav ? (
-        <PeoplePageHeader
-          title={headerTitle}
-          description={headerDescription}
-          backHref={profileHref}
-          backLabel={access.isSelfService ? "My profile" : "Employee"}
-          actions={headerActions}
-          badge={access.isSelfService ? undefined : leadershipBadge}
-          titleAccentClassName={
-            chrome
-              ? employeeLeadershipAccentClass(chrome.leadershipRole)
-              : undefined
-          }
-        />
-      ) : access.isSelfService ? (
+      {access.isSelfService ? (
         <MePageHeader
-          title={headerTitle}
-          description={headerDescription}
-          backHref={profileHref}
-          backLabel="My profile"
+          code={history.employee.employeeNumber}
+          title={displayName}
+          section="Contracts"
           actions={headerActions}
         />
       ) : (
         <PageHeader
-          title={headerTitle}
-          description={headerDescription}
-          backHref={profileHref}
-          backLabel="Employee"
+          code={history.employee.employeeNumber}
+          title={displayName}
+          section="Contracts"
+          description={
+            chrome?.workforceCategory === "BOARD"
+              ? "Board member"
+              : chrome?.positionTitle ?? undefined
+          }
           actions={headerActions}
         />
       )}
-
-      {!access.isSelfService && chrome ? (
-        <EmployeeEntityNav
-          employeeId={chrome.id}
-          current="contracts"
-          workforceCategory={chrome.workforceCategory}
-          isFullEmployee={chrome.isFullEmployee}
-        />
-      ) : null}
-
-      <EmployeeContractHistoryPanel
-        employeeId={history.employee.id}
-        contracts={history.contracts}
-      />
+      {panel}
     </PageShell>
   );
 }

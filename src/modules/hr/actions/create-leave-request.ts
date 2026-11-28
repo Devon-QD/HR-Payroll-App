@@ -6,38 +6,27 @@ import { redirect } from "next/navigation";
 import {
   LeaveBalanceTransactionType,
   LeaveRequestStatus,
-  NotificationSeverity,
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
-import {
-  resolveEmployeeSupervisor,
-  describeSupervisorResolutionIssue,
-} from "@/src/modules/hr/data/resolve-employee-supervisor";
-import { getLeaveWorkflowSettings } from "@/src/modules/hr/data/get-leave-workflow-settings";
-import {
-  describeLeaveReportingLineIssue,
-  resolveLeaveReportingLine,
-} from "@/src/modules/hr/data/resolve-leave-reporting-line";
+import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
+import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import {
   applyLeaveReserve,
   applyLeaveTakeDirect,
 } from "@/src/modules/hr/lib/leave-balance-math";
+import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 import {
   isLeaveRequestMode,
   LEAVE_ON_BEHALF_PERMISSION,
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
-import {
-  leaveWorkflowRequiresFinalApprover,
-  leaveWorkflowUsesAcknowledgements,
-} from "@/src/modules/hr/lib/leave-workflow-settings";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
-import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 
 export type LeaveRequestFormState = {
@@ -241,6 +230,18 @@ export async function createLeaveRequest(
     };
   }
 
+  const leaveTypeMeta = await prisma.leaveType.findUnique({
+    where: { id: validated.leaveTypeId },
+    select: { category: true, name: true, code: true },
+  });
+
+  if (!leaveTypeMeta) {
+    return {
+      status: "error",
+      message: "The selected leave type is invalid or inactive.",
+    };
+  }
+
   const overlapping = await prisma.leaveRequest.findFirst({
     where: {
       employeeId: targetEmployee.id,
@@ -251,7 +252,8 @@ export async function createLeaveRequest(
           LeaveRequestStatus.PENDING_APPROVAL,
           LeaveRequestStatus.MANAGER_APPROVED,
           LeaveRequestStatus.APPROVED,
-        ],
+          LeaveRequestStatus.RECEIVED,
+        ].filter((status) => isLeaveOverlapBlockingStatus(status)),
       },
       startDate: {
         lte: endDate!,
@@ -292,10 +294,6 @@ export async function createLeaveRequest(
     };
   }
 
-  const workflow = await getLeaveWorkflowSettings(targetEmployee.organizationId);
-  const needsFinalApprover = leaveWorkflowRequiresFinalApprover(workflow.mode);
-  const usesAcknowledgements = leaveWorkflowUsesAcknowledgements(workflow.mode);
-
   type ApprovalStepCreate = {
     stepNumber: number;
     approverUserId: string | null;
@@ -303,109 +301,111 @@ export async function createLeaveRequest(
     status: "PENDING";
   };
 
-  let acknowledgementNodes: Awaited<
-    ReturnType<typeof resolveLeaveReportingLine>
-  >["acknowledgementChain"] = [];
+  type AcknowledgementCreate = {
+    sequenceNumber: number;
+    positionId: string | null;
+    acknowledgerUserId: string | null;
+    acknowledgerEmployeeId: string | null;
+    status: "PENDING";
+  };
+
+  let acknowledgementCreates: AcknowledgementCreate[] = [];
   let approvalStepsCreate: ApprovalStepCreate[] = [];
-  let supervisor: Awaited<ReturnType<typeof resolveEmployeeSupervisor>> = null;
-  let finalApprover: Awaited<
-    ReturnType<typeof resolveLeaveReportingLine>
-  >["finalApprover"] | null = null;
+  let pipelineSnapshot: Awaited<
+    ReturnType<typeof snapshotLeaveCategoryPipelineForEmployee>
+  >["snapshot"] | null = null;
+  let pipelineResolution: Awaited<
+    ReturnType<typeof snapshotLeaveCategoryPipelineForEmployee>
+  >["resolution"] | null = null;
   let initialStatus: LeaveRequestStatus = LeaveRequestStatus.PENDING_APPROVAL;
+  let firstStepNotify: {
+    stepKind: "acknowledge" | "approve";
+    recipients: Array<{
+      userId: string;
+      email: string | null;
+      name: string | null;
+    }>;
+    fallbackCapabilityCode?: string | null;
+  } | null = null;
 
   if (historicalRecord) {
     initialStatus = LeaveRequestStatus.APPROVED;
   } else {
-    if (needsFinalApprover && !workflow.finalApproverPositionId) {
+    // employee profile → position default → org categoryPipelines
+    const resolvedPipeline = await snapshotLeaveCategoryPipelineForEmployee({
+      organizationId: targetEmployee.organizationId,
+      employeeId: targetEmployee.id,
+      category: leaveTypeMeta.category,
+    });
+    pipelineSnapshot = resolvedPipeline.snapshot;
+    pipelineResolution = resolvedPipeline.resolution;
+
+    const resolved = await resolveLeaveCategoryPipelineAssignees({
+      employeeId: targetEmployee.id,
+      organizationId: targetEmployee.organizationId,
+      steps: pipelineSnapshot.steps,
+      subjectLabel:
+        mode === "onBehalf"
+          ? `${targetEmployee.firstName} ${targetEmployee.lastName}`
+          : "You",
+    });
+
+    if (!resolved.ok) {
       return {
         status: "error",
-        message:
-          "Leave workflow requires a final approver position. Ask HR to configure it under People → Leave workflow.",
+        message: resolved.message,
       };
     }
 
-    supervisor =
-      workflow.mode === "FINAL_ONLY" || usesAcknowledgements
-        ? null
-        : await resolveEmployeeSupervisor(targetEmployee.id);
+    if (pipelineSnapshot.kind === "ACKNOWLEDGE") {
+      initialStatus = LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT;
+      acknowledgementCreates = resolved.assignees.map((assignee) => ({
+        sequenceNumber: assignee.sequenceNumber,
+        positionId: assignee.positionId,
+        acknowledgerUserId: assignee.userId,
+        acknowledgerEmployeeId: assignee.employeeId,
+        status: "PENDING" as const,
+      }));
 
-    if (
-      workflow.mode !== "FINAL_ONLY" &&
-      !usesAcknowledgements &&
-      !supervisor?.supervisorUserId
-    ) {
-      return {
-        status: "error",
-        message: describeSupervisorResolutionIssue(supervisor),
+      const first = resolved.assignees[0]!;
+      firstStepNotify = {
+        stepKind: "acknowledge",
+        recipients: first.userId
+          ? [
+              {
+                userId: first.userId,
+                email: first.userEmail,
+                name: first.userName,
+              },
+            ]
+          : [],
+        fallbackCapabilityCode: first.capabilityCode,
       };
-    }
-
-    let reportingLine: Awaited<
-      ReturnType<typeof resolveLeaveReportingLine>
-    > | null = null;
-
-    if (needsFinalApprover && workflow.finalApproverPositionId) {
-      reportingLine = await resolveLeaveReportingLine({
-        employeeId: targetEmployee.id,
-        organizationId: targetEmployee.organizationId,
-        finalApproverPositionId: workflow.finalApproverPositionId,
-      });
-
-      if (reportingLine.issue) {
-        return {
-          status: "error",
-          message: describeLeaveReportingLineIssue(reportingLine),
-        };
-      }
-    }
-
-    acknowledgementNodes =
-      usesAcknowledgements && reportingLine
-        ? reportingLine.acknowledgementChain.filter((node) => node.userId)
-        : [];
-
-    initialStatus =
-      usesAcknowledgements && acknowledgementNodes.length > 0
-        ? LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT
-        : LeaveRequestStatus.PENDING_APPROVAL;
-
-    finalApprover = reportingLine?.finalApprover ?? null;
-
-    if (usesAcknowledgements) {
-      if (acknowledgementNodes.length === 0 && finalApprover?.userId) {
-        approvalStepsCreate = [
-          {
-            stepNumber: 1,
-            approverUserId: finalApprover.userId,
-            approverPositionId: finalApprover.positionId,
-            status: "PENDING",
-          },
-        ];
-      }
-    } else if (workflow.mode === "FINAL_ONLY" && finalApprover?.userId) {
+    } else {
+      initialStatus = LeaveRequestStatus.PENDING_APPROVAL;
+      // Sequential approve: create only the first pending step; later steps
+      // are created from pipelineSnapshot as prior steps approve.
+      const first = resolved.assignees[0]!;
       approvalStepsCreate = [
         {
-          stepNumber: 1,
-          approverUserId: finalApprover.userId,
-          approverPositionId: finalApprover.positionId,
+          stepNumber: first.sequenceNumber,
+          approverUserId: first.userId,
+          approverPositionId: first.positionId,
           status: "PENDING",
         },
       ];
-    } else if (supervisor?.supervisorUserId) {
-      approvalStepsCreate = [
-        {
-          stepNumber: 1,
-          approverUserId: supervisor.supervisorUserId,
-          approverPositionId: supervisor.supervisorPositionId,
-          status: "PENDING",
-        },
-      ];
-    }
-
-    if (approvalStepsCreate.length === 0 && acknowledgementNodes.length === 0) {
-      return {
-        status: "error",
-        message: "No leave approver could be assigned for this request.",
+      firstStepNotify = {
+        stepKind: "approve",
+        recipients: first.userId
+          ? [
+              {
+                userId: first.userId,
+                email: first.userEmail,
+                name: first.userName,
+              },
+            ]
+          : [],
+        fallbackCapabilityCode: first.capabilityCode,
       };
     }
   }
@@ -431,6 +431,7 @@ export async function createLeaveRequest(
               LeaveRequestStatus.PENDING_APPROVAL,
               LeaveRequestStatus.MANAGER_APPROVED,
               LeaveRequestStatus.APPROVED,
+              LeaveRequestStatus.RECEIVED,
             ],
           },
           startDate: { lte: endDate! },
@@ -470,6 +471,9 @@ export async function createLeaveRequest(
           employeeComment,
           status: initialStatus,
           submittedAt: new Date(),
+          pipelineSnapshot: pipelineSnapshot
+            ? (pipelineSnapshot as unknown as Prisma.InputJsonValue)
+            : undefined,
           ...(historicalRecord
             ? {
                 approvedAt: new Date(),
@@ -494,16 +498,10 @@ export async function createLeaveRequest(
                 },
               }
             : {}),
-          ...(acknowledgementNodes.length > 0
+          ...(acknowledgementCreates.length > 0
             ? {
                 acknowledgements: {
-                  create: acknowledgementNodes.map((node) => ({
-                    sequenceNumber: node.sequenceNumber,
-                    positionId: node.positionId,
-                    acknowledgerUserId: node.userId,
-                    acknowledgerEmployeeId: node.employeeId,
-                    status: "PENDING",
-                  })),
+                  create: acknowledgementCreates,
                 },
               }
             : {}),
@@ -513,6 +511,7 @@ export async function createLeaveRequest(
             select: {
               name: true,
               code: true,
+              category: true,
             },
           },
         },
@@ -647,9 +646,13 @@ export async function createLeaveRequest(
             endDate: endDate!.toISOString(),
             requestedQuantity: validated.requestedQuantity.toString(),
             status: initialStatus,
-            workflowMode: historicalRecord ? null : workflow.mode,
+            pipelineKind: pipelineSnapshot?.kind ?? null,
+            pipelineCategory: pipelineSnapshot?.category ?? null,
+            pipelineSource: pipelineResolution?.source ?? null,
+            pipelineProfileId: pipelineResolution?.profileId ?? null,
+            pipelineProfileName: pipelineResolution?.profileName ?? null,
             approverUserId: approvalStepsCreate[0]?.approverUserId ?? null,
-            acknowledgementCount: acknowledgementNodes.length,
+            acknowledgementCount: acknowledgementCreates.length,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -660,90 +663,33 @@ export async function createLeaveRequest(
       return created;
     });
 
-    if (!historicalRecord) {
+    if (!historicalRecord && firstStepNotify) {
       const quantityLabel = leaveRequest.requestedQuantity.toString();
-      const dateRange = `${startDate!.toISOString().slice(0, 10)} to ${endDate!.toISOString().slice(0, 10)}`;
-      const employeeDisplayName = `${targetEmployee.firstName} ${targetEmployee.lastName}`;
-      const requestSubject =
+      const employeeDisplayName =
         mode === "onBehalf"
-          ? `${employeeDisplayName} (requested by ${actorUser.firstName} ${actorUser.lastName})`
-          : employeeDisplayName;
+          ? `${targetEmployee.firstName} ${targetEmployee.lastName} (requested by ${actorUser.firstName} ${actorUser.lastName})`
+          : `${targetEmployee.firstName} ${targetEmployee.lastName}`;
 
-      if (acknowledgementNodes.length > 0) {
-        try {
-          await createSystemNotification({
-            title: "Leave acknowledgement required",
-            message: `${requestSubject} requested ${quantityLabel} day(s) of ${leaveRequest.leaveType.name} from ${dateRange}. Please acknowledge before final approval.`,
-            severity: NotificationSeverity.INFORMATION,
-            moduleKey: "hr",
-            actionUrl: `/people/leave/${leaveRequest.id}`,
-            relatedType: "LeaveRequest",
-            relatedId: leaveRequest.id,
-            recipients: acknowledgementNodes
-              .filter((node) => node.userId)
-              .map((node) => ({
-                userId: node.userId!,
-                email: node.userEmail,
-                name: node.userName,
-                sendEmail: Boolean(node.userEmail),
-              })),
-            email: {
-              subject: `Leave acknowledgement · ${leaveRequest.requestNumber}`,
-              actionLabel: "Review leave request",
-            },
-          });
-        } catch (notificationError) {
-          console.error(
-            "Leave request created but acknowledgement notification failed:",
-            notificationError,
-          );
-        }
-      } else {
-        const notifyUserId =
-          approvalStepsCreate[0]?.approverUserId ??
-          finalApprover?.userId ??
-          supervisor?.supervisorUserId ??
-          null;
-        const notifyEmail =
-          finalApprover?.userId === notifyUserId
-            ? finalApprover.userEmail
-            : supervisor?.supervisorUserEmail;
-        const notifyName =
-          finalApprover?.userId === notifyUserId
-            ? finalApprover.userName
-            : supervisor?.supervisorUserName;
-
-        if (notifyUserId) {
-          try {
-            await createSystemNotification({
-              title: "Leave approval required",
-              message: `${requestSubject} requested ${quantityLabel} day(s) of ${leaveRequest.leaveType.name} from ${dateRange}.`,
-              severity: NotificationSeverity.INFORMATION,
-              moduleKey: "hr",
-              actionUrl: `/people/leave/${leaveRequest.id}`,
-              relatedType: "LeaveRequest",
-              relatedId: leaveRequest.id,
-              recipients: [
-                {
-                  userId: notifyUserId,
-                  email: notifyEmail,
-                  name: notifyName,
-                  sendEmail: Boolean(notifyEmail),
-                },
-              ],
-              email: {
-                subject: `Leave approval required · ${leaveRequest.requestNumber}`,
-                actionLabel: "Review leave request",
-              },
-            });
-          } catch (notificationError) {
-            console.error(
-              "Leave request created but approver notification failed:",
-              notificationError,
-            );
-          }
-        }
-      }
+      await notifyLeaveStepAssignees({
+        leaveRequestId: leaveRequest.id,
+        organizationId: targetEmployee.organizationId,
+        stepKind:
+          firstStepNotify.stepKind === "acknowledge" ? "ACKNOWLEDGE" : "APPROVE",
+        employeeDisplayName,
+        leaveTypeName: leaveRequest.leaveType.name,
+        requestNumber: leaveRequest.requestNumber,
+        startDate: startDate!,
+        endDate: endDate!,
+        chargeableDays: quantityLabel,
+        recipients: firstStepNotify.recipients.map((recipient) => ({
+          userId: recipient.userId,
+          email: recipient.email,
+          name: recipient.name,
+          sendEmail: Boolean(recipient.email),
+        })),
+        fallbackCapabilityCode: firstStepNotify.fallbackCapabilityCode,
+        excludeUserIds: [actorUser.id],
+      });
     }
 
     revalidatePath("/people/leave");

@@ -1,0 +1,203 @@
+import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { formatDisplayDate } from "@/src/lib/format";
+
+export type NeedsYouAction = {
+  id: string;
+  title: string;
+  reason: string;
+  href: string;
+  urgency: "high" | "medium" | "low";
+  /** Group key for inline category counts. */
+  category: NeedsYouCategoryId;
+};
+
+export type NeedsYouCategoryId =
+  | "leave"
+  | "contracts"
+  | "probation"
+  | "assets"
+  | "personal";
+
+export type NeedsYouCategory = {
+  id: NeedsYouCategoryId;
+  label: string;
+  count: number;
+  href: string;
+};
+
+export type NeedsYouResult = {
+  actions: NeedsYouAction[];
+  categories: NeedsYouCategory[];
+  /** Sum of category counts — single attention figure for the hero pulse. */
+  attentionTotal: number;
+};
+
+/**
+ * Unified “Needs you” stream + category tallies for the dashboard.
+ * Permission-filtered; deep-links to existing list/detail routes only.
+ * Each operational fact appears once here (not also as KPI tiles / queue cards).
+ */
+export async function getNeedsYouActions(
+  dashboard: OperationalHomeDashboard,
+): Promise<NeedsYouResult> {
+  const actions: NeedsYouAction[] = [];
+
+  for (const request of dashboard.pendingLeaveForMe) {
+    actions.push({
+      id: `leave-${request.id}`,
+      title: `Approve leave · ${request.employeeName}`,
+      reason: `${request.leaveTypeName} · ${formatDisplayDate(request.startDate)}–${formatDisplayDate(request.endDate)}`,
+      href: `/people/leave/${request.id}`,
+      urgency: "high",
+      category: "leave",
+    });
+  }
+
+  for (const contract of dashboard.contractsExpiring.slice(0, 8)) {
+    actions.push({
+      id: `contract-${contract.id}`,
+      title: `Contract ending · ${contract.employeeName}`,
+      reason:
+        contract.daysUntilExpiry < 0
+          ? `Ended ${formatDisplayDate(contract.endDate)} — review renewal or close (does not auto-terminate employment)`
+          : `Ends ${formatDisplayDate(contract.endDate)} · ${contract.daysUntilExpiry}d · ${contract.positionTitle}`,
+      href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
+      urgency: contract.daysUntilExpiry <= 30 ? "high" : "medium",
+      category: "contracts",
+    });
+  }
+
+  let probationSoonCount = 0;
+  for (const probation of dashboard.probationsEnding.slice(0, 6)) {
+    if (probation.daysUntilEnd > 30) continue;
+    probationSoonCount += 1;
+    actions.push({
+      id: `probation-${probation.id}`,
+      title: `Probation ending · ${probation.employeeName}`,
+      reason: `Ends ${formatDisplayDate(probation.probationEndDate)} · ${probation.daysUntilEnd}d`,
+      href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
+      urgency: probation.daysUntilEnd <= 7 ? "high" : "medium",
+      category: "probation",
+    });
+  }
+
+  if (dashboard.canViewAssets) {
+    const { warrantyWithin90Count, inRepairCount, overdueLoanCount } =
+      dashboard.assetAttention;
+
+    if (overdueLoanCount > 0) {
+      actions.push({
+        id: "assets-overdue-loans",
+        title: "Overdue asset loans",
+        reason: `${overdueLoanCount} open assignment${overdueLoanCount === 1 ? "" : "s"} past expectedReturnAt`,
+        href: "/assets?loan=overdue",
+        urgency: "high",
+        category: "assets",
+      });
+    }
+
+    if (warrantyWithin90Count > 0) {
+      actions.push({
+        id: "assets-warranty",
+        title: "Asset warranties ending soon",
+        reason: `${warrantyWithin90Count} ending within 90 days`,
+        href: "/assets?warranty=90",
+        urgency: warrantyWithin90Count >= 5 ? "high" : "medium",
+        category: "assets",
+      });
+    }
+
+    if (inRepairCount > 0) {
+      actions.push({
+        id: "assets-in-repair",
+        title: "Assets in repair",
+        reason: `${inRepairCount} awaiting return to service`,
+        href: "/assets?status=IN_REPAIR",
+        urgency: "medium",
+        category: "assets",
+      });
+    }
+  }
+
+  if (dashboard.vacationForfeitureWarning) {
+    actions.push({
+      id: "vacation-forfeiture",
+      title: "Mandatory vacation cannot roll over",
+      reason: dashboard.vacationForfeitureWarning.message,
+      href: "/me/leave/new",
+      urgency: dashboard.vacationForfeitureWarning.isUrgent ? "high" : "medium",
+      category: "personal",
+    });
+  }
+
+  const rank = { high: 0, medium: 1, low: 2 } as const;
+  const sorted = actions
+    .sort((a, b) => rank[a.urgency] - rank[b.urgency])
+    .slice(0, 20);
+
+  const categories: NeedsYouCategory[] = [];
+
+  if (dashboard.canApproveLeave && dashboard.pendingLeaveCount > 0) {
+    categories.push({
+      id: "leave",
+      label: "Leave",
+      count: dashboard.pendingLeaveCount,
+      href: "/people/leave#approvals",
+    });
+  }
+
+  if (dashboard.canViewContracts && dashboard.contractsExpiringCount > 0) {
+    categories.push({
+      id: "contracts",
+      label: "Contracts",
+      count: dashboard.contractsExpiringCount,
+      href: "/contracts?within=90",
+    });
+  }
+
+  const probationAttention =
+    dashboard.canViewContracts
+      ? Math.max(dashboard.probationsEndingSoonCount, probationSoonCount)
+      : 0;
+  if (probationAttention > 0) {
+    categories.push({
+      id: "probation",
+      label: "Probation",
+      count: probationAttention,
+      href: "/contracts",
+    });
+  }
+
+  if (dashboard.canViewAssets) {
+    const { warrantyWithin90Count, inRepairCount, overdueLoanCount } =
+      dashboard.assetAttention;
+    const assetCount =
+      warrantyWithin90Count + inRepairCount + overdueLoanCount;
+    if (assetCount > 0) {
+      categories.push({
+        id: "assets",
+        label: "Assets",
+        count: assetCount,
+        href:
+          overdueLoanCount > 0
+            ? "/assets?loan=overdue"
+            : warrantyWithin90Count > 0
+              ? "/assets?warranty=90"
+              : "/assets?status=IN_REPAIR",
+      });
+    }
+  }
+
+  if (dashboard.vacationForfeitureWarning) {
+    categories.push({
+      id: "personal",
+      label: "Your leave",
+      count: 1,
+      href: "/me/leave/new",
+    });
+  }
+
+  const attentionTotal = categories.reduce((sum, c) => sum + c.count, 0);
+
+  return { actions: sorted, categories, attentionTotal };
+}

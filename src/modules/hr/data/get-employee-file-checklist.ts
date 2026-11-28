@@ -2,11 +2,19 @@ import { prisma } from "@/lib/prisma";
 import {
   type ChecklistCompletenessSummary,
   type EmployeeFileChecklistItemType,
+  type PackChecklistSlot,
   type ResolvedChecklistItem,
   applyPendingFileUpdateRequests,
+  formatRequiredCompletenessLabel,
   resolveEmployeeFileChecklist,
   summarizeChecklistCompleteness,
 } from "@/src/modules/hr/lib/employee-file-checklist";
+import {
+  packSlotsFromItems,
+  resolveEmployeeFilePack,
+} from "@/src/modules/hr/services/employee-file-packs";
+import { loadStoredFileVersionChains } from "@/src/modules/hr/lib/load-stored-file-version-chains";
+import type { StoredFileVersionEntry } from "@/src/modules/hr/lib/stored-file-version-chain";
 
 export type EmployeeFileChecklistView = {
   employeeId: string;
@@ -14,11 +22,22 @@ export type EmployeeFileChecklistView = {
     ResolvedChecklistItem & {
       downloadHref: string | null;
       linkedHref: string | null;
+      checklistItemId: string | null;
+      storedFileId: string | null;
+      versions: StoredFileVersionEntry[];
     }
   >;
-  /** Satisfied items including N/A. */
+  /** Applicable EmployeeFilePack (workforce/contract match). */
+  pack: {
+    id: string;
+    code: string;
+    name: string;
+  } | null;
+  /** Pack slots used for rendering / bulk upload. */
+  packSlots: PackChecklistSlot[];
+  /** Satisfied required items including N/A. */
   completeCount: number;
-  /** All checklist slots (N/A included in the denominator). */
+  /** Required pack slots (N/A included in the denominator). */
   totalCount: number;
   /** @deprecated Prefer totalCount — N/A now counts as satisfied. */
   totalApplicableCount: number;
@@ -26,6 +45,8 @@ export type EmployeeFileChecklistView = {
   isComplete: boolean;
   missingLabels: string[];
   completeness: ChecklistCompletenessSummary;
+  /** e.g. "Required (3/4)" from the applicable pack. */
+  requiredLabel: string;
 };
 
 function checklistDownloadHref(
@@ -84,12 +105,32 @@ export async function getEmployeeFileChecklist(
 ): Promise<EmployeeFileChecklistView | null> {
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
-    select: { id: true },
+    select: {
+      id: true,
+      organizationId: true,
+      workforceCategory: true,
+      contracts: {
+        where: { isCurrent: true },
+        select: { contractType: true },
+        take: 1,
+        orderBy: { startDate: "desc" },
+      },
+    },
   });
 
   if (!employee) {
     return null;
   }
+
+  const pack = await resolveEmployeeFilePack({
+    organizationId: employee.organizationId,
+    workforceCategory: employee.workforceCategory,
+    contractType: employee.contracts[0]?.contractType ?? null,
+  });
+
+  const packSlots = pack
+    ? packSlotsFromItems(pack.items)
+    : undefined;
 
   const visibilityFilter = options?.selfServiceOnly
     ? { employeeVisible: true }
@@ -103,6 +144,7 @@ export async function getEmployeeFileChecklist(
           ...(options?.selfServiceOnly ? { employeeVisible: true } : {}),
         },
         select: {
+          id: true,
           itemType: true,
           notApplicable: true,
           notes: true,
@@ -111,6 +153,7 @@ export async function getEmployeeFileChecklist(
           correspondenceId: true,
           fileName: true,
           storageKey: true,
+          storedFileId: true,
           employeeVisible: true,
           assumptionOfDutySignedAt: true,
         },
@@ -121,6 +164,7 @@ export async function getEmployeeFileChecklist(
           id: true,
           title: true,
           storageKey: true,
+          storedFileId: true,
           employeeVisible: true,
         },
         orderBy: { createdAt: "desc" },
@@ -131,6 +175,7 @@ export async function getEmployeeFileChecklist(
           id: true,
           name: true,
           storageKey: true,
+          storedFileId: true,
           employeeVisible: true,
         },
         orderBy: { createdAt: "desc" },
@@ -179,12 +224,31 @@ export async function getEmployeeFileChecklist(
       })),
       correspondences,
       selfServiceOnly: options?.selfServiceOnly,
+      packItems: packSlots,
     }),
     openRequests.map((request) => ({
       requestType: request.requestType,
       hasAttachment: Boolean(request.storageKey),
     })),
   );
+
+  const overrideByType = new Map(
+    overrides.map((row) => [row.itemType, row] as const),
+  );
+  const credentialById = new Map(
+    credentials.map((row) => [row.id, row] as const),
+  );
+  const qualificationById = new Map(
+    qualifications.map((row) => [row.id, row] as const),
+  );
+
+  const versionChains = options?.selfServiceOnly
+    ? new Map<string, StoredFileVersionEntry[]>()
+    : await loadStoredFileVersionChains([
+        ...overrides.map((row) => row.storedFileId),
+        ...credentials.map((row) => row.storedFileId),
+        ...qualifications.map((row) => row.storedFileId),
+      ]);
 
   const items = resolved.map((item) => {
     const downloadHref = checklistDownloadHref(employeeId, item.itemType, {
@@ -199,10 +263,28 @@ export async function getEmployeeFileChecklist(
           : null,
     });
 
+    const override = overrideByType.get(item.itemType);
+    let storedFileId: string | null = null;
+    if (item.sourceKind === "attachment") {
+      storedFileId = override?.storedFileId ?? null;
+    } else if (item.sourceKind === "credential" && item.credentialId) {
+      storedFileId = credentialById.get(item.credentialId)?.storedFileId ?? null;
+    } else if (
+      item.sourceKind === "qualification" &&
+      item.qualificationDocumentId
+    ) {
+      storedFileId =
+        qualificationById.get(item.qualificationDocumentId)?.storedFileId ??
+        null;
+    }
+
     return {
       ...item,
       downloadHref,
       linkedHref: checklistLinkedHref(employeeId, item, options),
+      checklistItemId: override?.id ?? null,
+      storedFileId,
+      versions: storedFileId ? (versionChains.get(storedFileId) ?? []) : [],
     };
   });
 
@@ -211,6 +293,15 @@ export async function getEmployeeFileChecklist(
   return {
     employeeId,
     items,
+    pack: pack
+      ? { id: pack.id, code: pack.code, name: pack.name }
+      : null,
+    packSlots: packSlots ?? items.map((item, index) => ({
+      itemType: item.itemType,
+      required: item.required,
+      sortOrder: (index + 1) * 10,
+      label: item.label,
+    })),
     completeCount: completeness.completeCount,
     totalCount: completeness.totalCount,
     totalApplicableCount: completeness.totalCount,
@@ -218,5 +309,6 @@ export async function getEmployeeFileChecklist(
     isComplete: completeness.isComplete,
     missingLabels: completeness.missingLabels,
     completeness,
+    requiredLabel: formatRequiredCompletenessLabel(completeness),
   };
 }

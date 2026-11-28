@@ -12,19 +12,19 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import {
   activeStateBadgeVariant,
   recordStatusBadgeVariant,
 } from "@/src/config/ui-colors";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { AssignUserRoleForm } from "@/src/modules/admin/components/assign-user-role-form";
 import {
   getAssignableRoles,
   getUserAccess,
 } from "@/src/modules/admin/data/get-user-access";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "User Account",
@@ -65,6 +65,15 @@ function Detail({ labelText, value }: { labelText: string; value: string }) {
 export default async function UserAccountPage({
   params,
 }: UserAccountPageProps) {
+  const actor = await requireActor(
+    "administration.view",
+    "identity.user.view",
+    "identity.user.update",
+  );
+  if (!actor.ok) {
+    notFound();
+  }
+
   const { id } = await params;
   const user = await getUserAccess(id);
 
@@ -80,82 +89,12 @@ export default async function UserAccountPage({
   );
 
   return (
-    <div className={pageShellClassName("lg")}>
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
+        code={user.employee?.employeeNumber || undefined}
         title={`${user.firstName} ${user.lastName}`}
-        description="User account, security status and role assignments."
-        backHref="/administration/access"
-        backLabel="Users and roles"
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={
-                <Link
-                  href={`/administration/access/users/${user.id}/edit#reset-password`}
-                />
-              }
-            >
-              <KeyRound />
-              Reset password
-            </Button>
-
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="#assign-role" />}
-            >
-              <KeyRound />
-              Assign role
-            </Button>
-
-            <Button
-              nativeButton={false}
-              render={
-                <Link href={`/administration/access/users/${user.id}/edit`} />
-              }
-            >
-              <Pencil />
-              Edit user access
-            </Button>
-          </div>
-        }
-      />
-
-      <section>
-        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <UserRound className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {user.firstName} {user.lastName}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
-              {user.employee ? (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Linked employee:{" "}
-                  <Link
-                    href={`/people/employees/${user.employee.id}`}
-                    className="font-medium text-foreground hover:underline"
-                  >
-                    {user.employee.lastName}, {user.employee.firstName} ·{" "}
-                    {user.employee.employeeNumber}
-                  </Link>
-                </p>
-              ) : (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  No linked employee record.
-                </p>
-              )}
-            </div>
-          </div>
-
+        section="User"
+        description={user.email}
+        status={
           <div className="flex flex-wrap gap-2">
             <Badge
               variant={
@@ -166,15 +105,55 @@ export default async function UserAccountPage({
             >
               {label(user.status)}
             </Badge>
-
-            <Badge variant={activeStateBadgeVariant(user.isActive)}>
-              {user.isActive ? "Enabled" : "Disabled"}
-            </Badge>
-
-            <Badge variant="outline">Version {user.version}</Badge>
           </div>
-        </div>
-      </section>
+        }
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              nativeButton={false}
+              render={
+                <Link href={`/administration/access/users/${user.id}/edit`} />
+              }
+            >
+              <Pencil />
+              Edit user access
+            </Button>
+            <OverflowMenu
+              label="User access actions"
+              items={[
+                {
+                  key: "reset-password",
+                  label: "Reset password",
+                  href: `/administration/access/users/${user.id}/edit#reset-password`,
+                },
+                {
+                  key: "assign-role",
+                  label: "Assign role",
+                  href: "#assign-role",
+                },
+              ]}
+            />
+          </div>
+        }
+      >
+
+
+      
+      {user.employee ? (
+        <p className="text-sm text-muted-foreground">
+          Linked employee:{" "}
+          <Link
+            href={`/people/employees/${user.employee.id}`}
+            className="font-medium text-foreground hover:underline"
+          >
+            {user.employee.lastName}, {user.employee.firstName} ·{" "}
+            {user.employee.employeeNumber}
+          </Link>
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground">No linked employee record.</p>
+      )}
+
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -328,6 +307,6 @@ export default async function UserAccountPage({
           Edit user access
         </Button>
       </footer>
-    </div>
+    </SettingsSectionChrome>
   );
 }

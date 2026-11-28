@@ -11,12 +11,15 @@ export type PayslipDeliveryRow = {
   employeeId: string;
   employeeNumber: string;
   employeeName: string;
+  payRunId: string;
   runNumber: string;
   periodKey: string;
   issue: PayslipDeliveryIssue;
   emailDeliveryStatus: string | null;
   releasedAt: string | null;
   postedAt: string | null;
+  /** Deep link into the pay-run payslips workspace for release / retry. */
+  payRunPayslipsHref: string;
 };
 
 export type PayslipDeliveryReport = {
@@ -59,6 +62,7 @@ export async function getPayslipDeliveryReport(input?: {
       emailDeliveryStatus: true,
       payRun: {
         select: {
+          id: true,
           runNumber: true,
           postedAt: true,
         },
@@ -91,12 +95,14 @@ export async function getPayslipDeliveryReport(input?: {
       employeeId: slip.employeeId,
       employeeNumber: slip.employeeNumber,
       employeeName: slip.employeeName,
+      payRunId: slip.payRun.id,
       runNumber: slip.payRun.runNumber,
       periodKey: slip.payrollPeriod.periodKey,
       issue,
       emailDeliveryStatus: slip.emailDeliveryStatus,
       releasedAt: slip.releasedAt?.toISOString() ?? null,
       postedAt: slip.payRun.postedAt?.toISOString() ?? null,
+      payRunPayslipsHref: `/payroll/runs/${slip.payRun.id}/payslips`,
     });
   }
 

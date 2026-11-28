@@ -1,17 +1,16 @@
 import Link from "next/link";
 
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { remittanceKitHref } from "@/src/modules/payroll/lib/statutory-remittance-kit";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportGenerateButton,
   ReportLayout,
-  ReportPrintLink,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -34,14 +33,12 @@ export function EmployeeNisDetailReportView({
       title="Employee NIS detail"
       description="Per-employee NIS breakdown from posted payslip snapshots for the selected month."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink
-            href={reportPrintHref("/reports/payroll/nis-detail", {
-              month: data.selectedPeriodKey,
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/nis-detail", {
+            month: data.selectedPeriodKey,
             })}
-          />
-          <ReportExportLinks href={exportHref} />
-        </PageActionsEnd>
+          exportHref={exportHref}
+        />
       }
       filters={
         <form
@@ -73,6 +70,16 @@ export function EmployeeNisDetailReportView({
         </form>
       }
     >
+      <p className="mb-6 text-sm text-muted-foreground">
+        Included in the{" "}
+        <Link
+          href={remittanceKitHref(data.selectedPeriodKey)}
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          month-end remittance kit
+        </Link>{" "}
+        with PAYE / NIS / Health totals for filing.
+      </p>
       {data.rows.length === 0 ? (
         <ReportEmptyState
           message={`No posted payslips for ${data.periodName}.`}
@@ -105,20 +112,33 @@ export function EmployeeNisDetailReportView({
                 </div>
               </ReportTableCell>
               <ReportTableCell>{row.nisNumber ?? "—"}</ReportTableCell>
-              <ReportTableCell className="tabular-nums">
-                {formatMoney(row.insurableEarnings, {
-                  currency: row.currency,
-                })}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={row.insurableEarnings}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
               <ReportTableCell>{row.nisClass ?? "—"}</ReportTableCell>
               <ReportTableCell className="tabular-nums">
                 {row.contributionWeeks ?? "—"}
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums">
-                {formatMoney(row.nisEmployee, { currency: row.currency })}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={row.nisEmployee}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums">
-                {formatMoney(row.nisEmployer, { currency: row.currency })}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={row.nisEmployer}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
               <ReportTableCell className="text-xs">{row.runNumber}</ReportTableCell>
             </ReportTableRow>

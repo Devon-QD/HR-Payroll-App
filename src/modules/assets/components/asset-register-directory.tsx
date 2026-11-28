@@ -66,7 +66,13 @@ function LocationAssignee({
   );
 }
 
-function AssigneeCell({ row }: { row: AssetRegisterRow }): ReactNode {
+function AssigneeCell({
+  row,
+  linkAssignees,
+}: {
+  row: AssetRegisterRow;
+  linkAssignees: boolean;
+}): ReactNode {
   const open = row.openAssignment;
   const employee = open?.employee ?? (open ? null : row.assignedEmployee);
   const location =
@@ -76,15 +82,23 @@ function AssigneeCell({ row }: { row: AssetRegisterRow }): ReactNode {
       : null);
 
   if (employee) {
+    const body = (
+      <>
+        {employeeDisplayName(employee)}
+        <span className="mt-0.5 block text-xs text-muted-foreground">
+          #{employee.employeeNumber}
+        </span>
+      </>
+    );
+    if (!linkAssignees) {
+      return <span>{body}</span>;
+    }
     return (
       <Link
         href={`/people/employees/${employee.id}/assets`}
         className="underline-offset-2 hover:underline"
       >
-        {employeeDisplayName(employee)}
-        <span className="mt-0.5 block text-xs text-muted-foreground">
-          #{employee.employeeNumber}
-        </span>
+        {body}
       </Link>
     );
   }
@@ -124,8 +138,10 @@ export function AssetRegisterDirectory({
   data,
   filters,
   basePath = "/assets",
-  exportHref,
+  detailBasePath = "/assets",
   showFilters = true,
+  linkAssignees = true,
+  showEssReceiptBadges = false,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -133,17 +149,24 @@ export function AssetRegisterDirectory({
     status?: string;
     assetType?: string;
     warranty?: string;
+    loan?: string;
     page?: string;
   };
   basePath?: string;
-  exportHref?: string;
+  /** Detail deep-link prefix (`/assets` or ESS `/me/assets`). */
+  detailBasePath?: string;
   showFilters?: boolean;
+  /** When false (ESS), assignee names are plain text — no HR employee links. */
+  linkAssignees?: boolean;
+  /** ESS list: show receipt-ack pending/done badges. */
+  showEssReceiptBadges?: boolean;
 }) {
   const filterValues = {
     query: filters.query ?? "",
     status: filters.status ?? "",
     assetType: filters.assetType ?? "",
     warranty: filters.warranty ?? "",
+    loan: filters.loan ?? "",
   };
 
   const chips = [
@@ -169,6 +192,13 @@ export function AssetRegisterDirectory({
             filters.warranty === "expired"
               ? "Warranty: expired"
               : `Warranty: within ${filters.warranty} days`,
+        }
+      : null,
+    filters.loan === "overdue"
+      ? {
+          key: "loan",
+          value: "overdue",
+          label: "Loans: overdue",
         }
       : null,
   ].filter(Boolean) as Array<{ key: string; value?: string; label: string }>;
@@ -225,14 +255,15 @@ export function AssetRegisterDirectory({
                 { value: "expired", label: "Already expired" },
               ],
             },
+            {
+              type: "checkbox",
+              name: "loan",
+              label: "Loans",
+              multi: false,
+              options: [{ value: "overdue", label: "Overdue returns" }],
+            },
           ]}
         />
-      ) : null}
-
-      {exportHref ? (
-        <div className="flex justify-end">
-          <ButtonLink href={exportHref}>Export Excel</ButtonLink>
-        </div>
       ) : null}
 
       {data.rows.length === 0 ? (
@@ -250,7 +281,7 @@ export function AssetRegisterDirectory({
               return (
                 <DirectoryListCard
                   key={row.id}
-                  href={`/assets/${row.id}`}
+                  href={`${detailBasePath}/${row.id}`}
                   title={modelLabel}
                   subtitle={[
                     row.computerName,
@@ -271,6 +302,13 @@ export function AssetRegisterDirectory({
                       <Badge variant="outline">
                         {labelAssetEnum(row.status)}
                       </Badge>
+                      {showEssReceiptBadges ? (
+                        row.openAssignment?.receiptAcknowledgedAt ? (
+                          <Badge variant="secondary">Receipt ok</Badge>
+                        ) : (
+                          <Badge variant="outline">Ack receipt</Badge>
+                        )
+                      ) : null}
                       {warranty ? (
                         <Badge variant={warranty.variant}>
                           {warranty.label}
@@ -312,7 +350,7 @@ export function AssetRegisterDirectory({
                             </p>
                           ) : null}
                           <Link
-                            href={`/assets/${row.id}`}
+                            href={`${detailBasePath}/${row.id}`}
                             className="mt-0.5 block font-semibold underline-offset-2 hover:underline"
                           >
                             {modelLabel}
@@ -334,12 +372,21 @@ export function AssetRegisterDirectory({
                           {row.serialNumber ?? "—"}
                         </td>
                         <td className="px-2 py-3">
-                          <AssigneeCell row={row} />
+                          <AssigneeCell row={row} linkAssignees={linkAssignees} />
                         </td>
                         <td className="px-2 py-3">
-                          <Badge variant="outline">
-                            {labelAssetEnum(row.status)}
-                          </Badge>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="outline">
+                              {labelAssetEnum(row.status)}
+                            </Badge>
+                            {showEssReceiptBadges ? (
+                              row.openAssignment?.receiptAcknowledgedAt ? (
+                                <Badge variant="secondary">Receipt ok</Badge>
+                              ) : (
+                                <Badge variant="outline">Ack receipt</Badge>
+                              )
+                            ) : null}
+                          </div>
                         </td>
                         <td className="px-2 py-3">
                           <div className="flex flex-col gap-1">

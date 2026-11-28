@@ -1,14 +1,12 @@
 import Link from "next/link";
 
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -26,10 +24,10 @@ export function MissingDocumentsReportView({
       title="Missing employee documents"
       description="Org-wide employee file checklist gaps. Same data as People → Documents → Missing."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink href={reportPrintHref("/reports/people/missing-documents")} />
-          <ReportExportLinks href="/reports/people/missing-documents/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/people/missing-documents")}
+          exportHref="/reports/people/missing-documents/export"
+        />
       }
     >
       <ReportSummaryGrid

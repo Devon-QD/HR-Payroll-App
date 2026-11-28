@@ -24,6 +24,10 @@ export type UserNotificationInbox = {
     email: string;
   };
   unreadCount: number;
+  /** Read (non-dismissed) items — drives Clear history even when filtered. */
+  readCount: number;
+  /** Distinct module keys still in the user's inbox (non-dismissed). */
+  modules: string[];
   notifications: UserNotificationRecord[];
 };
 
@@ -147,9 +151,39 @@ export async function getUserNotifications(
     }),
   );
 
-  const unreadCount = await prisma.notificationRecipient.count({
-    where: unreadRecipientWhere(user.id),
-  });
+  const [unreadCount, readCount, moduleRows] = await Promise.all([
+    prisma.notificationRecipient.count({
+      where: unreadRecipientWhere(user.id),
+    }),
+    prisma.notificationRecipient.count({
+      where: {
+        userId: user.id,
+        status: "READ",
+      },
+    }),
+    prisma.notificationRecipient.findMany({
+      where: {
+        userId: user.id,
+        status: { not: "DISMISSED" },
+      },
+      select: {
+        notification: {
+          select: {
+            moduleKey: true,
+          },
+        },
+      },
+      take: 500,
+    }),
+  ]);
+
+  const modules = [
+    ...new Set(
+      moduleRows
+        .map((row) => row.notification.moduleKey.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
 
   return {
     user: {
@@ -158,6 +192,8 @@ export async function getUserNotifications(
       email: user.email,
     },
     unreadCount,
+    readCount,
+    modules,
     notifications,
   };
 }

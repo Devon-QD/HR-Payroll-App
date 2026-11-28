@@ -6,8 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   DirectoryDesktopOnly,
   DirectoryListCard,
@@ -16,7 +15,6 @@ import {
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
 import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { DemoDataDangerZone } from "@/src/modules/admin/components/demo-data-danger-zone";
 import {
   getDomainSettings,
@@ -158,14 +156,9 @@ export default async function DomainSettingsPage({
   const canClearDemoData = Boolean(capabilities?.isSystemAdmin);
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Advanced Settings"
         description="Raw key/value configuration for advanced use. Most of these values have a dedicated page in Settings — prefer those. See the privacy notice for how personal data is processed."
-        backHref="/settings"
-        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button
@@ -184,7 +177,8 @@ export default async function DomainSettingsPage({
             </Button>
           </PageActionsEnd>
         }
-      />
+      >
+      
 
       {inactiveSettings.length > 0 ? (
         <HubAttentionStrip className="flex flex-wrap items-center gap-2">
@@ -337,6 +331,6 @@ export default async function DomainSettingsPage({
           <DemoDataDangerZone />
         </div>
       ) : null}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

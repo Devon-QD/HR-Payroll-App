@@ -2,16 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PanelLeftIcon } from "lucide-react";
 
 import {
   filterNavigationForCapabilities,
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
+import { appConfig } from "@/src/config/app.config";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { cn } from "@/lib/utils";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -21,7 +25,35 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
+
+import "./nx-sidebar.css";
+
+const COPYRIGHT_YEAR = new Date().getFullYear();
+
+function SidebarCollapseControl() {
+  const { toggleSidebar, state } = useSidebar();
+  const collapsed = state === "collapsed";
+
+  return (
+    <button
+      type="button"
+      data-slot="sidebar-collapse"
+      onClick={toggleSidebar}
+      title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      className={cn(
+        "nx-sidebar-collapse hidden size-6 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
+        "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
+        "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+        "transition-colors duration-150",
+      )}
+    >
+      <PanelLeftIcon className="size-3.5" aria-hidden />
+    </button>
+  );
+}
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -29,21 +61,40 @@ export function AppSidebar() {
   const chrome = useApplicationChrome();
   const sections = filterNavigationForCapabilities(canAny);
 
+  /** Prefer live org name; fall back to product name. */
+  const brandName =
+    chrome.organizationName?.trim() ||
+    chrome.displayName?.trim() ||
+    appConfig.displayName;
+
   return (
-    <Sidebar collapsible="icon" variant="sidebar">
+    <Sidebar collapsible="icon" variant="floating">
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              render={<Link href="/" />}
-              className="data-[slot=sidebar-menu-button]:p-2"
-              tooltip={chrome.organizationName}
-            >
-              <span className="truncate font-semibold">
-                {chrome.shortName}
-              </span>
-            </SidebarMenuButton>
+            <div className="flex items-start gap-1 px-1 py-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center">
+              <SidebarMenuButton
+                size="lg"
+                render={<Link href="/" />}
+                className="min-w-0 flex-1 data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-start data-[slot=sidebar-menu-button]:py-2.5"
+                tooltip={brandName}
+              >
+                <div className="flex min-w-0 flex-col gap-1 group-data-[collapsible=icon]:items-center">
+                  <span className="truncate font-heading text-[1.0625rem] font-bold tracking-tight sm:text-lg">
+                    {brandName}
+                  </span>
+                  <span
+                    className="nx-sidebar-version group-data-[collapsible=icon]:hidden"
+                    title={`v${appConfig.version}`}
+                  >
+                    v{appConfig.version}
+                  </span>
+                </div>
+              </SidebarMenuButton>
+              <div className="pt-2.5 group-data-[collapsible=icon]:pt-0">
+                <SidebarCollapseControl />
+              </div>
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -84,6 +135,20 @@ export function AppSidebar() {
           </div>
         ))}
       </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-0">
+        <p
+          className="nx-sidebar-footer text-sidebar-foreground/65 px-3 py-3 text-center text-[11px] tabular-nums group-data-[collapsible=icon]:px-1"
+          title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
+        >
+          <span className="group-data-[collapsible=icon]:hidden">
+            © {COPYRIGHT_YEAR} {appConfig.copyrightHolder}
+          </span>
+          <span className="hidden group-data-[collapsible=icon]:inline">
+            © {COPYRIGHT_YEAR}
+          </span>
+        </p>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

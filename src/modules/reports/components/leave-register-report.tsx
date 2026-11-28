@@ -2,16 +2,14 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportGenerateButton,
   ReportLayout,
-  ReportPrintLink,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -27,15 +25,13 @@ export function LeaveRegisterReportView({ data }: { data: LeaveRegisterReport })
       title="Leave register"
       description="Approved leave overlapping the selected period — paid vs unpaid by leave type."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink
-            href={reportPrintHref("/reports/people/leave-register", {
-              dateFrom: data.dateFrom,
-              dateTo: data.dateTo,
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/people/leave-register", {
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
             })}
-          />
-          <ReportExportLinks href={exportHref} />
-        </PageActionsEnd>
+          exportHref={exportHref}
+        />
       }
       filters={
         <form

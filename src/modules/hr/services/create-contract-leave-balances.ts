@@ -4,6 +4,7 @@ import {
   entitlementOverridesFromContractFields,
   type LeaveEntitlementOverride,
 } from "@/src/modules/hr/lib/contract-leave-overrides";
+import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual";
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
 
 export type { LeaveEntitlementOverride };
@@ -62,6 +63,9 @@ export async function createContractLeaveBalances(
     );
   }
 
+  // Leave cycle window = employment contract period only.
+  // Never use probationEndDate (or any shorter HR milestone) as cycleEnd —
+  // probation does not shorten payable or leave-entitlement coverage.
   const contractEndDate = contract.endDate;
   const overrideByCode = new Map(
     entitlementOverridesFromContractFields(contract).map((override) => [
@@ -128,6 +132,7 @@ export async function createContractLeaveBalances(
       id: true,
       leaveTypeId: true,
       annualEntitlement: true,
+      accrualMethod: true,
       prorateFirstYear: true,
       leaveType: {
         select: {
@@ -158,15 +163,19 @@ export async function createContractLeaveBalances(
 
   for (const rule of selectedRules.values()) {
     const overrideDays = overrideByCode.get(rule.leaveType.code.toUpperCase());
+    // MONTHLY / PER_PAY_PERIOD: entitlement stays 0; scheduled accrual job posts.
+    // Contract overrides still grant upfront (explicit HR override wins).
     const entitlement =
       overrideDays !== undefined
         ? new Prisma.Decimal(overrideDays)
-        : calculateContractLeaveEntitlement({
-            annualEntitlement: rule.annualEntitlement,
-            contractStart: contract.startDate,
-            contractEnd: contractEndDate,
-            prorate: rule.prorateFirstYear,
-          });
+        : usesUpfrontEntitlementGrant(rule.accrualMethod)
+          ? calculateContractLeaveEntitlement({
+              annualEntitlement: rule.annualEntitlement,
+              contractStart: contract.startDate,
+              contractEnd: contractEndDate,
+              prorate: rule.prorateFirstYear,
+            })
+          : new Prisma.Decimal(0);
 
     plans.push({
       leaveTypeId: rule.leaveTypeId,

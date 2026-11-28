@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import {
   saveEmployeeRecurringItem,
   type PayrollComponentFormState,
@@ -156,11 +156,19 @@ function AssignmentCard({
           {item.definitionCode} · {item.category.replaceAll("_", " ")}
           {item.isTaxable ? " · Taxable" : ""}
         </p>
-        <p className="mt-2 text-sm">
-          {formatMoney(item.amount, { currency })} / period
-          {item.remainingBalance != null
-            ? ` · Balance ${formatMoney(item.remainingBalance, { currency })}`
-            : ""}
+        <p className="mt-2 inline-flex flex-wrap items-baseline gap-1.5 text-sm">
+          <MoneyAmount value={item.amount} currency={currency} size="sm" />
+          <span className="text-muted-foreground">/ period</span>
+          {item.remainingBalance != null ? (
+            <>
+              <span className="text-muted-foreground">· Balance</span>
+              <MoneyAmount
+                value={item.remainingBalance}
+                currency={currency}
+                size="sm"
+              />
+            </>
+          ) : null}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           {item.startDate}

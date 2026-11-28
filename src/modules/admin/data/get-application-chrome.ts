@@ -2,6 +2,8 @@ import { cache } from "react";
 
 import { appConfig } from "@/src/config/app.config";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
+import { loadBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 /**
@@ -19,22 +21,29 @@ export type ApplicationChrome = {
   organizationName: string;
   /** Organization code from admin settings. */
   organizationCode: string;
+  /** Org brand accent hex (primary / frost sidebar). */
+  brandAccent: string;
 };
 
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
-    const organization = organizationId
-      ? await prisma.organization.findFirst({
-          where: { id: organizationId },
-          select: {
-            name: true,
-            shortName: true,
-            legalName: true,
-            code: true,
-          },
-        })
-      : null;
+    const [organization, brandAccent] = await Promise.all([
+      organizationId
+        ? prisma.organization.findFirst({
+            where: { id: organizationId },
+            select: {
+              name: true,
+              shortName: true,
+              legalName: true,
+              code: true,
+            },
+          })
+        : Promise.resolve(null),
+      organizationId
+        ? loadBrandAccent(organizationId)
+        : Promise.resolve(DEFAULT_BRAND_ACCENT),
+    ]);
 
     const organizationName =
       organization?.name?.trim() ||
@@ -54,6 +63,7 @@ export const getApplicationChrome = cache(
       shortName,
       organizationName,
       organizationCode,
+      brandAccent,
     };
   },
 );

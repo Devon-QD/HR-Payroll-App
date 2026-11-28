@@ -1,16 +1,20 @@
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { PayrollReadinessData } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
 import { runKindLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import type { ContractExpiryReport } from "@/src/modules/reports/data/get-contract-expiry-report";
+import type { ContractTypeMixReport } from "@/src/modules/reports/data/get-contract-type-mix-report";
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
+import type { HeadcountReport } from "@/src/modules/reports/data/get-headcount-report";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import type { PaymentExceptionsReport } from "@/src/modules/reports/data/get-payment-exceptions-report";
 import type { PayslipDeliveryReport } from "@/src/modules/reports/data/get-payslip-delivery-report";
 import type { PriorEmploymentExceptionsReport } from "@/src/modules/reports/data/get-prior-employment-exceptions-report";
+import type { StartersLeaversReport } from "@/src/modules/reports/data/get-starters-leavers-report";
 import {
   ReportPrintEmptyState,
   ReportPrintMuted,
@@ -158,17 +162,32 @@ export function EmployeeNisDetailPrintContent({
           </ReportPrintTableCell>
           <ReportPrintTableCell>{row.nisNumber ?? "—"}</ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.insurableEarnings, { currency: row.currency })}
+            <MoneyAmount
+              value={row.insurableEarnings}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
           </ReportPrintTableCell>
           <ReportPrintTableCell>{row.nisClass ?? "—"}</ReportPrintTableCell>
           <ReportPrintTableCell align="right">
             {row.contributionWeeks ?? "—"}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.nisEmployee, { currency: row.currency })}
+            <MoneyAmount
+              value={row.nisEmployee}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.nisEmployer, { currency: row.currency })}
+            <MoneyAmount
+              value={row.nisEmployer}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
           </ReportPrintTableCell>
           <ReportPrintTableCell>{row.runNumber}</ReportPrintTableCell>
         </ReportPrintTableRow>
@@ -270,7 +289,12 @@ export function PaymentExceptionsPrintContent({
             ) : null}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(Number(row.amount), { currency: row.currency })}
+            <MoneyAmount
+              value={Number(row.amount)}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
           </ReportPrintTableCell>
           <ReportPrintTableCell>{row.returnReason ?? "—"}</ReportPrintTableCell>
           <ReportPrintTableCell>
@@ -372,8 +396,22 @@ export function PayRunApprovalLogPrintContent({
           </ReportPrintTableCell>
           <ReportPrintTableCell>{row.status}</ReportPrintTableCell>
           <ReportPrintTableCell align="right">{row.employeeCount}</ReportPrintTableCell>
-          <ReportPrintTableCell align="right">{row.totalGrossLabel}</ReportPrintTableCell>
-          <ReportPrintTableCell align="right">{row.totalNetLabel}</ReportPrintTableCell>
+          <ReportPrintTableCell align="right">
+            <MoneyAmount
+              value={row.totalGross}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
+          </ReportPrintTableCell>
+          <ReportPrintTableCell align="right">
+            <MoneyAmount
+              value={row.totalNet}
+              currency={row.currency}
+              size="sm"
+              align="end"
+            />
+          </ReportPrintTableCell>
           <ReportPrintTableCell>
             {formatDisplayDate(row.approvedAt, { fallback: "—" })}
             {row.approvedByName ? (
@@ -389,6 +427,251 @@ export function PayRunApprovalLogPrintContent({
         </ReportPrintTableRow>
       ))}
     </ReportPrintTable>
+  );
+}
+
+function peopleEnumLabel(value: string): string {
+  return value
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+export function HeadcountPrintContent({
+  data,
+}: {
+  data: HeadcountReport;
+}) {
+  return (
+    <>
+      <ReportPrintSummaryGrid
+        items={[
+          { label: "Headcount", value: data.summary.total },
+          { label: "Active", value: data.summary.active },
+          { label: "On leave", value: data.summary.onLeave },
+          { label: "Suspended", value: data.summary.suspended },
+          { label: "FTE", value: data.summary.fte },
+        ]}
+      />
+
+      {data.rows.length === 0 ? (
+        <ReportPrintEmptyState message="No employees in headcount." />
+      ) : (
+        <>
+          <ReportPrintTable
+            headers={[
+              "Department",
+              "Headcount",
+              "Active",
+              "On leave",
+              "Suspended",
+              "FTE",
+            ]}
+            alignRightFrom={1}
+          >
+            {data.byDepartment.map((row) => (
+              <ReportPrintTableRow
+                key={row.departmentId ?? row.departmentName}
+              >
+                <ReportPrintTableCell>{row.departmentName}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.count}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.active}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.onLeave}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  {row.suspended}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.fte}</ReportPrintTableCell>
+              </ReportPrintTableRow>
+            ))}
+          </ReportPrintTable>
+
+          <ReportPrintTable
+            headers={[
+              "Employee",
+              "Department",
+              "Position",
+              "Status",
+              "Category",
+              "Contract",
+              "FTE",
+              "Hired",
+            ]}
+          >
+            {data.rows.map((row) => (
+              <ReportPrintTableRow key={row.employeeId}>
+                <ReportPrintTableCell>
+                  <div>{row.displayName}</div>
+                  <ReportPrintMuted>{row.employeeNumber}</ReportPrintMuted>
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.departmentName ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.positionTitle ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {peopleEnumLabel(row.employmentStatus)}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {peopleEnumLabel(row.workforceCategory)}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.contractType
+                    ? peopleEnumLabel(row.contractType)
+                    : "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  {row.fte ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>{row.hireDate}</ReportPrintTableCell>
+              </ReportPrintTableRow>
+            ))}
+          </ReportPrintTable>
+        </>
+      )}
+    </>
+  );
+}
+
+export function StartersLeaversPrintContent({
+  data,
+}: {
+  data: StartersLeaversReport;
+}) {
+  return (
+    <>
+      <ReportPrintSummaryGrid
+        items={[
+          { label: "Starters", value: data.summary.starters },
+          { label: "Leavers", value: data.summary.leavers },
+          {
+            label: "Net change",
+            value:
+              data.summary.net > 0
+                ? `+${data.summary.net}`
+                : String(data.summary.net),
+          },
+        ]}
+      />
+
+      {data.rows.length === 0 ? (
+        <ReportPrintEmptyState message="No starters or leavers in this period." />
+      ) : (
+        <ReportPrintTable
+          headers={[
+            "Movement",
+            "Employee",
+            "Department",
+            "Position",
+            "Event date",
+            "Status",
+            "Category",
+          ]}
+        >
+          {data.rows.map((row) => (
+            <ReportPrintTableRow
+              key={`${row.movement}-${row.employeeId}-${row.eventDate}`}
+            >
+              <ReportPrintTableCell>
+                {row.movement === "STARTER" ? "Starter" : "Leaver"}
+              </ReportPrintTableCell>
+              <ReportPrintTableCell>
+                <div>{row.displayName}</div>
+                <ReportPrintMuted>{row.employeeNumber}</ReportPrintMuted>
+              </ReportPrintTableCell>
+              <ReportPrintTableCell>
+                {row.departmentName ?? "—"}
+              </ReportPrintTableCell>
+              <ReportPrintTableCell>
+                {row.positionTitle ?? "—"}
+              </ReportPrintTableCell>
+              <ReportPrintTableCell>{row.eventDate}</ReportPrintTableCell>
+              <ReportPrintTableCell>
+                {peopleEnumLabel(row.employmentStatus)}
+              </ReportPrintTableCell>
+              <ReportPrintTableCell>
+                {peopleEnumLabel(row.workforceCategory)}
+              </ReportPrintTableCell>
+            </ReportPrintTableRow>
+          ))}
+        </ReportPrintTable>
+      )}
+    </>
+  );
+}
+
+export function ContractTypeMixPrintContent({
+  data,
+}: {
+  data: ContractTypeMixReport;
+}) {
+  return (
+    <>
+      <ReportPrintSummaryGrid
+        items={[
+          { label: "Current contracts", value: data.summary.total },
+          { label: "Types in use", value: data.summary.typesInUse },
+          { label: "FTE", value: data.summary.fte },
+        ]}
+      />
+
+      {data.rows.length === 0 ? (
+        <ReportPrintEmptyState message="No current contracts found." />
+      ) : (
+        <>
+          <ReportPrintTable
+            headers={["Contract type", "Count", "% of mix", "FTE"]}
+            alignRightFrom={1}
+          >
+            {data.byType.map((row) => (
+              <ReportPrintTableRow key={row.contractType}>
+                <ReportPrintTableCell>{row.label}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.count}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  {row.percent}%
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">{row.fte}</ReportPrintTableCell>
+              </ReportPrintTableRow>
+            ))}
+          </ReportPrintTable>
+
+          <ReportPrintTable
+            headers={[
+              "Employee",
+              "Department",
+              "Job title",
+              "Type",
+              "Status",
+              "Start",
+              "End",
+              "FTE",
+            ]}
+          >
+            {data.rows.map((row) => (
+              <ReportPrintTableRow key={row.contractId}>
+                <ReportPrintTableCell>
+                  <div>{row.displayName}</div>
+                  <ReportPrintMuted>{row.employeeNumber}</ReportPrintMuted>
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.departmentName ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>{row.jobTitle}</ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.contractTypeLabel}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>{row.status}</ReportPrintTableCell>
+                <ReportPrintTableCell>{row.startDate}</ReportPrintTableCell>
+                <ReportPrintTableCell>{row.endDate ?? "—"}</ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  {row.fte ?? "—"}
+                </ReportPrintTableCell>
+              </ReportPrintTableRow>
+            ))}
+          </ReportPrintTable>
+        </>
+      )}
+    </>
   );
 }
 
@@ -588,6 +871,18 @@ export function nisDetailMetaLines(data: EmployeeNisDetailReport): string[] {
     formatPayslipPeriodLabel(data.selectedPeriodKey) ??
     data.selectedPeriodKey;
   return [`Period: ${periodLabel}`];
+}
+
+export function headcountMetaLines(data: HeadcountReport): string[] {
+  return [`As of ${data.asOf}`];
+}
+
+export function startersLeaversMetaLines(data: StartersLeaversReport): string[] {
+  return [`${data.dateFrom} to ${data.dateTo}`];
+}
+
+export function contractTypeMixMetaLines(data: ContractTypeMixReport): string[] {
+  return [`As of ${data.asOf}`];
 }
 
 export function leaveRegisterMetaLines(data: LeaveRegisterReport): string[] {

@@ -155,36 +155,84 @@ export function formatDisplayDateTime(
   return `${datePart}, ${hours}:${minutes}`;
 }
 
+export type FormatMoneyOptions = {
+  /** ISO-ish currency code shown as a prefix (`TTD 1,234.00`). */
+  currency?: string;
+  /** Returned when the value is empty or non-finite. Defaults to "". */
+  fallback?: string;
+};
+
+export type MoneyParts = {
+  amount: string;
+  currency: string | null;
+  /** Canonical display string: `TTD 1,234.00` or `1,234.00`. */
+  formatted: string;
+};
+
 /**
- * Display-only money formatting: thousand separators and exactly 2 decimals
- * (e.g. `1,234.00`). Optionally prefixes a currency code (`GYD 1,234.00`).
+ * Split display-only money into amount + optional currency code.
+ * Amount always uses thousand separators and exactly 2 decimals.
  */
-export function formatMoney(
+export function formatMoneyParts(
   value: MoneyValue,
-  options?: { currency?: string },
-): string {
+  options?: FormatMoneyOptions,
+): MoneyParts | null {
   if (value == null || value === "") {
-    return "";
+    return null;
   }
 
   const numeric = typeof value === "number" ? value : Number(String(value));
 
   if (!Number.isFinite(numeric)) {
-    return "";
+    return null;
   }
 
-  const formatted = moneyNumberFormatter.format(numeric);
-  return options?.currency ? `${options.currency} ${formatted}` : formatted;
+  const amount = moneyNumberFormatter.format(numeric);
+  const currency =
+    options?.currency && options.currency.trim()
+      ? options.currency.trim().toUpperCase()
+      : null;
+
+  return {
+    amount,
+    currency,
+    formatted: currency ? `${currency} ${amount}` : amount,
+  };
+}
+
+/**
+ * Display-only money formatting: thousand separators and exactly 2 decimals
+ * (e.g. `1,234.00`). Optionally prefixes a currency code (`TTD 1,234.00`).
+ *
+ * Prefer the shared `MoneyAmount` React component in UI so currency code +
+ * amount share consistent spacing, tabular numerals, and nowrap behavior.
+ */
+export function formatMoney(
+  value: MoneyValue,
+  options?: FormatMoneyOptions,
+): string {
+  const parts = formatMoneyParts(value, options);
+  if (!parts) {
+    return options?.fallback ?? "";
+  }
+  return parts.formatted;
 }
 
 export function formatModuleSourceLabel(source: string): string {
+  const key = source.trim().toLowerCase();
   const labels: Record<string, string> = {
     core: "Core",
     hr: "HR",
     payroll: "Payroll",
+    assets: "Assets",
     admin: "Admin",
+    administration: "Administration",
     notifications: "Notifications",
     audit: "Audit",
+    leave: "Leave",
   };
-  return labels[source] ?? source;
+  return (
+    labels[key] ??
+    key.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }

@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import {
   updateFinancialInstitution,
   type FinancialInstitutionFormState,
@@ -75,6 +78,7 @@ function InstitutionRow({
   institution: FinancialInstitutionRecord;
   canManage: boolean;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(
     updateFinancialInstitution,
     initialState,
@@ -87,6 +91,29 @@ function InstitutionRow({
       toast.error(state.message);
     }
   }, [state]);
+
+  const overflowItems: OverflowMenuItem[] = canManage
+    ? [
+        {
+          key: "save",
+          label: pending ? "Saving…" : "Save",
+          disabled: pending,
+          onSelect: () => formRef.current?.requestSubmit(),
+        },
+        {
+          key: "ach",
+          label: "ACH…",
+          href: "/payroll/settings/ach/banks",
+          separatorBefore: true,
+        },
+      ]
+    : [
+        {
+          key: "ach",
+          label: "View ACH banks",
+          href: "/payroll/settings/ach/banks",
+        },
+      ];
 
   return (
     <tr className="border-b align-top">
@@ -120,7 +147,11 @@ function InstitutionRow({
       </td>
       <td className="px-3 py-3">
         {canManage ? (
-          <form action={formAction} className="flex flex-wrap items-center gap-3">
+          <form
+            ref={formRef}
+            action={formAction}
+            className="flex flex-wrap items-center gap-3"
+          >
             <input type="hidden" name="id" value={institution.id} />
             {/* Preserve ACH fields — edited on ACH banks page */}
             <input
@@ -172,27 +203,16 @@ function InstitutionRow({
               />
               Payroll
             </label>
-            <Button type="submit" size="sm" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
-            </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={<Link href="/payroll/settings/ach/banks" />}
-            >
-              ACH…
-            </Button>
+            <OverflowMenu
+              label={`Actions for ${institution.displayName}`}
+              items={overflowItems}
+            />
           </form>
         ) : (
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={<Link href="/payroll/settings/ach/banks" />}
-          >
-            View ACH banks
-          </Button>
+          <OverflowMenu
+            label={`Actions for ${institution.displayName}`}
+            items={overflowItems}
+          />
         )}
       </td>
     </tr>

@@ -6,6 +6,8 @@ import { OrganizationStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { normalizeHex } from "@/src/lib/color/hsv";
+import { saveBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 
 export type OrganizationFormState = {
@@ -80,6 +82,10 @@ export async function updateOrganization(
   const dateFormat = textValue(formData, "dateFormat");
   const firstDayOfWeek = Number(textValue(formData, "firstDayOfWeek"));
   const isActive = formData.get("isActive") === "on";
+  const brandAccentRaw = textValue(formData, "brandAccent");
+  const brandAccentHex = brandAccentRaw
+    ? normalizeHex(brandAccentRaw)
+    : null;
 
   const errors: Record<string, string> = {};
 
@@ -146,6 +152,10 @@ export async function updateOrganization(
     firstDayOfWeek > 6
   ) {
     errors.firstDayOfWeek = "Select a valid first day of the week.";
+  }
+
+  if (brandAccentRaw && !brandAccentHex) {
+    errors.brandAccent = "Enter a valid hex colour such as #0f766e.";
   }
 
   if (Object.keys(errors).length > 0) {
@@ -279,12 +289,14 @@ export async function updateOrganization(
           firstDayOfWeek: updated.firstDayOfWeek,
           isActive: updated.isActive,
           version: updated.version,
+          ...(brandAccentHex ? { brandAccent: brandAccentHex } : {}),
         },
         ...metadata,
       });
 
       return {
         outcome: "updated" as const,
+        organizationId: updated.id,
       };
     });
 
@@ -311,6 +323,13 @@ export async function updateOrganization(
           code: "Choose a different Organization code.",
         },
       };
+    }
+
+    if (brandAccentHex && result.outcome === "updated") {
+      await saveBrandAccent({
+        organizationId: result.organizationId,
+        hex: brandAccentHex,
+      });
     }
 
     revalidatePath("/", "layout");

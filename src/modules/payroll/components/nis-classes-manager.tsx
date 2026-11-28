@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import {
@@ -23,7 +22,6 @@ import {
   toNisClassInputs,
   type NisEarningsClassRecord,
 } from "@/src/modules/payroll/lib/nis-contribution";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: NisClassFormState = {
   status: "idle",
@@ -158,26 +156,11 @@ export function NisClassForm({
 
   return (
     <form action={formAction}>
-      <PageShell size="lg">
-        <PayrollNav />
-
-        {sourceEffectiveFrom ? (
-          <input
-            type="hidden"
-            name="sourceEffectiveFrom"
-            value={sourceEffectiveFrom}
-          />
-        ) : null}
-
-        <input type="hidden" name="classesJson" value={classesJson} />
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             isNewVersion ? "New NIS Class Schedule" : "Edit NIS Class Schedule"
           }
           description="Fixed weekly employee and employer amounts by monthly earnings band. Period amounts = weekly × Mondays in the pay period (typically 4 or 5)."
-          backHref="/payroll/settings/nis"
-          backLabel="NIS classes"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/nis">
@@ -188,7 +171,18 @@ export function NisClassForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {sourceEffectiveFrom ? (
+          <input
+            type="hidden"
+            name="sourceEffectiveFrom"
+            value={sourceEffectiveFrom}
+          />
+        ) : null}
+
+        <input type="hidden" name="classesJson" value={classesJson} />
+
+        
 
         {state.status === "error" && (
           <div
@@ -409,7 +403,7 @@ export function NisClassForm({
             </table>
           </div>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -439,14 +433,9 @@ export function NisClassesDirectory({
     null;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="NIS Earnings Classes"
         description="Trinidad & Tobago National Insurance — fixed weekly contributions by earnings class (not a flat salary percentage)."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -492,7 +481,8 @@ export function NisClassesDirectory({
             ) : undefined}
           </div>
         }
-      />
+      >
+      
 
       {versions.length === 0 ? (
         <section className="py-12 text-center">
@@ -606,6 +596,6 @@ export function NisClassesDirectory({
           ) : null}
         </>
       )}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

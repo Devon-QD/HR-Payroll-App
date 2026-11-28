@@ -1,17 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  CircleStop,
-  FilePenLine,
-  FileSignature,
-  Pencil,
-  RefreshCw,
-} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
@@ -19,15 +11,16 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { ContractVersionHistoryTabs } from "@/src/modules/hr/components/contract-version-history-tabs";
-import { DeleteEmploymentContractButton } from "@/src/modules/hr/components/delete-employment-contract-button";
+import { EmploymentContractDetailActions } from "@/src/modules/hr/components/employment-contract-detail-actions";
 import { EmploymentContractLifecyclePanel } from "@/src/modules/hr/components/employment-contract-lifecycle-panel";
 import { JobDescriptionAttachForm } from "@/src/modules/hr/components/job-description-attach-form";
-import { MarkContractCollectedButton } from "@/src/modules/hr/components/mark-contract-collected-button";
 import { ContractGratuityPanel } from "@/src/modules/hr/components/contract-gratuity-panel";
+import { ContractStoredFileVersionHistory } from "@/src/modules/hr/components/stored-file-version-history";
 import {
   calculateContractCompensation,
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
+import { getStoredFileVersionChain } from "@/src/modules/hr/lib/stored-file-version-chain";
 import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
 import { formatJobDescriptionOptionLabel } from "@/src/modules/hr/lib/attached-job-description";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
@@ -124,12 +117,16 @@ export default async function EmploymentContractPage({
 }) {
   const { id, contractId } = await params;
   const access = await resolveEmployeeContractAccess(id);
-  const contract = await getEmploymentContractProfile(id, contractId);
-  const currentUser = await getCurrentUser();
+  const [contract, currentUser] = await Promise.all([
+    getEmploymentContractProfile(id, contractId),
+    getCurrentUser(),
+  ]);
 
   if (!contract) {
     notFound();
   }
+
+  const documentVersions = await getStoredFileVersionChain(contract.storedFileId);
 
   const jobDescriptions = await getAttachableJobDescriptions(
     contract.jobDescriptionId ? [contract.jobDescriptionId] : [],
@@ -146,7 +143,6 @@ export default async function EmploymentContractPage({
     ? await getGratuitySettlementForContract(contractId)
     : null;
   const canManageGratuity = access.capabilities.can("payroll.manage");
-  const historyHref = `/people/employees/${id}/contracts`;
   const isCollected = Boolean(contract.collectedAt);
   const isEmployeeSelf = currentUser?.employeeId === id;
   const daysRemaining = contract.endDate
@@ -169,168 +165,99 @@ export default async function EmploymentContractPage({
     (daysRemaining >= 0 || contract.isCurrent);
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
 
+  const employeeDisplayName = `${contract.employee.firstName} ${contract.employee.lastName}`;
   const headerDescription = access.isSelfService
-    ? `Your employment contract · ${contract.employee.employeeNumber}`
-    : `Employment contract · ${contract.employee.employeeNumber}`;
-  const headerBackLabel = access.isSelfService ? "My contracts" : "Contracts";
+    ? `${employeeDisplayName} · your employment contract`
+    : `${employeeDisplayName} · ${contract.employee.employeeNumber}`;
+  const headerStatus = (
+    <div className="flex flex-wrap justify-end gap-2">
+      <Badge variant={activeStateBadgeVariant(contract.isCurrent)}>
+        {contract.isCurrent ? "Current" : label(contract.status)}
+      </Badge>
+      <Badge variant="outline">{label(contract.contractType)}</Badge>
+      {isCollected ? (
+        <Badge variant="secondary">Collected</Badge>
+      ) : (
+        <Badge variant="outline">Not collected</Badge>
+      )}
+      {contract.amendedAfterCollection ? (
+        <Badge variant="destructive">Amended after collection</Badge>
+      ) : null}
+      {probationStatus.label ? (
+        <Badge variant="outline">{probationStatus.label}</Badge>
+      ) : null}
+    </div>
+  );
   const canEditInPlace = canEditEmploymentContractInPlace({
     status: contract.status,
     isCurrent: contract.isCurrent,
     startDate: contract.startDate,
   });
+  const canRenew =
+    contract.isCurrent ||
+    contract.status === "TERMINATED" ||
+    contract.status === "EXPIRED" ||
+    contract.status === "CANCELLED";
   const headerActions = access.canManage ? (
-    <div className="flex flex-wrap gap-2">
-      {contract.isCurrent && !isCollected ? (
-        <MarkContractCollectedButton
-          employeeId={id}
-          contractId={contract.id}
-        />
-      ) : null}
-
-      {canEditInPlace ? (
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={
-            <Link
-              href={`/people/employees/${id}/contracts/${contract.id}/edit`}
-            />
-          }
-        >
-          <Pencil />
-          Edit
-        </Button>
-      ) : null}
-
-      {contract.isCurrent ? (
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={
-            <Link
-              href={`/people/employees/${id}/contracts/${contract.id}/amend`}
-            />
-          }
-        >
-          <FilePenLine />
-          Amend
-        </Button>
-      ) : null}
-
-      {contract.isCurrent ||
-      contract.status === "TERMINATED" ||
-      contract.status === "EXPIRED" ||
-      contract.status === "CANCELLED" ? (
-        <Button
-          nativeButton={false}
-          render={
-            <Link
-              href={`/people/employees/${id}/contracts/${contract.id}/renew`}
-            />
-          }
-        >
-          <RefreshCw />
-          Renew
-        </Button>
-      ) : null}
-
-      {contract.isCurrent ? (
-        <Button
-          nativeButton={false}
-          variant="destructive"
-          render={<Link href={closeHref} />}
-        >
-          <CircleStop />
-          Close contract
-        </Button>
-      ) : null}
-
-      <DeleteEmploymentContractButton
-        employeeId={id}
-        contractId={contract.id}
-        cleanupEligible={isEmploymentContractCleanupEligible({
-          status: contract.status,
-          endDate: contract.endDate
-            ? new Date(`${contract.endDate}T00:00:00.000Z`)
-            : null,
-        })}
-      />
-    </div>
+    <EmploymentContractDetailActions
+      employeeId={id}
+      contractId={contract.id}
+      showMarkCollected={contract.isCurrent && !isCollected}
+      editHref={
+        canEditInPlace
+          ? `/people/employees/${id}/contracts/${contract.id}/edit`
+          : null
+      }
+      amendHref={
+        contract.isCurrent
+          ? `/people/employees/${id}/contracts/${contract.id}/amend`
+          : null
+      }
+      renewHref={
+        canRenew
+          ? `/people/employees/${id}/contracts/${contract.id}/renew`
+          : null
+      }
+      closeHref={contract.isCurrent ? closeHref : null}
+      cleanupEligible={isEmploymentContractCleanupEligible({
+        status: contract.status,
+        endDate: contract.endDate
+          ? new Date(`${contract.endDate}T00:00:00.000Z`)
+          : null,
+      })}
+    />
   ) : undefined;
 
   return (
     <PageShell size="md">
       {access.showPeopleNav ? (
         <PeoplePageHeader
+          code={contract.contractNumber ?? contract.employee.employeeNumber}
           title={contract.jobTitle}
+          section="Contract"
           description={headerDescription}
-          backHref={historyHref}
-          backLabel={headerBackLabel}
+          status={headerStatus}
           actions={headerActions}
         />
       ) : access.isSelfService ? (
         <MePageHeader
+          code={contract.contractNumber ?? contract.employee.employeeNumber}
           title={contract.jobTitle}
+          section="Contract"
           description={headerDescription}
-          backHref={historyHref}
-          backLabel={headerBackLabel}
+          status={headerStatus}
           actions={headerActions}
         />
       ) : (
         <PageHeader
+          code={contract.contractNumber ?? contract.employee.employeeNumber}
           title={contract.jobTitle}
+          section="Contract"
           description={headerDescription}
-          backHref={historyHref}
-          backLabel={headerBackLabel}
+          status={headerStatus}
           actions={headerActions}
         />
       )}
-
-      <section>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <FileSignature className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {contract.jobTitle}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {contract.contractNumber ?? "No contract number"}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {contract.employee.firstName}
-                {" "}
-                {contract.employee.lastName}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap justify-end gap-2">
-            <Badge variant={activeStateBadgeVariant(contract.isCurrent)}>
-              {contract.isCurrent ? "Current" : label(contract.status)}
-            </Badge>
-
-            <Badge variant="outline">{label(contract.contractType)}</Badge>
-
-            {isCollected ? (
-              <Badge variant="secondary">Collected</Badge>
-            ) : (
-              <Badge variant="outline">Not collected</Badge>
-            )}
-
-            {contract.amendedAfterCollection ? (
-              <Badge variant="destructive">Amended after collection</Badge>
-            ) : null}
-
-            {probationStatus.label ? (
-              <Badge variant="outline">{probationStatus.label}</Badge>
-            ) : null}
-          </div>
-        </div>
-      </section>
 
       {contract.amendedAfterCollection ? (
         <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
@@ -386,6 +313,13 @@ export default async function EmploymentContractPage({
         documentFileName={contract.documentFileName}
         canManage={access.canManage}
         isEmployeeSelf={isEmployeeSelf}
+      />
+
+      <ContractStoredFileVersionHistory
+        employeeId={id}
+        contractId={contract.id}
+        versions={documentVersions}
+        canManage={access.canManage}
       />
 
       <ContractVersionHistoryTabs

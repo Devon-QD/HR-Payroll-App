@@ -38,6 +38,11 @@ export default async function StoredPayslipPrintPage({
       projectedTaxYearPosition={result.projectedTaxYearPosition}
       isOfficial={result.isPosted}
       closeHref={`/payroll/runs/${id}/payslips/${payslipId}`}
+      pdfHref={
+        pdf === "1"
+          ? null
+          : `/payroll/runs/${id}/payslips/${payslipId}/pdf`
+      }
       hideToolbar={pdf === "1"}
     />
   );

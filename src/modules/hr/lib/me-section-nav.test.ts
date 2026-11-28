@@ -11,12 +11,14 @@ describe("meSectionNavItems", () => {
   it("keeps documents as the single file destination", () => {
     expect(meSectionNavItems.map((item) => item.href)).toEqual([
       "/me",
+      "/me/team",
       "/me/job-description",
       "/me/documents",
       "/me/contracts",
       "/me/gratuity",
       "/me/assets",
       "/me/leave",
+      "/me/appraisals",
       "/me/payslips",
     ]);
   });
@@ -55,13 +57,30 @@ describe("filterMeSectionNavItems", () => {
       "/me/gratuity",
       "/me/assets",
       "/me/leave",
+      "/me/appraisals",
       "/me/payslips",
     ]);
+  });
+
+  it("shows Team only when the holder has direct reports", () => {
+    const without = filterMeSectionNavItems(meSectionNavItems, {
+      canAny,
+      workforceCategory: "EMPLOYEE",
+      hasDirectReports: false,
+    });
+    const withReports = filterMeSectionNavItems(meSectionNavItems, {
+      canAny,
+      workforceCategory: "EMPLOYEE",
+      hasDirectReports: true,
+    });
+
+    expect(without.map((item) => item.href)).not.toContain("/me/team");
+    expect(withReports.map((item) => item.href)).toContain("/me/team");
   });
 });
 
 describe("isMeSectionActive", () => {
-  it("matches Profile only on exact /me", () => {
+  it("matches Overview only on exact /me", () => {
     expect(isMeSectionActive("/me", "/me")).toBe(true);
     expect(isMeSectionActive("/me/documents", "/me")).toBe(false);
     expect(isMeSectionActive("/me/qualifications", "/me")).toBe(false);
@@ -78,10 +97,10 @@ describe("isMeSectionActive", () => {
 });
 
 describe("resolveMeSectionIcon", () => {
-  it("returns the Profile icon only on exact /me", () => {
-    const profile = meSectionNavItems.find((item) => item.href === "/me");
-    expect(resolveMeSectionIcon("/me")).toBe(profile?.icon);
-    expect(resolveMeSectionIcon("/me/documents")).not.toBe(profile?.icon);
+  it("returns the Overview icon only on exact /me", () => {
+    const overview = meSectionNavItems.find((item) => item.href === "/me");
+    expect(resolveMeSectionIcon("/me")).toBe(overview?.icon);
+    expect(resolveMeSectionIcon("/me/documents")).not.toBe(overview?.icon);
   });
 
   it("returns the section icon for nested paths", () => {

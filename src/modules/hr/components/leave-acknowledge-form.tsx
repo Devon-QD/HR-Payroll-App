@@ -41,15 +41,14 @@ export function LeaveAcknowledgeForm({
   }, [state, router]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {state.status === "error" && (
         <p className="text-sm text-destructive">{state.message}</p>
       )}
 
-      <p className="text-sm text-muted-foreground">
-        Acknowledge that you have seen this leave request. Acknowledgement is
-        not approval — the final approver decides after the reporting line has
-        acknowledged.
+      <p className="text-xs text-muted-foreground">
+        Acknowledgement is not approval — the final approver decides after the
+        reporting line has acknowledged.
       </p>
 
       <div>
@@ -59,8 +58,8 @@ export function LeaveAcknowledgeForm({
 
         <Textarea
           id="ackComment"
-          rows={3}
-          className="mt-2"
+          rows={2}
+          className="mt-1.5"
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="Optional note"

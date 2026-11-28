@@ -1,41 +1,102 @@
 import { describe, expect, it } from "vitest";
 
-import { employeeEntityTabs } from "@/src/modules/hr/lib/employee-entity-tabs";
+import {
+  employeeEntityTabs,
+  isEmployeeEntityMoreTab,
+} from "@/src/modules/hr/lib/employee-entity-tabs";
 
 describe("employeeEntityTabs", () => {
-  it("includes core tabs for a full employee", () => {
-    const tabs = employeeEntityTabs({
+  it("includes overview-first primary tabs for a full employee", () => {
+    const { primary, more } = employeeEntityTabs({
       employeeId: "e1",
       current: "profile",
       workforceCategory: "EMPLOYEE",
       isFullEmployee: true,
     });
 
-    expect(tabs.map((tab) => tab.id)).toEqual([
+    expect(primary.map((tab) => tab.id)).toEqual([
       "profile",
       "contracts",
       "file",
-      "job-description",
-      "appraisals",
       "assets",
       "payroll",
     ]);
-    expect(tabs.find((tab) => tab.id === "profile")?.current).toBe(true);
+    expect(primary.map((tab) => tab.label)).toEqual([
+      "Overview",
+      "Contracts",
+      "Employee file",
+      "Assets",
+      "Payroll",
+    ]);
+    expect(primary.find((tab) => tab.id === "profile")?.current).toBe(true);
+    expect(more.map((tab) => tab.id)).toEqual([
+      "job-description",
+      "appraisals",
+    ]);
+    expect(more.every((tab) => !tab.current)).toBe(true);
+  });
+
+  it("marks More items current on orphan JD / appraisals routes", () => {
+    const jd = employeeEntityTabs({
+      employeeId: "e1",
+      current: "job-description",
+      workforceCategory: "EMPLOYEE",
+      isFullEmployee: true,
+    });
+    expect(jd.primary.every((tab) => !tab.current)).toBe(true);
+    expect(jd.more.find((tab) => tab.id === "job-description")?.current).toBe(
+      true,
+    );
+
+    const appraisals = employeeEntityTabs({
+      employeeId: "e1",
+      current: "appraisals",
+      workforceCategory: "EMPLOYEE",
+      isFullEmployee: true,
+    });
+    expect(
+      appraisals.more.find((tab) => tab.id === "appraisals")?.current,
+    ).toBe(true);
   });
 
   it("hides employee-file tabs for non-employee payees", () => {
-    const tabs = employeeEntityTabs({
+    const { primary, more } = employeeEntityTabs({
       employeeId: "e1",
       current: "contracts",
       workforceCategory: "BOARD_MEMBER",
       isFullEmployee: false,
     });
 
-    expect(tabs.map((tab) => tab.id)).toEqual([
+    expect(primary.map((tab) => tab.id)).toEqual([
       "profile",
       "contracts",
       "assets",
       "payroll",
     ]);
+    expect(more).toEqual([]);
+  });
+
+  it("respects assets and payroll feature gates", () => {
+    const { primary } = employeeEntityTabs({
+      employeeId: "e1",
+      current: "profile",
+      workforceCategory: "EMPLOYEE",
+      assetsEnabled: false,
+      payrollEnabled: false,
+    });
+
+    expect(primary.map((tab) => tab.id)).toEqual([
+      "profile",
+      "contracts",
+      "file",
+    ]);
+  });
+});
+
+describe("isEmployeeEntityMoreTab", () => {
+  it("flags JD and appraisals", () => {
+    expect(isEmployeeEntityMoreTab("job-description")).toBe(true);
+    expect(isEmployeeEntityMoreTab("appraisals")).toBe(true);
+    expect(isEmployeeEntityMoreTab("profile")).toBe(false);
   });
 });

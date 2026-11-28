@@ -10,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubMetricGrid,
   HubMetricTile,
@@ -34,7 +33,6 @@ import {
 } from "@/src/modules/payroll/lib/nis-class-z";
 import { NIS_CLASS_I_MONTHLY_MIN } from "@/src/modules/payroll/lib/nis-contribution";
 import type { NisEligibilityVersionSummary } from "@/src/modules/payroll/data/get-nis-eligibility-config";
-import { PayrollNav } from "./payroll-nav";
 
 const rateInitialState: NisClassZFormState = {
   status: "idle",
@@ -149,28 +147,13 @@ export function NisClassZRateForm({
 
   return (
     <form action={formAction}>
-      <PageShell size="lg">
-        <PayrollNav />
-
-        {sourceEffectiveFrom ? (
-          <input
-            type="hidden"
-            name="sourceEffectiveFrom"
-            value={sourceEffectiveFrom}
-          />
-        ) : null}
-
-        <input type="hidden" name="bandsJson" value={bandsJson} />
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             isNewVersion
               ? "New Class Z Rate Schedule"
               : "Edit Class Z Rate Schedule"
           }
           description="Employer-only injury coverage (Class Z) — fixed weekly amounts by monthly earnings band. No employee deduction."
-          backHref="/payroll/settings/nis/class-z"
-          backLabel="Class Z settings"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/nis/class-z">
@@ -181,7 +164,18 @@ export function NisClassZRateForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {sourceEffectiveFrom ? (
+          <input
+            type="hidden"
+            name="sourceEffectiveFrom"
+            value={sourceEffectiveFrom}
+          />
+        ) : null}
+
+        <input type="hidden" name="bandsJson" value={bandsJson} />
+
+        
 
         {state.status === "error" && (
           <div
@@ -362,7 +356,7 @@ export function NisClassZRateForm({
             </table>
           </div>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -398,26 +392,13 @@ export function NisEligibilityConfigForm({
 
   return (
     <form action={formAction}>
-      <PageShell size="lg">
-        <PayrollNav />
-
-        {sourceEffectiveFrom ? (
-          <input
-            type="hidden"
-            name="sourceEffectiveFrom"
-            value={sourceEffectiveFrom}
-          />
-        ) : null}
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             isNewVersion
               ? "New Eligibility Thresholds"
               : "Edit Eligibility Thresholds"
           }
           description="Age thresholds for automatic Class Z assignment — early retirement (60) and full retirement (65) by default."
-          backHref="/payroll/settings/nis/class-z"
-          backLabel="Class Z settings"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/nis/class-z">
@@ -428,7 +409,16 @@ export function NisEligibilityConfigForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {sourceEffectiveFrom ? (
+          <input
+            type="hidden"
+            name="sourceEffectiveFrom"
+            value={sourceEffectiveFrom}
+          />
+        ) : null}
+
+        
 
         {state.status === "error" && (
           <div
@@ -565,7 +555,7 @@ export function NisEligibilityConfigForm({
             disabled={!canManage}
           />
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -635,14 +625,9 @@ export function NisClassZDirectory({
   }, [rates]);
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="NIS Class Z"
         description="Employer-only injury coverage for retired employees and age-based eligibility thresholds."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
         actions={
           canManage && selectedRateVersion ? (
             <div className="flex flex-wrap gap-2">
@@ -682,7 +667,8 @@ export function NisClassZDirectory({
             </div>
           ) : undefined
         }
-      />
+      >
+      
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -915,6 +901,6 @@ export function NisClassZDirectory({
           </>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

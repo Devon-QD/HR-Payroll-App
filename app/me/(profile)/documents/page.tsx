@@ -20,7 +20,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
 export const metadata: Metadata = {
-  title: "My Documents",
+  title: "Employee file",
 };
 
 export const dynamic = "force-dynamic";
@@ -28,11 +28,12 @@ export const dynamic = "force-dynamic";
 export default async function MyDocumentsPage() {
   const capabilities = await requireAuthenticatedCapabilities();
 
-  if (
-    !capabilities.can("people.profile.view_own") ||
-    !capabilities.employeeId
-  ) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   const profile = await getEmployeeById(capabilities.employeeId);

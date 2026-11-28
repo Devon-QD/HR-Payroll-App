@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // LAN / alternate-host access in `next dev` (HMR + /_next/*).
-  allowedDevOrigins: ["10.1.5.37"],
+  // Include 127.0.0.1 — browsers often use it instead of "localhost", and
+  // Next blocks cross-origin dev assets unless listed here.
+  allowedDevOrigins: ["10.1.5.37", "127.0.0.1"],
   // Dev-only Next.js badge (Compiling / Rendering) — hide so it does not look
   // like the app is stuck working when idle. Errors still surface.
   devIndicators: false,

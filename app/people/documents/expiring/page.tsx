@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { getExpiringEmployeeFileItems } from "@/src/modules/hr/data/get-expiring-employee-file-items";
@@ -58,8 +59,6 @@ export default async function ExpiringDocumentsPage({
       <PeoplePageHeader
         title="Expiring documents"
         description="Credentials and training records approaching expiry"
-        backHref="/people/documents"
-        backLabel="Documents"
       />
 
       <section className="flex flex-wrap gap-2 text-sm">
@@ -83,9 +82,7 @@ export default async function ExpiringDocumentsPage({
           <Badge variant="destructive">{dashboard.expired.length}</Badge>
         </div>
         {dashboard.expired.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No expired credentials or training records.
-          </p>
+          <HubEmptyState message="No expired credentials or training records." />
         ) : (
           <ExpiryList items={dashboard.expired} />
         )}
@@ -97,9 +94,7 @@ export default async function ExpiringDocumentsPage({
           <Badge variant="warning">{dashboard.expiring.length}</Badge>
         </div>
         {dashboard.expiring.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nothing expiring in this window.
-          </p>
+          <HubEmptyState message="Nothing expiring in this window." />
         ) : (
           <ExpiryList items={dashboard.expiring} />
         )}

@@ -107,3 +107,13 @@ export function isLeaveAwaitingApprovalDecision(status: string): boolean {
     status === "MANAGER_APPROVED"
   );
 }
+
+/** Terminal success statuses (approved vacation or received sick ack). */
+export function isLeaveTerminalSuccessStatus(status: string): boolean {
+  return status === "APPROVED" || status === "RECEIVED";
+}
+
+/** @deprecated Prefer {@link isLeaveTerminalSuccessStatus}. */
+export function isLeaveTerminalAcceptedStatus(status: string): boolean {
+  return isLeaveTerminalSuccessStatus(status);
+}

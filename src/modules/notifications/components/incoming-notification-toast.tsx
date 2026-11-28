@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
 import { formatModuleSourceLabel } from "@/src/lib/format";
+import { notificationInboxSeenHref } from "@/src/modules/notifications/lib/notification-inbox-filters";
 import {
   severityAccentClass,
   severityIconMap,
@@ -25,7 +26,8 @@ export function IncomingNotificationToast({
 }) {
   const router = useRouter();
   const Icon = severityIconMap[notification.severity];
-  const href = notification.href ?? "/notifications";
+  const href =
+    notification.href ?? notificationInboxSeenHref(notification.id);
 
   return (
     <div

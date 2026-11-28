@@ -1109,6 +1109,35 @@ export async function cancelAchPaymentBatch(input: {
   return { ok: true, data: { batchId: batch.id, status: "CANCELLED" } };
 }
 
+function isManualBankAdapter(adapterKind: string): boolean {
+  return (
+    adapterKind === "MANUAL_REGISTER" ||
+    adapterKind === "FIRST_CITIZENS_MANUAL_WORKSHEET"
+  );
+}
+
+/** Statuses that may advance to RELEASED ("mark sent"). */
+function canMarkBatchSent(
+  status: string,
+  adapterKind: string,
+): boolean {
+  if (status === "EXPORTED" || status === "GENERATED") {
+    return true;
+  }
+  // Worksheet / Excel path: operators confirm bank-portal entry without a
+  // generated ACH/NACHA file.
+  if (
+    isManualBankAdapter(adapterKind) &&
+    (status === "DRAFT" ||
+      status === "APPROVED" ||
+      status === "READY_FOR_APPROVAL" ||
+      status === "PENDING_APPROVAL")
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export async function markAchPaymentBatchReleased(input: {
   batchId: string;
   actorUserId: string;
@@ -1116,14 +1145,19 @@ export async function markAchPaymentBatchReleased(input: {
 }): Promise<AchBatchServiceResult<{ batchId: string; status: string }>> {
   const batch = await prisma.achPaymentBatch.findUnique({
     where: { id: input.batchId },
+    include: {
+      bankExportProfile: { select: { adapterKind: true } },
+    },
   });
   if (!batch) {
     return { ok: false, error: "Payment batch not found." };
   }
-  if (batch.status !== "EXPORTED" && batch.status !== "GENERATED") {
+  if (
+    !canMarkBatchSent(batch.status, batch.bankExportProfile.adapterKind)
+  ) {
     return {
       ok: false,
-      error: `Batch must be exported before marking released (current: ${batch.status}).`,
+      error: `Batch must be ready to mark sent (current: ${batch.status}). For ACH files, generate/export first; for worksheets, open the tracking batch after Excel entry.`,
     };
   }
 
@@ -1147,7 +1181,7 @@ export async function markAchPaymentBatchReleased(input: {
     action: "RELEASE_PAYMENT_BATCH",
     entityType: "AchPaymentBatch",
     entityId: batch.id,
-    description: `Marked payment batch ${batch.batchNumber} as released (bank portal confirmation).`,
+    description: `Marked payment batch ${batch.batchNumber} as sent (bank portal confirmation).`,
     oldValues: { status: batch.status },
     newValues: { status: updated.status },
     ipAddress: input.audit?.ipAddress,

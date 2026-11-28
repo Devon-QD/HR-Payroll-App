@@ -6,6 +6,11 @@ import type {
 import { prisma } from "@/lib/prisma";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
+  hasOffboardingAssetExceptionReason,
+  mergeAssetExceptionIntoOffboardingNotes,
+  requiresOffboardingAssetException,
+} from "@/src/modules/assets/lib/employee-open-custody-policy";
+import {
   defaultLifecycleTaskDueAt,
   isLifecycleCaseAtRisk,
   lifecycleTaskProgress,
@@ -90,19 +95,36 @@ export async function openEmployeeOnboardingCase(input: {
     return existing;
   }
 
-  const [employee, priorContractCount] = await Promise.all([
+  const [employee, priorContractCount, currentContract] = await Promise.all([
     client.employee.findUnique({
       where: { id: input.employeeId },
       select: {
         workforceCategory: true,
         nisNumber: true,
         birNumber: true,
+        hireDate: true,
       },
     }),
     client.employmentContract.count({
       where: { employeeId: input.employeeId },
     }),
+    client.employmentContract.findFirst({
+      where: {
+        employeeId: input.employeeId,
+        isCurrent: true,
+        status: { not: "CANCELLED" },
+      },
+      orderBy: { startDate: "desc" },
+      select: { startDate: true },
+    }),
   ]);
+
+  // SoT: contract start when present; otherwise employee.hireDate.
+  const proposedStartDate =
+    input.proposedStartDate ??
+    currentContract?.startDate ??
+    employee?.hireDate ??
+    null;
 
   const continuingEmployee = priorContractCount > 0;
   const caseType = resolveOnboardingCaseType(
@@ -156,7 +178,7 @@ export async function openEmployeeOnboardingCase(input: {
           caseType,
           openedByUserId: input.openedByUserId,
           ownerUserId,
-          proposedStartDate: input.proposedStartDate ?? null,
+          proposedStartDate,
           confirmedStartDate: input.confirmedStartDate ?? null,
           openedAt,
           notes: caseNotes || null,
@@ -303,6 +325,8 @@ export async function openEmployeeOffboardingCase(input: {
   reason?: string | null;
   reasonCode?: OffboardingCaseReason | null;
   notes?: string | null;
+  /** Required when the employee still has assigned assets (open custody). */
+  assetExceptionReason?: string | null;
   lastWorkingDate?: Date | null;
   separationDate?: Date | null;
   ownerUserId?: string | null;
@@ -321,6 +345,27 @@ export async function openEmployeeOffboardingCase(input: {
   if (existing) {
     return existing;
   }
+
+  const assetCount = await client.asset.count({
+    where: {
+      organizationId: input.organizationId,
+      archivedAt: null,
+      assignedEmployeeId: input.employeeId,
+    },
+  });
+
+  if (requiresOffboardingAssetException(assetCount)) {
+    if (!hasOffboardingAssetExceptionReason(input.assetExceptionReason)) {
+      throw new Error("OFFBOARDING_ASSETS_EXCEPTION_REQUIRED");
+    }
+  }
+
+  const notes = mergeAssetExceptionIntoOffboardingNotes({
+    notes: input.notes,
+    assetExceptionReason: requiresOffboardingAssetException(assetCount)
+      ? input.assetExceptionReason
+      : null,
+  });
 
   const templateTasks = await resolveTasksForOffboardingCase({
     organizationId: input.organizationId,
@@ -364,7 +409,7 @@ export async function openEmployeeOffboardingCase(input: {
           lastWorkingDate: input.lastWorkingDate ?? null,
           separationDate: input.separationDate ?? null,
           openedAt,
-          notes: input.notes ?? null,
+          notes,
           tasks: {
             create: templateTasks.map((task) => ({
               code: task.code,

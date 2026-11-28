@@ -38,6 +38,10 @@ import {
 } from "@/src/modules/hr/lib/employee-directory-sort";
 import { directoryHighlightTokens } from "@/src/modules/hr/lib/directory-search-highlight";
 import {
+  PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
+  PEOPLE_SHELL_SIZE,
+} from "@/src/modules/hr/lib/people-shell";
+import {
   BOARD_MEMBER_UI,
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
@@ -325,18 +329,20 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
   const highlightTokens = directoryHighlightTokens(filters.query ?? "");
 
   return (
-    <PageShell size="lg">
+    <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         title="People"
         description="Search the workforce directory, including employees and non-employee payees."
         actions={
-          <Button
-            nativeButton={false}
-            render={<Link href="/people/employees/new" />}
-          >
-            <Plus />
-            New person
-          </Button>
+          <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
+            <Button
+              nativeButton={false}
+              render={<Link href="/people/employees/new" />}
+            >
+              <Plus />
+              New person
+            </Button>
+          </div>
         }
       />
 

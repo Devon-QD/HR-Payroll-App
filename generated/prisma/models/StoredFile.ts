@@ -47,6 +47,7 @@ export type StoredFileMinAggregateOutputType = {
   retentionUntil: Date | null
   legalHold: boolean | null
   archivedAt: Date | null
+  replacesFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type StoredFileMaxAggregateOutputType = {
   retentionUntil: Date | null
   legalHold: boolean | null
   archivedAt: Date | null
+  replacesFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -81,6 +83,7 @@ export type StoredFileCountAggregateOutputType = {
   retentionUntil: number
   legalHold: number
   archivedAt: number
+  replacesFileId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -108,6 +111,7 @@ export type StoredFileMinAggregateInputType = {
   retentionUntil?: true
   legalHold?: true
   archivedAt?: true
+  replacesFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -125,6 +129,7 @@ export type StoredFileMaxAggregateInputType = {
   retentionUntil?: true
   legalHold?: true
   archivedAt?: true
+  replacesFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +147,7 @@ export type StoredFileCountAggregateInputType = {
   retentionUntil?: true
   legalHold?: true
   archivedAt?: true
+  replacesFileId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -246,6 +252,7 @@ export type StoredFileGroupByOutputType = {
   retentionUntil: Date | null
   legalHold: boolean
   archivedAt: Date | null
+  replacesFileId: string | null
   createdAt: Date
   updatedAt: Date
   _count: StoredFileCountAggregateOutputType | null
@@ -286,12 +293,19 @@ export type StoredFileWhereInput = {
   retentionUntil?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
   legalHold?: Prisma.BoolFilter<"StoredFile"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
+  replacesFileId?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  replacesFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
+  replacedBy?: Prisma.StoredFileListRelationFilter
   employmentContracts?: Prisma.EmploymentContractListRelationFilter
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestListRelationFilter
+  employeeCredentials?: Prisma.EmployeeCredentialListRelationFilter
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordListRelationFilter
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentListRelationFilter
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemListRelationFilter
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileListRelationFilter
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
@@ -310,12 +324,19 @@ export type StoredFileOrderByWithRelationInput = {
   retentionUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   legalHold?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  replacesFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   uploadedBy?: Prisma.UserOrderByWithRelationInput
+  replacesFile?: Prisma.StoredFileOrderByWithRelationInput
+  replacedBy?: Prisma.StoredFileOrderByRelationAggregateInput
   employmentContracts?: Prisma.EmploymentContractOrderByRelationAggregateInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestOrderByRelationAggregateInput
+  employeeCredentials?: Prisma.EmployeeCredentialOrderByRelationAggregateInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordOrderByRelationAggregateInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentOrderByRelationAggregateInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemOrderByRelationAggregateInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileOrderByRelationAggregateInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentOrderByRelationAggregateInput
   assetDocuments?: Prisma.AssetDocumentOrderByRelationAggregateInput
@@ -338,12 +359,19 @@ export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
   retentionUntil?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
   legalHold?: Prisma.BoolFilter<"StoredFile"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
+  replacesFileId?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  replacesFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
+  replacedBy?: Prisma.StoredFileListRelationFilter
   employmentContracts?: Prisma.EmploymentContractListRelationFilter
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestListRelationFilter
+  employeeCredentials?: Prisma.EmployeeCredentialListRelationFilter
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordListRelationFilter
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentListRelationFilter
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemListRelationFilter
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileListRelationFilter
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentListRelationFilter
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
@@ -362,6 +390,7 @@ export type StoredFileOrderByWithAggregationInput = {
   retentionUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   legalHold?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  replacesFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StoredFileCountOrderByAggregateInput
@@ -387,6 +416,7 @@ export type StoredFileScalarWhereWithAggregatesInput = {
   retentionUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"StoredFile"> | Date | string | null
   legalHold?: Prisma.BoolWithAggregatesFilter<"StoredFile"> | boolean
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StoredFile"> | Date | string | null
+  replacesFileId?: Prisma.StringNullableWithAggregatesFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StoredFile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StoredFile"> | Date | string
 }
@@ -406,8 +436,14 @@ export type StoredFileCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
@@ -426,10 +462,16 @@ export type StoredFileUncheckedCreateInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
@@ -450,8 +492,14 @@ export type StoredFileUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
@@ -470,10 +518,16 @@ export type StoredFileUncheckedUpdateInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
@@ -492,6 +546,7 @@ export type StoredFileCreateManyInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -524,6 +579,7 @@ export type StoredFileUncheckedUpdateManyInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -561,6 +617,7 @@ export type StoredFileCountOrderByAggregateInput = {
   retentionUntil?: Prisma.SortOrder
   legalHold?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
+  replacesFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -582,6 +639,7 @@ export type StoredFileMaxOrderByAggregateInput = {
   retentionUntil?: Prisma.SortOrder
   legalHold?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
+  replacesFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -599,6 +657,7 @@ export type StoredFileMinOrderByAggregateInput = {
   retentionUntil?: Prisma.SortOrder
   legalHold?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
+  replacesFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -696,6 +755,70 @@ export type StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput = {
   deleteMany?: Prisma.StoredFileScalarWhereInput | Prisma.StoredFileScalarWhereInput[]
 }
 
+export type StoredFileCreateNestedOneWithoutEmployeeCredentialsInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeCredentialsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeCredentialsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutEmployeeCredentialsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeCredentialsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeCredentialsInput
+  upsert?: Prisma.StoredFileUpsertWithoutEmployeeCredentialsInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutEmployeeCredentialsInput, Prisma.StoredFileUpdateWithoutEmployeeCredentialsInput>, Prisma.StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput>
+}
+
+export type StoredFileCreateNestedOneWithoutEmployeeTrainingRecordsInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeTrainingRecordsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutEmployeeTrainingRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeTrainingRecordsInput
+  upsert?: Prisma.StoredFileUpsertWithoutEmployeeTrainingRecordsInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUpdateWithoutEmployeeTrainingRecordsInput>, Prisma.StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput>
+}
+
+export type StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeQualificationDocumentsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeQualificationDocumentsInput
+  upsert?: Prisma.StoredFileUpsertWithoutEmployeeQualificationDocumentsInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUpdateWithoutEmployeeQualificationDocumentsInput>, Prisma.StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput>
+}
+
+export type StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeFileChecklistItemsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutEmployeeFileChecklistItemsInput
+  upsert?: Prisma.StoredFileUpsertWithoutEmployeeFileChecklistItemsInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUpdateWithoutEmployeeFileChecklistItemsInput>, Prisma.StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput>
+}
+
 export type StoredFileCreateNestedOneWithoutFileUpdateRequestsInput = {
   create?: Prisma.XOR<Prisma.StoredFileCreateWithoutFileUpdateRequestsInput, Prisma.StoredFileUncheckedCreateWithoutFileUpdateRequestsInput>
   connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutFileUpdateRequestsInput
@@ -726,6 +849,64 @@ export type StoredFileUpdateOneWithoutEmploymentContractsNestedInput = {
   delete?: Prisma.StoredFileWhereInput | boolean
   connect?: Prisma.StoredFileWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutEmploymentContractsInput, Prisma.StoredFileUpdateWithoutEmploymentContractsInput>, Prisma.StoredFileUncheckedUpdateWithoutEmploymentContractsInput>
+}
+
+export type StoredFileCreateNestedOneWithoutReplacedByInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacedByInput, Prisma.StoredFileUncheckedCreateWithoutReplacedByInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacedByInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileCreateNestedManyWithoutReplacesFileInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput> | Prisma.StoredFileCreateWithoutReplacesFileInput[] | Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput[]
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput | Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput[]
+  createMany?: Prisma.StoredFileCreateManyReplacesFileInputEnvelope
+  connect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+}
+
+export type StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput> | Prisma.StoredFileCreateWithoutReplacesFileInput[] | Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput[]
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput | Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput[]
+  createMany?: Prisma.StoredFileCreateManyReplacesFileInputEnvelope
+  connect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+}
+
+export type StoredFileUpdateOneWithoutReplacedByNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacedByInput, Prisma.StoredFileUncheckedCreateWithoutReplacedByInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacedByInput
+  upsert?: Prisma.StoredFileUpsertWithoutReplacedByInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutReplacedByInput, Prisma.StoredFileUpdateWithoutReplacedByInput>, Prisma.StoredFileUncheckedUpdateWithoutReplacedByInput>
+}
+
+export type StoredFileUpdateManyWithoutReplacesFileNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput> | Prisma.StoredFileCreateWithoutReplacesFileInput[] | Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput[]
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput | Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput[]
+  upsert?: Prisma.StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput | Prisma.StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput[]
+  createMany?: Prisma.StoredFileCreateManyReplacesFileInputEnvelope
+  set?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  disconnect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  delete?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  connect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  update?: Prisma.StoredFileUpdateWithWhereUniqueWithoutReplacesFileInput | Prisma.StoredFileUpdateWithWhereUniqueWithoutReplacesFileInput[]
+  updateMany?: Prisma.StoredFileUpdateManyWithWhereWithoutReplacesFileInput | Prisma.StoredFileUpdateManyWithWhereWithoutReplacesFileInput[]
+  deleteMany?: Prisma.StoredFileScalarWhereInput | Prisma.StoredFileScalarWhereInput[]
+}
+
+export type StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput> | Prisma.StoredFileCreateWithoutReplacesFileInput[] | Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput[]
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput | Prisma.StoredFileCreateOrConnectWithoutReplacesFileInput[]
+  upsert?: Prisma.StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput | Prisma.StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput[]
+  createMany?: Prisma.StoredFileCreateManyReplacesFileInputEnvelope
+  set?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  disconnect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  delete?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  connect?: Prisma.StoredFileWhereUniqueInput | Prisma.StoredFileWhereUniqueInput[]
+  update?: Prisma.StoredFileUpdateWithWhereUniqueWithoutReplacesFileInput | Prisma.StoredFileUpdateWithWhereUniqueWithoutReplacesFileInput[]
+  updateMany?: Prisma.StoredFileUpdateManyWithWhereWithoutReplacesFileInput | Prisma.StoredFileUpdateManyWithWhereWithoutReplacesFileInput[]
+  deleteMany?: Prisma.StoredFileScalarWhereInput | Prisma.StoredFileScalarWhereInput[]
 }
 
 export type StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput = {
@@ -786,8 +967,14 @@ export type StoredFileCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
@@ -805,10 +992,16 @@ export type StoredFileUncheckedCreateWithoutOrganizationInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
@@ -856,6 +1049,7 @@ export type StoredFileScalarWhereInput = {
   retentionUntil?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
   legalHold?: Prisma.BoolFilter<"StoredFile"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"StoredFile"> | Date | string | null
+  replacesFileId?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
 }
@@ -874,8 +1068,14 @@ export type StoredFileCreateWithoutUploadedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
@@ -893,10 +1093,16 @@ export type StoredFileUncheckedCreateWithoutUploadedByInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
@@ -928,6 +1134,502 @@ export type StoredFileUpdateManyWithWhereWithoutUploadedByInput = {
   data: Prisma.XOR<Prisma.StoredFileUpdateManyMutationInput, Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByInput>
 }
 
+export type StoredFileCreateWithoutEmployeeCredentialsInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutEmployeeCredentialsInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutEmployeeCredentialsInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeCredentialsInput>
+}
+
+export type StoredFileUpsertWithoutEmployeeCredentialsInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeCredentialsInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutEmployeeCredentialsInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeCredentialsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput>
+}
+
+export type StoredFileUpdateWithoutEmployeeCredentialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileCreateWithoutEmployeeTrainingRecordsInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutEmployeeTrainingRecordsInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput>
+}
+
+export type StoredFileUpsertWithoutEmployeeTrainingRecordsInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutEmployeeTrainingRecordsInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeTrainingRecordsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput>
+}
+
+export type StoredFileUpdateWithoutEmployeeTrainingRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileCreateWithoutEmployeeQualificationDocumentsInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutEmployeeQualificationDocumentsInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput>
+}
+
+export type StoredFileUpsertWithoutEmployeeQualificationDocumentsInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutEmployeeQualificationDocumentsInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeQualificationDocumentsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput>
+}
+
+export type StoredFileUpdateWithoutEmployeeQualificationDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileCreateWithoutEmployeeFileChecklistItemsInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutEmployeeFileChecklistItemsInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput>
+}
+
+export type StoredFileUpsertWithoutEmployeeFileChecklistItemsInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutEmployeeFileChecklistItemsInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutEmployeeFileChecklistItemsInput, Prisma.StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput>
+}
+
+export type StoredFileUpdateWithoutEmployeeFileChecklistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
 export type StoredFileCreateWithoutFileUpdateRequestsInput = {
   id?: string
   storageKey: string
@@ -943,7 +1645,13 @@ export type StoredFileCreateWithoutFileUpdateRequestsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
@@ -962,9 +1670,15 @@ export type StoredFileUncheckedCreateWithoutFileUpdateRequestsInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
@@ -1001,7 +1715,13 @@ export type StoredFileUpdateWithoutFileUpdateRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
@@ -1020,9 +1740,15 @@ export type StoredFileUncheckedUpdateWithoutFileUpdateRequestsInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
@@ -1043,7 +1769,13 @@ export type StoredFileCreateWithoutEmploymentContractsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
@@ -1062,9 +1794,15 @@ export type StoredFileUncheckedCreateWithoutEmploymentContractsInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
@@ -1101,7 +1839,13 @@ export type StoredFileUpdateWithoutEmploymentContractsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
@@ -1120,12 +1864,222 @@ export type StoredFileUncheckedUpdateWithoutEmploymentContractsInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileCreateWithoutReplacedByInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutReplacedByInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutReplacedByInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacedByInput, Prisma.StoredFileUncheckedCreateWithoutReplacedByInput>
+}
+
+export type StoredFileCreateWithoutReplacesFileInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutReplacesFileInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutReplacesFileInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput>
+}
+
+export type StoredFileCreateManyReplacesFileInputEnvelope = {
+  data: Prisma.StoredFileCreateManyReplacesFileInput | Prisma.StoredFileCreateManyReplacesFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type StoredFileUpsertWithoutReplacedByInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutReplacedByInput, Prisma.StoredFileUncheckedUpdateWithoutReplacedByInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacedByInput, Prisma.StoredFileUncheckedCreateWithoutReplacedByInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutReplacedByInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutReplacedByInput, Prisma.StoredFileUncheckedUpdateWithoutReplacedByInput>
+}
+
+export type StoredFileUpdateWithoutReplacedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutReplacedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutReplacesFileInput, Prisma.StoredFileUncheckedUpdateWithoutReplacesFileInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutReplacesFileInput, Prisma.StoredFileUncheckedCreateWithoutReplacesFileInput>
+}
+
+export type StoredFileUpdateWithWhereUniqueWithoutReplacesFileInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutReplacesFileInput, Prisma.StoredFileUncheckedUpdateWithoutReplacesFileInput>
+}
+
+export type StoredFileUpdateManyWithWhereWithoutReplacesFileInput = {
+  where: Prisma.StoredFileScalarWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateManyMutationInput, Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileInput>
 }
 
 export type StoredFileCreateWithoutEmployeeTaxProfilesInput = {
@@ -1143,8 +2097,14 @@ export type StoredFileCreateWithoutEmployeeTaxProfilesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
 }
@@ -1162,10 +2122,16 @@ export type StoredFileUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
 }
@@ -1201,8 +2167,14 @@ export type StoredFileUpdateWithoutEmployeeTaxProfilesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
 }
@@ -1220,10 +2192,16 @@ export type StoredFileUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
@@ -1243,8 +2221,14 @@ export type StoredFileCreateWithoutPriorEmploymentDocumentsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
 }
@@ -1262,10 +2246,16 @@ export type StoredFileUncheckedCreateWithoutPriorEmploymentDocumentsInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
 }
@@ -1301,8 +2291,14 @@ export type StoredFileUpdateWithoutPriorEmploymentDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
 }
@@ -1320,10 +2316,16 @@ export type StoredFileUncheckedUpdateWithoutPriorEmploymentDocumentsInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
@@ -1343,8 +2345,14 @@ export type StoredFileCreateWithoutAssetDocumentsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
 }
@@ -1362,10 +2370,16 @@ export type StoredFileUncheckedCreateWithoutAssetDocumentsInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
 }
@@ -1401,8 +2415,14 @@ export type StoredFileUpdateWithoutAssetDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
 }
@@ -1420,10 +2440,16 @@ export type StoredFileUncheckedUpdateWithoutAssetDocumentsInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
@@ -1440,6 +2466,7 @@ export type StoredFileCreateManyOrganizationInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1458,8 +2485,14 @@ export type StoredFileUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
@@ -1477,10 +2510,16 @@ export type StoredFileUncheckedUpdateWithoutOrganizationInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
@@ -1498,6 +2537,7 @@ export type StoredFileUncheckedUpdateManyWithoutOrganizationInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1514,6 +2554,7 @@ export type StoredFileCreateManyUploadedByInput = {
   retentionUntil?: Date | string | null
   legalHold?: boolean
   archivedAt?: Date | string | null
+  replacesFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1532,8 +2573,14 @@ export type StoredFileUpdateWithoutUploadedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
@@ -1551,10 +2598,16 @@ export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
   fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
@@ -1572,6 +2625,95 @@ export type StoredFileUncheckedUpdateManyWithoutUploadedByInput = {
   retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StoredFileCreateManyReplacesFileInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StoredFileUpdateWithoutReplacesFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutReplacesFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateManyWithoutReplacesFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1582,16 +2724,26 @@ export type StoredFileUncheckedUpdateManyWithoutUploadedByInput = {
  */
 
 export type StoredFileCountOutputType = {
+  replacedBy: number
   employmentContracts: number
   fileUpdateRequests: number
+  employeeCredentials: number
+  employeeTrainingRecords: number
+  employeeQualificationDocuments: number
+  employeeFileChecklistItems: number
   employeeTaxProfiles: number
   priorEmploymentDocuments: number
   assetDocuments: number
 }
 
 export type StoredFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replacedBy?: boolean | StoredFileCountOutputTypeCountReplacedByArgs
   employmentContracts?: boolean | StoredFileCountOutputTypeCountEmploymentContractsArgs
   fileUpdateRequests?: boolean | StoredFileCountOutputTypeCountFileUpdateRequestsArgs
+  employeeCredentials?: boolean | StoredFileCountOutputTypeCountEmployeeCredentialsArgs
+  employeeTrainingRecords?: boolean | StoredFileCountOutputTypeCountEmployeeTrainingRecordsArgs
+  employeeQualificationDocuments?: boolean | StoredFileCountOutputTypeCountEmployeeQualificationDocumentsArgs
+  employeeFileChecklistItems?: boolean | StoredFileCountOutputTypeCountEmployeeFileChecklistItemsArgs
   employeeTaxProfiles?: boolean | StoredFileCountOutputTypeCountEmployeeTaxProfilesArgs
   priorEmploymentDocuments?: boolean | StoredFileCountOutputTypeCountPriorEmploymentDocumentsArgs
   assetDocuments?: boolean | StoredFileCountOutputTypeCountAssetDocumentsArgs
@@ -1610,6 +2762,13 @@ export type StoredFileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
 /**
  * StoredFileCountOutputType without action
  */
+export type StoredFileCountOutputTypeCountReplacedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StoredFileWhereInput
+}
+
+/**
+ * StoredFileCountOutputType without action
+ */
 export type StoredFileCountOutputTypeCountEmploymentContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmploymentContractWhereInput
 }
@@ -1619,6 +2778,34 @@ export type StoredFileCountOutputTypeCountEmploymentContractsArgs<ExtArgs extend
  */
 export type StoredFileCountOutputTypeCountFileUpdateRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmployeeFileUpdateRequestWhereInput
+}
+
+/**
+ * StoredFileCountOutputType without action
+ */
+export type StoredFileCountOutputTypeCountEmployeeCredentialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeCredentialWhereInput
+}
+
+/**
+ * StoredFileCountOutputType without action
+ */
+export type StoredFileCountOutputTypeCountEmployeeTrainingRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeTrainingRecordWhereInput
+}
+
+/**
+ * StoredFileCountOutputType without action
+ */
+export type StoredFileCountOutputTypeCountEmployeeQualificationDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeQualificationDocumentWhereInput
+}
+
+/**
+ * StoredFileCountOutputType without action
+ */
+export type StoredFileCountOutputTypeCountEmployeeFileChecklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeFileChecklistItemWhereInput
 }
 
 /**
@@ -1656,12 +2843,19 @@ export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   retentionUntil?: boolean
   legalHold?: boolean
   archivedAt?: boolean
+  replacesFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
+  replacedBy?: boolean | Prisma.StoredFile$replacedByArgs<ExtArgs>
   employmentContracts?: boolean | Prisma.StoredFile$employmentContractsArgs<ExtArgs>
   fileUpdateRequests?: boolean | Prisma.StoredFile$fileUpdateRequestsArgs<ExtArgs>
+  employeeCredentials?: boolean | Prisma.StoredFile$employeeCredentialsArgs<ExtArgs>
+  employeeTrainingRecords?: boolean | Prisma.StoredFile$employeeTrainingRecordsArgs<ExtArgs>
+  employeeQualificationDocuments?: boolean | Prisma.StoredFile$employeeQualificationDocumentsArgs<ExtArgs>
+  employeeFileChecklistItems?: boolean | Prisma.StoredFile$employeeFileChecklistItemsArgs<ExtArgs>
   employeeTaxProfiles?: boolean | Prisma.StoredFile$employeeTaxProfilesArgs<ExtArgs>
   priorEmploymentDocuments?: boolean | Prisma.StoredFile$priorEmploymentDocumentsArgs<ExtArgs>
   assetDocuments?: boolean | Prisma.StoredFile$assetDocumentsArgs<ExtArgs>
@@ -1681,10 +2875,12 @@ export type StoredFileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   retentionUntil?: boolean
   legalHold?: boolean
   archivedAt?: boolean
+  replacesFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
 
 export type StoredFileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1700,10 +2896,12 @@ export type StoredFileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   retentionUntil?: boolean
   legalHold?: boolean
   archivedAt?: boolean
+  replacesFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
 
 export type StoredFileSelectScalar = {
@@ -1719,16 +2917,23 @@ export type StoredFileSelectScalar = {
   retentionUntil?: boolean
   legalHold?: boolean
   archivedAt?: boolean
+  replacesFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StoredFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "storageKey" | "fileName" | "mimeType" | "fileSize" | "checksumSha256" | "uploadedByUserId" | "uploadedAt" | "retentionUntil" | "legalHold" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storedFile"]>
+export type StoredFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "storageKey" | "fileName" | "mimeType" | "fileSize" | "checksumSha256" | "uploadedByUserId" | "uploadedAt" | "retentionUntil" | "legalHold" | "archivedAt" | "replacesFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["storedFile"]>
 export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
+  replacedBy?: boolean | Prisma.StoredFile$replacedByArgs<ExtArgs>
   employmentContracts?: boolean | Prisma.StoredFile$employmentContractsArgs<ExtArgs>
   fileUpdateRequests?: boolean | Prisma.StoredFile$fileUpdateRequestsArgs<ExtArgs>
+  employeeCredentials?: boolean | Prisma.StoredFile$employeeCredentialsArgs<ExtArgs>
+  employeeTrainingRecords?: boolean | Prisma.StoredFile$employeeTrainingRecordsArgs<ExtArgs>
+  employeeQualificationDocuments?: boolean | Prisma.StoredFile$employeeQualificationDocumentsArgs<ExtArgs>
+  employeeFileChecklistItems?: boolean | Prisma.StoredFile$employeeFileChecklistItemsArgs<ExtArgs>
   employeeTaxProfiles?: boolean | Prisma.StoredFile$employeeTaxProfilesArgs<ExtArgs>
   priorEmploymentDocuments?: boolean | Prisma.StoredFile$priorEmploymentDocumentsArgs<ExtArgs>
   assetDocuments?: boolean | Prisma.StoredFile$assetDocumentsArgs<ExtArgs>
@@ -1737,10 +2942,12 @@ export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalA
 export type StoredFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
 }
 export type StoredFileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
+  replacesFile?: boolean | Prisma.StoredFile$replacesFileArgs<ExtArgs>
 }
 
 export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1748,8 +2955,14 @@ export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
+    replacesFile: Prisma.$StoredFilePayload<ExtArgs> | null
+    replacedBy: Prisma.$StoredFilePayload<ExtArgs>[]
     employmentContracts: Prisma.$EmploymentContractPayload<ExtArgs>[]
     fileUpdateRequests: Prisma.$EmployeeFileUpdateRequestPayload<ExtArgs>[]
+    employeeCredentials: Prisma.$EmployeeCredentialPayload<ExtArgs>[]
+    employeeTrainingRecords: Prisma.$EmployeeTrainingRecordPayload<ExtArgs>[]
+    employeeQualificationDocuments: Prisma.$EmployeeQualificationDocumentPayload<ExtArgs>[]
+    employeeFileChecklistItems: Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>[]
     employeeTaxProfiles: Prisma.$EmployeeTaxProfilePayload<ExtArgs>[]
     priorEmploymentDocuments: Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>[]
     assetDocuments: Prisma.$AssetDocumentPayload<ExtArgs>[]
@@ -1767,6 +2980,10 @@ export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
     retentionUntil: Date | null
     legalHold: boolean
     archivedAt: Date | null
+    /**
+     * Prior version this file replaces (immutable chain; checklist points at current).
+     */
+    replacesFileId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["storedFile"]>
@@ -2165,8 +3382,14 @@ export interface Prisma__StoredFileClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   uploadedBy<T extends Prisma.StoredFile$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  replacesFile<T extends Prisma.StoredFile$replacesFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$replacesFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  replacedBy<T extends Prisma.StoredFile$replacedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$replacedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employmentContracts<T extends Prisma.StoredFile$employmentContractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employmentContractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fileUpdateRequests<T extends Prisma.StoredFile$fileUpdateRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$fileUpdateRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeFileUpdateRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employeeCredentials<T extends Prisma.StoredFile$employeeCredentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeCredentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employeeTrainingRecords<T extends Prisma.StoredFile$employeeTrainingRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeTrainingRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeTrainingRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employeeQualificationDocuments<T extends Prisma.StoredFile$employeeQualificationDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeQualificationDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeQualificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employeeFileChecklistItems<T extends Prisma.StoredFile$employeeFileChecklistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeFileChecklistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employeeTaxProfiles<T extends Prisma.StoredFile$employeeTaxProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeTaxProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeTaxProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   priorEmploymentDocuments<T extends Prisma.StoredFile$priorEmploymentDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$priorEmploymentDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetDocuments<T extends Prisma.StoredFile$assetDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$assetDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2211,6 +3434,7 @@ export interface StoredFileFieldRefs {
   readonly retentionUntil: Prisma.FieldRef<"StoredFile", 'DateTime'>
   readonly legalHold: Prisma.FieldRef<"StoredFile", 'Boolean'>
   readonly archivedAt: Prisma.FieldRef<"StoredFile", 'DateTime'>
+  readonly replacesFileId: Prisma.FieldRef<"StoredFile", 'String'>
   readonly createdAt: Prisma.FieldRef<"StoredFile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StoredFile", 'DateTime'>
 }
@@ -2633,6 +3857,49 @@ export type StoredFile$uploadedByArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * StoredFile.replacesFile
+ */
+export type StoredFile$replacesFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
+}
+
+/**
+ * StoredFile.replacedBy
+ */
+export type StoredFile$replacedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
+  orderBy?: Prisma.StoredFileOrderByWithRelationInput | Prisma.StoredFileOrderByWithRelationInput[]
+  cursor?: Prisma.StoredFileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StoredFileScalarFieldEnum | Prisma.StoredFileScalarFieldEnum[]
+}
+
+/**
  * StoredFile.employmentContracts
  */
 export type StoredFile$employmentContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2678,6 +3945,102 @@ export type StoredFile$fileUpdateRequestsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeFileUpdateRequestScalarFieldEnum | Prisma.EmployeeFileUpdateRequestScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.employeeCredentials
+ */
+export type StoredFile$employeeCredentialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeCredential
+   */
+  select?: Prisma.EmployeeCredentialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeCredential
+   */
+  omit?: Prisma.EmployeeCredentialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeCredentialInclude<ExtArgs> | null
+  where?: Prisma.EmployeeCredentialWhereInput
+  orderBy?: Prisma.EmployeeCredentialOrderByWithRelationInput | Prisma.EmployeeCredentialOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeCredentialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeCredentialScalarFieldEnum | Prisma.EmployeeCredentialScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.employeeTrainingRecords
+ */
+export type StoredFile$employeeTrainingRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeTrainingRecord
+   */
+  select?: Prisma.EmployeeTrainingRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeTrainingRecord
+   */
+  omit?: Prisma.EmployeeTrainingRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeTrainingRecordInclude<ExtArgs> | null
+  where?: Prisma.EmployeeTrainingRecordWhereInput
+  orderBy?: Prisma.EmployeeTrainingRecordOrderByWithRelationInput | Prisma.EmployeeTrainingRecordOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeTrainingRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeTrainingRecordScalarFieldEnum | Prisma.EmployeeTrainingRecordScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.employeeQualificationDocuments
+ */
+export type StoredFile$employeeQualificationDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeQualificationDocument
+   */
+  select?: Prisma.EmployeeQualificationDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeQualificationDocument
+   */
+  omit?: Prisma.EmployeeQualificationDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeQualificationDocumentInclude<ExtArgs> | null
+  where?: Prisma.EmployeeQualificationDocumentWhereInput
+  orderBy?: Prisma.EmployeeQualificationDocumentOrderByWithRelationInput | Prisma.EmployeeQualificationDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeQualificationDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeQualificationDocumentScalarFieldEnum | Prisma.EmployeeQualificationDocumentScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.employeeFileChecklistItems
+ */
+export type StoredFile$employeeFileChecklistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeFileChecklistItem
+   */
+  select?: Prisma.EmployeeFileChecklistItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeFileChecklistItem
+   */
+  omit?: Prisma.EmployeeFileChecklistItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeFileChecklistItemInclude<ExtArgs> | null
+  where?: Prisma.EmployeeFileChecklistItemWhereInput
+  orderBy?: Prisma.EmployeeFileChecklistItemOrderByWithRelationInput | Prisma.EmployeeFileChecklistItemOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeFileChecklistItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeFileChecklistItemScalarFieldEnum | Prisma.EmployeeFileChecklistItemScalarFieldEnum[]
 }
 
 /**

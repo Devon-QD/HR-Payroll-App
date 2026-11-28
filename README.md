@@ -20,7 +20,7 @@ npm run seed:access   # optional: access roles
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Default seeded admin (after seed): `admin@q-nxus.local` / `ChangeMe123!`.
+Open [http://localhost:3100](http://localhost:3100). Default seeded admin (after seed): `admin@q-nxus.local` / `ChangeMe123!`.
 
 ### Checks
 

@@ -1,0 +1,805 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
+import {
+  parseAssetCategory,
+  parseAssetCondition,
+  parseAssetType,
+} from "@/src/modules/assets/lib/asset-enums";
+import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import {
+  parseScanObservation,
+  parseVerificationReconcileAction,
+  recountCampaignTotals,
+  VERIFICATION_SNAPSHOT_EXCLUDED_STATUSES,
+  type AssetVerificationObservationValue,
+} from "@/src/modules/assets/lib/asset-verification";
+
+export type VerificationFormState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
+
+function textValue(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function nullableText(formData: FormData, key: string): string | null {
+  const value = textValue(formData, key);
+  return value.length > 0 ? value : null;
+}
+
+function revalidateVerificationPaths(campaignId?: string) {
+  revalidatePath("/assets");
+  revalidatePath("/assets/verifications");
+  revalidatePath("/assets/by-tag");
+  if (campaignId) {
+    revalidatePath(`/assets/verifications/${campaignId}`);
+  }
+}
+
+async function refreshCampaignCounts(
+  campaignId: string,
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof prisma = prisma,
+) {
+  const lines = await client.assetVerificationLine.findMany({
+    where: { campaignId, organizationId },
+    select: { observation: true },
+  });
+  const { observedCount, varianceCount } = recountCampaignTotals(
+    lines.map((line) => line.observation as AssetVerificationObservationValue),
+  );
+  await client.assetVerificationCampaign.update({
+    where: { id: campaignId },
+    data: { observedCount, varianceCount },
+  });
+}
+
+/**
+ * Create a DRAFT campaign (no snapshot yet).
+ */
+export async function createVerificationCampaign(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const name = textValue(formData, "name");
+  if (!name) {
+    return { status: "error", message: "Enter a campaign name." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const notes = nullableText(formData, "notes");
+  const scopeLocationId = nullableText(formData, "scopeLocationId");
+  const scopeCategory = parseAssetCategory(
+    nullableText(formData, "scopeCategory") ?? undefined,
+  );
+  const scopeAssetType = parseAssetType(
+    nullableText(formData, "scopeAssetType") ?? undefined,
+  );
+
+  if (scopeLocationId) {
+    const location = await prisma.location.findFirst({
+      where: { id: scopeLocationId, organizationId, status: "ACTIVE" },
+      select: { id: true },
+    });
+    if (!location) {
+      return { status: "error", message: "Location not found." };
+    }
+  }
+
+  const audit = await getAuditRequestMetadata(formData);
+
+  const created = await prisma.$transaction(async (tx) => {
+    const campaign = await tx.assetVerificationCampaign.create({
+      data: {
+        organizationId,
+        name,
+        notes,
+        scopeLocationId,
+        scopeCategory,
+        scopeAssetType,
+        createdByUserId: actor.actor.userId,
+      },
+      select: { id: true },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_CREATED",
+        entityType: "AssetVerificationCampaign",
+        entityId: campaign.id,
+        description: `Created verification campaign “${name}”.`,
+        newValues: {
+          name,
+          scopeLocationId,
+          scopeCategory,
+          scopeAssetType,
+        },
+        ...audit,
+      },
+    });
+
+    return campaign;
+  });
+
+  revalidateVerificationPaths(created.id);
+  redirect(`/assets/verifications/${created.id}`);
+}
+
+/**
+ * Start DRAFT → OPEN and snapshot in-scope assets as PENDING lines.
+ */
+export async function startVerificationCampaign(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const campaignId = textValue(formData, "campaignId");
+  if (!campaignId) {
+    return { status: "error", message: "Campaign is required." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const campaign = await prisma.assetVerificationCampaign.findFirst({
+    where: { id: campaignId, organizationId },
+  });
+
+  if (!campaign) {
+    return { status: "error", message: "Campaign not found." };
+  }
+  if (campaign.status !== "DRAFT") {
+    return { status: "error", message: "Only draft campaigns can be started." };
+  }
+
+  const assets = await prisma.asset.findMany({
+    where: {
+      organizationId,
+      archivedAt: null,
+      status: { notIn: [...VERIFICATION_SNAPSHOT_EXCLUDED_STATUSES] },
+      ...(campaign.scopeLocationId
+        ? { locationId: campaign.scopeLocationId }
+        : {}),
+      ...(campaign.scopeCategory ? { category: campaign.scopeCategory } : {}),
+      ...(campaign.scopeAssetType ? { assetType: campaign.scopeAssetType } : {}),
+    },
+    select: {
+      id: true,
+      assetNumber: true,
+      assetTag: true,
+      status: true,
+      condition: true,
+      assignedEmployeeId: true,
+      locationId: true,
+      assignedEmployee: {
+        select: {
+          employeeNumber: true,
+          firstName: true,
+          lastName: true,
+          preferredName: true,
+        },
+      },
+      location: { select: { code: true, name: true } },
+    },
+    orderBy: { assetNumber: "asc" },
+  });
+
+  const audit = await getAuditRequestMetadata(formData);
+  const startedAt = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    if (assets.length > 0) {
+      await tx.assetVerificationLine.createMany({
+        data: assets.map((asset) => ({
+          organizationId,
+          campaignId,
+          assetId: asset.id,
+          isUnexpected: false,
+          snapshotAssetNumber: asset.assetNumber,
+          snapshotAssetTag: asset.assetTag,
+          snapshotStatus: asset.status,
+          snapshotCondition: asset.condition,
+          snapshotEmployeeId: asset.assignedEmployeeId,
+          snapshotEmployeeLabel: asset.assignedEmployee
+            ? `${asset.assignedEmployee.employeeNumber} — ${employeeDisplayName(asset.assignedEmployee)}`
+            : null,
+          snapshotLocationId: asset.locationId,
+          snapshotLocationLabel: asset.location
+            ? `${asset.location.code} — ${asset.location.name}`
+            : null,
+          observation: "PENDING",
+        })),
+      });
+    }
+
+    await tx.assetVerificationCampaign.update({
+      where: { id: campaignId },
+      data: {
+        status: "OPEN",
+        startedAt,
+        expectedCount: assets.length,
+        observedCount: 0,
+        varianceCount: 0,
+      },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_STARTED",
+        entityType: "AssetVerificationCampaign",
+        entityId: campaignId,
+        description: `Started verification “${campaign.name}” with ${assets.length} expected asset${assets.length === 1 ? "" : "s"}.`,
+        newValues: { expectedCount: assets.length, startedAt: startedAt.toISOString() },
+        ...audit,
+      },
+    });
+  });
+
+  revalidateVerificationPaths(campaignId);
+  return {
+    status: "success",
+    message: `Campaign opened with ${assets.length} assets to verify.`,
+  };
+}
+
+/**
+ * Record an observation for a scanned/selected asset.
+ * Does NOT update Asset register fields.
+ */
+export async function recordVerificationObservation(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const campaignId = textValue(formData, "campaignId");
+  const assetId = textValue(formData, "assetId");
+  const observation = parseScanObservation(textValue(formData, "observation"));
+  const observedCondition = parseAssetCondition(
+    nullableText(formData, "observedCondition") ?? undefined,
+  );
+  const observedNotes = nullableText(formData, "observedNotes");
+
+  if (!campaignId || !assetId) {
+    return { status: "error", message: "Campaign and asset are required." };
+  }
+  if (!observation) {
+    return {
+      status: "error",
+      message: "Choose OK, Missing, Damaged, or Unexpected.",
+    };
+  }
+  if (observation === "DAMAGED" && !observedCondition) {
+    return {
+      status: "error",
+      message: "Select the observed condition for damaged assets.",
+    };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const campaign = await prisma.assetVerificationCampaign.findFirst({
+    where: { id: campaignId, organizationId },
+    select: { id: true, status: true, name: true },
+  });
+  if (!campaign) {
+    return { status: "error", message: "Campaign not found." };
+  }
+  if (campaign.status !== "OPEN") {
+    return {
+      status: "error",
+      message: "Observations can only be recorded on open campaigns.",
+    };
+  }
+
+  const asset = await prisma.asset.findFirst({
+    where: { id: assetId, organizationId, archivedAt: null },
+    select: {
+      id: true,
+      assetNumber: true,
+      assetTag: true,
+      status: true,
+      condition: true,
+      assignedEmployeeId: true,
+      locationId: true,
+      assignedEmployee: {
+        select: {
+          employeeNumber: true,
+          firstName: true,
+          lastName: true,
+          preferredName: true,
+        },
+      },
+      location: { select: { code: true, name: true } },
+    },
+  });
+  if (!asset) {
+    return { status: "error", message: "Asset not found." };
+  }
+
+  const existing = await prisma.assetVerificationLine.findFirst({
+    where: { campaignId, assetId, organizationId },
+  });
+
+  if (existing?.reconciledAt) {
+    return {
+      status: "error",
+      message: "This line was already reconciled; observation is locked.",
+    };
+  }
+
+  const observedAt = new Date();
+  const effectiveObservation =
+    observation === "UNEXPECTED" || existing?.isUnexpected
+      ? ("UNEXPECTED" as const)
+      : observation;
+
+  const audit = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (tx) => {
+    if (existing) {
+      await tx.assetVerificationLine.update({
+        where: { id: existing.id },
+        data: {
+          observation: effectiveObservation,
+          observedCondition:
+            effectiveObservation === "DAMAGED" ? observedCondition : null,
+          observedNotes,
+          observedAt,
+          observedByUserId: actor.actor.userId,
+        },
+      });
+    } else {
+      await tx.assetVerificationLine.create({
+        data: {
+          organizationId,
+          campaignId,
+          assetId,
+          isUnexpected: true,
+          snapshotAssetNumber: asset.assetNumber,
+          snapshotAssetTag: asset.assetTag,
+          snapshotStatus: asset.status,
+          snapshotCondition: asset.condition,
+          snapshotEmployeeId: asset.assignedEmployeeId,
+          snapshotEmployeeLabel: asset.assignedEmployee
+            ? `${asset.assignedEmployee.employeeNumber} — ${employeeDisplayName(asset.assignedEmployee)}`
+            : null,
+          snapshotLocationId: asset.locationId,
+          snapshotLocationLabel: asset.location
+            ? `${asset.location.code} — ${asset.location.name}`
+            : null,
+          observation: "UNEXPECTED",
+          observedCondition:
+            observation === "DAMAGED" ? observedCondition : null,
+          observedNotes,
+          observedAt,
+          observedByUserId: actor.actor.userId,
+        },
+      });
+    }
+
+    await refreshCampaignCounts(campaignId, organizationId, tx);
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_OBSERVED",
+        entityType: "AssetVerificationLine",
+        entityId: existing?.id ?? assetId,
+        description: `Observed ${asset.assetNumber} as ${effectiveObservation} in “${campaign.name}” (register unchanged).`,
+        newValues: {
+          campaignId,
+          assetId,
+          observation: effectiveObservation,
+          observedCondition,
+          registerMutated: false,
+        },
+        ...audit,
+      },
+    });
+  });
+
+  revalidateVerificationPaths(campaignId);
+  revalidatePath(`/assets/${assetId}`);
+
+  return {
+    status: "success",
+    message: `Recorded ${effectiveObservation} for ${asset.assetNumber}. Register not changed.`,
+  };
+}
+
+/**
+ * Close OPEN → CLOSED. Remaining PENDING lines become MISSING.
+ * Does not mutate Asset rows.
+ */
+export async function closeVerificationCampaign(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const campaignId = textValue(formData, "campaignId");
+  if (!campaignId) {
+    return { status: "error", message: "Campaign is required." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const campaign = await prisma.assetVerificationCampaign.findFirst({
+    where: { id: campaignId, organizationId },
+  });
+  if (!campaign) {
+    return { status: "error", message: "Campaign not found." };
+  }
+  if (campaign.status !== "OPEN") {
+    return { status: "error", message: "Only open campaigns can be closed." };
+  }
+
+  const closedAt = new Date();
+  const audit = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.assetVerificationLine.updateMany({
+      where: {
+        campaignId,
+        organizationId,
+        observation: "PENDING",
+        isUnexpected: false,
+      },
+      data: {
+        observation: "MISSING",
+        observedAt: closedAt,
+        observedByUserId: actor.actor.userId,
+        observedNotes: "Auto-marked missing on campaign close.",
+      },
+    });
+
+    await refreshCampaignCounts(campaignId, organizationId, tx);
+
+    const refreshed = await tx.assetVerificationCampaign.findFirstOrThrow({
+      where: { id: campaignId },
+      select: { observedCount: true, varianceCount: true, expectedCount: true },
+    });
+
+    await tx.assetVerificationCampaign.update({
+      where: { id: campaignId },
+      data: {
+        status: "CLOSED",
+        closedAt,
+        closedByUserId: actor.actor.userId,
+      },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_CLOSED",
+        entityType: "AssetVerificationCampaign",
+        entityId: campaignId,
+        description: `Closed verification “${campaign.name}” — variance ${refreshed.varianceCount} of ${refreshed.expectedCount} expected (register unchanged until reconcile).`,
+        newValues: {
+          ...refreshed,
+          closedAt: closedAt.toISOString(),
+          registerMutated: false,
+        },
+        ...audit,
+      },
+    });
+  });
+
+  revalidateVerificationPaths(campaignId);
+  return {
+    status: "success",
+    message: "Campaign closed. Reconcile variance lines to update the register.",
+  };
+}
+
+/**
+ * Explicit reconcile — the only path that may mutate Asset from a campaign.
+ */
+export async function reconcileVerificationLine(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const lineId = textValue(formData, "lineId");
+  const action = parseVerificationReconcileAction(
+    textValue(formData, "reconcileAction"),
+  );
+
+  if (!lineId) {
+    return { status: "error", message: "Line is required." };
+  }
+  if (!action) {
+    return { status: "error", message: "Choose a reconcile action." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const line = await prisma.assetVerificationLine.findFirst({
+    where: { id: lineId, organizationId },
+    include: {
+      campaign: { select: { id: true, status: true, name: true } },
+      asset: {
+        select: {
+          id: true,
+          assetNumber: true,
+          status: true,
+          condition: true,
+          assignedEmployeeId: true,
+          updatedAt: true,
+        },
+      },
+    },
+  });
+
+  if (!line) {
+    return { status: "error", message: "Line not found." };
+  }
+  if (line.campaign.status !== "CLOSED" && line.campaign.status !== "OPEN") {
+    return {
+      status: "error",
+      message: "Reconcile is only available on open or closed campaigns.",
+    };
+  }
+  if (line.observation === "PENDING") {
+    return {
+      status: "error",
+      message: "Record an observation before reconciling.",
+    };
+  }
+  if (line.reconciledAt) {
+    return { status: "error", message: "This line was already reconciled." };
+  }
+
+  if (action === "UPDATE_CONDITION") {
+    if (line.observation !== "DAMAGED" || !line.observedCondition) {
+      return {
+        status: "error",
+        message: "UPDATE_CONDITION requires a DAMAGED observation with condition.",
+      };
+    }
+  }
+  if (action === "MARK_LOST" && line.observation !== "MISSING") {
+    return {
+      status: "error",
+      message: "MARK_LOST is only for MISSING observations.",
+    };
+  }
+  if (action === "MARK_IN_REPAIR" && line.observation !== "DAMAGED") {
+    return {
+      status: "error",
+      message: "MARK_IN_REPAIR is only for DAMAGED observations.",
+    };
+  }
+
+  const reconciledAt = new Date();
+  const audit = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (tx) => {
+    if (action === "UPDATE_CONDITION" && line.observedCondition) {
+      await tx.asset.update({
+        where: { id: line.assetId },
+        data: { condition: line.observedCondition },
+      });
+    } else if (action === "MARK_LOST") {
+      // Close open custody then mark LOST — mirror dispose lite path.
+      const open = await tx.assetAssignment.findFirst({
+        where: {
+          assetId: line.assetId,
+          organizationId,
+          returnedAt: null,
+        },
+        select: { id: true },
+      });
+      if (open) {
+        await tx.assetAssignment.update({
+          where: { id: open.id },
+          data: { returnedAt: reconciledAt },
+        });
+      }
+      await tx.asset.update({
+        where: { id: line.assetId },
+        data: {
+          status: "LOST",
+          assignedEmployeeId: null,
+          locationId: null,
+        },
+      });
+    } else if (action === "MARK_IN_REPAIR") {
+      await tx.asset.update({
+        where: { id: line.assetId },
+        data: {
+          status: "IN_REPAIR",
+          ...(line.observedCondition
+            ? { condition: line.observedCondition }
+            : {}),
+        },
+      });
+    }
+    // NONE: acknowledge variance without register write
+
+    await tx.assetVerificationLine.update({
+      where: { id: lineId },
+      data: {
+        reconcileAction: action,
+        reconciledAt,
+        reconciledByUserId: actor.actor.userId,
+      },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_RECONCILED",
+        entityType: "AssetVerificationLine",
+        entityId: lineId,
+        description: `Reconciled ${line.asset.assetNumber} in “${line.campaign.name}” via ${action}.`,
+        oldValues: {
+          status: line.asset.status,
+          condition: line.asset.condition,
+        },
+        newValues: {
+          reconcileAction: action,
+          observation: line.observation,
+          observedCondition: line.observedCondition,
+        },
+        ...audit,
+      },
+    });
+  });
+
+  revalidateVerificationPaths(line.campaign.id);
+  revalidatePath(`/assets/${line.assetId}`);
+  if (line.asset.assignedEmployeeId) {
+    revalidatePath(`/people/employees/${line.asset.assignedEmployeeId}/assets`);
+  }
+
+  return {
+    status: "success",
+    message:
+      action === "NONE"
+        ? "Variance noted without changing the register."
+        : `Register updated via ${action}.`,
+  };
+}
+
+export async function cancelVerificationCampaign(
+  _previousState: VerificationFormState,
+  formData: FormData,
+): Promise<VerificationFormState> {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { status: "error", message: "Assets are not enabled." };
+  }
+
+  const actor = await requireActor("assets.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const campaignId = textValue(formData, "campaignId");
+  if (!campaignId) {
+    return { status: "error", message: "Campaign is required." };
+  }
+
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return { status: "error", message: "No organization is configured." };
+  }
+
+  const campaign = await prisma.assetVerificationCampaign.findFirst({
+    where: { id: campaignId, organizationId },
+  });
+  if (!campaign) {
+    return { status: "error", message: "Campaign not found." };
+  }
+  if (campaign.status === "CLOSED" || campaign.status === "CANCELLED") {
+    return { status: "error", message: "Campaign is already finished." };
+  }
+
+  const audit = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.assetVerificationCampaign.update({
+      where: { id: campaignId },
+      data: {
+        status: "CANCELLED",
+        closedAt: new Date(),
+        closedByUserId: actor.actor.userId,
+      },
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "assets",
+        action: "ASSET_VERIFICATION_CANCELLED",
+        entityType: "AssetVerificationCampaign",
+        entityId: campaignId,
+        description: `Cancelled verification “${campaign.name}”.`,
+        ...audit,
+      },
+    });
+  });
+
+  revalidateVerificationPaths(campaignId);
+  return { status: "success", message: "Campaign cancelled." };
+}

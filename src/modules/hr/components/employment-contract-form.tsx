@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   calculateContractEndDate,
@@ -20,7 +21,8 @@ import {
   type ContractLengthPreset,
   type ContractPeriodOption,
 } from "@/src/lib/contract-dates";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import {
   createEmploymentContract,
   type EmploymentContractFormState,
@@ -259,6 +261,16 @@ export function EmploymentContractForm({
   const [saveIntent, setSaveIntent] = useState<"draft" | "submit" | "activate">(
     "activate",
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  const saveIntentInputRef = useRef<HTMLInputElement>(null);
+
+  function submitWithIntent(intent: "draft" | "submit" | "activate") {
+    setSaveIntent(intent);
+    if (saveIntentInputRef.current) {
+      saveIntentInputRef.current.value = intent;
+    }
+    formRef.current?.requestSubmit();
+  }
 
   const [departments, setDepartments] = useState(initialDepartments);
   const [departmentDialogOpen, setDepartmentDialogOpen] = useState(false);
@@ -726,7 +738,7 @@ export function EmploymentContractForm({
 
   return (
     <>
-    <form action={action}>
+    <form ref={formRef} action={action}>
       <PageShell>
       <input type="hidden" name="employeeId" value={employee.id} />
       <input type="hidden" name="employeeUpdatedAt" value={employee.updatedAt} />
@@ -748,6 +760,14 @@ export function EmploymentContractForm({
         />
       )}
 
+      {isInPlaceEdit && sourceContract?.updatedAt ? (
+        <input
+          type="hidden"
+          name="expectedUpdatedAt"
+          value={sourceContract.updatedAt}
+        />
+      ) : null}
+
       {isInPlaceEdit ? (
         <input type="hidden" name="formMode" value="edit" />
       ) : null}
@@ -755,7 +775,12 @@ export function EmploymentContractForm({
       {lockedChangeType ? (
         <input type="hidden" name="changeType" value={lockedChangeType} />
       ) : null}
-      <input type="hidden" name="saveIntent" value={saveIntent} />
+      <input
+        ref={saveIntentInputRef}
+        type="hidden"
+        name="saveIntent"
+        value={saveIntent}
+      />
 
       <PeoplePageHeader
         title={pageTitle}
@@ -776,29 +801,9 @@ export function EmploymentContractForm({
             ) : (
               <>
                 <Button
-                  type="submit"
-                  variant="outline"
+                  type="button"
                   disabled={pending}
-                  onClick={() => setSaveIntent("draft")}
-                >
-                  <Save />
-                  {pending && saveIntent === "draft" ? "Saving…" : "Save draft"}
-                </Button>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => setSaveIntent("submit")}
-                >
-                  <FileSignature />
-                  {pending && saveIntent === "submit"
-                    ? "Submitting…"
-                    : "Submit for approval"}
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={pending}
-                  onClick={() => setSaveIntent("activate")}
+                  onClick={() => submitWithIntent("activate")}
                 >
                   <Save />
                   {pending && saveIntent === "activate"
@@ -809,6 +814,29 @@ export function EmploymentContractForm({
                         ? "Save & activate amendment"
                         : "Save & activate"}
                 </Button>
+                <OverflowMenu
+                  label="Contract form actions"
+                  items={[
+                    {
+                      key: "draft",
+                      label:
+                        pending && saveIntent === "draft"
+                          ? "Saving…"
+                          : "Save draft",
+                      disabled: pending,
+                      onSelect: () => submitWithIntent("draft"),
+                    },
+                    {
+                      key: "submit",
+                      label:
+                        pending && saveIntent === "submit"
+                          ? "Submitting…"
+                          : "Submit for approval",
+                      disabled: pending,
+                      onSelect: () => submitWithIntent("submit"),
+                    },
+                  ]}
+                />
               </>
             )}
           </FormPageActions>
@@ -1722,41 +1750,49 @@ export function EmploymentContractForm({
                       <p className="text-xs text-muted-foreground">
                         Eligible gross earnings
                       </p>
-                      <p className="mt-1 text-sm font-semibold">
-                        {formatMoney(gratuityEstimate.estimatedGrossEarnings, {
-                          currency,
-                        })}
-                      </p>
+                      <div className="mt-1.5">
+                        <MoneyAmount
+                          value={gratuityEstimate.estimatedGrossEarnings}
+                          currency={currency}
+                          size="card"
+                        />
+                      </div>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">
                         Gross gratuity ({gratuityEstimate.ratePercent}%)
                       </p>
-                      <p className="mt-1 text-sm font-semibold">
-                        {formatMoney(gratuityEstimate.estimatedGrossGratuity, {
-                          currency,
-                        })}
-                      </p>
+                      <div className="mt-1.5">
+                        <MoneyAmount
+                          value={gratuityEstimate.estimatedGrossGratuity}
+                          currency={currency}
+                          size="card"
+                        />
+                      </div>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">
                         Government tax
                       </p>
-                      <p className="mt-1 text-sm font-semibold">
-                        {formatMoney(gratuityEstimate.estimatedTax, {
-                          currency,
-                        })}
-                      </p>
+                      <div className="mt-1.5">
+                        <MoneyAmount
+                          value={gratuityEstimate.estimatedTax}
+                          currency={currency}
+                          size="card"
+                        />
+                      </div>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">
                         Employee receives (after tax)
                       </p>
-                      <p className="mt-1 text-sm font-semibold">
-                        {formatMoney(gratuityEstimate.estimatedNetGratuity, {
-                          currency,
-                        })}
-                      </p>
+                      <div className="mt-1.5">
+                        <MoneyAmount
+                          value={gratuityEstimate.estimatedNetGratuity}
+                          currency={currency}
+                          size="card"
+                        />
+                      </div>
                     </div>
                   </div>
                 ) : (

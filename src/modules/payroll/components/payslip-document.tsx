@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { sumMoney } from "@/src/modules/payroll/lib/money";
 import {
@@ -26,9 +26,14 @@ function Amount({
   className?: string;
 }) {
   return (
-    <span className={`tabular-nums ${className}`}>
-      {formatMoney(amount, showCurrency ? { currency } : undefined)}
-    </span>
+    <MoneyAmount
+      value={amount}
+      currency={currency}
+      showCurrency={showCurrency}
+      size="sm"
+      align="end"
+      className={className}
+    />
   );
 }
 
@@ -41,13 +46,16 @@ function YtdMetricStrip({
   metrics: Array<{ label: string; amount: number }>;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] tabular-nums text-muted-foreground print:gap-x-2 print:text-[9px]">
+    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground print:gap-x-2 print:text-[9px]">
       {metrics.map((metric) => (
-        <span key={metric.label}>
+        <span key={metric.label} className="inline-flex items-baseline gap-1">
           {metric.label}{" "}
-          <span className="font-medium text-foreground">
-            {formatMoney(metric.amount, { currency })}
-          </span>
+          <MoneyAmount
+            value={metric.amount}
+            currency={currency}
+            size="sm"
+            className="text-[11px] font-medium text-foreground print:text-[9px]"
+          />
         </span>
       ))}
     </div>
@@ -184,16 +192,16 @@ function MetaItem({
   value,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
 }) {
   return (
     <div className="min-w-0">
       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground print:text-[8px]">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-sm font-medium leading-tight text-foreground tabular-nums print:mt-0 print:text-[10px]">
+      <div className="mt-0.5 truncate text-sm font-medium leading-tight text-foreground print:mt-0 print:text-[10px]">
         {value}
-      </p>
+      </div>
     </div>
   );
 }
@@ -281,42 +289,60 @@ function ContractPeriodsBreakdown({
                 {period.periodDays} days
               </p>
             </div>
-            <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] tabular-nums sm:grid-cols-4 print:mt-0.5 print:text-[8px]">
-              <span>
-                Rate{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.monthlyRate, { currency })}
-                </span>
+            <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] sm:grid-cols-4 print:mt-0.5 print:text-[8px]">
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                Rate
+                <MoneyAmount
+                  value={period.monthlyRate}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
-              <span>
-                Salary{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.baseSalary, { currency })}
-                </span>
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                Salary
+                <MoneyAmount
+                  value={period.baseSalary}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
-              <span>
-                Gross{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.grossPay, { currency })}
-                </span>
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                Gross
+                <MoneyAmount
+                  value={period.grossPay}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
-              <span>
-                Taxable{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.taxableEarnings, { currency })}
-                </span>
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                Taxable
+                <MoneyAmount
+                  value={period.taxableEarnings}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
-              <span>
-                PAYE{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.allocatedPaye, { currency })}
-                </span>
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                PAYE
+                <MoneyAmount
+                  value={period.allocatedPaye}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
-              <span>
-                NIS{" "}
-                <span className="font-medium text-foreground">
-                  {formatMoney(period.allocatedNisEmployee, { currency })}
-                </span>
+              <span className="inline-flex flex-wrap items-baseline gap-1">
+                NIS
+                <MoneyAmount
+                  value={period.allocatedNisEmployee}
+                  currency={currency}
+                  size="sm"
+                  className="text-[11px] font-medium text-foreground print:text-[8px]"
+                />
               </span>
             </div>
           </div>
@@ -325,9 +351,27 @@ function ContractPeriodsBreakdown({
       <p className="mt-1.5 text-[10px] text-muted-foreground print:mt-0.5 print:text-[8px]">
         PAYE and NIS above are this period’s amounts. Health Surcharge is the
         standard weekly rate for weeks worked
-        {health && !health.exempt
-          ? ` (${health.weeklyAmount.toFixed(2)}/wk × ${health.weeksInPeriod} = ${formatMoney(health.periodAmount, { currency })}).`
-          : "."}
+        {health && !health.exempt ? (
+          <>
+            {" "}
+            (
+            <MoneyAmount
+              value={health.weeklyAmount}
+              size="sm"
+              className="inline text-[10px] print:text-[8px]"
+            />
+            /wk × {health.weeksInPeriod} ={" "}
+            <MoneyAmount
+              value={health.periodAmount}
+              currency={currency}
+              size="sm"
+              className="inline text-[10px] print:text-[8px]"
+            />
+            ).
+          </>
+        ) : (
+          "."
+        )}
       </p>
     </div>
   );
@@ -469,24 +513,54 @@ export function PayslipDocument({
               <MetaItem
                 label={hasMultipleContractPeriods ? "Salary (total)" : "Salary"}
                 value={
-                  salaryAmount != null ? formatMoney(salaryAmount) : "—"
+                  salaryAmount != null ? (
+                    <MoneyAmount
+                      value={salaryAmount}
+                      currency={currency}
+                      size="sm"
+                    />
+                  ) : (
+                    "—"
+                  )
                 }
               />
               <MetaItem
                 label="Travelling"
                 value={
-                  travellingAmount != null
-                    ? formatMoney(travellingAmount)
-                    : "—"
+                  travellingAmount != null ? (
+                    <MoneyAmount
+                      value={travellingAmount}
+                      currency={currency}
+                      size="sm"
+                    />
+                  ) : (
+                    "—"
+                  )
                 }
               />
               <MetaItem
                 label="Phone"
-                value={phoneAmount != null ? formatMoney(phoneAmount) : "—"}
+                value={
+                  phoneAmount != null ? (
+                    <MoneyAmount
+                      value={phoneAmount}
+                      currency={currency}
+                      size="sm"
+                    />
+                  ) : (
+                    "—"
+                  )
+                }
               />
               <MetaItem
                 label="Taxable earnings"
-                value={formatMoney(payslip.monthlyTaxableEarnings)}
+                value={
+                  <MoneyAmount
+                    value={payslip.monthlyTaxableEarnings}
+                    currency={currency}
+                    size="sm"
+                  />
+                }
               />
             </div>
             {hasMultipleContractPeriods || (payslip.unpaidGapDays ?? 0) > 0 ? (
@@ -540,9 +614,14 @@ export function PayslipDocument({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-primary print:text-[8px]">
                   Net pay
                 </p>
-                <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-3xl print:mt-0 print:text-base">
-                  {formatMoney(payslip.netPay, { currency })}
-                </p>
+                <div className="mt-0.5 print:mt-0">
+                  <MoneyAmount
+                    value={payslip.netPay}
+                    currency={currency}
+                    size="lg"
+                    className="sm:text-3xl print:text-base"
+                  />
+                </div>
               </div>
               <p className="text-right text-[11px] leading-relaxed text-muted-foreground sm:text-xs print:text-[9px] print:leading-tight">
                 Gross{" "}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { migrateLegacyLeaveWorkflowToCategoryPipelines } from "@/src/modules/hr/lib/leave-category-pipeline";
 import {
   DEFAULT_LEAVE_WORKFLOW_SETTINGS,
   leaveWorkflowRequiresFinalApprover,
@@ -17,7 +18,7 @@ describe("parseLeaveWorkflowSettings", () => {
     );
   });
 
-  it("parses a valid JSON object", () => {
+  it("parses a valid legacy JSON object and migrates pipelines", () => {
     expect(
       parseLeaveWorkflowSettings({
         mode: "REPORTING_LINE_ACK_THEN_FINAL",
@@ -30,6 +31,11 @@ describe("parseLeaveWorkflowSettings", () => {
       finalApproverPositionId: "pos_gm",
       requireAllAcksBeforeFinal: true,
       ackOrder: "ANY",
+      categoryPipelines: migrateLegacyLeaveWorkflowToCategoryPipelines({
+        mode: "REPORTING_LINE_ACK_THEN_FINAL",
+        finalApproverPositionId: "pos_gm",
+      }),
+      categoryPipelinesSource: "migrated",
     });
   });
 
@@ -46,6 +52,11 @@ describe("parseLeaveWorkflowSettings", () => {
       finalApproverPositionId: null,
       requireAllAcksBeforeFinal: false,
       ackOrder: "SEQUENTIAL",
+      categoryPipelines: migrateLegacyLeaveWorkflowToCategoryPipelines({
+        mode: "MANAGER_THEN_HR",
+        finalApproverPositionId: null,
+      }),
+      categoryPipelinesSource: "migrated",
     });
   });
 });

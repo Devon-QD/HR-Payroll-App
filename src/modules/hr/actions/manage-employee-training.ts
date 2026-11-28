@@ -6,7 +6,15 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
-import { storeEmployeeFileAttachment, deleteEmployeeFileAttachment } from "@/src/modules/hr/lib/store-employee-file-attachment";
+import {
+  EMPLOYEE_FILE_FROZEN_MESSAGE,
+  isEmployeeFileFrozen,
+} from "@/src/modules/hr/lib/employee-file-editable";
+import { deleteEmployeeFileAttachment } from "@/src/modules/hr/lib/store-employee-file-attachment";
+import {
+  storeVersionedEmployeeFileAttachment,
+  versionedAttachmentUpdateData,
+} from "@/src/modules/hr/lib/store-versioned-employee-file-attachment";
 
 export type TrainingFormState = {
   status: "idle" | "error";
@@ -87,11 +95,16 @@ export async function createEmployeeTrainingRecord(
       firstName: true,
       lastName: true,
       employeeNumber: true,
+      fileFrozenAt: true,
     },
   });
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
+  }
+
+  if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -117,21 +130,21 @@ export async function createEmployeeTrainingRecord(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee,
-          recordType: "training",
-          recordId: created.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: employee.organizationId,
+            employee,
+            recordType: "training",
+            recordId: created.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+          },
+          transaction,
+        );
 
         await transaction.employeeTrainingRecord.update({
           where: { id: created.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
       }
 
@@ -205,11 +218,17 @@ export async function updateEmployeeTrainingRecord(
       id: true,
       courseName: true,
       storageKey: true,
+      fileName: true,
+      mimeType: true,
+      fileSize: true,
+      storedFileId: true,
+      organizationId: true,
       employee: {
         select: {
           employeeNumber: true,
           firstName: true,
           lastName: true,
+          fileFrozenAt: true,
         },
       },
     },
@@ -219,13 +238,16 @@ export async function updateEmployeeTrainingRecord(
     return { status: "error", message: "Training record not found." };
   }
 
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
   const attachmentEntry = formData.get("attachment");
   const attachmentFile =
     attachmentEntry instanceof File && attachmentEntry.size > 0
       ? attachmentEntry
       : null;
-  const previousStorageKey = existing.storageKey;
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -241,21 +263,26 @@ export async function updateEmployeeTrainingRecord(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee: existing.employee,
-          recordType: "training",
-          recordId: existing.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: existing.organizationId,
+            employee: existing.employee,
+            recordType: "training",
+            recordId: existing.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+            previousStoredFileId: existing.storedFileId,
+            previousStorageKey: existing.storageKey,
+            previousFileName: existing.fileName,
+            previousMimeType: existing.mimeType,
+            previousFileSize: existing.fileSize,
+          },
+          transaction,
+        );
 
         await transaction.employeeTrainingRecord.update({
           where: { id: existing.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
       }
 
@@ -283,10 +310,6 @@ export async function updateEmployeeTrainingRecord(
     return { status: "error", message };
   }
 
-  if (attachmentFile && previousStorageKey) {
-    await deleteEmployeeFileAttachment(previousStorageKey);
-  }
-
   revalidateTrainingPaths(employeeId);
   redirect(`/people/employees/${employeeId}/documents`);
 }
@@ -305,11 +328,21 @@ export async function deleteEmployeeTrainingRecord(
 
   const existing = await prisma.employeeTrainingRecord.findFirst({
     where: { id: trainingId, employeeId },
-    select: { id: true, courseName: true, storageKey: true },
+    select: {
+      id: true,
+      courseName: true,
+      storageKey: true,
+      storedFileId: true,
+      employee: { select: { fileFrozenAt: true } },
+    },
   });
 
   if (!existing) {
     throw new Error("Training record not found.");
+  }
+
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -334,7 +367,7 @@ export async function deleteEmployeeTrainingRecord(
     });
   });
 
-  if (existing.storageKey) {
+  if (!existing.storedFileId && existing.storageKey) {
     await deleteEmployeeFileAttachment(existing.storageKey);
   }
 

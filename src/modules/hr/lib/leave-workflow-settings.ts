@@ -1,9 +1,21 @@
 /**
  * Org-scoped leave approval workflow settings (DomainSetting `leave.workflow`).
  *
- * Final approver is resolved by Position id (recommended: the General Manager
- * position). Mode controls acknowledgements vs direct approval.
+ * Legacy single-mode fields (`mode`, `finalApproverPositionId`, …) remain for
+ * backwards compatibility. Prefer per-category pipelines via
+ * `categoryPipelines` / `leave-category-pipeline.ts` for new runtime + UI.
+ *
+ * Keep this module free of Node / Prisma client imports — it is used from client components.
  */
+
+import {
+  DEFAULT_LEAVE_CATEGORY_PIPELINES,
+  defaultLeaveCategoryPipelines,
+  leaveWorkflowValueHasCategoryPipelines,
+  migrateLegacyLeaveWorkflowToCategoryPipelines,
+  parseLeaveCategoryPipelines,
+  type LeaveCategoryPipelines,
+} from "@/src/modules/hr/lib/leave-category-pipeline";
 
 export const LEAVE_WORKFLOW_SETTING_CODE = "leave.workflow";
 
@@ -30,6 +42,18 @@ export type LeaveWorkflowSettings = {
    * SEQUENTIAL: only the next pending sequence may acknowledge.
    */
   ackOrder: LeaveAckOrder;
+  /**
+   * Per LeaveTypeCategory pipelines (SICK / VACATION / PERSONAL / OTHER).
+   * Always populated by parse (from stored JSON, legacy migrate, or product defaults).
+   */
+  categoryPipelines: LeaveCategoryPipelines;
+  /**
+   * How categoryPipelines were obtained for this parse.
+   * - stored: DomainSetting already had categoryPipelines
+   * - migrated: synthesized from legacy mode for existing orgs
+   * - default: no usable setting value (product defaults)
+   */
+  categoryPipelinesSource: "stored" | "migrated" | "default";
 };
 
 export const DEFAULT_LEAVE_WORKFLOW_SETTINGS: LeaveWorkflowSettings = {
@@ -37,6 +61,8 @@ export const DEFAULT_LEAVE_WORKFLOW_SETTINGS: LeaveWorkflowSettings = {
   finalApproverPositionId: null,
   requireAllAcksBeforeFinal: true,
   ackOrder: "ANY",
+  categoryPipelines: defaultLeaveCategoryPipelines(),
+  categoryPipelinesSource: "default",
 };
 
 const MODE_SET = new Set<string>(LEAVE_WORKFLOW_MODES);
@@ -45,11 +71,42 @@ export function isLeaveWorkflowMode(value: unknown): value is LeaveWorkflowMode 
   return typeof value === "string" && MODE_SET.has(value);
 }
 
+/**
+ * DomainSetting `value` shape written on save (legacy fields + pipelines).
+ * Omits parse-only `categoryPipelinesSource`.
+ */
+export type LeaveWorkflowSettingValue = {
+  mode: LeaveWorkflowMode;
+  finalApproverPositionId: string | null;
+  requireAllAcksBeforeFinal: boolean;
+  ackOrder: LeaveAckOrder;
+  categoryPipelines: LeaveCategoryPipelines;
+};
+
+export function toLeaveWorkflowSettingValue(
+  settings: LeaveWorkflowSettings,
+): LeaveWorkflowSettingValue {
+  return {
+    mode: settings.mode,
+    finalApproverPositionId: settings.finalApproverPositionId,
+    requireAllAcksBeforeFinal: settings.requireAllAcksBeforeFinal,
+    ackOrder: settings.ackOrder,
+    categoryPipelines: settings.categoryPipelines,
+  };
+}
+
 export function parseLeaveWorkflowSettings(
   value: unknown,
 ): LeaveWorkflowSettings {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { ...DEFAULT_LEAVE_WORKFLOW_SETTINGS };
+    return {
+      ...DEFAULT_LEAVE_WORKFLOW_SETTINGS,
+      categoryPipelines: parseLeaveCategoryPipelines(
+        null,
+        DEFAULT_LEAVE_CATEGORY_PIPELINES,
+      ),
+      categoryPipelinesSource: "default",
+    };
   }
 
   const record = value as Record<string, unknown>;
@@ -73,11 +130,25 @@ export function parseLeaveWorkflowSettings(
       ? record.ackOrder
       : DEFAULT_LEAVE_WORKFLOW_SETTINGS.ackOrder;
 
+  const hasStoredPipelines = leaveWorkflowValueHasCategoryPipelines(value);
+
+  const categoryPipelines = hasStoredPipelines
+    ? parseLeaveCategoryPipelines(
+        record.categoryPipelines,
+        DEFAULT_LEAVE_CATEGORY_PIPELINES,
+      )
+    : migrateLegacyLeaveWorkflowToCategoryPipelines({
+        mode,
+        finalApproverPositionId,
+      });
+
   return {
     mode,
     finalApproverPositionId,
     requireAllAcksBeforeFinal,
     ackOrder,
+    categoryPipelines,
+    categoryPipelinesSource: hasStoredPipelines ? "stored" : "migrated",
   };
 }
 
@@ -113,3 +184,17 @@ export function leaveWorkflowModeLabel(mode: LeaveWorkflowMode): string {
       return mode;
   }
 }
+
+/** Re-exports for runtime / UI agents that import from workflow settings. */
+export {
+  DEFAULT_LEAVE_CATEGORY_PIPELINES,
+  getPipelineForCategory,
+  snapshotLeaveCategoryPipeline,
+  type LeaveCategoryPipeline,
+  type LeaveCategoryPipelineKey,
+  type LeaveCategoryPipelineSnapshot,
+  type LeaveCategoryPipelineStep,
+  type LeaveCategoryPipelines,
+  type LeavePipelineAssigneeKind,
+  type LeavePipelineKind,
+} from "@/src/modules/hr/lib/leave-category-pipeline";

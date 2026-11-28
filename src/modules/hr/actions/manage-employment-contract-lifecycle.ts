@@ -23,6 +23,7 @@ import {
 } from "@/src/modules/hr/lib/contract-lifecycle";
 import { createStoredFileRecord } from "@/src/modules/hr/lib/create-stored-file-record";
 import { disposeContractStoredDocument } from "@/src/modules/hr/lib/dispose-contract-stored-document";
+import { isStoredFileInVersionChain } from "@/src/modules/hr/lib/stored-file-version-chain";
 import {
   CONTRACT_WORKFLOW_SETTING_CODE,
   parseContractWorkflowSettings,
@@ -738,6 +739,7 @@ export async function uploadEmploymentContractDocument(
       organizationId: contract.employee.organizationId,
       meta: stored,
       uploadedByUserId: actor.actor.userId,
+      replacesFileId: previousStoredFileId,
     });
 
     await prisma.employmentContract.update({
@@ -770,27 +772,21 @@ export async function uploadEmploymentContractDocument(
       },
     });
 
-    // Best-effort cleanup of the superseded file (respect legal hold).
+    // Keep prior StoredFile rows for version history. Only dispose legacy
+    // documents that never had a StoredFile record.
     if (
-      (previousStoredFileId && previousStoredFileId !== storedFileId) ||
-      (previousStorageKey && previousStorageKey !== stored.storageKey)
+      !previousStoredFileId &&
+      previousStorageKey &&
+      previousStorageKey !== stored.storageKey
     ) {
       try {
         await disposeContractStoredDocument({
-          storedFileId:
-            previousStoredFileId && previousStoredFileId !== storedFileId
-              ? previousStoredFileId
-              : null,
-          storageKey:
-            !previousStoredFileId &&
-            previousStorageKey &&
-            previousStorageKey !== stored.storageKey
-              ? previousStorageKey
-              : null,
+          storedFileId: null,
+          storageKey: previousStorageKey,
         });
       } catch (cleanupError) {
         console.error(
-          "Failed to clean up previous contract document:",
+          "Failed to clean up previous legacy contract document:",
           cleanupError,
         );
       }
@@ -808,4 +804,138 @@ export async function uploadEmploymentContractDocument(
           : "Unable to upload the contract document.",
     };
   }
+}
+
+/**
+ * Re-point the contract's current document at a prior StoredFile in its
+ * version family. Does not delete binaries or rewrite the replacesFileId chain.
+ */
+export async function restoreEmploymentContractDocumentVersion(
+  _previousState: ContractLifecycleState,
+  formData: FormData,
+): Promise<ContractLifecycleState> {
+  const actor = await requireActor("contracts.manage", "people.manage");
+
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const contractId = textValue(formData, "contractId");
+  const storedFileId = textValue(formData, "storedFileId");
+
+  if (!contractId || !storedFileId) {
+    return { status: "error", message: "Choose a document version to restore." };
+  }
+
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) {
+    return {
+      status: "error",
+      message: "No organization is associated with this session.",
+    };
+  }
+
+  const contract = await prisma.employmentContract.findFirst({
+    where: { id: contractId, employee: { organizationId } },
+    select: {
+      id: true,
+      employeeId: true,
+      storedFileId: true,
+      employee: {
+        select: {
+          employeeNumber: true,
+          fileFrozenAt: true,
+        },
+      },
+    },
+  });
+
+  if (!contract) {
+    return { status: "error", message: "Contract not found." };
+  }
+
+  if (contract.employee.fileFrozenAt) {
+    return {
+      status: "error",
+      message: "This employee file is frozen for offboarding.",
+    };
+  }
+
+  if (!contract.storedFileId) {
+    return {
+      status: "error",
+      message: "This contract has no versioned document to restore from.",
+    };
+  }
+
+  if (contract.storedFileId === storedFileId) {
+    return { status: "success", message: "That version is already current." };
+  }
+
+  const inChain = await isStoredFileInVersionChain(
+    contract.storedFileId,
+    storedFileId,
+  );
+  if (!inChain) {
+    return {
+      status: "error",
+      message: "That file is not part of this contract’s document history.",
+    };
+  }
+
+  const prior = await prisma.storedFile.findFirst({
+    where: { id: storedFileId, organizationId },
+    select: {
+      id: true,
+      storageKey: true,
+      fileName: true,
+      mimeType: true,
+      fileSize: true,
+      archivedAt: true,
+    },
+  });
+
+  if (!prior || prior.archivedAt) {
+    return {
+      status: "error",
+      message: "That version is no longer available to restore.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const previousStoredFileId = contract.storedFileId;
+
+  await prisma.employmentContract.update({
+    where: { id: contractId },
+    data: {
+      documentStorageKey: prior.storageKey,
+      documentFileName: prior.fileName,
+      documentMimeType: prior.mimeType,
+      documentSize: prior.fileSize,
+      storedFileId: prior.id,
+    },
+  });
+
+  await prisma.auditEvent.create({
+    data: {
+      userId: actor.actor.userId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmploymentContract",
+      entityId: contractId,
+      description: `Restored contract document version for ${contract.employee.employeeNumber}.`,
+      oldValues: { storedFileId: previousStoredFileId },
+      newValues: {
+        storedFileId: prior.id,
+        fileName: prior.fileName,
+        storageKey: prior.storageKey,
+      },
+      ipAddress: metadata.ipAddress,
+      userAgent: metadata.userAgent,
+      clientHostName: metadata.clientHostName,
+    },
+  });
+
+  revalidateContractPaths(contract.employeeId, contractId);
+  return { status: "success", message: "Document version restored." };
 }

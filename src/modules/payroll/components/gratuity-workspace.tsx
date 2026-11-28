@@ -4,10 +4,9 @@ import { Gift } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import {
   AccrualPostForm,
   PaidRemitForm,
@@ -19,7 +18,6 @@ import type {
   GratuitySettlementListItem,
 } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import type { GratuityAccrualListItem } from "@/src/modules/payroll/services/gratuity-accruals";
-import { PayrollNav } from "./payroll-nav";
 
 export type GratuityTab = "unpaid" | "paid" | "budget" | "accruals";
 
@@ -56,8 +54,24 @@ function statusLabel(status: string): string {
   return status.replaceAll("_", " ");
 }
 
-function money(value: string, currency = "TTD") {
-  return formatMoney(value, { currency });
+function Money({
+  value,
+  currency = "TTD",
+  className,
+}: {
+  value: string;
+  currency?: string;
+  className?: string;
+}) {
+  return (
+    <MoneyAmount
+      value={value}
+      currency={currency}
+      size="sm"
+      align="end"
+      className={className}
+    />
+  );
 }
 
 export function GratuityWorkspace({
@@ -96,16 +110,7 @@ export function GratuityWorkspace({
   ];
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
-        title="Gratuity"
-        description="Estimate, approve, schedule, and remit tax for contract-end gratuity. The year filter uses each contract period’s end date."
-        backHref="/payroll"
-        backLabel="Payroll"
-      />
-
+    <>
       <form
         method="get"
         action="/payroll/gratuity"
@@ -174,7 +179,7 @@ export function GratuityWorkspace({
       {tab === "budget" && budget && scenario ? (
         <BudgetPanel year={year} budget={budget} scenario={scenario} />
       ) : null}
-    </PageShell>
+    </>
   );
 }
 
@@ -262,13 +267,13 @@ function UnpaidTable({
                     </Badge>
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.grossAmount, row.currency)}
+                    <Money value={row.grossAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.taxAmount, row.currency)}
+                    <Money value={row.taxAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.netAmount, row.currency)}
+                    <Money value={row.netAmount} currency={row.currency} />
                   </td>
                   {canManage ? (
                     <td className="px-3 py-3">
@@ -359,13 +364,13 @@ function PaidTable({
                       : "—"}
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.grossAmount, row.currency)}
+                    <Money value={row.grossAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.taxAmount, row.currency)}
+                    <Money value={row.taxAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.netAmount, row.currency)}
+                    <Money value={row.netAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3">
                     {row.payRunId ? (
@@ -470,13 +475,13 @@ function AccrualsPanel({
                   </td>
                   <td className="px-3 py-3">{row.jobTitle}</td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.grossObligation, row.currency)}
+                    <Money value={row.grossObligation} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.accruedToDate, row.currency)}
+                    <Money value={row.accruedToDate} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
-                    {money(row.periodAccrualAmount, row.currency)}
+                    <Money value={row.periodAccrualAmount} currency={row.currency} />
                   </td>
                   <td className="px-3 py-3 tabular-nums">
                     {formatDisplayDate(row.postedAt.slice(0, 10))}
@@ -563,50 +568,51 @@ function BudgetPanel({
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
           <div>
             <p className="text-xs text-muted-foreground">Salary outlay</p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.salaryBudget)}
-            </p>
+            <div className="mt-1.5">
+              <MoneyAmount value={budget.salaryBudget} size="card" />
+            </div>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">
               Expected gratuity (net)
             </p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.expectedGratuityNet)}
-            </p>
+            <div className="mt-1.5">
+              <MoneyAmount value={budget.expectedGratuityNet} size="card" />
+            </div>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Committed</p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.committedGratuityNet)}
-            </p>
+            <div className="mt-1.5">
+              <MoneyAmount value={budget.committedGratuityNet} size="card" />
+            </div>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Paid</p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.paidGratuityNet)}
-            </p>
+            <div className="mt-1.5">
+              <MoneyAmount value={budget.paidGratuityNet} size="card" />
+            </div>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">
               Unpaid (expected − paid)
             </p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.unpaidGratuityNet)}
-            </p>
+            <div className="mt-1.5">
+              <MoneyAmount value={budget.unpaidGratuityNet} size="card" />
+            </div>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Contracts ending</p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
+            <p className="mt-1.5 text-sm font-semibold tabular-nums">
               {budget.contractsEnding}
             </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Expected gross / tax</p>
-            <p className="mt-1 text-sm font-medium tabular-nums">
-              {money(budget.expectedGratuityGross)} /{" "}
-              {money(budget.expectedGratuityTax)}
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+              <MoneyAmount value={budget.expectedGratuityGross} size="card" />
+              <span className="text-muted-foreground">/</span>
+              <MoneyAmount value={budget.expectedGratuityTax} size="card" />
+            </div>
           </div>
         </div>
       </section>
@@ -629,10 +635,10 @@ function BudgetPanel({
                 <tr key={month.month} className="border-b border-border/50">
                   <td className="px-3 py-2">{month.label}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {money(month.salaryOutlay)}
+                    <Money value={month.salaryOutlay} />
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {money(month.gratuityNet)}
+                    <Money value={month.gratuityNet} />
                   </td>
                 </tr>
               ))}
@@ -691,13 +697,13 @@ function BudgetPanel({
                       {row.monthsInYear}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
-                      {money(row.salaryOutlay)}
+                      <Money value={row.salaryOutlay} />
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
-                      {money(row.grossAmount)}
+                      <Money value={row.grossAmount} />
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
-                      {money(row.netAmount)}
+                      <Money value={row.netAmount} />
                     </td>
                     <td className="px-3 py-3">
                       <Badge variant={statusBadgeVariant(row.settlementStatus)}>

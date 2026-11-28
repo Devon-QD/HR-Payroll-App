@@ -41,6 +41,7 @@ const adapter = new PrismaPg({
 /**
  * Bump when generated models gain fields that older HMR-cached clients lack.
  * Identity statutory fields on Employee (nisNumber / birNumber / idType / idNumber).
+ * Employee-file attachment versioning (storedFileId current-pointer).
  */
 const PRISMA_SCHEMA_CANARY = [
   Prisma.EmployeeScalarFieldEnum.nisNumber,
@@ -53,6 +54,9 @@ const PRISMA_SCHEMA_CANARY = [
   Prisma.PositionScalarFieldEnum.headOfDepartmentPositionId,
   Prisma.EmploymentContractScalarFieldEnum.jobDescriptionId,
   Prisma.UserRoleScalarFieldEnum.createdAt,
+  Prisma.EmployeeFileChecklistItemScalarFieldEnum.storedFileId,
+  Prisma.EmployeeCredentialScalarFieldEnum.storedFileId,
+  Prisma.EmployeeQualificationDocumentScalarFieldEnum.storedFileId,
 ].join("|");
 
 function createPrismaClient() {

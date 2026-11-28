@@ -1,11 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarDays,
+  ClipboardCheck,
   FileSignature,
   FileText,
   FolderOpen,
   Gift,
   Package,
+  UsersRound,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -21,6 +23,8 @@ export type MeSectionNavItem = {
   anyOf: readonly string[];
   /** When true, only shown for full EMPLOYEE workforce category. */
   requiresEmployeeFile?: boolean;
+  /** When true, only shown when the holder has reporting-line reports. */
+  requiresDirectReports?: boolean;
 };
 
 /**
@@ -29,11 +33,19 @@ export type MeSectionNavItem = {
  */
 export const meSectionNavItems: readonly MeSectionNavItem[] = [
   {
-    title: "Profile",
+    title: "Overview",
     href: "/me",
     description: "Personal and employment details",
     icon: UserRound,
     anyOf: ["people.profile.view_own"],
+  },
+  {
+    title: "Team",
+    href: "/me/team",
+    description: "Direct reports, leave approvals, and probation attention",
+    icon: UsersRound,
+    anyOf: ["people.profile.view_own"],
+    requiresDirectReports: true,
   },
   {
     title: "Job description",
@@ -44,7 +56,7 @@ export const meSectionNavItems: readonly MeSectionNavItem[] = [
     requiresEmployeeFile: true,
   },
   {
-    title: "Documents",
+    title: "Employee file",
     href: "/me/documents",
     description: "Letters, qualifications, credentials, and training",
     icon: FolderOpen,
@@ -82,6 +94,14 @@ export const meSectionNavItems: readonly MeSectionNavItem[] = [
     requiresEmployeeFile: true,
   },
   {
+    title: "Appraisals",
+    href: "/me/appraisals",
+    description: "Your performance appraisals",
+    icon: ClipboardCheck,
+    anyOf: ["people.profile.view_own"],
+    requiresEmployeeFile: true,
+  },
+  {
     title: "Payslips",
     href: "/me/payslips",
     description: "Posted payslip history",
@@ -95,6 +115,7 @@ export function filterMeSectionNavItems(
   options: {
     canAny: (...permissions: string[]) => boolean;
     workforceCategory?: string | null;
+    hasDirectReports?: boolean;
   },
 ): MeSectionNavItem[] {
   const hasEmployeeFile = requiresEmployeeFile(options.workforceCategory);
@@ -105,6 +126,10 @@ export function filterMeSectionNavItems(
     }
 
     if (item.requiresEmployeeFile && !hasEmployeeFile) {
+      return false;
+    }
+
+    if (item.requiresDirectReports && !options.hasDirectReports) {
       return false;
     }
 

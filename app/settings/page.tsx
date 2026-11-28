@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Settings } from "lucide-react";
 
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import {
   HubSectionNav,
   HubShortcutGrid,
   HubShortcutLink,
 } from "@/src/components/layout/hub-ui";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -33,13 +32,11 @@ export default async function SettingsPage() {
   }
 
   return (
-    <PageShell size="lg">
-      <PageHeader
-        title="Settings"
-        description="Everything that controls how the app behaves, in one place. You only see the areas your role can open."
-        icon={Settings}
-      />
-
+    <SettingsSectionChrome
+      title="Settings"
+      description="Everything that controls how the app behaves, in one place. You only see the areas your role can open."
+      icon={Settings}
+    >
       {groups.length > 1 ? (
         <HubSectionNav
           items={groups.map((group) => ({
@@ -79,6 +76,6 @@ export default async function SettingsPage() {
           </section>
         ))}
       </div>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

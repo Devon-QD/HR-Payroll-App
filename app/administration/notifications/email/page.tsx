@@ -4,17 +4,14 @@ import {
   AlertTriangle,
   Bell,
   Mail,
-  Pencil,
-  RefreshCw,
   Server,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SystemEmailHeaderActions } from "@/src/modules/admin/components/system-email-header-actions";
 import {
   DirectoryDesktopOnly,
   DirectoryMobileList,
@@ -25,8 +22,6 @@ import { UI_ELEVATION } from "@/src/config/ui-elevation";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
 import { createTestNotification } from "@/src/modules/admin/actions/create-test-notification";
-import { processSystemEmailQueue } from "@/src/modules/admin/actions/manage-system-email";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { SystemEmailTestForm } from "@/src/modules/admin/components/system-email-test-form";
 import { getEmailAdministrationData } from "@/src/modules/admin/data/get-email-administration";
 
@@ -170,36 +165,11 @@ export default async function SystemEmailPage({
   });
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="System Email"
         description="SMTP configuration, delivery queue, and system notification email status."
-        backHref="/settings"
-        backLabel="Settings"
-        actions={
-          <PageActionsEnd>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={
-                <Link href="/administration/notifications/email/setup" />
-              }
-            >
-              <Pencil />
-              Configure SMTP
-            </Button>
-            <form action={processSystemEmailQueue}>
-              <Button type="submit" variant="outline">
-                <RefreshCw />
-                Process queue
-              </Button>
-            </form>
-          </PageActionsEnd>
-        }
-      />
-
+        actions={<SystemEmailHeaderActions />}
+    >
       {attentionChips.length > 0 ? (
         <HubAttentionStrip className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-medium">Needs attention</span>
@@ -468,6 +438,6 @@ export default async function SystemEmailPage({
           </>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

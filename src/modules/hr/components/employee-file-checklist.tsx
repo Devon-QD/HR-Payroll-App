@@ -18,6 +18,11 @@ import {
   type ChecklistActionState,
 } from "@/src/modules/hr/actions/manage-employee-file-checklist";
 import type { EmployeeFileChecklistView } from "@/src/modules/hr/data/get-employee-file-checklist";
+import {
+  ChecklistDirectAttachmentVersionHistory,
+  CredentialAttachmentVersionHistory,
+  QualificationAttachmentVersionHistory,
+} from "@/src/modules/hr/components/employee-file-attachment-version-history";
 import { EmployeeFileDocumentPreview } from "@/src/modules/hr/components/employee-file-document-row";
 import {
   checklistStatusLabel,
@@ -201,6 +206,8 @@ type EmployeeFileChecklistProps = {
   employeeFacing?: boolean;
   /** Dense status rows; upload controls only on missing slots. */
   compact?: boolean;
+  /** Show HR confidential / employee-visible badges when manage can see them. */
+  showVisibilityBadge?: boolean;
 };
 
 function EmployeeFacingChecklistRow({
@@ -282,22 +289,31 @@ export function EmployeeFileChecklist({
   heading = "Employee file checklist",
   employeeFacing = false,
   compact = false,
+  showVisibilityBadge = false,
 }: EmployeeFileChecklistProps) {
   return (
     <section>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <ClipboardList className="size-4 text-muted-foreground" />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
           <h2 className="text-sm font-semibold tracking-wide uppercase">
             {heading}
           </h2>
+          {checklist.pack?.name ? (
+            <span className="truncate text-xs font-normal normal-case tracking-normal text-muted-foreground">
+              {checklist.pack.name}
+            </span>
+          ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {checklist.completeCount} of {checklist.totalCount}
-        </p>
+        {heading.startsWith("Required (") ? null : (
+          <p className="text-xs text-muted-foreground">
+            {checklist.requiredLabel ??
+              `Required (${checklist.completeCount}/${checklist.totalCount})`}
+          </p>
+        )}
       </div>
 
-      <div className="divide-y divide-border/70">
+      <div id="upload" className="divide-y divide-border/70 scroll-mt-24">
         {checklist.items.map((item) =>
           employeeFacing ? (
             <EmployeeFacingChecklistRow
@@ -307,20 +323,30 @@ export function EmployeeFileChecklist({
               downloadHref={item.downloadHref}
             />
           ) : (
+          <div key={item.itemType} className={compact ? "py-1.5" : "py-2"}>
           <div
-            key={item.itemType}
             className={
               compact
-                ? "flex items-center justify-between gap-3 py-1.5"
-                : "flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+                ? "flex items-center justify-between gap-3"
+                : "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
             }
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-sm font-medium">{item.label}</p>
+                {!item.required ? (
+                  <Badge variant="outline">Optional</Badge>
+                ) : null}
                 <Badge variant={checklistItemStatusBadgeVariant(item.status)}>
                   {checklistStatusLabel(item.status)}
                 </Badge>
+                {showVisibilityBadge ? (
+                  item.employeeVisible ? (
+                    <Badge variant="secondary">Employee visible</Badge>
+                  ) : (
+                    <Badge variant="outline">HR confidential</Badge>
+                  )
+                ) : null}
               </div>
               {!compact && item.linkedLabel ? (
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -397,6 +423,33 @@ export function EmployeeFileChecklist({
                 </>
               ) : null}
             </div>
+          </div>
+            {canManage && !readOnly && item.versions.length > 1 ? (
+              item.sourceKind === "attachment" && item.checklistItemId ? (
+                <ChecklistDirectAttachmentVersionHistory
+                  employeeId={employeeId}
+                  checklistItemId={item.checklistItemId}
+                  itemType={item.itemType}
+                  versions={item.versions}
+                  canManage={canManage}
+                />
+              ) : item.sourceKind === "credential" && item.credentialId ? (
+                <CredentialAttachmentVersionHistory
+                  employeeId={employeeId}
+                  credentialId={item.credentialId}
+                  versions={item.versions}
+                  canManage={canManage}
+                />
+              ) : item.sourceKind === "qualification" &&
+                item.qualificationDocumentId ? (
+                <QualificationAttachmentVersionHistory
+                  employeeId={employeeId}
+                  documentId={item.qualificationDocumentId}
+                  versions={item.versions}
+                  canManage={canManage}
+                />
+              ) : null
+            ) : null}
           </div>
           )
         )}

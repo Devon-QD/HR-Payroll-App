@@ -1,16 +1,14 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { PayslipDeliveryReport } from "@/src/modules/reports/data/get-payslip-delivery-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -39,12 +37,12 @@ export function PayslipDeliveryReportView({
   return (
     <ReportLayout
       title="Payslip delivery status"
-      description="Posted payslips not yet released to employees or with pending/failed email delivery."
+      description="Posted payslips not yet released to employees or with pending/failed email delivery. Retry from the pay-run payslips page — status only flips to sent after SMTP succeeds."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink href={reportPrintHref("/reports/payroll/payslip-delivery")} />
-          <ReportExportLinks href="/reports/payroll/payslip-delivery/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/payslip-delivery")}
+          exportHref="/reports/payroll/payslip-delivery/export"
+        />
       }
     >
       <ReportSummaryGrid
@@ -66,6 +64,7 @@ export function PayslipDeliveryReportView({
             "Issue",
             "Email status",
             "Posted",
+            "Ops",
           ]}
         >
           {data.rows.map((row) => (
@@ -82,7 +81,14 @@ export function PayslipDeliveryReportView({
                 </div>
               </ReportTableCell>
               <ReportTableCell>{row.periodKey}</ReportTableCell>
-              <ReportTableCell>{row.runNumber}</ReportTableCell>
+              <ReportTableCell>
+                <Link
+                  href={row.payRunPayslipsHref}
+                  className="hover:underline"
+                >
+                  {row.runNumber}
+                </Link>
+              </ReportTableCell>
               <ReportTableCell>
                 <Badge
                   variant={
@@ -97,6 +103,18 @@ export function PayslipDeliveryReportView({
               <ReportTableCell>{row.emailDeliveryStatus ?? "—"}</ReportTableCell>
               <ReportTableCell className="text-xs text-muted-foreground">
                 {formatDisplayDate(row.postedAt, { fallback: "—" })}
+              </ReportTableCell>
+              <ReportTableCell>
+                <Link
+                  href={row.payRunPayslipsHref}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  {row.issue === "UNRELEASED"
+                    ? "Release"
+                    : row.issue === "EMAIL_FAILED"
+                      ? "Retry"
+                      : "Open"}
+                </Link>
               </ReportTableCell>
             </ReportTableRow>
           ))}

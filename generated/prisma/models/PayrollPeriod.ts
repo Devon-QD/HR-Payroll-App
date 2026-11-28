@@ -295,6 +295,7 @@ export type PayrollPeriodWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   payRuns?: Prisma.PayRunListRelationFilter
   payslips?: Prisma.PayslipListRelationFilter
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -316,6 +317,7 @@ export type PayrollPeriodOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   payRuns?: Prisma.PayRunOrderByRelationAggregateInput
   payslips?: Prisma.PayslipOrderByRelationAggregateInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryOrderByRelationAggregateInput
   createdBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -341,6 +343,7 @@ export type PayrollPeriodWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   payRuns?: Prisma.PayRunListRelationFilter
   payslips?: Prisma.PayslipListRelationFilter
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "organizationId_periodKey_frequency">
 
@@ -402,6 +405,7 @@ export type PayrollPeriodCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollPeriodsInput
   payRuns?: Prisma.PayRunCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPayrollPeriodInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollPeriodsInput
 }
 
@@ -422,6 +426,7 @@ export type PayrollPeriodUncheckedCreateInput = {
   updatedAt?: Date | string
   payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodUpdateInput = {
@@ -440,6 +445,7 @@ export type PayrollPeriodUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollPeriodsNestedInput
   payRuns?: Prisma.PayRunUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPayrollPeriodNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollPeriodsNestedInput
 }
 
@@ -460,6 +466,7 @@ export type PayrollPeriodUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodCreateManyInput = {
@@ -681,6 +688,20 @@ export type EnumPayrollPeriodStatusFieldUpdateOperationsInput = {
   set?: $Enums.PayrollPeriodStatus
 }
 
+export type PayrollPeriodCreateNestedOneWithoutRemittanceLedgerEntriesInput = {
+  create?: Prisma.XOR<Prisma.PayrollPeriodCreateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedCreateWithoutRemittanceLedgerEntriesInput>
+  connectOrCreate?: Prisma.PayrollPeriodCreateOrConnectWithoutRemittanceLedgerEntriesInput
+  connect?: Prisma.PayrollPeriodWhereUniqueInput
+}
+
+export type PayrollPeriodUpdateOneRequiredWithoutRemittanceLedgerEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.PayrollPeriodCreateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedCreateWithoutRemittanceLedgerEntriesInput>
+  connectOrCreate?: Prisma.PayrollPeriodCreateOrConnectWithoutRemittanceLedgerEntriesInput
+  upsert?: Prisma.PayrollPeriodUpsertWithoutRemittanceLedgerEntriesInput
+  connect?: Prisma.PayrollPeriodWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PayrollPeriodUpdateToOneWithWhereWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUpdateWithoutRemittanceLedgerEntriesInput>, Prisma.PayrollPeriodUncheckedUpdateWithoutRemittanceLedgerEntriesInput>
+}
+
 export type PayrollPeriodCreateNestedOneWithoutPayRunsInput = {
   create?: Prisma.XOR<Prisma.PayrollPeriodCreateWithoutPayRunsInput, Prisma.PayrollPeriodUncheckedCreateWithoutPayRunsInput>
   connectOrCreate?: Prisma.PayrollPeriodCreateOrConnectWithoutPayRunsInput
@@ -724,6 +745,7 @@ export type PayrollPeriodCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   payRuns?: Prisma.PayRunCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPayrollPeriodInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollPeriodsInput
 }
 
@@ -743,6 +765,7 @@ export type PayrollPeriodUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodCreateOrConnectWithoutOrganizationInput = {
@@ -807,6 +830,7 @@ export type PayrollPeriodCreateWithoutCreatedByInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollPeriodsInput
   payRuns?: Prisma.PayRunCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodUncheckedCreateWithoutCreatedByInput = {
@@ -825,6 +849,7 @@ export type PayrollPeriodUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPayrollPeriodInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodCreateOrConnectWithoutCreatedByInput = {
@@ -853,6 +878,98 @@ export type PayrollPeriodUpdateManyWithWhereWithoutCreatedByInput = {
   data: Prisma.XOR<Prisma.PayrollPeriodUpdateManyMutationInput, Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByInput>
 }
 
+export type PayrollPeriodCreateWithoutRemittanceLedgerEntriesInput = {
+  id?: string
+  name: string
+  year: number
+  month?: number | null
+  frequency?: $Enums.PayFrequency
+  periodKey: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  status?: $Enums.PayrollPeriodStatus
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPayrollPeriodsInput
+  payRuns?: Prisma.PayRunCreateNestedManyWithoutPayrollPeriodInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutPayrollPeriodInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollPeriodsInput
+}
+
+export type PayrollPeriodUncheckedCreateWithoutRemittanceLedgerEntriesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  year: number
+  month?: number | null
+  frequency?: $Enums.PayFrequency
+  periodKey: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  status?: $Enums.PayrollPeriodStatus
+  notes?: string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutPayrollPeriodInput
+}
+
+export type PayrollPeriodCreateOrConnectWithoutRemittanceLedgerEntriesInput = {
+  where: Prisma.PayrollPeriodWhereUniqueInput
+  create: Prisma.XOR<Prisma.PayrollPeriodCreateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedCreateWithoutRemittanceLedgerEntriesInput>
+}
+
+export type PayrollPeriodUpsertWithoutRemittanceLedgerEntriesInput = {
+  update: Prisma.XOR<Prisma.PayrollPeriodUpdateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedUpdateWithoutRemittanceLedgerEntriesInput>
+  create: Prisma.XOR<Prisma.PayrollPeriodCreateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedCreateWithoutRemittanceLedgerEntriesInput>
+  where?: Prisma.PayrollPeriodWhereInput
+}
+
+export type PayrollPeriodUpdateToOneWithWhereWithoutRemittanceLedgerEntriesInput = {
+  where?: Prisma.PayrollPeriodWhereInput
+  data: Prisma.XOR<Prisma.PayrollPeriodUpdateWithoutRemittanceLedgerEntriesInput, Prisma.PayrollPeriodUncheckedUpdateWithoutRemittanceLedgerEntriesInput>
+}
+
+export type PayrollPeriodUpdateWithoutRemittanceLedgerEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  month?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  frequency?: Prisma.EnumPayFrequencyFieldUpdateOperationsInput | $Enums.PayFrequency
+  periodKey?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumPayrollPeriodStatusFieldUpdateOperationsInput | $Enums.PayrollPeriodStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollPeriodsNestedInput
+  payRuns?: Prisma.PayRunUpdateManyWithoutPayrollPeriodNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutPayrollPeriodNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollPeriodsNestedInput
+}
+
+export type PayrollPeriodUncheckedUpdateWithoutRemittanceLedgerEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  month?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  frequency?: Prisma.EnumPayFrequencyFieldUpdateOperationsInput | $Enums.PayFrequency
+  periodKey?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumPayrollPeriodStatusFieldUpdateOperationsInput | $Enums.PayrollPeriodStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+}
+
 export type PayrollPeriodCreateWithoutPayRunsInput = {
   id?: string
   name: string
@@ -868,6 +985,7 @@ export type PayrollPeriodCreateWithoutPayRunsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollPeriodsInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPayrollPeriodInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollPeriodsInput
 }
 
@@ -887,6 +1005,7 @@ export type PayrollPeriodUncheckedCreateWithoutPayRunsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodCreateOrConnectWithoutPayRunsInput = {
@@ -920,6 +1039,7 @@ export type PayrollPeriodUpdateWithoutPayRunsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollPeriodsNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPayrollPeriodNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollPeriodsNestedInput
 }
 
@@ -939,6 +1059,7 @@ export type PayrollPeriodUncheckedUpdateWithoutPayRunsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodCreateWithoutPayslipsInput = {
@@ -956,6 +1077,7 @@ export type PayrollPeriodCreateWithoutPayslipsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollPeriodsInput
   payRuns?: Prisma.PayRunCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPayrollPeriodInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedByPayrollPeriodsInput
 }
 
@@ -975,6 +1097,7 @@ export type PayrollPeriodUncheckedCreateWithoutPayslipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPayrollPeriodInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPayrollPeriodInput
 }
 
 export type PayrollPeriodCreateOrConnectWithoutPayslipsInput = {
@@ -1008,6 +1131,7 @@ export type PayrollPeriodUpdateWithoutPayslipsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollPeriodsNestedInput
   payRuns?: Prisma.PayRunUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPayrollPeriodNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollPeriodsNestedInput
 }
 
@@ -1027,6 +1151,7 @@ export type PayrollPeriodUncheckedUpdateWithoutPayslipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodCreateManyOrganizationInput = {
@@ -1060,6 +1185,7 @@ export type PayrollPeriodUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRuns?: Prisma.PayRunUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPayrollPeriodNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCreatedByPayrollPeriodsNestedInput
 }
 
@@ -1079,6 +1205,7 @@ export type PayrollPeriodUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1129,6 +1256,7 @@ export type PayrollPeriodUpdateWithoutCreatedByInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollPeriodsNestedInput
   payRuns?: Prisma.PayRunUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodUncheckedUpdateWithoutCreatedByInput = {
@@ -1147,6 +1275,7 @@ export type PayrollPeriodUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPayrollPeriodNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutPayrollPeriodNestedInput
+  remittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPayrollPeriodNestedInput
 }
 
 export type PayrollPeriodUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1173,11 +1302,13 @@ export type PayrollPeriodUncheckedUpdateManyWithoutCreatedByInput = {
 export type PayrollPeriodCountOutputType = {
   payRuns: number
   payslips: number
+  remittanceLedgerEntries: number
 }
 
 export type PayrollPeriodCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   payRuns?: boolean | PayrollPeriodCountOutputTypeCountPayRunsArgs
   payslips?: boolean | PayrollPeriodCountOutputTypeCountPayslipsArgs
+  remittanceLedgerEntries?: boolean | PayrollPeriodCountOutputTypeCountRemittanceLedgerEntriesArgs
 }
 
 /**
@@ -1204,6 +1335,13 @@ export type PayrollPeriodCountOutputTypeCountPayslipsArgs<ExtArgs extends runtim
   where?: Prisma.PayslipWhereInput
 }
 
+/**
+ * PayrollPeriodCountOutputType without action
+ */
+export type PayrollPeriodCountOutputTypeCountRemittanceLedgerEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StatutoryRemittanceLedgerEntryWhereInput
+}
+
 
 export type PayrollPeriodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1223,6 +1361,7 @@ export type PayrollPeriodSelect<ExtArgs extends runtime.Types.Extensions.Interna
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRuns?: boolean | Prisma.PayrollPeriod$payRunsArgs<ExtArgs>
   payslips?: boolean | Prisma.PayrollPeriod$payslipsArgs<ExtArgs>
+  remittanceLedgerEntries?: boolean | Prisma.PayrollPeriod$remittanceLedgerEntriesArgs<ExtArgs>
   createdBy?: boolean | Prisma.PayrollPeriod$createdByArgs<ExtArgs>
   _count?: boolean | Prisma.PayrollPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payrollPeriod"]>
@@ -1287,6 +1426,7 @@ export type PayrollPeriodInclude<ExtArgs extends runtime.Types.Extensions.Intern
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   payRuns?: boolean | Prisma.PayrollPeriod$payRunsArgs<ExtArgs>
   payslips?: boolean | Prisma.PayrollPeriod$payslipsArgs<ExtArgs>
+  remittanceLedgerEntries?: boolean | Prisma.PayrollPeriod$remittanceLedgerEntriesArgs<ExtArgs>
   createdBy?: boolean | Prisma.PayrollPeriod$createdByArgs<ExtArgs>
   _count?: boolean | Prisma.PayrollPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1305,6 +1445,7 @@ export type $PayrollPeriodPayload<ExtArgs extends runtime.Types.Extensions.Inter
     organization: Prisma.$OrganizationPayload<ExtArgs>
     payRuns: Prisma.$PayRunPayload<ExtArgs>[]
     payslips: Prisma.$PayslipPayload<ExtArgs>[]
+    remittanceLedgerEntries: Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>[]
     createdBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1725,6 +1866,7 @@ export interface Prisma__PayrollPeriodClient<T, Null = never, ExtArgs extends ru
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   payRuns<T extends Prisma.PayrollPeriod$payRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollPeriod$payRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payslips<T extends Prisma.PayrollPeriod$payslipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollPeriod$payslipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayslipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  remittanceLedgerEntries<T extends Prisma.PayrollPeriod$remittanceLedgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollPeriod$remittanceLedgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdBy<T extends Prisma.PayrollPeriod$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PayrollPeriod$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2215,6 +2357,30 @@ export type PayrollPeriod$payslipsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PayslipScalarFieldEnum | Prisma.PayslipScalarFieldEnum[]
+}
+
+/**
+ * PayrollPeriod.remittanceLedgerEntries
+ */
+export type PayrollPeriod$remittanceLedgerEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StatutoryRemittanceLedgerEntry
+   */
+  select?: Prisma.StatutoryRemittanceLedgerEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StatutoryRemittanceLedgerEntry
+   */
+  omit?: Prisma.StatutoryRemittanceLedgerEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StatutoryRemittanceLedgerEntryInclude<ExtArgs> | null
+  where?: Prisma.StatutoryRemittanceLedgerEntryWhereInput
+  orderBy?: Prisma.StatutoryRemittanceLedgerEntryOrderByWithRelationInput | Prisma.StatutoryRemittanceLedgerEntryOrderByWithRelationInput[]
+  cursor?: Prisma.StatutoryRemittanceLedgerEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StatutoryRemittanceLedgerEntryScalarFieldEnum | Prisma.StatutoryRemittanceLedgerEntryScalarFieldEnum[]
 }
 
 /**

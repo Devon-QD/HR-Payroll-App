@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -59,7 +60,7 @@ export default async function TeamDocumentsPage() {
           <Badge variant="outline">{reports.length}</Badge>
         </div>
         {reports.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No reports found.</p>
+          <HubEmptyState message="No reports found." />
         ) : (
           <div className="divide-y divide-border/70">
             {reports.map((report) => (
@@ -100,9 +101,7 @@ export default async function TeamDocumentsPage() {
           <Badge variant="outline">{letters.length}</Badge>
         </div>
         {letters.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No manager-visible letters have been shared for your reports.
-          </p>
+          <HubEmptyState message="No manager-visible letters have been shared for your reports." />
         ) : (
           <div className="divide-y divide-border/70">
             {letters.map((letter) => (

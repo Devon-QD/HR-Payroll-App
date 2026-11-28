@@ -1,104 +1,97 @@
 import Link from "next/link";
-import { Printer } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { formatMoney } from "@/src/lib/format";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
-import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
-import {
-  ReportCsvLink,
-  ReportXlsxLink,
-} from "@/src/modules/reports/components/report-layout";
-
-function money(amount: number, currency: string) {
-  return formatMoney(amount, { currency });
-}
 
 const employerKpiClass =
-  "rounded-md border border-info/40 bg-info/10 px-3 py-2";
+  "rounded-none border border-info/40 bg-info/10";
 const employerKpiLabelClass =
-  "text-[10px] font-medium uppercase tracking-wide text-info-foreground dark:text-info";
+  "text-info-foreground dark:text-info";
 const employerThClass =
   "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info-foreground dark:text-info";
 const employerTdClass =
-  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right tabular-nums text-info-foreground dark:text-info";
+  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right text-info-foreground dark:text-info";
 const nisTotalThClass =
   "bg-info/15 px-3 py-2.5 text-right font-semibold text-info-foreground dark:text-info";
 const nisTotalTdClass =
-  "bg-info/10 px-3 py-2.5 text-right tabular-nums font-medium text-info-foreground dark:text-info";
+  "bg-info/10 px-3 py-2.5 text-right font-medium text-info-foreground dark:text-info";
+
+function PaysheetMoney({
+  amount,
+  currency,
+  className,
+}: {
+  amount: number;
+  currency: string;
+  className?: string;
+}) {
+  return (
+    <MoneyAmount
+      value={amount}
+      currency={currency}
+      size="sm"
+      align="end"
+      className={className}
+    />
+  );
+}
 
 export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
   const { currency, totals } = data;
   const base = `/payroll/runs/${data.payRunId}/paysheet`;
-  const kindLabel =
-    data.runKind === "CORRECTION"
-      ? "Correction"
-      : data.runKind === "OFF_CYCLE"
-        ? "Off-cycle"
-        : "Regular";
 
   const summaryItems = [
-    { label: "Gross", value: money(totals.grossPay, currency), employer: false },
-    { label: "PAYE", value: money(totals.paye, currency), employer: false },
-    {
-      label: "NIS (ee)",
-      value: money(totals.nisEmployee, currency),
-      employer: false,
-    },
-    {
-      label: "Health",
-      value: money(totals.healthSurcharge, currency),
-      employer: false,
-    },
+    { label: "Gross", value: totals.grossPay, employer: false },
+    { label: "PAYE", value: totals.paye, employer: false },
+    { label: "NIS (ee)", value: totals.nisEmployee, employer: false },
+    { label: "Health", value: totals.healthSurcharge, employer: false },
     {
       label: "Other deductions",
-      value: money(totals.otherDeductions, currency),
+      value: totals.otherDeductions,
       employer: false,
     },
     {
       label: "Total deductions",
-      value: money(totals.totalDeductions, currency),
+      value: totals.totalDeductions,
       employer: false,
     },
-    { label: "Net pay", value: money(totals.netPay, currency), employer: false },
-    {
-      label: "NIS (er)",
-      value: money(totals.nisEmployer, currency),
-      employer: true,
-    },
-    {
-      label: "NIS payment",
-      value: money(totals.nisPayment, currency),
-      employer: true,
-    },
+    { label: "Net pay", value: totals.netPay, employer: false },
+    { label: "NIS (er)", value: totals.nisEmployer, employer: true },
+    { label: "NIS payment", value: totals.nisPayment, employer: true },
   ] as const;
 
   return (
     <>
-      <PageHeader
-        title={`Payroll register · ${data.runNumber}`}
-        description={`${data.periodName} · ${kindLabel} · ${data.includedCount} employee${data.includedCount === 1 ? "" : "s"}`}
-        actions={
-          <PageActionsEnd>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={`${base}/print`} target="_blank" />}
-            >
-              <Printer />
-              Print paysheet
-            </Button>
-            <ReportCsvLink href={`${base}/export`} />
-            <ReportXlsxLink
-              href={`${base}/export?format=xlsx`}
-              label="Download Excel"
-            />
-          </PageActionsEnd>
-        }
-      />
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <PageActionsEnd>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href={`${base}/export?format=xlsx`} />}
+          >
+            Download Excel
+          </Button>
+          <OverflowMenu
+            label="Paysheet exports"
+            items={[
+              {
+                key: "print",
+                label: "Print paysheet",
+                href: `${base}/print`,
+              },
+              {
+                key: "csv",
+                label: "Download CSV",
+                href: `${base}/export`,
+              },
+            ]}
+          />
+        </PageActionsEnd>
+      </div>
 
       {data.isPreview ? (
         <p className="mb-6 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-muted-foreground">
@@ -108,28 +101,30 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
         </p>
       ) : null}
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-9">
+      <div className="mb-8 grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-9">
         {summaryItems.map((item) => (
           <div
             key={item.label}
             className={cn(
-              "rounded-md border border-border/70 bg-muted/20 px-3 py-2",
+              "flex h-full min-w-0 flex-col rounded-none border border-border/70 bg-muted/20 p-3",
               item.employer && employerKpiClass,
             )}
           >
             <p
               className={cn(
-                "text-[10px] font-medium uppercase tracking-wide text-muted-foreground",
+                "text-sm font-medium leading-snug text-muted-foreground",
                 item.employer && employerKpiLabelClass,
               )}
             >
               {item.label}
             </p>
-            <p
-              className={`mt-1 ${UI_TYPOGRAPHY.moneyValue} ${item.label === "Net pay" ? UI_TYPOGRAPHY.moneyHero : ""}`}
-            >
-              {item.value}
-            </p>
+            <div className="mt-1.5 min-w-0">
+              <MoneyAmount
+                value={item.value}
+                currency={currency}
+                size="card"
+              />
+            </div>
           </div>
         ))}
       </div>
@@ -185,38 +180,61 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                   <td className="px-3 py-2.5 text-muted-foreground">
                     {row.departmentName ?? "—"}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.baseSalary, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney amount={row.baseSalary} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.allowancesTotal, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.allowancesTotal}
+                      currency={currency}
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.grossPay, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney amount={row.grossPay} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.paye, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney amount={row.paye} currency={currency} />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.nisEmployee, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.nisEmployee}
+                      currency={currency}
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.healthSurcharge, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.healthSurcharge}
+                      currency={currency}
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.otherDeductions, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.otherDeductions}
+                      currency={currency}
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {money(row.totalDeductions, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.totalDeductions}
+                      currency={currency}
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums font-medium">
-                    {money(row.netPay, currency)}
+                  <td className="px-3 py-2.5 text-right">
+                    <PaysheetMoney
+                      amount={row.netPay}
+                      currency={currency}
+                      className="font-semibold"
+                    />
                   </td>
                   <td className={employerTdClass}>
-                    {money(row.nisEmployer, currency)}
+                    <PaysheetMoney amount={row.nisEmployer} currency={currency} />
                   </td>
                   <td className={nisTotalTdClass}>
-                    {money(row.nisPayment, currency)}
+                    <PaysheetMoney
+                      amount={row.nisPayment}
+                      currency={currency}
+                      className="font-semibold"
+                    />
                   </td>
                 </tr>
               ))}
@@ -226,38 +244,59 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                 <td className="px-3 py-2.5" colSpan={3}>
                   Total
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.baseSalary, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.baseSalary}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.allowancesTotal, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.allowancesTotal}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.grossPay, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney amount={totals.grossPay} currency={currency} />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.paye, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney amount={totals.paye} currency={currency} />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.nisEmployee, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.nisEmployee}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.healthSurcharge, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.healthSurcharge}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.otherDeductions, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.otherDeductions}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.totalDeductions, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney
+                    amount={totals.totalDeductions}
+                    currency={currency}
+                  />
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
-                  {money(totals.netPay, currency)}
+                <td className="px-3 py-2.5 text-right">
+                  <PaysheetMoney amount={totals.netPay} currency={currency} />
                 </td>
                 <td className={cn(employerTdClass, "font-semibold")}>
-                  {money(totals.nisEmployer, currency)}
+                  <PaysheetMoney
+                    amount={totals.nisEmployer}
+                    currency={currency}
+                  />
                 </td>
                 <td className={cn(nisTotalTdClass, "font-semibold")}>
-                  {money(totals.nisPayment, currency)}
+                  <PaysheetMoney amount={totals.nisPayment} currency={currency} />
                 </td>
               </tr>
             </tfoot>

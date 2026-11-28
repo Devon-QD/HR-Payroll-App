@@ -43,6 +43,9 @@ export function AssetAssignForm({
   currentEmployeeId,
   isAssigned = Boolean(currentEmployeeId),
   pairedChildCount = 0,
+  /** Prefill employee (onboarding assign-from-pool). */
+  lockedEmployeeId,
+  redirectTo,
   /** When true, always show the form (e.g. inside a dialog). */
   alwaysOpen = false,
   onCancel,
@@ -54,6 +57,8 @@ export function AssetAssignForm({
   /** True when currently with an employee or office/location. */
   isAssigned?: boolean;
   pairedChildCount?: number;
+  lockedEmployeeId?: string | null;
+  redirectTo?: string | null;
   alwaysOpen?: boolean;
   onCancel?: () => void;
   hideChrome?: boolean;
@@ -61,6 +66,9 @@ export function AssetAssignForm({
   const [open, setOpen] = useState(alwaysOpen);
   const [assigneeKind, setAssigneeKind] = useState<"employee" | "location">(
     "employee",
+  );
+  const [assignmentType, setAssignmentType] = useState(
+    isAssigned ? "TRANSFER" : "ISSUE",
   );
   const [employees, setEmployees] = useState<AssetEmployeeOption[]>(
     options.employees,
@@ -71,6 +79,7 @@ export function AssetAssignForm({
   const today = todayInputValue();
   const title = isAssigned ? "Transfer / reassign" : "Assign asset";
   const formOpen = alwaysOpen || open;
+  const showExpectedReturn = assignmentType === "LOAN" || !isAssigned;
 
   useEffect(() => {
     if (state.status === "error") {
@@ -166,31 +175,49 @@ export function AssetAssignForm({
         </div>
       ) : null}
       <input type="hidden" name="assetId" value={assetId} />
-      <input type="hidden" name="assigneeKind" value={assigneeKind} />
+      <input
+        type="hidden"
+        name="assigneeKind"
+        value={lockedEmployeeId ? "employee" : assigneeKind}
+      />
+      {redirectTo ? (
+        <input type="hidden" name="redirectTo" value={redirectTo} />
+      ) : null}
+      {lockedEmployeeId ? (
+        <input type="hidden" name="employeeId" value={lockedEmployeeId} />
+      ) : null}
 
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">Assign to</legend>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name="assigneeKindChoice"
-            checked={assigneeKind === "employee"}
-            onChange={() => setAssigneeKind("employee")}
-          />
-          Employee
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name="assigneeKindChoice"
-            checked={assigneeKind === "location"}
-            onChange={() => setAssigneeKind("location")}
-          />
-          Office / location
-        </label>
-      </fieldset>
+      {lockedEmployeeId ? null : (
+        <fieldset className="grid gap-2">
+          <legend className="text-sm font-medium">Assign to</legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="assigneeKindChoice"
+              checked={assigneeKind === "employee"}
+              onChange={() => {
+                setAssigneeKind("employee");
+                setAssignmentType(isAssigned ? "TRANSFER" : "ISSUE");
+              }}
+            />
+            Employee
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="assigneeKindChoice"
+              checked={assigneeKind === "location"}
+              onChange={() => {
+                setAssigneeKind("location");
+                setAssignmentType(isAssigned ? "TRANSFER" : "OFFICE");
+              }}
+            />
+            Office / location
+          </label>
+        </fieldset>
+      )}
 
-      {assigneeKind === "employee" ? (
+      {lockedEmployeeId ? null : assigneeKind === "employee" ? (
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Employee</span>
           <select
@@ -260,13 +287,8 @@ export function AssetAssignForm({
         <select
           key={assigneeKind}
           name="assignmentType"
-          defaultValue={
-            isAssigned
-              ? "TRANSFER"
-              : assigneeKind === "location"
-                ? "OFFICE"
-                : "ISSUE"
-          }
+          value={assignmentType}
+          onChange={(event) => setAssignmentType(event.target.value)}
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
           {ASSET_ASSIGNMENT_TYPES.filter(
@@ -278,6 +300,24 @@ export function AssetAssignForm({
           ))}
         </select>
       </label>
+      {showExpectedReturn ? (
+        <label className="grid gap-1.5 text-sm">
+          <span className="font-medium">
+            Expected return
+            {assignmentType === "LOAN" ? " (required for loans)" : " (optional)"}
+          </span>
+          <Input
+            type="date"
+            name="expectedReturnAt"
+            required={assignmentType === "LOAN"}
+            defaultValue=""
+          />
+          <span className="text-xs text-muted-foreground">
+            Stored as expectedReturnAt on the open assignment — overdue jobs and
+            hub filters use this date.
+          </span>
+        </label>
+      ) : null}
       <label className="grid gap-1.5 text-sm">
         <span className="font-medium">Condition at issue</span>
         <select
@@ -454,11 +494,13 @@ export function AssetAssignmentDatesForm({
   assetId,
   assignmentId,
   assignedAt,
+  expectedReturnAt,
   returnedAt,
 }: {
   assetId: string;
   assignmentId: string;
   assignedAt: string;
+  expectedReturnAt?: string | null;
   returnedAt: string | null;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -490,6 +532,14 @@ export function AssetAssignmentDatesForm({
             name="assignedAt"
             required
             defaultValue={assignedAt}
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="font-medium">Expected return</span>
+          <Input
+            type="date"
+            name="expectedReturnAt"
+            defaultValue={expectedReturnAt ?? ""}
           />
         </label>
         <label className="grid gap-1 text-sm">

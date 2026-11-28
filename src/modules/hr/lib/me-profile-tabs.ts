@@ -1,11 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarDays,
+  ClipboardCheck,
   FileSignature,
   FileText,
   FolderOpen,
   Gift,
   Package,
+  UsersRound,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -14,8 +16,10 @@ import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
 export type MeProfileTabId =
   | "profile"
+  | "team"
   | "job-description"
   | "leave"
+  | "appraisals"
   | "documents"
   | "contracts"
   | "gratuity"
@@ -29,26 +33,31 @@ export type MeProfileTab = {
   icon: LucideIcon;
   anyOf: readonly string[];
   requiresEmployeeFile?: boolean;
+  /** Hide unless the signed-in employee has reporting-line reports. */
+  requiresDirectReports?: boolean;
+  /** Place in More overflow instead of the primary strip. */
+  more?: boolean;
 };
 
 /**
- * Primary My Profile body tabs (header stays fixed; body swaps by route).
+ * ESS workspace tabs — Overview-first primary strip; JD / Appraisals /
+ * Gratuity in More (mirrors HR employee chrome; capability gated).
  */
 export const meProfileTabs: readonly MeProfileTab[] = [
   {
     id: "profile",
     href: "/me",
-    label: "Profile",
+    label: "Overview",
     icon: UserRound,
     anyOf: ["people.profile.view_own"],
   },
   {
-    id: "job-description",
-    href: "/me/job-description",
-    label: "Job description",
-    icon: FileText,
+    id: "team",
+    href: "/me/team",
+    label: "Team",
+    icon: UsersRound,
     anyOf: ["people.profile.view_own"],
-    requiresEmployeeFile: true,
+    requiresDirectReports: true,
   },
   {
     id: "leave",
@@ -61,7 +70,7 @@ export const meProfileTabs: readonly MeProfileTab[] = [
   {
     id: "documents",
     href: "/me/documents",
-    label: "Documents",
+    label: "Employee file",
     icon: FolderOpen,
     anyOf: ["people.profile.view_own"],
     requiresEmployeeFile: true,
@@ -71,13 +80,6 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     href: "/me/contracts",
     label: "Contracts",
     icon: FileSignature,
-    anyOf: ["people.profile.view_own"],
-  },
-  {
-    id: "gratuity",
-    href: "/me/gratuity",
-    label: "Gratuity",
-    icon: Gift,
     anyOf: ["people.profile.view_own"],
   },
   {
@@ -95,7 +97,38 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     icon: Wallet,
     anyOf: ["people.profile.view_own"],
   },
+  {
+    id: "job-description",
+    href: "/me/job-description",
+    label: "Job description",
+    icon: FileText,
+    anyOf: ["people.profile.view_own"],
+    requiresEmployeeFile: true,
+    more: true,
+  },
+  {
+    id: "appraisals",
+    href: "/me/appraisals",
+    label: "Appraisals",
+    icon: ClipboardCheck,
+    anyOf: ["people.profile.view_own"],
+    requiresEmployeeFile: true,
+    more: true,
+  },
+  {
+    id: "gratuity",
+    href: "/me/gratuity",
+    label: "Gratuity",
+    icon: Gift,
+    anyOf: ["people.profile.view_own"],
+    more: true,
+  },
 ];
+
+export type MeProfileTabModel = {
+  primary: MeProfileTab[];
+  more: MeProfileTab[];
+};
 
 export function filterMeProfileTabs(
   tabs: readonly MeProfileTab[],
@@ -104,15 +137,20 @@ export function filterMeProfileTabs(
     workforceCategory?: string | null;
     /** When false, hide the Assets tab (module off). */
     assetsEnabled?: boolean;
+    /** When false, hide the Team tab (no reporting-line reports). */
+    hasDirectReports?: boolean;
   },
-): MeProfileTab[] {
+): MeProfileTabModel {
   const hasEmployeeFile = requiresEmployeeFile(options.workforceCategory);
 
-  return tabs.filter((tab) => {
+  const visible = tabs.filter((tab) => {
     if (!options.canAny(...tab.anyOf)) {
       return false;
     }
     if (tab.requiresEmployeeFile && !hasEmployeeFile) {
+      return false;
+    }
+    if (tab.requiresDirectReports && !options.hasDirectReports) {
       return false;
     }
     if (tab.id === "assets" && options.assetsEnabled === false) {
@@ -120,6 +158,11 @@ export function filterMeProfileTabs(
     }
     return true;
   });
+
+  return {
+    primary: visible.filter((tab) => !tab.more),
+    more: visible.filter((tab) => tab.more),
+  };
 }
 
 export function isMeProfileTabActive(pathname: string, href: string): boolean {

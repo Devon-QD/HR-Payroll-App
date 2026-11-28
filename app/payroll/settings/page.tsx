@@ -13,9 +13,9 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
+  HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
   HubPanel,
@@ -23,10 +23,9 @@ import {
   HubShortcutGrid,
   HubShortcutLink,
 } from "@/src/components/layout/hub-ui";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
 import { AchExportSettingsToggle } from "@/src/modules/payroll/components/ach-export-settings-toggle";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import { getCurrentNisClasses, getNisClassVersions } from "@/src/modules/payroll/data/get-nis-classes";
 import { getCurrentPayeTaxConfig } from "@/src/modules/payroll/data/get-paye-tax-config";
 import { getCurrentHealthSurchargeConfig } from "@/src/modules/payroll/data/get-health-surcharge-config";
@@ -95,17 +94,11 @@ export default async function PayrollSettingsPage() {
       : null;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
-        title="Payroll Settings"
-        description="Central Trinidad & Tobago statutory configuration — NIS earnings classes, PAYE, Health Surcharge, and gratuity."
-        backHref="/payroll"
-        backLabel="Payroll"
-        icon={Settings}
-      />
-
+    <SettingsSectionChrome
+      title="Payroll Settings"
+      description="Central Trinidad & Tobago statutory configuration — NIS earnings classes, PAYE, Health Surcharge, and gratuity."
+      icon={Settings}
+    >
       <HubSectionNav
         items={[
           { href: "#nis", label: "NIS" },
@@ -170,15 +163,17 @@ export default async function PayrollSettingsPage() {
               </p>
               <p className="mt-2 text-sm font-medium">
                 Class {nisPreview.classCode}: employee{" "}
-                {formatMoney(nisPreview.employeeMonthly, { currency: "TTD" })}
+                <MoneyAmount
+                  value={nisPreview.employeeMonthly}
+                  currency="TTD"
+                  size="sm"
+                />
                 /mo
               </p>
             </HubPanel>
           </HubMetricGrid>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No NIS earnings classes configured.
-          </p>
+          <HubEmptyState message="No NIS earnings classes configured." />
         )}
       </section>
 
@@ -209,10 +204,12 @@ export default async function PayrollSettingsPage() {
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <p className="text-xs text-muted-foreground">Personal allowance</p>
-              <p className="mt-1 text-sm font-medium">
-                {formatMoney(payeConfig.personalAllowanceAnnual, {
-                  currency: "TTD",
-                })}
+              <p className="mt-1 inline-flex items-baseline gap-1 text-sm font-medium">
+                <MoneyAmount
+                  value={payeConfig.personalAllowanceAnnual}
+                  currency="TTD"
+                  size="sm"
+                />
                 /yr
               </p>
             </div>
@@ -228,15 +225,18 @@ export default async function PayrollSettingsPage() {
               <p className="text-xs text-muted-foreground">
                 Example — TTD 30,000 + NIS
               </p>
-              <p className="mt-1 text-sm font-medium">
-                {formatMoney(payePreview.monthlyPaye, { currency: "TTD" })}/mo
+              <p className="mt-1 inline-flex items-baseline gap-1 text-sm font-medium">
+                <MoneyAmount
+                  value={payePreview.monthlyPaye}
+                  currency="TTD"
+                  size="sm"
+                />
+                /mo
               </p>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No PAYE configuration yet.
-          </p>
+          <HubEmptyState message="No PAYE configuration yet." />
         )}
       </section>
 
@@ -267,33 +267,48 @@ export default async function PayrollSettingsPage() {
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <p className="text-xs text-muted-foreground">Weekly rates</p>
-              <p className="mt-1 text-sm font-medium">
-                {formatMoney(healthConfig.higherWeeklyAmount)} /{" "}
-                {formatMoney(healthConfig.lowerWeeklyAmount)}
+              <p className="mt-1 inline-flex flex-wrap items-baseline gap-1 text-sm font-medium">
+                <MoneyAmount
+                  value={healthConfig.higherWeeklyAmount}
+                  size="sm"
+                  showCurrency={false}
+                />
+                <span>/</span>
+                <MoneyAmount
+                  value={healthConfig.lowerWeeklyAmount}
+                  size="sm"
+                  showCurrency={false}
+                />
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Thresholds</p>
-              <p className="mt-1 text-sm font-medium">
-                &gt; {formatMoney(healthConfig.monthlyEarningsThreshold)}/mo
+              <p className="mt-1 inline-flex items-baseline gap-1 text-sm font-medium">
+                &gt;{" "}
+                <MoneyAmount
+                  value={healthConfig.monthlyEarningsThreshold}
+                  size="sm"
+                  showCurrency={false}
+                />
+                /mo
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">
                 Example — TTD 30,000/mo
               </p>
-              <p className="mt-1 text-sm font-medium">
-                {formatMoney(healthPreview.averageMonthlyAmount, {
-                  currency: "TTD",
-                })}
+              <p className="mt-1 inline-flex items-baseline gap-1 text-sm font-medium">
+                <MoneyAmount
+                  value={healthPreview.averageMonthlyAmount}
+                  currency="TTD"
+                  size="sm"
+                />
                 /mo avg
               </p>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No Health Surcharge configuration yet.
-          </p>
+          <HubEmptyState message="No Health Surcharge configuration yet." />
         )}
       </section>
       <section id="gratuity" className="mt-10 scroll-mt-28">
@@ -341,9 +356,7 @@ export default async function PayrollSettingsPage() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No gratuity policy yet — TT defaults apply until configured.
-          </p>
+          <HubEmptyState message="No gratuity policy yet — TT defaults apply until configured." />
         )}
       </section>
 
@@ -432,6 +445,6 @@ export default async function PayrollSettingsPage() {
           pay run is posted.
         </p>
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

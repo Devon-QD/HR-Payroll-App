@@ -1,0 +1,468 @@
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import {
+  type CalendarViewMode,
+  isoDay,
+  resolveCalendarWindow,
+} from "@/src/modules/hr/lib/leave-calendar-grid";
+import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
+import { notFound } from "next/navigation";
+
+export type LeaveCalendarEntry = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  leaveTypeName: string;
+  leaveTypeCode: string;
+  leaveTypeCategory: string;
+  /**
+   * Accent for calendar chips — category palette for VACATION/SICK/PERSONAL;
+   * OTHER uses type colour (hex) or amber. Never medical content.
+   */
+  leaveTypeColour: string;
+  /** True when supporting docs may exist; calendar never surfaces them. */
+  requiresDocument: boolean;
+  status: string;
+  startDate: string;
+  endDate: string;
+};
+
+export type LeaveCalendarDepartmentOption = {
+  id: string;
+  name: string;
+};
+
+export type LeaveCalendarScope = "all" | "department" | "team";
+
+export type LeaveCalendarAccess = {
+  capabilities: UserCapabilities;
+  /** ESS-only viewers are limited to their own department. */
+  essDepartmentOnly: boolean;
+  myDepartmentId: string | null;
+  myPositionId: string | null;
+  canFilterAll: boolean;
+};
+
+/**
+ * Calendar access: managers/approvers/directory see org calendar;
+ * leave.request ESS gets department-scoped read only.
+ */
+export async function requireLeaveCalendarAccess(): Promise<LeaveCalendarAccess> {
+  const capabilities = await requireAuthenticatedCapabilities();
+  const canManageOrApprove = capabilities.canAny(
+    "leave.manage",
+    "people.manage",
+    "leave.approve",
+    "people.directory.view",
+  );
+  const canEssRead = capabilities.can("leave.request");
+
+  if (!canManageOrApprove && !canEssRead) {
+    notFound();
+  }
+
+  const user = await getCurrentUser();
+  let myDepartmentId: string | null = null;
+  let myPositionId: string | null = null;
+
+  if (user?.employeeId) {
+    const employee = await prisma.employee.findUnique({
+      where: { id: user.employeeId },
+      select: {
+        departmentId: true,
+        positionId: true,
+        assignments: {
+          where: { isCurrent: true },
+          take: 1,
+          select: { positionId: true },
+        },
+      },
+    });
+    myDepartmentId = employee?.departmentId ?? null;
+    myPositionId =
+      employee?.assignments[0]?.positionId ?? employee?.positionId ?? null;
+  }
+
+  return {
+    capabilities,
+    essDepartmentOnly: !canManageOrApprove && canEssRead,
+    myDepartmentId,
+    myPositionId,
+    canFilterAll: canManageOrApprove,
+  };
+}
+
+async function resolveTeamEmployeeIds(
+  organizationId: string,
+  positionId: string | null,
+): Promise<string[] | null> {
+  if (!positionId) return null;
+
+  const reports = await prisma.employee.findMany({
+    where: {
+      organizationId,
+      isArchived: false,
+      OR: [
+        { position: { reportsToPositionId: positionId } },
+        {
+          assignments: {
+            some: {
+              isCurrent: true,
+              position: { reportsToPositionId: positionId },
+            },
+          },
+        },
+      ],
+    },
+    select: { id: true },
+    take: 200,
+  });
+
+  return reports.map((row) => row.id);
+}
+
+export async function getLeaveCalendar(input?: {
+  from?: string;
+  to?: string;
+  departmentId?: string | null;
+  /** Restrict to direct reports of the viewer’s position. */
+  teamEmployeeIds?: string[] | null;
+}): Promise<{
+  from: string;
+  to: string;
+  entries: LeaveCalendarEntry[];
+}> {
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) {
+    const today = new Date();
+    return { from: isoDay(today), to: isoDay(today), entries: [] };
+  }
+
+  const now = new Date();
+  const from = input?.from
+    ? new Date(`${input.from}T00:00:00.000Z`)
+    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const to = input?.to
+    ? new Date(`${input.to}T00:00:00.000Z`)
+    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 0));
+
+  const teamIds = input?.teamEmployeeIds?.filter(Boolean) ?? null;
+  if (teamIds && teamIds.length === 0) {
+    return { from: isoDay(from), to: isoDay(to), entries: [] };
+  }
+
+  const rows = await prisma.leaveRequest.findMany({
+    where: {
+      organizationId,
+      status: {
+        in: [
+          "SUBMITTED",
+          "AWAITING_ACKNOWLEDGEMENT",
+          "PENDING_APPROVAL",
+          "MANAGER_APPROVED",
+          "APPROVED",
+          "RECEIVED",
+        ],
+      },
+      startDate: { lte: to },
+      endDate: { gte: from },
+      ...(input?.departmentId
+        ? { employee: { departmentId: input.departmentId } }
+        : {}),
+      ...(teamIds ? { employeeId: { in: teamIds } } : {}),
+    },
+    orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
+    take: 400,
+    select: {
+      id: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      // Intentionally omit reason / employeeComment / attachments (medical).
+      leaveType: {
+        select: {
+          name: true,
+          code: true,
+          category: true,
+          colour: true,
+          requiresDocument: true,
+        },
+      },
+      employee: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          departmentId: true,
+          department: { select: { name: true } },
+        },
+      },
+    },
+  });
+
+  return {
+    from: isoDay(from),
+    to: isoDay(to),
+    entries: rows.map((row) => ({
+      id: row.id,
+      employeeId: row.employee.id,
+      employeeName: `${row.employee.firstName} ${row.employee.lastName}`,
+      departmentId: row.employee.departmentId,
+      departmentName: row.employee.department?.name ?? null,
+      leaveTypeName: row.leaveType.name,
+      leaveTypeCode: row.leaveType.code,
+      leaveTypeCategory: row.leaveType.category,
+      leaveTypeColour: resolveLeaveDisplayColour({
+        leaveTypeCategory: row.leaveType.category,
+        leaveTypeColour: row.leaveType.colour,
+        leaveTypeCode: row.leaveType.code,
+        leaveTypeName: row.leaveType.name,
+      }),
+      requiresDocument: row.leaveType.requiresDocument,
+      status: row.status,
+      startDate: isoDay(row.startDate),
+      endDate: isoDay(row.endDate),
+    })),
+  };
+}
+
+export async function getLeaveCalendarBoard(input: {
+  view?: string;
+  anchor?: string;
+  departmentId?: string | null;
+  scope?: string;
+}): Promise<{
+  view: CalendarViewMode;
+  anchor: string;
+  from: string;
+  to: string;
+  scope: LeaveCalendarScope;
+  departmentId: string | null;
+  departments: LeaveCalendarDepartmentOption[];
+  access: LeaveCalendarAccess;
+  entries: LeaveCalendarEntry[];
+  teamEmpty: boolean;
+}> {
+  const access = await requireLeaveCalendarAccess();
+  const organizationId = await getSessionOrganizationId();
+
+  const view: CalendarViewMode = input.view === "week" ? "week" : "month";
+  const todayIso = isoDay(new Date());
+  const anchorInput = input.anchor && /^\d{4}-\d{2}-\d{2}$/.test(input.anchor)
+    ? input.anchor
+    : todayIso;
+  const window = resolveCalendarWindow({ view, anchorIso: anchorInput });
+
+  const rawDepartmentId = input.departmentId;
+  let scope: LeaveCalendarScope =
+    input.scope === "team"
+      ? "team"
+      : input.scope === "department" ||
+          (typeof rawDepartmentId === "string" && rawDepartmentId.length > 0)
+        ? "department"
+        : "all";
+
+  // ESS readers cannot browse the full org calendar.
+  if (access.essDepartmentOnly) {
+    scope = "department";
+  }
+
+  let departmentId =
+    typeof rawDepartmentId === "string" && rawDepartmentId.length > 0
+      ? rawDepartmentId
+      : null;
+
+  if (scope === "department" && !departmentId) {
+    // Empty string from the filter form clears back to all org.
+    if (rawDepartmentId === "" && !access.essDepartmentOnly) {
+      scope = "all";
+    } else {
+      departmentId = access.myDepartmentId;
+    }
+  }
+
+  if (access.essDepartmentOnly) {
+    departmentId = access.myDepartmentId;
+  }
+
+  let teamEmployeeIds: string[] | null = null;
+  let teamEmpty = false;
+  if (scope === "team" && organizationId) {
+    teamEmployeeIds = await resolveTeamEmployeeIds(
+      organizationId,
+      access.myPositionId,
+    );
+    if (!teamEmployeeIds || teamEmployeeIds.length === 0) {
+      teamEmpty = true;
+      teamEmployeeIds = [];
+    }
+  }
+
+  // ESS without a department must not see the org-wide calendar.
+  const blockEssWithoutDepartment =
+    access.essDepartmentOnly && !access.myDepartmentId;
+
+  const [calendar, departments] = await Promise.all([
+    blockEssWithoutDepartment
+      ? Promise.resolve({
+          from: window.from,
+          to: window.to,
+          entries: [] as LeaveCalendarEntry[],
+        })
+      : getLeaveCalendar({
+          from: window.from,
+          to: window.to,
+          departmentId: scope === "team" ? null : departmentId,
+          teamEmployeeIds,
+        }),
+    organizationId
+      ? prisma.department.findMany({
+          where: { organizationId, isActive: true },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  return {
+    view,
+    anchor: window.anchor,
+    from: calendar.from,
+    to: calendar.to,
+    scope,
+    departmentId,
+    departments,
+    access,
+    entries: calendar.entries,
+    teamEmpty,
+  };
+}
+
+/** Overlapping approved/pending leave for the same department (no medical docs). */
+export async function getLeaveOverlapHints(input: {
+  employeeId: string;
+  startDate: string;
+  endDate: string;
+  /** Required — callers must pass the session org (blocks cross-org id guessing). */
+  organizationId: string;
+  /** Exclude this request (e.g. the one being approved). */
+  excludeRequestId?: string;
+}): Promise<
+  {
+    id: string;
+    employeeName: string;
+    leaveTypeName: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+  }[]
+> {
+  if (!input.startDate || !input.endDate) return [];
+
+  const employee = await prisma.employee.findUnique({
+    where: { id: input.employeeId },
+    select: { id: true, departmentId: true, organizationId: true },
+  });
+  if (!employee?.departmentId) return [];
+  if (employee.organizationId !== input.organizationId) return [];
+
+  const start = new Date(`${input.startDate}T00:00:00.000Z`);
+  const end = new Date(`${input.endDate}T00:00:00.000Z`);
+
+  const rows = await prisma.leaveRequest.findMany({
+    where: {
+      organizationId: employee.organizationId,
+      employeeId: { not: employee.id },
+      ...(input.excludeRequestId ? { id: { not: input.excludeRequestId } } : {}),
+      status: {
+        in: [
+          "SUBMITTED",
+          "AWAITING_ACKNOWLEDGEMENT",
+          "PENDING_APPROVAL",
+          "MANAGER_APPROVED",
+          "APPROVED",
+          "RECEIVED",
+        ],
+      },
+      startDate: { lte: end },
+      endDate: { gte: start },
+      employee: { departmentId: employee.departmentId },
+    },
+    take: 12,
+    orderBy: { startDate: "asc" },
+    select: {
+      id: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      // No reason / attachments — medical stays confidential.
+      leaveType: { select: { name: true } },
+      employee: { select: { firstName: true, lastName: true } },
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    employeeName: `${row.employee.firstName} ${row.employee.lastName}`,
+    leaveTypeName: row.leaveType.name,
+    startDate: isoDay(row.startDate),
+    endDate: isoDay(row.endDate),
+    status: row.status,
+  }));
+}
+
+export type LeaveApproverBalanceContext = {
+  leaveTypeName: string;
+  leaveTypeCode: string;
+  availableBalance: string;
+  /** Available is already reduced by reserve on submit; approve keeps it. */
+  availableAfterApprove: string;
+  availableAfterReject: string;
+  requestedQuantity: string;
+  unitLabel: string;
+};
+
+export async function getLeaveApproverBalanceContext(input: {
+  leaveBalanceId: string | null;
+  requestedQuantity: string;
+  leaveTypeName: string;
+  leaveTypeCode: string;
+}): Promise<LeaveApproverBalanceContext | null> {
+  if (!input.leaveBalanceId) return null;
+
+  const balance = await prisma.employeeLeaveBalance.findUnique({
+    where: { id: input.leaveBalanceId },
+    select: {
+      availableBalance: true,
+      leaveType: { select: { unit: true, name: true, code: true } },
+    },
+  });
+  if (!balance) return null;
+
+  const available = Number(balance.availableBalance.toString());
+  const qty = Number(input.requestedQuantity);
+  const afterReject = Number.isFinite(available) && Number.isFinite(qty)
+    ? available + qty
+    : available;
+
+  const format = (value: number) =>
+    new Intl.NumberFormat("en-TT", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(value);
+
+  return {
+    leaveTypeName: balance.leaveType.name || input.leaveTypeName,
+    leaveTypeCode: balance.leaveType.code || input.leaveTypeCode,
+    availableBalance: format(available),
+    availableAfterApprove: format(available),
+    availableAfterReject: format(afterReject),
+    requestedQuantity: format(qty),
+    unitLabel: balance.leaveType.unit === "HOURS" ? "hours" : "days",
+  };
+}

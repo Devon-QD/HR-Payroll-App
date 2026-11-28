@@ -17,9 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { AdministrationNav } from "./administration-nav";
 import {
   resetNumberingSequence,
   saveNumberingSequences,
@@ -30,7 +29,6 @@ import {
   nextNumberFromCurrent,
   previewNextReference,
 } from "@/src/modules/admin/lib/numbering-sequence";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type NumberingSequencesFormProps = {
   sequences: NumberingSequenceRecord[];
@@ -225,17 +223,11 @@ export function NumberingSequencesForm({
   }, [state]);
 
   return (
-    <form
-      action={formAction}
-      className={pageShellClassName("lg")}
-    >
-      <AdministrationNav />
+    <form action={formAction}>
 
-      <PageHeader
+      <SettingsSectionChrome
         title="Numbering Sequences"
         description="Manage prefixes, suffixes, number lengths, starting values and reset rules for system-generated references."
-        backHref="/administration/numbering-sequences"
-        backLabel="Numbering"
         actions={
           <FormPageActions cancelHref="/administration/numbering-sequences">
             <Button type="submit" disabled={isPending}>
@@ -244,7 +236,8 @@ export function NumberingSequencesForm({
             </Button>
           </FormPageActions>
         }
-      />
+      >
+
 
       {state.status !== "idle" && (
         <div
@@ -447,6 +440,7 @@ export function NumberingSequencesForm({
           {isPending ? "Saving…" : "Save sequences"}
         </Button>
       </footer>
-    </form>
+    
+    </SettingsSectionChrome></form>
   );
 }

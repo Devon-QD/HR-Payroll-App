@@ -1,17 +1,30 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Package, Plus } from "lucide-react";
+import { Package, Plus, ShieldAlert, UserRound, Wrench } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
+import {
+  HubAttentionStrip,
+  HubMetricGrid,
+  HubMetricTile,
+  hubMetricColumns,
+} from "@/src/components/layout/hub-ui";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
+import { getAssetAttentionMetrics } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import {
   parseAssetStatus,
   parseAssetType,
 } from "@/src/modules/assets/lib/asset-enums";
+import {
+  ASSETS_HEADER_ACTIONS_SLOT_CLASS,
+  ASSETS_SHELL_SIZE,
+} from "@/src/modules/assets/lib/assets-shell";
 
 export const metadata: Metadata = {
   title: "Asset register",
@@ -24,6 +37,8 @@ type SearchParams = Promise<{
   status?: string;
   assetType?: string;
   warranty?: string;
+  /** Open loans past AssetAssignment.expectedReturnAt (UTC day). */
+  loan?: string;
   page?: string;
 }>;
 
@@ -53,13 +68,15 @@ export default async function AssetsPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [capabilities, params] = await Promise.all([
+  const [capabilities, params, attention] = await Promise.all([
     requireAssetsViewAccess(),
     searchParams,
+    getAssetAttentionMetrics(),
   ]);
   const status = parseAssetStatus(params.status);
   const assetType = parseAssetType(params.assetType);
   const warranty = parseWarrantyFilter(params.warranty);
+  const overdueLoansOnly = params.loan === "overdue";
   const page = parsePage(params.page);
 
   const data = await getAssetRegister({
@@ -68,6 +85,7 @@ export default async function AssetsPage({
     assetType,
     warrantyWithinDays: warranty.warrantyWithinDays,
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
+    overdueLoansOnly,
     page,
   });
 
@@ -76,32 +94,147 @@ export default async function AssetsPage({
   if (params.status) exportQuery.set("status", params.status);
   if (params.assetType) exportQuery.set("assetType", params.assetType);
   if (params.warranty) exportQuery.set("warranty", params.warranty);
+  if (params.loan) exportQuery.set("loan", params.loan);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
+  const canManage = capabilities.can("assets.manage");
+  const overflowItems = [
+    ...(canManage
+      ? [
+          { key: "bulk-receive", label: "Bulk receive", href: "/assets/receive" },
+          {
+            key: "verifications",
+            label: "Verification campaigns",
+            href: "/assets/verifications",
+          },
+        ]
+      : []),
+    { key: "find-by-tag", label: "Find by tag / QR", href: "/assets/by-tag" },
+    { key: "export", label: "Export Excel", href: exportHref },
+  ];
+
+  const attentionChips = (
+    [
+      attention.availableCount > 0
+        ? {
+            key: "available",
+            href: "/assets?status=AVAILABLE",
+            label: "Available",
+            count: attention.availableCount,
+            active: status === "AVAILABLE",
+          }
+        : null,
+      attention.inRepairCount > 0
+        ? {
+            key: "repair",
+            href: "/assets?status=IN_REPAIR",
+            label: "In repair",
+            count: attention.inRepairCount,
+            active: status === "IN_REPAIR",
+          }
+        : null,
+      attention.warrantyWithin90Count > 0
+        ? {
+            key: "warranty",
+            href: "/assets?warranty=90",
+            label: "Warranty · 90 days",
+            count: attention.warrantyWithin90Count,
+            active: params.warranty === "90",
+          }
+        : null,
+      attention.overdueLoanCount > 0
+        ? {
+            key: "overdue-loans",
+            href: "/assets?loan=overdue",
+            label: "Overdue loans",
+            count: attention.overdueLoanCount,
+            active: overdueLoansOnly,
+          }
+        : null,
+    ] as const
+  ).filter((chip): chip is NonNullable<typeof chip> => chip != null);
+
   return (
-    <PageShell size="lg">
+    <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Asset register"
+        title="Assets"
         description="Track company hardware and property, who holds it, and warranty dates."
         icon={Package}
         actions={
-          capabilities.can("assets.manage") ? (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href="/assets/receive" />}
-              >
-                Bulk receive
-              </Button>
-              <Button nativeButton={false} render={<Link href="/assets/new" />}>
-                <Plus />
-                New asset
-              </Button>
-            </div>
-          ) : null
+          <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
+            <PageActionsEnd>
+              {canManage ? (
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/assets/new" />}
+                >
+                  <Plus />
+                  New asset
+                </Button>
+              ) : null}
+              <OverflowMenu label="Asset list actions" items={overflowItems} />
+            </PageActionsEnd>
+          </div>
         }
       />
+
+      {attentionChips.length > 0 ? (
+        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-medium">Needs attention</span>
+          {attentionChips.map((chip) => (
+            <Link
+              key={chip.key}
+              href={chip.href}
+              className={
+                chip.active
+                  ? "rounded-none border border-warning/60 bg-warning/20 px-2 py-0.5 text-xs font-medium tabular-nums"
+                  : "rounded-none border border-warning/30 px-2 py-0.5 text-xs tabular-nums hover:bg-warning/15"
+              }
+            >
+              {chip.label}
+              <span className="ml-1.5 font-semibold">{chip.count}</span>
+            </Link>
+          ))}
+        </HubAttentionStrip>
+      ) : null}
+
+      <HubMetricGrid columns={hubMetricColumns(4)}>
+        <HubMetricTile
+          href="/assets?status=AVAILABLE"
+          label="Available"
+          value={attention.availableCount}
+          hint="Unassigned pool ready to issue"
+          icon={Package}
+          active={status === "AVAILABLE"}
+          emphasize={attention.availableCount > 0}
+        />
+        <HubMetricTile
+          href="/assets?status=ASSIGNED"
+          label="Assigned"
+          value={attention.assignedCount}
+          hint="Currently in employee or office custody"
+          icon={UserRound}
+          active={status === "ASSIGNED"}
+        />
+        <HubMetricTile
+          href="/assets?status=IN_REPAIR"
+          label="In repair"
+          value={attention.inRepairCount}
+          hint="Awaiting return to service"
+          icon={Wrench}
+          active={status === "IN_REPAIR"}
+          emphasize={attention.inRepairCount > 0}
+        />
+        <HubMetricTile
+          href="/assets?warranty=90"
+          label="Warranty · 90 days"
+          value={attention.warrantyWithin90Count}
+          hint="Coverage ending within 90 days"
+          icon={ShieldAlert}
+          active={params.warranty === "90"}
+          emphasize={attention.warrantyWithin90Count > 0}
+        />
+      </HubMetricGrid>
 
       <AssetRegisterDirectory
         data={data}
@@ -110,9 +243,9 @@ export default async function AssetsPage({
           status: status ?? undefined,
           assetType: assetType ?? undefined,
           warranty: params.warranty,
+          loan: params.loan,
           page: params.page,
         }}
-        exportHref={exportHref}
       />
     </PageShell>
   );

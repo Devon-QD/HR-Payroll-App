@@ -3,7 +3,10 @@ import JSZip from "jszip";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getPayRunBatchPrint } from "@/src/modules/payroll/data/get-stored-payslip";
 import { buildPayslipBatchZipFileName } from "@/src/modules/payroll/lib/payslip-pdf-filename";
-import { renderPayslipPdfs } from "@/src/modules/payroll/lib/render-payslip-pdfs";
+import {
+  renderPayslipPdfs,
+  resolvePayslipPdfOrigin,
+} from "@/src/modules/payroll/lib/render-payslip-pdfs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,19 +15,6 @@ export const maxDuration = 300;
 
 type RouteContext = {
   params: Promise<{ id: string }>;
-};
-
-function resolveOrigin(request: Request): string {
-  const url = new URL(request.url);
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const forwardedProto = request.headers.get("x-forwarded-proto");
-  if (forwardedHost) {
-    const proto =
-      forwardedProto?.split(",")[0]?.trim() ||
-      (url.protocol === "https:" ? "https" : "http");
-    return `${proto}://${forwardedHost}`;
-  }
-  return url.origin;
 }
 
 function uniquePdfFileName(fileName: string, usedNames: Set<string>): string {
@@ -70,7 +60,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   let pdfs;
   try {
     pdfs = await renderPayslipPdfs({
-      origin: resolveOrigin(request),
+      origin: resolvePayslipPdfOrigin(request),
       payRunId,
       cookieHeader,
       documents: batch.documents.map((doc) => ({

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Wallet } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { UI_MOTION, UI_SURFACE } from "@/src/config/ui-typography";
@@ -18,14 +19,18 @@ function runKindLabel(kind: "REGULAR" | "CORRECTION" | "OFF_CYCLE"): string {
 function AmountCell({
   label,
   value,
+  currency,
 }: {
   label: string;
-  value: string;
+  value: number;
+  currency: string;
 }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium tabular-nums">{value}</p>
+      <div className="mt-1.5">
+        <MoneyAmount value={value} currency={currency} size="card" />
+      </div>
     </div>
   );
 }
@@ -79,11 +84,31 @@ export function SelfServicePayslipHistory({
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:contents">
-                  <AmountCell label="Gross" value={item.grossPay} />
-                  <AmountCell label="PAYE" value={item.paye} />
-                  <AmountCell label="NIS" value={item.nis} />
-                  <AmountCell label="Health surcharge" value={item.healthSurcharge} />
-                  <AmountCell label="Net" value={item.netPay} />
+                  <AmountCell
+                    label="Gross"
+                    value={item.grossPay}
+                    currency={item.currency}
+                  />
+                  <AmountCell
+                    label="PAYE"
+                    value={item.paye}
+                    currency={item.currency}
+                  />
+                  <AmountCell
+                    label="NIS"
+                    value={item.nis}
+                    currency={item.currency}
+                  />
+                  <AmountCell
+                    label="Health surcharge"
+                    value={item.healthSurcharge}
+                    currency={item.currency}
+                  />
+                  <AmountCell
+                    label="Net"
+                    value={item.netPay}
+                    currency={item.currency}
+                  />
                 </div>
 
                 <div className="flex items-center justify-end text-muted-foreground">

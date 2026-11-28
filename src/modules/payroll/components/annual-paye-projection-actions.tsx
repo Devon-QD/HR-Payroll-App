@@ -14,7 +14,7 @@ import {
   submitAnnualPayeProjectionForReview,
   type ProjectionActionState,
 } from "@/src/modules/payroll/actions/manage-annual-paye-projection";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import type { SavedAnnualProjectionRow } from "@/src/modules/payroll/data/get-annual-paye-projections";
 
 const idle: ProjectionActionState = { status: "idle", message: "" };
@@ -149,13 +149,25 @@ export function AnnualPayeProjectionActions({
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {formatMoney(row.remainingTaxLiability, { currency })}
+                  <td className="px-3 py-2.5 text-right">
+                    <MoneyAmount
+                      value={row.remainingTaxLiability}
+                      currency={currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {row.recommendedPayePerPeriod != null
-                      ? formatMoney(row.recommendedPayePerPeriod, { currency })
-                      : "—"}
+                  <td className="px-3 py-2.5 text-right">
+                    {row.recommendedPayePerPeriod != null ? (
+                      <MoneyAmount
+                        value={row.recommendedPayePerPeriod}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-col gap-2">

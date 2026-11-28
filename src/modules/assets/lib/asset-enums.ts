@@ -45,12 +45,20 @@ export const ASSET_ASSIGNMENT_TYPES = [
   "OFFICE",
 ] as const;
 
+export const ASSET_DOCUMENT_KINDS = [
+  "RECEIPT",
+  "PHOTO",
+  "HANDOVER",
+  "OTHER",
+] as const;
+
 export type AssetStatusValue = (typeof ASSET_STATUSES)[number];
 export type AssetConditionValue = (typeof ASSET_CONDITIONS)[number];
 export type AssetCategoryValue = (typeof ASSET_CATEGORIES)[number];
 export type AssetTypeValue = (typeof ASSET_TYPES)[number];
 export type AssetAssignmentTypeValue =
   (typeof ASSET_ASSIGNMENT_TYPES)[number];
+export type AssetDocumentKindValue = (typeof ASSET_DOCUMENT_KINDS)[number];
 
 export function labelAssetEnum(value: string): string {
   if (value === "COMPUTER_EQUIPMENT") {
@@ -103,6 +111,13 @@ export function parseAssetAssignmentType(
 ): AssetAssignmentTypeValue | null {
   if (!value) return null;
   return includesValue(ASSET_ASSIGNMENT_TYPES, value) ? value : null;
+}
+
+export function parseAssetDocumentKind(
+  value: string | undefined,
+): AssetDocumentKindValue | null {
+  if (!value) return null;
+  return includesValue(ASSET_DOCUMENT_KINDS, value) ? value : null;
 }
 
 /** Warranty expiring within N days, or already expired (days <= 0). */

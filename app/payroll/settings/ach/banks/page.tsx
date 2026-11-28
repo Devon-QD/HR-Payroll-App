@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { AchBanksManager } from "@/src/modules/payroll/components/ach-banks-manager";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import { getFinancialInstitutions } from "@/src/modules/payroll/data/get-financial-institutions";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import {
@@ -38,13 +36,9 @@ export default async function AchBanksSettingsPage() {
   const institutions = await getFinancialInstitutions();
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-      <PageHeader
+    <SettingsSectionChrome
         title="ACH banks & routing"
         description="Trinidad & Tobago ACH participant directory for First Citizens salary file import. Add a bank here when it gains ACH support."
-        backHref="/payroll/settings/ach"
-        backLabel="ACH export settings"
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -63,8 +57,8 @@ export default async function AchBanksSettingsPage() {
             </Button>
           </div>
         }
-      />
+    >
       <AchBanksManager institutions={institutions} canManage={canManage} />
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

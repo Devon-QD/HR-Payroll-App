@@ -1,10 +1,20 @@
+import type {
+  EmploymentContractType,
+  WorkforceCategory,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   type ChecklistCompletenessSummary,
   type EmployeeFileChecklistItemType,
+  defaultPackChecklistSlots,
   resolveEmployeeFileChecklist,
   summarizeChecklistCompleteness,
 } from "@/src/modules/hr/lib/employee-file-checklist";
+import {
+  listActiveEmployeeFilePacks,
+  matchEmployeeFilePack,
+  packSlotsFromItems,
+} from "@/src/modules/hr/services/employee-file-packs";
 
 export type EmployeeFileCompletenessRow = {
   employeeId: string;
@@ -13,6 +23,8 @@ export type EmployeeFileCompletenessRow = {
   departmentId: string | null;
   departmentName: string | null;
   completeness: ChecklistCompletenessSummary;
+  packCode: string | null;
+  packName: string | null;
 };
 
 /**
@@ -21,6 +33,9 @@ export type EmployeeFileCompletenessRow = {
  *
  * Pass `mode: "summary"` for soft warnings — loads assumption-of-duty
  * correspondence only (plus override-pinned ids), not every letter body.
+ *
+ * Completeness is pack-driven: each employee matches an EmployeeFilePack
+ * by workforce/contract; only pack-required slots count.
  */
 export async function getOrgEmployeeFileCompleteness(options?: {
   organizationId?: string;
@@ -36,44 +51,77 @@ export async function getOrgEmployeeFileCompleteness(options?: {
     lastName: string;
     departmentId: string | null;
     departmentName: string | null;
+    organizationId?: string;
+    workforceCategory?: WorkforceCategory | null;
+    contractType?: EmploymentContractType | null;
   }>;
 }): Promise<EmployeeFileCompletenessRow[]> {
   const mode = options?.mode ?? "full";
 
-  const employees =
-    options?.employees ??
-    (
-      await prisma.employee.findMany({
-        where: {
-          isArchived: false,
-          employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
-          // Non-employee payees do not maintain employee files.
-          workforceCategory: "EMPLOYEE",
-          ...(options?.organizationId
-            ? { organizationId: options.organizationId }
-            : {}),
-          ...(options?.departmentId
-            ? { departmentId: options.departmentId }
-            : {}),
+  type CompletenessEmployee = {
+    id: string;
+    employeeNumber: string;
+    firstName: string;
+    lastName: string;
+    departmentId: string | null;
+    departmentName: string | null;
+    organizationId?: string;
+    workforceCategory?: WorkforceCategory | null;
+    contractType?: EmploymentContractType | null;
+  };
+
+  let employees: CompletenessEmployee[];
+
+  if (options?.employees) {
+    employees = options.employees.map((employee) => ({
+      ...employee,
+      departmentName: employee.departmentName ?? null,
+    }));
+  } else {
+    const rows = await prisma.employee.findMany({
+      where: {
+        isArchived: false,
+        employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
+        // Non-employee payees do not maintain employee files.
+        workforceCategory: "EMPLOYEE",
+        ...(options?.organizationId
+          ? { organizationId: options.organizationId }
+          : {}),
+        ...(options?.departmentId
+          ? { departmentId: options.departmentId }
+          : {}),
+      },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: {
+        id: true,
+        employeeNumber: true,
+        firstName: true,
+        lastName: true,
+        departmentId: true,
+        organizationId: true,
+        workforceCategory: true,
+        department: { select: { name: true } },
+        contracts: {
+          where: { isCurrent: true },
+          select: { contractType: true },
+          take: 1,
+          orderBy: { startDate: "desc" },
         },
-        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        select: {
-          id: true,
-          employeeNumber: true,
-          firstName: true,
-          lastName: true,
-          departmentId: true,
-          department: { select: { name: true } },
-        },
-      })
-    ).map((employee) => ({
+      },
+    });
+
+    employees = rows.map((employee) => ({
       id: employee.id,
       employeeNumber: employee.employeeNumber,
       firstName: employee.firstName,
       lastName: employee.lastName,
       departmentId: employee.departmentId,
       departmentName: employee.department?.name ?? null,
+      organizationId: employee.organizationId,
+      workforceCategory: employee.workforceCategory,
+      contractType: employee.contracts[0]?.contractType ?? null,
     }));
+  }
 
   if (employees.length === 0) {
     return [];
@@ -81,7 +129,19 @@ export async function getOrgEmployeeFileCompleteness(options?: {
 
   const employeeIds = employees.map((employee) => employee.id);
 
-  const [overrides, qualifications, credentials] = await Promise.all([
+  const organizationIds = [
+    ...new Set(
+      employees
+        .map((employee) => employee.organizationId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
+  if (organizationIds.length === 0 && options?.organizationId) {
+    organizationIds.push(options.organizationId);
+  }
+
+  const [overrides, qualifications, credentials, packsByOrg] = await Promise.all([
     prisma.employeeFileChecklistItem.findMany({
       where: { employeeId: { in: employeeIds } },
       select: {
@@ -118,7 +178,17 @@ export async function getOrgEmployeeFileCompleteness(options?: {
         employeeVisible: true,
       },
     }),
+    Promise.all(
+      organizationIds.map(async (organizationId) => ({
+        organizationId,
+        packs: await listActiveEmployeeFilePacks(organizationId),
+      })),
+    ),
   ]);
+
+  const packsByOrganizationId = new Map(
+    packsByOrg.map((row) => [row.organizationId, row.packs]),
+  );
 
   const pinnedCorrespondenceIds = [
     ...new Set(
@@ -161,6 +231,16 @@ export async function getOrgEmployeeFileCompleteness(options?: {
   const lettersByEmployee = groupBy(correspondences, (row) => row.employeeId);
 
   const rows: EmployeeFileCompletenessRow[] = employees.map((employee) => {
+    const orgId = employee.organizationId ?? options?.organizationId ?? null;
+    const packs = orgId ? (packsByOrganizationId.get(orgId) ?? []) : [];
+    const pack = matchEmployeeFilePack(packs, {
+      workforceCategory: employee.workforceCategory ?? null,
+      contractType: employee.contractType ?? null,
+    });
+    const packItems = pack
+      ? packSlotsFromItems(pack.items)
+      : defaultPackChecklistSlots();
+
     const resolved = resolveEmployeeFileChecklist({
       overrides: (overridesByEmployee.get(employee.id) ?? []).map((row) => ({
         itemType: row.itemType,
@@ -187,6 +267,7 @@ export async function getOrgEmployeeFileCompleteness(options?: {
         employeeVisible: row.employeeVisible,
       })),
       correspondences: lettersByEmployee.get(employee.id) ?? [],
+      packItems,
     });
 
     const completeness = summarizeChecklistCompleteness(resolved);
@@ -196,8 +277,10 @@ export async function getOrgEmployeeFileCompleteness(options?: {
       employeeNumber: employee.employeeNumber,
       displayName: `${employee.firstName} ${employee.lastName}`,
       departmentId: employee.departmentId,
-      departmentName: employee.departmentName,
+      departmentName: employee.departmentName ?? null,
       completeness,
+      packCode: pack?.code ?? null,
+      packName: pack?.name ?? null,
     };
   });
 

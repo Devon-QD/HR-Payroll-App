@@ -47,6 +47,7 @@ export type EmployeeTrainingRecordMinAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type EmployeeTrainingRecordMaxAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -81,6 +83,7 @@ export type EmployeeTrainingRecordCountAggregateOutputType = {
   storageKey: number
   mimeType: number
   fileSize: number
+  storedFileId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -108,6 +111,7 @@ export type EmployeeTrainingRecordMinAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -125,6 +129,7 @@ export type EmployeeTrainingRecordMaxAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +147,7 @@ export type EmployeeTrainingRecordCountAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -246,6 +252,7 @@ export type EmployeeTrainingRecordGroupByOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeTrainingRecordCountAggregateOutputType | null
@@ -286,10 +293,12 @@ export type EmployeeTrainingRecordWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeTrainingRecord"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
 }
 
 export type EmployeeTrainingRecordOrderByWithRelationInput = {
@@ -305,10 +314,12 @@ export type EmployeeTrainingRecordOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  storedFile?: Prisma.StoredFileOrderByWithRelationInput
 }
 
 export type EmployeeTrainingRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -327,10 +338,12 @@ export type EmployeeTrainingRecordWhereUniqueInput = Prisma.AtLeast<{
   storageKey?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeTrainingRecord"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
 }, "id">
 
 export type EmployeeTrainingRecordOrderByWithAggregationInput = {
@@ -346,6 +359,7 @@ export type EmployeeTrainingRecordOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeTrainingRecordCountOrderByAggregateInput
@@ -371,6 +385,7 @@ export type EmployeeTrainingRecordScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeTrainingRecord"> | string | null
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeTrainingRecord"> | string | null
   fileSize?: Prisma.IntNullableWithAggregatesFilter<"EmployeeTrainingRecord"> | number | null
+  storedFileId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeTrainingRecord"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeTrainingRecord"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeTrainingRecord"> | Date | string
 }
@@ -390,6 +405,7 @@ export type EmployeeTrainingRecordCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTrainingRecordsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutTrainingRecordsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTrainingRecordsInput
 }
 
 export type EmployeeTrainingRecordUncheckedCreateInput = {
@@ -405,6 +421,7 @@ export type EmployeeTrainingRecordUncheckedCreateInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -424,6 +441,7 @@ export type EmployeeTrainingRecordUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTrainingRecordsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTrainingRecordsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTrainingRecordsNestedInput
 }
 
 export type EmployeeTrainingRecordUncheckedUpdateInput = {
@@ -439,6 +457,7 @@ export type EmployeeTrainingRecordUncheckedUpdateInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -456,6 +475,7 @@ export type EmployeeTrainingRecordCreateManyInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -488,6 +508,7 @@ export type EmployeeTrainingRecordUncheckedUpdateManyInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -515,6 +536,7 @@ export type EmployeeTrainingRecordCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -536,6 +558,7 @@ export type EmployeeTrainingRecordMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -553,6 +576,7 @@ export type EmployeeTrainingRecordMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -645,6 +669,48 @@ export type EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput 
   deleteMany?: Prisma.EmployeeTrainingRecordScalarWhereInput | Prisma.EmployeeTrainingRecordScalarWhereInput[]
 }
 
+export type EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput[] | Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeTrainingRecordCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+}
+
+export type EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput[] | Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeTrainingRecordCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+}
+
+export type EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput[] | Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeTrainingRecordUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeTrainingRecordCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  delete?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  connect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  update?: Prisma.EmployeeTrainingRecordUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeTrainingRecordUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeTrainingRecordScalarWhereInput | Prisma.EmployeeTrainingRecordScalarWhereInput[]
+}
+
+export type EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput[] | Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeTrainingRecordUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeTrainingRecordCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  delete?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  connect?: Prisma.EmployeeTrainingRecordWhereUniqueInput | Prisma.EmployeeTrainingRecordWhereUniqueInput[]
+  update?: Prisma.EmployeeTrainingRecordUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeTrainingRecordUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeTrainingRecordUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeTrainingRecordScalarWhereInput | Prisma.EmployeeTrainingRecordScalarWhereInput[]
+}
+
 export type EmployeeTrainingRecordCreateWithoutOrganizationInput = {
   id?: string
   courseName: string
@@ -659,6 +725,7 @@ export type EmployeeTrainingRecordCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutTrainingRecordsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTrainingRecordsInput
 }
 
 export type EmployeeTrainingRecordUncheckedCreateWithoutOrganizationInput = {
@@ -673,6 +740,7 @@ export type EmployeeTrainingRecordUncheckedCreateWithoutOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -719,6 +787,7 @@ export type EmployeeTrainingRecordScalarWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeTrainingRecord"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeTrainingRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeTrainingRecord"> | Date | string
 }
@@ -737,6 +806,7 @@ export type EmployeeTrainingRecordCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTrainingRecordsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTrainingRecordsInput
 }
 
 export type EmployeeTrainingRecordUncheckedCreateWithoutEmployeeInput = {
@@ -751,6 +821,7 @@ export type EmployeeTrainingRecordUncheckedCreateWithoutEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -781,6 +852,66 @@ export type EmployeeTrainingRecordUpdateManyWithWhereWithoutEmployeeInput = {
   data: Prisma.XOR<Prisma.EmployeeTrainingRecordUpdateManyMutationInput, Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeInput>
 }
 
+export type EmployeeTrainingRecordCreateWithoutStoredFileInput = {
+  id?: string
+  courseName: string
+  provider?: string | null
+  completedAt: Date | string
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTrainingRecordsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTrainingRecordsInput
+}
+
+export type EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  courseName: string
+  provider?: string | null
+  completedAt: Date | string
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTrainingRecordCreateOrConnectWithoutStoredFileInput = {
+  where: Prisma.EmployeeTrainingRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeTrainingRecordCreateManyStoredFileInputEnvelope = {
+  data: Prisma.EmployeeTrainingRecordCreateManyStoredFileInput | Prisma.EmployeeTrainingRecordCreateManyStoredFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeTrainingRecordUpsertWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeTrainingRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeTrainingRecordUpdateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedUpdateWithoutStoredFileInput>
+  create: Prisma.XOR<Prisma.EmployeeTrainingRecordCreateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeTrainingRecordUpdateWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeTrainingRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeTrainingRecordUpdateWithoutStoredFileInput, Prisma.EmployeeTrainingRecordUncheckedUpdateWithoutStoredFileInput>
+}
+
+export type EmployeeTrainingRecordUpdateManyWithWhereWithoutStoredFileInput = {
+  where: Prisma.EmployeeTrainingRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTrainingRecordUpdateManyMutationInput, Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileInput>
+}
+
 export type EmployeeTrainingRecordCreateManyOrganizationInput = {
   id?: string
   employeeId: string
@@ -793,6 +924,7 @@ export type EmployeeTrainingRecordCreateManyOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -811,6 +943,7 @@ export type EmployeeTrainingRecordUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTrainingRecordsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTrainingRecordsNestedInput
 }
 
 export type EmployeeTrainingRecordUncheckedUpdateWithoutOrganizationInput = {
@@ -825,6 +958,7 @@ export type EmployeeTrainingRecordUncheckedUpdateWithoutOrganizationInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -841,6 +975,7 @@ export type EmployeeTrainingRecordUncheckedUpdateManyWithoutOrganizationInput = 
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -857,6 +992,7 @@ export type EmployeeTrainingRecordCreateManyEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -875,6 +1011,7 @@ export type EmployeeTrainingRecordUpdateWithoutEmployeeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTrainingRecordsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTrainingRecordsNestedInput
 }
 
 export type EmployeeTrainingRecordUncheckedUpdateWithoutEmployeeInput = {
@@ -889,6 +1026,7 @@ export type EmployeeTrainingRecordUncheckedUpdateWithoutEmployeeInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -896,6 +1034,75 @@ export type EmployeeTrainingRecordUncheckedUpdateWithoutEmployeeInput = {
 export type EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTrainingRecordCreateManyStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  courseName: string
+  provider?: string | null
+  completedAt: Date | string
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeTrainingRecordUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTrainingRecordsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTrainingRecordsNestedInput
+}
+
+export type EmployeeTrainingRecordUncheckedUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   courseName?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -924,10 +1131,12 @@ export type EmployeeTrainingRecordSelect<ExtArgs extends runtime.Types.Extension
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTrainingRecord"]>
 
 export type EmployeeTrainingRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -943,10 +1152,12 @@ export type EmployeeTrainingRecordSelectCreateManyAndReturn<ExtArgs extends runt
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTrainingRecord"]>
 
 export type EmployeeTrainingRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -962,10 +1173,12 @@ export type EmployeeTrainingRecordSelectUpdateManyAndReturn<ExtArgs extends runt
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeTrainingRecord"]>
 
 export type EmployeeTrainingRecordSelectScalar = {
@@ -981,22 +1194,26 @@ export type EmployeeTrainingRecordSelectScalar = {
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeTrainingRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "courseName" | "provider" | "completedAt" | "expiryDate" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeTrainingRecord"]>
+export type EmployeeTrainingRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "courseName" | "provider" | "completedAt" | "expiryDate" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeTrainingRecord"]>
 export type EmployeeTrainingRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }
 export type EmployeeTrainingRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }
 export type EmployeeTrainingRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>
 }
 
 export type $EmployeeTrainingRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1004,6 +1221,7 @@ export type $EmployeeTrainingRecordPayload<ExtArgs extends runtime.Types.Extensi
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    storedFile: Prisma.$StoredFilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1018,6 +1236,10 @@ export type $EmployeeTrainingRecordPayload<ExtArgs extends runtime.Types.Extensi
     storageKey: string | null
     mimeType: string | null
     fileSize: number | null
+    /**
+     * Current attachment pointer (version chain via StoredFile.replacesFileId).
+     */
+    storedFileId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeTrainingRecord"]>
@@ -1416,6 +1638,7 @@ export interface Prisma__EmployeeTrainingRecordClient<T, Null = never, ExtArgs e
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  storedFile<T extends Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTrainingRecord$storedFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1457,6 +1680,7 @@ export interface EmployeeTrainingRecordFieldRefs {
   readonly storageKey: Prisma.FieldRef<"EmployeeTrainingRecord", 'String'>
   readonly mimeType: Prisma.FieldRef<"EmployeeTrainingRecord", 'String'>
   readonly fileSize: Prisma.FieldRef<"EmployeeTrainingRecord", 'Int'>
+  readonly storedFileId: Prisma.FieldRef<"EmployeeTrainingRecord", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeTrainingRecord", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeTrainingRecord", 'DateTime'>
 }
@@ -1857,6 +2081,25 @@ export type EmployeeTrainingRecordDeleteManyArgs<ExtArgs extends runtime.Types.E
    * Limit how many EmployeeTrainingRecords to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeTrainingRecord.storedFile
+ */
+export type EmployeeTrainingRecord$storedFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

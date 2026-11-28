@@ -12,7 +12,7 @@ import {
   type PayrollComponentFormState,
 } from "@/src/modules/payroll/actions/manage-payroll-recurring-components";
 import type { PayrollComponentDefinitionRecord } from "@/src/modules/payroll/data/get-payroll-recurring-components";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 
 const initialState: PayrollComponentFormState = {
   status: "idle",
@@ -174,9 +174,15 @@ function DefinitionRow({
         {taxTreatmentLabel(definition.taxTreatment)}
       </td>
       <td className="px-3 py-3 text-xs">
-        {definition.defaultAmount != null
-          ? formatMoney(definition.defaultAmount, { currency: "TTD" })
-          : "—"}
+        {definition.defaultAmount != null ? (
+          <MoneyAmount
+            value={definition.defaultAmount}
+            currency="TTD"
+            size="sm"
+          />
+        ) : (
+          "—"
+        )}
       </td>
       <td className="px-3 py-3">
         <Badge variant={definition.isActive ? "success" : "secondary"}>

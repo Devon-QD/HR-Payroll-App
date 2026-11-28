@@ -1,5 +1,12 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import {
+  getAssetAttentionMetrics,
+  type AssetAttentionMetrics,
+} from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
@@ -20,6 +27,7 @@ function addUtcDays(value: Date, days: number): Date {
 }
 
 export type OperationalHomeDashboard = {
+  userId: string;
   userName: string;
   firstName: string;
   pendingLeaveForMe: {
@@ -60,8 +68,11 @@ export type OperationalHomeDashboard = {
   canViewContracts: boolean;
   canViewPeople: boolean;
   canViewPayroll: boolean;
+  /** Assets feature on + assets.view|manage. Drives home asset attention tiles. */
   canViewAssets: boolean;
   canViewLifecycle: boolean;
+  /** Real register counts when `canViewAssets`; otherwise zeros. */
+  assetAttention: AssetAttentionMetrics;
   vacationForfeitureWarning: VacationForfeitureWarning | null;
 };
 
@@ -125,7 +136,8 @@ function daysBetween(from: Date, to: Date): number {
   return Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-export async function getOperationalHomeDashboard(): Promise<OperationalHomeDashboard | null> {
+/** Deduped per React request — layout/stream/page share one dashboard load. */
+export const getOperationalHomeDashboard = cache(async function getOperationalHomeDashboard(): Promise<OperationalHomeDashboard | null> {
   const capabilities = await getUserCapabilities();
 
   if (!capabilities) {
@@ -161,7 +173,6 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
     "payroll.manage",
     "payroll.setup",
   );
-  const canViewAssets = capabilities.canAny("assets.view", "assets.manage");
   const canViewLifecycle = capabilities.canAny(
     "people.manage",
     "people.directory.view",
@@ -174,28 +185,34 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
     user.employee?.organizationId ?? user.organizationId ?? null;
   const canCountOnLeave = canViewLeave && Boolean(organizationId);
 
-  const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = capabilities.can(
-    "leave.manage",
-  )
-    ? {
-        status: {
-          in: ["SUBMITTED", "PENDING_APPROVAL", "MANAGER_APPROVED"],
-        },
-        approvalSteps: {
-          some: { status: "PENDING" },
-        },
-      }
-    : {
-        status: {
-          in: ["SUBMITTED", "PENDING_APPROVAL"],
-        },
-        approvalSteps: {
-          some: {
-            status: "PENDING",
-            approverUserId: capabilities.userId,
+  const assetsFeatureEnabled = await isFeatureEnabled("assets");
+  const canViewAssets =
+    assetsFeatureEnabled &&
+    capabilities.canAny("assets.view", "assets.manage");
+
+  const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
+    ...(organizationId ? { organizationId } : {}),
+    ...(capabilities.can("leave.manage")
+      ? {
+          status: {
+            in: ["SUBMITTED", "PENDING_APPROVAL", "MANAGER_APPROVED"],
           },
-        },
-      };
+          approvalSteps: {
+            some: { status: "PENDING" },
+          },
+        }
+      : {
+          status: {
+            in: ["SUBMITTED", "PENDING_APPROVAL"],
+          },
+          approvalSteps: {
+            some: {
+              status: "PENDING",
+              approverUserId: capabilities.userId,
+            },
+          },
+        }),
+  };
 
   const contractsExpiringWhere: Prisma.EmploymentContractWhereInput = {
     isCurrent: true,
@@ -228,11 +245,24 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
   let probationsEnding: ProbationEndingRow[] = [];
   let probationsEndingCount = 0;
   let probationsEndingSoonCount = 0;
-  let currentlyOnLeaveRows: { employeeId: string }[] = [];
+  let currentlyOnLeaveCount = 0;
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
     null;
+  let assetAttention: AssetAttentionMetrics = {
+    availableCount: 0,
+    assignedCount: 0,
+    inRepairCount: 0,
+    warrantyWithin90Count: 0,
+    overdueLoanCount: 0,
+  };
 
   await Promise.all([
+    (async () => {
+      if (!canViewAssets) {
+        return;
+      }
+      assetAttention = await getAssetAttentionMetrics();
+    })(),
     (async () => {
       if (!canApproveLeave) {
         return;
@@ -330,16 +360,16 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
         return;
       }
 
-      currentlyOnLeaveRows = await prisma.leaveRequest.findMany({
+      const onLeaveGroups = await prisma.leaveRequest.groupBy({
+        by: ["employeeId"],
         where: {
           organizationId,
           status: "APPROVED",
           startDate: { lte: today },
           endDate: { gte: today },
         },
-        distinct: ["employeeId"],
-        select: { employeeId: true },
       });
+      currentlyOnLeaveCount = onLeaveGroups.length;
     })(),
     (async () => {
       if (!user.employeeId) {
@@ -354,6 +384,7 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
   ]);
 
   return {
+    userId: user.id,
     userName: `${user.firstName} ${user.lastName}`,
     firstName: user.firstName,
     canApproveLeave,
@@ -363,9 +394,8 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
     canViewPayroll,
     canViewAssets,
     canViewLifecycle,
-    currentlyOnLeaveCount: new Set(
-      currentlyOnLeaveRows.map((row) => row.employeeId),
-    ).size,
+    assetAttention,
+    currentlyOnLeaveCount,
     pendingLeaveCount,
     pendingLeaveForMe: pendingLeaveForMe.map((request) => ({
       id: request.id,
@@ -409,4 +439,4 @@ export async function getOperationalHomeDashboard(): Promise<OperationalHomeDash
       }),
     vacationForfeitureWarning,
   };
-}
+});

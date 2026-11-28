@@ -82,16 +82,6 @@ export default async function EmployeePayslipPage({
   const fromSalaries = from === "salaries";
   const canManage = capabilities.canAny("payroll.setup", "payroll.manage");
   const setupHref = `/payroll/employees/${payslip.employee.id}`;
-  const backHref = fromSalaries
-    ? "/payroll/salaries"
-    : fromPayroll
-      ? "/payroll"
-      : setupHref;
-  const backLabel = fromSalaries
-    ? "Salaries"
-    : fromPayroll
-      ? "Payroll"
-      : "Payroll setup";
 
   const printParams = new URLSearchParams();
   if (period) {
@@ -108,8 +98,6 @@ export default async function EmployeePayslipPage({
       ytd={ytd}
       ytdBreakdown={ytdBreakdown}
       projectedTaxYearPosition={projectedTaxYearPosition}
-      backHref={backHref}
-      backLabel={backLabel}
       setupHref={
         canManage && (fromPayroll || fromSalaries) ? setupHref : undefined
       }

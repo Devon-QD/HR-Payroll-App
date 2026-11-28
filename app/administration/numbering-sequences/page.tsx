@@ -3,11 +3,10 @@ import type { Metadata } from "next";
 import { Hash, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import {
   DirectoryDesktopOnly,
   DirectoryListCard,
@@ -17,7 +16,6 @@ import {
 } from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-sequences";
 import { previewNextReference } from "@/src/modules/admin/lib/numbering-sequence";
 
@@ -96,14 +94,9 @@ export default async function NumberingSequencesPage({
     filter === "inactive" ? inactiveSequences : sequences;
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Numbering Sequences"
         description="Prefixes, counters, reset rules, and next-reference previews."
-        backHref="/settings"
-        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button
@@ -115,8 +108,7 @@ export default async function NumberingSequencesPage({
             </Button>
           </PageActionsEnd>
         }
-      />
-
+    >
       {inactiveSequences.length > 0 ? (
         <HubAttentionStrip className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-medium">Needs attention</span>
@@ -272,6 +264,6 @@ export default async function NumberingSequencesPage({
           </>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { formatMoney } from "@/src/lib/format";
 import type { PayRunKindAnalytics } from "@/src/modules/payroll/lib/payroll-analytics";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 
@@ -11,8 +10,9 @@ export type PayRunApprovalLogRow = {
   periodKey: string;
   periodName: string;
   employeeCount: number;
-  totalGrossLabel: string;
-  totalNetLabel: string;
+  currency: string;
+  totalGross: number;
+  totalNet: number;
   approvedAt: string | null;
   approvedByName: string | null;
   postedAt: string | null;
@@ -30,10 +30,6 @@ function parseDateParam(value: string | undefined, fallback: Date): string {
     return value;
   }
   return fallback.toISOString().slice(0, 10);
-}
-
-function moneyLabel(value: { toString(): string }, currency: string): string {
-  return formatMoney(Number(value.toString()), { currency });
 }
 
 /** Pay runs approved or posted within the selected date range. */
@@ -120,8 +116,9 @@ export async function getPayRunApprovalLogReport(input?: {
       periodKey: run.payrollPeriod.periodKey,
       periodName: run.payrollPeriod.name,
       employeeCount: run.employeeCount,
-      totalGrossLabel: moneyLabel(run.totalGross, run.currency),
-      totalNetLabel: moneyLabel(run.totalNet, run.currency),
+      currency: run.currency,
+      totalGross: Number(run.totalGross.toString()),
+      totalNet: Number(run.totalNet.toString()),
       approvedAt: run.approvedAt?.toISOString() ?? null,
       approvedByName: run.approvedById
         ? (userNameById.get(run.approvedById) ?? null)

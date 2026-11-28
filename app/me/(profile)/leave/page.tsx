@@ -78,6 +78,14 @@ export default async function MyLeavePage({
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link href="/people/leave/calendar" />}
+        >
+          <CalendarDays />
+          Who’s Out
+        </Button>
         <Button nativeButton={false} render={<Link href="/me/leave/new" />}>
           <Plus />
           Request leave
@@ -178,9 +186,9 @@ export default async function MyLeavePage({
         </div>
 
         {requests.length === 0 ? (
-          <div className="space-y-4">
-            <HubEmptyState message="You have not submitted any leave requests yet." />
-            <div className="text-center">
+          <HubEmptyState
+            message="You have not submitted any leave requests yet."
+            action={
               <Button
                 nativeButton={false}
                 render={<Link href="/me/leave/new" />}
@@ -188,8 +196,8 @@ export default async function MyLeavePage({
                 <Plus />
                 Request leave
               </Button>
-            </div>
-          </div>
+            }
+          />
         ) : (
           <div className="divide-y divide-border/70">
             {requests.map((request) => (

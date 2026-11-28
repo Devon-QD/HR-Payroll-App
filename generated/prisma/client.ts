@@ -134,6 +134,13 @@ export type Position = Prisma.PositionModel
  */
 export type Employee = Prisma.EmployeeModel
 /**
+ * Model LeaveWorkflowProfile
+ * Named leave workflow template: full categoryPipelines set (SICK/VACATION/…).
+ * Complements org DomainSetting `leave.workflow.categoryPipelines`; assign to
+ * employees (or position defaults) when chains differ by role.
+ */
+export type LeaveWorkflowProfile = Prisma.LeaveWorkflowProfileModel
+/**
  * Model PositionJobDescription
  * 
  */
@@ -467,6 +474,12 @@ export type GratuityAccrualEntry = Prisma.GratuityAccrualEntryModel
  */
 export type PayrollPeriod = Prisma.PayrollPeriodModel
 /**
+ * Model StatutoryRemittanceLedgerEntry
+ * Period × agency remittance tracking (PAYE / NIS / Health Surcharge).
+ * Drives the pay-run close checklist Remit step — independent of CLOSED.
+ */
+export type StatutoryRemittanceLedgerEntry = Prisma.StatutoryRemittanceLedgerEntryModel
+/**
  * Model PayRun
  * Processing event for a payroll period — draft calc then posted freeze.
  * REGULAR is the primary monthly run. CORRECTION / OFF_CYCLE are additional
@@ -530,7 +543,22 @@ export type Asset = Prisma.AssetModel
  */
 export type AssetAssignment = Prisma.AssetAssignmentModel
 /**
+ * Model AssetEssReport
+ * Immutable ESS event log (receipt ack / damage). AuditEvent mirrors each write.
+ */
+export type AssetEssReport = Prisma.AssetEssReportModel
+/**
  * Model AssetDocument
  * 
  */
 export type AssetDocument = Prisma.AssetDocumentModel
+/**
+ * Model AssetVerificationCampaign
+ * Cycle-count / physical verification session (snapshot + observations).
+ */
+export type AssetVerificationCampaign = Prisma.AssetVerificationCampaignModel
+/**
+ * Model AssetVerificationLine
+ * One expected (or unexpected) asset in a campaign — observation then optional reconcile.
+ */
+export type AssetVerificationLine = Prisma.AssetVerificationLineModel

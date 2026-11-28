@@ -76,7 +76,7 @@ export async function getNotificationBellState(
 
   const inboxLimit = Math.max(1, Math.min(limit, 50));
 
-  const [unreadCount, recipients, unreadForUrls] = await Promise.all([
+  const [unreadCount, recipients] = await Promise.all([
     prisma.notificationRecipient.count({ where: unreadWhere }),
     prisma.notificationRecipient.findMany({
       where: {
@@ -102,18 +102,6 @@ export async function getNotificationBellState(
         },
       },
     }),
-    prisma.notificationRecipient.findMany({
-      where: unreadWhere,
-      orderBy: { notification: { createdAt: "desc" } },
-      take: ACTION_URL_CAP,
-      select: {
-        notification: {
-          select: {
-            actionUrl: true,
-          },
-        },
-      },
-    }),
   ]);
 
   const nowMs = now.getTime();
@@ -135,9 +123,31 @@ export async function getNotificationBellState(
       href: recipient.notification.actionUrl ?? undefined,
     }));
 
-  const unreadActionUrls = unreadForUrls.map(
-    (recipient) => recipient.notification.actionUrl,
-  );
+  // Prefer unread URLs already in the inbox window; only hit DB again when
+  // unread spill past that window (People-section badge aggregation).
+  const unreadActionUrlsFromInbox = recipients
+    .filter((recipient) => recipient.status === "UNREAD")
+    .map((recipient) => recipient.notification.actionUrl);
+  const needsExtraUnreadUrls =
+    unreadCount > unreadActionUrlsFromInbox.length &&
+    unreadActionUrlsFromInbox.length < ACTION_URL_CAP;
+
+  const unreadActionUrls = needsExtraUnreadUrls
+    ? (
+        await prisma.notificationRecipient.findMany({
+          where: unreadWhere,
+          orderBy: { notification: { createdAt: "desc" } },
+          take: ACTION_URL_CAP,
+          select: {
+            notification: {
+              select: {
+                actionUrl: true,
+              },
+            },
+          },
+        })
+      ).map((recipient) => recipient.notification.actionUrl)
+    : unreadActionUrlsFromInbox.slice(0, ACTION_URL_CAP);
 
   return {
     unreadCount,

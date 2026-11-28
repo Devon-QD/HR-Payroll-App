@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { Prisma } from "@/generated/prisma/client";
+import { LeaveTypeCategory, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-category";
 
 export type LeaveTypeFormState = {
   status: "idle" | "error";
@@ -47,6 +48,7 @@ function validateLeaveType(formData: FormData) {
   const code = textValue(formData, "code").toUpperCase();
   const name = textValue(formData, "name");
   const description = nullableText(formData, "description");
+  const categoryRaw = textValue(formData, "category") || LeaveTypeCategory.OTHER;
   const documentRequiredAfterRaw = nullableText(
     formData,
     "documentRequiredAfter",
@@ -73,6 +75,10 @@ function validateLeaveType(formData: FormData) {
 
   if (name.length < 2) {
     fieldErrors.name = "Name must contain at least two characters.";
+  }
+
+  if (!isLeaveTypeCategory(categoryRaw)) {
+    fieldErrors.category = "Select a valid leave category.";
   }
 
   if (!Number.isInteger(minimumNoticeDays) || minimumNoticeDays < 0) {
@@ -104,6 +110,10 @@ function validateLeaveType(formData: FormData) {
       "Enter a valid non-negative carry-forward limit.";
   }
 
+  const category = isLeaveTypeCategory(categoryRaw)
+    ? categoryRaw
+    : LeaveTypeCategory.OTHER;
+
   return {
     valid: Object.keys(fieldErrors).length === 0,
     fieldErrors,
@@ -111,6 +121,7 @@ function validateLeaveType(formData: FormData) {
       code,
       name,
       description,
+      category,
       isPaid: formData.get("isPaid") === "on",
       requiresBalance: formData.get("requiresBalance") === "on",
       requiresDocument: formData.get("requiresDocument") === "on",

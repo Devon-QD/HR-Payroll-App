@@ -106,6 +106,8 @@ export function EmployeeFileDocumentRow({
   editHref,
   mimeType,
   prominent = false,
+  /** Optional version history / restore controls (Direction C). */
+  versionHistory,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -115,6 +117,7 @@ export function EmployeeFileDocumentRow({
   editHref?: string | null;
   mimeType?: string | null;
   prominent?: boolean;
+  versionHistory?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const titleText = typeof title === "string" ? title : "Document";
@@ -174,6 +177,7 @@ export function EmployeeFileDocumentRow({
       {notes ? (
         <div className="mt-2 text-xs text-muted-foreground">{notes}</div>
       ) : null}
+      {versionHistory}
 
       <EmployeeFileDocumentPreview
         open={open}

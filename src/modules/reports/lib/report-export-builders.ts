@@ -1,20 +1,41 @@
+import { formatMoney } from "@/src/lib/format";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
 import type { StatutoryRemittanceReport } from "@/src/modules/payroll/data/get-statutory-remittance";
+import type { StatutoryRemittanceKit } from "@/src/modules/payroll/data/get-statutory-remittance-kit";
 import type { YearEndEmployeeSummary } from "@/src/modules/payroll/data/get-year-end-payroll-summary";
 import type { PayrollReadinessData } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import { runKindLabel, formatPayrollPeriodRangeLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
+import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import type {
+  AssetOutstandingReturnsReport,
+  AssetRegisterReport,
+  AssetRegisterReportRow,
+  AssetUnassignedReport,
+  AssetWarrantyReport,
+} from "@/src/modules/reports/data/get-asset-reports";
 import type { ContractExpiryReport } from "@/src/modules/reports/data/get-contract-expiry-report";
+import type { ContractTypeMixReport } from "@/src/modules/reports/data/get-contract-type-mix-report";
 import type { EmployeeNisDetailReport } from "@/src/modules/reports/data/get-employee-nis-detail-report";
+import type { HeadcountReport } from "@/src/modules/reports/data/get-headcount-report";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
 import type { LeaveRegisterReport } from "@/src/modules/reports/data/get-leave-register-report";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import type { PaymentExceptionsReport } from "@/src/modules/reports/data/get-payment-exceptions-report";
 import type { PayslipDeliveryReport } from "@/src/modules/reports/data/get-payslip-delivery-report";
 import type { PriorEmploymentExceptionsReport } from "@/src/modules/reports/data/get-prior-employment-exceptions-report";
+import type { StartersLeaversReport } from "@/src/modules/reports/data/get-starters-leavers-report";
 import type { ReportExportColumn, ReportExportTable } from "@/src/modules/reports/lib/report-export-table";
+
+function peopleEnumLabel(value: string): string {
+  return value
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
 
 function expiryLabel(category: string): string {
   switch (category) {
@@ -307,6 +328,20 @@ export function buildStatutoryRemittanceExportTable(
   };
 }
 
+/** Month-end pack: remittance totals sheet + employee NIS detail sheet. */
+export function buildStatutoryRemittanceKitExportTables(
+  data: StatutoryRemittanceKit,
+): ReportExportTable[] {
+  const remittanceTable = buildStatutoryRemittanceExportTable(data.remittance);
+  remittanceTable.metadata = [
+    { label: "Payroll month", value: data.frame.payrollMonthLabel },
+    { label: "Remittance cycle", value: data.frame.remittanceCycleLabel },
+    ...(remittanceTable.metadata ?? []),
+  ];
+
+  return [remittanceTable, buildEmployeeNisDetailExportTable(data.nisDetail)];
+}
+
 
 
 export function buildYearEndPayrollExportTable(
@@ -518,6 +553,131 @@ export function buildPayrollReadinessExportTable(
   };
 }
 
+export function buildHeadcountExportTable(
+  data: HeadcountReport,
+): ReportExportTable {
+  return {
+    title: "Headcount",
+    sheetName: "Headcount",
+    metadata: [
+      { label: "As of", value: data.asOf },
+      { label: "Headcount", value: String(data.summary.total) },
+      { label: "Active", value: String(data.summary.active) },
+      { label: "On leave", value: String(data.summary.onLeave) },
+      { label: "Suspended", value: String(data.summary.suspended) },
+      { label: "FTE", value: String(data.summary.fte) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "displayName", width: 22 },
+      { header: "Department", key: "departmentName", width: 18 },
+      { header: "Position", key: "positionTitle", width: 20 },
+      { header: "Status", key: "employmentStatus", width: 14 },
+      { header: "Category", key: "workforceCategory", width: 14 },
+      { header: "Employment type", key: "employmentType", width: 14 },
+      { header: "Contract type", key: "contractType", width: 14 },
+      { header: "FTE", key: "fte", kind: "number", width: 10 },
+      { header: "Hire date", key: "hireDate", kind: "date", width: 12 },
+    ],
+    rows: data.rows.map((row) => ({
+      employeeNumber: row.employeeNumber,
+      displayName: row.displayName,
+      departmentName: row.departmentName ?? "",
+      positionTitle: row.positionTitle ?? "",
+      employmentStatus: peopleEnumLabel(row.employmentStatus),
+      workforceCategory: peopleEnumLabel(row.workforceCategory),
+      employmentType: peopleEnumLabel(row.employmentType),
+      contractType: row.contractType
+        ? peopleEnumLabel(row.contractType)
+        : "",
+      fte: row.fte == null ? "" : Number(row.fte),
+      hireDate: row.hireDate,
+    })),
+  };
+}
+
+export function buildStartersLeaversExportTable(
+  data: StartersLeaversReport,
+): ReportExportTable {
+  return {
+    title: "Starters & leavers",
+    sheetName: "Starters leavers",
+    metadata: [
+      { label: "From", value: data.dateFrom },
+      { label: "To", value: data.dateTo },
+      { label: "Starters", value: String(data.summary.starters) },
+      { label: "Leavers", value: String(data.summary.leavers) },
+      { label: "Net change", value: String(data.summary.net) },
+    ],
+    columns: [
+      { header: "Movement", key: "movement", width: 12 },
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "displayName", width: 22 },
+      { header: "Department", key: "departmentName", width: 18 },
+      { header: "Position", key: "positionTitle", width: 20 },
+      { header: "Event date", key: "eventDate", kind: "date", width: 12 },
+      { header: "Hire date", key: "hireDate", kind: "date", width: 12 },
+      {
+        header: "Termination date",
+        key: "terminationDate",
+        kind: "date",
+        width: 14,
+      },
+      { header: "Status", key: "employmentStatus", width: 14 },
+      { header: "Category", key: "workforceCategory", width: 14 },
+    ],
+    rows: data.rows.map((row) => ({
+      movement: row.movement === "STARTER" ? "Starter" : "Leaver",
+      employeeNumber: row.employeeNumber,
+      displayName: row.displayName,
+      departmentName: row.departmentName ?? "",
+      positionTitle: row.positionTitle ?? "",
+      eventDate: row.eventDate,
+      hireDate: row.hireDate,
+      terminationDate: row.terminationDate ?? "",
+      employmentStatus: peopleEnumLabel(row.employmentStatus),
+      workforceCategory: peopleEnumLabel(row.workforceCategory),
+    })),
+  };
+}
+
+export function buildContractTypeMixExportTable(
+  data: ContractTypeMixReport,
+): ReportExportTable {
+  return {
+    title: "Contract type mix",
+    sheetName: "Contract mix",
+    metadata: [
+      { label: "As of", value: data.asOf },
+      { label: "Current contracts", value: String(data.summary.total) },
+      { label: "Types in use", value: String(data.summary.typesInUse) },
+      { label: "FTE", value: String(data.summary.fte) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "displayName", width: 22 },
+      { header: "Department", key: "departmentName", width: 18 },
+      { header: "Job title", key: "jobTitle", width: 20 },
+      { header: "Contract type", key: "contractType", width: 14 },
+      { header: "Status", key: "status", width: 16 },
+      { header: "Start", key: "startDate", kind: "date", width: 12 },
+      { header: "End", key: "endDate", kind: "date", width: 12 },
+      { header: "FTE", key: "fte", kind: "number", width: 10 },
+    ],
+    rows: data.rows.map((row) => ({
+      employeeNumber: row.employeeNumber,
+      displayName: row.displayName,
+      departmentName: row.departmentName ?? "",
+      jobTitle: row.jobTitle,
+      contractType: row.contractTypeLabel,
+      status: row.status,
+      startDate: row.startDate,
+      endDate: row.endDate ?? "",
+      fte: row.fte == null ? "" : Number(row.fte),
+    })),
+  };
+}
+
 export function buildLeaveBalanceRosterExportTable(
   data: LeaveBalanceRosterReport,
 ): ReportExportTable {
@@ -645,6 +805,211 @@ export function buildMissingDocumentsExportTable(
       completeCount: row.completeness.completeCount,
       totalCount: row.completeness.totalCount,
       missingItems: row.completeness.missingLabels.join("; "),
+    })),
+  };
+}
+
+function assetCustodianExport(row: AssetRegisterReportRow): {
+  assigneeNumber: string;
+  assigneeName: string;
+} {
+  if (row.assignedEmployee) {
+    return {
+      assigneeNumber: row.assignedEmployee.employeeNumber,
+      assigneeName: employeeDisplayName(row.assignedEmployee),
+    };
+  }
+  if (row.location) {
+    return {
+      assigneeNumber: row.location.code,
+      assigneeName: row.location.name,
+    };
+  }
+  return { assigneeNumber: "", assigneeName: "" };
+}
+
+const ASSET_REGISTER_COLUMNS: ReportExportColumn[] = [
+  { header: "Asset number", key: "assetNumber", width: 16 },
+  { header: "Tag", key: "assetTag", width: 14 },
+  { header: "Category", key: "category", width: 18 },
+  { header: "Type", key: "assetType", width: 14 },
+  { header: "Manufacturer", key: "manufacturer", width: 16 },
+  { header: "Model", key: "modelName", width: 18 },
+  { header: "Serial", key: "serialNumber", width: 22 },
+  { header: "Device name", key: "computerName", width: 18 },
+  { header: "Status", key: "status", width: 12 },
+  { header: "Condition", key: "condition", width: 12 },
+  { header: "Assignee #", key: "assigneeNumber", width: 12 },
+  { header: "Assignee", key: "assigneeName", width: 22 },
+  { header: "Location", key: "location", width: 18 },
+  { header: "Warranty ends", key: "warrantyEndsOn", kind: "date", width: 14 },
+  { header: "Purchase date", key: "purchaseDate", kind: "date", width: 14 },
+];
+
+function mapAssetRegisterExportRow(row: AssetRegisterReportRow) {
+  const custodian = assetCustodianExport(row);
+  return {
+    assetNumber: row.assetNumber,
+    assetTag: row.assetTag ?? "",
+    category: labelAssetEnum(row.category),
+    assetType: labelAssetEnum(row.assetType),
+    manufacturer: row.manufacturer ?? "",
+    modelName: row.modelName ?? "",
+    serialNumber: row.serialNumber ?? "",
+    computerName: row.computerName ?? "",
+    status: labelAssetEnum(row.status),
+    condition: labelAssetEnum(row.condition),
+    assigneeNumber: custodian.assigneeNumber,
+    assigneeName: custodian.assigneeName,
+    location: row.location?.name ?? "",
+    warrantyEndsOn: row.warrantyEndsOn ?? "",
+    purchaseDate: row.purchaseDate ?? "",
+  };
+}
+
+export function buildAssetRegisterExportTable(
+  data: AssetRegisterReport,
+): ReportExportTable {
+  const metadata: Array<{ label: string; value: string }> = [
+    { label: "Assets", value: String(data.rows.length) },
+  ];
+  if (data.category) {
+    metadata.push({
+      label: "Category",
+      value: labelAssetEnum(data.category),
+    });
+  }
+  if (data.groupBy !== "none") {
+    metadata.push({ label: "Grouped by", value: data.groupBy });
+  }
+
+  return {
+    title: "Asset register",
+    sheetName: "Asset register",
+    metadata,
+    columns: ASSET_REGISTER_COLUMNS,
+    rows: data.rows.map(mapAssetRegisterExportRow),
+  };
+}
+
+export function buildAssetUnassignedExportTable(
+  data: AssetUnassignedReport,
+): ReportExportTable {
+  return {
+    title: "Unassigned assets",
+    sheetName: "Unassigned",
+    metadata: [{ label: "Unassigned", value: String(data.rows.length) }],
+    columns: ASSET_REGISTER_COLUMNS,
+    rows: data.rows.map(mapAssetRegisterExportRow),
+  };
+}
+
+export function buildAssetWarrantyExportTable(
+  data: AssetWarrantyReport,
+): ReportExportTable {
+  const windowLabel =
+    data.window === "all"
+      ? "All with warranty"
+      : data.window === "expired"
+        ? "Expired"
+        : `${data.window} days`;
+
+  return {
+    title: "Warranty expiration",
+    sheetName: "Warranty",
+    metadata: [
+      { label: "Window", value: windowLabel },
+      { label: "Assets", value: String(data.rows.length) },
+    ],
+    columns: [
+      { header: "Asset number", key: "assetNumber", width: 16 },
+      { header: "Tag", key: "assetTag", width: 14 },
+      { header: "Category", key: "category", width: 18 },
+      { header: "Type", key: "assetType", width: 14 },
+      { header: "Serial", key: "serialNumber", width: 22 },
+      { header: "Status", key: "status", width: 12 },
+      { header: "Assignee #", key: "assigneeNumber", width: 12 },
+      { header: "Assignee", key: "assigneeName", width: 22 },
+      { header: "Location", key: "location", width: 18 },
+      {
+        header: "Warranty ends",
+        key: "warrantyEndsOn",
+        kind: "date",
+        width: 14,
+      },
+      { header: "Expiry", key: "expiryLabel", width: 14 },
+    ],
+    rows: data.rows.map((row) => {
+      const custodian = assetCustodianExport(row);
+      return {
+        assetNumber: row.assetNumber,
+        assetTag: row.assetTag ?? "",
+        category: labelAssetEnum(row.category),
+        assetType: labelAssetEnum(row.assetType),
+        serialNumber: row.serialNumber ?? "",
+        status: labelAssetEnum(row.status),
+        assigneeNumber: custodian.assigneeNumber,
+        assigneeName: custodian.assigneeName,
+        location: row.location?.name ?? "",
+        warrantyEndsOn: row.warrantyEndsOn ?? "",
+        expiryLabel: expiryLabel(row.expiryCategory),
+      };
+    }),
+  };
+}
+
+export function buildAssetOutstandingReturnsExportTable(
+  data: AssetOutstandingReturnsReport,
+): ReportExportTable {
+  return {
+    title: "Outstanding returns",
+    sheetName: "Outstanding returns",
+    metadata: [
+      { label: "Outstanding", value: String(data.summary.total) },
+      { label: "Overdue", value: String(data.summary.overdue) },
+    ],
+    columns: [
+      { header: "Asset number", key: "assetNumber", width: 16 },
+      { header: "Tag", key: "assetTag", width: 14 },
+      { header: "Category", key: "category", width: 18 },
+      { header: "Type", key: "assetType", width: 14 },
+      { header: "Assignment type", key: "assignmentType", width: 14 },
+      { header: "Custodian #", key: "custodianNumber", width: 12 },
+      { header: "Custodian", key: "custodianName", width: 22 },
+      { header: "Assigned at", key: "assignedAt", kind: "datetime", width: 18 },
+      {
+        header: "Expected return",
+        key: "expectedReturnAt",
+        kind: "datetime",
+        width: 18,
+      },
+      { header: "Status", key: "returnStatus", width: 14 },
+      {
+        header: "Days overdue",
+        key: "daysOverdue",
+        kind: "integer",
+        width: 12,
+      },
+    ],
+    rows: data.rows.map((row) => ({
+      assetNumber: row.assetNumber,
+      assetTag: row.assetTag ?? "",
+      category: labelAssetEnum(row.category),
+      assetType: labelAssetEnum(row.assetType),
+      assignmentType: labelAssetEnum(row.assignmentType),
+      custodianNumber:
+        row.employee?.employeeNumber ?? row.location?.code ?? "",
+      custodianName: row.employee
+        ? employeeDisplayName(row.employee)
+        : (row.location?.name ?? ""),
+      assignedAt: row.assignedAt,
+      expectedReturnAt: row.expectedReturnAt ?? "",
+      returnStatus: row.isOverdue
+        ? "Overdue"
+        : row.expectedReturnAt
+          ? "Due"
+          : "Open loan",
+      daysOverdue: row.daysOverdue ?? "",
     })),
   };
 }
@@ -820,8 +1185,8 @@ export function buildPayRunApprovalLogExportTable(
       periodKey: row.periodKey,
       status: row.status,
       employeeCount: row.employeeCount,
-      totalGrossLabel: row.totalGrossLabel,
-      totalNetLabel: row.totalNetLabel,
+      totalGrossLabel: formatMoney(row.totalGross, { currency: row.currency }),
+      totalNetLabel: formatMoney(row.totalNet, { currency: row.currency }),
       approvedAt: row.approvedAt ?? "",
       approvedByName: row.approvedByName ?? "",
       postedAt: row.postedAt ?? "",

@@ -113,6 +113,7 @@ const MODULE_LABELS: Record<string, string> = {
   auth: "Auth",
   notifications: "Notifications",
   audit: "Audit",
+  assets: "Assets",
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -136,6 +137,8 @@ const ACTION_LABELS: Record<string, string> = {
   LOGIN: "Signed in",
   LOGIN_FAILED: "Sign-in failed",
   LOGOUT: "Signed out",
+  ASSET_RECEIPT_ACKNOWLEDGED: "Receipt acknowledged",
+  ASSET_DAMAGE_REPORTED: "Damage reported",
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -170,6 +173,9 @@ const ENTITY_LABELS: Record<string, string> = {
   JobDescription: "Job description",
   PositionJobDescription: "Job description",
   DemoData: "Demo data",
+  Asset: "Asset",
+  AssetAssignment: "Asset assignment",
+  AssetEssReport: "Asset ESS report",
 };
 
 const FIELD_LABELS: Record<string, string> = {

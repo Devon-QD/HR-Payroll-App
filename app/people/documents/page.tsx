@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AlertTriangle, ChevronRight, FolderOpen, FileText } from "lucide-react";
+import { AlertTriangle, ChevronRight, FolderOpen } from "lucide-react";
 
 import type { VariantProps } from "class-variance-authority";
 
-import { Button } from "@/components/ui/button";
 import { Badge, badgeVariants } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { ArchiveExpiredRetentionButton } from "@/src/modules/hr/components/archive-expired-retention-button";
@@ -110,14 +112,26 @@ export default async function PeopleDocumentsSearchPage({
         actions={
           <>
             <ArchiveExpiredRetentionButton />
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/people/documents/templates" />}
-            >
-              <FileText />
-              Letter templates
-            </Button>
+            <OverflowMenu
+              label="Documents actions"
+              items={[
+                {
+                  key: "templates",
+                  label: "Letter templates",
+                  href: "/people/documents/templates",
+                },
+                {
+                  key: "missing",
+                  label: "Missing documents",
+                  href: "/people/documents/missing",
+                },
+                {
+                  key: "expiring",
+                  label: "Expiring documents",
+                  href: "/people/documents/expiring",
+                },
+              ]}
+            />
           </>
         }
       />
@@ -294,7 +308,7 @@ export default async function PeopleDocumentsSearchPage({
         </div>
 
         {result.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No matching letters.</p>
+          <HubEmptyState message="No matching letters." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm md:min-w-[960px]">

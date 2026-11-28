@@ -48,40 +48,23 @@ export function employeeHeaderBadgeLabel(
 }
 
 /**
- * Full header-band wash by leadership role — medium tint that fades out to the
- * right for depth without boxing the title. Applied on the page-header shell.
+ * Former role-tinted header washes (amber / primary / sky / emerald).
+ * Identity chrome stays neutral like `/me` — kept as a no-op so callers compile.
  */
 export function employeeLeadershipAccentClass(
-  role: EmployeeLeadershipRole,
+  _role: EmployeeLeadershipRole,
 ): string {
-  const band =
-    "rounded-xl border px-4 py-3 sm:px-5 bg-gradient-to-r to-transparent";
-
-  switch (role) {
-    case "GENERAL_MANAGER":
-      return `${band} border-amber-500/25 from-amber-500/35 via-amber-500/14 dark:from-amber-400/30 dark:via-amber-400/12`;
-    case "MANAGER":
-      return `${band} border-primary/25 from-primary/35 via-primary/14 dark:from-primary/30 dark:via-primary/12`;
-    case "SUPERVISOR":
-      return `${band} border-sky-500/25 from-sky-500/35 via-sky-500/14 dark:from-sky-400/30 dark:via-sky-400/12`;
-    case "WORKER":
-      return `${band} border-emerald-500/25 from-emerald-500/35 via-emerald-500/14 dark:from-emerald-400/30 dark:via-emerald-400/12`;
-  }
+  return "";
 }
 
+/**
+ * Role/title chip beside the identity name — neutral outline only.
+ * Prefer `Badge variant="outline"`; this class is intentionally empty.
+ */
 export function employeeLeadershipBadgeClass(
-  role: EmployeeLeadershipRole,
+  _role: EmployeeLeadershipRole,
 ): string {
-  switch (role) {
-    case "GENERAL_MANAGER":
-      return "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200";
-    case "MANAGER":
-      return "border-primary/30 bg-primary/10 text-primary";
-    case "SUPERVISOR":
-      return "border-sky-500/40 bg-sky-500/15 text-sky-800 dark:text-sky-200";
-    case "WORKER":
-      return "border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200";
-  }
+  return "";
 }
 
 export function resolveEmployeeLeadershipRole(

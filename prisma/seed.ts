@@ -374,6 +374,65 @@ async function seedDomainSettings(): Promise<void> {
         finalApproverPositionId: null,
         requireAllAcksBeforeFinal: true,
         ackOrder: "ANY",
+        categoryPipelines: {
+          SICK: {
+            kind: "ACKNOWLEDGE",
+            steps: [
+              {
+                assigneeKind: "IMMEDIATE_SUPERVISOR",
+                label: "Immediate supervisor",
+              },
+              {
+                assigneeKind: "REPORTING_LINE_MANAGER",
+                label: "Reporting-line manager",
+              },
+              {
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "Leave managers",
+              },
+            ],
+          },
+          VACATION: {
+            kind: "APPROVE",
+            steps: [
+              {
+                assigneeKind: "IMMEDIATE_SUPERVISOR",
+                label: "Immediate supervisor",
+              },
+              {
+                assigneeKind: "REPORTING_LINE_MANAGER",
+                label: "Reporting-line manager",
+              },
+            ],
+          },
+          PERSONAL: {
+            kind: "APPROVE",
+            steps: [
+              {
+                assigneeKind: "IMMEDIATE_SUPERVISOR",
+                label: "Immediate supervisor",
+              },
+              {
+                assigneeKind: "REPORTING_LINE_MANAGER",
+                label: "Reporting-line manager",
+              },
+            ],
+          },
+          OTHER: {
+            kind: "APPROVE",
+            steps: [
+              {
+                assigneeKind: "IMMEDIATE_SUPERVISOR",
+                label: "Immediate supervisor",
+              },
+              {
+                assigneeKind: "REPORTING_LINE_MANAGER",
+                label: "Reporting-line manager",
+              },
+            ],
+          },
+        },
       },
     },
   ] as const;

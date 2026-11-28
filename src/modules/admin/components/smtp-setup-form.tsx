@@ -13,14 +13,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   saveSmtpConfiguration,
   verifySmtpConfigurationAction,
   type SmtpConfigurationFormState,
 } from "@/src/modules/admin/actions/save-smtp-configuration";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import {
   getSmtpProviderPreset,
   SMTP_PROVIDER_PRESETS,
@@ -99,14 +97,9 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
   }
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Configure SMTP"
         description="Choose your email provider, enter credentials, and enable outbound system email."
-        backHref="/administration/notifications/email"
-        backLabel="System Email"
         actions={
           <FormPageActions cancelHref="/administration/notifications/email">
             <Button
@@ -130,8 +123,7 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
             </Button>
           </FormPageActions>
         }
-      />
-
+    >
       {initialValues.source === "env" ? (
         <p className="rounded-lg border border-border/70 bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
           Values below were loaded from environment variables. Saving creates an
@@ -403,6 +395,6 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
           </div>
         </details>
       </form>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

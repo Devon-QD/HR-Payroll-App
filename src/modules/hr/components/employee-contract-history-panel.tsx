@@ -9,6 +9,7 @@ import {
   activeStateBadgeVariant,
   employmentContractStatusBadgeVariant,
 } from "@/src/config/ui-colors";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import type { EmploymentContractListRecord } from "@/src/modules/hr/data/get-employment-contracts";
 import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
@@ -195,18 +196,52 @@ export function EmployeeContractHistoryPanel({
                         : "—"}
                     </td>
                     <td className="px-3 py-4">
-                      {money(contract.baseSalary, contract.currency)}
+                      <MoneyAmount
+                        value={contract.baseSalary}
+                        currency={contract.currency}
+                        size="sm"
+                      />
                     </td>
                     {allowanceHeadings.length === 0 ? (
                       <td className="px-3 py-4 text-muted-foreground">None</td>
                     ) : (
-                      allowanceHeadings.map((heading) => (
-                        <td key={heading} className="px-3 py-4">
-                          {allowanceAmount(contract, heading) ?? (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </td>
-                      ))
+                      allowanceHeadings.map((heading) => {
+                        const amount = allowanceAmount(contract, heading);
+                        if (!amount) {
+                          return (
+                            <td key={heading} className="px-3 py-4">
+                              <span className="text-muted-foreground">—</span>
+                            </td>
+                          );
+                        }
+                        const matches = contract.allowanceItems.filter(
+                          (allowance) => allowance.categoryName === heading,
+                        );
+                        if (matches.length === 1) {
+                          const allowance = matches[0]!;
+                          return (
+                            <td key={heading} className="px-3 py-4">
+                              <span className="inline-flex flex-wrap items-baseline gap-1">
+                                <MoneyAmount
+                                  value={allowance.amount}
+                                  currency={contract.currency}
+                                  size="sm"
+                                />
+                                {allowance.frequency !== "MONTHLY" ? (
+                                  <span className="text-xs text-muted-foreground">
+                                    · {label(allowance.frequency)}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </td>
+                          );
+                        }
+                        return (
+                          <td key={heading} className="px-3 py-4">
+                            {amount}
+                          </td>
+                        );
+                      })
                     )}
                   </EmployeeDirectoryRow>
                 );

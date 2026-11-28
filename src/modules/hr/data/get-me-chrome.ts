@@ -18,12 +18,18 @@ import {
 
 export type MeChromeData = {
   displayName: string;
+  firstName: string | null;
+  lastName: string | null;
   employeeNumber: string | null;
   workforceCategory: string | null;
   positionTitle: string | null;
   employmentStatus: string | null;
   employmentType: string | null;
   leadershipRole: EmployeeLeadershipRole;
+  /** True when the holder’s position has child reporting lines (MSS Team tab). */
+  hasDirectReports: boolean;
+  /** False when the signed-in user has no linked employee record. */
+  hasEmployeeRecord: boolean;
 };
 
 /**
@@ -34,6 +40,8 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
 
   const empty: MeChromeData = {
     displayName: "My Profile",
+    firstName: null,
+    lastName: null,
     employeeNumber: null,
     workforceCategory: null,
     positionTitle: null,
@@ -44,6 +52,8 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
       reportsToPositionId: null,
       directReportCount: 0,
     }),
+    hasDirectReports: false,
+    hasEmployeeRecord: false,
   };
 
   if (!capabilities.employeeId) {
@@ -105,6 +115,10 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
   }
 
   const assignmentPosition = employee.assignments[0]?.position ?? null;
+  const directReportCount =
+    assignmentPosition?._count.directReports ??
+    employee.position?._count.directReports ??
+    0;
   const positionTitle = resolveEmployeePositionTitle({
     jobDescriptionTitle: attachedJobDescriptionTitle({
       contractTitle: employee.contracts[0]?.jobDescription?.title,
@@ -122,6 +136,8 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
       `${employee.firstName}${
         employee.middleName ? ` ${employee.middleName}` : ""
       } ${employee.lastName}`,
+    firstName: employee.firstName,
+    lastName: employee.lastName,
     employeeNumber: employee.employeeNumber,
     workforceCategory: employee.workforceCategory,
     positionTitle,
@@ -134,10 +150,9 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
         assignmentPosition?.reportsToPositionId ??
         employee.position?.reportsToPositionId ??
         null,
-      directReportCount:
-        assignmentPosition?._count.directReports ??
-        employee.position?._count.directReports ??
-        0,
+      directReportCount,
     }),
+    hasDirectReports: directReportCount > 0,
+    hasEmployeeRecord: true,
   };
 });

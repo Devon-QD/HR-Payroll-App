@@ -5,7 +5,8 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { employmentContractStatusBadgeVariant } from "@/src/config/ui-colors";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import type { EmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
 
 function label(value: string): string {
@@ -117,11 +118,13 @@ export function ContractVersionHistoryTabs({
 
               <div>
                 <p className="text-xs text-muted-foreground">Base salary</p>
-                <p className="mt-1 text-sm font-medium">
-                  {formatMoney(version.baseSalary, {
-                    currency: version.currency,
-                  })}
-                </p>
+                <div className="mt-1.5">
+                  <MoneyAmount
+                    value={version.baseSalary}
+                    currency={version.currency}
+                    size="card"
+                  />
+                </div>
               </div>
             </Link>
           ))}

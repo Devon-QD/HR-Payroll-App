@@ -42,8 +42,6 @@ export default async function CorrespondenceTemplatesPage() {
       <PeoplePageHeader
         title="Letter templates"
         description="Reusable correspondence with merge placeholders"
-        backHref="/people/documents"
-        backLabel="Documents"
         actions={
           <Button
             nativeButton={false}

@@ -3,6 +3,7 @@ import { ClipboardList, Plus, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
   HubEmptyState,
@@ -16,8 +17,13 @@ import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
 import type { LeaveWorkspaceData } from "@/src/modules/hr/data/get-leave-requests";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureQueueItem } from "@/src/modules/hr/data/get-vacation-forfeiture-queue";
+import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { buildLeaveBalancesUrl } from "@/src/modules/hr/lib/leave-balances-url";
+import {
+  PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
+  PEOPLE_SHELL_SIZE,
+} from "@/src/modules/hr/lib/people-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 
 function label(value: string): string {
@@ -45,6 +51,7 @@ function RequestList({
   requests,
   showEmployee = false,
   anchorId,
+  canDelete = false,
 }: {
   title: string;
   description?: string;
@@ -52,6 +59,7 @@ function RequestList({
   requests: LeaveWorkspaceData["allRequests"];
   showEmployee?: boolean;
   anchorId?: string;
+  canDelete?: boolean;
 }) {
   return (
     <section id={anchorId}>
@@ -70,42 +78,87 @@ function RequestList({
         <HubEmptyState message={emptyMessage} />
       ) : (
         <div className="divide-y divide-border/70">
-          {requests.map((request) => (
-            <Link
-              key={request.id}
-              href={`/people/leave/${request.id}`}
-              className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_6rem]"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium">{request.leaveTypeName}</p>
-                  <Badge variant={leaveStatusBadgeVariant(request.status)}>
-                    {label(request.status)}
-                  </Badge>
+          {requests.map((request) => {
+            const detailHref = `/people/leave/${request.id}`;
+            const requestLabel = request.requestNumber
+              ? `${request.requestNumber} · ${request.leaveTypeName}`
+              : `${request.employeeName} · ${request.leaveTypeName}`;
+
+            const body = (
+              <>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium">{request.leaveTypeName}</p>
+                    <Badge variant={leaveStatusBadgeVariant(request.status)}>
+                      {label(request.status)}
+                    </Badge>
+                  </div>
+
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {request.requestNumber ?? "Leave request"}
+                    {showEmployee ? ` · ${request.employeeName}` : ""}
+                  </p>
                 </div>
 
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {request.requestNumber ?? "Leave request"}
-                  {showEmployee ? ` · ${request.employeeName}` : ""}
-                </p>
-              </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Dates</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {formatDate(request.startDate)} –{" "}
+                    {formatDate(request.endDate)}
+                  </p>
+                </div>
 
-              <div>
-                <p className="text-xs text-muted-foreground">Dates</p>
-                <p className="mt-1 text-sm font-medium">
-                  {formatDate(request.startDate)} –{" "}
-                  {formatDate(request.endDate)}
-                </p>
-              </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Days</p>
+                  <p className="mt-1 text-sm font-medium tabular-nums">
+                    {formatQuantity(request.requestedQuantity)}
+                  </p>
+                </div>
+              </>
+            );
 
-              <div>
-                <p className="text-xs text-muted-foreground">Days</p>
-                <p className="mt-1 text-sm font-medium tabular-nums">
-                  {formatQuantity(request.requestedQuantity)}
-                </p>
+            if (!canDelete) {
+              return (
+                <Link
+                  key={request.id}
+                  href={detailHref}
+                  className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_6rem]"
+                >
+                  {body}
+                </Link>
+              );
+            }
+
+            return (
+              <div
+                key={request.id}
+                className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_6rem_auto]"
+              >
+                <Link
+                  href={detailHref}
+                  className="contents"
+                >
+                  {body}
+                </Link>
+                <div className="flex items-start justify-end">
+                  <LeaveRequestDeleteAction
+                    leaveRequestId={request.id}
+                    requestLabel={requestLabel}
+                    redirectOnSuccess={false}
+                    menuLabel={`Actions for ${requestLabel}`}
+                    testId={`leave-request-row-${request.id}`}
+                    leadingItems={[
+                      {
+                        key: "open",
+                        label: "Open request",
+                        href: detailHref,
+                      },
+                    ]}
+                  />
+                </div>
               </div>
-            </Link>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>
@@ -172,7 +225,8 @@ function CurrentlyOnLeaveRoster({
             <Link
               key={entry.id}
               href={`/people/leave/${entry.id}`}
-              className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_12rem_14rem]"
+              className="grid gap-4 border-l-[3px] py-5 pl-3 hover:bg-muted/20 md:grid-cols-[1fr_12rem_14rem]"
+              style={{ borderLeftColor: entry.leaveTypeColour }}
             >
               <div>
                 <p className="font-medium">{entry.employeeName}</p>
@@ -240,20 +294,44 @@ export function LeaveWorkspace({
   const statColumns = showAttentionStat ? 4 : 3;
 
   return (
-    <PageShell size="lg">
+    <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         title="Leave"
         description={pageDescription}
         actions={
-          data.canManageLeave ? (
+          <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
+            {data.canManageLeave ? (
+              <Button
+                nativeButton={false}
+                render={<Link href="/people/leave/new" />}
+              >
+                <Plus />
+                Request leave for employee
+              </Button>
+            ) : null}
             <Button
               nativeButton={false}
-              render={<Link href="/people/leave/new" />}
+              variant="outline"
+              render={<Link href="/people/leave/calendar" />}
             >
-              <Plus />
-              Request leave for employee
+              Who’s Out
             </Button>
-          ) : undefined
+            <OverflowMenu
+              label="Leave actions"
+              items={[
+                {
+                  key: "calendar",
+                  label: "Who’s Out calendar",
+                  href: "/people/leave/calendar",
+                },
+                {
+                  key: "balances",
+                  label: "Leave balances",
+                  href: "/people/leave/balances",
+                },
+              ]}
+            />
+          </div>
         }
       />
 
@@ -406,6 +484,7 @@ export function LeaveWorkspace({
                 emptyMessage="No leave requests are waiting for HR confirmation."
                 requests={data.pendingHrConfirmations}
                 showEmployee
+                canDelete={data.canManageLeave}
               />
 
               <RequestList
@@ -415,6 +494,7 @@ export function LeaveWorkspace({
                 emptyMessage="No leave requests are waiting for a manager decision."
                 requests={data.pendingManagerApprovals}
                 showEmployee
+                canDelete={data.canManageLeave}
               />
 
               {showAssignedWhileHr ? (
@@ -425,6 +505,7 @@ export function LeaveWorkspace({
                   emptyMessage="No leave requests are assigned to you."
                   requests={data.pendingMyApprovals}
                   showEmployee
+                  canDelete={data.canManageLeave}
                 />
               ) : null}
             </>
@@ -440,6 +521,7 @@ export function LeaveWorkspace({
                   emptyMessage="No leave requests are waiting for your acknowledgement."
                   requests={data.pendingMyAcknowledgements}
                   showEmployee
+                  canDelete={data.canManageLeave}
                 />
               ) : null}
 
@@ -450,6 +532,7 @@ export function LeaveWorkspace({
                 emptyMessage="No leave requests are waiting for your approval."
                 requests={data.pendingMyApprovals}
                 showEmployee
+                canDelete={data.canManageLeave}
               />
             </>
           ) : null}
@@ -462,6 +545,7 @@ export function LeaveWorkspace({
               emptyMessage="No leave requests are waiting for your acknowledgement."
               requests={data.pendingMyAcknowledgements}
               showEmployee
+              canDelete={data.canManageLeave}
             />
           ) : null}
 
@@ -471,6 +555,7 @@ export function LeaveWorkspace({
             emptyMessage="No leave requests have been submitted yet."
             requests={data.allRequests}
             showEmployee
+            canDelete={data.canManageLeave}
           />
         </>
       )}

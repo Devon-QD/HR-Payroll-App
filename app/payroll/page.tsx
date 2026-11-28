@@ -9,7 +9,7 @@ import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-pay
 import { parsePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 
 export const metadata: Metadata = {
-  title: "Payroll",
+  title: "Payroll · Readiness",
 };
 
 export const dynamic = "force-dynamic";
@@ -48,6 +48,10 @@ export default async function PayrollPage({
       payeeGroup={payeeGroup}
       view={view}
       canManage={capabilities.canAny("payroll.setup", "payroll.manage")}
+      canImportPaymentInstructions={capabilities.canAny(
+        "payroll.payment_instructions.import",
+        "payroll.manage",
+      )}
     />
   );
 }

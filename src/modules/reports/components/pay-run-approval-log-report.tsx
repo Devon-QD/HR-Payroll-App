@@ -2,17 +2,16 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import { runKindLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportGenerateButton,
   ReportLayout,
-  ReportPrintLink,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -32,15 +31,13 @@ export function PayRunApprovalLogReportView({
       title="Pay run approval log"
       description="Pay runs approved or posted within the selected period — maker-checker audit trail."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink
-            href={reportPrintHref("/reports/payroll/pay-run-approval-log", {
-              dateFrom: data.dateFrom,
-              dateTo: data.dateTo,
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/pay-run-approval-log", {
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
             })}
-          />
-          <ReportExportLinks href={exportHref} />
-        </PageActionsEnd>
+          exportHref={exportHref}
+        />
       }
       filters={
         <form
@@ -115,11 +112,21 @@ export function PayRunApprovalLogReportView({
               <ReportTableCell className="tabular-nums">
                 {row.employeeCount}
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums text-xs">
-                {row.totalGrossLabel}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={row.totalGross}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums text-xs">
-                {row.totalNetLabel}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={row.totalNet}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
               <ReportTableCell className="text-xs">
                 {formatDisplayDate(row.approvedAt, { fallback: "—" })}

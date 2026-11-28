@@ -107,15 +107,11 @@ export function OrganizationChartWorkspace({
     [chartData, selection, selectedDepartmentName],
   );
 
-  const structureHref = `/people/structure${selectionQuery(selection)}`;
-
   return (
     <PageShell size="lg" className="max-w-[100rem]">
       <PeoplePageHeader
         title="Organization chart"
         description={diagramView.description}
-        backHref={structureHref}
-        backLabel="Organization"
       />
 
       <section className="space-y-4">

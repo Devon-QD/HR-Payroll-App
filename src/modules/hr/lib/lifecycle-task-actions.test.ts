@@ -31,7 +31,7 @@ describe("lifecycle task actions", () => {
 
   it("routes asset assign/return to the employee assets tab", () => {
     expect(resolveOnboardingTaskAction("ASSIGN_EQUIPMENT", "e1")).toEqual({
-      label: "Assign assets",
+      label: "Assign from pool",
       href: "/people/employees/e1/assets",
     });
     expect(resolveOffboardingTaskAction("RETURN_ASSETS", "e1")).toEqual({

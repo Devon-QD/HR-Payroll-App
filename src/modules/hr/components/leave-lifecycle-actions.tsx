@@ -23,10 +23,13 @@ export function LeaveLifecycleActions({
   leaveRequestId,
   canWithdraw,
   canCancel,
+  hideHeading = false,
 }: {
   leaveRequestId: string;
   canWithdraw: boolean;
   canCancel: boolean;
+  /** When embedded under a parent disclosure heading. */
+  hideHeading?: boolean;
 }) {
   const router = useRouter();
   const [comment, setComment] = useState("");
@@ -58,17 +61,25 @@ export function LeaveLifecycleActions({
   }
 
   return (
-    <div className="space-y-4 border-t border-border pt-5">
-      <div>
-        <SectionHeading as="h3">
-          {canWithdraw ? "Withdraw request" : "Cancel approved leave"}
-        </SectionHeading>
-        <p className="mt-1 text-xs text-muted-foreground">
+    <div className="space-y-3">
+      {hideHeading ? (
+        <p className="text-sm text-muted-foreground">
           {canWithdraw
             ? "Pull back this pending request and release the reserved balance."
             : "Cancel approved leave that has not started yet and restore the balance."}
         </p>
-      </div>
+      ) : (
+        <div>
+          <SectionHeading id="leave-lifecycle-heading">
+            {canWithdraw ? "Withdraw request" : "Cancel approved leave"}
+          </SectionHeading>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {canWithdraw
+              ? "Pull back this pending request and release the reserved balance."
+              : "Cancel approved leave that has not started yet and restore the balance."}
+          </p>
+        </div>
+      )}
 
       {state.status === "error" && (
         <p className="text-sm text-destructive">{state.message}</p>
@@ -82,8 +93,8 @@ export function LeaveLifecycleActions({
 
         <Textarea
           id="lifecycleComment"
-          rows={3}
-          className="mt-2"
+          rows={2}
+          className="mt-1.5"
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder={

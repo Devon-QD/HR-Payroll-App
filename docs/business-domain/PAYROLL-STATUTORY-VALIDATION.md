@@ -63,6 +63,10 @@ to fix last month’s NIS/PAYE. Balance the employee in a new controlled event.
 |------|----------------|-------|
 | Fix remittance / YTD for the **wrong month** | **CORRECTION** run on that posted pay run | Add signed `CORRECTION_DEDUCTION` with exact label `NIS (employee)` or `PAYE (income tax)` (positive = recover, negative = refund) |
 | Catch up only in **this** month’s withholding (bank already paid last month) | **Statutory override** on current period end | Absolute amount = normal ± prior error; maker-checker approve → recalculate draft run |
+
+**Sticky / sheet-rate gap:** Prior months may carry approved PAYE overrides (e.g. Aug–Nov sheet rate) while a later draft period has **no** override and therefore uses live tax-year projection (often a different amount). Do **not** invent a December (or next-period) override automatically — apply sticky propagation or a manual approved override only when policy says the sheet rate continues.
+
+**Mid-year joiner sheet carry (deliberate, not forever):** After contract-period / leave heal, Aug–Nov `THIS_PERIOD` sheet overrides can leave December on projection. Product already supports sticky scope `THROUGH_YEAR_END` (forward-fill on approve via `propagateStickyPayeOverrides`). When policy is “hold the sheet rate until tax year end,” re-approve with that scope or run `scripts/carry-sheet-paye-through-year-end.ts` for the affected employees — this is a **year-end carry**, not a general forever sticky rule.
 | Large refund (below zero not allowed on override) | **CORRECTION** signed line | Overrides floor at 0 |
 
 **Do not** use free-text Other deduction labels (remittance / YTD miss them),

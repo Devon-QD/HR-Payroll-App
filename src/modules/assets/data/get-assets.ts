@@ -20,6 +20,11 @@ export type AssetRegisterFilters = {
   assignedEmployeeId?: string | null;
   warrantyWithinDays?: number | null;
   warrantyExpiredOnly?: boolean;
+  /**
+   * Open loans past due: AssetAssignment.expectedReturnAt < today UTC,
+   * returnedAt null. Shared with hub metrics / Needs you / overdue job.
+   */
+  overdueLoansOnly?: boolean;
   /** 1-based page for the register list. Export should omit / use pageSize unbounded. */
   page?: number;
   pageSize?: number;
@@ -65,6 +70,11 @@ export type AssetRegisterRow = {
       code: string;
       name: string;
     } | null;
+    /** ISO date from AssetAssignment.expectedReturnAt when set (loans). */
+    expectedReturnAt: string | null;
+    assignmentType: string | null;
+    /** ESS receipt acknowledgement timestamp (ISO), when set. */
+    receiptAcknowledgedAt: string | null;
   } | null;
   parentAsset: {
     id: string;
@@ -141,6 +151,19 @@ function buildWhere(
     });
   }
 
+  if (filters.overdueLoansOnly) {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    and.push({
+      assignments: {
+        some: {
+          returnedAt: null,
+          expectedReturnAt: { not: null, lt: today },
+        },
+      },
+    });
+  }
+
   const query = filters.query?.trim();
   if (query) {
     and.push({
@@ -193,6 +216,29 @@ const assetRegisterSelect = {
   location: {
     select: { id: true, code: true, name: true },
   },
+  /** Open custody only — expectedReturnAt feeds overdue loan UI/metrics. */
+  assignments: {
+    where: { returnedAt: null },
+    take: 1,
+    orderBy: { assignedAt: "desc" as const },
+    select: {
+      expectedReturnAt: true,
+      assignmentType: true,
+      receiptAcknowledgedAt: true,
+      employee: {
+        select: {
+          id: true,
+          employeeNumber: true,
+          firstName: true,
+          lastName: true,
+          preferredName: true,
+        },
+      },
+      location: {
+        select: { id: true, code: true, name: true },
+      },
+    },
+  },
   parentAsset: {
     select: { id: true, assetNumber: true },
   },
@@ -222,11 +268,45 @@ function mapRegisterRow(row: {
   location: AssetRegisterRow["location"];
   parentAsset: AssetRegisterRow["parentAsset"];
   _count: { childAssets: number };
+  assignments?: Array<{
+    expectedReturnAt: Date | null;
+    assignmentType: string;
+    receiptAcknowledgedAt?: Date | null;
+    employee: AssetRegisterRow["assignedEmployee"];
+    location: AssetRegisterRow["location"];
+  }>;
 }): AssetRegisterRow {
-  const officeAssignment =
-    row.status === "ASSIGNED" && !row.assignedEmployee && row.location
-      ? { employee: null, location: row.location }
-      : null;
+  const open = row.assignments?.[0] ?? null;
+  const expectedReturnAt = toDateOnlyIso(open?.expectedReturnAt ?? null);
+  const assignmentType = open?.assignmentType ?? null;
+  const receiptAcknowledgedAt =
+    open?.receiptAcknowledgedAt?.toISOString() ?? null;
+
+  const openAssignment: AssetRegisterRow["openAssignment"] = open
+    ? {
+        employee: open.employee,
+        location: open.employee ? null : open.location,
+        expectedReturnAt,
+        assignmentType,
+        receiptAcknowledgedAt,
+      }
+    : row.assignedEmployee
+      ? {
+          employee: row.assignedEmployee,
+          location: null,
+          expectedReturnAt: null,
+          assignmentType: null,
+          receiptAcknowledgedAt: null,
+        }
+      : row.status === "ASSIGNED" && row.location
+        ? {
+            employee: null,
+            location: row.location,
+            expectedReturnAt: null,
+            assignmentType: null,
+            receiptAcknowledgedAt: null,
+          }
+        : null;
 
   return {
     id: row.id,
@@ -244,9 +324,7 @@ function mapRegisterRow(row: {
     purchaseDate: toDateOnlyIso(row.purchaseDate),
     assignedEmployee: row.assignedEmployee,
     location: row.location,
-    openAssignment: row.assignedEmployee
-      ? { employee: row.assignedEmployee, location: null }
-      : officeAssignment,
+    openAssignment,
     parentAsset: row.parentAsset,
     childCount: row._count.childAssets,
   };
@@ -340,7 +418,10 @@ export type AssetDetail = {
   purchaseCost: string | null;
   currencyCode: string;
   warrantyEndsOn: string | null;
+  supplierName: string | null;
+  supplierRef: string | null;
   notes: string | null;
+  updatedAt: string;
   assignedEmployeeId: string | null;
   locationId: string | null;
   parentAssetId: string | null;
@@ -362,10 +443,14 @@ export type AssetDetail = {
     id: string;
     assignmentType: string;
     assignedAt: string;
+    /** Loan due date — see asset-loan.ts for overdue semantics. */
+    expectedReturnAt: string | null;
     returnedAt: string | null;
     conditionAtIssue: string | null;
     conditionAtReturn: string | null;
     notes: string | null;
+    /** ESS receipt acknowledgement (ISO), when the assignee confirmed receipt. */
+    receiptAcknowledgedAt: string | null;
     employee: {
       id: string;
       employeeNumber: string;
@@ -391,62 +476,49 @@ const kitMemberSelect = {
   status: true,
 } satisfies Prisma.AssetSelect;
 
-/** Full detail + custody history. Request-deduped for metadata + page. */
-export const getAssetById = cache(async function getAssetById(
-  id: string,
-): Promise<AssetDetail | null> {
-  const asset = await prisma.asset.findFirst({
-    where: { id, archivedAt: null },
-    include: {
-      assignedEmployee: {
-        select: {
-          id: true,
-          employeeNumber: true,
-          firstName: true,
-          lastName: true,
-          preferredName: true,
-        },
-      },
-      location: {
-        select: { id: true, code: true, name: true },
-      },
-      parentAsset: { select: kitMemberSelect },
-      childAssets: {
-        where: { archivedAt: null },
-        orderBy: { assetNumber: "asc" },
-        select: kitMemberSelect,
-      },
-      assignments: {
-        orderBy: [{ assignedAt: "desc" }, { createdAt: "desc" }],
-        select: {
-          id: true,
-          assignmentType: true,
-          assignedAt: true,
-          returnedAt: true,
-          conditionAtIssue: true,
-          conditionAtReturn: true,
-          notes: true,
-          employee: {
-            select: {
-              id: true,
-              employeeNumber: true,
-              firstName: true,
-              lastName: true,
-              preferredName: true,
-            },
-          },
-          location: {
-            select: { id: true, code: true, name: true },
-          },
-        },
-      },
-    },
-  });
-
-  if (!asset) {
-    return null;
-  }
-
+function mapAssetDetail(asset: {
+  id: string;
+  assetNumber: string;
+  assetTag: string | null;
+  category: AssetCategory;
+  assetType: AssetType;
+  manufacturer: string | null;
+  modelName: string | null;
+  computerName: string | null;
+  serialNumber: string | null;
+  description: string | null;
+  status: AssetStatus;
+  condition: AssetCondition;
+  purchaseDate: Date | null;
+  receivedDate: Date | null;
+  purchaseCost: { toString(): string } | null;
+  currencyCode: string | null;
+  warrantyEndsOn: Date | null;
+  supplierName?: string | null;
+  supplierRef?: string | null;
+  notes: string | null;
+  updatedAt: Date;
+  assignedEmployeeId: string | null;
+  locationId: string | null;
+  parentAssetId: string | null;
+  assignedEmployee: AssetDetail["assignedEmployee"];
+  location: AssetDetail["location"];
+  parentAsset: AssetDetail["parentAsset"];
+  childAssets: AssetDetail["childAssets"];
+  assignments: Array<{
+    id: string;
+    assignmentType: AssetDetail["assignments"][number]["assignmentType"];
+    assignedAt: Date;
+    expectedReturnAt?: Date | null;
+    returnedAt: Date | null;
+    conditionAtIssue: AssetDetail["assignments"][number]["conditionAtIssue"];
+    conditionAtReturn: AssetDetail["assignments"][number]["conditionAtReturn"];
+    notes: string | null;
+    receiptAcknowledgedAt?: Date | null;
+    employee: AssetDetail["assignments"][number]["employee"];
+    location: AssetDetail["assignments"][number]["location"];
+  }>;
+}): AssetDetail {
   return {
     id: asset.id,
     assetNumber: asset.assetNumber,
@@ -463,9 +535,12 @@ export const getAssetById = cache(async function getAssetById(
     purchaseDate: toDateOnlyIso(asset.purchaseDate),
     receivedDate: toDateOnlyIso(asset.receivedDate),
     purchaseCost: asset.purchaseCost?.toString() ?? null,
-    currencyCode: asset.currencyCode,
+    currencyCode: asset.currencyCode ?? "TTD",
     warrantyEndsOn: toDateOnlyIso(asset.warrantyEndsOn),
+    supplierName: asset.supplierName ?? null,
+    supplierRef: asset.supplierRef ?? null,
     notes: asset.notes,
+    updatedAt: asset.updatedAt.toISOString(),
     assignedEmployeeId: asset.assignedEmployeeId,
     locationId: asset.locationId,
     parentAssetId: asset.parentAssetId,
@@ -477,22 +552,181 @@ export const getAssetById = cache(async function getAssetById(
       id: assignment.id,
       assignmentType: assignment.assignmentType,
       assignedAt: assignment.assignedAt.toISOString(),
+      expectedReturnAt: toDateOnlyIso(assignment.expectedReturnAt ?? null),
       returnedAt: assignment.returnedAt?.toISOString() ?? null,
       conditionAtIssue: assignment.conditionAtIssue,
       conditionAtReturn: assignment.conditionAtReturn,
       notes: assignment.notes,
+      receiptAcknowledgedAt:
+        assignment.receiptAcknowledgedAt?.toISOString() ?? null,
       employee: assignment.employee,
       location: assignment.location,
     })),
   };
+}
+
+const assetDetailInclude = {
+  assignedEmployee: {
+    select: {
+      id: true,
+      employeeNumber: true,
+      firstName: true,
+      lastName: true,
+      preferredName: true,
+    },
+  },
+  location: {
+    select: { id: true, code: true, name: true },
+  },
+  parentAsset: { select: kitMemberSelect },
+  childAssets: {
+    where: { archivedAt: null },
+    orderBy: { assetNumber: "asc" as const },
+    select: kitMemberSelect,
+  },
+  assignments: {
+    orderBy: [
+      { assignedAt: "desc" as const },
+      { createdAt: "desc" as const },
+    ],
+    select: {
+      id: true,
+      assignmentType: true,
+      assignedAt: true,
+      expectedReturnAt: true,
+      returnedAt: true,
+      conditionAtIssue: true,
+      conditionAtReturn: true,
+      notes: true,
+      receiptAcknowledgedAt: true,
+      employee: {
+        select: {
+          id: true,
+          employeeNumber: true,
+          firstName: true,
+          lastName: true,
+          preferredName: true,
+        },
+      },
+      location: {
+        select: { id: true, code: true, name: true },
+      },
+    },
+  },
+} satisfies Prisma.AssetInclude;
+
+/** Full detail + custody history. Org-scoped. Request-deduped for metadata + page. */
+export const getAssetById = cache(async function getAssetById(
+  id: string,
+): Promise<AssetDetail | null> {
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
+  const asset = await prisma.asset.findFirst({
+    where: { id, organizationId, archivedAt: null },
+    include: assetDetailInclude,
+  });
+
+  if (!asset) {
+    return null;
+  }
+
+  return mapAssetDetail(asset);
 });
 
-/** Edit form fields only — no assignment history. */
+/**
+ * ESS: currently assigned asset only (own employee id). Org-scoped.
+ * Strips prior custodians + purchase cost so id-guessing cannot enumerate others.
+ */
+export const getMyAssignedAssetById = cache(
+  async function getMyAssignedAssetById(
+    id: string,
+    employeeId: string,
+  ): Promise<AssetDetail | null> {
+    const organizationId = await getDefaultOrganizationId();
+    if (!organizationId || !employeeId) {
+      return null;
+    }
+
+    const essKitSelect = {
+      ...kitMemberSelect,
+      assignedEmployeeId: true,
+    } satisfies Prisma.AssetSelect;
+
+    const asset = await prisma.asset.findFirst({
+      where: {
+        id,
+        organizationId,
+        archivedAt: null,
+        assignedEmployeeId: employeeId,
+      },
+      include: {
+        ...assetDetailInclude,
+        assignments: {
+          ...assetDetailInclude.assignments,
+          where: { employeeId, returnedAt: null },
+        },
+        childAssets: {
+          where: {
+            archivedAt: null,
+            assignedEmployeeId: employeeId,
+          },
+          orderBy: { assetNumber: "asc" },
+          select: essKitSelect,
+        },
+        parentAsset: { select: essKitSelect },
+      },
+    });
+
+    if (!asset) {
+      return null;
+    }
+
+    const parentAsset =
+      asset.parentAsset?.assignedEmployeeId === employeeId
+        ? {
+            id: asset.parentAsset.id,
+            assetNumber: asset.parentAsset.assetNumber,
+            assetType: asset.parentAsset.assetType,
+            manufacturer: asset.parentAsset.manufacturer,
+            modelName: asset.parentAsset.modelName,
+            serialNumber: asset.parentAsset.serialNumber,
+            status: asset.parentAsset.status,
+          }
+        : null;
+
+    const childAssets = asset.childAssets.map((child) => ({
+      id: child.id,
+      assetNumber: child.assetNumber,
+      assetType: child.assetType,
+      manufacturer: child.manufacturer,
+      modelName: child.modelName,
+      serialNumber: child.serialNumber,
+      status: child.status,
+    }));
+
+    return mapAssetDetail({
+      ...asset,
+      purchaseCost: null,
+      parentAsset,
+      childAssets,
+    });
+  },
+);
+
+/** Edit form fields only — no assignment history. Org-scoped. */
 export const getAssetForEdit = cache(async function getAssetForEdit(
   id: string,
 ): Promise<AssetDetail | null> {
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
   const asset = await prisma.asset.findFirst({
-    where: { id, archivedAt: null },
+    where: { id, organizationId, archivedAt: null },
     select: {
       id: true,
       assetNumber: true,
@@ -511,7 +745,10 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       purchaseCost: true,
       currencyCode: true,
       warrantyEndsOn: true,
+      supplierName: true,
+      supplierRef: true,
       notes: true,
+      updatedAt: true,
       assignedEmployeeId: true,
       locationId: true,
       parentAssetId: true,
@@ -535,12 +772,32 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
   }
 
   return {
-    ...asset,
+    id: asset.id,
+    assetNumber: asset.assetNumber,
+    assetTag: asset.assetTag,
+    category: asset.category,
+    assetType: asset.assetType,
+    manufacturer: asset.manufacturer,
+    modelName: asset.modelName,
+    computerName: asset.computerName,
+    serialNumber: asset.serialNumber,
+    description: asset.description,
+    status: asset.status,
+    condition: asset.condition,
+    currencyCode: asset.currencyCode,
+    notes: asset.notes,
+    assignedEmployeeId: asset.assignedEmployeeId,
+    locationId: asset.locationId,
+    assignedEmployee: asset.assignedEmployee,
+    location: asset.location,
     parentAssetId: asset.parentAssetId ?? null,
     purchaseDate: toDateOnlyIso(asset.purchaseDate),
     receivedDate: toDateOnlyIso(asset.receivedDate),
     purchaseCost: asset.purchaseCost?.toString() ?? null,
     warrantyEndsOn: toDateOnlyIso(asset.warrantyEndsOn),
+    supplierName: asset.supplierName,
+    supplierRef: asset.supplierRef,
+    updatedAt: asset.updatedAt.toISOString(),
     parentAsset: null,
     childAssets: [],
     assignments: [],
@@ -659,3 +916,66 @@ export const getAssetAssignOptions = cache(async function getAssetAssignOptions(
   const locations = await getAssetLocations();
   return { employees: [], locations };
 });
+
+export type AvailablePoolAssetOption = {
+  id: string;
+  assetNumber: string;
+  assetType: AssetType;
+  manufacturer: string | null;
+  modelName: string | null;
+  serialNumber: string | null;
+};
+
+/**
+ * Stock-pool assets that can be issued from onboarding ASSIGN_EQUIPMENT
+ * (AVAILABLE, unpaired, not archived).
+ */
+export async function getAvailablePoolAssets(
+  limit = 100,
+): Promise<AvailablePoolAssetOption[]> {
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) {
+    return [];
+  }
+
+  return prisma.asset.findMany({
+    where: {
+      organizationId,
+      archivedAt: null,
+      status: "AVAILABLE",
+      assignedEmployeeId: null,
+      parentAssetId: null,
+    },
+    orderBy: [{ assetNumber: "asc" }],
+    take: Math.min(Math.max(limit, 1), 200),
+    select: {
+      id: true,
+      assetNumber: true,
+      assetType: true,
+      manufacturer: true,
+      modelName: true,
+      serialNumber: true,
+    },
+  });
+}
+
+/**
+ * Count open assignments past expectedReturnAt (UTC day).
+ * Metrics / Needs you / hub tiles should reuse this semantics.
+ */
+export async function countOverdueLoanAssignments(
+  organizationId?: string | null,
+): Promise<number> {
+  const orgId = organizationId ?? (await getDefaultOrganizationId());
+  if (!orgId) return 0;
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return prisma.assetAssignment.count({
+    where: {
+      organizationId: orgId,
+      returnedAt: null,
+      expectedReturnAt: { not: null, lt: today },
+      asset: { archivedAt: null },
+    },
+  });
+}

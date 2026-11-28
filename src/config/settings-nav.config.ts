@@ -78,7 +78,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Company profile",
         description:
-          "Legal name, contacts, time zone, currency, and date format. Also used in the sidebar and emails.",
+          "Legal name, brand accent colour, contacts, time zone, currency, and date format. Also used in the sidebar and emails.",
         href: "/administration/organization",
         icon: Building2,
         anyOf: ADMINISTRATION_VIEW,
@@ -163,6 +163,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description:
           "Approval chain, final approver, and carry-over / forfeiture rules.",
         href: "/people/leave/workflow",
+        icon: Route,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Leave workflow profiles",
+        description:
+          "Named pipeline sets for employees who need a different chain than org defaults.",
+        href: "/people/leave/workflow/profiles",
         icon: Route,
         anyOf: LEAVE_MANAGE,
       },

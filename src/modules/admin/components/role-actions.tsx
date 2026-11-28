@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import {
   deleteRole,
   duplicateRoleAsCustom,
@@ -45,6 +47,7 @@ export function RoleActions({
     duplicateRoleAsCustom,
     idleDuplicate,
   );
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     if (deleteState.status === "success") {
@@ -76,52 +79,55 @@ export function RoleActions({
     }
   }, [duplicateState, router]);
 
-  return (
-    <div className="flex flex-wrap gap-2">
-      <form action={duplicateAction}>
-        <input type="hidden" name="sourceId" value={roleId} />
-        <Button
-          type="submit"
-          variant="outline"
-          disabled={duplicatePending}
-        >
-          <Copy />
-          {duplicatePending ? "Duplicating…" : "Duplicate as custom role"}
-        </Button>
-      </form>
+  const pending = deletePending || duplicatePending;
 
-      {!isSystem && (
-        <form
-          action={deleteAction}
-          onSubmit={(event) => {
-            if (assignmentCount > 0) {
-              event.preventDefault();
-              toast.error(
-                `Revoke ${assignmentCount} active assignment${assignmentCount === 1 ? "" : "s"} before deleting.`,
-              );
-              return;
-            }
+  const items: OverflowMenuItem[] = [
+    {
+      key: "duplicate",
+      label: duplicatePending
+        ? "Duplicating…"
+        : "Duplicate as custom role",
+      disabled: pending,
+      onSelect: () => {
+        const formData = new FormData();
+        formData.set("sourceId", roleId);
+        startTransition(() => {
+          duplicateAction(formData);
+        });
+      },
+    },
+  ];
 
-            const confirmed = window.confirm(
-              `Delete custom role “${roleName}”? This cannot be undone.`,
-            );
+  if (!isSystem) {
+    items.push({
+      key: "delete",
+      label: deletePending ? "Deleting…" : "Delete role",
+      disabled: pending,
+      destructive: true,
+      separatorBefore: true,
+      onSelect: () => {
+        if (assignmentCount > 0) {
+          toast.error(
+            `Revoke ${assignmentCount} active assignment${assignmentCount === 1 ? "" : "s"} before deleting.`,
+          );
+          return;
+        }
 
-            if (!confirmed) {
-              event.preventDefault();
-            }
-          }}
-        >
-          <input type="hidden" name="id" value={roleId} />
-          <Button
-            type="submit"
-            variant="destructive"
-            disabled={deletePending}
-          >
-            <Trash2 />
-            {deletePending ? "Deleting…" : "Delete role"}
-          </Button>
-        </form>
-      )}
-    </div>
-  );
+        const confirmed = window.confirm(
+          `Delete custom role “${roleName}”? This cannot be undone.`,
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.set("id", roleId);
+        startTransition(() => {
+          deleteAction(formData);
+        });
+      },
+    });
+  }
+
+  return <OverflowMenu label="Role actions" items={items} />;
 }

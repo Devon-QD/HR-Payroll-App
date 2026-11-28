@@ -1,15 +1,13 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import type { PriorEmploymentExceptionsReport } from "@/src/modules/reports/data/get-prior-employment-exceptions-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -27,12 +25,10 @@ export function PriorEmploymentExceptionsReportView({
       title="Prior-employment verification exceptions"
       description={`Employees with unverified or missing prior-employer YTD for tax year ${data.taxYear}.`}
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink
-            href={reportPrintHref("/reports/payroll/prior-employment-exceptions")}
-          />
-          <ReportExportLinks href="/reports/payroll/prior-employment-exceptions/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/prior-employment-exceptions")}
+          exportHref="/reports/payroll/prior-employment-exceptions/export"
+        />
       }
     >
       <ReportSummaryGrid

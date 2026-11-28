@@ -1,21 +1,28 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { Save } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
+import { Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   createLeaveType,
   updateLeaveType,
   type LeaveTypeFormState,
 } from "@/src/modules/hr/actions/manage-leave-type";
 import type { LeaveTypeDetailRecord } from "@/src/modules/hr/data/get-leave-types";
+import {
+  inferLeaveTypeCategory,
+  LEAVE_TYPE_CATEGORY_OPTIONS,
+  type InferredLeaveTypeCategory,
+  isLeaveTypeCategory,
+} from "@/src/modules/hr/lib/infer-leave-type-category";
+import { leaveTypeUsesPipelineLabel } from "@/src/modules/hr/lib/leave-category-pipeline-api";
 
 const initialState: LeaveTypeFormState = {
   status: "idle",
@@ -44,6 +51,18 @@ function CheckboxField({
   );
 }
 
+function initialCategory(
+  leaveType?: LeaveTypeDetailRecord | null,
+): InferredLeaveTypeCategory {
+  if (leaveType?.category && isLeaveTypeCategory(leaveType.category)) {
+    return leaveType.category;
+  }
+  if (leaveType) {
+    return inferLeaveTypeCategory(leaveType.code, leaveType.name);
+  }
+  return "OTHER";
+}
+
 export function LeaveTypeForm({
   leaveType,
 }: {
@@ -51,6 +70,11 @@ export function LeaveTypeForm({
 }) {
   const action = leaveType ? updateLeaveType : createLeaveType;
   const [state, formAction, pending] = useActionState(action, initialState);
+  const [code, setCode] = useState(leaveType?.code ?? "");
+  const [name, setName] = useState(leaveType?.name ?? "");
+  const [category, setCategory] = useState<InferredLeaveTypeCategory>(
+    initialCategory(leaveType),
+  );
 
   useEffect(() => {
     if (state.status === "error") {
@@ -60,34 +84,25 @@ export function LeaveTypeForm({
 
   return (
     <form action={formAction}>
-      <PageShell>
-
+      <SettingsSectionChrome
+        title={leaveType ? "Edit leave type" : "New leave type"}
+        description="Configure leave categories, balance requirements, and document rules."
+        actions={
+          <FormPageActions
+            cancelHref={
+              leaveType
+                ? `/people/leave/types/${leaveType.id}`
+                : "/people/leave/types"
+            }
+          >
+            <Button type="submit" disabled={pending}>
+              <Save />
+              {pending ? "Saving…" : "Save"}
+            </Button>
+          </FormPageActions>
+        }
+      >
         {leaveType && <input type="hidden" name="id" value={leaveType.id} />}
-
-        <PeoplePageHeader
-          title={leaveType ? "Edit Leave Type" : "New Leave Type"}
-          description="Configure leave categories, balance requirements, and document rules."
-          backHref={
-            leaveType
-              ? `/people/leave/types/${leaveType.id}`
-              : "/people/leave/types"
-          }
-          backLabel={leaveType ? "Leave type" : "Leave types"}
-          actions={
-            <FormPageActions
-              cancelHref={
-                leaveType
-                  ? `/people/leave/types/${leaveType.id}`
-                  : "/people/leave/types"
-              }
-            >
-              <Button type="submit" disabled={pending}>
-                <Save />
-                {pending ? "Saving…" : "Save"}
-              </Button>
-            </FormPageActions>
-          }
-        />
 
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-2">
@@ -97,7 +112,8 @@ export function LeaveTypeForm({
             <Input
               id="code"
               name="code"
-              defaultValue={leaveType?.code ?? ""}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
               disabled={leaveType?.isSystem}
               required
             />
@@ -115,7 +131,8 @@ export function LeaveTypeForm({
             <Input
               id="name"
               name="name"
-              defaultValue={leaveType?.name ?? ""}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               required
             />
             {state.fieldErrors?.name && (
@@ -123,6 +140,57 @@ export function LeaveTypeForm({
                 {state.fieldErrors.name}
               </p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="category">
+              Category
+            </label>
+            <div className="flex gap-2">
+              <select
+                id="category"
+                name="category"
+                value={category}
+                onChange={(event) => {
+                  if (isLeaveTypeCategory(event.target.value)) {
+                    setCategory(event.target.value);
+                  }
+                }}
+                className="flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                required
+              >
+                {LEAVE_TYPE_CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                title="Suggest category from code and name"
+                onClick={() => {
+                  setCategory(inferLeaveTypeCategory(code, name));
+                }}
+              >
+                <Sparkles />
+                Suggest
+              </Button>
+            </div>
+            {state.fieldErrors?.category && (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.category}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {leaveTypeUsesPipelineLabel(category)}.{" "}
+              <Link
+                href="/people/leave/workflow"
+                className="font-medium underline underline-offset-2 hover:text-foreground"
+              >
+                Configure pipelines
+              </Link>
+            </p>
           </div>
 
           <div className="space-y-2 md:col-span-2">
@@ -251,7 +319,7 @@ export function LeaveTypeForm({
             defaultChecked={leaveType?.isActive ?? true}
           />
         </div>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }

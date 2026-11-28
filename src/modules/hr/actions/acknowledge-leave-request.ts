@@ -5,22 +5,30 @@ import { revalidatePath } from "next/cache";
 import {
   LeaveAcknowledgementStatus,
   LeaveApprovalStatus,
+  LeaveBalanceTransactionType,
   LeaveRequestStatus,
-  NotificationSeverity,
+  Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getLeaveWorkflowSettings } from "@/src/modules/hr/data/get-leave-workflow-settings";
+import { resolveLeaveCategoryPipelineStepAssignee } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import { resolveFinalApproverByPosition } from "@/src/modules/hr/data/resolve-leave-reporting-line";
+import { applyLeaveApprove } from "@/src/modules/hr/lib/leave-balance-math";
+import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import { resolveCategoryAcknowledgeTerminal } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 import {
   allAcknowledgementsComplete,
   canAcknowledgeLeaveRequest,
 } from "@/src/modules/hr/lib/leave-reporting-line";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
-import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import {
+  notifyLeavePipelineTerminalOutcome,
+  notifyLeaveStepAssignees,
+} from "@/src/modules/hr/services/notify-leave-pipeline-events";
 
 export type LeaveAcknowledgeFormState = {
   status: "idle" | "error" | "success";
@@ -54,7 +62,7 @@ export async function acknowledgeLeaveRequest(
   let user;
 
   try {
-    user = await requireCurrentUser();
+    user = await assertSession();
   } catch (error) {
     return {
       status: "error",
@@ -68,7 +76,7 @@ export async function acknowledgeLeaveRequest(
   const request = await prisma.leaveRequest.findUnique({
     where: { id: leaveRequestId },
     include: {
-      leaveType: { select: { name: true } },
+      leaveType: { select: { name: true, category: true } },
       employee: {
         select: {
           id: true,
@@ -109,6 +117,12 @@ export async function acknowledgeLeaveRequest(
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
   const workflow = await getLeaveWorkflowSettings(request.organizationId);
+  const pipelineSnapshot = parseLeaveCategoryPipelineSnapshot(
+    request.pipelineSnapshot,
+  );
+  const isCategoryAckPipeline = pipelineSnapshot?.kind === "ACKNOWLEDGE";
+  // Category ACK pipelines are always sequential.
+  const ackOrder = isCategoryAckPipeline ? "SEQUENTIAL" : workflow.ackOrder;
 
   const permission = canAcknowledgeLeaveRequest({
     acknowledgements: request.acknowledgements.map((item) => ({
@@ -117,7 +131,7 @@ export async function acknowledgeLeaveRequest(
       acknowledgerUserId: item.acknowledgerUserId,
     })),
     actorUserId: user.id,
-    ackOrder: workflow.ackOrder,
+    ackOrder,
     canManageLeave,
   });
 
@@ -157,9 +171,7 @@ export async function acknowledgeLeaveRequest(
   const now = new Date();
 
   try {
-    const advancedToApproval = await prisma.$transaction(async (transaction) => {
-      // Parallel acknowledgers must see each other's commits, otherwise both
-      // read "not complete" and the request never advances to approval.
+    const outcome = await prisma.$transaction(async (transaction) => {
       await lockAdvisoryXact(transaction, "leave-request", request.id);
       const ackResult = await transaction.leaveRequestAcknowledgement.updateMany(
         {
@@ -186,12 +198,123 @@ export async function acknowledgeLeaveRequest(
 
       const remaining = await transaction.leaveRequestAcknowledgement.findMany({
         where: { leaveRequestId: request.id },
-        select: { status: true },
+        select: { status: true, sequenceNumber: true, acknowledgerUserId: true },
+        orderBy: { sequenceNumber: "asc" },
       });
 
       const complete = allAcknowledgementsComplete(remaining);
 
+      if (complete && isCategoryAckPipeline) {
+        const terminal = resolveCategoryAcknowledgeTerminal();
+        const requestResult = await transaction.leaveRequest.updateMany({
+          where: {
+            id: request.id,
+            status: LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT,
+          },
+          data: {
+            status: LeaveRequestStatus.RECEIVED,
+            receivedAt: now,
+            finalDecisionByUserId: user.id,
+            finalDecisionComment: comment,
+          },
+        });
+
+        if (requestResult.count !== 1) {
+          throw new Error(
+            "This leave request is no longer awaiting acknowledgement.",
+          );
+        }
+
+        if (request.leaveBalanceId && terminal.applyBalance === "approve") {
+          const balance = await transaction.employeeLeaveBalance.findUnique({
+            where: { id: request.leaveBalanceId },
+            select: {
+              id: true,
+              reserved: true,
+              taken: true,
+              availableBalance: true,
+            },
+          });
+
+          if (!balance) {
+            throw new Error(
+              "The leave balance for this request no longer exists.",
+            );
+          }
+
+          const quantity = request.requestedQuantity.toString();
+          const snapshot = {
+            reserved: balance.reserved.toString(),
+            taken: balance.taken.toString(),
+            availableBalance: balance.availableBalance.toString(),
+          };
+          const next = applyLeaveApprove(snapshot, quantity);
+
+          const balanceResult =
+            await transaction.employeeLeaveBalance.updateMany({
+              where: {
+                id: balance.id,
+                reserved: balance.reserved,
+                taken: balance.taken,
+                availableBalance: balance.availableBalance,
+              },
+              data: {
+                reserved: new Prisma.Decimal(next.reserved),
+                taken: new Prisma.Decimal(next.taken),
+                availableBalance: new Prisma.Decimal(next.availableBalance),
+                lastCalculatedAt: now,
+              },
+            });
+
+          if (balanceResult.count !== 1) {
+            throw new Error(
+              "Leave balance changed concurrently. Refresh and try again.",
+            );
+          }
+
+          await transaction.leaveBalanceTransaction.create({
+            data: {
+              employeeId: request.employeeId,
+              contractId: request.contractId,
+              leaveTypeId: request.leaveTypeId,
+              leaveBalanceId: balance.id,
+              transactionType: LeaveBalanceTransactionType.LEAVE_TAKEN,
+              quantity: request.requestedQuantity,
+              balanceBefore: balance.availableBalance,
+              balanceAfter: new Prisma.Decimal(next.availableBalance),
+              effectiveDate: request.startDate,
+              referenceType: "LeaveRequest",
+              referenceId: request.id,
+              description: `Leave taken for received request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+              createdByUserId: user.id,
+            },
+          });
+        }
+
+        await transaction.auditEvent.create({
+          data: {
+            userId: user.id,
+            moduleKey: "hr",
+            action: "UPDATE",
+            entityType: "LeaveRequest",
+            entityId: request.id,
+            description: `Acknowledged leave request${leaveRequestAuditSuffix(request.requestNumber)}; marked received.`,
+            newValues: {
+              acknowledgementId: target.id,
+              sequenceNumber: target.sequenceNumber,
+              status: LeaveRequestStatus.RECEIVED,
+            },
+            ipAddress: metadata.ipAddress,
+            userAgent: metadata.userAgent,
+            clientHostName: metadata.clientHostName,
+          },
+        });
+
+        return { kind: "received" as const };
+      }
+
       if (complete) {
+        // Legacy ack-then-final workflow (no category pipeline snapshot).
         if (!workflow.finalApproverPositionId) {
           throw new Error(
             "Final approver position is not configured for this leave workflow.",
@@ -259,7 +382,7 @@ export async function acknowledgeLeaveRequest(
         });
 
         return {
-          complete: true as const,
+          kind: "legacy_final" as const,
           finalApprover,
         };
       }
@@ -283,85 +406,132 @@ export async function acknowledgeLeaveRequest(
         },
       });
 
-      return { complete: false as const, finalApprover: null };
+      const nextPending = remaining.find(
+        (item) =>
+          item.status === LeaveAcknowledgementStatus.PENDING &&
+          item.sequenceNumber > target.sequenceNumber,
+      );
+
+      return {
+        kind: "continue" as const,
+        nextSequence: nextPending?.sequenceNumber ?? null,
+        nextAcknowledgerUserId: nextPending?.acknowledgerUserId ?? null,
+      };
     });
 
-    if (advancedToApproval.complete && advancedToApproval.finalApprover) {
-      const finalApprover = advancedToApproval.finalApprover;
-
-      try {
-        await createSystemNotification({
-          title: "Leave ready for final approval",
-          message: `${request.employee.firstName} ${request.employee.lastName}'s ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) has been acknowledged and needs your approval.`,
-          severity: NotificationSeverity.INFORMATION,
-          moduleKey: "hr",
-          actionUrl: `/people/leave/${request.id}`,
-          relatedType: "LeaveRequest",
-          relatedId: request.id,
-          recipients: [
-            {
-              userId: finalApprover.userId!,
-              email: finalApprover.userEmail,
-              name: finalApprover.userName,
-              sendEmail: Boolean(finalApprover.userEmail),
-            },
-          ],
-          email: {
-            subject: `Final approval · ${request.requestNumber ?? "Leave request"}`,
-            actionLabel: "Review leave request",
+    if (outcome.kind === "received") {
+      await notifyLeavePipelineTerminalOutcome({
+        outcome: "RECEIVED",
+        leaveRequestId: request.id,
+        leaveTypeName: request.leaveType.name,
+        leaveTypeCategory: request.leaveType.category,
+        requestNumber: request.requestNumber,
+        startDate: request.startDate,
+        endDate: request.endDate,
+        chargeableDays: request.requestedQuantity.toString(),
+        leaveBalanceId: request.leaveBalanceId,
+        employeeUser: request.employee.user,
+      });
+    } else if (outcome.kind === "legacy_final") {
+      await notifyLeaveStepAssignees({
+        leaveRequestId: request.id,
+        organizationId: request.organizationId,
+        stepKind: "APPROVE",
+        employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
+        leaveTypeName: request.leaveType.name,
+        requestNumber: request.requestNumber,
+        startDate: request.startDate,
+        endDate: request.endDate,
+        chargeableDays: request.requestedQuantity.toString(),
+        recipients: [
+          {
+            userId: outcome.finalApprover.userId!,
+            email: outcome.finalApprover.userEmail,
+            name: outcome.finalApprover.userName,
+            sendEmail: Boolean(outcome.finalApprover.userEmail),
           },
-        });
-      } catch (notificationError) {
-        console.error(
-          "Leave acknowledgements complete but final approver notification failed:",
-          notificationError,
-        );
-      }
+        ],
+        excludeUserIds: [user.id],
+      });
+    } else if (outcome.nextSequence != null) {
+      const nextAck = request.acknowledgements.find(
+        (item) => item.sequenceNumber === outcome.nextSequence,
+      );
+      const nextStep =
+        pipelineSnapshot?.steps[(outcome.nextSequence ?? 1) - 1] ?? null;
 
-      const employeeUser = request.employee.user;
-
-      if (employeeUser?.isActive) {
-        try {
-          await createSystemNotification({
-            title: "Leave awaiting final approval",
-            message: `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) has been acknowledged and is awaiting final approval.`,
-            severity: NotificationSeverity.INFORMATION,
-            moduleKey: "hr",
-            actionUrl: `/people/leave/${request.id}`,
-            relatedType: "LeaveRequest",
-            relatedId: request.id,
-            recipients: [
-              {
-                userId: employeeUser.id,
-                email: employeeUser.email,
-                name: `${employeeUser.firstName} ${employeeUser.lastName}`,
-                sendEmail: Boolean(employeeUser.email),
-              },
-            ],
-            email: {
-              subject: `Awaiting approval · ${request.requestNumber ?? "Leave request"}`,
-              actionLabel: "View leave request",
+      let recipients: Array<{
+        userId: string;
+        email: string | null;
+        name: string | null;
+        sendEmail: boolean;
+      }> = nextAck?.acknowledgerUserId
+        ? [
+            {
+              userId: nextAck.acknowledgerUserId,
+              // Email/name hydrated inside notifyLeaveStepAssignees.
+              email: null,
+              name: null,
+              sendEmail: true,
             },
-          });
-        } catch (notificationError) {
-          console.error(
-            "Leave acknowledgements complete but employee notification failed:",
-            notificationError,
-          );
+          ]
+        : [];
+
+      if (
+        recipients.length === 0 &&
+        nextStep &&
+        nextStep.assigneeKind !== "CAPABILITY" &&
+        isCategoryAckPipeline
+      ) {
+        const resolved = await resolveLeaveCategoryPipelineStepAssignee({
+          employeeId: request.employeeId,
+          organizationId: request.organizationId,
+          step: nextStep,
+          sequenceNumber: outcome.nextSequence,
+        });
+        if (resolved.ok && resolved.assignee.userId) {
+          recipients = [
+            {
+              userId: resolved.assignee.userId,
+              email: resolved.assignee.userEmail,
+              name: resolved.assignee.userName,
+              sendEmail: Boolean(resolved.assignee.userEmail),
+            },
+          ];
         }
       }
+
+      await notifyLeaveStepAssignees({
+        leaveRequestId: request.id,
+        organizationId: request.organizationId,
+        stepKind: "ACKNOWLEDGE",
+        employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
+        leaveTypeName: request.leaveType.name,
+        requestNumber: request.requestNumber,
+        startDate: request.startDate,
+        endDate: request.endDate,
+        chargeableDays: request.requestedQuantity.toString(),
+        recipients,
+        // CAPABILITY (or unresolved person) → leave.manage / step capability pool.
+        fallbackCapabilityCode: nextStep?.capabilityCode ?? null,
+        excludeUserIds: [user.id],
+      });
     }
 
     revalidatePath("/people/leave");
     revalidatePath("/me/leave");
     revalidatePath(`/people/leave/${request.id}`);
+    revalidatePath("/people/leave/balances");
     revalidatePath("/notifications");
 
     return {
       status: "success",
-      message: advancedToApproval.complete
-        ? "Acknowledged. The request is now awaiting final approval."
-        : "Leave request acknowledged.",
+      message:
+        outcome.kind === "received"
+          ? "Acknowledged. The leave request has been marked received."
+          : outcome.kind === "legacy_final"
+            ? "Acknowledged. The request is now awaiting final approval."
+            : "Leave request acknowledged.",
     };
   } catch (error) {
     console.error("Unable to acknowledge leave request:", error);

@@ -10,6 +10,8 @@ type EmployeePayrollHistoryClient = Pick<
   | "employeeOpeningYtdBalance"
   | "employeeTaxYearAdjustment"
   | "employeeAnnualPayrollProjection"
+  | "employeePayrollStatutoryOverride"
+  | "employeeEarningTreatmentOverride"
   | "employeeTaxProfile"
   | "employeeBankAccount"
 >;
@@ -40,6 +42,8 @@ export async function deleteEmployeePayrollHistory(
   await client.employeeOpeningYtdBalance.deleteMany({ where });
   await client.employeeTaxYearAdjustment.deleteMany({ where });
   await client.employeeAnnualPayrollProjection.deleteMany({ where });
+  await client.employeePayrollStatutoryOverride.deleteMany({ where });
+  await client.employeeEarningTreatmentOverride.deleteMany({ where });
   await client.employeeTaxProfile.deleteMany({ where });
   await client.employeeBankAccount.deleteMany({ where });
 }

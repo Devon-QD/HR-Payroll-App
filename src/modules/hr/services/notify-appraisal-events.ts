@@ -106,7 +106,7 @@ export async function notifyAppraisalReviewed(input: {
       message: `Your performance appraisal has been reviewed by your supervisor and awaits acknowledgement.`,
       severity: NotificationSeverity.INFORMATION,
       moduleKey: "hr",
-      actionUrl: `/people/employees/${input.employeeId}/appraisals/${input.appraisalId}`,
+      actionUrl: `/me/appraisals/${input.appraisalId}`,
       relatedType: "PerformanceAppraisal",
       relatedId: input.appraisalId,
       recipients,

@@ -6,7 +6,7 @@ import { FileSignature, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   saveContractWorkflowSettings,
@@ -19,7 +19,6 @@ import {
   contractWorkflowRequiresFinalApprover,
   type ContractWorkflowMode,
 } from "@/src/modules/hr/lib/contract-workflow-settings";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 
 const initialState: ContractWorkflowFormState = {
   status: "idle",
@@ -52,15 +51,22 @@ export function ContractWorkflowSettingsForm({
   const needsFinal = contractWorkflowRequiresFinalApprover(mode);
 
   return (
-    <PageShell size="lg">
-      <PeoplePageHeader
-        title="Contract workflow"
-        description="Choose how employment contracts are approved and whether both employee and organization must accept before activation."
-        backHref="/contracts"
-        backLabel="Contract monitoring"
-      />
-
-      <form action={formAction} className="space-y-8">
+    <SettingsSectionChrome
+      title="Workflow"
+      description="Choose how employment contracts are approved and whether both employee and organization must accept before activation."
+      icon={FileSignature}
+      actions={
+        <Button type="submit" form="contract-workflow-settings-form" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : "Save settings"}
+        </Button>
+      }
+    >
+      <form
+        id="contract-workflow-settings-form"
+        action={formAction}
+        className="space-y-8"
+      >
         {state.status === "error" ? (
           <p className="text-sm text-destructive">{state.message}</p>
         ) : null}
@@ -146,15 +152,8 @@ export function ContractWorkflowSettingsForm({
             </span>
           </label>
         </section>
-
-        <div className="flex justify-end">
-          <Button type="submit" disabled={pending}>
-            <Save />
-            {pending ? "Saving…" : "Save settings"}
-          </Button>
-        </div>
       </form>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }
 

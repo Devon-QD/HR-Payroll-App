@@ -20,6 +20,7 @@ import {
 const CATEGORY_ORDER: ReportCategoryId[] = [
   "payroll",
   "people",
+  "assets",
   "administration",
 ];
 
@@ -27,6 +28,7 @@ function groupReports(reports: ReportDefinition[]) {
   const grouped: Record<ReportCategoryId, ReportDefinition[]> = {
     payroll: [],
     people: [],
+    assets: [],
     administration: [],
   };
 
@@ -49,15 +51,13 @@ export function ReportsHub({
     <PageShell size="lg">
       <PageHeader
         title="Reports"
-        description="Operational reports across payroll, people, and administration. Posted payroll totals use frozen payslip snapshots only."
+        description="Operational reports across payroll, people, assets, and administration. Posted payroll totals use frozen payslip snapshots only."
       />
 
       <HubPanel className="text-sm text-muted-foreground">
         <p>
-          Reports are grouped by area under{" "}
-          <code className="text-foreground">/reports/payroll/…</code> and{" "}
-          <code className="text-foreground">/reports/people/…</code>. Each report
-          supports CSV and styled XLSX download; audit export is on the
+          Browse reports by payroll, people, assets, or administration. Each
+          report supports CSV and styled XLSX download; audit export lives on the
           administration audit trail.
         </p>
       </HubPanel>

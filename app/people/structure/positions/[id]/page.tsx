@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import {
   BriefcaseBusiness,
   FileText,
-  Network,
-  Pencil,
   Plus,
   UserPlus,
   UsersRound,
@@ -13,9 +11,11 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
+  HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
   HubPanel,
@@ -57,55 +57,17 @@ export default async function PositionPage({
   return (
     <PageShell size="lg">
       <PeoplePageHeader
+        code={position.code || position.department.code || undefined}
         title={position.title}
-        description={`${position.department.name} position profile.`}
-        backHref="/people/structure"
-        backLabel="Organization"
+        section="Position"
+        description={`${position.department.name}${position.description ? ` · ${position.description}` : ""}`}
+        status={
+          <Badge variant={activeStateBadgeVariant(position.isActive)}>
+            {position.isActive ? "Active" : "Inactive"}
+          </Badge>
+        }
         actions={
           <>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={
-                <Link
-                  href={`/people/structure/positions/${position.id}/job-descriptions`}
-                />
-              }
-            >
-              <FileText />
-              Job descriptions
-            </Button>
-
-            {canManage ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={
-                  <Link
-                    href={`/people/structure/positions/${position.id}/reporting`}
-                  />
-                }
-              >
-                <Network />
-                Edit reporting line
-              </Button>
-            ) : null}
-
-            {canManage ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={
-                  <Link
-                    href={`/people/structure/positions/${position.id}/assignments/new`}
-                  />
-                }
-              >
-                <UserPlus />
-                Assign employee
-              </Button>
-            ) : null}
-
             {canManage ? (
               <Button
                 nativeButton={false}
@@ -119,53 +81,39 @@ export default async function PositionPage({
                 New job description
               </Button>
             ) : null}
-
-            {canManage ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={
-                  <Link
-                    href={`/people/structure/positions/${position.id}/edit`}
-                  />
-                }
-              >
-                <Pencil />
-                Edit position
-              </Button>
-            ) : null}
+            <OverflowMenu
+              label="Position actions"
+              items={[
+                {
+                  key: "job-descriptions",
+                  label: "Job descriptions",
+                  href: `/people/structure/positions/${position.id}/job-descriptions`,
+                },
+                ...(canManage
+                  ? [
+                      {
+                        key: "reporting",
+                        label: "Edit reporting line",
+                        href: `/people/structure/positions/${position.id}/reporting`,
+                      },
+                      {
+                        key: "assign",
+                        label: "Assign employee",
+                        href: `/people/structure/positions/${position.id}/assignments/new`,
+                      },
+                      {
+                        key: "edit",
+                        label: "Edit position",
+                        href: `/people/structure/positions/${position.id}/edit`,
+                        separatorBefore: true,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </>
         }
       />
-
-      <section>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <BriefcaseBusiness className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {position.title}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {position.code || "No code"}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {position.department.name}
-              </p>
-              <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
-                {position.description || "No description provided."}
-              </p>
-            </div>
-          </div>
-
-          <Badge variant={activeStateBadgeVariant(position.isActive)}>
-            {position.isActive ? "Active" : "Inactive"}
-          </Badge>
-        </div>
-      </section>
 
       <HubMetricGrid columns={4}>
         <HubMetricTile
@@ -224,10 +172,7 @@ export default async function PositionPage({
         </div>
 
         {position.employees.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No employees are assigned to this position yet. Use Assign employee
-            to place someone here.
-          </p>
+          <HubEmptyState message="No employees are assigned to this position yet. Use Assign employee to place someone here." />
         ) : (
           <div className="divide-y divide-border/70">
             {position.employees.map((employee) => (

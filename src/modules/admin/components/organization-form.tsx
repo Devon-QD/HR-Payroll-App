@@ -15,23 +15,23 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/src/components/layout/page-header";
-import {
-  FormPageActions,
-  PageActionsStart,
-} from "@/src/components/layout/page-actions";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { FormPageActions } from "@/src/components/layout/page-actions";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { BrandAccentField } from "@/src/components/settings/brand-accent-field";
+import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updateOrganization,
   type OrganizationFormState,
 } from "@/src/modules/admin/actions/update-organization";
 import type { OrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
-import { AdministrationNav } from "./administration-nav";
+import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 
 type OrganizationFormProps = {
   organization: OrganizationProfile;
   updatedAtLabel: string;
   canManageReporting?: boolean;
+  brandAccent?: string;
 };
 
 const initialState: OrganizationFormState = {
@@ -39,22 +39,12 @@ const initialState: OrganizationFormState = {
   message: "",
 };
 
-function FieldError({ message, id }: { message?: string; id: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <p id={id} className="mt-1 text-xs text-destructive">
-      {message}
-    </p>
-  );
-}
 
 export function OrganizationForm({
   organization,
   updatedAtLabel,
   canManageReporting = false,
+  brandAccent = DEFAULT_BRAND_ACCENT,
 }: OrganizationFormProps) {
   const [state, formAction, isPending] = useActionState(
     updateOrganization,
@@ -76,39 +66,33 @@ export function OrganizationForm({
   }, [state]);
 
   return (
-    <PageShell>
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Edit organization"
         description="Manage organization identity, contact information, regional defaults, operational status and reporting lines."
-        backHref="/administration/organization"
-        backLabel="Organization"
         actions={
           <>
-            {canManageReporting ? (
-              <PageActionsStart>
-                <Button
-                  nativeButton={false}
-                  variant="outline"
-                  render={
-                    <Link href="/administration/organization/reporting" />
-                  }
-                >
-                  <Network />
-                  Reporting lines
-                </Button>
-              </PageActionsStart>
-            ) : null}
             <FormPageActions cancelHref="/administration/organization">
               <Button type="submit" form="organization-profile-form" disabled={isPending}>
                 <SaveIcon />
                 {isPending ? "Saving…" : "Save changes"}
               </Button>
             </FormPageActions>
+            {canManageReporting ? (
+              <OverflowMenu
+                label="Organization form actions"
+                items={[
+                  {
+                    key: "reporting-lines",
+                    label: "Reporting lines",
+                    href: "/administration/organization/reporting",
+                  },
+                ]}
+              />
+            ) : null}
           </>
         }
-      />
+      >
+      
 
       <form
         key={`${organization.id}-v${organization.version}`}
@@ -152,9 +136,7 @@ export function OrganizationForm({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="name" className="text-sm font-medium">
-                Display name
-              </label>
+              <FieldLabel htmlFor="name">Display name</FieldLabel>
               <Input
                 id="name"
                 name="name"
@@ -165,13 +147,13 @@ export function OrganizationForm({
                 aria-invalid={Boolean(state.errors?.name)}
                 aria-describedby={state.errors?.name ? "name-error" : undefined}
               />
-              <FieldError id="name-error" message={state.errors?.name} />
+              {state.errors?.name ? (
+                <FieldError id="name-error">{state.errors?.name}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="code" className="text-sm font-medium">
-                Organization code
-              </label>
+              <FieldLabel htmlFor="code">Organization code</FieldLabel>
               <Input
                 id="code"
                 name="code"
@@ -182,13 +164,13 @@ export function OrganizationForm({
                 aria-invalid={Boolean(state.errors?.code)}
                 aria-describedby={state.errors?.code ? "code-error" : undefined}
               />
-              <FieldError id="code-error" message={state.errors?.code} />
+              {state.errors?.code ? (
+                <FieldError id="code-error">{state.errors?.code}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="legalName" className="text-sm font-medium">
-                Legal name
-              </label>
+              <FieldLabel htmlFor="legalName">Legal name</FieldLabel>
               <Input
                 id="legalName"
                 name="legalName"
@@ -200,16 +182,13 @@ export function OrganizationForm({
                   state.errors?.legalName ? "legal-name-error" : undefined
                 }
               />
-              <FieldError
-                id="legal-name-error"
-                message={state.errors?.legalName}
-              />
+              {state.errors?.legalName ? (
+                <FieldError id="legal-name-error">{state.errors?.legalName}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="shortName" className="text-sm font-medium">
-                Short name
-              </label>
+              <FieldLabel htmlFor="shortName">Short name</FieldLabel>
               <Input
                 id="shortName"
                 name="shortName"
@@ -222,12 +201,23 @@ export function OrganizationForm({
                   state.errors?.shortName ? "short-name-error" : undefined
                 }
               />
-              <FieldError
-                id="short-name-error"
-                message={state.errors?.shortName}
-              />
+              {state.errors?.shortName ? (
+                <FieldError id="short-name-error">{state.errors?.shortName}</FieldError>
+              ) : null}
             </div>
           </div>
+        </section>
+
+        <section aria-labelledby="brand-heading" className="border-t border-border pt-8">
+          <div className="mb-4 flex items-center gap-2">
+            <h2
+              id="brand-heading"
+              className="text-sm font-semibold tracking-wide uppercase"
+            >
+              Brand appearance
+            </h2>
+          </div>
+          <BrandAccentField initialHex={brandAccent} />
         </section>
 
         <section aria-labelledby="contact-heading">
@@ -243,9 +233,7 @@ export function OrganizationForm({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="email" className="text-sm font-medium">
-                General email
-              </label>
+              <FieldLabel htmlFor="email">General email</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -257,13 +245,13 @@ export function OrganizationForm({
                   state.errors?.email ? "email-error" : undefined
                 }
               />
-              <FieldError id="email-error" message={state.errors?.email} />
+              {state.errors?.email ? (
+                <FieldError id="email-error">{state.errors?.email}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="phone" className="text-sm font-medium">
-                Telephone
-              </label>
+              <FieldLabel htmlFor="phone">Telephone</FieldLabel>
               <Input
                 id="phone"
                 name="phone"
@@ -274,9 +262,7 @@ export function OrganizationForm({
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="website" className="text-sm font-medium">
-                Website
-              </label>
+              <FieldLabel htmlFor="website">Website</FieldLabel>
               <Input
                 id="website"
                 name="website"
@@ -289,7 +275,9 @@ export function OrganizationForm({
                   state.errors?.website ? "website-error" : undefined
                 }
               />
-              <FieldError id="website-error" message={state.errors?.website} />
+              {state.errors?.website ? (
+                <FieldError id="website-error">{state.errors?.website}</FieldError>
+              ) : null}
             </div>
           </div>
         </section>
@@ -304,9 +292,7 @@ export function OrganizationForm({
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label htmlFor="defaultTimeZone" className="text-sm font-medium">
-                Time zone
-              </label>
+              <FieldLabel htmlFor="defaultTimeZone">Time zone</FieldLabel>
               <select
                 id="defaultTimeZone"
                 name="defaultTimeZone"
@@ -321,16 +307,13 @@ export function OrganizationForm({
                 <option value="Europe/London">Europe/London</option>
                 <option value="UTC">UTC</option>
               </select>
-              <FieldError
-                id="timezone-error"
-                message={state.errors?.defaultTimeZone}
-              />
+              {state.errors?.defaultTimeZone ? (
+                <FieldError id="timezone-error">{state.errors?.defaultTimeZone}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="defaultCurrency" className="text-sm font-medium">
-                Currency
-              </label>
+              <FieldLabel htmlFor="defaultCurrency">Currency</FieldLabel>
               <select
                 id="defaultCurrency"
                 name="defaultCurrency"
@@ -343,16 +326,13 @@ export function OrganizationForm({
                 <option value="GBP">GBP — Pound Sterling</option>
                 <option value="EUR">EUR — Euro</option>
               </select>
-              <FieldError
-                id="currency-error"
-                message={state.errors?.defaultCurrency}
-              />
+              {state.errors?.defaultCurrency ? (
+                <FieldError id="currency-error">{state.errors?.defaultCurrency}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="defaultLanguage" className="text-sm font-medium">
-                Language
-              </label>
+              <FieldLabel htmlFor="defaultLanguage">Language</FieldLabel>
               <select
                 id="defaultLanguage"
                 name="defaultLanguage"
@@ -364,16 +344,13 @@ export function OrganizationForm({
                 <option value="es">Spanish</option>
                 <option value="fr">French</option>
               </select>
-              <FieldError
-                id="language-error"
-                message={state.errors?.defaultLanguage}
-              />
+              {state.errors?.defaultLanguage ? (
+                <FieldError id="language-error">{state.errors?.defaultLanguage}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="dateFormat" className="text-sm font-medium">
-                Date format
-              </label>
+              <FieldLabel htmlFor="dateFormat">Date format</FieldLabel>
               <select
                 id="dateFormat"
                 name="dateFormat"
@@ -384,16 +361,13 @@ export function OrganizationForm({
                 <option value="MM/dd/yyyy">MM/DD/YYYY</option>
                 <option value="yyyy-MM-dd">YYYY-MM-DD</option>
               </select>
-              <FieldError
-                id="date-format-error"
-                message={state.errors?.dateFormat}
-              />
+              {state.errors?.dateFormat ? (
+                <FieldError id="date-format-error">{state.errors?.dateFormat}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="firstDayOfWeek" className="text-sm font-medium">
-                First day of week
-              </label>
+              <FieldLabel htmlFor="firstDayOfWeek">First day of week</FieldLabel>
               <select
                 id="firstDayOfWeek"
                 name="firstDayOfWeek"
@@ -408,10 +382,9 @@ export function OrganizationForm({
                 <option value="5">Friday</option>
                 <option value="6">Saturday</option>
               </select>
-              <FieldError
-                id="first-day-error"
-                message={state.errors?.firstDayOfWeek}
-              />
+              {state.errors?.firstDayOfWeek ? (
+                <FieldError id="first-day-error">{state.errors?.firstDayOfWeek}</FieldError>
+              ) : null}
             </div>
           </div>
         </section>
@@ -426,9 +399,7 @@ export function OrganizationForm({
 
           <div className="grid gap-6 md:grid-cols-2">
             <div>
-              <label htmlFor="status" className="text-sm font-medium">
-                Organization status
-              </label>
+              <FieldLabel htmlFor="status">Organization status</FieldLabel>
               <select
                 id="status"
                 name="status"
@@ -441,7 +412,9 @@ export function OrganizationForm({
                 <option value="INACTIVE">Inactive</option>
                 <option value="ARCHIVED">Archived</option>
               </select>
-              <FieldError id="status-error" message={state.errors?.status} />
+              {state.errors?.status ? (
+                <FieldError id="status-error">{state.errors?.status}</FieldError>
+              ) : null}
             </div>
 
             <div className="flex items-start gap-3 pt-1 md:pt-7">
@@ -453,13 +426,11 @@ export function OrganizationForm({
                 className="mt-0.5 size-4"
               />
               <div>
-                <label htmlFor="isActive" className="text-sm font-medium">
-                  Organization is active
-                </label>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <FieldLabel htmlFor="isActive">Organization is active</FieldLabel>
+                <FieldHint className="mt-1">
                   Inactive Organizations should not permit normal operational
                   transactions.
-                </p>
+                </FieldHint>
               </div>
             </div>
           </div>
@@ -516,6 +487,6 @@ export function OrganizationForm({
           )}
         </div>
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

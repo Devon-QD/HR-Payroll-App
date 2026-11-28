@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 
 function formatDate(value: Date): string {
   return value.toISOString().slice(0, 10);
@@ -14,6 +15,7 @@ function serializeRequest(request: {
   startDate: Date;
   endDate: Date;
   requestedQuantity: { toString(): string };
+  leaveBalanceId?: string | null;
   reason: string | null;
   employeeComment: string | null;
   status: string;
@@ -27,6 +29,7 @@ function serializeRequest(request: {
   leaveType: {
     code: string;
     name: string;
+    category: string;
     colour: string | null;
   };
   contract: {
@@ -76,7 +79,7 @@ function serializeRequest(request: {
     acknowledgerUserId: string | null;
     position: {
       title: string;
-    };
+    } | null;
     acknowledgerUser: {
       firstName: string;
       lastName: string;
@@ -87,6 +90,7 @@ function serializeRequest(request: {
       lastName: string;
     } | null;
   }[];
+  receivedAt?: Date | null;
 }) {
   return {
     id: request.id,
@@ -94,11 +98,13 @@ function serializeRequest(request: {
     startDate: formatDate(request.startDate),
     endDate: formatDate(request.endDate),
     requestedQuantity: request.requestedQuantity.toString(),
+    leaveBalanceId: request.leaveBalanceId ?? null,
     reason: request.reason,
     employeeComment: request.employeeComment,
     status: request.status,
     submittedAt: request.submittedAt?.toISOString() ?? null,
     approvedAt: request.approvedAt?.toISOString() ?? null,
+    receivedAt: request.receivedAt?.toISOString() ?? null,
     rejectedAt: request.rejectedAt?.toISOString() ?? null,
     cancelledAt: request.cancelledAt?.toISOString() ?? null,
     withdrawnAt: request.withdrawnAt?.toISOString() ?? null,
@@ -106,7 +112,13 @@ function serializeRequest(request: {
     createdAt: request.createdAt.toISOString(),
     leaveTypeCode: request.leaveType.code,
     leaveTypeName: request.leaveType.name,
-    leaveTypeColour: request.leaveType.colour,
+    leaveTypeCategory: request.leaveType.category,
+    leaveTypeColour: resolveLeaveDisplayColour({
+      leaveTypeCategory: request.leaveType.category,
+      leaveTypeColour: request.leaveType.colour,
+      leaveTypeCode: request.leaveType.code,
+      leaveTypeName: request.leaveType.name,
+    }),
     contractNumber: request.contract.contractNumber,
     positionTitle:
       resolveEmployeePositionTitle({
@@ -141,7 +153,7 @@ function serializeRequest(request: {
       acknowledgedAt: item.acknowledgedAt?.toISOString() ?? null,
       comment: item.comment,
       acknowledgerUserId: item.acknowledgerUserId,
-      positionTitle: item.position.title,
+      positionTitle: item.position?.title ?? null,
       acknowledgerName: item.acknowledgerUser
         ? `${item.acknowledgerUser.firstName} ${item.acknowledgerUser.lastName}`
         : item.acknowledgerEmployee
@@ -158,11 +170,13 @@ const requestSelect = {
   startDate: true,
   endDate: true,
   requestedQuantity: true,
+  leaveBalanceId: true,
   reason: true,
   employeeComment: true,
   status: true,
   submittedAt: true,
   approvedAt: true,
+  receivedAt: true,
   rejectedAt: true,
   cancelledAt: true,
   withdrawnAt: true,
@@ -172,6 +186,7 @@ const requestSelect = {
     select: {
       code: true,
       name: true,
+      category: true,
       colour: true,
     },
   },
@@ -283,6 +298,7 @@ const listRequestSelect = {
   status: true,
   submittedAt: true,
   approvedAt: true,
+  receivedAt: true,
   rejectedAt: true,
   cancelledAt: true,
   withdrawnAt: true,
@@ -292,6 +308,7 @@ const listRequestSelect = {
     select: {
       code: true,
       name: true,
+      category: true,
       colour: true,
     },
   },
@@ -655,6 +672,8 @@ export async function getLeaveWorkspace(options?: {
         leaveType: {
           select: {
             name: true,
+            code: true,
+            category: true,
             colour: true,
           },
         },
@@ -693,7 +712,13 @@ export async function getLeaveWorkspace(options?: {
     startDate: formatDate(request.startDate),
     endDate: formatDate(request.endDate),
     leaveTypeName: request.leaveType.name,
-    leaveTypeColour: request.leaveType.colour,
+    leaveTypeCategory: request.leaveType.category,
+    leaveTypeColour: resolveLeaveDisplayColour({
+      leaveTypeCategory: request.leaveType.category,
+      leaveTypeColour: request.leaveType.colour,
+      leaveTypeCode: request.leaveType.code,
+      leaveTypeName: request.leaveType.name,
+    }),
     employeeId: request.employee.id,
     employeeNumber: request.employee.employeeNumber,
     employeeName: `${request.employee.preferredName ?? request.employee.firstName} ${request.employee.lastName}`,
@@ -879,6 +904,8 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     canWithdraw: isOwner && awaitingDecision,
     canCancel:
       isOwner && request.status === "APPROVED" && leaveStartUtc > todayUtc,
+    /** Admin hard-delete (leave.manage) — restores balance when still consumed. */
+    canDelete: canManageLeave,
     isOwner,
   };
 }

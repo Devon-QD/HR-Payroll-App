@@ -1,0 +1,192 @@
+/*
+ * AppHeader profile avatar — frosted floating square, role-tinted.
+ * Role → hue map: src/config/profile-badge.ts
+ * Matches .nx-btn / sidebar frost + --elevation-btn-float.
+ *
+ * Bold modern fills: saturated mid-hues at high translucency
+ * (~84% light / ~62% dark) so frost stays visible without neon/glow.
+ */
+
+.nx-btn.nx-profile-badge {
+  --profile-badge-hue: #0d9488;
+  --profile-badge-ink: #134e4a;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+  /* !important: beat ghost variant hover/aria-expanded Tailwind washes */
+  color: var(--profile-badge-ink) !important;
+  border: 1px solid
+    color-mix(in srgb, var(--profile-badge-hue) 52%, transparent) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--profile-badge-hue) 84%,
+    transparent
+  ) !important;
+  backdrop-filter: blur(20px) saturate(1.22) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.22) !important;
+  box-shadow: var(--elevation-btn-float) !important;
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease);
+}
+
+.nx-btn.nx-profile-badge:hover,
+.nx-btn.nx-profile-badge[data-popup-open],
+.nx-btn.nx-profile-badge[aria-expanded="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--profile-badge-hue) 92%,
+    transparent
+  ) !important;
+  border-color: color-mix(in srgb, var(--profile-badge-hue) 64%, transparent) !important;
+  box-shadow: var(--elevation-float-hover), var(--elevation-btn-float) !important;
+  color: var(--profile-badge-ink) !important;
+}
+
+.dark .nx-btn.nx-profile-badge {
+  --profile-badge-ink: #fafafa;
+  background-color: color-mix(
+    in srgb,
+    var(--profile-badge-hue) 62%,
+    transparent
+  ) !important;
+  border-color: color-mix(in srgb, var(--profile-badge-hue) 55%, white 14%) !important;
+}
+
+.dark .nx-btn.nx-profile-badge:hover,
+.dark .nx-btn.nx-profile-badge[data-popup-open],
+.dark .nx-btn.nx-profile-badge[aria-expanded="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--profile-badge-hue) 74%,
+    transparent
+  ) !important;
+  border-color: color-mix(in srgb, var(--profile-badge-hue) 65%, white 18%) !important;
+}
+
+/* Initials inherit ink; kill default Avatar primary wash + edge ring. */
+.nx-btn.nx-profile-badge [data-slot="avatar"] {
+  width: 100%;
+  height: 100%;
+}
+
+.nx-btn.nx-profile-badge [data-slot="avatar"]::after {
+  border-color: transparent;
+  mix-blend-mode: normal;
+}
+
+.nx-btn.nx-profile-badge [data-slot="avatar-fallback"] {
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nx-btn.nx-profile-badge {
+    background-color: var(--profile-badge-hue);
+    color: #ffffff;
+  }
+
+  .dark .nx-btn.nx-profile-badge {
+    color: #fafafa;
+  }
+}
+
+/* —— Role hues (seeded Role.code) — bold modern mid-tones —— */
+.nx-btn.nx-profile-badge[data-role="SYSTEM_ADMINISTRATOR"] {
+  --profile-badge-hue: #0d9488;
+  --profile-badge-ink: #134e4a;
+}
+.dark .nx-btn.nx-profile-badge[data-role="SYSTEM_ADMINISTRATOR"] {
+  --profile-badge-ink: #ccfbf1;
+}
+
+.nx-btn.nx-profile-badge[data-role="HR_PAYROLL_ADMINISTRATOR"] {
+  --profile-badge-hue: #6366f1;
+  --profile-badge-ink: #1e1b4b;
+}
+.dark .nx-btn.nx-profile-badge[data-role="HR_PAYROLL_ADMINISTRATOR"] {
+  --profile-badge-ink: #e0e7ff;
+}
+
+.nx-btn.nx-profile-badge[data-role="HR_ADMINISTRATOR"] {
+  --profile-badge-hue: #3b82f6;
+  --profile-badge-ink: #1e3a8a;
+}
+.dark .nx-btn.nx-profile-badge[data-role="HR_ADMINISTRATOR"] {
+  --profile-badge-ink: #dbeafe;
+}
+
+.nx-btn.nx-profile-badge[data-role="PAYROLL_OFFICER"] {
+  --profile-badge-hue: #10b981;
+  --profile-badge-ink: #064e3b;
+}
+.dark .nx-btn.nx-profile-badge[data-role="PAYROLL_OFFICER"] {
+  --profile-badge-ink: #d1fae5;
+}
+
+.nx-btn.nx-profile-badge[data-role="BANK_EXPORT_OFFICER"] {
+  --profile-badge-hue: #f59e0b;
+  --profile-badge-ink: #78350f;
+}
+.dark .nx-btn.nx-profile-badge[data-role="BANK_EXPORT_OFFICER"] {
+  --profile-badge-ink: #fef3c7;
+}
+
+.nx-btn.nx-profile-badge[data-role="PAYROLL_CLERK"] {
+  --profile-badge-hue: #22c55e;
+  --profile-badge-ink: #14532d;
+}
+.dark .nx-btn.nx-profile-badge[data-role="PAYROLL_CLERK"] {
+  --profile-badge-ink: #dcfce7;
+}
+
+.nx-btn.nx-profile-badge[data-role="HR_LEAVE_OFFICER"] {
+  --profile-badge-hue: #f43f5e;
+  --profile-badge-ink: #881337;
+}
+.dark .nx-btn.nx-profile-badge[data-role="HR_LEAVE_OFFICER"] {
+  --profile-badge-ink: #ffe4e6;
+}
+
+.nx-btn.nx-profile-badge[data-role="HR_CLERK"] {
+  --profile-badge-hue: #0ea5e9;
+  --profile-badge-ink: #0c4a6e;
+}
+.dark .nx-btn.nx-profile-badge[data-role="HR_CLERK"] {
+  --profile-badge-ink: #e0f2fe;
+}
+
+.nx-btn.nx-profile-badge[data-role="LEAVE_APPROVER"] {
+  --profile-badge-hue: #ec4899;
+  --profile-badge-ink: #831843;
+}
+.dark .nx-btn.nx-profile-badge[data-role="LEAVE_APPROVER"] {
+  --profile-badge-ink: #fce7f3;
+}
+
+.nx-btn.nx-profile-badge[data-role="BOARD"] {
+  --profile-badge-hue: #8b5cf6;
+  --profile-badge-ink: #4c1d95;
+}
+.dark .nx-btn.nx-profile-badge[data-role="BOARD"] {
+  --profile-badge-ink: #ede9fe;
+}
+
+.nx-btn.nx-profile-badge[data-role="EMPLOYEE"] {
+  --profile-badge-hue: #a855f7;
+  --profile-badge-ink: #581c87;
+}
+.dark .nx-btn.nx-profile-badge[data-role="EMPLOYEE"] {
+  --profile-badge-ink: #f3e8ff;
+}
+
+.nx-btn.nx-profile-badge[data-role="DEFAULT"] {
+  --profile-badge-hue: #0d9488;
+  --profile-badge-ink: #134e4a;
+}
+.dark .nx-btn.nx-profile-badge[data-role="DEFAULT"] {
+  --profile-badge-ink: #ccfbf1;
+}

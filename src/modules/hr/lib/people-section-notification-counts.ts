@@ -7,10 +7,12 @@ export const PEOPLE_SECTION_MENU_HREFS = [
   "/people",
   "/people/lifecycle",
   "/people/documents",
+  "/people/team",
   "/people/team-documents",
   "/people/leave",
   "/people/leave/holidays",
   "/people/leave/balances",
+  "/people/leave/calendar",
   "/people/leave/workflow",
   "/people/leave/types",
   "/people/structure",
@@ -97,6 +99,10 @@ export function mapActionUrlToPeopleSectionHref(
     return "/people/team-documents";
   }
 
+  if (path === "/people/team" || path.startsWith("/people/team/")) {
+    return "/people/team";
+  }
+
   if (
     path === "/people/leave/holidays" ||
     path.startsWith("/people/leave/holidays/")
@@ -115,6 +121,7 @@ export function mapActionUrlToPeopleSectionHref(
     path === "/people/leave/workflow" ||
     path.startsWith("/people/leave/workflow/")
   ) {
+    // Profiles live under workflow; keep notification mapping on workflow hub.
     return "/people/leave/workflow";
   }
 
@@ -151,7 +158,7 @@ export function mapActionUrlToPeopleSectionHref(
     return "/people/documents";
   }
 
-  // Other employee profile deep links (e.g. contracts) → Employees.
+  // Other employee profile deep links (e.g. contracts) → People directory.
   if (path === "/people" || path.startsWith("/people/employees")) {
     return "/people";
   }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { getOrgLifecycleQueuePageData } from "@/src/modules/hr/data/get-org-lifecycle-queue-page";
@@ -29,9 +30,7 @@ export default async function PeopleLifecycleQueuePage() {
       />
 
       {data.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No open hire or exit cases right now.
-        </p>
+        <HubEmptyState message="No open hire or exit cases right now." />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -61,7 +60,7 @@ export default async function PeopleLifecycleQueuePage() {
                   </td>
                   <td className="py-3 pr-3">
                     <Link
-                      href={`/people/employees/${item.employeeId}#lifecycle`}
+                      href={`/people/employees/${item.employeeId}/lifecycle`}
                       className="font-medium underline-offset-4 hover:underline"
                     >
                       {item.employeeNumber} — {item.employeeName}

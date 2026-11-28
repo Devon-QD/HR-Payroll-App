@@ -6,11 +6,10 @@ import {
   ListSearchFilters,
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { BOARD_MEMBER_UI } from "@/src/modules/hr/lib/workforce-category";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
@@ -21,7 +20,6 @@ import type {
   PayrollSalariesFilters,
   PayrollSalaryRow,
 } from "@/src/modules/payroll/lib/payroll-salaries-types";
-import { PayrollNav } from "./payroll-nav";
 
 function label(value: string): string {
   return value
@@ -121,16 +119,7 @@ export function PayrollSalariesDirectory({
   }
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
-        title="Salaries"
-        description="Current contract pay for active employees, board members, and other payees. Filter by payee group to match how pay runs are split. Master pay data — not posted payroll history."
-        backHref="/payroll"
-        backLabel="Payroll"
-      />
-
+    <>
       <ListSearchFilters
         basePath="/payroll/salaries"
         clearHref="/payroll/salaries"
@@ -230,22 +219,26 @@ export function PayrollSalariesDirectory({
                           Total base pay
                           {hasMixedCurrencies ? ` (${total.currency})` : ""}
                         </p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums">
-                          {formatMoney(total.baseSalary, {
-                            currency: total.currency,
-                          })}
-                        </p>
+                        <div className="mt-1.5">
+                          <MoneyAmount
+                            value={total.baseSalary}
+                            currency={total.currency}
+                            size="card"
+                          />
+                        </div>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">
                           Total allowances
                           {hasMixedCurrencies ? ` (${total.currency})` : ""}
                         </p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums">
-                          {formatMoney(total.monthlyAllowances, {
-                            currency: total.currency,
-                          })}
-                        </p>
+                        <div className="mt-1.5">
+                          <MoneyAmount
+                            value={total.monthlyAllowances}
+                            currency={total.currency}
+                            size="card"
+                          />
+                        </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           / month
                         </p>
@@ -255,21 +248,25 @@ export function PayrollSalariesDirectory({
                           Total gross pay
                           {hasMixedCurrencies ? ` (${total.currency})` : ""}
                         </p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums">
-                          {formatMoney(total.grossPay, {
-                            currency: total.currency,
-                          })}
-                        </p>
+                        <div className="mt-1.5">
+                          <MoneyAmount
+                            value={total.grossPay}
+                            currency={total.currency}
+                            size="card"
+                          />
+                        </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {data.coveragePeriodLabel
                             ? `est. ${data.coveragePeriodLabel}`
                             : "/ month"}
                         </p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums">
-                          {formatMoney(total.taxablePay, {
-                            currency: total.currency,
-                          })}
-                        </p>
+                        <div className="mt-1.5">
+                          <MoneyAmount
+                            value={total.taxablePay}
+                            currency={total.currency}
+                            size="card"
+                          />
+                        </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           / month
                         </p>
@@ -386,24 +383,36 @@ export function PayrollSalariesDirectory({
                       <p className="text-xs text-muted-foreground md:hidden">
                         Base pay
                       </p>
-                      <p className="mt-1 text-sm font-medium tabular-nums md:mt-0">
-                        {row.baseSalary != null
-                          ? formatMoney(row.baseSalary, { currency })
-                          : "—"}
-                      </p>
+                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                        {row.baseSalary != null ? (
+                          <MoneyAmount
+                            value={row.baseSalary}
+                            currency={currency}
+                            size="sm"
+                            align="end"
+                          />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="md:text-right">
                       <p className="text-xs text-muted-foreground md:hidden">
                         Allowances
                       </p>
-                      <p className="mt-1 text-sm font-medium tabular-nums md:mt-0">
-                        {row.monthlyAllowances != null
-                          ? formatMoney(row.monthlyAllowances, {
-                              currency,
-                            })
-                          : "—"}
-                      </p>
+                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                        {row.monthlyAllowances != null ? (
+                          <MoneyAmount
+                            value={row.monthlyAllowances}
+                            currency={currency}
+                            size="sm"
+                            align="end"
+                          />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         {data.coveragePeriodLabel
                           ? `est. ${data.coveragePeriodLabel}`
@@ -415,13 +424,18 @@ export function PayrollSalariesDirectory({
                       <p className="text-xs text-muted-foreground md:hidden">
                         Gross pay
                       </p>
-                      <p className="mt-1 text-sm font-medium tabular-nums md:mt-0">
-                        {row.grossPay != null
-                          ? formatMoney(row.grossPay, {
-                              currency,
-                            })
-                          : "—"}
-                      </p>
+                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                        {row.grossPay != null ? (
+                          <MoneyAmount
+                            value={row.grossPay}
+                            currency={currency}
+                            size="sm"
+                            align="end"
+                          />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         {data.coveragePeriodLabel
                           ? `est. ${data.coveragePeriodLabel}`
@@ -433,13 +447,18 @@ export function PayrollSalariesDirectory({
                       <p className="text-xs text-muted-foreground md:hidden">
                         Taxable pay
                       </p>
-                      <p className="mt-1 text-sm font-medium tabular-nums md:mt-0">
-                        {row.monthlyTaxableEarnings != null
-                          ? formatMoney(row.monthlyTaxableEarnings, {
-                              currency,
-                            })
-                          : "—"}
-                      </p>
+                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                        {row.monthlyTaxableEarnings != null ? (
+                          <MoneyAmount
+                            value={row.monthlyTaxableEarnings}
+                            currency={currency}
+                            size="sm"
+                            align="end"
+                          />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         {data.coveragePeriodLabel
                           ? `est. ${data.coveragePeriodLabel}`
@@ -447,21 +466,27 @@ export function PayrollSalariesDirectory({
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                      <Link
-                        href={payslipHref}
-                        className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                      >
-                        View payslip
-                      </Link>
-                      {canManage ? (
-                        <Link
-                          href={setupHref}
-                          className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                        >
-                          Setup
-                        </Link>
-                      ) : null}
+                    <div className="flex items-center justify-end">
+                      <OverflowMenu
+                        label={`Actions for ${row.displayName}`}
+                        testId={`salary-row-${row.employeeId}`}
+                        items={[
+                          {
+                            key: "payslip",
+                            label: "View payslip",
+                            href: payslipHref,
+                          },
+                          ...(canManage
+                            ? [
+                                {
+                                  key: "setup",
+                                  label: "Setup",
+                                  href: setupHref,
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                     </div>
                   </div>
                 );
@@ -470,6 +495,6 @@ export function PayrollSalariesDirectory({
           </>
         )}
       </section>
-    </PageShell>
+    </>
   );
 }

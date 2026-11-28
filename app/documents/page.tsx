@@ -1,17 +1,8 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { ModulePlaceholder } from "@/src/components/layout/module-placeholder";
-
-export const metadata: Metadata = {
-  title: "Documents",
-};
-
+/**
+ * Orphan hub path — documents live under People.
+ */
 export default function DocumentsPage() {
-  return (
-    <ModulePlaceholder
-      title="Documents"
-      moduleName="HR"
-      description="Policy packs, employee files, and retention controls will live in this workspace."
-    />
-  );
+  redirect("/people/documents");
 }

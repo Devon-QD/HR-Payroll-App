@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Save, Send } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -97,6 +98,7 @@ export function CorrespondenceForm({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [templateId, setTemplateId] = useState(initial?.templateId ?? "");
+  const saveDraftSubmitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -139,6 +141,17 @@ export function CorrespondenceForm({
       {templateId ? (
         <input type="hidden" name="templateId" value={templateId} />
       ) : null}
+      {mode === "create" ? (
+        <button
+          ref={saveDraftSubmitRef}
+          type="submit"
+          name="issueNow"
+          value="false"
+          className="hidden"
+          tabIndex={-1}
+          aria-hidden
+        />
+      ) : null}
 
       <PageShell>
         <PeoplePageHeader
@@ -153,22 +166,25 @@ export function CorrespondenceForm({
                   <Button
                     type="submit"
                     name="issueNow"
-                    value="false"
-                    variant="outline"
-                    disabled={pending}
-                  >
-                    <Save />
-                    {pending ? "Saving…" : "Save draft"}
-                  </Button>
-                  <Button
-                    type="submit"
-                    name="issueNow"
                     value="true"
                     disabled={pending}
                   >
                     <Send />
                     {pending ? "Issuing…" : "Save & issue"}
                   </Button>
+                  <OverflowMenu
+                    label="Correspondence form actions"
+                    items={[
+                      {
+                        key: "save-draft",
+                        label: pending ? "Saving…" : "Save draft",
+                        disabled: pending,
+                        onSelect: () => {
+                          saveDraftSubmitRef.current?.click();
+                        },
+                      },
+                    ]}
+                  />
                 </>
               ) : (
                 <Button type="submit" disabled={pending}>

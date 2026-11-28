@@ -11,6 +11,9 @@ import { resolveMeSectionIcon } from "@/src/modules/hr/lib/me-section-nav";
 type MePageHeaderProps = {
   title: string;
   description?: string;
+  code?: string;
+  section?: string;
+  status?: ReactNode;
   backHref?: string;
   backLabel?: string;
   /**
@@ -21,6 +24,8 @@ type MePageHeaderProps = {
   icon?: LucideIcon | null;
   /** Optional badge beside the title (e.g. position). */
   badge?: ReactNode;
+  /** Initials string or custom avatar node for identity rows. */
+  avatar?: ReactNode | string;
   /**
    * Optional role/identity wash on the full header band (e.g. employee
    * leadership gradient).
@@ -37,17 +42,22 @@ type MePageHeaderProps = {
 export function MePageHeader({
   title,
   description,
+  code,
+  section,
+  status,
   backHref,
   backLabel,
   icon,
   badge,
+  avatar,
   titleAccentClassName,
   actions,
   className,
 }: MePageHeaderProps) {
   const pathname = usePathname();
+  const useIdentityRow = Boolean(code || section);
   const resolvedIcon =
-    icon === null
+    useIdentityRow || icon === null
       ? undefined
       : (icon ?? resolveMeSectionIcon(pathname) ?? undefined);
 
@@ -55,10 +65,14 @@ export function MePageHeader({
     <PageHeader
       title={title}
       description={description}
+      code={code}
+      section={section}
+      status={status}
       backHref={backHref}
       backLabel={backLabel}
       icon={resolvedIcon}
       badge={badge}
+      avatar={avatar}
       titleAccentClassName={titleAccentClassName}
       className={className}
       actions={

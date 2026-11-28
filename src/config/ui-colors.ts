@@ -30,6 +30,10 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
  * `SectionHeading` / `EntityTitle` / `FieldLabel` components.
  *
  * Elevation — see `src/config/ui-elevation.ts`.
+ *
+ * Profile avatar (AppHeader) — bold role-tinted frost badge; see
+ * `src/config/profile-badge.ts` + `components/ui/nx-profile-badge.css`.
+ * Square icon/count chips — `components/ui/nx-icon-badge.css`.
  */
 export const UI_COLOR_CONVENTIONS = {
   button: {
@@ -56,6 +60,7 @@ export const UI_COLOR_CONVENTIONS = {
 export function leaveStatusBadgeVariant(status: string): BadgeVariant {
   switch (status) {
     case "APPROVED":
+    case "RECEIVED":
     case "ACKNOWLEDGED":
       return "success";
     case "REJECTED":

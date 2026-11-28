@@ -57,6 +57,8 @@ const REFERENCE_FIELD_TYPES: Record<string, string> = {
   businessUnitId: "BusinessUnit",
   locationId: "Location",
   leaveTypeId: "LeaveType",
+  leaveWorkflowProfileId: "LeaveWorkflowProfile",
+  defaultLeaveWorkflowProfileId: "LeaveWorkflowProfile",
   contractId: "EmploymentContract",
   payRunId: "PayRun",
   sourcePayRunId: "PayRun",
@@ -105,6 +107,7 @@ export async function resolveAuditLabels(input: {
     businessUnits,
     locations,
     leaveTypes,
+    leaveWorkflowProfiles,
     leaveRequests,
     contracts,
     payRuns,
@@ -182,6 +185,12 @@ export async function resolveAuditLabels(input: {
       ? prisma.leaveType.findMany({
           where: { id: { in: ids("LeaveType") } },
           select: { id: true, name: true, code: true },
+        })
+      : Promise.resolve([]),
+    ids("LeaveWorkflowProfile").length
+      ? prisma.leaveWorkflowProfile.findMany({
+          where: { id: { in: ids("LeaveWorkflowProfile") } },
+          select: { id: true, name: true },
         })
       : Promise.resolve([]),
     ids("LeaveRequest").length
@@ -382,6 +391,9 @@ export async function resolveAuditLabels(input: {
   }
   for (const row of leaveTypes) {
     labels.set(row.id, row.name || row.code);
+  }
+  for (const row of leaveWorkflowProfiles) {
+    labels.set(row.id, row.name);
   }
   for (const row of leaveRequests) {
     labels.set(

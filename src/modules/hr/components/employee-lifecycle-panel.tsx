@@ -187,6 +187,9 @@ export function EmployeeLifecyclePanel({
   offboarding,
   activatableContractId = null,
   currentContractId = null,
+  openCustodyCount = 0,
+  defaultStartDate = null,
+  startDateFromContract = false,
 }: {
   employeeId: string;
   canManage: boolean;
@@ -194,6 +197,11 @@ export function EmployeeLifecyclePanel({
   offboarding: CaseRow[];
   activatableContractId?: string | null;
   currentContractId?: string | null;
+  /** Open assigned assets — hard-blocks RETURN_ASSETS mark-done when > 0. */
+  openCustodyCount?: number;
+  /** Prefills onboarding start — contract start SoT, else hire date. */
+  defaultStartDate?: string | null;
+  startDateFromContract?: boolean;
 }) {
   const [startOnState, startOnAction, startOnPending] = useActionState(
     startEmployeeOnboarding,
@@ -295,8 +303,16 @@ export function EmployeeLifecyclePanel({
           <form action={startOnAction} className="flex flex-wrap items-end gap-2">
             <input type="hidden" name="employeeId" value={employeeId} />
             <label className="space-y-1 text-xs">
-              <span className="text-muted-foreground">Proposed start</span>
-              <Input type="date" name="proposedStartDate" className="h-8 w-40" />
+              <span className="text-muted-foreground">
+                Start date
+                {startDateFromContract ? " (from contract)" : ""}
+              </span>
+              <Input
+                type="date"
+                name="proposedStartDate"
+                defaultValue={defaultStartDate ?? undefined}
+                className="h-8 w-40"
+              />
             </label>
             <Button type="submit" variant="outline" disabled={startOnPending}>
               {startOnPending ? "Opening…" : "Start onboarding"}
@@ -304,7 +320,11 @@ export function EmployeeLifecyclePanel({
           </form>
         ) : null}
         {!openOffboarding ? (
-          <form action={startOffAction} className="flex flex-wrap items-end gap-2">
+          <form
+            id="offboarding"
+            action={startOffAction}
+            className="scroll-mt-24 flex flex-wrap items-end gap-2"
+          >
             <input type="hidden" name="employeeId" value={employeeId} />
             <label className="space-y-1 text-xs">
               <span className="text-muted-foreground">Reason</span>
@@ -332,7 +352,7 @@ export function EmployeeLifecyclePanel({
       </div>
 
       {openOnboarding ? (
-        <div className="space-y-3">
+        <div id="onboarding" className="scroll-mt-24 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">
               Onboarding
@@ -443,7 +463,7 @@ export function EmployeeLifecyclePanel({
       ) : null}
 
       {openOffboarding ? (
-        <div className="space-y-3">
+        <div id="offboarding" className="scroll-mt-24 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">
               Offboarding
@@ -469,6 +489,19 @@ export function EmployeeLifecyclePanel({
               </Button>
             </form>
           </div>
+          {openCustodyCount > 0 ? (
+            <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              {openCustodyCount} open{" "}
+              {openCustodyCount === 1 ? "asset" : "assets"} still assigned.
+              Return or transfer them before completing Return assets.{" "}
+              <Link
+                href={`/people/employees/${employeeId}/assets`}
+                className="font-medium underline underline-offset-2"
+              >
+                Open employee assets
+              </Link>
+            </p>
+          ) : null}
           <ul className="space-y-3">
             {openOffboarding.tasks.map((task) => {
               const action = resolveOffboardingTaskAction(task.code, employeeId, {
@@ -479,6 +512,8 @@ export function EmployeeLifecyclePanel({
                 task.status === "IN_PROGRESS" ||
                 task.status === "BLOCKED";
               const needsFinalNote = task.code === "FINAL_PAY_CHECK";
+              const returnAssetsBlocked =
+                task.code === "RETURN_ASSETS" && openCustodyCount > 0;
               const overdue =
                 task.dueAt != null &&
                 isLifecycleTaskOverdue({
@@ -489,7 +524,7 @@ export function EmployeeLifecyclePanel({
               return (
                 <li
                   key={task.id}
-                  className={`space-y-2 text-sm ${overdue ? "rounded-md border border-destructive/40 bg-destructive/5 p-2" : ""}`}
+                  className={`space-y-2 text-sm ${overdue || returnAssetsBlocked ? "rounded-md border border-destructive/40 bg-destructive/5 p-2" : ""}`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <span>
@@ -498,6 +533,11 @@ export function EmployeeLifecyclePanel({
                         ({task.status})
                       </span>
                       <TaskMeta task={task} />
+                      {returnAssetsBlocked ? (
+                        <span className="mt-0.5 block text-xs text-destructive">
+                          Hard gate: clear assigned assets before marking done.
+                        </span>
+                      ) : null}
                       {task.notes ? (
                         <span className="mt-0.5 block text-xs text-muted-foreground">
                           {task.notes}
@@ -544,7 +584,7 @@ export function EmployeeLifecyclePanel({
                             type="submit"
                             size="sm"
                             variant="ghost"
-                            disabled={offTaskPending}
+                            disabled={offTaskPending || returnAssetsBlocked}
                           >
                             Mark done
                           </Button>

@@ -366,6 +366,7 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
   documentFileName: string | null;
   documentMimeType: string | null;
   documentSize: number | null;
+  storedFileId: string | null;
   vacationLeaveDaysOverride: string | null;
   sickLeaveDaysOverride: string | null;
   allowances: {
@@ -432,6 +433,7 @@ export async function getEmploymentContractProfile(
       documentFileName: true,
       documentMimeType: true,
       documentSize: true,
+      storedFileId: true,
       vacationLeaveDaysOverride: true,
       sickLeaveDaysOverride: true,
       employee: {
@@ -594,6 +596,7 @@ export async function getEmploymentContractProfile(
     documentFileName: contract.documentFileName,
     documentMimeType: contract.documentMimeType,
     documentSize: contract.documentSize,
+    storedFileId: contract.storedFileId,
     vacationLeaveDaysOverride:
       contract.vacationLeaveDaysOverride?.toString() ?? null,
     sickLeaveDaysOverride: contract.sickLeaveDaysOverride?.toString() ?? null,

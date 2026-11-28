@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import { PaymentInstructionImportForm } from "@/src/modules/payroll/components/payment-instruction-import-form";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
@@ -20,12 +19,9 @@ export default async function PaymentInstructionImportPage() {
 
   return (
     <PageShell size="lg">
-      <PayrollNav />
       <PageHeader
         title="Import payment instructions"
         description="Bulk CSV import for employee banking destinations. HR employees remain the source of truth."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
       />
       {canImport ? (
         <PaymentInstructionImportForm />

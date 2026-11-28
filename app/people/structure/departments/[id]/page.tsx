@@ -4,16 +4,15 @@ import { notFound } from "next/navigation";
 import {
   BriefcaseBusiness,
   Building2,
-  Pencil,
   UsersRound,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { DeleteDepartmentButton } from "@/src/modules/hr/components/delete-department-button";
+import { DepartmentDetailActions } from "@/src/modules/hr/components/department-detail-actions";
 import { getDepartmentProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 
@@ -43,58 +42,25 @@ export default async function DepartmentPage({
   return (
     <PageShell size="lg">
       <PeoplePageHeader
+        code={department.code || undefined}
         title={department.name}
-        description="Department profile, positions and assigned employees."
-        backHref="/people/structure"
-        backLabel="Organization"
-        actions={
-          canManage ? (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                nativeButton={false}
-                render={
-                  <Link
-                    href={`/people/structure/departments/${department.id}/edit`}
-                  />
-                }
-              >
-                <Pencil />
-                Edit department
-              </Button>
-              <DeleteDepartmentButton
-                departmentId={department.id}
-                departmentName={department.name}
-              />
-            </div>
-          ) : undefined
-        }
-      />
-
-      <section>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <Building2 className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {department.name}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {department.code || "No code"}
-              </p>
-              <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
-                {department.description || "No description provided."}
-              </p>
-            </div>
-          </div>
-
+        section="Department"
+        description={department.description || "Department profile, positions and assigned employees."}
+        status={
           <Badge variant={activeStateBadgeVariant(department.isActive)}>
             {department.isActive ? "Active" : "Inactive"}
           </Badge>
-        </div>
-      </section>
+        }
+        actions={
+          canManage ? (
+            <DepartmentDetailActions
+              departmentId={department.id}
+              departmentName={department.name}
+              editHref={`/people/structure/departments/${department.id}/edit`}
+            />
+          ) : undefined
+        }
+      />
 
       <section>
         <div className="mb-4 flex items-center gap-2">
@@ -105,9 +71,7 @@ export default async function DepartmentPage({
         </div>
 
         {department.positions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No positions are assigned to this department.
-          </p>
+          <HubEmptyState message="No positions are assigned to this department." />
         ) : (
           <div className="divide-y divide-border/70">
             {department.positions.map((position) => (
@@ -142,9 +106,7 @@ export default async function DepartmentPage({
         </div>
 
         {department.employees.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No employees are assigned to this department.
-          </p>
+          <HubEmptyState message="No employees are assigned to this department." />
         ) : (
           <div className="divide-y divide-border/70">
             {department.employees.map((employee) => (

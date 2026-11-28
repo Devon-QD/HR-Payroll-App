@@ -1,14 +1,12 @@
 import Link from "next/link";
 
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import type { LeaveBalanceRosterReport } from "@/src/modules/reports/data/get-leave-balance-roster";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -26,10 +24,10 @@ export function LeaveBalanceRosterReportView({
       title="Leave balance roster"
       description="Org-wide leave balances by type for active employees on current contracts."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink href={reportPrintHref("/reports/people/leave-balances")} />
-          <ReportExportLinks href="/reports/people/leave-balances/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/people/leave-balances")}
+          exportHref="/reports/people/leave-balances/export"
+        />
       }
     >
       <ReportSummaryGrid

@@ -396,6 +396,8 @@ Eligibility should be evaluated using the requested Leave dates, not only the cu
 
 A Leave Entitlement defines how much Leave an Employee is permitted to receive for a defined period.
 
+**Contract period (not probation):** For contract-tied balances, the entitlement cycle window is the employment contract period (`startDate` → `endDate`). Probation end is an HR milestone only — it must not seed or shorten `cycleEnd`. When a contract end date is extended, leave balances must be rebuilt so cycles realign to the new contract period.
+
 An entitlement should contain:
 
 - Employee ID

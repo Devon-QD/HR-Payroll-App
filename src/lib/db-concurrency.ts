@@ -19,6 +19,28 @@ export class ConcurrentChangeError extends Error {
   }
 }
 
+/** Optimistic-edit forms: expected `updatedAt` no longer matches the row. */
+export const STALE_EDIT_MESSAGE =
+  "Someone else saved changes to this record after you opened it. Reload to see their changes, then re-apply yours.";
+
+/**
+ * Parses a form `expectedUpdatedAt` ISO value. Empty / invalid → null so
+ * callers fall back to unconditional updates (old tabs, non-form callers).
+ */
+export function parseExpectedUpdatedAt(
+  raw: string | null | undefined,
+): Date | null {
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const date = new Date(trimmed);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function advisoryLockKey(...parts: string[]): string {
   return parts.join(":");
 }

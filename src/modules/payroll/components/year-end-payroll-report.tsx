@@ -1,20 +1,16 @@
 import { CalendarDays } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
 import type { YearEndEmployeeSummary } from "@/src/modules/payroll/data/get-year-end-payroll-summary";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportGenerateButton,
-  ReportPrintLink,
+  ReportLayout,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
-import { PayrollNav } from "./payroll-nav";
 
 export function YearEndPayrollReport({
   year,
@@ -24,48 +20,42 @@ export function YearEndPayrollReport({
   rows: YearEndEmployeeSummary[];
 }) {
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-      <PageHeader
-        title="Year-end payroll summaries"
-        description="Printable annual employee totals from posted payslips only. Use these totals for TD4 / annual summary preparation."
-        backHref="/reports"
-        backLabel="Reports"
-        actions={
-          <PageActionsEnd>
-            <ReportPrintLink
-              href={reportPrintHref("/reports/payroll/year-end", { year: String(year) })}
+    <ReportLayout
+      title="Year-end summaries"
+      description="Printable annual employee totals from posted payslips only. Use these totals for TD4 / annual summary preparation."
+      actions={
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/year-end", {
+            year: String(year),
+            })}
+          exportHref={`/reports/payroll/year-end/export?year=${year}`}
+        />
+      }
+      filters={
+        <form
+          method="get"
+          action="/reports/payroll/year-end"
+          className="flex flex-wrap items-end gap-3 print:hidden"
+        >
+          <label className="grid gap-1.5 text-sm">
+            <span className="text-muted-foreground">Tax year</span>
+            <Input
+              type="number"
+              name="year"
+              min="2000"
+              max="2100"
+              defaultValue={year}
+              className="w-[8rem]"
+              required
             />
-            <ReportExportLinks
-              href={`/reports/payroll/year-end/export?year=${year}`}
-            />
-          </PageActionsEnd>
-        }
-      />
-
-      <form
-        method="get"
-        action="/reports/payroll/year-end"
-        className="mb-8 flex flex-wrap items-end gap-3 print:hidden"
-      >
-        <label className="grid gap-1.5 text-sm">
-          <span className="text-muted-foreground">Tax year</span>
-          <Input
-            type="number"
-            name="year"
-            min="2000"
-            max="2100"
-            defaultValue={year}
-            className="w-[8rem]"
-            required
-          />
-        </label>
-        <ReportGenerateButton />
-        <span className="pb-2 text-xs text-muted-foreground">
-          Open Print for a clean document layout.
-        </span>
-      </form>
-
+          </label>
+          <ReportGenerateButton />
+          <span className="pb-2 text-xs text-muted-foreground">
+            Open Print for a clean document layout.
+          </span>
+        </form>
+      }
+    >
       <section>
         <div className="mb-4 flex items-center gap-2">
           <CalendarDays className="size-4 text-muted-foreground" />
@@ -86,30 +76,63 @@ export function YearEndPayrollReport({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={`${row.employeeId}-${row.currency}`} className="border-b border-border/50">
+                <tr
+                  key={`${row.employeeId}-${row.currency}`}
+                  className="border-b border-border/50"
+                >
                   <td className="py-2 pr-3">
                     <p className="font-medium">{row.employeeName}</p>
                     <p className="text-xs text-muted-foreground">
                       {row.employeeNumber} · {row.currency}
                     </p>
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatMoney(row.grossPay)}
+                  <td className="py-2 pr-3 text-right">
+                    <MoneyAmount
+                      value={row.grossPay}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatMoney(row.paye)}
+                  <td className="py-2 pr-3 text-right">
+                    <MoneyAmount
+                      value={row.paye}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatMoney(row.nisEmployee)}
+                  <td className="py-2 pr-3 text-right">
+                    <MoneyAmount
+                      value={row.nisEmployee}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatMoney(row.healthSurcharge)}
+                  <td className="py-2 pr-3 text-right">
+                    <MoneyAmount
+                      value={row.healthSurcharge}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums">
-                    {formatMoney(row.totalDeductions)}
+                  <td className="py-2 pr-3 text-right">
+                    <MoneyAmount
+                      value={row.totalDeductions}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
-                  <td className="py-2 text-right tabular-nums">
-                    {formatMoney(row.netPay)}
+                  <td className="py-2 text-right">
+                    <MoneyAmount
+                      value={row.netPay}
+                      currency={row.currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
                 </tr>
               ))}
@@ -123,6 +146,6 @@ export function YearEndPayrollReport({
           />
         ) : null}
       </section>
-    </PageShell>
+    </ReportLayout>
   );
 }

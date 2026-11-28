@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg"
 
 import {
   LeaveAccrualMethod,
+  LeaveTypeCategory,
   PrismaClient,
 } from "../generated/prisma/client"
 
@@ -50,6 +51,7 @@ async function main() {
       name: "Vacation Leave",
       description:
         "Paid annual vacation leave available to eligible employees.",
+      category: LeaveTypeCategory.VACATION,
       isPaid: true,
       requiresBalance: true,
       requiresDocument: false,
@@ -67,6 +69,7 @@ async function main() {
       name: "Vacation Leave",
       description:
         "Paid annual vacation leave available to eligible employees.",
+      category: LeaveTypeCategory.VACATION,
       isPaid: true,
       requiresBalance: true,
       requiresDocument: false,
@@ -90,6 +93,7 @@ async function main() {
       name: "Sick Leave",
       description:
         "Leave used when an employee is unable to work because of illness or injury.",
+      category: LeaveTypeCategory.SICK,
       isPaid: true,
       requiresBalance: true,
       requiresDocument: true,
@@ -107,6 +111,7 @@ async function main() {
       name: "Sick Leave",
       description:
         "Leave used when an employee is unable to work because of illness or injury.",
+      category: LeaveTypeCategory.SICK,
       isPaid: true,
       requiresBalance: true,
       requiresDocument: true,

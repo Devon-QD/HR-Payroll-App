@@ -84,11 +84,24 @@ export async function getPayslipAppearancePageData(
 /** Session-scoped watermark URL for payslip rendering (null = hidden). */
 export const getSessionPayslipWatermarkSrc = cache(
   async (): Promise<string | null> => {
-    const organizationId = await getSessionOrganizationId();
-    if (!organizationId) {
+    try {
+      const organizationId = await getSessionOrganizationId();
+      if (!organizationId) {
+        return resolvePayslipWatermarkSrc(DEFAULT_PAYSLIP_APPEARANCE);
+      }
+      const settings = await loadPayslipAppearanceSettings(organizationId);
+      return resolvePayslipWatermarkSrc(settings);
+    } catch {
+      // Scripts / non-request contexts have no session cookies.
       return resolvePayslipWatermarkSrc(DEFAULT_PAYSLIP_APPEARANCE);
     }
-    const settings = await loadPayslipAppearanceSettings(organizationId);
-    return resolvePayslipWatermarkSrc(settings);
   },
 );
+
+/** Org-scoped watermark for batch / script recalculation (no session). */
+export async function getPayslipWatermarkSrcForOrganization(
+  organizationId: string,
+): Promise<string | null> {
+  const settings = await loadPayslipAppearanceSettings(organizationId);
+  return resolvePayslipWatermarkSrc(settings);
+}

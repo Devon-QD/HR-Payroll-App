@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
   CalendarRange,
   CircleDollarSign,
   Gift,
-  Landmark,
   Users,
 } from "lucide-react";
 
@@ -42,18 +40,6 @@ const items = [
     icon: Gift,
     anyOf: payrollAccess,
   },
-  {
-    title: "Reports",
-    href: "/reports",
-    icon: BarChart3,
-    anyOf: payrollAccess,
-  },
-  {
-    title: "Settings",
-    href: "/payroll/settings",
-    icon: Landmark,
-    anyOf: payrollAccess,
-  },
 ];
 
 export function PayrollNav() {
@@ -80,7 +66,7 @@ export function PayrollNav() {
 
         return (
           <Link
-            key={item.href}
+            key={item.title}
             href={item.href}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm",

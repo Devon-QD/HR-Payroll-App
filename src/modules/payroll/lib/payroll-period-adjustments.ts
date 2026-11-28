@@ -268,6 +268,10 @@ function formatSegmentDetail(input: {
  * Split a pay period across every pay-eligible contract that covers calendar
  * days in the employment window. Days with no contract are unpaid gaps.
  *
+ * Payable interval = intersection of the pay period with **contract**
+ * employment dates (startDate → endDate / terminationDate) and hire/termination.
+ * Probation is not an input and must never silently shorten pay.
+ *
  * When multiple contracts cover the same day (amendment overlap), prefer the
  * live current ACTIVE row, then ACTIVE, SUPERSEDED, EXPIRED, TERMINATED.
  */

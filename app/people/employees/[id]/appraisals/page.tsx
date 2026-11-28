@@ -51,7 +51,6 @@ export default async function EmployeeAppraisalsPage({
     <EmployeeSectionChrome
       chrome={chrome}
       current="appraisals"
-      title="Performance Appraisals"
       actions={
         <Button
           nativeButton={false}
@@ -115,7 +114,22 @@ export default async function EmployeeAppraisalsPage({
         </div>
 
         {history.appraisals.length === 0 ? (
-          <HubEmptyState message="No performance appraisals have been created." />
+          <HubEmptyState
+            message="No performance appraisals have been created."
+            action={
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    href={`/people/employees/${history.employee.id}/appraisals/new`}
+                  />
+                }
+              >
+                <Plus />
+                New appraisal
+              </Button>
+            }
+          />
         ) : (
           <div className="divide-y divide-border/70">
             {history.appraisals.map((appraisal) => (

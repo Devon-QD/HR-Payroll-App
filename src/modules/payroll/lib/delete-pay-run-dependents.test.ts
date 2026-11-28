@@ -60,6 +60,8 @@ describe("deleteEmployeePayrollHistory", () => {
       "employeeOpeningYtdBalance",
       "employeeTaxYearAdjustment",
       "employeeAnnualPayrollProjection",
+      "employeePayrollStatutoryOverride",
+      "employeeEarningTreatmentOverride",
       "employeeTaxProfile",
       "employeeBankAccount",
     ]);

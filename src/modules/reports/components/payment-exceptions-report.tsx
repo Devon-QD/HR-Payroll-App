@@ -1,13 +1,12 @@
 import { Badge } from "@/components/ui/badge";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import type { PaymentExceptionsReport } from "@/src/modules/reports/data/get-payment-exceptions-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -40,10 +39,10 @@ export function PaymentExceptionsReportView({
       title="Payment exceptions"
       description="Failed, returned, or rejected bank allocations and paid rows awaiting reconciliation."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink href={reportPrintHref("/reports/payroll/payment-exceptions")} />
-          <ReportExportLinks href="/reports/payroll/payment-exceptions/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/payment-exceptions")}
+          exportHref="/reports/payroll/payment-exceptions/export"
+        />
       }
     >
       {data.rows.length === 0 ? (
@@ -78,8 +77,13 @@ export function PaymentExceptionsReportView({
                   <div className="text-muted-foreground">{row.accountMasked}</div>
                 ) : null}
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums">
-                {formatMoney(Number(row.amount), { currency: row.currency })}
+              <ReportTableCell>
+                <MoneyAmount
+                  value={Number(row.amount)}
+                  currency={row.currency}
+                  size="sm"
+                  align="end"
+                />
               </ReportTableCell>
               <ReportTableCell className="text-sm">
                 {row.returnReason ?? "—"}

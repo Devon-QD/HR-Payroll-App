@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   ConcurrentChangeError,
+  STALE_EDIT_MESSAGE,
   assertClaimed,
   concurrencyAwareErrorMessage,
   isUniqueConstraintError,
   lockAdvisoryXact,
+  parseExpectedUpdatedAt,
 } from "./db-concurrency";
 
 describe("assertClaimed", () => {
@@ -38,6 +40,36 @@ describe("lockAdvisoryXact", () => {
       "pg_advisory_xact_lock(hashtextextended(?, 0))",
     );
     expect(key).toBe("pay-run:abc");
+  });
+});
+
+describe("parseExpectedUpdatedAt", () => {
+  it("returns null for missing or blank values (fallback to unconditional write)", () => {
+    expect(parseExpectedUpdatedAt(null)).toBeNull();
+    expect(parseExpectedUpdatedAt(undefined)).toBeNull();
+    expect(parseExpectedUpdatedAt("")).toBeNull();
+    expect(parseExpectedUpdatedAt("   ")).toBeNull();
+  });
+
+  it("returns null for invalid timestamps", () => {
+    expect(parseExpectedUpdatedAt("not-a-date")).toBeNull();
+  });
+
+  it("parses ISO timestamps used by edit forms", () => {
+    const iso = "2026-11-26T18:00:00.000Z";
+    expect(parseExpectedUpdatedAt(iso)?.toISOString()).toBe(iso);
+  });
+});
+
+describe("STALE_EDIT_MESSAGE with assertClaimed", () => {
+  it("fresh claim succeeds", () => {
+    expect(() => assertClaimed({ count: 1 }, STALE_EDIT_MESSAGE)).not.toThrow();
+  });
+
+  it("stale claim surfaces the reload message", () => {
+    expect(() => assertClaimed({ count: 0 }, STALE_EDIT_MESSAGE)).toThrow(
+      STALE_EDIT_MESSAGE,
+    );
   });
 });
 

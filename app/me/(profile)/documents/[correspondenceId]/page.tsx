@@ -20,11 +20,12 @@ export default async function MyDocumentDetailPage({
 }) {
   const capabilities = await requireAuthenticatedCapabilities();
 
-  if (
-    !capabilities.can("people.profile.view_own") ||
-    !capabilities.employeeId
-  ) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   const { correspondenceId } = await params;
@@ -44,7 +45,7 @@ export default async function MyDocumentDetailPage({
       canManage={false}
       isSelfService
       listHref="/me/documents"
-      listBackLabel="My documents"
+      listBackLabel="Employee file"
     />
   );
 }

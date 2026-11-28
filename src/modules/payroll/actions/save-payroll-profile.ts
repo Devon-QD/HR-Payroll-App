@@ -7,6 +7,13 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import type { NisContributionCategory } from "@/generated/prisma/enums";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  ConcurrentChangeError,
+  STALE_EDIT_MESSAGE,
+  assertClaimed,
+  concurrencyAwareErrorMessage,
+  parseExpectedUpdatedAt,
+} from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeeStatutoryWriteFromPayroll } from "@/src/modules/hr/public";
@@ -568,6 +575,9 @@ export async function savePayrollProfile(
   }
 
   const metadata = await getAuditRequestMetadata(formData);
+  const expectedUpdatedAt = parseExpectedUpdatedAt(
+    nullableText(formData, "expectedUpdatedAt"),
+  );
 
   const profileValues = {
     payFrequency: payFrequency!,
@@ -586,6 +596,39 @@ export async function savePayrollProfile(
 
   try {
     await prisma.$transaction(async (transaction) => {
+      let profile: { id: string };
+
+      if (expectedUpdatedAt) {
+        // Claim the profile row first so bank/statutory/allowance writes
+        // cannot partially apply against a stale form.
+        const claimed = await transaction.payrollProfile.updateMany({
+          where: {
+            employeeId: employee.id,
+            updatedAt: expectedUpdatedAt,
+          },
+          data: profileValues,
+        });
+        assertClaimed(claimed, STALE_EDIT_MESSAGE);
+        profile = await transaction.payrollProfile.findUniqueOrThrow({
+          where: { employeeId: employee.id },
+          select: { id: true },
+        });
+      } else {
+        profile = await transaction.payrollProfile.upsert({
+          where: {
+            employeeId: employee.id,
+          },
+          update: profileValues,
+          create: {
+            employeeId: employee.id,
+            ...profileValues,
+          },
+          select: {
+            id: true,
+          },
+        });
+      }
+
       if (statutory.employeeUpdate) {
         await transaction.employee.update({
           where: {
@@ -597,20 +640,6 @@ export async function savePayrollProfile(
           },
         });
       }
-
-      const profile = await transaction.payrollProfile.upsert({
-        where: {
-          employeeId: employee.id,
-        },
-        update: profileValues,
-        create: {
-          employeeId: employee.id,
-          ...profileValues,
-        },
-        select: {
-          id: true,
-        },
-      });
 
       let auditBanks: Array<Record<string, unknown>> = [];
 
@@ -763,7 +792,14 @@ export async function savePayrollProfile(
   } catch (error) {
     console.error("Unable to save payroll profile:", error);
 
-    const message =
+    if (error instanceof ConcurrentChangeError) {
+      return {
+        status: "error",
+        message: error.message,
+      };
+    }
+
+    const bankRelated =
       error instanceof Error &&
       (error.message.includes("allocation") ||
         error.message.includes("Split deposits") ||
@@ -771,17 +807,19 @@ export async function savePayrollProfile(
         error.message.includes("Multiple employee") ||
         error.message.includes("Percentage") ||
         error.message.includes("Fixed-amount") ||
-        error.message.includes("Remainder"))
-        ? error.message
-        : "Unable to save the payroll setup. Try again.";
+        error.message.includes("Remainder"));
+
+    const message = bankRelated
+      ? error.message
+      : concurrencyAwareErrorMessage(
+          error,
+          "Unable to save the payroll setup. Try again.",
+        );
 
     return {
       status: "error",
       message,
-      fieldErrors:
-        message !== "Unable to save the payroll setup. Try again."
-          ? { bankAccounts: message }
-          : undefined,
+      fieldErrors: bankRelated ? { bankAccounts: message } : undefined,
     };
   }
 

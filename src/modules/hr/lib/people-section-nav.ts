@@ -5,13 +5,15 @@ import {
   ListChecks,
   Network,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import type { PeopleSectionMenuHref } from "@/src/modules/hr/lib/people-section-notification-counts";
 
 export type PeopleSectionNavChild = {
   title: string;
-  href: PeopleSectionMenuHref;
+  /** Menu destination — may be a Settings hub anchor for config. */
+  href: PeopleSectionMenuHref | "/settings#leave";
   description: string;
   anyOf: readonly string[];
 };
@@ -22,6 +24,12 @@ export type PeopleSectionNavItem = {
   description: string;
   icon: LucideIcon;
   anyOf: readonly string[];
+  /**
+   * When true, People hamburger should hide this item unless the viewer
+   * has leave.approve (reporting-line managers). Page still redirects if
+   * resolved reports are empty.
+   */
+  requiresLeaveApprove?: boolean;
   children?: readonly PeopleSectionNavChild[];
 };
 
@@ -30,7 +38,7 @@ export type PeopleSectionNavItem = {
  */
 export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
   {
-    title: "Employees",
+    title: "People",
     href: "/people",
     description: "Employee directory and profiles",
     icon: Users,
@@ -49,6 +57,14 @@ export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
     description: "Organization correspondence and files",
     icon: FolderOpen,
     anyOf: ["people.manage"],
+  },
+  {
+    title: "My team",
+    href: "/people/team",
+    description: "Direct reports, leave approvals, and probation",
+    icon: UsersRound,
+    anyOf: ["leave.approve", "people.profile.view_own"],
+    requiresLeaveApprove: true,
   },
   {
     title: "Team documents",
@@ -71,21 +87,20 @@ export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
         anyOf: ["leave.manage", "people.manage", "leave.approve"],
       },
       {
-        title: "Workflow",
-        href: "/people/leave/workflow",
-        description: "Approval and acknowledgement settings",
-        anyOf: ["leave.manage"],
+        title: "Who’s Out",
+        href: "/people/leave/calendar",
+        description: "Month and week team leave calendar",
+        anyOf: [
+          "leave.manage",
+          "leave.approve",
+          "people.directory.view",
+          "leave.request",
+        ],
       },
       {
-        title: "Holidays",
-        href: "/people/leave/holidays",
-        description: "Organization holiday calendar",
-        anyOf: ["leave.manage"],
-      },
-      {
-        title: "Types",
-        href: "/people/leave/types",
-        description: "Leave categories and balance rules",
+        title: "Configure leave",
+        href: "/settings#leave",
+        description: "Types, holidays, and approval settings",
         anyOf: ["leave.manage"],
       },
     ],
@@ -131,9 +146,17 @@ function isLeaveRequestsPath(pathname: string): boolean {
 
 export function isPeopleSectionActive(
   pathname: string,
-  href: PeopleSectionMenuHref,
+  href: PeopleSectionMenuHref | "/settings#leave",
   opts?: { treatLeaveParentAsSection?: boolean },
 ): boolean {
+  if (href === "/settings#leave") {
+    return (
+      pathname.startsWith("/people/leave/types") ||
+      pathname.startsWith("/people/leave/holidays") ||
+      pathname.startsWith("/people/leave/workflow") ||
+      pathname === "/settings"
+    );
+  }
   if (href === "/people") {
     return pathname === "/people" || pathname.startsWith("/people/employees");
   }
@@ -145,6 +168,14 @@ export function isPeopleSectionActive(
   }
   if (href === "/people/documents") {
     return pathname.startsWith("/people/documents");
+  }
+  if (href === "/people/team") {
+    return (
+      pathname === "/people/team" ||
+      pathname.startsWith("/people/team/") ||
+      pathname === "/me/team" ||
+      pathname.startsWith("/me/team/")
+    );
   }
   if (href === "/people/team-documents") {
     return pathname.startsWith("/people/team-documents");

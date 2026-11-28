@@ -1,0 +1,431 @@
+import {
+  LeaveBalanceTransactionType,
+  Prisma,
+} from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import {
+  isCarryForwardExpired,
+  LEAVE_CARRY_EXPIRY_REFERENCE_TYPE,
+  LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+  planCarryForward,
+} from "@/src/modules/hr/lib/leave-accrual";
+
+export type LeaveCarryForwardPostResult = {
+  considered: number;
+  closed: number;
+  carried: number;
+  expiredCarry: number;
+  skipped: number;
+};
+
+function quantityDecimal(value: number): Prisma.Decimal {
+  return new Prisma.Decimal(value.toFixed(4));
+}
+
+function startOfUtcDay(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+}
+
+function addUtcDays(date: Date, days: number): Date {
+  const next = startOfUtcDay(date);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+/**
+ * Close ended leave cycles (carry-forward + expiry) and expire aged
+ * carried-forward balances. Idempotent via LeaveBalanceTransaction
+ * referenceType/referenceId.
+ */
+export async function postLeaveCarryForwards(input?: {
+  asOf?: Date;
+  organizationId?: string;
+}): Promise<LeaveCarryForwardPostResult> {
+  const asOf = input?.asOf ?? new Date();
+  const asOfDay = startOfUtcDay(asOf);
+
+  let considered = 0;
+  let closed = 0;
+  let carried = 0;
+  let expiredCarry = 0;
+  let skipped = 0;
+
+  const endedBalances = await prisma.employeeLeaveBalance.findMany({
+    where: {
+      cycleEnd: { lt: asOfDay },
+      ...(input?.organizationId
+        ? { employee: { organizationId: input.organizationId } }
+        : {}),
+      leaveType: { isActive: true, requiresBalance: true },
+    },
+    select: {
+      id: true,
+      employeeId: true,
+      contractId: true,
+      leaveTypeId: true,
+      cycleStart: true,
+      cycleEnd: true,
+      availableBalance: true,
+      expired: true,
+      accrued: true,
+      carriedForward: true,
+      openingBalance: true,
+      entitlement: true,
+      adjustments: true,
+      reserved: true,
+      taken: true,
+      leaveType: {
+        select: {
+          name: true,
+          carryForwardAllowed: true,
+          carryForwardLimit: true,
+        },
+      },
+    },
+  });
+
+  for (const balance of endedBalances) {
+    considered += 1;
+
+    const alreadyClosed = await prisma.leaveBalanceTransaction.findFirst({
+      where: {
+        leaveBalanceId: balance.id,
+        referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+        referenceId: balance.id,
+      },
+      select: { id: true },
+    });
+
+    if (alreadyClosed) {
+      skipped += 1;
+      continue;
+    }
+
+    const available = Number(balance.availableBalance.toString());
+    if (!Number.isFinite(available) || available <= 0) {
+      // Mark closed so we do not re-scan forever.
+      await prisma.leaveBalanceTransaction.create({
+        data: {
+          employeeId: balance.employeeId,
+          contractId: balance.contractId,
+          leaveTypeId: balance.leaveTypeId,
+          leaveBalanceId: balance.id,
+          transactionType: LeaveBalanceTransactionType.EXPIRY,
+          quantity: quantityDecimal(0),
+          balanceBefore: balance.availableBalance,
+          balanceAfter: balance.availableBalance,
+          effectiveDate: asOfDay,
+          referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+          referenceId: balance.id,
+          description: `${balance.leaveType.name} cycle closed with no remaining balance.`,
+        },
+      });
+      closed += 1;
+      continue;
+    }
+
+    // Keep reserved days intact — only close the unreserved remainder.
+    const reserved = Number(balance.reserved.toString());
+    const closable = Math.max(0, available);
+
+    if (reserved > 0) {
+      skipped += 1;
+      continue;
+    }
+
+    const plan = planCarryForward({
+      availableBalance: closable,
+      carryForwardAllowed: balance.leaveType.carryForwardAllowed,
+      carryForwardLimit:
+        balance.leaveType.carryForwardLimit?.toString() ?? null,
+    });
+
+    const successor = await findSuccessorBalance({
+      employeeId: balance.employeeId,
+      leaveTypeId: balance.leaveTypeId,
+      afterCycleEnd: balance.cycleEnd,
+      organizationId: input?.organizationId,
+    });
+
+    await prisma.$transaction(async (tx) => {
+      const duplicate = await tx.leaveBalanceTransaction.findFirst({
+        where: {
+          leaveBalanceId: balance.id,
+          referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+          referenceId: balance.id,
+        },
+        select: { id: true },
+      });
+      if (duplicate) {
+        return;
+      }
+
+      const nextExpired = Number(balance.expired.toString()) + plan.expireQuantity;
+      const nextAvailable = 0;
+
+      await tx.employeeLeaveBalance.update({
+        where: { id: balance.id },
+        data: {
+          expired: quantityDecimal(nextExpired),
+          availableBalance: quantityDecimal(nextAvailable),
+          lastCalculatedAt: asOf,
+        },
+      });
+
+      if (plan.expireQuantity > 0) {
+        await tx.leaveBalanceTransaction.create({
+          data: {
+            employeeId: balance.employeeId,
+            contractId: balance.contractId,
+            leaveTypeId: balance.leaveTypeId,
+            leaveBalanceId: balance.id,
+            transactionType: LeaveBalanceTransactionType.EXPIRY,
+            quantity: quantityDecimal(plan.expireQuantity),
+            balanceBefore: balance.availableBalance,
+            balanceAfter: quantityDecimal(
+              Math.max(0, available - plan.expireQuantity - plan.carryQuantity),
+            ),
+            effectiveDate: asOfDay,
+            referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+            referenceId: balance.id,
+            description: `${balance.leaveType.name} unused balance expired at cycle end.`,
+          },
+        });
+      } else {
+        await tx.leaveBalanceTransaction.create({
+          data: {
+            employeeId: balance.employeeId,
+            contractId: balance.contractId,
+            leaveTypeId: balance.leaveTypeId,
+            leaveBalanceId: balance.id,
+            transactionType: LeaveBalanceTransactionType.CARRY_FORWARD,
+            quantity: quantityDecimal(-plan.carryQuantity),
+            balanceBefore: balance.availableBalance,
+            balanceAfter: quantityDecimal(0),
+            effectiveDate: asOfDay,
+            referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+            referenceId: balance.id,
+            description: `${balance.leaveType.name} balance carried forward at cycle end.`,
+          },
+        });
+      }
+
+      if (plan.carryQuantity > 0 && successor) {
+        const before = Number(successor.availableBalance.toString());
+        const nextCarried =
+          Number(successor.carriedForward.toString()) + plan.carryQuantity;
+        const nextAvail = before + plan.carryQuantity;
+
+        await tx.employeeLeaveBalance.update({
+          where: { id: successor.id },
+          data: {
+            carriedForward: quantityDecimal(nextCarried),
+            availableBalance: quantityDecimal(nextAvail),
+            lastCalculatedAt: asOf,
+          },
+        });
+
+        await tx.leaveBalanceTransaction.create({
+          data: {
+            employeeId: successor.employeeId,
+            contractId: successor.contractId,
+            leaveTypeId: successor.leaveTypeId,
+            leaveBalanceId: successor.id,
+            transactionType: LeaveBalanceTransactionType.CARRY_FORWARD,
+            quantity: quantityDecimal(plan.carryQuantity),
+            balanceBefore: quantityDecimal(before),
+            balanceAfter: quantityDecimal(nextAvail),
+            effectiveDate: asOfDay,
+            referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+            referenceId: balance.id,
+            description: `${balance.leaveType.name} carried forward from prior cycle.`,
+          },
+        });
+      } else if (plan.carryQuantity > 0 && !successor) {
+        // No open successor — expire the would-be carry as well.
+        await tx.employeeLeaveBalance.update({
+          where: { id: balance.id },
+          data: {
+            expired: quantityDecimal(nextExpired + plan.carryQuantity),
+          },
+        });
+        await tx.leaveBalanceTransaction.create({
+          data: {
+            employeeId: balance.employeeId,
+            contractId: balance.contractId,
+            leaveTypeId: balance.leaveTypeId,
+            leaveBalanceId: balance.id,
+            transactionType: LeaveBalanceTransactionType.EXPIRY,
+            quantity: quantityDecimal(plan.carryQuantity),
+            balanceBefore: quantityDecimal(0),
+            balanceAfter: quantityDecimal(0),
+            effectiveDate: asOfDay,
+            referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
+            referenceId: `${balance.id}:orphan-carry`,
+            description: `${balance.leaveType.name} carry-forward expired (no successor cycle).`,
+          },
+        });
+      }
+    });
+
+    closed += 1;
+    if (plan.carryQuantity > 0 && successor) {
+      carried += 1;
+    }
+  }
+
+  // Age out carried-forward leave past leaveType.carryForwardExpiryDays.
+  const carryBalances = await prisma.employeeLeaveBalance.findMany({
+    where: {
+      carriedForward: { gt: 0 },
+      cycleStart: { lte: asOfDay },
+      cycleEnd: { gte: asOfDay },
+      ...(input?.organizationId
+        ? { employee: { organizationId: input.organizationId } }
+        : {}),
+      leaveType: {
+        isActive: true,
+        carryForwardAllowed: true,
+        carryForwardExpiryDays: { not: null },
+      },
+    },
+    select: {
+      id: true,
+      employeeId: true,
+      contractId: true,
+      leaveTypeId: true,
+      cycleStart: true,
+      carriedForward: true,
+      availableBalance: true,
+      expired: true,
+      leaveType: {
+        select: {
+          name: true,
+          carryForwardExpiryDays: true,
+        },
+      },
+    },
+  });
+
+  for (const balance of carryBalances) {
+    considered += 1;
+
+    if (
+      !isCarryForwardExpired({
+        cycleStart: balance.cycleStart,
+        carryForwardExpiryDays: balance.leaveType.carryForwardExpiryDays,
+        asOf: asOfDay,
+      })
+    ) {
+      skipped += 1;
+      continue;
+    }
+
+    const alreadyExpired = await prisma.leaveBalanceTransaction.findFirst({
+      where: {
+        leaveBalanceId: balance.id,
+        referenceType: LEAVE_CARRY_EXPIRY_REFERENCE_TYPE,
+        referenceId: balance.id,
+      },
+      select: { id: true },
+    });
+
+    if (alreadyExpired) {
+      skipped += 1;
+      continue;
+    }
+
+    const carryQty = Number(balance.carriedForward.toString());
+    if (!Number.isFinite(carryQty) || carryQty <= 0) {
+      skipped += 1;
+      continue;
+    }
+
+    const available = Number(balance.availableBalance.toString());
+    const expireQty = Math.min(carryQty, Math.max(0, available));
+
+    await prisma.$transaction(async (tx) => {
+      const duplicate = await tx.leaveBalanceTransaction.findFirst({
+        where: {
+          leaveBalanceId: balance.id,
+          referenceType: LEAVE_CARRY_EXPIRY_REFERENCE_TYPE,
+          referenceId: balance.id,
+        },
+        select: { id: true },
+      });
+      if (duplicate) {
+        return;
+      }
+
+      await tx.employeeLeaveBalance.update({
+        where: { id: balance.id },
+        data: {
+          carriedForward: quantityDecimal(carryQty - expireQty),
+          expired: quantityDecimal(
+            Number(balance.expired.toString()) + expireQty,
+          ),
+          availableBalance: quantityDecimal(available - expireQty),
+          lastCalculatedAt: asOf,
+        },
+      });
+
+      await tx.leaveBalanceTransaction.create({
+        data: {
+          employeeId: balance.employeeId,
+          contractId: balance.contractId,
+          leaveTypeId: balance.leaveTypeId,
+          leaveBalanceId: balance.id,
+          transactionType: LeaveBalanceTransactionType.EXPIRY,
+          quantity: quantityDecimal(expireQty),
+          balanceBefore: balance.availableBalance,
+          balanceAfter: quantityDecimal(available - expireQty),
+          effectiveDate: asOfDay,
+          referenceType: LEAVE_CARRY_EXPIRY_REFERENCE_TYPE,
+          referenceId: balance.id,
+          description: `${balance.leaveType.name} carried-forward leave expired after policy window.`,
+        },
+      });
+    });
+
+    expiredCarry += 1;
+  }
+
+  return {
+    considered,
+    closed,
+    carried,
+    expiredCarry,
+    skipped,
+  };
+}
+
+async function findSuccessorBalance(input: {
+  employeeId: string;
+  leaveTypeId: string;
+  afterCycleEnd: Date;
+  organizationId?: string;
+}) {
+  const nextDay = addUtcDays(input.afterCycleEnd, 1);
+
+  return prisma.employeeLeaveBalance.findFirst({
+    where: {
+      employeeId: input.employeeId,
+      leaveTypeId: input.leaveTypeId,
+      cycleStart: { gte: nextDay },
+      ...(input.organizationId
+        ? { employee: { organizationId: input.organizationId } }
+        : {}),
+    },
+    orderBy: [{ cycleStart: "asc" }],
+    select: {
+      id: true,
+      employeeId: true,
+      contractId: true,
+      leaveTypeId: true,
+      availableBalance: true,
+      carriedForward: true,
+    },
+  });
+}

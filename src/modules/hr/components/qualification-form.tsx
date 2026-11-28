@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { FilterableSelect } from "@/src/modules/hr/components/filterable-select";
@@ -193,6 +194,7 @@ export function QualificationForm({
   // Track the last action result we handled so documentType-only changes
   // (deps length must stay fixed) do not re-toast or re-clear the form.
   const lastHandledStateRef = useRef(state);
+  const addAnotherSubmitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (lastHandledStateRef.current === state) {
@@ -345,6 +347,17 @@ export function QualificationForm({
         {removeAttachment ? (
           <input type="hidden" name="removeAttachment" value="true" />
         ) : null}
+        {mode === "create" ? (
+          <button
+            ref={addAnotherSubmitRef}
+            type="submit"
+            name="intent"
+            value="addAnother"
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden
+          />
+        ) : null}
 
         <PeoplePageHeader
           title={
@@ -355,18 +368,6 @@ export function QualificationForm({
           backLabel="Employee file"
           actions={
             <FormPageActions cancelHref={cancelHref}>
-              {mode === "create" ? (
-                <Button
-                  type="submit"
-                  name="intent"
-                  value="addAnother"
-                  variant="outline"
-                  disabled={pending}
-                >
-                  <Plus />
-                  {pending ? "Saving…" : "Save & add another"}
-                </Button>
-              ) : null}
               <Button
                 type="submit"
                 name="intent"
@@ -376,6 +377,21 @@ export function QualificationForm({
                 <Save />
                 {pending ? "Saving…" : "Save"}
               </Button>
+              {mode === "create" ? (
+                <OverflowMenu
+                  label="Qualification form actions"
+                  items={[
+                    {
+                      key: "add-another",
+                      label: pending ? "Saving…" : "Save & add another",
+                      disabled: pending,
+                      onSelect: () => {
+                        addAnotherSubmitRef.current?.click();
+                      },
+                    },
+                  ]}
+                />
+              ) : null}
             </FormPageActions>
           }
         />

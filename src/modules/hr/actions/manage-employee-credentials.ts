@@ -7,9 +7,14 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
-  deleteEmployeeFileAttachment,
-  storeEmployeeFileAttachment,
-} from "@/src/modules/hr/lib/store-employee-file-attachment";
+  EMPLOYEE_FILE_FROZEN_MESSAGE,
+  isEmployeeFileFrozen,
+} from "@/src/modules/hr/lib/employee-file-editable";
+import {
+  storeVersionedEmployeeFileAttachment,
+  versionedAttachmentUpdateData,
+} from "@/src/modules/hr/lib/store-versioned-employee-file-attachment";
+import { deleteEmployeeFileAttachment } from "@/src/modules/hr/lib/store-employee-file-attachment";
 
 export type CredentialFormState = {
   status: "idle" | "error";
@@ -70,11 +75,7 @@ export async function createEmployeeCredential(
     fieldErrors.name = "Enter a credential name.";
   }
 
-  if (
-    issueDate &&
-    expiryDate &&
-    expiryDate < issueDate
-  ) {
+  if (issueDate && expiryDate && expiryDate < issueDate) {
     fieldErrors.expiryDate = "Expiry cannot be before the issue date.";
   }
 
@@ -94,11 +95,16 @@ export async function createEmployeeCredential(
       firstName: true,
       lastName: true,
       employeeNumber: true,
+      fileFrozenAt: true,
     },
   });
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
+  }
+
+  if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -124,21 +130,21 @@ export async function createEmployeeCredential(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee,
-          recordType: "credentials",
-          recordId: created.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: employee.organizationId,
+            employee,
+            recordType: "credentials",
+            recordId: created.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+          },
+          transaction,
+        );
 
         await transaction.employeeCredential.update({
           where: { id: created.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
       }
 
@@ -150,7 +156,10 @@ export async function createEmployeeCredential(
           entityType: "EmployeeCredential",
           entityId: created.id,
           description: `Added credential “${name}” for ${employee.firstName} ${employee.lastName}`,
-          newValues: { name, expiryDate: expiryDate?.toISOString().slice(0, 10) },
+          newValues: {
+            name,
+            expiryDate: expiryDate?.toISOString().slice(0, 10),
+          },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
           clientHostName: metadata.clientHostName,
@@ -207,11 +216,17 @@ export async function updateEmployeeCredential(
       id: true,
       name: true,
       storageKey: true,
+      fileName: true,
+      mimeType: true,
+      fileSize: true,
+      storedFileId: true,
+      organizationId: true,
       employee: {
         select: {
           employeeNumber: true,
           firstName: true,
           lastName: true,
+          fileFrozenAt: true,
         },
       },
     },
@@ -221,13 +236,16 @@ export async function updateEmployeeCredential(
     return { status: "error", message: "Credential not found." };
   }
 
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
   const attachmentEntry = formData.get("attachment");
   const attachmentFile =
     attachmentEntry instanceof File && attachmentEntry.size > 0
       ? attachmentEntry
       : null;
-  const previousStorageKey = existing.storageKey;
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -243,21 +261,26 @@ export async function updateEmployeeCredential(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee: existing.employee,
-          recordType: "credentials",
-          recordId: existing.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: existing.organizationId,
+            employee: existing.employee,
+            recordType: "credentials",
+            recordId: existing.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+            previousStoredFileId: existing.storedFileId,
+            previousStorageKey: existing.storageKey,
+            previousFileName: existing.fileName,
+            previousMimeType: existing.mimeType,
+            previousFileSize: existing.fileSize,
+          },
+          transaction,
+        );
 
         await transaction.employeeCredential.update({
           where: { id: existing.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
       }
 
@@ -283,9 +306,7 @@ export async function updateEmployeeCredential(
     return { status: "error", message };
   }
 
-  if (attachmentFile && previousStorageKey) {
-    await deleteEmployeeFileAttachment(previousStorageKey);
-  }
+  // Versioned uploads keep prior binaries; no delete of previous storage key.
 
   revalidateCredentialPaths(employeeId);
   redirect(`/people/employees/${employeeId}/documents`);
@@ -305,11 +326,21 @@ export async function deleteEmployeeCredential(
 
   const existing = await prisma.employeeCredential.findFirst({
     where: { id: credentialId, employeeId },
-    select: { id: true, name: true, storageKey: true },
+    select: {
+      id: true,
+      name: true,
+      storageKey: true,
+      storedFileId: true,
+      employee: { select: { fileFrozenAt: true } },
+    },
   });
 
   if (!existing) {
     throw new Error("Credential not found.");
+  }
+
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -334,7 +365,9 @@ export async function deleteEmployeeCredential(
     });
   });
 
-  if (existing.storageKey) {
+  // Keep StoredFile version family for retention/audit. Only remove legacy
+  // binaries that never received a StoredFile pointer.
+  if (!existing.storedFileId && existing.storageKey) {
     await deleteEmployeeFileAttachment(existing.storageKey);
   }
 

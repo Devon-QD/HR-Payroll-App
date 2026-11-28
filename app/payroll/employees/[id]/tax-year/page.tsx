@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Printer } from "lucide-react";
@@ -10,14 +11,14 @@ import {
   PageHeader,
 } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
 import { AnnualPayeProjectionActions } from "@/src/modules/payroll/components/annual-paye-projection-actions";
 import { AnnualPayeProjectionWorksheet } from "@/src/modules/payroll/components/annual-paye-projection-worksheet";
 import { EmployeeEarningTreatmentOverridesPanel } from "@/src/modules/payroll/components/employee-earning-treatment-overrides-panel";
 import { EmployeeStatutoryOverridesPanel } from "@/src/modules/payroll/components/employee-statutory-overrides-panel";
 import { EmployeeTaxYearAdjustmentsPanel } from "@/src/modules/payroll/components/employee-tax-year-adjustments-panel";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import { getEmployeeTaxYearPage } from "@/src/modules/payroll/data/get-employee-tax-year-page";
 import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import {
@@ -60,14 +61,14 @@ function MetaBlock({
   value,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
 }) {
   return (
     <div className="min-w-0">
       <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-0.5 text-sm font-medium text-foreground">{value}</p>
+      <div className="mt-0.5 text-sm font-medium text-foreground">{value}</div>
     </div>
   );
 }
@@ -134,50 +135,40 @@ export default async function EmployeeTaxYearPage({
 
   return (
     <PageShell size="lg">
-      <PayrollNav />
       <PageHeader
-        title="Employee Annual PAYE Projection"
-        description={`Tax year ${taxYear} · ${data.employee.displayName} · ${data.employee.employeeNumber}`}
-        backHref={setupHref}
-        backLabel="Payroll setup"
+        code={data.employee.employeeNumber}
+        title={data.employee.displayName}
+        section="Tax year"
+        description={`Annual PAYE projection · ${taxYear}`}
         actions={
           <PageActionsEnd>
-            <div className="flex flex-wrap items-center gap-2">
+            {data.annualProjection ? (
               <Button
                 nativeButton={false}
-                variant="outline"
                 size="sm"
-                render={
-                  <Link href={`/payroll/employees/${id}/payroll/${taxYear}`} />
-                }
+                render={<Link href={printHref} />}
               >
-                Month history
+                <Printer />
+                Print
               </Button>
-              {yearLinks.map((y) => (
-                <Button
-                  key={y}
-                  nativeButton={false}
-                  variant={y === taxYear ? "default" : "outline"}
-                  size="sm"
-                  render={
-                    <Link href={`/payroll/employees/${id}/tax-year?year=${y}`} />
-                  }
-                >
-                  {y}
-                </Button>
-              ))}
-              {data.annualProjection ? (
-                <Button
-                  nativeButton={false}
-                  variant="default"
-                  size="sm"
-                  render={<Link href={printHref} />}
-                >
-                  <Printer />
-                  Print
-                </Button>
-              ) : null}
-            </div>
+            ) : null}
+            <OverflowMenu
+              label="Tax year actions"
+              items={[
+                {
+                  key: "month-history",
+                  label: "Month history",
+                  href: `/payroll/employees/${id}/payroll/${taxYear}`,
+                },
+                ...yearLinks
+                  .filter((y) => y !== taxYear)
+                  .map((y) => ({
+                    key: `year-${y}`,
+                    label: String(y),
+                    href: `/payroll/employees/${id}/tax-year?year=${y}`,
+                  })),
+              ]}
+            />
           </PageActionsEnd>
         }
       />
@@ -201,11 +192,15 @@ export default async function EmployeeTaxYearPage({
             <MetaBlock
               label="Basic salary"
               value={
-                data.projectionContext.monthlyBasicSalary != null
-                  ? formatMoney(data.projectionContext.monthlyBasicSalary, {
-                      currency,
-                    })
-                  : "—"
+                data.projectionContext.monthlyBasicSalary != null ? (
+                  <MoneyAmount
+                    value={data.projectionContext.monthlyBasicSalary}
+                    currency={currency}
+                    size="sm"
+                  />
+                ) : (
+                  "—"
+                )
               }
             />
             <MetaBlock
@@ -305,22 +300,30 @@ export default async function EmployeeTaxYearPage({
               <MetaBlock
                 label="Personal allowance"
                 value={
-                  summary.personalAllowanceOverride != null
-                    ? formatMoney(summary.personalAllowanceOverride, {
-                        currency,
-                      })
-                    : "Statutory default"
+                  summary.personalAllowanceOverride != null ? (
+                    <MoneyAmount
+                      value={summary.personalAllowanceOverride}
+                      currency={currency}
+                      size="sm"
+                    />
+                  ) : (
+                    "Statutory default"
+                  )
                 }
               />
               <MetaBlock
                 label="TD1 other approved"
                 value={
                   summary.td1OtherApprovedAnnual > 0 ||
-                  summary.source !== "none"
-                    ? formatMoney(summary.td1OtherApprovedAnnual, {
-                        currency,
-                      })
-                    : "—"
+                  summary.source !== "none" ? (
+                    <MoneyAmount
+                      value={summary.td1OtherApprovedAnnual}
+                      currency={currency}
+                      size="sm"
+                    />
+                  ) : (
+                    "—"
+                  )
                 }
               />
               <MetaBlock
@@ -367,25 +370,43 @@ export default async function EmployeeTaxYearPage({
             <div className="grid gap-3 rounded-md border border-border/70 bg-muted/20 px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
               <MetaBlock
                 label="Taxable income"
-                value={formatMoney(prior.totals.taxableIncomeYtd, {
-                  currency,
-                })}
+                value={
+                  <MoneyAmount
+                    value={prior.totals.taxableIncomeYtd}
+                    currency={currency}
+                    size="sm"
+                  />
+                }
               />
               <MetaBlock
                 label="PAYE deducted"
-                value={formatMoney(prior.totals.payeDeductedYtd, {
-                  currency,
-                })}
+                value={
+                  <MoneyAmount
+                    value={prior.totals.payeDeductedYtd}
+                    currency={currency}
+                    size="sm"
+                  />
+                }
               />
               <MetaBlock
                 label="NIS (employee)"
-                value={formatMoney(prior.totals.nisEmployeeYtd, { currency })}
+                value={
+                  <MoneyAmount
+                    value={prior.totals.nisEmployeeYtd}
+                    currency={currency}
+                    size="sm"
+                  />
+                }
               />
               <MetaBlock
                 label="Health surcharge"
-                value={formatMoney(prior.totals.healthSurchargeYtd, {
-                  currency,
-                })}
+                value={
+                  <MoneyAmount
+                    value={prior.totals.healthSurchargeYtd}
+                    currency={currency}
+                    size="sm"
+                  />
+                }
               />
             </div>
           ) : (
@@ -417,27 +438,40 @@ export default async function EmployeeTaxYearPage({
                           </p>
                         ) : null}
                         {row.grossEarningsYtd != null ? (
-                          <p className="text-xs text-muted-foreground">
-                            Gross{" "}
-                            {formatMoney(Number(row.grossEarningsYtd), {
-                              currency: row.currencyCode,
-                            })}
-                            {row.nonTaxableAllowancesYtd != null
-                              ? ` − non-taxable ${formatMoney(Number(row.nonTaxableAllowancesYtd), { currency: row.currencyCode })}`
-                              : ""}
+                          <p className="inline-flex flex-wrap items-baseline gap-1 text-xs text-muted-foreground">
+                            <span>Gross</span>
+                            <MoneyAmount
+                              value={Number(row.grossEarningsYtd)}
+                              currency={row.currencyCode}
+                              size="sm"
+                            />
+                            {row.nonTaxableAllowancesYtd != null ? (
+                              <>
+                                <span>− non-taxable</span>
+                                <MoneyAmount
+                                  value={Number(row.nonTaxableAllowancesYtd)}
+                                  currency={row.currencyCode}
+                                  size="sm"
+                                />
+                              </>
+                            ) : null}
                           </p>
                         ) : null}
                       </td>
                       <td className="px-3 py-2.5 tabular-nums">{row.asOfDate}</td>
-                      <td className="px-3 py-2.5 tabular-nums">
-                        {formatMoney(Number(row.taxableIncomeYtd), {
-                          currency: row.currencyCode,
-                        })}
+                      <td className="px-3 py-2.5">
+                        <MoneyAmount
+                          value={Number(row.taxableIncomeYtd)}
+                          currency={row.currencyCode}
+                          size="sm"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 tabular-nums">
-                        {formatMoney(Number(row.payeDeductedYtd), {
-                          currency: row.currencyCode,
-                        })}
+                      <td className="px-3 py-2.5">
+                        <MoneyAmount
+                          value={Number(row.payeDeductedYtd)}
+                          currency={row.currencyCode}
+                          size="sm"
+                        />
                       </td>
                       <td className="px-3 py-2.5 text-xs text-muted-foreground">
                         {row.taxableIncomeEntryMode === "WORKSHEET"

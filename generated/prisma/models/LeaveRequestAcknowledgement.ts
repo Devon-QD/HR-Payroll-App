@@ -225,7 +225,7 @@ export type LeaveRequestAcknowledgementGroupByOutputType = {
   id: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId: string | null
   acknowledgerUserId: string | null
   acknowledgerEmployeeId: string | null
   status: $Enums.LeaveAcknowledgementStatus
@@ -263,7 +263,7 @@ export type LeaveRequestAcknowledgementWhereInput = {
   id?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
   leaveRequestId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
   sequenceNumber?: Prisma.IntFilter<"LeaveRequestAcknowledgement"> | number
-  positionId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
+  positionId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerUserId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerEmployeeId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFilter<"LeaveRequestAcknowledgement"> | $Enums.LeaveAcknowledgementStatus
@@ -273,7 +273,7 @@ export type LeaveRequestAcknowledgementWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
-  position?: Prisma.XOR<Prisma.PositionScalarRelationFilter, Prisma.PositionWhereInput>
+  position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   acknowledgerUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   acknowledgerEmployee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
 }
@@ -282,7 +282,7 @@ export type LeaveRequestAcknowledgementOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   leaveRequestId?: Prisma.SortOrder
   sequenceNumber?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
+  positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgerEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -305,7 +305,7 @@ export type LeaveRequestAcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.LeaveRequestAcknowledgementWhereInput | Prisma.LeaveRequestAcknowledgementWhereInput[]
   leaveRequestId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
   sequenceNumber?: Prisma.IntFilter<"LeaveRequestAcknowledgement"> | number
-  positionId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
+  positionId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerUserId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerEmployeeId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFilter<"LeaveRequestAcknowledgement"> | $Enums.LeaveAcknowledgementStatus
@@ -315,7 +315,7 @@ export type LeaveRequestAcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
-  position?: Prisma.XOR<Prisma.PositionScalarRelationFilter, Prisma.PositionWhereInput>
+  position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   acknowledgerUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   acknowledgerEmployee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
 }, "id" | "leaveRequestId_sequenceNumber">
@@ -324,7 +324,7 @@ export type LeaveRequestAcknowledgementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   leaveRequestId?: Prisma.SortOrder
   sequenceNumber?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
+  positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgerUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   acknowledgerEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -347,7 +347,7 @@ export type LeaveRequestAcknowledgementScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string
   leaveRequestId?: Prisma.StringWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string
   sequenceNumber?: Prisma.IntWithAggregatesFilter<"LeaveRequestAcknowledgement"> | number
-  positionId?: Prisma.StringWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string
+  positionId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerEmployeeId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusWithAggregatesFilter<"LeaveRequestAcknowledgement"> | $Enums.LeaveAcknowledgementStatus
@@ -368,7 +368,7 @@ export type LeaveRequestAcknowledgementCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
-  position: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
+  position?: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerUser?: Prisma.UserCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveAcknowledgementsInput
 }
@@ -377,7 +377,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateInput = {
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
@@ -398,7 +398,7 @@ export type LeaveRequestAcknowledgementUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutLeaveAcknowledgementsNestedInput
+  position?: Prisma.PositionUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerUser?: Prisma.UserUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveAcknowledgementsNestedInput
 }
@@ -407,7 +407,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
@@ -422,7 +422,7 @@ export type LeaveRequestAcknowledgementCreateManyInput = {
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
@@ -448,7 +448,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
@@ -709,7 +709,7 @@ export type LeaveRequestAcknowledgementCreateWithoutAcknowledgerUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
-  position: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
+  position?: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveAcknowledgementsInput
 }
 
@@ -717,7 +717,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutAcknowledgerUserInp
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
   assignedAt?: Date | string
@@ -760,7 +760,7 @@ export type LeaveRequestAcknowledgementScalarWhereInput = {
   id?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
   leaveRequestId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
   sequenceNumber?: Prisma.IntFilter<"LeaveRequestAcknowledgement"> | number
-  positionId?: Prisma.StringFilter<"LeaveRequestAcknowledgement"> | string
+  positionId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerUserId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   acknowledgerEmployeeId?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFilter<"LeaveRequestAcknowledgement"> | $Enums.LeaveAcknowledgementStatus
@@ -835,7 +835,7 @@ export type LeaveRequestAcknowledgementCreateWithoutAcknowledgerEmployeeInput = 
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
-  position: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
+  position?: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerUser?: Prisma.UserCreateNestedOneWithoutLeaveAcknowledgementsInput
 }
 
@@ -843,7 +843,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutAcknowledgerEmploye
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
   assignedAt?: Date | string
@@ -888,7 +888,7 @@ export type LeaveRequestAcknowledgementCreateWithoutLeaveRequestInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  position: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
+  position?: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerUser?: Prisma.UserCreateNestedOneWithoutLeaveAcknowledgementsInput
   acknowledgerEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveAcknowledgementsInput
 }
@@ -896,7 +896,7 @@ export type LeaveRequestAcknowledgementCreateWithoutLeaveRequestInput = {
 export type LeaveRequestAcknowledgementUncheckedCreateWithoutLeaveRequestInput = {
   id?: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
@@ -937,7 +937,7 @@ export type LeaveRequestAcknowledgementCreateManyAcknowledgerUserInput = {
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
   assignedAt?: Date | string
@@ -957,7 +957,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutAcknowledgerUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutLeaveAcknowledgementsNestedInput
+  position?: Prisma.PositionUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveAcknowledgementsNestedInput
 }
 
@@ -965,7 +965,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutAcknowledgerUserInp
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -979,7 +979,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUse
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1049,7 +1049,7 @@ export type LeaveRequestAcknowledgementCreateManyAcknowledgerEmployeeInput = {
   id?: string
   leaveRequestId: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
   assignedAt?: Date | string
@@ -1069,7 +1069,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutAcknowledgerEmployeeInput = 
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutLeaveAcknowledgementsNestedInput
+  position?: Prisma.PositionUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerUser?: Prisma.UserUpdateOneWithoutLeaveAcknowledgementsNestedInput
 }
 
@@ -1077,7 +1077,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutAcknowledgerEmploye
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1091,7 +1091,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmp
   id?: Prisma.StringFieldUpdateOperationsInput | string
   leaveRequestId?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1104,7 +1104,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmp
 export type LeaveRequestAcknowledgementCreateManyLeaveRequestInput = {
   id?: string
   sequenceNumber: number
-  positionId: string
+  positionId?: string | null
   acknowledgerUserId?: string | null
   acknowledgerEmployeeId?: string | null
   status?: $Enums.LeaveAcknowledgementStatus
@@ -1124,7 +1124,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutLeaveRequestInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  position?: Prisma.PositionUpdateOneRequiredWithoutLeaveAcknowledgementsNestedInput
+  position?: Prisma.PositionUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerUser?: Prisma.UserUpdateOneWithoutLeaveAcknowledgementsNestedInput
   acknowledgerEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveAcknowledgementsNestedInput
 }
@@ -1132,7 +1132,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutLeaveRequestInput = {
 export type LeaveRequestAcknowledgementUncheckedUpdateWithoutLeaveRequestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
@@ -1146,7 +1146,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutLeaveRequestInput =
 export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequenceNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgerEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumLeaveAcknowledgementStatusFieldUpdateOperationsInput | $Enums.LeaveAcknowledgementStatus
@@ -1173,7 +1173,7 @@ export type LeaveRequestAcknowledgementSelect<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestAcknowledgement"]>
@@ -1192,7 +1192,7 @@ export type LeaveRequestAcknowledgementSelectCreateManyAndReturn<ExtArgs extends
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestAcknowledgement"]>
@@ -1211,7 +1211,7 @@ export type LeaveRequestAcknowledgementSelectUpdateManyAndReturn<ExtArgs extends
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }, ExtArgs["result"]["leaveRequestAcknowledgement"]>
@@ -1234,19 +1234,19 @@ export type LeaveRequestAcknowledgementSelectScalar = {
 export type LeaveRequestAcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "sequenceNumber" | "positionId" | "acknowledgerUserId" | "acknowledgerEmployeeId" | "status" | "assignedAt" | "acknowledgedAt" | "comment" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequestAcknowledgement"]>
 export type LeaveRequestAcknowledgementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }
 export type LeaveRequestAcknowledgementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }
 export type LeaveRequestAcknowledgementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
+  position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
   acknowledgerUser?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>
   acknowledgerEmployee?: boolean | Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>
 }
@@ -1255,7 +1255,7 @@ export type $LeaveRequestAcknowledgementPayload<ExtArgs extends runtime.Types.Ex
   name: "LeaveRequestAcknowledgement"
   objects: {
     leaveRequest: Prisma.$LeaveRequestPayload<ExtArgs>
-    position: Prisma.$PositionPayload<ExtArgs>
+    position: Prisma.$PositionPayload<ExtArgs> | null
     acknowledgerUser: Prisma.$UserPayload<ExtArgs> | null
     acknowledgerEmployee: Prisma.$EmployeePayload<ExtArgs> | null
   }
@@ -1263,7 +1263,10 @@ export type $LeaveRequestAcknowledgementPayload<ExtArgs extends runtime.Types.Ex
     id: string
     leaveRequestId: string
     sequenceNumber: number
-    positionId: string
+    /**
+     * Null for CAPABILITY pool steps (e.g. leave.manage) on category pipelines.
+     */
+    positionId: string | null
     acknowledgerUserId: string | null
     acknowledgerEmployeeId: string | null
     status: $Enums.LeaveAcknowledgementStatus
@@ -1667,7 +1670,7 @@ readonly fields: LeaveRequestAcknowledgementFieldRefs;
 export interface Prisma__LeaveRequestAcknowledgementClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   leaveRequest<T extends Prisma.LeaveRequestDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequestDefaultArgs<ExtArgs>>): Prisma.Prisma__LeaveRequestClient<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  position<T extends Prisma.PositionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionDefaultArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  position<T extends Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   acknowledgerUser<T extends Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequestAcknowledgement$acknowledgerUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   acknowledgerEmployee<T extends Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequestAcknowledgement$acknowledgerEmployeeArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2109,6 +2112,25 @@ export type LeaveRequestAcknowledgementDeleteManyArgs<ExtArgs extends runtime.Ty
    * Limit how many LeaveRequestAcknowledgements to delete.
    */
   limit?: number
+}
+
+/**
+ * LeaveRequestAcknowledgement.position
+ */
+export type LeaveRequestAcknowledgement$positionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Position
+   */
+  select?: Prisma.PositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Position
+   */
+  omit?: Prisma.PositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionInclude<ExtArgs> | null
+  where?: Prisma.PositionWhereInput
 }
 
 /**

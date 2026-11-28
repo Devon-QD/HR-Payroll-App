@@ -20,7 +20,6 @@ import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   type PayRunPayeeGroupValue,
 } from "@/src/modules/payroll/lib/pay-run-payee-group";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -57,13 +56,9 @@ export function CreatePayPeriodForm({
   return (
     <form action={formAction}>
       <PageShell>
-        <PayrollNav />
-
         <PageHeader
           title="New pay period"
           description="Creates a monthly payroll period (or reuses one) and a draft pay run for one payee group only — employees and board members stay in separate runs."
-          backHref="/payroll/runs"
-          backLabel="Pay runs"
           actions={
             <FormPageActions cancelHref="/payroll/runs">
               <Button type="submit" disabled={pending || readyCount === 0}>

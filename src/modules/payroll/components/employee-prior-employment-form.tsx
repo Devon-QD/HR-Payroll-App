@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import {
   archivePriorEmploymentYtd,
   savePriorEmploymentYtd,
@@ -202,22 +202,34 @@ export function EmployeePriorEmploymentForm({
         {prior.totals.recordCount > 0 ? (
           <div className="grid min-w-0 gap-3 rounded-md border p-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
             <div className="min-w-0">
-              <p className="text-muted-foreground">Taxable income YTD</p>
-              <p className="font-medium text-pretty">
-                {formatMoney(prior.totals.taxableIncomeYtd, { currency: "TTD" })}
-              </p>
+              <p className="text-xs text-muted-foreground">Taxable income YTD</p>
+              <div className="mt-1.5">
+                <MoneyAmount
+                  value={prior.totals.taxableIncomeYtd}
+                  currency="TTD"
+                  size="card"
+                />
+              </div>
             </div>
             <div className="min-w-0">
-              <p className="text-muted-foreground">PAYE deducted YTD</p>
-              <p className="font-medium text-pretty">
-                {formatMoney(prior.totals.payeDeductedYtd, { currency: "TTD" })}
-              </p>
+              <p className="text-xs text-muted-foreground">PAYE deducted YTD</p>
+              <div className="mt-1.5">
+                <MoneyAmount
+                  value={prior.totals.payeDeductedYtd}
+                  currency="TTD"
+                  size="card"
+                />
+              </div>
             </div>
             <div className="min-w-0">
-              <p className="text-muted-foreground">NIS employee YTD</p>
-              <p className="font-medium text-pretty">
-                {formatMoney(prior.totals.nisEmployeeYtd, { currency: "TTD" })}
-              </p>
+              <p className="text-xs text-muted-foreground">NIS employee YTD</p>
+              <div className="mt-1.5">
+                <MoneyAmount
+                  value={prior.totals.nisEmployeeYtd}
+                  currency="TTD"
+                  size="card"
+                />
+              </div>
             </div>
             <div className="min-w-0">
               <p className="text-muted-foreground">Records</p>
@@ -300,42 +312,60 @@ export function EmployeePriorEmploymentForm({
                   </div>
                 </div>
                 <div className="grid gap-2 md:grid-cols-3">
-                  <p>
-                    Taxable:{" "}
-                    {formatMoney(Number(record.taxableIncomeYtd), {
-                      currency: "TTD",
-                    })}
+                  <p className="inline-flex flex-wrap items-baseline gap-1.5">
+                    Taxable:
+                    <MoneyAmount
+                      value={Number(record.taxableIncomeYtd)}
+                      currency="TTD"
+                      size="sm"
+                    />
                   </p>
-                  <p>
-                    PAYE:{" "}
-                    {formatMoney(Number(record.payeDeductedYtd), {
-                      currency: "TTD",
-                    })}
+                  <p className="inline-flex flex-wrap items-baseline gap-1.5">
+                    PAYE:
+                    <MoneyAmount
+                      value={Number(record.payeDeductedYtd)}
+                      currency="TTD"
+                      size="sm"
+                    />
                   </p>
-                  <p>
-                    NIS emp:{" "}
-                    {record.nisEmployeeYtd != null
-                      ? formatMoney(Number(record.nisEmployeeYtd), {
-                          currency: "TTD",
-                        })
-                      : "—"}
+                  <p className="inline-flex flex-wrap items-baseline gap-1.5">
+                    NIS emp:
+                    {record.nisEmployeeYtd != null ? (
+                      <MoneyAmount
+                        value={Number(record.nisEmployeeYtd)}
+                        currency="TTD"
+                        size="sm"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </p>
                 </div>
                 {record.grossEarningsYtd != null ||
                 record.nonTaxableAllowancesYtd != null ? (
-                  <p className="text-xs text-muted-foreground">
-                    Worksheet: gross{" "}
-                    {record.grossEarningsYtd != null
-                      ? formatMoney(Number(record.grossEarningsYtd), {
-                          currency: "TTD",
-                        })
-                      : "—"}
-                    {" − non-taxable "}
-                    {record.nonTaxableAllowancesYtd != null
-                      ? formatMoney(Number(record.nonTaxableAllowancesYtd), {
-                          currency: "TTD",
-                        })
-                      : "—"}
+                  <p className="inline-flex flex-wrap items-baseline gap-1 text-xs text-muted-foreground">
+                    Worksheet: gross
+                    {record.grossEarningsYtd != null ? (
+                      <MoneyAmount
+                        value={Number(record.grossEarningsYtd)}
+                        currency="TTD"
+                        size="sm"
+                        className="text-xs"
+                      />
+                    ) : (
+                      "—"
+                    )}
+                    <span>− non-taxable</span>
+                    {record.nonTaxableAllowancesYtd != null ? (
+                      <MoneyAmount
+                        value={Number(record.nonTaxableAllowancesYtd)}
+                        currency="TTD"
+                        size="sm"
+                        className="text-xs"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </p>
                 ) : null}
                 {record.documents.length > 0 ? (
@@ -631,11 +661,13 @@ export function EmployeePriorEmploymentForm({
                   <p className="text-xs text-muted-foreground">
                     Taxable income YTD (computed)
                   </p>
-                  <p className="text-sm font-medium">
-                    {formatMoney(worksheetPreview.taxableIncomeYtd, {
-                      currency: "TTD",
-                    })}
-                  </p>
+                  <div className="mt-1.5">
+                    <MoneyAmount
+                      value={worksheetPreview.taxableIncomeYtd}
+                      currency="TTD"
+                      size="card"
+                    />
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     Gross − non-taxable allowances. This is what PAYE uses.
                   </p>

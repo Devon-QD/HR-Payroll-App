@@ -46,7 +46,7 @@ describe("mapActionUrlToPeopleSectionHref", () => {
     ).toBe("/people/documents");
   });
 
-  it("maps other employee deep links to Employees", () => {
+  it("maps other employee deep links to People directory", () => {
     expect(
       mapActionUrlToPeopleSectionHref(
         "/people/employees/emp-1/contracts/c-1",

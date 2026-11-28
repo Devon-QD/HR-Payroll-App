@@ -18,6 +18,9 @@ function startOfUtcDay(value = new Date()): Date {
 /**
  * Past-end ACTIVE and SUPERSEDED contracts become EXPIRED so history shows
  * Expired rather than Current/Superseded after the term ends.
+ *
+ * Does not imply employment termination or access disablement — see
+ * `docs/contract-expire-policy.md`.
  */
 export function shouldAutoExpireEmploymentContract(input: {
   status: string;

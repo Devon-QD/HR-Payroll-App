@@ -44,11 +44,12 @@ function statusBadgeVariant(
 export default async function MyGratuityPage() {
   const capabilities = await requireAuthenticatedCapabilities();
 
-  if (
-    !capabilities.can("people.profile.view_own") ||
-    !capabilities.employeeId
-  ) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   const employeeId = capabilities.employeeId;

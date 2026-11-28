@@ -8,15 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   createAllowanceCategory,
   updateAllowanceCategory,
   type AllowanceCategoryFormState,
 } from "@/src/modules/admin/actions/manage-allowance-category";
 import type { AllowanceCategoryAdminRecord } from "@/src/modules/admin/data/get-allowance-categories";
-import { AdministrationNav } from "./administration-nav";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 const initialState: AllowanceCategoryFormState = {
   status: "idle",
@@ -43,11 +41,7 @@ export function AllowanceCategoryForm({
   }, [state]);
 
   return (
-    <form
-      action={formAction}
-      className={pageShellClassName("md")}
-    >
-      <AdministrationNav />
+    <form action={formAction}>
 
       {category && (
         <>
@@ -56,15 +50,9 @@ export function AllowanceCategoryForm({
         </>
       )}
 
-      <PageHeader
+      <SettingsSectionChrome
         title={category ? "Edit Allowance Category" : "New Allowance Category"}
         description="Configure allowance defaults used during employment contract entry."
-        backHref={
-          category
-            ? `/administration/allowances/${category.id}`
-            : "/administration/allowances"
-        }
-        backLabel={category ? "Category" : "Allowances"}
         actions={
           <FormPageActions
             cancelHref={
@@ -79,7 +67,8 @@ export function AllowanceCategoryForm({
             </Button>
           </FormPageActions>
         }
-      />
+      >
+
 
       {state.status !== "idle" && (
         <div
@@ -191,6 +180,7 @@ export function AllowanceCategoryForm({
           </label>
         </div>
       </section>
-    </form>
+    
+    </SettingsSectionChrome></form>
   );
 }

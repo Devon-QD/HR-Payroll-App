@@ -18,6 +18,7 @@ import {
   createLeaveRequest,
   type LeaveRequestFormState,
 } from "@/src/modules/hr/actions/create-leave-request";
+import { fetchLeaveOverlapHints } from "@/src/modules/hr/actions/get-leave-overlap-hints";
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
@@ -37,9 +38,10 @@ function formatQuantity(value: string): string {
 
 export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const isOnBehalf = data.mode === "onBehalf";
-  const backHref = isOnBehalf ? "/people/leave" : "/me/leave";
+  // AppHeader crumbs own People on-behalf trail; Me create uses frosted back.
+  const backHref = isOnBehalf ? undefined : "/me/leave";
   const backLabel = isOnBehalf ? "Leave" : "My leave";
-  const cancelHref = backHref;
+  const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
   const [state, action, pending] = useActionState(
     createLeaveRequest,
     initialState,
@@ -51,6 +53,9 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [historicalRecord, setHistoricalRecord] = useState(false);
+  const [overlapHints, setOverlapHints] = useState<
+    Awaited<ReturnType<typeof fetchLeaveOverlapHints>>
+  >([]);
 
   const selectedBalance = data.balances.find(
     (balance) => balance.id === leaveBalanceId,
@@ -60,6 +65,23 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
     () => countWorkingDaysInclusive(startDate, endDate, data.holidayDates),
     [startDate, endDate, data.holidayDates],
   );
+
+  /** Read-only forecast: available after this request is submitted (reserved). */
+  const balanceForecast = useMemo(() => {
+    if (!selectedBalance || !startDate || !endDate || endDate < startDate) {
+      return null;
+    }
+    const available = Number(selectedBalance.availableBalance);
+    if (!Number.isFinite(available)) {
+      return null;
+    }
+    const after = available - workingDays;
+    return {
+      available,
+      after,
+      shortfall: after < 0,
+    };
+  }, [selectedBalance, startDate, endDate, workingDays]);
 
   const documentRequired = Boolean(
     !historicalRecord &&
@@ -73,6 +95,26 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
       toast.error(state.message);
     }
   }, [state]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!startDate || !endDate || endDate < startDate) {
+      setOverlapHints([]);
+      return;
+    }
+
+    void fetchLeaveOverlapHints({
+      employeeId: data.employee.id,
+      startDate,
+      endDate,
+    }).then((hints) => {
+      if (!cancelled) setOverlapHints(hints);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data.employee.id, startDate, endDate]);
 
   const canSubmit =
     data.balances.length > 0 &&
@@ -109,8 +151,6 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
           <PeoplePageHeader
             title={headerTitle}
             description={headerDescription}
-            backHref={backHref}
-            backLabel={backLabel}
             actions={headerActions}
           />
         ) : (
@@ -305,7 +345,29 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                   )}
                 </div>
 
-                <HubMetricGrid columns={2} className="md:col-span-2">
+                {overlapHints.length > 0 ? (
+                  <div className="md:col-span-2 border border-border/70 bg-muted/20 px-3 py-3 text-sm">
+                    <p className="font-medium">
+                      Department overlap · {overlapHints.length} other request
+                      {overlapHints.length === 1 ? "" : "s"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Staffing hint only — leave type names are shown; medical
+                      attachments stay confidential.
+                    </p>
+                    <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                      {overlapHints.map((hint) => (
+                        <li key={hint.id}>
+                          {hint.employeeName} · {hint.leaveTypeName} ·{" "}
+                          {hint.startDate}–{hint.endDate} ·{" "}
+                          {hint.status.replaceAll("_", " ")}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                <HubMetricGrid columns={3} className="md:col-span-2">
                   <HubMetricTile
                     label="Working days"
                     value={workingDays}
@@ -313,7 +375,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                     icon={CalendarDays}
                   />
                   <HubMetricTile
-                    label="Available balance"
+                    label="Available now"
                     value={
                       selectedBalance
                         ? formatQuantity(selectedBalance.availableBalance)
@@ -323,6 +385,25 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                       selectedBalance
                         ? selectedBalance.leaveTypeCode
                         : "Select a leave type"
+                    }
+                    icon={CircleDollarSign}
+                  />
+                  <HubMetricTile
+                    label="After this request"
+                    value={
+                      balanceForecast
+                        ? formatQuantity(String(balanceForecast.after))
+                        : "—"
+                    }
+                    hint={
+                      balanceForecast
+                        ? balanceForecast.shortfall
+                          ? "Forecast exceeds available balance"
+                          : "Read-only forecast if submitted"
+                        : "Pick dates to forecast"
+                    }
+                    tone={
+                      balanceForecast?.shortfall ? "warning" : "neutral"
                     }
                     icon={CircleDollarSign}
                   />

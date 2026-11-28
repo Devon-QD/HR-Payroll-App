@@ -1,14 +1,12 @@
 import Link from "next/link";
 
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import type { PayrollReadinessData } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -28,10 +26,10 @@ export function PayrollReadinessExportReport({
       title="Payroll readiness export"
       description="Employees who cannot be paid and why. Blocking issues must be resolved before pay-run inclusion; warnings are informational."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink href={reportPrintHref("/reports/payroll/readiness")} />
-          <ReportExportLinks href="/reports/payroll/readiness/export" />
-        </PageActionsEnd>
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/readiness")}
+          exportHref="/reports/payroll/readiness/export"
+        />
       }
     >
       <ReportSummaryGrid

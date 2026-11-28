@@ -223,6 +223,7 @@ export type NotificationWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   recipients?: Prisma.NotificationRecipientListRelationFilter
+  emailDeliveries?: Prisma.EmailDeliveryListRelationFilter
 }
 
 export type NotificationOrderByWithRelationInput = {
@@ -237,6 +238,7 @@ export type NotificationOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   recipients?: Prisma.NotificationRecipientOrderByRelationAggregateInput
+  emailDeliveries?: Prisma.EmailDeliveryOrderByRelationAggregateInput
 }
 
 export type NotificationWhereUniqueInput = Prisma.AtLeast<{
@@ -254,6 +256,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   recipients?: Prisma.NotificationRecipientListRelationFilter
+  emailDeliveries?: Prisma.EmailDeliveryListRelationFilter
 }, "id">
 
 export type NotificationOrderByWithAggregationInput = {
@@ -300,6 +303,7 @@ export type NotificationCreateInput = {
   expiresAt?: Date | string | null
   createdAt?: Date | string
   recipients?: Prisma.NotificationRecipientCreateNestedManyWithoutNotificationInput
+  emailDeliveries?: Prisma.EmailDeliveryCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateInput = {
@@ -314,6 +318,7 @@ export type NotificationUncheckedCreateInput = {
   expiresAt?: Date | string | null
   createdAt?: Date | string
   recipients?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutNotificationInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUpdateInput = {
@@ -328,6 +333,7 @@ export type NotificationUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.NotificationRecipientUpdateManyWithoutNotificationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateInput = {
@@ -342,6 +348,7 @@ export type NotificationUncheckedUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutNotificationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationCreateManyInput = {
@@ -427,6 +434,11 @@ export type NotificationScalarRelationFilter = {
   isNot?: Prisma.NotificationWhereInput
 }
 
+export type NotificationNullableScalarRelationFilter = {
+  is?: Prisma.NotificationWhereInput | null
+  isNot?: Prisma.NotificationWhereInput | null
+}
+
 export type EnumNotificationSeverityFieldUpdateOperationsInput = {
   set?: $Enums.NotificationSeverity
 }
@@ -445,6 +457,22 @@ export type NotificationUpdateOneRequiredWithoutRecipientsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.NotificationUpdateToOneWithWhereWithoutRecipientsInput, Prisma.NotificationUpdateWithoutRecipientsInput>, Prisma.NotificationUncheckedUpdateWithoutRecipientsInput>
 }
 
+export type NotificationCreateNestedOneWithoutEmailDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedCreateWithoutEmailDeliveriesInput>
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutEmailDeliveriesInput
+  connect?: Prisma.NotificationWhereUniqueInput
+}
+
+export type NotificationUpdateOneWithoutEmailDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedCreateWithoutEmailDeliveriesInput>
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutEmailDeliveriesInput
+  upsert?: Prisma.NotificationUpsertWithoutEmailDeliveriesInput
+  disconnect?: Prisma.NotificationWhereInput | boolean
+  delete?: Prisma.NotificationWhereInput | boolean
+  connect?: Prisma.NotificationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NotificationUpdateToOneWithWhereWithoutEmailDeliveriesInput, Prisma.NotificationUpdateWithoutEmailDeliveriesInput>, Prisma.NotificationUncheckedUpdateWithoutEmailDeliveriesInput>
+}
+
 export type NotificationCreateWithoutRecipientsInput = {
   id?: string
   title: string
@@ -456,6 +484,7 @@ export type NotificationCreateWithoutRecipientsInput = {
   relatedId?: string | null
   expiresAt?: Date | string | null
   createdAt?: Date | string
+  emailDeliveries?: Prisma.EmailDeliveryCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationUncheckedCreateWithoutRecipientsInput = {
@@ -469,6 +498,7 @@ export type NotificationUncheckedCreateWithoutRecipientsInput = {
   relatedId?: string | null
   expiresAt?: Date | string | null
   createdAt?: Date | string
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutNotificationInput
 }
 
 export type NotificationCreateOrConnectWithoutRecipientsInput = {
@@ -498,6 +528,7 @@ export type NotificationUpdateWithoutRecipientsInput = {
   relatedId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailDeliveries?: Prisma.EmailDeliveryUpdateManyWithoutNotificationNestedInput
 }
 
 export type NotificationUncheckedUpdateWithoutRecipientsInput = {
@@ -511,6 +542,79 @@ export type NotificationUncheckedUpdateWithoutRecipientsInput = {
   relatedId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutNotificationNestedInput
+}
+
+export type NotificationCreateWithoutEmailDeliveriesInput = {
+  id?: string
+  title: string
+  message: string
+  severity: $Enums.NotificationSeverity
+  moduleKey: string
+  actionUrl?: string | null
+  relatedType?: string | null
+  relatedId?: string | null
+  expiresAt?: Date | string | null
+  createdAt?: Date | string
+  recipients?: Prisma.NotificationRecipientCreateNestedManyWithoutNotificationInput
+}
+
+export type NotificationUncheckedCreateWithoutEmailDeliveriesInput = {
+  id?: string
+  title: string
+  message: string
+  severity: $Enums.NotificationSeverity
+  moduleKey: string
+  actionUrl?: string | null
+  relatedType?: string | null
+  relatedId?: string | null
+  expiresAt?: Date | string | null
+  createdAt?: Date | string
+  recipients?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutNotificationInput
+}
+
+export type NotificationCreateOrConnectWithoutEmailDeliveriesInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedCreateWithoutEmailDeliveriesInput>
+}
+
+export type NotificationUpsertWithoutEmailDeliveriesInput = {
+  update: Prisma.XOR<Prisma.NotificationUpdateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedUpdateWithoutEmailDeliveriesInput>
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedCreateWithoutEmailDeliveriesInput>
+  where?: Prisma.NotificationWhereInput
+}
+
+export type NotificationUpdateToOneWithWhereWithoutEmailDeliveriesInput = {
+  where?: Prisma.NotificationWhereInput
+  data: Prisma.XOR<Prisma.NotificationUpdateWithoutEmailDeliveriesInput, Prisma.NotificationUncheckedUpdateWithoutEmailDeliveriesInput>
+}
+
+export type NotificationUpdateWithoutEmailDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.EnumNotificationSeverityFieldUpdateOperationsInput | $Enums.NotificationSeverity
+  moduleKey?: Prisma.StringFieldUpdateOperationsInput | string
+  actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relatedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relatedId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.NotificationRecipientUpdateManyWithoutNotificationNestedInput
+}
+
+export type NotificationUncheckedUpdateWithoutEmailDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.EnumNotificationSeverityFieldUpdateOperationsInput | $Enums.NotificationSeverity
+  moduleKey?: Prisma.StringFieldUpdateOperationsInput | string
+  actionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relatedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relatedId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutNotificationNestedInput
 }
 
 
@@ -520,10 +624,12 @@ export type NotificationUncheckedUpdateWithoutRecipientsInput = {
 
 export type NotificationCountOutputType = {
   recipients: number
+  emailDeliveries: number
 }
 
 export type NotificationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipients?: boolean | NotificationCountOutputTypeCountRecipientsArgs
+  emailDeliveries?: boolean | NotificationCountOutputTypeCountEmailDeliveriesArgs
 }
 
 /**
@@ -543,6 +649,13 @@ export type NotificationCountOutputTypeCountRecipientsArgs<ExtArgs extends runti
   where?: Prisma.NotificationRecipientWhereInput
 }
 
+/**
+ * NotificationCountOutputType without action
+ */
+export type NotificationCountOutputTypeCountEmailDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailDeliveryWhereInput
+}
+
 
 export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -556,6 +669,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   expiresAt?: boolean
   createdAt?: boolean
   recipients?: boolean | Prisma.Notification$recipientsArgs<ExtArgs>
+  emailDeliveries?: boolean | Prisma.Notification$emailDeliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.NotificationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -601,6 +715,7 @@ export type NotificationSelectScalar = {
 export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "message" | "severity" | "moduleKey" | "actionUrl" | "relatedType" | "relatedId" | "expiresAt" | "createdAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipients?: boolean | Prisma.Notification$recipientsArgs<ExtArgs>
+  emailDeliveries?: boolean | Prisma.Notification$emailDeliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.NotificationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type NotificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -610,6 +725,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "Notification"
   objects: {
     recipients: Prisma.$NotificationRecipientPayload<ExtArgs>[]
+    emailDeliveries: Prisma.$EmailDeliveryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1017,6 +1133,7 @@ readonly fields: NotificationFieldRefs;
 export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   recipients<T extends Prisma.Notification$recipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$recipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailDeliveries<T extends Prisma.Notification$emailDeliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$emailDeliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1470,6 +1587,30 @@ export type Notification$recipientsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.NotificationRecipientScalarFieldEnum | Prisma.NotificationRecipientScalarFieldEnum[]
+}
+
+/**
+ * Notification.emailDeliveries
+ */
+export type Notification$emailDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailDelivery
+   */
+  select?: Prisma.EmailDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailDelivery
+   */
+  omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  where?: Prisma.EmailDeliveryWhereInput
+  orderBy?: Prisma.EmailDeliveryOrderByWithRelationInput | Prisma.EmailDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.EmailDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailDeliveryScalarFieldEnum | Prisma.EmailDeliveryScalarFieldEnum[]
 }
 
 /**

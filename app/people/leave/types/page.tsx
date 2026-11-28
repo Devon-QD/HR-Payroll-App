@@ -4,16 +4,23 @@ import { CalendarDays, FileCheck2, Plus, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageShell } from "@/src/components/layout/page-shell";
 import {
   HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { getLeaveTypes } from "@/src/modules/hr/data/get-leave-types";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { LEAVE_TYPE_CATEGORY_OPTIONS } from "@/src/modules/hr/lib/infer-leave-type-category";
+
+function categoryLabel(category: string): string {
+  return (
+    LEAVE_TYPE_CATEGORY_OPTIONS.find((option) => option.value === category)
+      ?.label ?? category
+  );
+}
 
 export const metadata: Metadata = {
   title: "Leave Types",
@@ -27,21 +34,19 @@ export default async function LeaveTypesPage() {
   const leaveTypes = await getLeaveTypes();
 
   return (
-    <PageShell size="lg">
-      <PeoplePageHeader
-        title="Leave Types"
-        description="Configure the leave categories, balance requirements and supporting-document rules used throughout the platform."
-        actions={
-          <Button
-            nativeButton={false}
-            render={<Link href="/people/leave/types/new" />}
-          >
-            <Plus />
-            New leave type
-          </Button>
-        }
-      />
-
+    <SettingsSectionChrome
+      title="Leave types"
+      description="Configure the leave categories, balance requirements and supporting-document rules used throughout the platform."
+      actions={
+        <Button
+          nativeButton={false}
+          render={<Link href="/people/leave/types/new" />}
+        >
+          <Plus />
+          New leave type
+        </Button>
+      }
+    >
       <HubMetricGrid columns={3}>
         <HubMetricTile
           label="Leave types"
@@ -85,6 +90,10 @@ export default async function LeaveTypesPage() {
                     <p className="font-medium">{leaveType.name}</p>
 
                     <Badge variant="outline">{leaveType.code}</Badge>
+
+                    <Badge variant="outline">
+                      {categoryLabel(leaveType.category)}
+                    </Badge>
 
                     <Badge
                       variant={activeStateBadgeVariant(leaveType.isActive)}
@@ -155,6 +164,6 @@ export default async function LeaveTypesPage() {
           </div>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

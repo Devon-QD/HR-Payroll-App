@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import {
@@ -18,7 +17,6 @@ import {
   type HealthSurchargeFormState,
 } from "@/src/modules/payroll/actions/manage-health-surcharge-config";
 import type { HealthSurchargeConfigRecord } from "@/src/modules/payroll/lib/health-surcharge";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: HealthSurchargeFormState = {
   status: "idle",
@@ -47,23 +45,13 @@ export function HealthSurchargeConfigForm({
 
   return (
     <form action={formAction}>
-      <PageShell>
-        <PayrollNav />
-
-        {config?.id && !sourceId ? (
-          <input type="hidden" name="id" value={config.id} />
-        ) : null}
-        {sourceId ? <input type="hidden" name="sourceId" value={sourceId} /> : null}
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             config && !sourceId
               ? "Edit Health Surcharge"
               : "New Health Surcharge Config"
           }
           description="Fixed weekly amounts by earnings tier — not a percentage of salary. Exempt under 16, age 60+, or pension-only income."
-          backHref="/payroll/settings/health"
-          backLabel="Health Surcharge"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/health">
@@ -74,7 +62,13 @@ export function HealthSurchargeConfigForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {config?.id && !sourceId ? (
+          <input type="hidden" name="id" value={config.id} />
+        ) : null}
+        {sourceId ? <input type="hidden" name="sourceId" value={sourceId} /> : null}
+
+        
 
         {state.status === "error" && (
           <div
@@ -255,7 +249,7 @@ export function HealthSurchargeConfigForm({
             </div>
           </div>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -270,14 +264,9 @@ export function HealthSurchargeDirectory({
   const current = configs.find((config) => config.isCurrent) ?? null;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Health Surcharge"
         description="Fixed weekly deduction by earnings tier, deducted separately from PAYE and NIS."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
         actions={
           canManage ? (
             <div className="flex flex-wrap gap-2">
@@ -305,7 +294,8 @@ export function HealthSurchargeDirectory({
             </div>
           ) : undefined
         }
-      />
+      >
+      
 
       {configs.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
@@ -369,6 +359,6 @@ export function HealthSurchargeDirectory({
           ))}
         </div>
       )}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

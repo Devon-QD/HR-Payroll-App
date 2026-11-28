@@ -38,6 +38,10 @@ export async function requireReportAccess(
     notFound();
   }
 
+  if (report.category === "assets" && !(await isFeatureEnabled("assets"))) {
+    notFound();
+  }
+
   if (!canAccessReport(capabilities, report.permissions)) {
     notFound();
   }

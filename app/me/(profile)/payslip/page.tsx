@@ -44,11 +44,12 @@ export default async function MyPayslipPage({
 }: MyPayslipPageProps) {
   const capabilities = await requireAuthenticatedCapabilities();
 
-  if (
-    !capabilities.can("people.profile.view_own") ||
-    !capabilities.employeeId
-  ) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   const { period, preview, payslipId } = await searchParams;

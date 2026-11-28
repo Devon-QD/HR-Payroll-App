@@ -5,13 +5,21 @@ import { Pencil, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { LeaveEntitlementRuleForm } from "@/src/modules/hr/components/leave-entitlement-rule-form";
 import { RebuildLeaveBalancesButton } from "@/src/modules/hr/components/rebuild-leave-balances-button";
 import { getLeaveTypeDetail } from "@/src/modules/hr/data/get-leave-types";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { LEAVE_TYPE_CATEGORY_OPTIONS } from "@/src/modules/hr/lib/infer-leave-type-category";
+
+function categoryLabel(category: string): string {
+  return (
+    LEAVE_TYPE_CATEGORY_OPTIONS.find((option) => option.value === category)
+      ?.label ?? category
+  );
+}
 
 export const metadata: Metadata = {
   title: "Leave Type",
@@ -34,30 +42,39 @@ export default async function LeaveTypeDetailPage({
   }
 
   return (
-    <PageShell size="md">
-      <PeoplePageHeader
-        title={leaveType.name}
-        description={
-          leaveType.description ??
-          "Leave type configuration and entitlement rules."
-        }
-        backHref="/people/leave/types"
-        backLabel="Leave types"
-        actions={
-          <Button
-            nativeButton={false}
-            render={<Link href={`/people/leave/types/${leaveType.id}/edit`} />}
-          >
-            <Pencil />
-            Edit
-          </Button>
-        }
-      />
-
-      <section className="grid gap-4 md:grid-cols-4">
+    <SettingsSectionChrome
+      code={leaveType.code}
+      title={leaveType.name}
+      section="Leave type"
+      description={
+        leaveType.description ??
+        "Leave type configuration and entitlement rules."
+      }
+      status={
+        <Badge variant={activeStateBadgeVariant(leaveType.isActive)}>
+          {leaveType.isActive ? "Active" : "Inactive"}
+        </Badge>
+      }
+      actions={
+        <Button
+          nativeButton={false}
+          render={<Link href={`/people/leave/types/${leaveType.id}/edit`} />}
+        >
+          <Pencil />
+          Edit
+        </Button>
+      }
+    >
+      <section className="grid gap-4 md:grid-cols-5">
         <div>
           <p className="text-xs text-muted-foreground">Code</p>
           <p className="mt-1 font-mono text-sm font-medium">{leaveType.code}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Category</p>
+          <p className="mt-1 text-sm font-medium">
+            {categoryLabel(leaveType.category)}
+          </p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Status</p>
@@ -100,9 +117,7 @@ export default async function LeaveTypeDetailPage({
         </div>
 
         {leaveType.entitlementRules.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No entitlement rules yet. Add one below.
-          </p>
+          <HubEmptyState message="No entitlement rules yet. Add one below." />
         ) : (
           <div className="divide-y divide-border/70">
             {leaveType.entitlementRules.map((rule) => (
@@ -136,6 +151,6 @@ export default async function LeaveTypeDetailPage({
           <LeaveEntitlementRuleForm leaveTypeId={leaveType.id} />
         </div>
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

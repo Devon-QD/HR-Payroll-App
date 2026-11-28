@@ -11,21 +11,31 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { getLeaveWorkflowSettings } from "@/src/modules/hr/data/get-leave-workflow-settings";
+import { resolveLeaveCategoryPipelineStepAssignee } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import { resolveFinalApproverByPosition } from "@/src/modules/hr/data/resolve-leave-reporting-line";
 import {
   applyLeaveApprove,
   applyLeaveRelease,
 } from "@/src/modules/hr/lib/leave-balance-math";
+import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import {
+  resolveCategoryApproveDecisionOutcome,
+  type LeaveCategoryPipelineDecisionOutcome,
+} from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 import {
   isLeaveAwaitingApprovalDecision,
   resolveLeaveDecisionOutcome,
+  type LeaveDecisionOutcome,
 } from "@/src/modules/hr/lib/leave-decision-outcome";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
 import { canFinalApproverAct } from "@/src/modules/hr/lib/leave-reporting-line";
+import {
+  notifyLeavePipelineTerminalOutcome,
+  notifyLeaveStepAssignees,
+} from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type LeaveDecisionFormState = {
@@ -83,7 +93,7 @@ export async function decideLeaveRequest(
   let user;
 
   try {
-    user = await requireCurrentUser();
+    user = await assertSession();
   } catch (error) {
     return {
       status: "error",
@@ -103,6 +113,7 @@ export async function decideLeaveRequest(
         select: {
           name: true,
           code: true,
+          category: true,
         },
       },
       employee: {
@@ -162,8 +173,20 @@ export async function decideLeaveRequest(
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
   const workflow = await getLeaveWorkflowSettings(request.organizationId);
+  const pipelineSnapshot = parseLeaveCategoryPipelineSnapshot(
+    request.pipelineSnapshot,
+  );
+
+  if (pipelineSnapshot?.kind === "ACKNOWLEDGE") {
+    return {
+      status: "error",
+      message:
+        "This leave request uses an acknowledgement pipeline and cannot be approved or rejected. Use acknowledge instead.",
+    };
+  }
 
   if (
+    !pipelineSnapshot &&
     workflow.mode === "REPORTING_LINE_ACK_THEN_FINAL" &&
     !canFinalApproverAct({
       requireAllAcksBeforeFinal: workflow.requireAllAcksBeforeFinal,
@@ -190,12 +213,20 @@ export async function decideLeaveRequest(
     };
   }
 
-  const outcome = resolveLeaveDecisionOutcome({
-    decision,
-    stepNumber: stepToDecide.stepNumber,
-    canManageLeave,
-    mode: workflow.mode,
-  });
+  const outcome: LeaveDecisionOutcome | LeaveCategoryPipelineDecisionOutcome =
+    pipelineSnapshot?.kind === "APPROVE"
+      ? resolveCategoryApproveDecisionOutcome({
+          decision,
+          stepNumber: stepToDecide.stepNumber,
+          steps: pipelineSnapshot.steps,
+          canManageLeave,
+        })
+      : resolveLeaveDecisionOutcome({
+          decision,
+          stepNumber: stepToDecide.stepNumber,
+          canManageLeave,
+          mode: workflow.mode,
+        });
 
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
@@ -206,8 +237,17 @@ export async function decideLeaveRequest(
     LeaveRequestStatus.MANAGER_APPROVED,
   ] as const;
 
+  type AdvanceNextPayload = {
+    nextStepNumber: number;
+    nextApproverUserId: string | null;
+    nextApproverPositionId: string | null;
+    nextCapabilityCode: string | null;
+    nextUserEmail: string | null;
+    nextUserName: string | null;
+  };
+
   try {
-    await prisma.$transaction(async (transaction) => {
+    const advanceNext = await prisma.$transaction(async (transaction) => {
       const stepResult = await transaction.leaveApprovalStep.updateMany({
         where: {
           id: stepToDecide.id,
@@ -232,6 +272,80 @@ export async function decideLeaveRequest(
         throw new Error(
           "This leave request was already decided by another approver.",
         );
+      }
+
+      if (outcome.kind === "advance_to_next") {
+        const resolved = await resolveLeaveCategoryPipelineStepAssignee({
+          employeeId: request.employeeId,
+          organizationId: request.organizationId,
+          step: outcome.nextStep,
+          sequenceNumber: outcome.nextStepNumber,
+          subjectLabel: `${request.employee.firstName} ${request.employee.lastName}`,
+        });
+
+        if (!resolved.ok) {
+          throw new Error(resolved.message);
+        }
+
+        const requestResult = await transaction.leaveRequest.updateMany({
+          where: {
+            id: request.id,
+            status: {
+              in: [...awaitingStatuses],
+            },
+          },
+          data: {
+            status: LeaveRequestStatus.PENDING_APPROVAL,
+            finalDecisionByUserId: null,
+            finalDecisionComment: decisionComment,
+          },
+        });
+
+        if (requestResult.count !== 1) {
+          throw new Error(
+            "This leave request is no longer awaiting a decision.",
+          );
+        }
+
+        await transaction.leaveApprovalStep.create({
+          data: {
+            leaveRequestId: request.id,
+            stepNumber: outcome.nextStepNumber,
+            approverUserId: resolved.assignee.userId,
+            approverPositionId: resolved.assignee.positionId,
+            status: LeaveApprovalStatus.PENDING,
+          },
+        });
+
+        await transaction.auditEvent.create({
+          data: {
+            userId: user.id,
+            moduleKey: "hr",
+            action: "APPROVE",
+            entityType: "LeaveRequest",
+            entityId: request.id,
+            description: `Approved leave request${leaveRequestAuditSuffix(request.requestNumber)} for ${request.employee.employeeNumber}; awaiting next pipeline step.`,
+            newValues: {
+              decision,
+              decisionComment,
+              status: LeaveRequestStatus.PENDING_APPROVAL,
+              nextStepNumber: outcome.nextStepNumber,
+              override: !assignedStep,
+            },
+            ipAddress: metadata.ipAddress,
+            userAgent: metadata.userAgent,
+            clientHostName: metadata.clientHostName,
+          },
+        });
+
+        return {
+          nextStepNumber: outcome.nextStepNumber,
+          nextApproverUserId: resolved.assignee.userId,
+          nextApproverPositionId: resolved.assignee.positionId,
+          nextCapabilityCode: resolved.assignee.capabilityCode,
+          nextUserEmail: resolved.assignee.userEmail,
+          nextUserName: resolved.assignee.userName,
+        } satisfies AdvanceNextPayload;
       }
 
       if (outcome.kind === "advance_to_hr") {
@@ -285,7 +399,7 @@ export async function decideLeaveRequest(
           },
         });
 
-        return;
+        return null;
       }
 
       if (outcome.kind === "advance_to_final") {
@@ -356,7 +470,7 @@ export async function decideLeaveRequest(
           },
         });
 
-        return;
+        return null;
       }
 
       const finalizedStatus =
@@ -482,45 +596,58 @@ export async function decideLeaveRequest(
           clientHostName: metadata.clientHostName,
         },
       });
+
+      return null;
     });
 
-    if (outcome.kind === "advance_to_hr") {
-      try {
-        const hrUsers = await findUsersWithPermission(
-          request.organizationId,
-          "leave.manage",
-        );
-        const recipients = hrUsers
-          .filter((hrUser) => hrUser.id !== user.id)
-          .map((hrUser) => ({
-            userId: hrUser.id,
-            email: hrUser.email,
-            name: `${hrUser.firstName} ${hrUser.lastName}`,
-            sendEmail: Boolean(hrUser.email),
-          }));
+    const employeeDisplayName = `${request.employee.firstName} ${request.employee.lastName}`;
+    const stepNotifyBase = {
+      leaveRequestId: request.id,
+      organizationId: request.organizationId,
+      employeeDisplayName,
+      leaveTypeName: request.leaveType.name,
+      requestNumber: request.requestNumber,
+      startDate: request.startDate,
+      endDate: request.endDate,
+      chargeableDays: quantity,
+      excludeUserIds: [user.id],
+    } as const;
 
-        if (recipients.length > 0) {
-          await createSystemNotification({
-            title: "Leave awaiting HR confirmation",
-            message: `${request.employee.firstName} ${request.employee.lastName}'s ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was approved by their manager and needs HR confirmation.`,
-            severity: NotificationSeverity.INFORMATION,
-            moduleKey: "hr",
-            actionUrl: `/people/leave/${request.id}`,
-            relatedType: "LeaveRequest",
-            relatedId: request.id,
-            recipients,
-            email: {
-              subject: `HR confirmation · ${request.requestNumber ?? "Leave request"}`,
-              actionLabel: "Review leave request",
-            },
-          });
-        }
-      } catch (notificationError) {
-        console.error(
-          "Leave advanced to HR but notification failed:",
-          notificationError,
-        );
-      }
+    if (outcome.kind === "advance_to_next" && advanceNext) {
+      await notifyLeaveStepAssignees({
+        ...stepNotifyBase,
+        stepKind: "APPROVE",
+        recipients: advanceNext.nextApproverUserId
+          ? [
+              {
+                userId: advanceNext.nextApproverUserId,
+                email: advanceNext.nextUserEmail,
+                name: advanceNext.nextUserName,
+                sendEmail: Boolean(advanceNext.nextUserEmail),
+              },
+            ]
+          : [],
+        fallbackCapabilityCode: advanceNext.nextCapabilityCode,
+      });
+
+      revalidatePath("/people/leave");
+      revalidatePath(`/people/leave/${request.id}`);
+      revalidatePath("/notifications");
+
+      return {
+        status: "success",
+        message:
+          "Leave request approved. It is now awaiting the next approval step.",
+      };
+    }
+
+    if (outcome.kind === "advance_to_hr") {
+      await notifyLeaveStepAssignees({
+        ...stepNotifyBase,
+        stepKind: "APPROVE",
+        recipients: [],
+        fallbackCapabilityCode: "leave.manage",
+      });
 
       const employeeUser = request.employee.user;
 
@@ -568,39 +695,23 @@ export async function decideLeaveRequest(
 
     if (outcome.kind === "advance_to_final") {
       if (workflow.finalApproverPositionId) {
-        try {
-          const finalApprover = await resolveFinalApproverByPosition(
-            workflow.finalApproverPositionId,
-          );
+        const finalApprover = await resolveFinalApproverByPosition(
+          workflow.finalApproverPositionId,
+        );
 
-          if (finalApprover?.userId) {
-            await createSystemNotification({
-              title: "Leave ready for final approval",
-              message: `${request.employee.firstName} ${request.employee.lastName}'s ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was approved by their manager and needs your approval.`,
-              severity: NotificationSeverity.INFORMATION,
-              moduleKey: "hr",
-              actionUrl: `/people/leave/${request.id}`,
-              relatedType: "LeaveRequest",
-              relatedId: request.id,
-              recipients: [
-                {
-                  userId: finalApprover.userId,
-                  email: finalApprover.userEmail,
-                  name: finalApprover.userName,
-                  sendEmail: Boolean(finalApprover.userEmail),
-                },
-              ],
-              email: {
-                subject: `Final approval · ${request.requestNumber ?? "Leave request"}`,
-                actionLabel: "Review leave request",
+        if (finalApprover?.userId) {
+          await notifyLeaveStepAssignees({
+            ...stepNotifyBase,
+            stepKind: "APPROVE",
+            recipients: [
+              {
+                userId: finalApprover.userId,
+                email: finalApprover.userEmail,
+                name: finalApprover.userName,
+                sendEmail: Boolean(finalApprover.userEmail),
               },
-            });
-          }
-        } catch (notificationError) {
-          console.error(
-            "Leave advanced to final approver but notification failed:",
-            notificationError,
-          );
+            ],
+          });
         }
       }
 
@@ -648,43 +759,28 @@ export async function decideLeaveRequest(
       };
     }
 
-    const approved = outcome.requestStatus === "APPROVED";
-    const employeeUser = request.employee.user;
-
-    if (employeeUser?.isActive) {
-      try {
-        await createSystemNotification({
-          title: approved ? "Leave request approved" : "Leave request rejected",
-          message: approved
-            ? `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was approved.`
-            : `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was rejected${decisionComment ? `: ${decisionComment}` : "."}`,
-          severity: approved
-            ? NotificationSeverity.SUCCESS
-            : NotificationSeverity.WARNING,
-          moduleKey: "hr",
-          actionUrl: `/people/leave/${request.id}`,
-          relatedType: "LeaveRequest",
-          relatedId: request.id,
-          recipients: [
-            {
-              userId: employeeUser.id,
-              email: employeeUser.email,
-              name: `${employeeUser.firstName} ${employeeUser.lastName}`,
-              sendEmail: Boolean(employeeUser.email),
-            },
-          ],
-          email: {
-            subject: `${approved ? "Approved" : "Rejected"} · ${request.requestNumber ?? "Leave request"}`,
-            actionLabel: "View leave request",
-          },
-        });
-      } catch (notificationError) {
-        console.error(
-          "Leave decision saved but employee notification failed:",
-          notificationError,
-        );
-      }
+    // Category ACKNOWLEDGE → RECEIVED is handled in acknowledge-leave-request.
+    if (outcome.kind !== "finalize") {
+      return {
+        status: "error",
+        message: "The leave decision could not be completed.",
+      };
     }
+
+    const approved = outcome.requestStatus === "APPROVED";
+    await notifyLeavePipelineTerminalOutcome({
+      outcome: approved ? "APPROVED" : "REJECTED",
+      leaveRequestId: request.id,
+      leaveTypeName: request.leaveType.name,
+      leaveTypeCategory: request.leaveType.category,
+      requestNumber: request.requestNumber,
+      startDate: request.startDate,
+      endDate: request.endDate,
+      chargeableDays: quantity,
+      leaveBalanceId: request.leaveBalanceId,
+      employeeUser: request.employee.user,
+      reason: approved ? null : decisionComment,
+    });
 
     revalidatePath("/people/leave");
     revalidatePath(`/people/leave/${request.id}`);

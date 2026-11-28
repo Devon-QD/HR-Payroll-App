@@ -1,17 +1,14 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
   CalendarDays,
-  FolderOpen,
   FileSignature,
   FileText,
-  KeyRound,
-  Mail,
   Pencil,
   Plus,
   UserPlus,
   UserRound,
-  Users,
   Wallet,
 } from "lucide-react";
 
@@ -20,12 +17,12 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { cn } from "@/lib/utils";
-import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { ageFromDateOfBirth } from "@/src/lib/age";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import type { EmployeeProfileRecord } from "@/src/modules/hr/data/get-employee-form-data";
 import type {
   SelfServiceLeaveBalanceSummary,
@@ -40,8 +37,6 @@ import {
   EmployeeFileCompletenessWarning,
 } from "./employee-file-completeness";
 import {
-  employeeLeadershipAccentClass,
-  employeeLeadershipBadgeClass,
   employeeHeaderBadgeLabel,
   resolveEmployeeLeadershipRole,
 } from "@/src/modules/hr/lib/employee-leadership-role";
@@ -81,12 +76,15 @@ type EmployeeProfileProps = {
   supervisor?: SelfServiceSupervisorSummary | null;
   leaveBalances?: SelfServiceLeaveBalanceSummary[];
   vacationForfeitureWarning?: SelfServiceVacationForfeitureWarning | null;
-  pendingCorrespondenceCount?: number;
-  expiringFileCount?: number;
   /** HR: employee file checklist completeness summary. */
   fileCompleteness?: FileCompletenessSummary | null;
-  /** When true, skip PageShell + header (used under `/me` layout). */
+  /** When true, skip PageShell + header (used under `/me` layout / HR chrome). */
   embedded?: boolean;
+  /**
+   * HR Overview: only Personal + Identity under `#record`.
+   * Employment pulse / attention / timeline live on the page shell.
+   */
+  recordOnly?: boolean;
 };
 
 function label(value: string): string {
@@ -109,11 +107,19 @@ function displayDateOfBirth(value: string | null | undefined): string {
   return age === null ? displayedValue : `${displayedValue} (${age})`;
 }
 
-function Detail({ labelText, value }: { labelText: string; value: string }) {
+function Detail({
+  labelText,
+  value,
+}: {
+  labelText: string;
+  value: ReactNode;
+}) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{labelText}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm font-medium">{value}</p>
+      <div className="mt-1.5 whitespace-pre-wrap text-sm font-medium">
+        {value}
+      </div>
     </div>
   );
 }
@@ -234,9 +240,13 @@ function CurrentContractSection({
             />
             <Detail
               labelText="Base salary"
-              value={formatMoney(contract.baseSalary, {
-                currency: contract.currency,
-              })}
+              value={
+                <MoneyAmount
+                  value={contract.baseSalary}
+                  currency={contract.currency}
+                  size="card"
+                />
+              }
             />
             {contract.allowances.length === 0 ? (
               <Detail labelText="Allowances" value="None" />
@@ -247,9 +257,13 @@ function CurrentContractSection({
                   labelText={`${allowance.categoryName} (${label(allowance.frequency)}${
                     allowance.isTaxable ? ", taxable" : ""
                   })`}
-                  value={formatMoney(allowance.amount, {
-                    currency: contract.currency,
-                  })}
+                  value={
+                    <MoneyAmount
+                      value={allowance.amount}
+                      currency={contract.currency}
+                      size="card"
+                    />
+                  }
                 />
               ))
             )}
@@ -260,189 +274,15 @@ function CurrentContractSection({
   );
 }
 
-export function EmployeeProfile({
+function PersonalAndIdentitySections({
   employee,
-  canManage = false,
-  canManageAccess = false,
-  showPeopleNav = false,
-  isOwnProfile = false,
-  isSelfService = false,
-  canRequestLeave = false,
-  mostRecentPayslipHref,
-  mostRecentPayslipPeriodLabel,
-  mostRecentPayslipIsPosted = false,
-  payslipHistoryHref,
-  supervisor = null,
-  leaveBalances = [],
-  vacationForfeitureWarning = null,
-  pendingCorrespondenceCount = 0,
-  expiringFileCount = 0,
-  fileCompleteness = null,
-  embedded = false,
-}: EmployeeProfileProps) {
-  const displayName = `${employee.firstName}${
-    employee.middleName ? ` ${employee.middleName}` : ""
-  } ${employee.lastName}`;
-  const fullEmployee = isFullEmployee(employee.workforceCategory);
-  const boardMember = employee.workforceCategory === "BOARD";
-  const showEmployeeFile = requiresEmployeeFile(employee.workforceCategory);
-  const categoryBadge = workforceCategoryBadgeLabel(employee.workforceCategory);
-  const leadershipRole = resolveEmployeeLeadershipRole({
-    positionTitle: employee.position?.title ?? null,
-    reportsToPositionId: employee.position?.reportsToPositionId ?? null,
-    directReportCount: employee.position?.directReportCount ?? 0,
-  });
-  const leadershipBadge = (
-    <Badge
-      variant="outline"
-      className={cn(employeeLeadershipBadgeClass(leadershipRole))}
-    >
-      {employeeHeaderBadgeLabel(
-        leadershipRole,
-        employee.position?.title ?? employee.currentContract?.positionTitle,
-      )}
-    </Badge>
-  );
-  const skipChrome = embedded || isSelfService;
-  const contractsHref = isSelfService
-    ? "/me/contracts"
-    : `/people/employees/${employee.id}/contracts`;
-  const documentsHref = isSelfService
-    ? "/me/documents"
-    : `/people/employees/${employee.id}/documents`;
-  /** Entity tabs already cover these destinations — avoid duplicate body CTAs. */
-  const showSectionNavButtons = !isSelfService && !showPeopleNav;
-
-  const headerTitle = displayName;
-  const headerDescription = boardMember
-    ? "Board payee record"
-    : isOwnProfile
-      ? `Your record · ${employee.employeeNumber}`
-      : `Workforce record · ${employee.employeeNumber}`;
-  const headerBadge = boardMember ? (
-    <Badge variant="secondary">Board member</Badge>
-  ) : (
-    leadershipBadge
-  );
-  const headerActions = canManage ? (
-    <PageActionsEnd>
-      {canManageAccess && employee.userId ? (
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={
-            <Link
-              href={`/administration/access/users/${employee.userId}#assign-role`}
-            />
-          }
-        >
-          <KeyRound />
-          Manage access
-        </Button>
-      ) : null}
-      <Button
-        nativeButton={false}
-        render={<Link href={`/people/employees/${employee.id}/edit`} />}
-      >
-        <Pencil />
-        Edit
-      </Button>
-    </PageActionsEnd>
-  ) : undefined;
-
-  const body = (
+  displayName,
+}: {
+  employee: EmployeeProfileRecord;
+  displayName: string;
+}) {
+  return (
     <>
-      {!skipChrome && showPeopleNav ? (
-        <PeoplePageHeader
-          title={headerTitle}
-          description={headerDescription}
-          backHref="/people"
-          backLabel="People"
-          actions={headerActions}
-          badge={headerBadge}
-          titleAccentClassName={employeeLeadershipAccentClass(leadershipRole)}
-        />
-      ) : null}
-      {!skipChrome && !showPeopleNav ? (
-        <PageHeader
-          title={headerTitle}
-          description={headerDescription}
-          backHref="/people"
-          backLabel="People"
-          icon={Users}
-          actions={headerActions}
-          badge={headerBadge}
-          titleAccentClassName={employeeLeadershipAccentClass(leadershipRole)}
-        />
-      ) : null}
-
-      {!isSelfService && showPeopleNav ? (
-        <EmployeeEntityNav
-          employeeId={employee.id}
-          current="profile"
-          workforceCategory={employee.workforceCategory}
-          isFullEmployee={fullEmployee}
-        />
-      ) : null}
-
-      {isSelfService && showEmployeeFile && pendingCorrespondenceCount > 0 ? (
-        <PageAlert severity="warning" title="Letters need acknowledgement">
-          You have {pendingCorrespondenceCount} letter
-          {pendingCorrespondenceCount === 1 ? "" : "s"} on your file waiting for
-          acknowledgement.{" "}
-          <Link
-            href="/me/documents"
-            className="font-medium underline underline-offset-2 hover:text-foreground"
-          >
-            Review documents
-          </Link>
-        </PageAlert>
-      ) : null}
-      {isSelfService && showEmployeeFile && expiringFileCount > 0 ? (
-        <PageAlert severity="warning" title="Credentials or training expiring">
-          You have {expiringFileCount} credential or training item
-          {expiringFileCount === 1 ? "" : "s"} expiring within 30 days.{" "}
-          <Link
-            href="/me/documents"
-            className="font-medium underline underline-offset-2 hover:text-foreground"
-          >
-            Review documents
-          </Link>
-        </PageAlert>
-      ) : null}
-      {canManage &&
-      showEmployeeFile &&
-      fileCompleteness &&
-      !fileCompleteness.isComplete ? (
-        <EmployeeFileCompletenessWarning
-          completeCount={fileCompleteness.completeCount}
-          totalCount={fileCompleteness.totalCount}
-          missingLabels={fileCompleteness.missingLabels}
-          documentsHref={documentsHref}
-        />
-      ) : null}
-      {canManage && showEmployeeFile && fileCompleteness ? (
-        <EmployeeFileCompletenessBar
-          completeCount={fileCompleteness.completeCount}
-          totalCount={fileCompleteness.totalCount}
-          percentComplete={fileCompleteness.percentComplete}
-          className="max-w-md"
-        />
-      ) : null}
-      {!isSelfService ? (
-        <section className="flex flex-wrap items-center gap-2">
-          {categoryBadge ? (
-            <Badge variant="secondary">{categoryBadge}</Badge>
-          ) : null}
-          <Badge
-            variant={employmentStatusBadgeVariant(employee.employmentStatus)}
-          >
-            {label(employee.employmentStatus)}
-          </Badge>
-          <Badge variant="outline">{label(employee.employmentType)}</Badge>
-        </section>
-      ) : null}
-
       <section>
         <div className="mb-4 flex items-center gap-2">
           <UserRound className="size-4 text-muted-foreground" />
@@ -460,6 +300,11 @@ export function EmployeeProfile({
           <Detail
             labelText="Date of birth"
             value={displayDateOfBirth(employee.dateOfBirth)}
+          />
+
+          <Detail
+            labelText="Work email"
+            value={displayValue(employee.workEmail)}
           />
 
           <Detail
@@ -524,6 +369,195 @@ export function EmployeeProfile({
           />
         </div>
       </section>
+    </>
+  );
+}
+
+export function EmployeeProfile({
+  employee,
+  canManage = false,
+  canManageAccess = false,
+  showPeopleNav = false,
+  isOwnProfile = false,
+  isSelfService = false,
+  canRequestLeave = false,
+  mostRecentPayslipHref,
+  mostRecentPayslipPeriodLabel,
+  mostRecentPayslipIsPosted = false,
+  payslipHistoryHref,
+  supervisor = null,
+  leaveBalances = [],
+  vacationForfeitureWarning = null,
+  fileCompleteness = null,
+  embedded = false,
+  recordOnly = false,
+}: EmployeeProfileProps) {
+  const displayName = `${employee.firstName}${
+    employee.middleName ? ` ${employee.middleName}` : ""
+  } ${employee.lastName}`;
+  const fullEmployee = isFullEmployee(employee.workforceCategory);
+  const boardMember = employee.workforceCategory === "BOARD";
+  const showEmployeeFile = requiresEmployeeFile(employee.workforceCategory);
+  const categoryBadge = workforceCategoryBadgeLabel(employee.workforceCategory);
+  const leadershipRole = resolveEmployeeLeadershipRole({
+    positionTitle: employee.position?.title ?? null,
+    reportsToPositionId: employee.position?.reportsToPositionId ?? null,
+    directReportCount: employee.position?.directReportCount ?? 0,
+  });
+  const leadershipBadge = (
+    <Badge variant="outline">
+      {employeeHeaderBadgeLabel(
+        leadershipRole,
+        employee.position?.title ?? employee.currentContract?.positionTitle,
+      )}
+    </Badge>
+  );
+  const skipChrome = embedded || isSelfService;
+  const contractsHref = isSelfService
+    ? "/me/contracts"
+    : `/people/employees/${employee.id}/contracts`;
+  const documentsHref = isSelfService
+    ? "/me/documents"
+    : `/people/employees/${employee.id}/documents`;
+  /** Entity tabs already cover these destinations — avoid duplicate body CTAs. */
+  const showSectionNavButtons = !isSelfService && !showPeopleNav;
+
+  const headerTitle = displayName;
+  const headerDescription = boardMember
+    ? "Board payee record"
+    : isOwnProfile
+      ? `Your record · ${employee.employeeNumber}`
+      : `Workforce record · ${employee.employeeNumber}`;
+  const headerBadge = boardMember ? (
+    <Badge variant="secondary">Board member</Badge>
+  ) : (
+    leadershipBadge
+  );
+  const headerActions = canManage ? (
+    <PageActionsEnd>
+      <Button
+        nativeButton={false}
+        render={<Link href={`/people/employees/${employee.id}/edit`} />}
+      >
+        <Pencil />
+        Edit
+      </Button>
+      {canManageAccess && employee.userId ? (
+        <OverflowMenu
+          label="Employee actions"
+          items={[
+            {
+              key: "manage-access",
+              label: "Manage access",
+              href: `/administration/access/users/${employee.userId}#assign-role`,
+            },
+          ]}
+        />
+      ) : null}
+    </PageActionsEnd>
+  ) : undefined;
+
+  if (recordOnly) {
+    const recordBody = (
+      <div id="record" className="scroll-mt-24 space-y-8 border-t border-border pt-5">
+        <PersonalAndIdentitySections
+          employee={employee}
+          displayName={displayName}
+        />
+      </div>
+    );
+
+    if (skipChrome) {
+      return recordBody;
+    }
+
+    return (
+      <PageShell size={showPeopleNav ? "lg" : "md"}>{recordBody}</PageShell>
+    );
+  }
+
+  const body = (
+    <>
+      {!skipChrome && showPeopleNav ? (
+        <PeoplePageHeader
+          code={employee.employeeNumber}
+          title={headerTitle}
+          section="Overview"
+          description={headerDescription}
+          actions={headerActions}
+          badge={headerBadge}
+          status={
+            !isSelfService ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {categoryBadge ? (
+                  <Badge variant="secondary">{categoryBadge}</Badge>
+                ) : null}
+                <Badge variant="outline">
+                  {label(employee.employmentStatus)}
+                </Badge>
+                <Badge variant="outline">{label(employee.employmentType)}</Badge>
+              </div>
+            ) : undefined
+          }
+        />
+      ) : null}
+      {!skipChrome && !showPeopleNav ? (
+        <PageHeader
+          code={employee.employeeNumber}
+          title={headerTitle}
+          section="Overview"
+          description={headerDescription}
+          actions={headerActions}
+          badge={headerBadge}
+          status={
+            !isSelfService ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {categoryBadge ? (
+                  <Badge variant="secondary">{categoryBadge}</Badge>
+                ) : null}
+                <Badge variant="outline">
+                  {label(employee.employmentStatus)}
+                </Badge>
+                <Badge variant="outline">{label(employee.employmentType)}</Badge>
+              </div>
+            ) : undefined
+          }
+        />
+      ) : null}
+
+      {!skipChrome && !isSelfService && showPeopleNav ? (
+        <EmployeeEntityNav
+          employeeId={employee.id}
+          current="profile"
+          workforceCategory={employee.workforceCategory}
+          isFullEmployee={fullEmployee}
+        />
+      ) : null}
+
+      {canManage &&
+      showEmployeeFile &&
+      fileCompleteness &&
+      !fileCompleteness.isComplete ? (
+        <EmployeeFileCompletenessWarning
+          completeCount={fileCompleteness.completeCount}
+          totalCount={fileCompleteness.totalCount}
+          missingLabels={fileCompleteness.missingLabels}
+          documentsHref={documentsHref}
+        />
+      ) : null}
+      {canManage && showEmployeeFile && fileCompleteness ? (
+        <EmployeeFileCompletenessBar
+          completeCount={fileCompleteness.completeCount}
+          totalCount={fileCompleteness.totalCount}
+          percentComplete={fileCompleteness.percentComplete}
+          className="max-w-md"
+        />
+      ) : null}
+
+      <PersonalAndIdentitySections
+        employee={employee}
+        displayName={displayName}
+      />
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -590,6 +624,17 @@ export function EmployeeProfile({
                 labelText="Reports to"
                 value={formatSupervisorValue(supervisor)}
               />
+
+              <Detail
+                labelText="Leave workflow"
+                value={
+                  employee.leaveWorkflowProfileName
+                    ? employee.leaveWorkflowProfileName
+                    : employee.positionDefaultLeaveWorkflowProfileName
+                      ? `Position default · ${employee.positionDefaultLeaveWorkflowProfileName}`
+                      : "Organization default"
+                }
+              />
             </>
           ) : null}
 
@@ -629,55 +674,6 @@ export function EmployeeProfile({
           </p>
         ) : null}
       </section>
-
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <Mail className="size-4 text-muted-foreground" />
-          <SectionHeading>Contact information</SectionHeading>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <Detail
-            labelText="Work email"
-            value={displayValue(employee.workEmail)}
-          />
-
-          <Detail
-            labelText="Personal email"
-            value={displayValue(employee.personalEmail)}
-          />
-
-          <Detail labelText="Telephone" value={displayValue(employee.phone)} />
-        </div>
-      </section>
-
-      {!isSelfService && showEmployeeFile ? (
-        <section>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <FolderOpen className="size-4 text-muted-foreground" />
-              <SectionHeading>Employee file</SectionHeading>
-            </div>
-
-            {canManage && showSectionNavButtons ? (
-              <Button
-                nativeButton={false}
-                size="sm"
-                variant="outline"
-                render={<Link href={documentsHref} />}
-              >
-                <FolderOpen />
-                Open employee file
-              </Button>
-            ) : null}
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            Recommendations, discipline, instructions, commendations, and other
-            HR correspondence.
-          </p>
-        </section>
-      ) : null}
 
       <CurrentContractSection
         contract={employee.currentContract}

@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AssignFromPoolForm } from "@/src/modules/assets/components/assign-from-pool-form";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
-import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
+import {
+  getAssetRegister,
+  getAvailablePoolAssets,
+} from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
@@ -22,24 +26,37 @@ export default async function EmployeeAssetsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [capabilities, chrome, data] = await Promise.all([
-    requireAssetsViewAccess(),
-    getEmployeeEntityChrome(id),
-    getAssetRegister({ assignedEmployeeId: id, pageSize: 200 }),
+  const canManagePromise = requireAssetsViewAccess();
+  const chromePromise = getEmployeeEntityChrome(id);
+  const dataPromise = getAssetRegister({
+    assignedEmployeeId: id,
+    pageSize: 200,
+  });
+
+  const [capabilities, chrome] = await Promise.all([
+    canManagePromise,
+    chromePromise,
   ]);
 
   if (!chrome) {
     notFound();
   }
 
+  const canManage = capabilities.can("assets.manage");
+  const [data, poolAssets] = await Promise.all([
+    dataPromise,
+    canManage ? getAvailablePoolAssets(100) : Promise.resolve([]),
+  ]);
+
+  const redirectTo = `/people/employees/${id}/assets`;
+
   return (
     <EmployeeSectionChrome
       chrome={chrome}
       current="assets"
-      title="Assets"
-      description={`Hardware currently assigned to ${chrome.displayName}.`}
+      description="Hardware currently assigned."
       actions={
-        capabilities.can("assets.manage") ? (
+        canManage ? (
           <Button
             nativeButton={false}
             render={<Link href="/assets/new" />}
@@ -50,6 +67,15 @@ export default async function EmployeeAssetsPage({
         ) : null
       }
     >
+      {canManage ? (
+        <div className="mb-6">
+          <AssignFromPoolForm
+            employeeId={id}
+            poolAssets={poolAssets}
+            redirectTo={redirectTo}
+          />
+        </div>
+      ) : null}
       <AssetRegisterDirectory
         data={data}
         filters={{}}
@@ -57,7 +83,9 @@ export default async function EmployeeAssetsPage({
       />
       {data.rows.length === 0 ? (
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Assign assets from the{" "}
+          {canManage
+            ? "Use Assign from available pool above, or pick an asset on the "
+            : "No hardware assigned. Managers can issue from the "}
           <Link href="/assets" className="underline underline-offset-2">
             asset register
           </Link>

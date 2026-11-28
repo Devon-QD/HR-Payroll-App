@@ -4,17 +4,23 @@ import {
   FolderOpen,
   Network,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import { resolvePeopleSectionIcon } from "@/src/modules/hr/lib/people-section-nav";
 
 describe("resolvePeopleSectionIcon", () => {
-  it("maps Employees routes to Users", () => {
+  it("maps People directory routes to Users", () => {
     expect(resolvePeopleSectionIcon("/people")).toBe(Users);
     expect(resolvePeopleSectionIcon("/people/employees/emp-1")).toBe(Users);
     expect(
       resolvePeopleSectionIcon("/people/employees/emp-1/contracts"),
     ).toBe(Users);
+  });
+
+  it("maps My team to UsersRound", () => {
+    expect(resolvePeopleSectionIcon("/people/team")).toBe(UsersRound);
+    expect(resolvePeopleSectionIcon("/me/team")).toBe(UsersRound);
   });
 
   it("maps Documents and Team documents to FolderOpen", () => {

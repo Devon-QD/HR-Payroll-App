@@ -19,6 +19,7 @@ const themes = [
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
+  const selected = theme ?? "system";
 
   return (
     <DropdownMenu>
@@ -40,7 +41,7 @@ export function ThemeSwitcher() {
           <DropdownMenuItem
             key={value}
             onClick={() => setTheme(value)}
-            className={theme === value ? "bg-accent" : undefined}
+            className={selected === value ? "bg-accent" : undefined}
           >
             <Icon />
             {label}

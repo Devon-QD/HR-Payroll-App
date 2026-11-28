@@ -3,25 +3,18 @@
 import Link from "next/link";
 import { useRouter, unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
-import {
-  Archive,
-  Bell,
-  CircleCheck,
-  CopyPlus,
-  Download,
-  FileText,
-  Pencil,
-  Send,
-} from "lucide-react";
+import { CircleCheck, Download, FileText, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
-import {
-  PageActionsEnd,
-} from "@/src/components/layout/page-actions";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { correspondenceStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
@@ -140,119 +133,103 @@ export function CorrespondenceDetailView({
     canManage && detail.canIssueAssumptionOfDuty;
 
   const headerDescription = `${detail.employee.firstName} ${detail.employee.lastName} · ${detail.employee.employeeNumber}`;
-  const headerActions = isManagerView ? undefined : (
-    <PageActionsEnd>
-                {canEdit && editHref ? (
-                  <Button
-                    nativeButton={false}
-                    variant="outline"
-                    render={<Link href={editHref} />}
-                  >
-                    <Pencil />
-                    Edit draft
-                  </Button>
-                ) : null}
 
-                {canIssueAssumption ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        issueAssumptionOfDutyFromOffer,
-                        "Assumption of duty draft created.",
-                      )
-                    }
-                  >
-                    <FileText />
-                    Issue assumption of duty
-                  </Button>
-                ) : null}
+  const overflowItems: OverflowMenuItem[] = [];
+  if (canEdit && editHref) {
+    overflowItems.push({
+      key: "edit",
+      label: "Edit draft",
+      href: editHref,
+      disabled: pending,
+    });
+  }
+  if (canIssueAssumption) {
+    overflowItems.push({
+      key: "assumption",
+      label: "Issue assumption of duty",
+      disabled: pending,
+      onSelect: () =>
+        runAction(
+          issueAssumptionOfDutyFromOffer,
+          "Assumption of duty draft created.",
+        ),
+    });
+  }
+  if (canSupersede) {
+    overflowItems.push({
+      key: "supersede",
+      label: "Supersede",
+      disabled: pending,
+      onSelect: () =>
+        runAction(
+          supersedeEmployeeCorrespondence,
+          "Superseding draft created.",
+        ),
+    });
+  }
+  if (canRemind) {
+    overflowItems.push({
+      key: "remind",
+      label: "Send reminder",
+      disabled: pending,
+      onSelect: () =>
+        runAction(
+          sendCorrespondenceAcknowledgementReminder,
+          "Reminder sent.",
+        ),
+    });
+  }
+  if (canArchive) {
+    overflowItems.push({
+      key: "archive",
+      label: "Archive",
+      destructive: true,
+      separatorBefore: overflowItems.length > 0,
+      disabled: pending,
+      onSelect: () =>
+        runAction(archiveEmployeeCorrespondence, "Correspondence archived."),
+    });
+  }
 
-                {canSupersede ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        supersedeEmployeeCorrespondence,
-                        "Superseding draft created.",
-                      )
-                    }
-                  >
-                    <CopyPlus />
-                    Supersede
-                  </Button>
-                ) : null}
+  const showAcknowledge = isSelfService && detail.canAcknowledge;
+  const primaryAction = canIssue ? (
+    <Button
+      type="button"
+      disabled={pending}
+      onClick={() =>
+        runAction(issueEmployeeCorrespondence, "Correspondence issued.")
+      }
+    >
+      <Send />
+      Issue
+    </Button>
+  ) : showAcknowledge ? (
+    <Button
+      type="button"
+      disabled={pending}
+      onClick={() =>
+        runAction(
+          acknowledgeEmployeeCorrespondence,
+          "Letter acknowledged.",
+        )
+      }
+    >
+      <CircleCheck />
+      Acknowledge
+    </Button>
+  ) : null;
 
-                {canRemind ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        sendCorrespondenceAcknowledgementReminder,
-                        "Reminder sent.",
-                      )
-                    }
-                  >
-                    <Bell />
-                    Send reminder
-                  </Button>
-                ) : null}
-
-                {canArchive ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        archiveEmployeeCorrespondence,
-                        "Correspondence archived.",
-                      )
-                    }
-                  >
-                    <Archive />
-                    Archive
-                  </Button>
-                ) : null}
-                {canIssue ? (
-                  <Button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        issueEmployeeCorrespondence,
-                        "Correspondence issued.",
-                      )
-                    }
-                  >
-                    <Send />
-                    Issue
-                  </Button>
-                ) : null}
-
-                {isSelfService && detail.canAcknowledge ? (
-                  <Button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      runAction(
-                        acknowledgeEmployeeCorrespondence,
-                        "Letter acknowledged.",
-                      )
-                    }
-                  >
-                    <CircleCheck />
-                    Acknowledge
-                  </Button>
-                ) : null}
-            </PageActionsEnd>
-  );
+  const headerActions = isManagerView
+    ? undefined
+    : primaryAction || overflowItems.length > 0 ? (
+        <PageActionsEnd>
+          {primaryAction}
+          <OverflowMenu
+            label="Correspondence actions"
+            items={overflowItems}
+          />
+        </PageActionsEnd>
+      ) : undefined;
 
   return (
     <PageShell size="lg">
@@ -260,8 +237,11 @@ export function CorrespondenceDetailView({
         <PeoplePageHeader
           title={detail.title}
           description={headerDescription}
-          backHref={listHref}
-          backLabel={listBackLabel}
+          status={
+            <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
+              {label(detail.status)}
+            </Badge>
+          }
           actions={headerActions}
         />
       ) : isSelfService ? (
@@ -270,6 +250,11 @@ export function CorrespondenceDetailView({
           description={headerDescription}
           backHref={listHref}
           backLabel={listBackLabel}
+          status={
+            <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
+              {label(detail.status)}
+            </Badge>
+          }
           actions={headerActions}
         />
       ) : (
@@ -278,14 +263,16 @@ export function CorrespondenceDetailView({
           description={headerDescription}
           backHref={listHref}
           backLabel={listBackLabel}
+          status={
+            <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
+              {label(detail.status)}
+            </Badge>
+          }
           actions={headerActions}
         />
       )}
 
       <section className="flex flex-wrap items-center gap-2">
-        <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
-          {label(detail.status)}
-        </Badge>
         <Badge variant="outline">{label(detail.category)}</Badge>
         {detail.subType ? (
           <Badge variant="secondary">{detail.subType}</Badge>

@@ -10,15 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   saveGratuityPolicy,
   type GratuityPolicyFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-policy";
 import type { GratuityPolicyRecord } from "@/src/modules/payroll/data/get-gratuity-policy";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: GratuityPolicyFormState = {
   status: "idle",
@@ -73,23 +71,11 @@ export function GratuityPolicyForm({
 
   return (
     <form action={formAction}>
-      <PageShell>
-        <PayrollNav />
-
-        {policy?.id && !sourceId ? (
-          <input type="hidden" name="id" value={policy.id} />
-        ) : null}
-        {sourceId ? (
-          <input type="hidden" name="sourceId" value={sourceId} />
-        ) : null}
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             policy && !sourceId ? "Edit Gratuity Policy" : "New Gratuity Policy"
           }
           description="Organization formula and tax bands for contract-end gratuity settlements."
-          backHref="/payroll/settings/gratuity"
-          backLabel="Gratuity"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/gratuity">
@@ -100,7 +86,15 @@ export function GratuityPolicyForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {policy?.id && !sourceId ? (
+          <input type="hidden" name="id" value={policy.id} />
+        ) : null}
+        {sourceId ? (
+          <input type="hidden" name="sourceId" value={sourceId} />
+        ) : null}
+
+        
 
         {state.status === "error" && (
           <div
@@ -400,7 +394,7 @@ export function GratuityPolicyForm({
             </div>
           </div>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -415,14 +409,9 @@ export function GratuityPolicyDirectory({
   const current = policies.find((policy) => policy.isCurrent) ?? null;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Gratuity"
         description="Contract-end gratuity formula and tax configuration for settlement estimates and payment."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
         actions={
           canManage ? (
             <div className="flex flex-wrap gap-2">
@@ -450,7 +439,8 @@ export function GratuityPolicyDirectory({
             </div>
           ) : undefined
         }
-      />
+      >
+      
 
       {policies.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
@@ -515,6 +505,6 @@ export function GratuityPolicyDirectory({
           ))}
         </div>
       )}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

@@ -45,6 +45,9 @@ export type EmployeeFormRecord = {
   terminationDate: string | null;
   departmentId: string | null;
   positionId: string | null;
+  leaveWorkflowProfileId: string | null;
+  leaveWorkflowProfileName: string | null;
+  positionDefaultLeaveWorkflowProfileName: string | null;
   isArchived: boolean;
   updatedAt: string;
 };
@@ -127,6 +130,17 @@ export async function getEmployeeById(
       terminationDate: true,
       departmentId: true,
       positionId: true,
+      leaveWorkflowProfileId: true,
+      leaveWorkflowProfile: {
+        select: { name: true },
+      },
+      position: {
+        select: {
+          defaultLeaveWorkflowProfile: {
+            select: { name: true, isActive: true },
+          },
+        },
+      },
       isArchived: true,
       updatedAt: true,
     },
@@ -136,16 +150,40 @@ export async function getEmployeeById(
     return null;
   }
 
+  const positionDefault = employee.position?.defaultLeaveWorkflowProfile;
+
   return {
-    ...employee,
+    id: employee.id,
+    employeeNumber: employee.employeeNumber,
+    firstName: employee.firstName,
+    middleName: employee.middleName,
+    lastName: employee.lastName,
+    preferredName: employee.preferredName,
+    workEmail: employee.workEmail,
+    personalEmail: employee.personalEmail,
+    phone: employee.phone,
+    address: employee.address,
+    emergencyContactName: employee.emergencyContactName,
+    emergencyContactPhone: employee.emergencyContactPhone,
+    emergencyContactRelationship: employee.emergencyContactRelationship,
+    dateOfBirth: employee.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+    nisNumber: employee.nisNumber,
+    birNumber: employee.birNumber,
+    idType: employee.idType,
+    idNumber: employee.idNumber,
     workforceCategory: employee.workforceCategory,
     employmentStatus: employee.employmentStatus,
     employmentType: employee.employmentType,
-    idType: employee.idType,
-    dateOfBirth: employee.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     hireDate: employee.hireDate.toISOString().slice(0, 10),
     terminationDate:
       employee.terminationDate?.toISOString().slice(0, 10) ?? null,
+    departmentId: employee.departmentId,
+    positionId: employee.positionId,
+    leaveWorkflowProfileId: employee.leaveWorkflowProfileId,
+    leaveWorkflowProfileName: employee.leaveWorkflowProfile?.name ?? null,
+    positionDefaultLeaveWorkflowProfileName:
+      positionDefault?.isActive ? positionDefault.name : null,
+    isArchived: employee.isArchived,
     updatedAt: employee.updatedAt.toISOString(),
   };
 }
@@ -167,6 +205,8 @@ export type EmployeeProfileRecord = EmployeeFormRecord & {
   } | null;
   currentContract: {
     id: string;
+    status: string;
+    isCurrent: boolean;
     positionTitle: string;
     startDate: string;
     endDate: string | null;
@@ -225,6 +265,14 @@ export async function getEmployeeProfile(
       terminationDate: true,
       departmentId: true,
       positionId: true,
+      leaveWorkflowProfileId: true,
+      leaveWorkflowProfile: {
+        select: {
+          id: true,
+          name: true,
+          isActive: true,
+        },
+      },
       isArchived: true,
       updatedAt: true,
       user: {
@@ -247,6 +295,13 @@ export async function getEmployeeProfile(
           description: true,
           reportsToPositionId: true,
           jobDescriptions: currentActiveJobDescriptionTitleSelect,
+          defaultLeaveWorkflowProfile: {
+            select: {
+              id: true,
+              name: true,
+              isActive: true,
+            },
+          },
           _count: {
             select: {
               directReports: true,
@@ -280,6 +335,7 @@ export async function getEmployeeProfile(
         },
         select: {
           id: true,
+          status: true,
           jobTitle: true,
           jobDescription: {
             select: {
@@ -347,6 +403,17 @@ export async function getEmployeeProfile(
       employee.terminationDate?.toISOString().slice(0, 10) ?? null,
     departmentId: employee.departmentId,
     positionId: employee.positionId,
+    leaveWorkflowProfileId: employee.leaveWorkflowProfileId,
+    leaveWorkflowProfileName:
+      employee.leaveWorkflowProfile?.isActive
+        ? employee.leaveWorkflowProfile.name
+        : employee.leaveWorkflowProfile
+          ? `${employee.leaveWorkflowProfile.name} (inactive)`
+          : null,
+    positionDefaultLeaveWorkflowProfileName:
+      employee.position?.defaultLeaveWorkflowProfile?.isActive
+        ? employee.position.defaultLeaveWorkflowProfile.name
+        : null,
     isArchived: employee.isArchived,
     updatedAt: employee.updatedAt.toISOString(),
     userId: employee.user?.id ?? null,
@@ -374,6 +441,8 @@ export async function getEmployeeProfile(
     currentContract: currentContract
       ? {
           id: currentContract.id,
+          status: currentContract.status,
+          isCurrent: currentContract.isCurrent,
           positionTitle:
             resolveEmployeePositionTitle({
               jobDescriptionTitle: attachedJobDescriptionTitle({

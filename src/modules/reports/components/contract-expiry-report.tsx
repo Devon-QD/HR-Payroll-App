@@ -2,16 +2,14 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { ContractExpiryReport } from "@/src/modules/reports/data/get-contract-expiry-report";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportLayout,
-  ReportPrintLink,
   ReportSummaryGrid,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import {
   ReportTable,
@@ -63,14 +61,12 @@ export function ContractExpiryReportView({
       title="Contract expiry list"
       description="Active current employment contracts with end dates. Choose a window to focus on contracts expiring soon."
       actions={
-        <PageActionsEnd>
-          <ReportPrintLink
-            href={reportPrintHref("/reports/people/contract-expiry", {
-              window: data.window,
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/people/contract-expiry", {
+            window: data.window,
             })}
-          />
-          <ReportExportLinks href={exportHref} />
-        </PageActionsEnd>
+          exportHref={exportHref}
+        />
       }
       filters={
         <div className="space-y-3">

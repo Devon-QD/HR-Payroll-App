@@ -231,6 +231,16 @@ export const LeaveUnit = {
 export type LeaveUnit = (typeof LeaveUnit)[keyof typeof LeaveUnit]
 
 
+export const LeaveTypeCategory = {
+  VACATION: 'VACATION',
+  SICK: 'SICK',
+  PERSONAL: 'PERSONAL',
+  OTHER: 'OTHER'
+} as const
+
+export type LeaveTypeCategory = (typeof LeaveTypeCategory)[keyof typeof LeaveTypeCategory]
+
+
 export const LeaveAccrualMethod = {
   ANNUAL_GRANT: 'ANNUAL_GRANT',
   MONTHLY: 'MONTHLY',
@@ -265,6 +275,7 @@ export const LeaveRequestStatus = {
   PENDING_APPROVAL: 'PENDING_APPROVAL',
   MANAGER_APPROVED: 'MANAGER_APPROVED',
   APPROVED: 'APPROVED',
+  RECEIVED: 'RECEIVED',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
   WITHDRAWN: 'WITHDRAWN'
@@ -1048,6 +1059,24 @@ export const PayslipEmailDeliveryStatus = {
 export type PayslipEmailDeliveryStatus = (typeof PayslipEmailDeliveryStatus)[keyof typeof PayslipEmailDeliveryStatus]
 
 
+export const StatutoryRemittanceAgency = {
+  PAYE: 'PAYE',
+  NIS: 'NIS',
+  HEALTH: 'HEALTH'
+} as const
+
+export type StatutoryRemittanceAgency = (typeof StatutoryRemittanceAgency)[keyof typeof StatutoryRemittanceAgency]
+
+
+export const StatutoryRemittanceLedgerStatus = {
+  DUE: 'DUE',
+  PREPARED: 'PREPARED',
+  PAID_FILED: 'PAID_FILED'
+} as const
+
+export type StatutoryRemittanceLedgerStatus = (typeof StatutoryRemittanceLedgerStatus)[keyof typeof StatutoryRemittanceLedgerStatus]
+
+
 export const PayrollComponentKind = {
   EARNING: 'EARNING',
   DEDUCTION: 'DEDUCTION'
@@ -1137,3 +1166,42 @@ export const AssetDocumentKind = {
 } as const
 
 export type AssetDocumentKind = (typeof AssetDocumentKind)[keyof typeof AssetDocumentKind]
+
+
+export const AssetEssReportType = {
+  RECEIPT_ACKNOWLEDGEMENT: 'RECEIPT_ACKNOWLEDGEMENT',
+  DAMAGE: 'DAMAGE'
+} as const
+
+export type AssetEssReportType = (typeof AssetEssReportType)[keyof typeof AssetEssReportType]
+
+
+export const AssetVerificationCampaignStatus = {
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AssetVerificationCampaignStatus = (typeof AssetVerificationCampaignStatus)[keyof typeof AssetVerificationCampaignStatus]
+
+
+export const AssetVerificationObservation = {
+  PENDING: 'PENDING',
+  OK: 'OK',
+  MISSING: 'MISSING',
+  DAMAGED: 'DAMAGED',
+  UNEXPECTED: 'UNEXPECTED'
+} as const
+
+export type AssetVerificationObservation = (typeof AssetVerificationObservation)[keyof typeof AssetVerificationObservation]
+
+
+export const AssetVerificationReconcileAction = {
+  NONE: 'NONE',
+  UPDATE_CONDITION: 'UPDATE_CONDITION',
+  MARK_LOST: 'MARK_LOST',
+  MARK_IN_REPAIR: 'MARK_IN_REPAIR'
+} as const
+
+export type AssetVerificationReconcileAction = (typeof AssetVerificationReconcileAction)[keyof typeof AssetVerificationReconcileAction]

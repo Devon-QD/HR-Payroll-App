@@ -106,9 +106,24 @@ function endUse(state: PdfRuntime): void {
   state.idleTimer.unref?.();
 }
 
+/** Resolve public origin for headless print navigation (proxy-aware). */
+export function resolvePayslipPdfOrigin(request: Request): string {
+  const url = new URL(request.url);
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedHost) {
+    const proto =
+      forwardedProto?.split(",")[0]?.trim() ||
+      (url.protocol === "https:" ? "https" : "http");
+    return `${proto}://${forwardedHost}`;
+  }
+  return url.origin;
+}
+
 /**
  * Render each payslip with the same compact Letter print layout as browser
- * Print / Save PDF (one slip per Letter page).
+ * Print / Save PDF (one slip per Letter page). Org watermark / branding
+ * come from the authenticated print page (`?pdf=1`).
  */
 export async function renderPayslipPdfs(input: {
   origin: string;

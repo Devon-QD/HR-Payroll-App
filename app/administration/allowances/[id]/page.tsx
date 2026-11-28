@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Pencil, WalletCards } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { getAllowanceCategoryById } from "@/src/modules/admin/data/get-allowance-categories";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 export const metadata: Metadata = {
   title: "Allowance Category",
@@ -32,14 +30,16 @@ export default async function AllowanceCategoryPage({
   }
 
   return (
-    <div className={pageShellClassName("md")}>
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
+        code={category.code || undefined}
         title={category.name}
-        description="Allowance category profile and default treatment."
-        backHref="/administration/allowances"
-        backLabel="Allowances"
+        section="Allowance"
+        description={category.description || "Allowance category profile and default treatment."}
+        status={
+          <Badge variant={activeStateBadgeVariant(category.isActive)}>
+            {category.isActive ? "Active" : "Inactive"}
+          </Badge>
+        }
         actions={
           <Button
             nativeButton={false}
@@ -51,33 +51,8 @@ export default async function AllowanceCategoryPage({
             Edit category
           </Button>
         }
-      />
+      >
 
-      <section>
-        <div className="flex items-start justify-between gap-5">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <WalletCards className="size-6 text-muted-foreground" />
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {category.name}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {category.code || "No code"}
-              </p>
-              <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
-                {category.description || "No description provided."}
-              </p>
-            </div>
-          </div>
-
-          <Badge variant={activeStateBadgeVariant(category.isActive)}>
-            {category.isActive ? "Active" : "Inactive"}
-          </Badge>
-        </div>
-      </section>
 
       <section className="grid gap-8 md:grid-cols-3">
         <div>
@@ -103,6 +78,6 @@ export default async function AllowanceCategoryPage({
           </p>
         </div>
       </section>
-    </div>
+    </SettingsSectionChrome>
   );
 }

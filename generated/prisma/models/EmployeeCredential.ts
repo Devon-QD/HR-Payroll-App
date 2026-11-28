@@ -47,6 +47,7 @@ export type EmployeeCredentialMinAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type EmployeeCredentialMaxAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -81,6 +83,7 @@ export type EmployeeCredentialCountAggregateOutputType = {
   storageKey: number
   mimeType: number
   fileSize: number
+  storedFileId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -108,6 +111,7 @@ export type EmployeeCredentialMinAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -125,6 +129,7 @@ export type EmployeeCredentialMaxAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +147,7 @@ export type EmployeeCredentialCountAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -246,6 +252,7 @@ export type EmployeeCredentialGroupByOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeCredentialCountAggregateOutputType | null
@@ -286,10 +293,12 @@ export type EmployeeCredentialWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeCredential"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   checklistLinks?: Prisma.EmployeeFileChecklistItemListRelationFilter
 }
 
@@ -306,10 +315,12 @@ export type EmployeeCredentialOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  storedFile?: Prisma.StoredFileOrderByWithRelationInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemOrderByRelationAggregateInput
 }
 
@@ -329,10 +340,12 @@ export type EmployeeCredentialWhereUniqueInput = Prisma.AtLeast<{
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeCredential"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   checklistLinks?: Prisma.EmployeeFileChecklistItemListRelationFilter
 }, "id">
 
@@ -349,6 +362,7 @@ export type EmployeeCredentialOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeCredentialCountOrderByAggregateInput
@@ -374,6 +388,7 @@ export type EmployeeCredentialScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   fileSize?: Prisma.IntNullableWithAggregatesFilter<"EmployeeCredential"> | number | null
+  storedFileId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeCredential"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeCredential"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeCredential"> | Date | string
 }
@@ -393,6 +408,7 @@ export type EmployeeCredentialCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeCredentialsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutCredentialsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeCredentialsInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutCredentialInput
 }
 
@@ -409,6 +425,7 @@ export type EmployeeCredentialUncheckedCreateInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutCredentialInput
@@ -429,6 +446,7 @@ export type EmployeeCredentialUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeCredentialsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutCredentialsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeCredentialsNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutCredentialNestedInput
 }
 
@@ -445,6 +463,7 @@ export type EmployeeCredentialUncheckedUpdateInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutCredentialNestedInput
@@ -463,6 +482,7 @@ export type EmployeeCredentialCreateManyInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -495,6 +515,7 @@ export type EmployeeCredentialUncheckedUpdateManyInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -522,6 +543,7 @@ export type EmployeeCredentialCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -543,6 +565,7 @@ export type EmployeeCredentialMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -560,6 +583,7 @@ export type EmployeeCredentialMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -673,6 +697,48 @@ export type EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeCredentialUpdateToOneWithWhereWithoutChecklistLinksInput, Prisma.EmployeeCredentialUpdateWithoutChecklistLinksInput>, Prisma.EmployeeCredentialUncheckedUpdateWithoutChecklistLinksInput>
 }
 
+export type EmployeeCredentialCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeCredentialCreateWithoutStoredFileInput[] | Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeCredentialCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+}
+
+export type EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeCredentialCreateWithoutStoredFileInput[] | Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeCredentialCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+}
+
+export type EmployeeCredentialUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeCredentialCreateWithoutStoredFileInput[] | Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeCredentialUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeCredentialUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeCredentialCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  delete?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  connect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  update?: Prisma.EmployeeCredentialUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeCredentialUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeCredentialUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeCredentialUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeCredentialScalarWhereInput | Prisma.EmployeeCredentialScalarWhereInput[]
+}
+
+export type EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeCredentialCreateWithoutStoredFileInput[] | Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeCredentialCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeCredentialUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeCredentialUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeCredentialCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  delete?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  connect?: Prisma.EmployeeCredentialWhereUniqueInput | Prisma.EmployeeCredentialWhereUniqueInput[]
+  update?: Prisma.EmployeeCredentialUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeCredentialUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeCredentialUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeCredentialUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeCredentialScalarWhereInput | Prisma.EmployeeCredentialScalarWhereInput[]
+}
+
 export type EmployeeCredentialCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -687,6 +753,7 @@ export type EmployeeCredentialCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutCredentialsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeCredentialsInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutCredentialInput
 }
 
@@ -702,6 +769,7 @@ export type EmployeeCredentialUncheckedCreateWithoutOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutCredentialInput
@@ -749,6 +817,7 @@ export type EmployeeCredentialScalarWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeCredential"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeCredential"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeCredential"> | Date | string
 }
@@ -767,6 +836,7 @@ export type EmployeeCredentialCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeCredentialsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeCredentialsInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutCredentialInput
 }
 
@@ -782,6 +852,7 @@ export type EmployeeCredentialUncheckedCreateWithoutEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutCredentialInput
@@ -828,6 +899,7 @@ export type EmployeeCredentialCreateWithoutChecklistLinksInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeCredentialsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutCredentialsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeCredentialsInput
 }
 
 export type EmployeeCredentialUncheckedCreateWithoutChecklistLinksInput = {
@@ -843,6 +915,7 @@ export type EmployeeCredentialUncheckedCreateWithoutChecklistLinksInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -878,6 +951,7 @@ export type EmployeeCredentialUpdateWithoutChecklistLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeCredentialsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutCredentialsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeCredentialsNestedInput
 }
 
 export type EmployeeCredentialUncheckedUpdateWithoutChecklistLinksInput = {
@@ -893,8 +967,71 @@ export type EmployeeCredentialUncheckedUpdateWithoutChecklistLinksInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeCredentialCreateWithoutStoredFileInput = {
+  id?: string
+  name: string
+  issuer?: string | null
+  issueDate?: Date | string | null
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeCredentialsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutCredentialsInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutCredentialInput
+}
+
+export type EmployeeCredentialUncheckedCreateWithoutStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  name: string
+  issuer?: string | null
+  issueDate?: Date | string | null
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutCredentialInput
+}
+
+export type EmployeeCredentialCreateOrConnectWithoutStoredFileInput = {
+  where: Prisma.EmployeeCredentialWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeCredentialCreateManyStoredFileInputEnvelope = {
+  data: Prisma.EmployeeCredentialCreateManyStoredFileInput | Prisma.EmployeeCredentialCreateManyStoredFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeCredentialUpsertWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeCredentialWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeCredentialUpdateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedUpdateWithoutStoredFileInput>
+  create: Prisma.XOR<Prisma.EmployeeCredentialCreateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeCredentialUpdateWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeCredentialWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeCredentialUpdateWithoutStoredFileInput, Prisma.EmployeeCredentialUncheckedUpdateWithoutStoredFileInput>
+}
+
+export type EmployeeCredentialUpdateManyWithWhereWithoutStoredFileInput = {
+  where: Prisma.EmployeeCredentialScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeCredentialUpdateManyMutationInput, Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileInput>
 }
 
 export type EmployeeCredentialCreateManyOrganizationInput = {
@@ -909,6 +1046,7 @@ export type EmployeeCredentialCreateManyOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -927,6 +1065,7 @@ export type EmployeeCredentialUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutCredentialsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeCredentialsNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutCredentialNestedInput
 }
 
@@ -942,6 +1081,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutOrganizationInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutCredentialNestedInput
@@ -959,6 +1099,7 @@ export type EmployeeCredentialUncheckedUpdateManyWithoutOrganizationInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -975,6 +1116,7 @@ export type EmployeeCredentialCreateManyEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -993,6 +1135,7 @@ export type EmployeeCredentialUpdateWithoutEmployeeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeCredentialsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeCredentialsNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutCredentialNestedInput
 }
 
@@ -1008,6 +1151,7 @@ export type EmployeeCredentialUncheckedUpdateWithoutEmployeeInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutCredentialNestedInput
@@ -1016,6 +1160,77 @@ export type EmployeeCredentialUncheckedUpdateWithoutEmployeeInput = {
 export type EmployeeCredentialUncheckedUpdateManyWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeCredentialCreateManyStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  name: string
+  issuer?: string | null
+  issueDate?: Date | string | null
+  expiryDate?: Date | string | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeCredentialUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeCredentialsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutCredentialsNestedInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutCredentialNestedInput
+}
+
+export type EmployeeCredentialUncheckedUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutCredentialNestedInput
+}
+
+export type EmployeeCredentialUncheckedUpdateManyWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1073,10 +1288,12 @@ export type EmployeeCredentialSelect<ExtArgs extends runtime.Types.Extensions.In
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
   checklistLinks?: boolean | Prisma.EmployeeCredential$checklistLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCredentialCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeCredential"]>
@@ -1094,10 +1311,12 @@ export type EmployeeCredentialSelectCreateManyAndReturn<ExtArgs extends runtime.
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeCredential"]>
 
 export type EmployeeCredentialSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1113,10 +1332,12 @@ export type EmployeeCredentialSelectUpdateManyAndReturn<ExtArgs extends runtime.
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeCredential"]>
 
 export type EmployeeCredentialSelectScalar = {
@@ -1132,24 +1353,28 @@ export type EmployeeCredentialSelectScalar = {
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeCredentialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "name" | "issuer" | "issueDate" | "expiryDate" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeCredential"]>
+export type EmployeeCredentialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "name" | "issuer" | "issueDate" | "expiryDate" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeCredential"]>
 export type EmployeeCredentialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
   checklistLinks?: boolean | Prisma.EmployeeCredential$checklistLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeCredentialCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeCredentialIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
 }
 export type EmployeeCredentialIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeCredential$storedFileArgs<ExtArgs>
 }
 
 export type $EmployeeCredentialPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1157,6 +1382,7 @@ export type $EmployeeCredentialPayload<ExtArgs extends runtime.Types.Extensions.
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    storedFile: Prisma.$StoredFilePayload<ExtArgs> | null
     checklistLinks: Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1172,6 +1398,10 @@ export type $EmployeeCredentialPayload<ExtArgs extends runtime.Types.Extensions.
     storageKey: string | null
     mimeType: string | null
     fileSize: number | null
+    /**
+     * Current attachment pointer (version chain via StoredFile.replacesFileId).
+     */
+    storedFileId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeCredential"]>
@@ -1570,6 +1800,7 @@ export interface Prisma__EmployeeCredentialClient<T, Null = never, ExtArgs exten
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  storedFile<T extends Prisma.EmployeeCredential$storedFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeCredential$storedFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   checklistLinks<T extends Prisma.EmployeeCredential$checklistLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeCredential$checklistLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1612,6 +1843,7 @@ export interface EmployeeCredentialFieldRefs {
   readonly storageKey: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly mimeType: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly fileSize: Prisma.FieldRef<"EmployeeCredential", 'Int'>
+  readonly storedFileId: Prisma.FieldRef<"EmployeeCredential", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeCredential", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeCredential", 'DateTime'>
 }
@@ -2012,6 +2244,25 @@ export type EmployeeCredentialDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many EmployeeCredentials to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeCredential.storedFile
+ */
+export type EmployeeCredential$storedFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

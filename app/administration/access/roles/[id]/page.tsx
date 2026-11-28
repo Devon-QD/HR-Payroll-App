@@ -10,8 +10,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubEmptyState,
   HubMetricGrid,
@@ -21,7 +20,6 @@ import {
   activeStateBadgeVariant,
   recordStatusBadgeVariant,
 } from "@/src/config/ui-colors";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { RoleActions } from "@/src/modules/admin/components/role-actions";
 import { getRoleProfile } from "@/src/modules/admin/data/get-access-administration";
 import {
@@ -90,14 +88,21 @@ export default async function RolePage({ params }: RolePageProps) {
   })();
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
+        code={role.code}
         title={role.name}
-        description="Security role identity, permissions and user assignments."
-        backHref="/administration/access"
-        backLabel="Users and roles"
+        section="Role"
+        description={role.description || "Security role identity, permissions and user assignments."}
+        status={
+          <div className="flex flex-wrap gap-2">
+            <Badge variant={activeStateBadgeVariant(role.isActive)}>
+              {role.isActive ? "Active" : "Inactive"}
+            </Badge>
+            <Badge variant="outline">
+              {role.isSystem ? "System role" : "Custom role"}
+            </Badge>
+          </div>
+        }
         actions={
           <div className="flex flex-wrap gap-2">
             {!role.isSystem && (
@@ -119,47 +124,16 @@ export default async function RolePage({ params }: RolePageProps) {
             />
           </div>
         }
-      />
+      >
 
-      <section>
-        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex size-14 items-center justify-center border border-border">
-              <ShieldCheck className="size-6 text-muted-foreground" />
-            </div>
+      
+      {role.isSystem ? (
+        <p className="text-sm text-muted-foreground">
+          Built-in system role — not editable or deletable. Duplicate as a custom
+          role to customize permissions.
+        </p>
+      ) : null}
 
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {role.name}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {role.code}
-              </p>
-              {role.description && (
-                <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-                  {role.description}
-                </p>
-              )}
-              {role.isSystem && (
-                <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-                  Built-in system role — not editable or deletable. Duplicate
-                  as a custom role to customize permissions.
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={activeStateBadgeVariant(role.isActive)}>
-              {role.isActive ? "Active" : "Inactive"}
-            </Badge>
-
-            <Badge variant="outline">
-              {role.isSystem ? "System role" : "Custom role"}
-            </Badge>
-          </div>
-        </div>
-      </section>
 
       <HubMetricGrid columns={4}>
         <HubMetricTile
@@ -276,6 +250,6 @@ export default async function RolePage({ params }: RolePageProps) {
           </div>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

@@ -5,22 +5,21 @@ import {
   VACATION_LEAVE_TYPE_CODE,
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
-import {
-  reconcileEmploymentContractsForEmployee,
-  liveEmploymentContractWhere,
-} from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type VacationForfeitureWarning = VacationForfeitureAlert & {
   message: string;
 };
 
-/** Lightweight read for UI banners (no notification side effects). */
+/**
+ * Lightweight read for UI banners (dashboard Needs you, self-service).
+ * No contract reconcile / expire writes — scheduled jobs + contract edit
+ * paths own that; keep this path side-effect free for home latency.
+ */
 export async function getVacationForfeitureWarningForEmployee(
   employeeId: string,
   asOf: Date = new Date(),
 ): Promise<VacationForfeitureWarning | null> {
-  await reconcileEmploymentContractsForEmployee(employeeId);
-
   const [vacationBalance, currentContract] = await Promise.all([
     prisma.employeeLeaveBalance.findFirst({
       where: {

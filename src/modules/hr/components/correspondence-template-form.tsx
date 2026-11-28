@@ -73,8 +73,6 @@ export function CorrespondenceTemplateForm({
         <PeoplePageHeader
           title={mode === "create" ? "New letter template" : "Edit template"}
           description="Use {{employeeName}}, {{position}}, {{date}}, {{employeeNumber}}, {{nisNumber}}, and {{birNumber}} placeholders."
-          backHref={cancelHref}
-          backLabel="Templates"
           actions={
             <FormPageActions cancelHref={cancelHref}>
               <Button type="submit" disabled={pending}>

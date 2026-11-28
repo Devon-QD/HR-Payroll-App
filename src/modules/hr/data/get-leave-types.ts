@@ -6,6 +6,7 @@ export type LeaveTypeListRecord = {
   code: string;
   name: string;
   description: string | null;
+  category: string;
   unit: string;
   isPaid: boolean;
   requiresBalance: boolean;
@@ -50,6 +51,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       code: true,
       name: true,
       description: true,
+      category: true,
       unit: true,
       isPaid: true,
       requiresBalance: true,
@@ -77,6 +79,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     code: leaveType.code,
     name: leaveType.name,
     description: leaveType.description,
+    category: leaveType.category,
     unit: leaveType.unit,
     isPaid: leaveType.isPaid,
     requiresBalance: leaveType.requiresBalance,
@@ -142,6 +145,7 @@ export async function getLeaveTypeDetail(
     code: leaveType.code,
     name: leaveType.name,
     description: leaveType.description,
+    category: leaveType.category,
     unit: leaveType.unit,
     isPaid: leaveType.isPaid,
     requiresBalance: leaveType.requiresBalance,

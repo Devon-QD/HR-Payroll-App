@@ -4,6 +4,7 @@ import {
   csvDownloadResponse,
 } from "@/src/modules/reports/lib/csv";
 import {
+  buildStyledMultiSheetReportXlsx,
   buildStyledReportXlsx,
   sanitizeReportFileName,
 } from "@/src/modules/reports/lib/export-xlsx";
@@ -67,6 +68,49 @@ export async function respondWithReportExport(input: {
     fileNameBase: input.fileNameBase,
     format,
     organizationName: input.organizationName,
+  });
+}
+
+/**
+ * Pack export: CSV uses the first table; XLSX writes every table as a sheet.
+ */
+export async function respondWithReportPackExport(input: {
+  request: Request;
+  tables: ReportExportTable[];
+  fileNameBase: string;
+  organizationName?: string | null;
+}): Promise<Response> {
+  if (input.tables.length === 0) {
+    throw new Error("At least one report table is required.");
+  }
+
+  const format = parseExportFormat(input.request);
+  if (format === "csv") {
+    return buildReportExportResponse({
+      table: input.tables[0],
+      fileNameBase: input.fileNameBase,
+      format,
+      organizationName: input.organizationName,
+    });
+  }
+
+  const organizationName =
+    input.organizationName ??
+    (await getOrganizationProfile())?.name ??
+    null;
+  const safeBase = sanitizeReportFileName(input.fileNameBase);
+  const buffer = await buildStyledMultiSheetReportXlsx({
+    organizationName,
+    tables: input.tables,
+  });
+
+  return new Response(new Uint8Array(buffer), {
+    headers: {
+      "content-type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": `attachment; filename="${safeBase}.xlsx"`,
+      "cache-control": "no-store",
+    },
   });
 }
 

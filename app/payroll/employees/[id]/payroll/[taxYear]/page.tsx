@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { getEmployeeMonthPayrollHistory } from "@/src/modules/payroll/data/get-employee-month-payroll-history";
 import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { prisma } from "@/lib/prisma";
@@ -55,52 +55,38 @@ export default async function EmployeePayrollYearHistoryPage({
 
   const currency = history.rows[0]?.currency ?? "TTD";
   const displayName = `${employee.firstName} ${employee.lastName}`.trim();
-  const setupHref = `/payroll/employees/${id}`;
   const taxYearHref = `/payroll/employees/${id}/tax-year?year=${taxYear}`;
 
   return (
     <PageShell size="lg">
-      <PayrollNav />
       <PageHeader
-        title={`Payroll history ${taxYear}`}
-        description={`${displayName} · ${employee.employeeNumber}`}
-        backHref={setupHref}
-        backLabel="Payroll setup"
+        code={employee.employeeNumber}
+        title={displayName}
+        section="Payroll history"
+        description={`Posted months · ${taxYear}`}
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={<Link href={taxYearHref} />}
-            >
-              Annual PAYE projection
-            </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={
-                <Link
-                  href={`/payroll/employees/${id}/payroll/${taxYear - 1}`}
-                />
-              }
-            >
-              {taxYear - 1}
-            </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={
-                <Link
-                  href={`/payroll/employees/${id}/payroll/${taxYear + 1}`}
-                />
-              }
-            >
-              {taxYear + 1}
-            </Button>
-          </div>
+          <PageActionsEnd>
+            <OverflowMenu
+              label="Payroll history actions"
+              items={[
+                {
+                  key: "projection",
+                  label: "Annual PAYE projection",
+                  href: taxYearHref,
+                },
+                {
+                  key: "prev-year",
+                  label: String(taxYear - 1),
+                  href: `/payroll/employees/${id}/payroll/${taxYear - 1}`,
+                },
+                {
+                  key: "next-year",
+                  label: String(taxYear + 1),
+                  href: `/payroll/employees/${id}/payroll/${taxYear + 1}`,
+                },
+              ]}
+            />
+          </PageActionsEnd>
         }
       />
 
@@ -148,23 +134,53 @@ export default async function EmployeePayrollYearHistoryPage({
                           {row.periodStart} → {row.periodEnd}
                         </p>
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
-                        {formatMoney(row.grossPay, { currency })}
+                      <td className="px-3 py-2.5 text-right">
+                        <MoneyAmount
+                          value={row.grossPay}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
-                        {formatMoney(row.taxablePay, { currency })}
+                      <td className="px-3 py-2.5 text-right">
+                        <MoneyAmount
+                          value={row.taxablePay}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
-                        {formatMoney(row.paye, { currency })}
+                      <td className="px-3 py-2.5 text-right">
+                        <MoneyAmount
+                          value={row.paye}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
-                        {formatMoney(row.nisEmployee, { currency })}
+                      <td className="px-3 py-2.5 text-right">
+                        <MoneyAmount
+                          value={row.nisEmployee}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">
-                        {formatMoney(row.healthSurcharge, { currency })}
+                      <td className="px-3 py-2.5 text-right">
+                        <MoneyAmount
+                          value={row.healthSurcharge}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums font-medium">
-                        {formatMoney(row.netPay, { currency })}
+                      <td className="px-3 py-2.5 text-right font-medium">
+                        <MoneyAmount
+                          value={row.netPay}
+                          currency={currency}
+                          size="sm"
+                          align="end"
+                        />
                       </td>
                       <td className="px-3 py-2.5">
                         <Badge variant="outline">{row.payslipStatus}</Badge>
@@ -181,27 +197,53 @@ export default async function EmployeePayrollYearHistoryPage({
                   ))}
                   <tr className="bg-muted/20 font-medium">
                     <td className="px-3 py-2.5">Year-to-date total</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.grossPay, { currency })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.grossPay}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.taxablePay, { currency })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.taxablePay}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.paye, { currency })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.paye}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.nisEmployee, {
-                        currency,
-                      })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.nisEmployee}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.healthSurcharge, {
-                        currency,
-                      })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.healthSurcharge}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
-                      {formatMoney(history.yearTotals.netPay, { currency })}
+                    <td className="px-3 py-2.5 text-right">
+                      <MoneyAmount
+                        value={history.yearTotals.netPay}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
                     </td>
                     <td className="px-3 py-2.5" colSpan={2} />
                   </tr>

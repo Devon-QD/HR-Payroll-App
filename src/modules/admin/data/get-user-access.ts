@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type UserRoleAssignment = {
   id: string;
@@ -59,9 +60,15 @@ export type AssignableRole = {
 export async function getUserAccess(
   id: string,
 ): Promise<UserAccessRecord | null> {
-  const user = await prisma.user.findUnique({
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
+  const user = await prisma.user.findFirst({
     where: {
       id,
+      organizationId,
     },
     select: {
       id: true,

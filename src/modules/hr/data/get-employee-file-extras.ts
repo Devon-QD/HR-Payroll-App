@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getExpiryStatus } from "@/src/modules/hr/lib/correspondence-visibility";
+import { loadStoredFileVersionChains } from "@/src/modules/hr/lib/load-stored-file-version-chains";
 import { sortQualificationDocumentsByAuthority } from "@/src/modules/hr/lib/qualification-document-authority";
+import type { StoredFileVersionEntry } from "@/src/modules/hr/lib/stored-file-version-chain";
 
 function formatDate(value: Date | null | undefined): string | null {
   if (!value) {
@@ -21,6 +23,8 @@ export type CredentialListItem = {
   hasAttachment: boolean;
   downloadHref: string | null;
   mimeType: string | null;
+  storedFileId: string | null;
+  versions: StoredFileVersionEntry[];
 };
 
 export type TrainingListItem = {
@@ -34,6 +38,8 @@ export type TrainingListItem = {
   hasAttachment: boolean;
   downloadHref: string | null;
   mimeType: string | null;
+  storedFileId: string | null;
+  versions: StoredFileVersionEntry[];
 };
 
 export type QualificationEntryListItem = {
@@ -60,6 +66,8 @@ export type QualificationDocumentListItem = {
   hasAttachment: boolean;
   downloadHref: string | null;
   mimeType: string | null;
+  storedFileId: string | null;
+  versions: StoredFileVersionEntry[];
   entries: QualificationEntryListItem[];
 };
 
@@ -107,6 +115,7 @@ export async function getEmployeeFileExtras(
         employeeVisible: true,
         storageKey: true,
         mimeType: true,
+        storedFileId: true,
       },
     }),
     prisma.employeeTrainingRecord.findMany({
@@ -121,6 +130,7 @@ export async function getEmployeeFileExtras(
         employeeVisible: true,
         storageKey: true,
         mimeType: true,
+        storedFileId: true,
       },
     }),
     prisma.employeeQualificationDocument.findMany({
@@ -141,6 +151,7 @@ export async function getEmployeeFileExtras(
         notes: true,
         storageKey: true,
         mimeType: true,
+        storedFileId: true,
         entries: {
           orderBy: [{ sortOrder: "asc" }, { subjectOrName: "asc" }],
           select: {
@@ -154,6 +165,14 @@ export async function getEmployeeFileExtras(
       },
     }),
   ]);
+
+  const versionChains = options?.selfServiceOnly
+    ? new Map<string, StoredFileVersionEntry[]>()
+    : await loadStoredFileVersionChains([
+        ...credentials.map((item) => item.storedFileId),
+        ...trainingRecords.map((item) => item.storedFileId),
+        ...qualifications.map((item) => item.storedFileId),
+      ]);
 
   const mappedCredentials: CredentialListItem[] = credentials.map((item) => {
     const expiryStatus = getExpiryStatus(item.expiryDate);
@@ -170,6 +189,10 @@ export async function getEmployeeFileExtras(
         ? `/people/employees/${employeeId}/credentials/${item.id}/attachment`
         : null,
       mimeType: item.mimeType,
+      storedFileId: item.storedFileId,
+      versions: item.storedFileId
+        ? (versionChains.get(item.storedFileId) ?? [])
+        : [],
     };
   });
 
@@ -188,6 +211,10 @@ export async function getEmployeeFileExtras(
         ? `/people/employees/${employeeId}/training/${item.id}/attachment`
         : null,
       mimeType: item.mimeType,
+      storedFileId: item.storedFileId,
+      versions: item.storedFileId
+        ? (versionChains.get(item.storedFileId) ?? [])
+        : [],
     };
   });
 
@@ -211,6 +238,10 @@ export async function getEmployeeFileExtras(
           ? `/people/employees/${employeeId}/qualifications/${item.id}/file`
           : null,
         mimeType: item.mimeType,
+        storedFileId: item.storedFileId,
+        versions: item.storedFileId
+          ? (versionChains.get(item.storedFileId) ?? [])
+          : [],
         entries: item.entries,
       })),
     );

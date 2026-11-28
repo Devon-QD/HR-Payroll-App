@@ -1,15 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Ellipsis, GraduationCap, Plus, Printer } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 
 export function EmployeeFileMoreActions({
   employeeId,
@@ -19,29 +10,37 @@ export function EmployeeFileMoreActions({
   const base = `/people/employees/${employeeId}`;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button type="button" variant="outline" size="icon" />}
-      >
-        <Ellipsis />
-        <span className="sr-only">More file actions</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuItem
-          render={<Link href={`${base}/documents/print`} target="_blank" />}
-        >
-          <Printer />
-          Print file pack
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href={`${base}/training/new`} />}>
-          <GraduationCap />
-          Add training
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href={`${base}/documents/new`} />}>
-          <Plus />
-          New letter
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <OverflowMenu
+      label="More file actions"
+      testId="employee-file-more-actions"
+      items={[
+        {
+          key: "print",
+          label: "Print pack",
+          onSelect: () => {
+            window.open(
+              `${base}/documents/print`,
+              "_blank",
+              "noopener,noreferrer",
+            );
+          },
+        },
+        {
+          key: "qualification",
+          label: "Add qualification",
+          href: `${base}/qualifications/new`,
+        },
+        {
+          key: "training",
+          label: "Add training",
+          href: `${base}/training/new`,
+        },
+        {
+          key: "credential",
+          label: "Add credential",
+          href: `${base}/credentials/new`,
+        },
+      ]}
+    />
   );
 }

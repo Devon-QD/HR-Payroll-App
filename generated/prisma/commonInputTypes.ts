@@ -586,6 +586,13 @@ export type EnumEmployeeAssignmentTypeWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumEmployeeAssignmentTypeFilter<$PrismaModel>
 }
 
+export type EnumLeaveTypeCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveTypeCategory | Prisma.EnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel> | $Enums.LeaveTypeCategory
+}
+
 export type EnumLeaveUnitFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveUnit | Prisma.EnumLeaveUnitFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveUnit[] | Prisma.ListEnumLeaveUnitFieldRefInput<$PrismaModel>
@@ -613,6 +620,16 @@ export type IntNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
   gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type EnumLeaveTypeCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveTypeCategory | Prisma.EnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveTypeCategoryWithAggregatesFilter<$PrismaModel> | $Enums.LeaveTypeCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel>
 }
 
 export type EnumLeaveUnitWithAggregatesFilter<$PrismaModel = never> = {
@@ -1779,6 +1796,40 @@ export type EnumPayrollPeriodStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumPayrollPeriodStatusFilter<$PrismaModel>
 }
 
+export type EnumStatutoryRemittanceAgencyFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceAgency | Prisma.EnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel> | $Enums.StatutoryRemittanceAgency
+}
+
+export type EnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceLedgerStatus | Prisma.EnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel> | $Enums.StatutoryRemittanceLedgerStatus
+}
+
+export type EnumStatutoryRemittanceAgencyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceAgency | Prisma.EnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceAgencyWithAggregatesFilter<$PrismaModel> | $Enums.StatutoryRemittanceAgency
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel>
+}
+
+export type EnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceLedgerStatus | Prisma.EnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$PrismaModel> | $Enums.StatutoryRemittanceLedgerStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
+}
+
 export type EnumPayRunStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PayRunStatus | Prisma.EnumPayRunStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PayRunStatus[] | Prisma.ListEnumPayRunStatusFieldRefInput<$PrismaModel>
@@ -2102,6 +2153,23 @@ export type EnumAssetConditionNullableWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumAssetConditionNullableFilter<$PrismaModel>
 }
 
+export type EnumAssetEssReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetEssReportType | Prisma.EnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel> | $Enums.AssetEssReportType
+}
+
+export type EnumAssetEssReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetEssReportType | Prisma.EnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetEssReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.AssetEssReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel>
+}
+
 export type EnumAssetDocumentKindFilter<$PrismaModel = never> = {
   equals?: $Enums.AssetDocumentKind | Prisma.EnumAssetDocumentKindFieldRefInput<$PrismaModel>
   in?: $Enums.AssetDocumentKind[] | Prisma.ListEnumAssetDocumentKindFieldRefInput<$PrismaModel>
@@ -2117,6 +2185,91 @@ export type EnumAssetDocumentKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAssetDocumentKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAssetDocumentKindFilter<$PrismaModel>
+}
+
+export type EnumAssetVerificationCampaignStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationCampaignStatus | Prisma.EnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel> | $Enums.AssetVerificationCampaignStatus
+}
+
+export type EnumAssetCategoryNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetCategory | Prisma.EnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel> | $Enums.AssetCategory | null
+}
+
+export type EnumAssetTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetType | Prisma.EnumAssetTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel> | $Enums.AssetType | null
+}
+
+export type EnumAssetVerificationCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationCampaignStatus | Prisma.EnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationCampaignStatusWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationCampaignStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel>
+}
+
+export type EnumAssetCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetCategory | Prisma.EnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetCategoryNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetCategory | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel>
+}
+
+export type EnumAssetTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetType | Prisma.EnumAssetTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel>
+}
+
+export type EnumAssetVerificationObservationFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationObservation | Prisma.EnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel> | $Enums.AssetVerificationObservation
+}
+
+export type EnumAssetVerificationReconcileActionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationReconcileAction | Prisma.EnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel> | $Enums.AssetVerificationReconcileAction | null
+}
+
+export type EnumAssetVerificationObservationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationObservation | Prisma.EnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationObservationWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationObservation
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel>
+}
+
+export type EnumAssetVerificationReconcileActionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationReconcileAction | Prisma.EnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetVerificationReconcileActionNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationReconcileAction | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -2650,6 +2803,13 @@ export type NestedEnumEmployeeAssignmentTypeWithAggregatesFilter<$PrismaModel = 
   _max?: Prisma.NestedEnumEmployeeAssignmentTypeFilter<$PrismaModel>
 }
 
+export type NestedEnumLeaveTypeCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveTypeCategory | Prisma.EnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel> | $Enums.LeaveTypeCategory
+}
+
 export type NestedEnumLeaveUnitFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveUnit | Prisma.EnumLeaveUnitFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveUnit[] | Prisma.ListEnumLeaveUnitFieldRefInput<$PrismaModel>
@@ -2666,6 +2826,16 @@ export type NestedDecimalNullableFilter<$PrismaModel = never> = {
   gt?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   gte?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   not?: Prisma.NestedDecimalNullableFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type NestedEnumLeaveTypeCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveTypeCategory | Prisma.EnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveTypeCategory[] | Prisma.ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveTypeCategoryWithAggregatesFilter<$PrismaModel> | $Enums.LeaveTypeCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveTypeCategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumLeaveUnitWithAggregatesFilter<$PrismaModel = never> = {
@@ -3843,6 +4013,40 @@ export type NestedEnumPayrollPeriodStatusWithAggregatesFilter<$PrismaModel = nev
   _max?: Prisma.NestedEnumPayrollPeriodStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceAgency | Prisma.EnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel> | $Enums.StatutoryRemittanceAgency
+}
+
+export type NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceLedgerStatus | Prisma.EnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel> | $Enums.StatutoryRemittanceLedgerStatus
+}
+
+export type NestedEnumStatutoryRemittanceAgencyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceAgency | Prisma.EnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceAgency[] | Prisma.ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceAgencyWithAggregatesFilter<$PrismaModel> | $Enums.StatutoryRemittanceAgency
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutoryRemittanceAgencyFilter<$PrismaModel>
+}
+
+export type NestedEnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatutoryRemittanceLedgerStatus | Prisma.EnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatutoryRemittanceLedgerStatus[] | Prisma.ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusWithAggregatesFilter<$PrismaModel> | $Enums.StatutoryRemittanceLedgerStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatutoryRemittanceLedgerStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumPayRunStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PayRunStatus | Prisma.EnumPayRunStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PayRunStatus[] | Prisma.ListEnumPayRunStatusFieldRefInput<$PrismaModel>
@@ -4166,6 +4370,23 @@ export type NestedEnumAssetConditionNullableWithAggregatesFilter<$PrismaModel = 
   _max?: Prisma.NestedEnumAssetConditionNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumAssetEssReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetEssReportType | Prisma.EnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel> | $Enums.AssetEssReportType
+}
+
+export type NestedEnumAssetEssReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetEssReportType | Prisma.EnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetEssReportType[] | Prisma.ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetEssReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.AssetEssReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetEssReportTypeFilter<$PrismaModel>
+}
+
 export type NestedEnumAssetDocumentKindFilter<$PrismaModel = never> = {
   equals?: $Enums.AssetDocumentKind | Prisma.EnumAssetDocumentKindFieldRefInput<$PrismaModel>
   in?: $Enums.AssetDocumentKind[] | Prisma.ListEnumAssetDocumentKindFieldRefInput<$PrismaModel>
@@ -4181,6 +4402,91 @@ export type NestedEnumAssetDocumentKindWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAssetDocumentKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAssetDocumentKindFilter<$PrismaModel>
+}
+
+export type NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationCampaignStatus | Prisma.EnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel> | $Enums.AssetVerificationCampaignStatus
+}
+
+export type NestedEnumAssetCategoryNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetCategory | Prisma.EnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel> | $Enums.AssetCategory | null
+}
+
+export type NestedEnumAssetTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetType | Prisma.EnumAssetTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel> | $Enums.AssetType | null
+}
+
+export type NestedEnumAssetVerificationCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationCampaignStatus | Prisma.EnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationCampaignStatus[] | Prisma.ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationCampaignStatusWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationCampaignStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationCampaignStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAssetCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetCategory | Prisma.EnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetCategory[] | Prisma.ListEnumAssetCategoryFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetCategoryNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetCategory | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetCategoryNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAssetTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetType | Prisma.EnumAssetTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetType[] | Prisma.ListEnumAssetTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetTypeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAssetVerificationObservationFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationObservation | Prisma.EnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel> | $Enums.AssetVerificationObservation
+}
+
+export type NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationReconcileAction | Prisma.EnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel> | $Enums.AssetVerificationReconcileAction | null
+}
+
+export type NestedEnumAssetVerificationObservationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationObservation | Prisma.EnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  in?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AssetVerificationObservation[] | Prisma.ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAssetVerificationObservationWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationObservation
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationObservationFilter<$PrismaModel>
+}
+
+export type NestedEnumAssetVerificationReconcileActionNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AssetVerificationReconcileAction | Prisma.EnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AssetVerificationReconcileAction[] | Prisma.ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAssetVerificationReconcileActionNullableWithAggregatesFilter<$PrismaModel> | $Enums.AssetVerificationReconcileAction | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAssetVerificationReconcileActionNullableFilter<$PrismaModel>
 }
 
 

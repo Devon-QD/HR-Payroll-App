@@ -23,8 +23,6 @@ export function OnBehalfLeaveEmployeePicker({
       <PeoplePageHeader
         title="Request leave for an employee"
         description="Search and select the employee this leave request is for. This does not default to you."
-        backHref="/people/leave"
-        backLabel="Leave"
       />
 
       <ListSearchFilters

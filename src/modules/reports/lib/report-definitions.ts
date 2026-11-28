@@ -8,21 +8,33 @@ import {
   FileWarning,
   Landmark,
   ListChecks,
+  Package,
+  PackageOpen,
   Palmtree,
+  PieChart,
   Receipt,
   ScrollText,
   Send,
   ShieldCheck,
+  ShieldAlert,
+  Undo2,
+  UserMinus,
+  Users,
   Wallet,
 } from "lucide-react";
 
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-check";
+import { ASSETS_VIEW_CAPABILITIES } from "@/src/modules/assets/data/require-assets-access";
 import {
   PAYROLL_PRIOR_EMPLOYMENT_VERIFY_CAPABILITIES,
 } from "@/src/modules/payroll/data/require-payroll-access";
 
-export type ReportCategoryId = "payroll" | "people" | "administration";
+export type ReportCategoryId =
+  | "payroll"
+  | "people"
+  | "assets"
+  | "administration";
 
 export type ReportDefinition = {
   id: string;
@@ -38,6 +50,7 @@ export type ReportDefinition = {
 export const REPORT_CATEGORY_LABELS: Record<ReportCategoryId, string> = {
   payroll: "Payroll",
   people: "People & HR",
+  assets: "Assets",
   administration: "Administration",
 };
 
@@ -53,10 +66,20 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: PAYROLL_VIEW_CAPABILITIES,
   },
   {
+    id: "statutory-remittance-kit",
+    title: "Month-end remittance kit",
+    description:
+      "TT filing pack for a payroll month — PAYE, NIS EE/ER, Health Surcharge totals plus employee NIS detail (print/export).",
+    href: "/reports/payroll/remittance-kit",
+    category: "payroll",
+    icon: Landmark,
+    permissions: PAYROLL_VIEW_CAPABILITIES,
+  },
+  {
     id: "statutory-remittance",
     title: "Statutory remittance",
     description:
-      "PAYE, NIS (employee + employer), and Health Surcharge due for a month — summed from posted payslips.",
+      "PAYE, NIS (employee + employer), and Health Surcharge totals for a month — summed from posted payslips. Prefer the remittance kit for month-end filing.",
     href: "/reports/payroll/remittance",
     category: "payroll",
     icon: Landmark,
@@ -86,7 +109,7 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     id: "employee-nis-detail",
     title: "Employee NIS detail (monthly)",
     description:
-      "Per employee for a selected month: NIS number, insurable earnings, class, contribution weeks, and EE/ER amounts from posted payslips.",
+      "Per employee for a selected month: NIS number, insurable earnings, class, contribution weeks, and EE/ER amounts from posted payslips. Included in the remittance kit.",
     href: "/reports/payroll/nis-detail",
     category: "payroll",
     icon: Receipt,
@@ -133,6 +156,36 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: PAYROLL_VIEW_CAPABILITIES,
   },
   {
+    id: "headcount",
+    title: "Headcount",
+    description:
+      "Current workforce snapshot by department, status, and category — with FTE from current contracts.",
+    href: "/reports/people/headcount",
+    category: "people",
+    icon: Users,
+    permissions: ["people.manage", "people.directory.view"],
+  },
+  {
+    id: "starters-leavers",
+    title: "Starters & leavers",
+    description:
+      "Employees who joined or left in a date range — starters, leavers, and net change.",
+    href: "/reports/people/starters-leavers",
+    category: "people",
+    icon: UserMinus,
+    permissions: ["people.manage", "people.directory.view"],
+  },
+  {
+    id: "contract-type-mix",
+    title: "Contract type mix",
+    description:
+      "Distribution of current employment contracts by type — permanent, fixed-term, temporary, and more.",
+    href: "/reports/people/contract-type-mix",
+    category: "people",
+    icon: PieChart,
+    permissions: ["contracts.view", "contracts.manage", "people.manage"],
+  },
+  {
     id: "leave-balances",
     title: "Leave balance roster",
     description:
@@ -173,6 +226,46 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: ["people.manage"],
   },
   {
+    id: "asset-register",
+    title: "Asset register",
+    description:
+      "Full asset register — filter and group by category, location, or employee.",
+    href: "/reports/assets/register",
+    category: "assets",
+    icon: Package,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "asset-unassigned",
+    title: "Unassigned assets",
+    description:
+      "Available pool assets with no current custodian — ready to assign.",
+    href: "/reports/assets/unassigned",
+    category: "assets",
+    icon: PackageOpen,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "asset-warranty",
+    title: "Warranty expiration",
+    description:
+      "Assets with warranty end dates — filter by 30, 60, 90 days, expired, or all.",
+    href: "/reports/assets/warranty",
+    category: "assets",
+    icon: ShieldAlert,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "asset-outstanding-returns",
+    title: "Outstanding returns",
+    description:
+      "Open loans and timed custody with expected return dates — overdue and due soon.",
+    href: "/reports/assets/outstanding-returns",
+    category: "assets",
+    icon: Undo2,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
     id: "audit-export",
     title: "Audit trail export",
     description:
@@ -205,6 +298,7 @@ export function reportsByCategory(
   const grouped: Record<ReportCategoryId, ReportDefinition[]> = {
     payroll: [],
     people: [],
+    assets: [],
     administration: [],
   };
 

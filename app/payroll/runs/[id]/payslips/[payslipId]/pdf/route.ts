@@ -1,19 +1,24 @@
-import { NextResponse } from "next/server";
-
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getStoredPayslip } from "@/src/modules/payroll/data/get-stored-payslip";
+import {
+  renderPayslipPdfs,
+  resolvePayslipPdfOrigin,
+} from "@/src/modules/payroll/lib/render-payslip-pdfs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 type RouteContext = {
   params: Promise<{ id: string; payslipId: string }>;
 };
 
 /**
- * PDF download uses the same Letter print layout as the print screen
- * (`PayslipDocument`). Browser Print → Save as PDF keeps layout and color identical.
+ * Branded Letter PDF for one payslip — same Playwright path as ZIP export
+ * (print layout + org watermark). Falls back to the print screen only when
+ * Chromium cannot launch.
  */
-export async function GET(_request: Request, { params }: RouteContext) {
+export async function GET(request: Request, { params }: RouteContext) {
   const capabilities = await getUserCapabilities();
   if (
     !capabilities?.can("payroll.manage") &&
@@ -22,8 +27,61 @@ export async function GET(_request: Request, { params }: RouteContext) {
     return new Response("Not found", { status: 404 });
   }
 
-  const { id, payslipId } = await params;
-  return NextResponse.redirect(
-    new URL(`/payroll/runs/${id}/payslips/${payslipId}/print`, _request.url),
-  );
+  const { id: payRunId, payslipId } = await params;
+  const stored = await getStoredPayslip(payslipId);
+  if (!stored || stored.payRunId !== payRunId) {
+    return new Response("Payslip not found.", { status: 404 });
+  }
+
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  if (!cookieHeader.trim()) {
+    return new Response("Authentication required.", { status: 401 });
+  }
+
+  try {
+    const [pdf] = await renderPayslipPdfs({
+      origin: resolvePayslipPdfOrigin(request),
+      payRunId,
+      cookieHeader,
+      documents: [
+        {
+          payslipId: stored.id,
+          employeeNumber: stored.payslip.employee.employeeNumber,
+          employeeName: stored.payslip.employee.displayName,
+          periodKey: stored.periodKey,
+          periodName: stored.periodName,
+        },
+      ],
+    });
+
+    if (!pdf) {
+      return new Response("Failed to generate payslip PDF.", { status: 500 });
+    }
+
+    return new Response(new Uint8Array(pdf.bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Length": String(pdf.bytes.byteLength),
+        "Content-Disposition": `attachment; filename="${pdf.fileName}"`,
+        "Cache-Control": "private, no-store",
+      },
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to generate payslip PDF.";
+    // Chromium missing in some envs — send officers to the branded print view.
+    if (/playwright|chromium/i.test(message)) {
+      return Response.redirect(
+        new URL(
+          `/payroll/runs/${payRunId}/payslips/${payslipId}/print`,
+          request.url,
+        ),
+        302,
+      );
+    }
+    return new Response(message, { status: 500 });
+  }
 }

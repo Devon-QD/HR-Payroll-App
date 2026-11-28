@@ -23,6 +23,8 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   assets: "Assets",
   audit: "Audit trail",
   balances: "Balances",
+  "by-tag": "Find asset",
+  verifications: "Verification",
   chart: "Chart",
   close: "Close",
   contracts: "Contracts",
@@ -47,11 +49,11 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   paysheet: "Paysheet",
   payslip: "Payslip",
   payslips: "Payslips",
-  people: "Employees",
+  people: "People & HR",
   board: "Board",
   positions: "Positions",
   print: "Print",
-  runs: "Pay runs",
+  runs: "Runs",
   qualifications: "Qualifications",
   reporting: "Reporting lines",
   reports: "Reports",
@@ -69,6 +71,9 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   "class-z": "Class Z",
   health: "Health Surcharge",
   templates: "Letter templates",
+  headcount: "Headcount",
+  "starters-leavers": "Starters & leavers",
+  "contract-type-mix": "Contract type mix",
 };
 
 /** When an opaque id follows this segment, use this label for the id crumb. */
@@ -76,6 +81,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   allowances: "Allowance",
   appraisals: "Appraisal",
   assets: "Asset",
+  verifications: "Campaign",
   contracts: "Contract",
   departments: "Department",
   documents: "Document",
@@ -86,7 +92,9 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   positions: "Position",
   qualifications: "Qualification",
   roles: "Role",
+  runs: "Pay run",
   training: "Training record",
+  types: "Leave type",
   users: "User",
 };
 
@@ -107,6 +115,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   positions: "New position",
   qualifications: "New qualification",
   roles: "New role",
+  runs: "New period",
   training: "New training record",
 };
 
@@ -124,10 +133,93 @@ const HIDDEN_SEGMENTS = new Set([
 /** Full-path labels that override the generic segment label. */
 const PATH_LABELS: Record<string, string> = {
   "/administration/settings": "Advanced settings",
+  "/people/leave/types": "Leave types",
+  "/people/leave/holidays": "Holidays",
+  "/people/leave/workflow": "Leave workflow",
+  "/people/leave/workflow/profiles": "Workflow profiles",
+  "/people/leave/calendar": "Who’s Out",
+  "/people/leave/balances": "Balances",
+  "/contracts/workflow": "Contract workflow",
+  "/payroll/settings": "Payroll settings",
+  /** Align Me employee-file tab with People sibling naming. */
+  "/me/documents": "Employee file",
 };
 
 /** Intermediate paths with no page of their own. */
 const HIDDEN_PATHS = new Set(["/administration/notifications"]);
+
+/**
+ * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader
+ * + hamburger already identify the section (avoid stacking "Leave" crumb + h1).
+ */
+const PEOPLE_SECTION_HUBS = new Set([
+  "/people/leave",
+  "/people/documents",
+  "/people/structure",
+  "/people/lifecycle",
+  "/people/team",
+  "/people/team-documents",
+]);
+
+/**
+ * Me tab roots — identity + MeProfileTabs own the section; AppHeader crumbs off.
+ */
+const ME_TAB_HUBS = new Set([
+  "/me",
+  "/me/team",
+  "/me/leave",
+  "/me/documents",
+  "/me/contracts",
+  "/me/assets",
+  "/me/payslips",
+  "/me/gratuity",
+  "/me/job-description",
+  "/me/qualifications",
+]);
+
+/**
+ * Leave config lives under Settings catalog SoT (URLs remain /people/leave/*).
+ */
+function isLeaveConfigPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/people/leave/types") ||
+    pathname.startsWith("/people/leave/holidays") ||
+    pathname.startsWith("/people/leave/workflow")
+  );
+}
+
+/**
+ * Payroll settings live under Settings catalog SoT (URLs remain /payroll/settings*).
+ */
+function isPayrollSettingsPath(pathname: string): boolean {
+  return (
+    pathname === "/payroll/settings" ||
+    pathname.startsWith("/payroll/settings/")
+  );
+}
+
+/**
+ * Contract approval workflow is a Settings catalog destination
+ * (URL remains /contracts/workflow).
+ */
+function isContractWorkflowPath(pathname: string): boolean {
+  return (
+    pathname === "/contracts/workflow" ||
+    pathname.startsWith("/contracts/workflow/")
+  );
+}
+
+/**
+ * PayrollNav list hubs — AppHeader crumbs stay off; Payroll / {child}
+ * identity + PayrollNav already identify the section (same pattern as Me tabs).
+ * `/payroll/settings*` is Settings chrome (crumbs on), not a PayrollNav hub.
+ */
+const PAYROLL_LIST_HUBS = new Set([
+  "/payroll",
+  "/payroll/runs",
+  "/payroll/salaries",
+  "/payroll/gratuity",
+]);
 
 const ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$|^c[a-z0-9]{20,}$|^[a-z0-9]{20,}$/i;
@@ -165,7 +257,7 @@ function resolveNavRoot(
 ): { item: NavItem; prefix: string } | null {
   const items = navigationConfig.flatMap((section) => section.items);
 
-  // Keep all /people/* routes under the Employees root so nested modules
+  // Keep all /people/* routes under the People root so nested modules
   // (leave, documents, structure) share People breadcrumbs.
   if (pathname === "/people" || pathname.startsWith("/people/")) {
     const peopleItem = items.find((item) => item.href === "/people");
@@ -184,13 +276,121 @@ function resolveNavRoot(
   return match ?? null;
 }
 
+export type ResolveBreadcrumbOptions = {
+  /** Path → label overrides from loaders (e.g. pay-run id → run number). */
+  labelOverrides?: Readonly<Record<string, string>>;
+};
+
+function labelForHref(
+  href: string,
+  segment: string,
+  parentSegment: string | undefined,
+  labelOverrides?: Readonly<Record<string, string>>,
+): string {
+  return (
+    labelOverrides?.[href] ??
+    PATH_LABELS[href] ??
+    labelForSegment(segment, parentSegment)
+  );
+}
+
+/**
+ * Settings catalog destinations that keep module URLs but root the AppHeader
+ * trail under Settings (catalog SoT).
+ */
+function buildSettingsRootedCrumbs(
+  pathname: string,
+  options: {
+    skipPrefixSegments: number;
+    insertAfterSettings?: { label: string; href: string };
+    labelOverrides?: Readonly<Record<string, string>>;
+  },
+): BreadcrumbCrumb[] {
+  const { skipPrefixSegments, insertAfterSettings, labelOverrides } = options;
+  const crumbs: BreadcrumbCrumb[] = [
+    { label: "Dashboard", href: "/", current: false },
+    { label: "Settings", href: "/settings", current: false },
+  ];
+
+  if (insertAfterSettings) {
+    const isHub = pathname === insertAfterSettings.href;
+    crumbs.push({
+      label: insertAfterSettings.label,
+      href: insertAfterSettings.href,
+      current: isHub,
+    });
+    if (isHub) {
+      return crumbs;
+    }
+  }
+
+  const segments = pathname.split("/").filter(Boolean);
+  let index = skipPrefixSegments;
+  let lastVisibleHref = crumbs[crumbs.length - 1]?.href ?? "/settings";
+
+  while (index < segments.length) {
+    const segment = segments[index];
+    const parentSegment = index > 0 ? segments[index - 1] : undefined;
+    const href = `/${segments.slice(0, index + 1).join("/")}`;
+    const isLast = index === segments.length - 1;
+    const label = labelForHref(href, segment, parentSegment, labelOverrides);
+    crumbs.push({ label, href, current: isLast });
+    lastVisibleHref = href;
+    index += 1;
+  }
+
+  for (const crumb of crumbs) {
+    crumb.current = crumb.href === lastVisibleHref || crumb.href === pathname;
+  }
+  const last = crumbs[crumbs.length - 1];
+  if (last) {
+    last.current = true;
+    last.href = pathname;
+  }
+  return crumbs;
+}
+
 /**
  * Builds a breadcrumb trail from the pathname using nav roots and
  * known nested route segments. Opaque ids become contextual entity labels.
  */
-export function resolveBreadcrumb(pathname: string): BreadcrumbCrumb[] {
+export function resolveBreadcrumb(
+  pathname: string,
+  options?: ResolveBreadcrumbOptions,
+): BreadcrumbCrumb[] {
+  const labelOverrides = options?.labelOverrides;
+
   if (pathname === "/" || pathname === "") {
     return [{ label: "Dashboard", href: "/", current: true }];
+  }
+
+  // Leave config → Settings › … (catalog SoT; URLs stay under /people/leave/*).
+  if (isLeaveConfigPath(pathname)) {
+    return buildSettingsRootedCrumbs(pathname, {
+      skipPrefixSegments: 2,
+      labelOverrides,
+    });
+  }
+
+  // Payroll settings → Settings › … (catalog SoT; URLs stay under /payroll/settings*).
+  if (isPayrollSettingsPath(pathname)) {
+    return buildSettingsRootedCrumbs(pathname, {
+      skipPrefixSegments: 2,
+      // Keep "Payroll settings" as the section crumb under Settings.
+      insertAfterSettings: {
+        label: "Payroll settings",
+        href: "/payroll/settings",
+      },
+      labelOverrides,
+    });
+  }
+
+  // Contract approval workflow → Settings › … (catalog SoT).
+  if (isContractWorkflowPath(pathname)) {
+    return buildSettingsRootedCrumbs(pathname, {
+      skipPrefixSegments: 1,
+      labelOverrides,
+    });
   }
 
   const segments = pathname.split("/").filter(Boolean);
@@ -226,7 +426,7 @@ export function resolveBreadcrumb(pathname: string): BreadcrumbCrumb[] {
       continue;
     }
 
-    // Skip repeating the nav root title (e.g. /people already added as Employees)
+    // Skip repeating the nav root title (e.g. /people already added as People)
     if (
       navRoot &&
       href === navRoot.href &&
@@ -236,7 +436,7 @@ export function resolveBreadcrumb(pathname: string): BreadcrumbCrumb[] {
       continue;
     }
 
-    const label = PATH_LABELS[href] ?? labelForSegment(segment, parentSegment);
+    const label = labelForHref(href, segment, parentSegment, labelOverrides);
 
     crumbs.push({
       label,
@@ -267,10 +467,23 @@ export function resolveBreadcrumb(pathname: string): BreadcrumbCrumb[] {
 /**
  * App-header breadcrumbs are redundant when the sidebar + page title
  * already identify the module. Only show them for nested routes.
+ * Settings catalog destinations always show crumbs (`Settings › …`).
  */
 export function shouldShowAppBreadcrumbs(crumbs: BreadcrumbCrumb[]): boolean {
   const beyondHome = crumbs.filter((crumb) => crumb.href !== "/");
-  return beyondHome.length >= 2;
+  if (beyondHome.length < 2) {
+    return false;
+  }
+  const current = beyondHome[beyondHome.length - 1];
+  if (
+    current &&
+    (PEOPLE_SECTION_HUBS.has(current.href) ||
+      ME_TAB_HUBS.has(current.href) ||
+      PAYROLL_LIST_HUBS.has(current.href))
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**

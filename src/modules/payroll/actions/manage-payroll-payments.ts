@@ -493,7 +493,7 @@ export async function releasePayRunPaymentBatch(
     revalidatePath(`/payroll/runs/${payRunId}/payments/${batchId}`);
   }
 
-  return { status: "success", message: "Batch marked released." };
+  return { status: "success", message: "Batch marked sent to bank." };
 }
 
 export async function reconcilePayRunPaymentBatch(

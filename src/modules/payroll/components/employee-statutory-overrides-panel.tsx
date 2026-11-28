@@ -16,7 +16,7 @@ import {
   submitStatutoryOverrideForApproval,
   type StatutoryOverrideFormState,
 } from "@/src/modules/payroll/actions/manage-statutory-overrides";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 
 const requestInitial: StatutoryOverrideFormState = {
   status: "idle",
@@ -494,24 +494,41 @@ export function EmployeeStatutoryOverridesPanel({
                   <td className="px-3 py-3 text-xs text-muted-foreground">
                     {applyScopeLabel(row.applyScope)}
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
-                    {row.payeAmount != null
-                      ? formatMoney(Number(row.payeAmount), { currency })
-                      : "—"}
+                  <td className="px-3 py-3">
+                    {row.payeAmount != null ? (
+                      <MoneyAmount
+                        value={Number(row.payeAmount)}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
-                    {row.nisEmployeeAmount != null
-                      ? formatMoney(Number(row.nisEmployeeAmount), {
-                          currency,
-                        })
-                      : "—"}
+                  <td className="px-3 py-3">
+                    {row.nisEmployeeAmount != null ? (
+                      <MoneyAmount
+                        value={Number(row.nisEmployeeAmount)}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </td>
-                  <td className="px-3 py-3 tabular-nums">
-                    {row.healthSurchargeAmount != null
-                      ? formatMoney(Number(row.healthSurchargeAmount), {
-                          currency,
-                        })
-                      : "—"}
+                  <td className="px-3 py-3">
+                    {row.healthSurchargeAmount != null ? (
+                      <MoneyAmount
+                        value={Number(row.healthSurchargeAmount)}
+                        currency={currency}
+                        size="sm"
+                        align="end"
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-3 py-3">
                     <Badge variant={statusVariant(row.status)}>

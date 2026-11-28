@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   DirectoryDesktopOnly,
   DirectoryListCard,
@@ -23,7 +22,6 @@ import type {
   AccessRoleListItem,
   AccessUserListItem,
 } from "@/src/modules/admin/data/get-access-administration";
-import { AdministrationNav } from "./administration-nav";
 
 export type AccessDirectoryTab = "users" | "roles";
 export type AccessUserFilter = "no-roles" | "inactive";
@@ -177,14 +175,9 @@ export function AccessDirectory({
   const showUsers = tab === "users";
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Users and Roles"
         description="Manage platform accounts and security role assignments."
-        backHref="/settings"
-        backLabel="Settings"
         actions={
           <PageActionsEnd>
             <Button
@@ -196,8 +189,7 @@ export function AccessDirectory({
             </Button>
           </PageActionsEnd>
         }
-      />
-
+    >
       <div
         role="tablist"
         aria-label="Users or roles"
@@ -503,6 +495,6 @@ export function AccessDirectory({
           )}
         </section>
       )}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

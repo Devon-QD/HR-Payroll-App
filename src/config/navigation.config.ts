@@ -75,7 +75,7 @@ export const navigationConfig: NavSection[] = [
     showLabel: false,
     items: [
       {
-        title: "Notifications",
+        title: "Inbox",
         href: "/notifications",
         icon: Bell,
         anyOf: ["notification.view_own"],
@@ -100,7 +100,7 @@ export const navigationConfig: NavSection[] = [
     showLabel: true,
     items: [
       {
-        title: "Employees",
+        title: "People",
         href: "/people",
         icon: Users,
         module: "hr",

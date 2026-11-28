@@ -54,6 +54,7 @@ export type EmployeeQualificationDocumentMinAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -77,6 +78,7 @@ export type EmployeeQualificationDocumentMaxAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -100,6 +102,7 @@ export type EmployeeQualificationDocumentCountAggregateOutputType = {
   storageKey: number
   mimeType: number
   fileSize: number
+  storedFileId: number
   notes: number
   createdAt: number
   updatedAt: number
@@ -135,6 +138,7 @@ export type EmployeeQualificationDocumentMinAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -158,6 +162,7 @@ export type EmployeeQualificationDocumentMaxAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -181,6 +186,7 @@ export type EmployeeQualificationDocumentCountAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -291,6 +297,7 @@ export type EmployeeQualificationDocumentGroupByOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   notes: string | null
   createdAt: Date
   updatedAt: Date
@@ -337,11 +344,13 @@ export type EmployeeQualificationDocumentWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   entries?: Prisma.EmployeeQualificationEntryListRelationFilter
   checklistLinks?: Prisma.EmployeeFileChecklistItemListRelationFilter
 }
@@ -364,11 +373,13 @@ export type EmployeeQualificationDocumentOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  storedFile?: Prisma.StoredFileOrderByWithRelationInput
   entries?: Prisma.EmployeeQualificationEntryOrderByRelationAggregateInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemOrderByRelationAggregateInput
 }
@@ -394,11 +405,13 @@ export type EmployeeQualificationDocumentWhereUniqueInput = Prisma.AtLeast<{
   storageKey?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   entries?: Prisma.EmployeeQualificationEntryListRelationFilter
   checklistLinks?: Prisma.EmployeeFileChecklistItemListRelationFilter
 }, "id">
@@ -421,6 +434,7 @@ export type EmployeeQualificationDocumentOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -452,6 +466,7 @@ export type EmployeeQualificationDocumentScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   fileSize?: Prisma.IntNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | number | null
+  storedFileId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeQualificationDocument"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeQualificationDocument"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeQualificationDocument"> | Date | string
@@ -478,6 +493,7 @@ export type EmployeeQualificationDocumentCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutQualificationDocumentsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   entries?: Prisma.EmployeeQualificationEntryCreateNestedManyWithoutDocumentInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutQualificationDocumentInput
 }
@@ -500,6 +516,7 @@ export type EmployeeQualificationDocumentUncheckedCreateInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -528,6 +545,7 @@ export type EmployeeQualificationDocumentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeQualificationDocumentsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutQualificationDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput
   entries?: Prisma.EmployeeQualificationEntryUpdateManyWithoutDocumentNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutQualificationDocumentNestedInput
 }
@@ -550,6 +568,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -575,6 +594,7 @@ export type EmployeeQualificationDocumentCreateManyInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -619,6 +639,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -652,6 +673,7 @@ export type EmployeeQualificationDocumentCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -680,6 +702,7 @@ export type EmployeeQualificationDocumentMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -703,6 +726,7 @@ export type EmployeeQualificationDocumentMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -845,6 +869,48 @@ export type EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInp
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeQualificationDocumentUpdateToOneWithWhereWithoutChecklistLinksInput, Prisma.EmployeeQualificationDocumentUpdateWithoutChecklistLinksInput>, Prisma.EmployeeQualificationDocumentUncheckedUpdateWithoutChecklistLinksInput>
 }
 
+export type EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput[] | Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeQualificationDocumentCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+}
+
+export type EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput[] | Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeQualificationDocumentCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+}
+
+export type EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput[] | Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeQualificationDocumentUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeQualificationDocumentCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeeQualificationDocumentUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeQualificationDocumentUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeQualificationDocumentScalarWhereInput | Prisma.EmployeeQualificationDocumentScalarWhereInput[]
+}
+
+export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput[] | Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeQualificationDocumentUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeQualificationDocumentCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  delete?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  connect?: Prisma.EmployeeQualificationDocumentWhereUniqueInput | Prisma.EmployeeQualificationDocumentWhereUniqueInput[]
+  update?: Prisma.EmployeeQualificationDocumentUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeQualificationDocumentUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeQualificationDocumentUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeQualificationDocumentScalarWhereInput | Prisma.EmployeeQualificationDocumentScalarWhereInput[]
+}
+
 export type EmployeeQualificationDocumentCreateWithoutOrganizationInput = {
   id?: string
   title: string
@@ -865,6 +931,7 @@ export type EmployeeQualificationDocumentCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutQualificationDocumentsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   entries?: Prisma.EmployeeQualificationEntryCreateNestedManyWithoutDocumentInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutQualificationDocumentInput
 }
@@ -886,6 +953,7 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutOrganizationInput
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -940,6 +1008,7 @@ export type EmployeeQualificationDocumentScalarWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeQualificationDocument"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeQualificationDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeQualificationDocument"> | Date | string
@@ -965,6 +1034,7 @@ export type EmployeeQualificationDocumentCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeQualificationDocumentsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   entries?: Prisma.EmployeeQualificationEntryCreateNestedManyWithoutDocumentInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutQualificationDocumentInput
 }
@@ -986,6 +1056,7 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1040,6 +1111,7 @@ export type EmployeeQualificationDocumentCreateWithoutEntriesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutQualificationDocumentsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutQualificationDocumentInput
 }
 
@@ -1061,6 +1133,7 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutEntriesInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1104,6 +1177,7 @@ export type EmployeeQualificationDocumentUpdateWithoutEntriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeQualificationDocumentsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutQualificationDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutQualificationDocumentNestedInput
 }
 
@@ -1125,6 +1199,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutEntriesInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1152,6 +1227,7 @@ export type EmployeeQualificationDocumentCreateWithoutChecklistLinksInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutQualificationDocumentsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeQualificationDocumentsInput
   entries?: Prisma.EmployeeQualificationEntryCreateNestedManyWithoutDocumentInput
 }
 
@@ -1173,6 +1249,7 @@ export type EmployeeQualificationDocumentUncheckedCreateWithoutChecklistLinksInp
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1216,6 +1293,7 @@ export type EmployeeQualificationDocumentUpdateWithoutChecklistLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeQualificationDocumentsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutQualificationDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput
   entries?: Prisma.EmployeeQualificationEntryUpdateManyWithoutDocumentNestedInput
 }
 
@@ -1237,10 +1315,87 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutChecklistLinksInp
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   entries?: Prisma.EmployeeQualificationEntryUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type EmployeeQualificationDocumentCreateWithoutStoredFileInput = {
+  id?: string
+  title: string
+  documentType?: $Enums.QualificationDocumentType
+  qualificationSubtype?: string | null
+  degreeType?: $Enums.QualificationDegreeType | null
+  customTypeLabel?: string | null
+  programme?: string | null
+  issuer?: string | null
+  issueDate?: Date | string | null
+  year?: number | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeQualificationDocumentsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutQualificationDocumentsInput
+  entries?: Prisma.EmployeeQualificationEntryCreateNestedManyWithoutDocumentInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutQualificationDocumentInput
+}
+
+export type EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  title: string
+  documentType?: $Enums.QualificationDocumentType
+  qualificationSubtype?: string | null
+  degreeType?: $Enums.QualificationDegreeType | null
+  customTypeLabel?: string | null
+  programme?: string | null
+  issuer?: string | null
+  issueDate?: Date | string | null
+  year?: number | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entries?: Prisma.EmployeeQualificationEntryUncheckedCreateNestedManyWithoutDocumentInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutQualificationDocumentInput
+}
+
+export type EmployeeQualificationDocumentCreateOrConnectWithoutStoredFileInput = {
+  where: Prisma.EmployeeQualificationDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeQualificationDocumentCreateManyStoredFileInputEnvelope = {
+  data: Prisma.EmployeeQualificationDocumentCreateManyStoredFileInput | Prisma.EmployeeQualificationDocumentCreateManyStoredFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeQualificationDocumentUpsertWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeQualificationDocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeQualificationDocumentUpdateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedUpdateWithoutStoredFileInput>
+  create: Prisma.XOR<Prisma.EmployeeQualificationDocumentCreateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeQualificationDocumentUpdateWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeQualificationDocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeQualificationDocumentUpdateWithoutStoredFileInput, Prisma.EmployeeQualificationDocumentUncheckedUpdateWithoutStoredFileInput>
+}
+
+export type EmployeeQualificationDocumentUpdateManyWithWhereWithoutStoredFileInput = {
+  where: Prisma.EmployeeQualificationDocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeQualificationDocumentUpdateManyMutationInput, Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileInput>
 }
 
 export type EmployeeQualificationDocumentCreateManyOrganizationInput = {
@@ -1260,6 +1415,7 @@ export type EmployeeQualificationDocumentCreateManyOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1285,6 +1441,7 @@ export type EmployeeQualificationDocumentUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutQualificationDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput
   entries?: Prisma.EmployeeQualificationEntryUpdateManyWithoutDocumentNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutQualificationDocumentNestedInput
 }
@@ -1306,6 +1463,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutOrganizationInput
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1330,6 +1488,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationI
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1352,6 +1511,7 @@ export type EmployeeQualificationDocumentCreateManyEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1377,6 +1537,7 @@ export type EmployeeQualificationDocumentUpdateWithoutEmployeeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeQualificationDocumentsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeQualificationDocumentsNestedInput
   entries?: Prisma.EmployeeQualificationEntryUpdateManyWithoutDocumentNestedInput
   checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutQualificationDocumentNestedInput
 }
@@ -1398,6 +1559,7 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutEmployeeInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1408,6 +1570,103 @@ export type EmployeeQualificationDocumentUncheckedUpdateWithoutEmployeeInput = {
 export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumQualificationDocumentTypeFieldUpdateOperationsInput | $Enums.QualificationDocumentType
+  qualificationSubtype?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
+  customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeQualificationDocumentCreateManyStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  title: string
+  documentType?: $Enums.QualificationDocumentType
+  qualificationSubtype?: string | null
+  degreeType?: $Enums.QualificationDegreeType | null
+  customTypeLabel?: string | null
+  programme?: string | null
+  issuer?: string | null
+  issueDate?: Date | string | null
+  year?: number | null
+  employeeVisible?: boolean
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeQualificationDocumentUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumQualificationDocumentTypeFieldUpdateOperationsInput | $Enums.QualificationDocumentType
+  qualificationSubtype?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
+  customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeQualificationDocumentsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutQualificationDocumentsNestedInput
+  entries?: Prisma.EmployeeQualificationEntryUpdateManyWithoutDocumentNestedInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutQualificationDocumentNestedInput
+}
+
+export type EmployeeQualificationDocumentUncheckedUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumQualificationDocumentTypeFieldUpdateOperationsInput | $Enums.QualificationDocumentType
+  qualificationSubtype?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  degreeType?: Prisma.NullableEnumQualificationDegreeTypeFieldUpdateOperationsInput | $Enums.QualificationDegreeType | null
+  customTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entries?: Prisma.EmployeeQualificationEntryUncheckedUpdateManyWithoutDocumentNestedInput
+  checklistLinks?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutQualificationDocumentNestedInput
+}
+
+export type EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumQualificationDocumentTypeFieldUpdateOperationsInput | $Enums.QualificationDocumentType
   qualificationSubtype?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1485,11 +1744,13 @@ export type EmployeeQualificationDocumentSelect<ExtArgs extends runtime.Types.Ex
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
   entries?: boolean | Prisma.EmployeeQualificationDocument$entriesArgs<ExtArgs>
   checklistLinks?: boolean | Prisma.EmployeeQualificationDocument$checklistLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeQualificationDocumentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1513,11 +1774,13 @@ export type EmployeeQualificationDocumentSelectCreateManyAndReturn<ExtArgs exten
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeQualificationDocument"]>
 
 export type EmployeeQualificationDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1538,11 +1801,13 @@ export type EmployeeQualificationDocumentSelectUpdateManyAndReturn<ExtArgs exten
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
 }, ExtArgs["result"]["employeeQualificationDocument"]>
 
 export type EmployeeQualificationDocumentSelectScalar = {
@@ -1563,15 +1828,17 @@ export type EmployeeQualificationDocumentSelectScalar = {
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeQualificationDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "documentType" | "qualificationSubtype" | "degreeType" | "customTypeLabel" | "programme" | "issuer" | "issueDate" | "year" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeQualificationDocument"]>
+export type EmployeeQualificationDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "documentType" | "qualificationSubtype" | "degreeType" | "customTypeLabel" | "programme" | "issuer" | "issueDate" | "year" | "employeeVisible" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeQualificationDocument"]>
 export type EmployeeQualificationDocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
   entries?: boolean | Prisma.EmployeeQualificationDocument$entriesArgs<ExtArgs>
   checklistLinks?: boolean | Prisma.EmployeeQualificationDocument$checklistLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeQualificationDocumentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1579,10 +1846,12 @@ export type EmployeeQualificationDocumentInclude<ExtArgs extends runtime.Types.E
 export type EmployeeQualificationDocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
 }
 export type EmployeeQualificationDocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>
 }
 
 export type $EmployeeQualificationDocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1590,6 +1859,7 @@ export type $EmployeeQualificationDocumentPayload<ExtArgs extends runtime.Types.
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    storedFile: Prisma.$StoredFilePayload<ExtArgs> | null
     entries: Prisma.$EmployeeQualificationEntryPayload<ExtArgs>[]
     checklistLinks: Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>[]
   }
@@ -1623,6 +1893,10 @@ export type $EmployeeQualificationDocumentPayload<ExtArgs extends runtime.Types.
     storageKey: string | null
     mimeType: string | null
     fileSize: number | null
+    /**
+     * Current attachment pointer (version chain via StoredFile.replacesFileId).
+     */
+    storedFileId: string | null
     /**
      * HR-only notes; not shown on employee self-service.
      */
@@ -2025,6 +2299,7 @@ export interface Prisma__EmployeeQualificationDocumentClient<T, Null = never, Ex
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  storedFile<T extends Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeQualificationDocument$storedFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   entries<T extends Prisma.EmployeeQualificationDocument$entriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeQualificationDocument$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeQualificationEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   checklistLinks<T extends Prisma.EmployeeQualificationDocument$checklistLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeQualificationDocument$checklistLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeFileChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2073,6 +2348,7 @@ export interface EmployeeQualificationDocumentFieldRefs {
   readonly storageKey: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly mimeType: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly fileSize: Prisma.FieldRef<"EmployeeQualificationDocument", 'Int'>
+  readonly storedFileId: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly notes: Prisma.FieldRef<"EmployeeQualificationDocument", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeQualificationDocument", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeQualificationDocument", 'DateTime'>
@@ -2474,6 +2750,25 @@ export type EmployeeQualificationDocumentDeleteManyArgs<ExtArgs extends runtime.
    * Limit how many EmployeeQualificationDocuments to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeQualificationDocument.storedFile
+ */
+export type EmployeeQualificationDocument$storedFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

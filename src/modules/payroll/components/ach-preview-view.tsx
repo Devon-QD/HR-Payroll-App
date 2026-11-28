@@ -2,17 +2,17 @@
 
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
-import { Download, Landmark, Settings, Users } from "lucide-react";
+import { Landmark, Settings, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
 import {
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   generateFcbLegacyAchFromPayRun,
@@ -71,70 +71,102 @@ export function AchPreviewView({
 
   const v = data.validation;
 
+  const overflowItems = [
+    {
+      key: "payments",
+      label: "Back to Disburse",
+      href: `/payroll/runs/${data.payRunId}/payments`,
+    },
+    {
+      key: "excel",
+      label: "Download Excel (primary path)",
+      href: `/payroll/runs/${data.payRunId}/bank-export-xlsx`,
+    },
+    ...(canConfigure
+      ? [
+          {
+            key: "settings",
+            label: "ACH settings",
+            href: "/payroll/settings/ach",
+          },
+        ]
+      : []),
+    ...(canDownload && data.latestBatch?.downloadHref
+      ? [
+          {
+            key: "download",
+            label: "Download last file",
+            href: data.latestBatch.downloadHref,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <PageHeader
-        title={`ACH export · ${data.runNumber}`}
-        description={`${v.exportFormatLabel}. Preview and validate before downloading the salary .txt for First Citizens Business Online.`}
-        actions={
-          <PageActionsEnd>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={`/payroll/runs/${data.payRunId}/payments`} />}
-            >
-              Payments
-            </Button>
-            {canConfigure ? (
+      <div
+        role="status"
+        className="mb-4 rounded-md border border-border/70 bg-muted/30 px-4 py-3 text-sm"
+      >
+        <p className="font-medium">Optional ACH branch</p>
+        <p className="mt-1 text-muted-foreground">
+          The primary Disburse path is{" "}
+          <Link
+            href={`/payroll/runs/${data.payRunId}/payments`}
+            className="underline underline-offset-2"
+          >
+            Prepare → Excel worksheet → mark sent → reconcile
+          </Link>
+          . This page generates the FCB salary .txt only when your bank has
+          confirmed the layout — it is not a NACHA invent-and-submit step.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <PageActionsEnd>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={
+              <Link href={`/payroll/runs/${data.payRunId}/payments`} />
+            }
+          >
+            Disburse flow
+          </Button>
+          {canGenerate && data.settingsEnabled ? (
+            <form action={genAction}>
+              <input type="hidden" name="payRunId" value={data.payRunId} />
               <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href="/payroll/settings/ach" />}
+                type="submit"
+                disabled={genPending || v.blockingErrors.length > 0}
+                onClick={(event) => {
+                  if (!isRegenerate) {
+                    return;
+                  }
+                  const confirmed = window.confirm(
+                    "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank. Continue?",
+                  );
+                  if (!confirmed) {
+                    event.preventDefault();
+                  }
+                }}
               >
-                <Settings />
-                ACH settings
+                <Landmark />
+                {genPending
+                  ? "Generating…"
+                  : isRegenerate
+                    ? "Regenerate ACH file"
+                    : "Generate ACH file"}
               </Button>
-            ) : null}
-            {canDownload && data.latestBatch?.downloadHref ? (
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href={data.latestBatch.downloadHref} />}
-              >
-                <Download />
-                Download last file
-              </Button>
-            ) : null}
-            {canGenerate && data.settingsEnabled ? (
-              <form action={genAction}>
-                <input type="hidden" name="payRunId" value={data.payRunId} />
-                <Button
-                  type="submit"
-                  disabled={genPending || v.blockingErrors.length > 0}
-                  onClick={(event) => {
-                    if (!isRegenerate) {
-                      return;
-                    }
-                    const confirmed = window.confirm(
-                      "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank. Continue?",
-                    );
-                    if (!confirmed) {
-                      event.preventDefault();
-                    }
-                  }}
-                >
-                  <Landmark />
-                  {genPending
-                    ? "Generating…"
-                    : isRegenerate
-                      ? "Regenerate ACH file"
-                      : "Generate ACH file"}
-                </Button>
-              </form>
-            ) : null}
-          </PageActionsEnd>
-        }
-      />
+            </form>
+          ) : null}
+          <OverflowMenu label="ACH actions" items={overflowItems} />
+        </PageActionsEnd>
+      </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {v.exportFormatLabel}. Preview and validate before downloading the
+        salary .txt for First Citizens Business Online.
+      </p>
 
       {isRegenerate ? (
         <div

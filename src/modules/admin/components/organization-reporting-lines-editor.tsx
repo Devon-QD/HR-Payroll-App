@@ -7,14 +7,12 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   saveOrganizationReportingLines,
   type OrganizationReportingLinesFormState,
 } from "@/src/modules/admin/actions/save-organization-reporting-lines";
 import type { OrganizationReportingLinesData } from "@/src/modules/admin/data/get-organization-reporting-lines";
-import { AdministrationNav } from "./administration-nav";
 
 const initialState: OrganizationReportingLinesFormState = {
   status: "idle",
@@ -57,24 +55,18 @@ export function OrganizationReportingLinesEditor({
 
   return (
     <form action={formAction}>
-      <PageShell>
-        <AdministrationNav />
-
-        <PageHeader
-          title="Reporting lines"
-          description={`Bulk-edit which position each role reports to for ${data.organization.name}. For day-to-day create and reporting, use People → Organization.`}
-          backHref="/administration/organization"
-          backLabel="Organization"
-          actions={
-            <FormPageActions cancelHref="/administration/organization">
-              <Button type="submit" disabled={isPending || data.positions.length === 0}>
-                <Save />
-                {isPending ? "Saving…" : "Save reporting lines"}
-              </Button>
-            </FormPageActions>
-          }
-        />
-
+      <SettingsSectionChrome
+        title="Reporting lines"
+        description={`Bulk-edit which position each role reports to for ${data.organization.name}. For day-to-day create and reporting, use People → Organization.`}
+        actions={
+          <FormPageActions cancelHref="/administration/organization">
+            <Button type="submit" disabled={isPending || data.positions.length === 0}>
+              <Save />
+              {isPending ? "Saving…" : "Save reporting lines"}
+            </Button>
+          </FormPageActions>
+        }
+      >
         {state.status !== "idle" && (
           <div
             role="alert"
@@ -203,7 +195,7 @@ export function OrganizationReportingLinesEditor({
             reporting lines.
           </p>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }

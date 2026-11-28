@@ -1593,6 +1593,9 @@ export type $EmployeeEarningTreatmentOverridePayload<ExtArgs extends runtime.Typ
   name: "EmployeeEarningTreatmentOverride"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    /**
+     * Restrict: tax-treatment override history must not vanish with employee delete.
+     */
     employee: Prisma.$EmployeePayload<ExtArgs>
     componentDefinition: Prisma.$PayrollComponentDefinitionPayload<ExtArgs>
     enteredByUser: Prisma.$UserPayload<ExtArgs>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   resolveBreadcrumb,
+  shouldShowAppBreadcrumbs,
   simplifyAppBreadcrumbs,
 } from "@/src/components/layout/resolve-breadcrumb";
 
@@ -73,59 +74,162 @@ describe("administration route breadcrumbs", () => {
 });
 
 describe("module-owned settings breadcrumbs", () => {
-  it("keeps module roots for settings that live beside their module", () => {
-    expect(labels("/contracts/workflow")).toEqual(["Contracts", "Workflow"]);
+  it("keeps module roots for routes that are not Settings catalog destinations", () => {
+    expect(labels("/assets/by-tag")).toEqual(["Assets", "Find asset"]);
+    expect(labels("/assets/verifications")).toEqual([
+      "Assets",
+      "Verification",
+    ]);
     expect(labels("/people/documents/templates")).toEqual([
-      "Employees",
+      "People",
       "Documents",
       "Letter templates",
     ]);
-    expect(labels("/payroll/settings/paye")).toEqual([
-      "Payroll",
+  });
+
+  it("roots contract workflow under Settings (catalog SoT)", () => {
+    expect(labels("/contracts/workflow")).toEqual([
       "Settings",
+      "Contract workflow",
+    ]);
+    expect(shouldShowAppBreadcrumbs(resolveBreadcrumb("/contracts/workflow"))).toBe(
+      true,
+    );
+  });
+
+  it("roots payroll settings under Settings (catalog SoT)", () => {
+    expect(labels("/payroll/settings")).toEqual([
+      "Settings",
+      "Payroll settings",
+    ]);
+    expect(labels("/payroll/settings/paye")).toEqual([
+      "Settings",
+      "Payroll settings",
       "PAYE",
     ]);
     expect(labels("/payroll/settings/nis/class-z")).toEqual([
-      "Settings",
+      "Payroll settings",
       "NIS",
       "Class Z",
+    ]);
+    expect(labels("/payroll/settings/ach/banks")).toEqual([
+      "Payroll settings",
+      "ACH",
+      "Banks & routing",
+    ]);
+    expect(labels("/payroll/settings/ach")).toEqual([
+      "Settings",
+      "Payroll settings",
+      "ACH",
+    ]);
+    expect(labels("/payroll/settings/institutions")).toEqual([
+      "Settings",
+      "Payroll settings",
+      "Financial institutions",
     ]);
   });
 });
 
+describe("payroll list hub breadcrumbs", () => {
+  it("hides AppHeader crumbs on PayrollNav list hubs", () => {
+    for (const path of [
+      "/payroll",
+      "/payroll/runs",
+      "/payroll/salaries",
+      "/payroll/gratuity",
+    ]) {
+      expect(shouldShowAppBreadcrumbs(resolveBreadcrumb(path))).toBe(false);
+    }
+  });
+
+  it("shows AppHeader crumbs on payroll settings (Settings catalog)", () => {
+    expect(
+      shouldShowAppBreadcrumbs(resolveBreadcrumb("/payroll/settings")),
+    ).toBe(true);
+    expect(
+      shouldShowAppBreadcrumbs(resolveBreadcrumb("/payroll/settings/paye")),
+    ).toBe(true);
+  });
+
+  it("labels pay-run entity crumbs via overrides", () => {
+    const runId = "cm12345678901234567890";
+    const trail = simplifyAppBreadcrumbs(
+      resolveBreadcrumb(`/payroll/runs/${runId}`, {
+        labelOverrides: { [`/payroll/runs/${runId}`]: "PR-2026-03" },
+      }),
+    ).map((crumb) => crumb.label);
+    expect(trail).toEqual(["Payroll", "Runs", "PR-2026-03"]);
+  });
+});
+
 describe("people leave route breadcrumbs", () => {
-  it("keeps Employees as the People root for leave routes", () => {
-    expect(labels("/people/leave")).toEqual(["Employees", "Leave"]);
+  it("keeps People as the root for leave routes", () => {
+    expect(labels("/people/leave")).toEqual(["People", "Leave"]);
     expect(labels("/people/leave/new")).toEqual([
-      "Employees",
+      "People",
       "Leave",
       "Request leave",
     ]);
     expect(labels(`/people/leave/${recordId}`)).toEqual([
-      "Employees",
+      "People",
       "Leave",
       "Request",
     ]);
-    expect(labels("/people/leave/holidays")).toEqual([
-      "Employees",
-      "Leave",
-      "Holidays",
-    ]);
     expect(labels("/people/leave/balances")).toEqual([
-      "Employees",
+      "People",
       "Leave",
       "Balances",
     ]);
-    expect(labels("/people/leave/workflow")).toEqual([
-      "Employees",
+    expect(labels("/people/leave/calendar")).toEqual([
+      "People",
       "Leave",
-      "Workflow",
+      "Who’s Out",
+    ]);
+  });
+
+  it("roots leave config under Settings (catalog SoT)", () => {
+    expect(labels("/people/leave/holidays")).toEqual([
+      "Settings",
+      "Holidays",
+    ]);
+    expect(labels("/people/leave/workflow")).toEqual([
+      "Settings",
+      "Leave workflow",
     ]);
     expect(labels("/people/leave/types")).toEqual([
-      "Employees",
-      "Leave",
-      "Types",
+      "Settings",
+      "Leave types",
     ]);
+    expect(labels(`/people/leave/types/${recordId}`)).toEqual([
+      "Settings",
+      "Leave types",
+      "Leave type",
+    ]);
+    expect(labels("/people/leave/workflow/profiles")).toEqual([
+      "Settings",
+      "Leave workflow",
+      "Workflow profiles",
+    ]);
+  });
+
+  it("shows AppHeader crumbs on Settings catalog destinations (no frosted back)", () => {
+    for (const path of [
+      "/people/leave/types",
+      "/people/leave/holidays",
+      "/people/leave/workflow",
+      "/people/leave/workflow/profiles",
+      "/payroll/settings",
+      "/contracts/workflow",
+      "/administration/organization",
+    ]) {
+      expect(shouldShowAppBreadcrumbs(resolveBreadcrumb(path))).toBe(true);
+    }
+    expect(
+      shouldShowAppBreadcrumbs(resolveBreadcrumb(`/people/leave/types/${recordId}`)),
+    ).toBe(true);
+    expect(
+      shouldShowAppBreadcrumbs(resolveBreadcrumb("/payroll/settings/paye")),
+    ).toBe(true);
   });
 });
 
@@ -148,36 +252,50 @@ describe("payroll employee route breadcrumbs", () => {
   });
 });
 
+describe("reports people category breadcrumbs", () => {
+  it("labels the people category as People & HR to match the reports hub", () => {
+    expect(labels("/reports/people/leave-balances")).toEqual([
+      "Reports",
+      "People & HR",
+      "Leave Balances",
+    ]);
+    expect(labels("/reports/people/missing-documents")).toEqual([
+      "Reports",
+      "People & HR",
+      "Missing Documents",
+    ]);
+    expect(labels("/reports/people/headcount")).toEqual([
+      "Reports",
+      "People & HR",
+      "Headcount",
+    ]);
+    expect(labels("/reports/people/starters-leavers")).toEqual([
+      "Reports",
+      "People & HR",
+      "Starters & leavers",
+    ]);
+    expect(labels("/reports/people/contract-type-mix")).toEqual([
+      "Reports",
+      "People & HR",
+      "Contract type mix",
+    ]);
+  });
+});
+
 describe("employee route breadcrumbs", () => {
   it("does not repeat the employee directory root", () => {
     expect(labels(`/people/employees/${employeeId}`)).toEqual([
-      "Employees",
+      "People",
       "Employee",
     ]);
     expect(labels("/people/employees/new")).toEqual([
-      "Employees",
+      "People",
       "New person",
     ]);
     expect(labels("/people/board/new")).toEqual([
-      "Employees",
+      "People",
       "Board",
       "New board member",
-    ]);
-    // Header breadcrumbs keep the last three crumbs (Payroll is implied by nav).
-    expect(labels("/payroll/settings/ach/banks")).toEqual([
-      "Settings",
-      "ACH",
-      "Banks & routing",
-    ]);
-    expect(labels("/payroll/settings/ach")).toEqual([
-      "Payroll",
-      "Settings",
-      "ACH",
-    ]);
-    expect(labels("/payroll/settings/institutions")).toEqual([
-      "Payroll",
-      "Settings",
-      "Financial institutions",
     ]);
   });
 
@@ -193,7 +311,7 @@ describe("employee route breadcrumbs", () => {
   it("labels self-service employee-file records", () => {
     expect(labels(`/me/documents/${recordId}`)).toEqual([
       "My Profile",
-      "Documents",
+      "Employee file",
       "Document",
     ]);
   });

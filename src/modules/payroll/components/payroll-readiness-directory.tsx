@@ -1,18 +1,28 @@
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Printer, Wallet } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  Upload,
+  Wallet,
+  Wrench,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import {
   DirectoryDesktopOnly,
   DirectoryListCard,
   DirectoryMobileList,
   HubAttentionStrip,
   HubEmptyState,
+  HubPanel,
 } from "@/src/components/layout/hub-ui";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import { cn } from "@/lib/utils";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { BOARD_MEMBER_UI } from "@/src/modules/hr/lib/workforce-category";
@@ -21,12 +31,17 @@ import {
   payRunPayeeGroupLabel,
   type PayRunPayeeGroupValue,
 } from "@/src/modules/payroll/lib/pay-run-payee-group";
+import {
+  buildReadinessFixForwardGroups,
+  employeePayrollSetupHref,
+  isBankingReadinessIssue,
+} from "@/src/modules/payroll/lib/payroll-readiness-fix-forward";
 import type {
   PayrollReadinessData,
   PayrollReadinessRow,
 } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import { PAYSLIP_BATCH_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
-import { PayrollNav } from "./payroll-nav";
+import { PayrollHubHeaderActions } from "./payroll-section-chrome";
 
 export type PayrollReadinessView = "all" | "ready" | "blocked";
 
@@ -252,9 +267,12 @@ function ReadinessStatusBadge({ row }: { row: PayrollReadinessRow }) {
 function IssueChips({
   issues,
   tone,
+  fixHref,
 }: {
   issues: string[];
   tone: "blocking" | "soft";
+  /** When set, blocking chips deep-link to the person's payroll setup. */
+  fixHref?: string | null;
 }) {
   if (issues.length === 0) {
     return null;
@@ -262,20 +280,130 @@ function IssueChips({
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {issues.map((issue) => (
-        <span
-          key={issue}
-          className={cn(
-            "inline-flex max-w-full rounded-md border px-2 py-1 text-xs leading-snug break-words",
-            tone === "blocking"
-              ? "border-warning/30 bg-warning/10 text-warning-foreground dark:border-warning/40 dark:bg-warning/15 dark:text-warning"
-              : "border-border bg-muted/40 text-muted-foreground",
-          )}
-        >
-          {issue}
-        </span>
-      ))}
+      {issues.map((issue) => {
+        const className = cn(
+          "inline-flex max-w-full rounded-md border px-2 py-1 text-xs leading-snug break-words",
+          tone === "blocking"
+            ? "border-warning/30 bg-warning/10 text-warning-foreground dark:border-warning/40 dark:bg-warning/15 dark:text-warning"
+            : "border-border bg-muted/40 text-muted-foreground",
+        );
+
+        if (tone === "blocking" && fixHref) {
+          return (
+            <Link
+              key={issue}
+              href={fixHref}
+              className={cn(className, "hover:underline")}
+              title="Open payroll setup"
+            >
+              {issue}
+            </Link>
+          );
+        }
+
+        return (
+          <span key={issue} className={className}>
+            {issue}
+          </span>
+        );
+      })}
     </div>
+  );
+}
+
+function ReadinessFixForwardPanel({
+  groups,
+  canImportPaymentInstructions,
+}: {
+  groups: ReturnType<typeof buildReadinessFixForwardGroups>;
+  canImportPaymentInstructions: boolean;
+}) {
+  if (groups.length === 0) {
+    return null;
+  }
+
+  const bankingGroups = groups.filter((group) => group.id === "banking");
+  const bankingPeople = new Set(
+    bankingGroups.flatMap((group) => group.employeeIds),
+  ).size;
+  const showBulkImport =
+    canImportPaymentInstructions && bankingPeople > 0;
+
+  return (
+    <HubPanel className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-2">
+          <Wrench className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <div>
+            <h2 className="text-sm font-semibold tracking-wide uppercase">
+              Fix forward
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Blockers grouped by issue — open a person to fix, or bulk-import
+              payment instructions when banking is the gap.
+            </p>
+          </div>
+        </div>
+        {showBulkImport ? (
+          <Button
+            nativeButton={false}
+            size="sm"
+            render={
+              <Link href="/payroll/payment-instructions/import" />
+            }
+          >
+            <Upload />
+            Bulk import payment instructions
+            <span className="tabular-nums opacity-80">({bankingPeople})</span>
+          </Button>
+        ) : null}
+      </div>
+
+      <ul className="space-y-3">
+        {groups.map((group) => (
+          <li
+            key={`${group.id}:${group.issue}`}
+            className="flex flex-wrap items-start justify-between gap-3 border-t border-border/60 pt-3 first:border-t-0 first:pt-0"
+          >
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {group.label}
+              </p>
+              <p className="text-sm">{group.issue}</p>
+              <p className="text-xs text-muted-foreground">
+                {group.count} payee{group.count === 1 ? "" : "s"}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {group.sampleFixHref ? (
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={group.sampleFixHref} />}
+                >
+                  <ExternalLink />
+                  Fix setup
+                </Button>
+              ) : null}
+              {group.id === "banking" &&
+              canImportPaymentInstructions &&
+              group.bulkHref ? (
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={group.bulkHref} />}
+                >
+                  <Upload />
+                  {group.bulkLabel ?? "Bulk import"}
+                </Button>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </HubPanel>
   );
 }
 
@@ -284,11 +412,14 @@ export function PayrollReadinessDirectory({
   payeeGroup = null,
   view = "all",
   canManage,
+  canImportPaymentInstructions = false,
 }: {
   data: PayrollReadinessData;
   payeeGroup?: PayRunPayeeGroupValue | null;
   view?: PayrollReadinessView;
   canManage: boolean;
+  /** When true, promote `/payroll/payment-instructions/import` for banking blockers. */
+  canImportPaymentInstructions?: boolean;
 }) {
   const groupLabel = payRunPayeeGroupLabel(payeeGroup);
   const printHref =
@@ -318,30 +449,50 @@ export function PayrollReadinessDirectory({
           ? `Showing ${peopleNoun}.`
           : null;
 
-  return (
-    <PageShell size="xl">
-      <PayrollNav />
+  const fixForwardGroups = buildReadinessFixForwardGroups(data.rows);
+  const showFixForward =
+    data.notReadyCount > 0 && (view === "blocked" || view === "all");
+  const bankingBlockedCount = new Set(
+    fixForwardGroups
+      .filter((group) => group.id === "banking")
+      .flatMap((group) => group.employeeIds),
+  ).size;
 
-      <PageHeader
-        title="Payroll"
-        description="Payroll readiness for active payees. Fix blocking issues before inclusion; warnings do not block payment."
-        icon={Wallet}
-        actions={
-          data.readyCount > 0 ? (
-            <PageActionsEnd>
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href={printHref} target="_blank" />}
-              >
-                <Printer />
-                {PAYSLIP_BATCH_PRINT_ACTION_LABEL}
-                {groupLabel ? ` · ${groupLabel}` : ""}
-              </Button>
-            </PageActionsEnd>
-          ) : undefined
-        }
-      />
+  const overflowItems: OverflowMenuItem[] = [
+    ...(data.readyCount > 0
+      ? [
+          {
+            key: "print-ready",
+            label: `${PAYSLIP_BATCH_PRINT_ACTION_LABEL}${
+              groupLabel ? ` · ${groupLabel}` : ""
+            }`,
+            href: printHref,
+          },
+        ]
+      : []),
+    ...(canImportPaymentInstructions && bankingBlockedCount > 0
+      ? [
+          {
+            key: "import-payment-instructions",
+            label: "Bulk import payment instructions",
+            href: "/payroll/payment-instructions/import",
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <>
+      {overflowItems.length > 0 ? (
+        <PayrollHubHeaderActions>
+          <PageActionsEnd>
+            <OverflowMenu
+              label="Payroll readiness actions"
+              items={overflowItems}
+            />
+          </PageActionsEnd>
+        </PayrollHubHeaderActions>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
         <ReadinessViewSwitcher
@@ -367,7 +518,21 @@ export function PayrollReadinessDirectory({
             count={data.notReadyCount}
             active={false}
           />
+          {canImportPaymentInstructions && bankingBlockedCount > 0 ? (
+            <AttentionChip
+              href="/payroll/payment-instructions/import"
+              label="Banking blockers · import"
+              count={bankingBlockedCount}
+            />
+          ) : null}
         </HubAttentionStrip>
+      ) : null}
+
+      {showFixForward ? (
+        <ReadinessFixForwardPanel
+          groups={fixForwardGroups}
+          canImportPaymentInstructions={canImportPaymentInstructions}
+        />
       ) : null}
 
       {filterMessage ? (
@@ -528,6 +693,11 @@ export function PayrollReadinessDirectory({
                               <IssueChips
                                 issues={row.blockingIssues}
                                 tone="blocking"
+                                fixHref={
+                                  canManage
+                                    ? employeePayrollSetupHref(row.employeeId)
+                                    : null
+                                }
                               />
                             ) : row.softWarnings.length > 0 ? (
                               <IssueChips
@@ -538,29 +708,42 @@ export function PayrollReadinessDirectory({
                               <span className="text-muted-foreground">—</span>
                             )}
                           </td>
-                          <td className="px-3 py-4">
-                            <div className="flex flex-wrap gap-2">
-                              <Button
-                                nativeButton={false}
-                                variant="outline"
-                                size="sm"
-                                className={cn(UI_MOTION.interactive)}
-                                render={<Link href={payslipHref} />}
-                              >
-                                Payslip
-                              </Button>
-                              {canManage ? (
-                                <Button
-                                  nativeButton={false}
-                                  variant={row.isReady ? "ghost" : "default"}
-                                  size="sm"
-                                  className={cn(UI_MOTION.interactive)}
-                                  render={<Link href={setupHref} />}
-                                >
-                                  {row.isReady ? "Setup" : "Fix setup"}
-                                </Button>
-                              ) : null}
-                            </div>
+                          <td className="px-3 py-4 text-right">
+                            <OverflowMenu
+                              label={`Actions for ${row.displayName}`}
+                              testId={`payroll-row-${row.employeeId}`}
+                              items={[
+                                {
+                                  key: "payslip",
+                                  label: "Payslip",
+                                  href: payslipHref,
+                                },
+                                ...(canManage
+                                  ? [
+                                      {
+                                        key: "setup",
+                                        label: row.isReady
+                                          ? "Setup"
+                                          : "Fix setup",
+                                        href: setupHref,
+                                      },
+                                      ...(canImportPaymentInstructions &&
+                                      row.blockingIssues.some(
+                                        isBankingReadinessIssue,
+                                      )
+                                        ? [
+                                            {
+                                              key: "import-payment",
+                                              label:
+                                                "Bulk import payment instructions",
+                                              href: "/payroll/payment-instructions/import",
+                                            },
+                                          ]
+                                        : []),
+                                    ]
+                                  : []),
+                              ]}
+                            />
                           </td>
                         </tr>
                       );
@@ -572,6 +755,6 @@ export function PayrollReadinessDirectory({
           </>
         )}
       </section>
-    </PageShell>
+    </>
   );
 }

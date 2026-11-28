@@ -20,10 +20,16 @@ import {
   qualificationUsesSubjectEntries,
   usesCxcGradeSelect,
 } from "@/src/modules/hr/lib/qualification-document-labels";
+import { clearEmployeeFileAttachmentFields } from "@/src/modules/hr/lib/employee-file-attachment-fields";
 import {
-  deleteEmployeeFileAttachment,
-  storeEmployeeFileAttachment,
-} from "@/src/modules/hr/lib/store-employee-file-attachment";
+  EMPLOYEE_FILE_FROZEN_MESSAGE,
+  isEmployeeFileFrozen,
+} from "@/src/modules/hr/lib/employee-file-editable";
+import { deleteEmployeeFileAttachment } from "@/src/modules/hr/lib/store-employee-file-attachment";
+import {
+  storeVersionedEmployeeFileAttachment,
+  versionedAttachmentUpdateData,
+} from "@/src/modules/hr/lib/store-versioned-employee-file-attachment";
 
 export type QualificationFormState = {
   status: "idle" | "error" | "success";
@@ -347,11 +353,16 @@ export async function createEmployeeQualificationDocument(
       firstName: true,
       lastName: true,
       employeeNumber: true,
+      fileFrozenAt: true,
     },
   });
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
+  }
+
+  if (isEmployeeFileFrozen(employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -386,21 +397,21 @@ export async function createEmployeeQualificationDocument(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee,
-          recordType: "qualifications",
-          recordId: created.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: employee.organizationId,
+            employee,
+            recordType: "qualifications",
+            recordId: created.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+          },
+          transaction,
+        );
 
         await transaction.employeeQualificationDocument.update({
           where: { id: created.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
       }
 
@@ -493,11 +504,14 @@ export async function updateEmployeeQualificationDocument(
       fileName: true,
       mimeType: true,
       fileSize: true,
+      storedFileId: true,
+      organizationId: true,
       employee: {
         select: {
           employeeNumber: true,
           firstName: true,
           lastName: true,
+          fileFrozenAt: true,
         },
       },
     },
@@ -505,6 +519,10 @@ export async function updateEmployeeQualificationDocument(
 
   if (!existing) {
     return { status: "error", message: "Qualification document not found." };
+  }
+
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    return { status: "error", message: EMPLOYEE_FILE_FROZEN_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -542,31 +560,31 @@ export async function updateEmployeeQualificationDocument(
       });
 
       if (attachmentFile) {
-        const stored = await storeEmployeeFileAttachment({
-          employee: existing.employee,
-          recordType: "qualifications",
-          recordId: existing.id,
-          file: attachmentFile,
-        });
+        const stored = await storeVersionedEmployeeFileAttachment(
+          {
+            organizationId: existing.organizationId,
+            employee: existing.employee,
+            recordType: "qualifications",
+            recordId: existing.id,
+            file: attachmentFile,
+            uploadedByUserId: actor.actor.userId,
+            previousStoredFileId: existing.storedFileId,
+            previousStorageKey: existing.storageKey,
+            previousFileName: existing.fileName,
+            previousMimeType: existing.mimeType,
+            previousFileSize: existing.fileSize,
+          },
+          transaction,
+        );
 
         await transaction.employeeQualificationDocument.update({
           where: { id: existing.id },
-          data: {
-            fileName: stored.fileName,
-            storageKey: stored.storageKey,
-            mimeType: stored.mimeType,
-            fileSize: stored.fileSize,
-          },
+          data: versionedAttachmentUpdateData(stored),
         });
-      } else if (removeAttachment && existing.storageKey) {
+      } else if (removeAttachment && (existing.storageKey || existing.storedFileId)) {
         await transaction.employeeQualificationDocument.update({
           where: { id: existing.id },
-          data: {
-            fileName: null,
-            storageKey: null,
-            mimeType: null,
-            fileSize: null,
-          },
+          data: clearEmployeeFileAttachmentFields(),
         });
       }
 
@@ -596,9 +614,14 @@ export async function updateEmployeeQualificationDocument(
       });
     });
 
-    if (attachmentFile && existing.storageKey) {
-      await deleteEmployeeFileAttachment(existing.storageKey);
-    } else if (removeAttachment && !attachmentFile && existing.storageKey) {
+    // Versioned uploads keep prior binaries. Only remove legacy (unversioned)
+    // files when the attachment is explicitly cleared.
+    if (
+      removeAttachment &&
+      !attachmentFile &&
+      !existing.storedFileId &&
+      existing.storageKey
+    ) {
       await deleteEmployeeFileAttachment(existing.storageKey);
     }
   } catch (error) {
@@ -627,11 +650,21 @@ export async function deleteEmployeeQualificationDocument(
 
   const existing = await prisma.employeeQualificationDocument.findFirst({
     where: { id: documentId, employeeId },
-    select: { id: true, title: true, storageKey: true },
+    select: {
+      id: true,
+      title: true,
+      storageKey: true,
+      storedFileId: true,
+      employee: { select: { fileFrozenAt: true } },
+    },
   });
 
   if (!existing) {
     throw new Error("Qualification document not found.");
+  }
+
+  if (isEmployeeFileFrozen(existing.employee.fileFrozenAt)) {
+    throw new Error(EMPLOYEE_FILE_FROZEN_MESSAGE);
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -656,7 +689,7 @@ export async function deleteEmployeeQualificationDocument(
     });
   });
 
-  if (existing.storageKey) {
+  if (!existing.storedFileId && existing.storageKey) {
     await deleteEmployeeFileAttachment(existing.storageKey);
   }
 

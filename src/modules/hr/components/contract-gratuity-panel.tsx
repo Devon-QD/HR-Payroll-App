@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import {
   approveGratuitySettlement,
   recalculateGratuitySettlement,
@@ -80,12 +81,12 @@ function Detail({
   value,
 }: {
   labelText: string;
-  value: string;
+  value: ReactNode;
 }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{labelText}</p>
-      <p className="mt-1 text-sm font-medium">{value}</p>
+      <div className="mt-1.5 text-sm font-medium">{value}</div>
     </div>
   );
 }
@@ -144,41 +145,57 @@ export function ContractGratuityPanel({
         <Detail
           labelText="Eligible earnings (base × months)"
           value={
-            fallback.estimatedGrossEarnings
-              ? formatMoney(fallback.estimatedGrossEarnings, {
-                  currency: fallback.currency,
-                })
-              : "Not applicable"
+            fallback.estimatedGrossEarnings ? (
+              <MoneyAmount
+                value={fallback.estimatedGrossEarnings}
+                currency={fallback.currency}
+                size="card"
+              />
+            ) : (
+              "Not applicable"
+            )
           }
         />
         <Detail
           labelText="Estimated gross gratuity"
           value={
-            fallback.estimatedGrossGratuity
-              ? formatMoney(fallback.estimatedGrossGratuity, {
-                  currency: fallback.currency,
-                })
-              : "Not applicable"
+            fallback.estimatedGrossGratuity ? (
+              <MoneyAmount
+                value={fallback.estimatedGrossGratuity}
+                currency={fallback.currency}
+                size="card"
+              />
+            ) : (
+              "Not applicable"
+            )
           }
         />
         <Detail
           labelText="Government tax"
           value={
-            fallback.estimatedTax
-              ? formatMoney(fallback.estimatedTax, {
-                  currency: fallback.currency,
-                })
-              : "Not applicable"
+            fallback.estimatedTax ? (
+              <MoneyAmount
+                value={fallback.estimatedTax}
+                currency={fallback.currency}
+                size="card"
+              />
+            ) : (
+              "Not applicable"
+            )
           }
         />
         <Detail
           labelText="Employee receives (after tax)"
           value={
-            fallback.estimatedNetGratuity
-              ? formatMoney(fallback.estimatedNetGratuity, {
-                  currency: fallback.currency,
-                })
-              : "Not applicable"
+            fallback.estimatedNetGratuity ? (
+              <MoneyAmount
+                value={fallback.estimatedNetGratuity}
+                currency={fallback.currency}
+                size="card"
+              />
+            ) : (
+              "Not applicable"
+            )
           }
         />
         {canManage ? (
@@ -244,21 +261,33 @@ export function ContractGratuityPanel({
       <div className="grid gap-6 md:grid-cols-3">
         <Detail
           labelText={`${amountLabel} gross gratuity`}
-          value={formatMoney(settlement.grossAmount, {
-            currency: settlement.currency,
-          })}
+          value={
+            <MoneyAmount
+              value={settlement.grossAmount}
+              currency={settlement.currency}
+              size="card"
+            />
+          }
         />
         <Detail
           labelText="Government tax"
-          value={formatMoney(settlement.taxAmount, {
-            currency: settlement.currency,
-          })}
+          value={
+            <MoneyAmount
+              value={settlement.taxAmount}
+              currency={settlement.currency}
+              size="card"
+            />
+          }
         />
         <Detail
           labelText="Employee receives (after tax)"
-          value={formatMoney(settlement.netAmount, {
-            currency: settlement.currency,
-          })}
+          value={
+            <MoneyAmount
+              value={settlement.netAmount}
+              currency={settlement.currency}
+              size="card"
+            />
+          }
         />
         <Detail
           labelText="Policy rate"
@@ -290,18 +319,26 @@ export function ContractGratuityPanel({
             <Detail
               labelText="Contract estimate (gross)"
               value={
-                settlement.contractEstimateGrossGratuity
-                  ? formatMoney(settlement.contractEstimateGrossGratuity, {
-                      currency: settlement.currency,
-                    })
-                  : "—"
+                settlement.contractEstimateGrossGratuity ? (
+                  <MoneyAmount
+                    value={settlement.contractEstimateGrossGratuity}
+                    currency={settlement.currency}
+                    size="card"
+                  />
+                ) : (
+                  "—"
+                )
               }
             />
             <Detail
               labelText="Variance vs estimate"
-              value={formatMoney(settlement.varianceGrossGratuity, {
-                currency: settlement.currency,
-              })}
+              value={
+                <MoneyAmount
+                  value={settlement.varianceGrossGratuity}
+                  currency={settlement.currency}
+                  size="card"
+                />
+              }
             />
           </>
         ) : null}

@@ -1,0 +1,120 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
+
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
+import {
+  PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
+  PAYROLL_SHELL_SIZE,
+} from "@/src/modules/payroll/lib/payroll-shell";
+
+export {
+  PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
+  PAYROLL_SHELL_SIZE,
+} from "@/src/modules/payroll/lib/payroll-shell";
+
+const HUB_META: Record<string, { section: string; description: string }> = {
+  "/payroll": {
+    section: "Readiness",
+    description:
+      "Payroll readiness for active payees. Fix blocking issues before inclusion; warnings do not block payment.",
+  },
+  "/payroll/runs": {
+    section: "Runs",
+    description:
+      "Monthly payroll periods and pay runs. Draft runs snapshot current calc; posting freezes amounts.",
+  },
+  "/payroll/salaries": {
+    section: "Salaries",
+    description:
+      "Current contract pay for active employees, board members, and other payees. Filter by payee group to match how pay runs are split. Master pay data — not posted payroll history.",
+  },
+  "/payroll/gratuity": {
+    section: "Gratuity",
+    description:
+      "Estimate, approve, schedule, and remit tax for contract-end gratuity. The year filter uses each contract period’s end date.",
+  },
+};
+
+/**
+ * PayrollNav list hubs — persistent section chrome (Payroll / {child} + nav).
+ * Deep routes (pay-run workspace, settings, employee setup, creates) own
+ * their headers; AppHeader crumbs root under Payroll.
+ */
+export function isPayrollHubPath(pathname: string): boolean {
+  return Object.prototype.hasOwnProperty.call(HUB_META, pathname);
+}
+
+const PayrollHubActionsSlotContext = createContext<string | null>(null);
+
+/**
+ * Portals hub-primary actions onto the shared Payroll identity row
+ * (e.g. New period, readiness print ⋮).
+ */
+export function PayrollHubHeaderActions({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const slotId = useContext(PayrollHubActionsSlotContext);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!slotId) {
+      setTarget(null);
+      return;
+    }
+    setTarget(document.getElementById(slotId));
+  }, [slotId]);
+
+  if (!target) return null;
+  return createPortal(children, target);
+}
+
+type PayrollSectionChromeProps = {
+  children: ReactNode;
+};
+
+/**
+ * Persistent Payroll section shell for the four hubs. Layout keeps this
+ * mounted while Readiness / Runs / Salaries / Gratuity swap body only.
+ * Settings, pay-run detail, and other deep routes skip chrome.
+ */
+export function PayrollSectionChrome({ children }: PayrollSectionChromeProps) {
+  const pathname = usePathname();
+  const rawSlotId = useId();
+  const actionsSlotId = `payroll-hub-actions-${rawSlotId.replace(/:/g, "")}`;
+  const hub = HUB_META[pathname];
+
+  if (!hub) {
+    return <>{children}</>;
+  }
+
+  return (
+    <PayrollHubActionsSlotContext.Provider value={actionsSlotId}>
+      <PageShell size={PAYROLL_SHELL_SIZE}>
+        <PageHeader
+          title="Payroll"
+          section={hub.section}
+          description={hub.description}
+          actions={
+            <div id={actionsSlotId} className={PAYROLL_HEADER_ACTIONS_SLOT_CLASS} />
+          }
+        />
+        <PayrollNav />
+        {children}
+      </PageShell>
+    </PayrollHubActionsSlotContext.Provider>
+  );
+}

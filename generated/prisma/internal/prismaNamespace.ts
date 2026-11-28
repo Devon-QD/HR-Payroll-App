@@ -402,6 +402,7 @@ export const ModelName = {
   Department: 'Department',
   Position: 'Position',
   Employee: 'Employee',
+  LeaveWorkflowProfile: 'LeaveWorkflowProfile',
   PositionJobDescription: 'PositionJobDescription',
   JobDescriptionCriterion: 'JobDescriptionCriterion',
   EmployeeAssignment: 'EmployeeAssignment',
@@ -467,6 +468,7 @@ export const ModelName = {
   EmployeeGratuitySettlement: 'EmployeeGratuitySettlement',
   GratuityAccrualEntry: 'GratuityAccrualEntry',
   PayrollPeriod: 'PayrollPeriod',
+  StatutoryRemittanceLedgerEntry: 'StatutoryRemittanceLedgerEntry',
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
@@ -479,7 +481,10 @@ export const ModelName = {
   AuditEvent: 'AuditEvent',
   Asset: 'Asset',
   AssetAssignment: 'AssetAssignment',
-  AssetDocument: 'AssetDocument'
+  AssetEssReport: 'AssetEssReport',
+  AssetDocument: 'AssetDocument',
+  AssetVerificationCampaign: 'AssetVerificationCampaign',
+  AssetVerificationLine: 'AssetVerificationLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -495,7 +500,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetDocument"
+    modelProps: "organization" | "organizationHoliday" | "user" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1828,6 +1833,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmployeeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmployeeCountAggregateOutputType> | number
+        }
+      }
+    }
+    LeaveWorkflowProfile: {
+      payload: Prisma.$LeaveWorkflowProfilePayload<ExtArgs>
+      fields: Prisma.LeaveWorkflowProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeaveWorkflowProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeaveWorkflowProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.LeaveWorkflowProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeaveWorkflowProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        findMany: {
+          args: Prisma.LeaveWorkflowProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>[]
+        }
+        create: {
+          args: Prisma.LeaveWorkflowProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        createMany: {
+          args: Prisma.LeaveWorkflowProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeaveWorkflowProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.LeaveWorkflowProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        update: {
+          args: Prisma.LeaveWorkflowProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.LeaveWorkflowProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeaveWorkflowProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeaveWorkflowProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.LeaveWorkflowProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveWorkflowProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.LeaveWorkflowProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeaveWorkflowProfile>
+        }
+        groupBy: {
+          args: Prisma.LeaveWorkflowProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveWorkflowProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeaveWorkflowProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveWorkflowProfileCountAggregateOutputType> | number
         }
       }
     }
@@ -6641,6 +6720,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StatutoryRemittanceLedgerEntry: {
+      payload: Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>
+      fields: Prisma.StatutoryRemittanceLedgerEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StatutoryRemittanceLedgerEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StatutoryRemittanceLedgerEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.StatutoryRemittanceLedgerEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StatutoryRemittanceLedgerEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        findMany: {
+          args: Prisma.StatutoryRemittanceLedgerEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>[]
+        }
+        create: {
+          args: Prisma.StatutoryRemittanceLedgerEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        createMany: {
+          args: Prisma.StatutoryRemittanceLedgerEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StatutoryRemittanceLedgerEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.StatutoryRemittanceLedgerEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        update: {
+          args: Prisma.StatutoryRemittanceLedgerEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.StatutoryRemittanceLedgerEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StatutoryRemittanceLedgerEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StatutoryRemittanceLedgerEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.StatutoryRemittanceLedgerEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StatutoryRemittanceLedgerEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.StatutoryRemittanceLedgerEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStatutoryRemittanceLedgerEntry>
+        }
+        groupBy: {
+          args: Prisma.StatutoryRemittanceLedgerEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StatutoryRemittanceLedgerEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StatutoryRemittanceLedgerEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StatutoryRemittanceLedgerEntryCountAggregateOutputType> | number
+        }
+      }
+    }
     PayRun: {
       payload: Prisma.$PayRunPayload<ExtArgs>
       fields: Prisma.PayRunFieldRefs
@@ -7529,6 +7682,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AssetEssReport: {
+      payload: Prisma.$AssetEssReportPayload<ExtArgs>
+      fields: Prisma.AssetEssReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetEssReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetEssReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        findFirst: {
+          args: Prisma.AssetEssReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetEssReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        findMany: {
+          args: Prisma.AssetEssReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>[]
+        }
+        create: {
+          args: Prisma.AssetEssReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        createMany: {
+          args: Prisma.AssetEssReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetEssReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>[]
+        }
+        delete: {
+          args: Prisma.AssetEssReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        update: {
+          args: Prisma.AssetEssReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetEssReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetEssReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetEssReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetEssReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetEssReportPayload>
+        }
+        aggregate: {
+          args: Prisma.AssetEssReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssetEssReport>
+        }
+        groupBy: {
+          args: Prisma.AssetEssReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetEssReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetEssReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetEssReportCountAggregateOutputType> | number
+        }
+      }
+    }
     AssetDocument: {
       payload: Prisma.$AssetDocumentPayload<ExtArgs>
       fields: Prisma.AssetDocumentFieldRefs
@@ -7600,6 +7827,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AssetDocumentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AssetDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    AssetVerificationCampaign: {
+      payload: Prisma.$AssetVerificationCampaignPayload<ExtArgs>
+      fields: Prisma.AssetVerificationCampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetVerificationCampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetVerificationCampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.AssetVerificationCampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetVerificationCampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        findMany: {
+          args: Prisma.AssetVerificationCampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>[]
+        }
+        create: {
+          args: Prisma.AssetVerificationCampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        createMany: {
+          args: Prisma.AssetVerificationCampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetVerificationCampaignCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>[]
+        }
+        delete: {
+          args: Prisma.AssetVerificationCampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        update: {
+          args: Prisma.AssetVerificationCampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetVerificationCampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetVerificationCampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetVerificationCampaignUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetVerificationCampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationCampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.AssetVerificationCampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssetVerificationCampaign>
+        }
+        groupBy: {
+          args: Prisma.AssetVerificationCampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetVerificationCampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetVerificationCampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetVerificationCampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    AssetVerificationLine: {
+      payload: Prisma.$AssetVerificationLinePayload<ExtArgs>
+      fields: Prisma.AssetVerificationLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetVerificationLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetVerificationLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        findFirst: {
+          args: Prisma.AssetVerificationLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetVerificationLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        findMany: {
+          args: Prisma.AssetVerificationLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>[]
+        }
+        create: {
+          args: Prisma.AssetVerificationLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        createMany: {
+          args: Prisma.AssetVerificationLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetVerificationLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>[]
+        }
+        delete: {
+          args: Prisma.AssetVerificationLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        update: {
+          args: Prisma.AssetVerificationLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetVerificationLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetVerificationLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetVerificationLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetVerificationLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetVerificationLinePayload>
+        }
+        aggregate: {
+          args: Prisma.AssetVerificationLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssetVerificationLine>
+        }
+        groupBy: {
+          args: Prisma.AssetVerificationLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetVerificationLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetVerificationLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetVerificationLineCountAggregateOutputType> | number
         }
       }
     }
@@ -7932,6 +8307,7 @@ export const PositionScalarFieldEnum = {
   code: 'code',
   description: 'description',
   systemRoleCode: 'systemRoleCode',
+  defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -7945,6 +8321,7 @@ export const EmployeeScalarFieldEnum = {
   organizationId: 'organizationId',
   departmentId: 'departmentId',
   positionId: 'positionId',
+  leaveWorkflowProfileId: 'leaveWorkflowProfileId',
   employeeNumber: 'employeeNumber',
   firstName: 'firstName',
   middleName: 'middleName',
@@ -7974,6 +8351,20 @@ export const EmployeeScalarFieldEnum = {
 } as const
 
 export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
+
+
+export const LeaveWorkflowProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  categoryPipelines: 'categoryPipelines',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveWorkflowProfileScalarFieldEnum = (typeof LeaveWorkflowProfileScalarFieldEnum)[keyof typeof LeaveWorkflowProfileScalarFieldEnum]
 
 
 export const PositionJobDescriptionScalarFieldEnum = {
@@ -8049,6 +8440,7 @@ export const LeaveTypeScalarFieldEnum = {
   code: 'code',
   name: 'name',
   description: 'description',
+  category: 'category',
   unit: 'unit',
   isPaid: 'isPaid',
   requiresBalance: 'requiresBalance',
@@ -8158,11 +8550,13 @@ export const LeaveRequestScalarFieldEnum = {
   status: 'status',
   submittedAt: 'submittedAt',
   approvedAt: 'approvedAt',
+  receivedAt: 'receivedAt',
   rejectedAt: 'rejectedAt',
   cancelledAt: 'cancelledAt',
   withdrawnAt: 'withdrawnAt',
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
+  pipelineSnapshot: 'pipelineSnapshot',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -8294,6 +8688,7 @@ export const EmployeeCredentialScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -8314,6 +8709,7 @@ export const EmployeeTrainingRecordScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -8339,6 +8735,7 @@ export const EmployeeQualificationDocumentScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -8375,6 +8772,7 @@ export const EmployeeFileChecklistItemScalarFieldEnum = {
   storageKey: 'storageKey',
   mimeType: 'mimeType',
   fileSize: 'fileSize',
+  storedFileId: 'storedFileId',
   assumptionOfDutySignedAt: 'assumptionOfDutySignedAt',
   assumptionOfDutyConfirmedByUserId: 'assumptionOfDutyConfirmedByUserId',
   employeeVisible: 'employeeVisible',
@@ -8607,6 +9005,7 @@ export const StoredFileScalarFieldEnum = {
   retentionUntil: 'retentionUntil',
   legalHold: 'legalHold',
   archivedAt: 'archivedAt',
+  replacesFileId: 'replacesFileId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -9511,6 +9910,27 @@ export const PayrollPeriodScalarFieldEnum = {
 export type PayrollPeriodScalarFieldEnum = (typeof PayrollPeriodScalarFieldEnum)[keyof typeof PayrollPeriodScalarFieldEnum]
 
 
+export const StatutoryRemittanceLedgerEntryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  payrollPeriodId: 'payrollPeriodId',
+  agency: 'agency',
+  status: 'status',
+  amountDue: 'amountDue',
+  currencyCode: 'currencyCode',
+  reference: 'reference',
+  preparedAt: 'preparedAt',
+  preparedByUserId: 'preparedByUserId',
+  paidFiledAt: 'paidFiledAt',
+  paidFiledByUserId: 'paidFiledByUserId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StatutoryRemittanceLedgerEntryScalarFieldEnum = (typeof StatutoryRemittanceLedgerEntryScalarFieldEnum)[keyof typeof StatutoryRemittanceLedgerEntryScalarFieldEnum]
+
+
 export const PayRunScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -9752,6 +10172,8 @@ export const AssetScalarFieldEnum = {
   purchaseCost: 'purchaseCost',
   currencyCode: 'currencyCode',
   warrantyEndsOn: 'warrantyEndsOn',
+  supplierName: 'supplierName',
+  supplierRef: 'supplierRef',
   notes: 'notes',
   assignedEmployeeId: 'assignedEmployeeId',
   locationId: 'locationId',
@@ -9778,11 +10200,30 @@ export const AssetAssignmentScalarFieldEnum = {
   conditionAtReturn: 'conditionAtReturn',
   notes: 'notes',
   assignedByUserId: 'assignedByUserId',
+  receiptAcknowledgedAt: 'receiptAcknowledgedAt',
+  receiptAcknowledgedByUserId: 'receiptAcknowledgedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AssetAssignmentScalarFieldEnum = (typeof AssetAssignmentScalarFieldEnum)[keyof typeof AssetAssignmentScalarFieldEnum]
+
+
+export const AssetEssReportScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  assetId: 'assetId',
+  assignmentId: 'assignmentId',
+  employeeId: 'employeeId',
+  reportType: 'reportType',
+  conditionReported: 'conditionReported',
+  markedInRepair: 'markedInRepair',
+  notes: 'notes',
+  reportedByUserId: 'reportedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AssetEssReportScalarFieldEnum = (typeof AssetEssReportScalarFieldEnum)[keyof typeof AssetEssReportScalarFieldEnum]
 
 
 export const AssetDocumentScalarFieldEnum = {
@@ -9798,6 +10239,58 @@ export const AssetDocumentScalarFieldEnum = {
 } as const
 
 export type AssetDocumentScalarFieldEnum = (typeof AssetDocumentScalarFieldEnum)[keyof typeof AssetDocumentScalarFieldEnum]
+
+
+export const AssetVerificationCampaignScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  status: 'status',
+  notes: 'notes',
+  scopeLocationId: 'scopeLocationId',
+  scopeCategory: 'scopeCategory',
+  scopeAssetType: 'scopeAssetType',
+  expectedCount: 'expectedCount',
+  observedCount: 'observedCount',
+  varianceCount: 'varianceCount',
+  startedAt: 'startedAt',
+  closedAt: 'closedAt',
+  createdByUserId: 'createdByUserId',
+  closedByUserId: 'closedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetVerificationCampaignScalarFieldEnum = (typeof AssetVerificationCampaignScalarFieldEnum)[keyof typeof AssetVerificationCampaignScalarFieldEnum]
+
+
+export const AssetVerificationLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  campaignId: 'campaignId',
+  assetId: 'assetId',
+  isUnexpected: 'isUnexpected',
+  snapshotAssetNumber: 'snapshotAssetNumber',
+  snapshotAssetTag: 'snapshotAssetTag',
+  snapshotStatus: 'snapshotStatus',
+  snapshotCondition: 'snapshotCondition',
+  snapshotEmployeeId: 'snapshotEmployeeId',
+  snapshotEmployeeLabel: 'snapshotEmployeeLabel',
+  snapshotLocationId: 'snapshotLocationId',
+  snapshotLocationLabel: 'snapshotLocationLabel',
+  observation: 'observation',
+  observedCondition: 'observedCondition',
+  observedNotes: 'observedNotes',
+  observedAt: 'observedAt',
+  observedByUserId: 'observedByUserId',
+  reconcileAction: 'reconcileAction',
+  reconciledAt: 'reconciledAt',
+  reconciledByUserId: 'reconciledByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetVerificationLineScalarFieldEnum = (typeof AssetVerificationLineScalarFieldEnum)[keyof typeof AssetVerificationLineScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -10152,6 +10645,20 @@ export type EnumEmployeeAssignmentTypeFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'EmployeeAssignmentType[]'
  */
 export type ListEnumEmployeeAssignmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeAssignmentType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveTypeCategory'
+ */
+export type EnumLeaveTypeCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveTypeCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveTypeCategory[]'
+ */
+export type ListEnumLeaveTypeCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveTypeCategory[]'>
     
 
 
@@ -11024,6 +11531,34 @@ export type ListEnumPayrollPeriodStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'StatutoryRemittanceAgency'
+ */
+export type EnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryRemittanceAgency'>
+    
+
+
+/**
+ * Reference to a field of type 'StatutoryRemittanceAgency[]'
+ */
+export type ListEnumStatutoryRemittanceAgencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryRemittanceAgency[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StatutoryRemittanceLedgerStatus'
+ */
+export type EnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryRemittanceLedgerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'StatutoryRemittanceLedgerStatus[]'
+ */
+export type ListEnumStatutoryRemittanceLedgerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatutoryRemittanceLedgerStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PayRunStatus'
  */
 export type EnumPayRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayRunStatus'>
@@ -11276,6 +11811,20 @@ export type ListEnumAssetAssignmentTypeFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'AssetEssReportType'
+ */
+export type EnumAssetEssReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetEssReportType'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetEssReportType[]'
+ */
+export type ListEnumAssetEssReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetEssReportType[]'>
+    
+
+
+/**
  * Reference to a field of type 'AssetDocumentKind'
  */
 export type EnumAssetDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetDocumentKind'>
@@ -11286,6 +11835,48 @@ export type EnumAssetDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'AssetDocumentKind[]'
  */
 export type ListEnumAssetDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetDocumentKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationCampaignStatus'
+ */
+export type EnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationCampaignStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationCampaignStatus[]'
+ */
+export type ListEnumAssetVerificationCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationCampaignStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationObservation'
+ */
+export type EnumAssetVerificationObservationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationObservation'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationObservation[]'
+ */
+export type ListEnumAssetVerificationObservationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationObservation[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationReconcileAction'
+ */
+export type EnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationReconcileAction'>
+    
+
+
+/**
+ * Reference to a field of type 'AssetVerificationReconcileAction[]'
+ */
+export type ListEnumAssetVerificationReconcileActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssetVerificationReconcileAction[]'>
     
 
 
@@ -11430,6 +12021,7 @@ export type GlobalOmitConfig = {
   department?: Prisma.DepartmentOmit
   position?: Prisma.PositionOmit
   employee?: Prisma.EmployeeOmit
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileOmit
   positionJobDescription?: Prisma.PositionJobDescriptionOmit
   jobDescriptionCriterion?: Prisma.JobDescriptionCriterionOmit
   employeeAssignment?: Prisma.EmployeeAssignmentOmit
@@ -11495,6 +12087,7 @@ export type GlobalOmitConfig = {
   employeeGratuitySettlement?: Prisma.EmployeeGratuitySettlementOmit
   gratuityAccrualEntry?: Prisma.GratuityAccrualEntryOmit
   payrollPeriod?: Prisma.PayrollPeriodOmit
+  statutoryRemittanceLedgerEntry?: Prisma.StatutoryRemittanceLedgerEntryOmit
   payRun?: Prisma.PayRunOmit
   payslip?: Prisma.PayslipOmit
   payrollLineItem?: Prisma.PayrollLineItemOmit
@@ -11507,7 +12100,10 @@ export type GlobalOmitConfig = {
   auditEvent?: Prisma.AuditEventOmit
   asset?: Prisma.AssetOmit
   assetAssignment?: Prisma.AssetAssignmentOmit
+  assetEssReport?: Prisma.AssetEssReportOmit
   assetDocument?: Prisma.AssetDocumentOmit
+  assetVerificationCampaign?: Prisma.AssetVerificationCampaignOmit
+  assetVerificationLine?: Prisma.AssetVerificationLineOmit
 }
 
 /* Types for Logging */

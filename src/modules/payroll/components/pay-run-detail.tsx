@@ -1,16 +1,21 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   Archive,
+  ChevronRight,
   CircleCheck,
   CircleDollarSign,
-  Ellipsis,
+  Download,
   FileText,
   HeartPulse,
-  Landmark,
   Lock,
   Minus,
   Plus,
@@ -27,6 +32,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogClose,
@@ -36,23 +42,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
 import {
-  HubAttentionStrip,
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
+import {
   HubMetricGrid,
   HubMetricTile,
   HubPanel,
 } from "@/src/components/layout/hub-ui";
-import { SectionHeading } from "@/src/components/ui/section-heading";
-import { payRunStatusBadgeVariant, payslipStatusBadgeVariant } from "@/src/config/ui-colors";
+import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import {
   addPayrollLineItem,
   closePayRun,
@@ -66,6 +67,7 @@ import {
   reincludePayslipInPayRun,
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
+import { PayRunDraftAdjustments } from "@/src/modules/payroll/components/pay-run-draft-adjustments";
 import type {
   PayRunDetail,
   PayRunPayslipRow,
@@ -80,7 +82,15 @@ import {
   isPayRunPosted,
   payRunStatusLabel,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
-import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
+import {
+  PAYSLIP_PDF_DOWNLOAD_LABEL,
+  PAYSLIP_PRINT_ACTION_LABEL,
+} from "@/src/modules/payroll/lib/payslip-print";
+import {
+  canRetryPayslipEmailDelivery,
+  payslipEmailDeliveryStatusLabel,
+} from "@/src/modules/payroll/lib/payslip-release";
+import { RetryPayslipEmailButton } from "@/src/modules/payroll/components/payslip-delivery-ops";
 import {
   correctionCodeForKind,
   defaultAdjustmentLabel,
@@ -90,11 +100,21 @@ import {
   type PayrollAdjustmentKind,
   type SalaryAdjustmentKind,
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
+import { MoneyAmount } from "@/src/components/money-amount";
 import {
   formatDisplayDate,
   formatDisplayDateTime,
-  formatMoney,
 } from "@/src/lib/format";
+import {
+  PayRunChangeDigestPanel,
+  PayRunCloseStatusRail,
+} from "@/src/modules/payroll/components/pay-run-close-checklist";
+import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
+import { buildPayRunCloseChecklist } from "@/src/modules/payroll/lib/pay-run-close-checklist";
+import {
+  evaluatePayRunCloseGates,
+  type PayRunCloseGate,
+} from "@/src/modules/payroll/lib/pay-run-close-policy";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -112,9 +132,13 @@ function formatDateTime(iso: string | null) {
 function RecalculatePayRunButton({
   payRunId,
   isApproved,
+  hideTrigger = false,
+  formRef,
 }: {
   payRunId: string;
   isApproved: boolean;
+  hideTrigger?: boolean;
+  formRef?: RefObject<HTMLFormElement | null>;
 }) {
   const [state, formAction, pending] = useActionState(
     recalculateDraftPayRun,
@@ -131,16 +155,22 @@ function RecalculatePayRunButton({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form
+      ref={formRef}
+      action={formAction}
+      className={hideTrigger ? "hidden" : undefined}
+    >
       <input type="hidden" name="payRunId" value={payRunId} />
-      <Button type="submit" variant="outline" disabled={pending}>
-        <RefreshCw />
-        {pending
-          ? "Calculating…"
-          : isApproved
-            ? "Unlock & calculate all"
-            : "Calculate all"}
-      </Button>
+      {hideTrigger ? null : (
+        <Button type="submit" variant="outline" disabled={pending}>
+          <RefreshCw />
+          {pending
+            ? "Calculating…"
+            : isApproved
+              ? "Unlock & calculate all"
+              : "Calculate all"}
+        </Button>
+      )}
     </form>
   );
 }
@@ -248,13 +278,21 @@ function DeletePayRunButton({
   runNumber,
   periodName,
   status,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   payRunId: string;
   runNumber: string;
   periodName: string;
   status: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [state, formAction, pending] = useActionState(
     deleteDraftPayRun,
     initialState,
@@ -267,18 +305,20 @@ function DeletePayRunButton({
       toast.error(state.message);
       setOpen(false);
     }
-  }, [state]);
+  }, [state, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button
-        type="button"
-        variant="destructive"
-        onClick={() => setOpen(true)}
-      >
-        <Trash2 />
-        Delete{isFrozen ? "" : status === "DRAFT" ? " draft" : ""}
-      </Button>
+      {hideTrigger ? null : (
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={() => setOpen(true)}
+        >
+          <Trash2 />
+          Delete{isFrozen ? "" : status === "DRAFT" ? " draft" : ""}
+        </Button>
+      )}
       <DialogContent showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>
@@ -329,7 +369,15 @@ function DeletePayRunButton({
   );
 }
 
-function ReconcilePayRunButton({ payRunId }: { payRunId: string }) {
+function ReconcilePayRunButton({
+  payRunId,
+  hideTrigger = false,
+  formRef,
+}: {
+  payRunId: string;
+  hideTrigger?: boolean;
+  formRef?: RefObject<HTMLFormElement | null>;
+}) {
   const [state, formAction, pending] = useActionState(
     reconcilePayRun,
     initialState,
@@ -345,58 +393,133 @@ function ReconcilePayRunButton({ payRunId }: { payRunId: string }) {
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form
+      ref={formRef}
+      action={formAction}
+      className={hideTrigger ? "hidden" : undefined}
+    >
       <input type="hidden" name="payRunId" value={payRunId} />
-      <Button type="submit" variant="success" disabled={pending}>
-        <ShieldCheck />
-        {pending ? "Reconciling…" : "Mark reconciled"}
-      </Button>
+      {hideTrigger ? null : (
+        <Button type="submit" variant="success" disabled={pending}>
+          <ShieldCheck />
+          {pending ? "Reconciling…" : "Mark reconciled"}
+        </Button>
+      )}
     </form>
   );
 }
 
-function ClosePayRunButton({ payRunId }: { payRunId: string }) {
-  const [open, setOpen] = useState(false);
+function ClosePayRunButton({
+  payRunId,
+  gates,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  payRunId: string;
+  gates: PayRunCloseGate[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [state, formAction, pending] = useActionState(
     closePayRun,
     initialState,
   );
+  const blocking = gates.filter((gate) => !gate.satisfied);
+  const waiveRequired = blocking.length > 0;
 
   useEffect(() => {
     if (state.status === "error") {
       toast.error(state.message);
+    }
+    if (state.status === "success") {
+      toast.success(state.message);
       setOpen(false);
     }
-  }, [state]);
+  }, [state, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button type="button" variant="warning" onClick={() => setOpen(true)}>
-        <Archive />
-        Close run
-      </Button>
+      {hideTrigger ? null : (
+        <Button type="button" variant="warning" onClick={() => setOpen(true)}>
+          <Archive />
+          Close run
+        </Button>
+      )}
       <DialogContent showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>Close this pay run?</DialogTitle>
           <DialogDescription>
             Closing is terminal — no further payment or reopen is possible
-            without creating a new correction or off-cycle run.
+            without creating a new correction or off-cycle run. Remittance
+            (BIR / NIB / Health) is tracked separately on the remittance ledger.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <DialogClose
-            render={<Button type="button" variant="outline" disabled={pending} />}
-          >
-            Cancel
-          </DialogClose>
-          <form action={formAction}>
-            <input type="hidden" name="payRunId" value={payRunId} />
+        <form action={formAction} className="flex flex-col gap-3">
+          <input type="hidden" name="payRunId" value={payRunId} />
+          <ul className="space-y-1.5 rounded-md border border-border/70 bg-muted/15 px-3 py-2.5 text-sm">
+            {gates.map((gate) => (
+              <li
+                key={gate.id}
+                className="flex items-start justify-between gap-3"
+              >
+                <span className="min-w-0">
+                  <span className="font-medium">{gate.label}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {gate.hint}
+                  </span>
+                </span>
+                <Badge variant={gate.satisfied ? "success" : "warning"}>
+                  {gate.satisfied ? "Ready" : "Open"}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          {waiveRequired ? (
+            <label className="grid gap-1.5 text-xs" htmlFor="closeWaiveReason">
+              <span className="text-muted-foreground">
+                Waive reason (required — audited)
+              </span>
+              <Textarea
+                id="closeWaiveReason"
+                name="closeWaiveReason"
+                rows={3}
+                required
+                minLength={8}
+                placeholder="Explain why this run is closing before prepare / bank sent / release are complete."
+              />
+              {state.fieldErrors?.closeWaiveReason ? (
+                <span className="text-destructive">
+                  {state.fieldErrors.closeWaiveReason}
+                </span>
+              ) : null}
+            </label>
+          ) : null}
+          {state.status === "error" ? (
+            <p className="text-xs text-destructive">{state.message}</p>
+          ) : null}
+          <DialogFooter>
+            <DialogClose
+              render={
+                <Button type="button" variant="outline" disabled={pending} />
+              }
+            >
+              Cancel
+            </DialogClose>
             <Button type="submit" variant="warning" disabled={pending}>
               <Archive />
-              {pending ? "Closing…" : "Close run"}
+              {pending
+                ? "Closing…"
+                : waiveRequired
+                  ? "Close with waive"
+                  : "Close run"}
             </Button>
-          </form>
-        </DialogFooter>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -1239,12 +1362,33 @@ function CorrectionDeltaPanel({
   );
 }
 
+function payslipRowStatusLabel(slip: PayRunPayslipRow): string {
+  if (slip.isExcluded) return "Excluded";
+  if (slip.releasedAt) {
+    const delivery = payslipEmailDeliveryStatusLabel(slip.emailDeliveryStatus);
+    return delivery ? `Released · ${delivery}` : "Released";
+  }
+  if (slip.status === "POSTED") return "Posted";
+  return "Draft";
+}
+
+function payslipRowStatusClass(slip: PayRunPayslipRow): string {
+  if (slip.isExcluded) return "text-muted-foreground/80";
+  if (slip.emailDeliveryStatus === "FAILED") return "text-destructive";
+  if (slip.emailDeliveryStatus === "PENDING") return "text-warning-foreground";
+  if (slip.releasedAt) return "text-foreground";
+  if (slip.status === "POSTED") return "text-foreground/80";
+  return "text-muted-foreground";
+}
+
 export function PayRunPayslipRow({
   runId,
   slip,
   canEdit,
   runKind,
   currency,
+  expanded = false,
+  onToggle,
 }: {
   runId: string;
   slip: PayRunPayslipRow;
@@ -1252,193 +1396,234 @@ export function PayRunPayslipRow({
   isPosted: boolean;
   runKind: PayRunDetail["runKind"];
   currency: string;
+  expanded?: boolean;
+  onToggle?: () => void;
 }) {
+  const statusLabel = payslipRowStatusLabel(slip);
+  const metaLine =
+    [slip.jobTitle, slip.departmentName].filter(Boolean).join(" · ") || "—";
+  const panelId = `payslip-row-${slip.id}`;
+  const canRetryEmail =
+    canEdit &&
+    canRetryPayslipEmailDelivery({
+      status: slip.status,
+      releasedAt: slip.releasedAt,
+      emailDeliveryStatus: slip.emailDeliveryStatus,
+    });
+
+  const overflowItems: OverflowMenuItem[] = [
+    { key: "view", label: "View payslip", href: slip.viewHref },
+    {
+      key: "pdf",
+      label: PAYSLIP_PDF_DOWNLOAD_LABEL,
+      href: slip.pdfHref,
+    },
+    {
+      key: "print",
+      label: PAYSLIP_PRINT_ACTION_LABEL,
+      href: slip.printHref,
+    },
+  ];
+
   return (
-    <div className="grid gap-3 py-4 md:grid-cols-[1fr_8rem_8rem_8rem_auto]">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium">{slip.employeeName}</p>
-          <Badge variant="outline">{slip.employeeNumber}</Badge>
-          {slip.isExcluded ? (
-            <Badge variant={payslipStatusBadgeVariant("EXCLUDED")}>
-              Excluded
-            </Badge>
+    <div className="py-3">
+      <div className="grid gap-3 md:grid-cols-[1fr_8rem_auto] md:items-center">
+        <button
+          type="button"
+          className="flex min-w-0 items-start gap-2 rounded-sm text-left outline-none transition-colors hover:bg-muted/25 focus-visible:ring-2 focus-visible:ring-ring/40"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => onToggle?.()}
+        >
+          <ChevronRight
+            className={cn(
+              "mt-1 size-4 shrink-0 text-muted-foreground transition-transform",
+              expanded && "rotate-90",
+            )}
+            aria-hidden
+          />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="font-medium text-foreground">
+                {slip.employeeName}
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {slip.employeeNumber}
+              </span>
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {metaLine}
+              <span aria-hidden="true"> · </span>
+              <span className={payslipRowStatusClass(slip)}>{statusLabel}</span>
+              {!slip.isExcluded && slip.payrollWarnings.length > 0 ? (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className="text-warning">
+                    {slip.payrollWarnings.length === 1
+                      ? slip.payrollWarnings[0]
+                      : `${slip.payrollWarnings.length} warnings`}
+                  </span>
+                </>
+              ) : null}
+            </span>
+          </span>
+        </button>
+
+        <div className="pl-6 md:pl-0">
+          {!slip.isExcluded ? (
+            <>
+              <p className="text-xs text-muted-foreground">Net</p>
+              <p className="text-sm font-medium tabular-nums">{slip.netPay}</p>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Not in run totals</p>
+          )}
+        </div>
+
+        <div
+          className="flex justify-end pl-6 md:pl-0"
+          data-row-action
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <OverflowMenu
+            label={`Actions for ${slip.employeeName}`}
+            items={overflowItems}
+          />
+        </div>
+      </div>
+
+      {expanded ? (
+        <div id={panelId} className="mt-3 space-y-3 pl-6 md:pl-6">
+          {!slip.isExcluded ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <p className="text-xs text-muted-foreground">Gross</p>
+                <p className="text-sm font-medium tabular-nums">
+                  {slip.grossPay}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Deductions</p>
+                <p className="text-sm font-medium tabular-nums">
+                  {slip.totalDeductions}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Net</p>
+                <p className="text-sm font-medium tabular-nums">{slip.netPay}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1 text-xs text-muted-foreground">
+              <p>
+                <span className="font-medium text-foreground">Reason:</span>{" "}
+                {slip.exclusionReason || "—"}
+              </p>
+              <p>
+                {slip.excludedByName
+                  ? `Excluded by ${slip.excludedByName}`
+                  : "Excluded"}
+                {slip.excludedAt ? ` · ${formatDateTime(slip.excludedAt)}` : ""}
+              </p>
+              <p>Not included in run totals or posted payslips.</p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {!slip.isExcluded ? (
+              <>
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={slip.viewHref} />}
+                >
+                  <FileText />
+                  View
+                </Button>
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={slip.pdfHref} />}
+                >
+                  <Download />
+                  {PAYSLIP_PDF_DOWNLOAD_LABEL}
+                </Button>
+                <Button
+                  nativeButton={false}
+                  size="sm"
+                  variant="outline"
+                  render={<Link href={slip.printHref} target="_blank" />}
+                >
+                  <Printer />
+                  {PAYSLIP_PRINT_ACTION_LABEL}
+                </Button>
+                {canRetryEmail ? (
+                  <RetryPayslipEmailButton
+                    payRunId={runId}
+                    payslipId={slip.id}
+                  />
+                ) : null}
+                {canEdit ? (
+                  <ExcludePayslipControls runId={runId} slip={slip} />
+                ) : null}
+              </>
+            ) : canEdit ? (
+              <ReincludePayslipButton runId={runId} slip={slip} />
+            ) : null}
+          </div>
+
+          {!slip.isExcluded && slip.comparison ? (
+            <CorrectionDeltaPanel
+              comparison={slip.comparison}
+              runKind={runKind}
+            />
+          ) : null}
+          {!slip.isExcluded ? (
+            <PayrollLineItemsEditor
+              runId={runId}
+              slip={slip}
+              canEdit={canEdit}
+              runKind={runKind}
+              currency={currency}
+            />
           ) : null}
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {[slip.jobTitle, slip.departmentName].filter(Boolean).join(" · ") ||
-            "—"}
-        </p>
-        {!slip.isExcluded && slip.payrollWarnings.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {slip.payrollWarnings.map((warning) => (
-              <Badge key={warning} variant="warning">
-                {warning}
-              </Badge>
-            ))}
-          </div>
-        ) : null}
-        {slip.isExcluded ? (
-          <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-            <p>
-              <span className="font-medium text-foreground">Reason:</span>{" "}
-              {slip.exclusionReason || "—"}
-            </p>
-            <p>
-              {slip.excludedByName
-                ? `Excluded by ${slip.excludedByName}`
-                : "Excluded"}
-              {slip.excludedAt ? ` · ${formatDateTime(slip.excludedAt)}` : ""}
-            </p>
-          </div>
-        ) : null}
-      </div>
-      {!slip.isExcluded ? (
-        <>
-          <div>
-            <p className="text-xs text-muted-foreground">Gross</p>
-            <p className="text-sm font-medium">{slip.grossPay}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Deductions</p>
-            <p className="text-sm font-medium">{slip.totalDeductions}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Net</p>
-            <p className="text-sm font-medium">{slip.netPay}</p>
-          </div>
-        </>
-      ) : (
-        <div className="md:col-span-3">
-          <p className="text-xs text-muted-foreground">
-            Not included in run totals or posted payslips.
-          </p>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2 md:justify-end">
-        {!slip.isExcluded ? (
-          <>
-            <Button
-              nativeButton={false}
-              size="sm"
-              variant="outline"
-              render={<Link href={slip.viewHref} />}
-            >
-              <FileText />
-              View
-            </Button>
-            <Button
-              nativeButton={false}
-              size="sm"
-              variant="outline"
-              render={<Link href={slip.printHref} target="_blank" />}
-            >
-              <Printer />
-              {PAYSLIP_PRINT_ACTION_LABEL}
-            </Button>
-            {canEdit ? (
-              <ExcludePayslipControls runId={runId} slip={slip} />
-            ) : null}
-          </>
-        ) : canEdit ? (
-          <ReincludePayslipButton runId={runId} slip={slip} />
-        ) : null}
-      </div>
-      {!slip.isExcluded && slip.comparison ? (
-        <CorrectionDeltaPanel
-          comparison={slip.comparison}
-          runKind={runKind}
-        />
-      ) : null}
-      {!slip.isExcluded ? (
-        <PayrollLineItemsEditor
-          runId={runId}
-          slip={slip}
-          canEdit={canEdit}
-          runKind={runKind}
-          currency={currency}
-        />
       ) : null}
     </div>
   );
 }
 
-function reasonLabel(reason: PayRunDetail["varianceFlags"][number]["reason"]) {
-  switch (reason) {
-    case "NEW":
-      return "New pay";
-    case "ABSOLUTE":
-      return "Large change";
-    case "RELATIVE":
-      return "Large % change";
-    default:
-      return reason;
-  }
-}
+const BANK_FILE_BATCH_STATUSES = new Set([
+  "GENERATED",
+  "EXPORTED",
+  "RELEASED",
+  "RECONCILED",
+]);
 
-function ExceptionsPanel({
-  flags,
-  currency,
-}: {
-  flags: PayRunDetail["varianceFlags"];
-  currency: string;
-}) {
-  if (flags.length === 0) {
-    return null;
+/** Close-checklist “Bank worksheet” signal — Excel/CSV export or batch file. */
+function hasBankFileSignal(input: {
+  exports: PayRunDetail["exports"];
+  paymentSummary: {
+    prepared: boolean;
+    batchCount: number;
+    latestBatchStatus: string | null;
+  } | null;
+}): boolean {
+  if (input.exports.some((entry) => entry.kind === "BANK")) {
+    return true;
   }
-
-  return (
-    <section className="mt-10">
-      <div className="mb-4 flex items-center gap-2">
-        <AlertTriangle className="size-4 text-warning-foreground dark:text-warning" />
-        <SectionHeading>
-          Exceptions ({flags.length})
-        </SectionHeading>
-      </div>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Net pay changed materially vs this employee&apos;s last posted period.
-        Review before approving — add context in the approval note.
-      </p>
-      <div className="divide-y divide-border/70 rounded-lg border border-warning/40 bg-warning/10">
-        {flags.map((flag) => (
-          <div
-            key={flag.employeeId}
-            className="grid gap-2 px-4 py-3 text-sm md:grid-cols-[1fr_7rem_7rem_7rem_auto]"
-          >
-            <p className="font-medium">{flag.employeeName}</p>
-            <div>
-              <p className="text-xs text-muted-foreground">Prior net</p>
-              <p className="tabular-nums">
-                {formatMoney(flag.priorNet, { currency })}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Current net</p>
-              <p className="tabular-nums">
-                {formatMoney(flag.currentNet, { currency })}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Delta</p>
-              <p className="tabular-nums font-medium">
-                {flag.deltaNet >= 0 ? "+" : ""}
-                {formatMoney(flag.deltaNet, { currency })}
-              </p>
-            </div>
-            <div className="flex items-center md:justify-end">
-              <Badge variant="warning">{reasonLabel(flag.reason)}</Badge>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  const status = input.paymentSummary?.latestBatchStatus;
+  return Boolean(status && BANK_FILE_BATCH_STATUSES.has(status));
 }
 
 export function PayRunDetailView({
   run,
   canManage,
   paymentSummary = null,
+  remittanceComplete = false,
 }: {
   run: PayRunDetail;
   canManage: boolean;
@@ -1448,12 +1633,18 @@ export function PayRunDetailView({
     readyCount: number;
     batchCount: number;
     latestBatchStatus: string | null;
+    hasMarkedSent?: boolean;
   } | null;
+  remittanceComplete?: boolean;
 }) {
   const [postState, postAction, postPending] = useActionState(
     postPayRun,
     initialState,
   );
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const recalculateFormRef = useRef<HTMLFormElement>(null);
+  const reconcileFormRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (postState.status === "error") {
@@ -1465,135 +1656,222 @@ export function PayRunDetailView({
   const isApproved = run.status === "APPROVED";
   const isSupplemental = isSupplementalPayRunKind(run.runKind);
   const unexplainedVarianceCount = run.varianceFlags.length;
-  const kindSuffix =
-    run.runKind === "CORRECTION"
-      ? " · Correction"
-      : run.runKind === "OFF_CYCLE"
-        ? " · Off-cycle"
-        : "";
-  const groupSuffix = run.payeeGroupLabel ? ` · ${run.payeeGroupLabel}` : "";
-  const employeeSummary =
-    run.excludedCount > 0
-      ? `${run.period.name}${kindSuffix}${groupSuffix} · ${run.employeeCount} included · ${run.excludedCount} excluded`
-      : `${run.period.name}${kindSuffix}${groupSuffix} · ${run.employeeCount} people`;
+  const canDelete = canManage && canDeletePayRun(run.status);
+  const canClose = canManage && canClosePayRun(run.status);
+  const canRecalculate = canManage && canRecalculatePayRun(run.status);
+  const canApprove = canManage && canApprovePayRun(run.status);
+  const canPost = canManage && canPostPayRun(run.status);
+  const canReconcile = canManage && canReconcilePayRun(run.status);
+  const recalculateIsPrimary = canRecalculate && !canApprove && !canPost;
+
+  const closeGates = evaluatePayRunCloseGates({
+    status: run.status,
+    paymentPrepared: Boolean(paymentSummary?.prepared),
+    disburseSentOrReconciled: Boolean(
+      paymentSummary?.hasMarkedSent || run.status === "RECONCILED",
+    ),
+    postedPayslipCount: run.releaseSummary.postedCount,
+    unreleasedCount: run.releaseSummary.unreleasedCount,
+    releasePendingCount: run.releaseSummary.pendingCount,
+  });
+
+  const closeSteps = buildPayRunCloseChecklist({
+    payRunId: run.id,
+    status: run.status,
+    periodKey: run.period.periodKey,
+    hasRecalculated: Boolean(run.lastRecalc) || isApproved || isPosted,
+    exceptionCount: unexplainedVarianceCount,
+    paymentPrepared: Boolean(paymentSummary?.prepared),
+    hasBankFile: hasBankFileSignal({
+      exports: run.exports,
+      paymentSummary,
+    }),
+    postedPayslipCount: run.releaseSummary.postedCount,
+    unreleasedCount: run.releaseSummary.unreleasedCount,
+    releasePendingCount: run.releaseSummary.pendingCount,
+    remittanceComplete,
+  });
+
+  const postedOverflowItems: OverflowMenuItem[] = [
+    ...(canReconcile
+      ? [
+          {
+            key: "reconcile",
+            label: "Mark reconciled",
+            onSelect: () => reconcileFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(paymentSummary?.prepared
+      ? [
+          {
+            key: "disburse",
+            label: "Disburse (payments)",
+            href: `/payroll/runs/${run.id}/payments`,
+          },
+          {
+            key: "ach",
+            label: "Optional: FCB ACH file",
+            href: `/payroll/runs/${run.id}/ach`,
+          },
+        ]
+      : []),
+    ...(canManage
+      ? [
+          {
+            key: "gl-export",
+            label: "GL CSV",
+            href: `/payroll/runs/${run.id}/gl-export`,
+          },
+          {
+            key: "supplemental",
+            label: "Correction / off-cycle",
+            href: `/payroll/runs/${run.id}/supplemental`,
+          },
+        ]
+      : []),
+    ...(canClose
+      ? [
+          {
+            key: "close",
+            label: "Close run",
+            onSelect: () => setCloseOpen(true),
+            separatorBefore: true,
+          },
+        ]
+      : []),
+    ...(canDelete
+      ? [
+          {
+            key: "delete",
+            label: "Delete pay run",
+            onSelect: () => setDeleteOpen(true),
+            destructive: true,
+            separatorBefore: !canClose,
+          },
+        ]
+      : []),
+  ];
+
+  const draftOverflowItems: OverflowMenuItem[] = [
+    ...(canRecalculate && !recalculateIsPrimary
+      ? [
+          {
+            key: "recalculate",
+            label: isApproved ? "Unlock & calculate all" : "Calculate all",
+            onSelect: () => recalculateFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(canDelete
+      ? [
+          {
+            key: "delete",
+            label: run.status === "DRAFT" ? "Delete draft" : "Delete pay run",
+            onSelect: () => setDeleteOpen(true),
+            destructive: true,
+            separatorBefore: canRecalculate && !recalculateIsPrimary,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
-      <PageHeader
-        title={`Pay run ${run.runNumber}`}
-        description={employeeSummary}
-        backHref="/payroll/runs"
-        backLabel="Pay runs"
-        actions={
-          <PageActionsEnd>
-            {isPosted ? (
-              <>
-                <Button
-                  nativeButton={false}
-                  render={<Link href={`/payroll/runs/${run.id}/payments`} />}
-                >
-                  <Wallet />
-                  {paymentSummary?.prepared
-                    ? `Payments (${paymentSummary.readyCount}/${paymentSummary.paymentCount})`
-                    : "Prepare payments"}
-                </Button>
-                {paymentSummary?.prepared ? (
-                  <Button
-                    nativeButton={false}
-                    variant="outline"
-                    render={<Link href={`/payroll/runs/${run.id}/ach`} />}
-                  >
-                    <Landmark />
-                    FCB ACH file
-                  </Button>
-                ) : null}
-                {canManage ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button type="button" variant="outline" size="icon" />
-                      }
-                    >
-                      <Ellipsis />
-                      <span className="sr-only">More actions</span>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="min-w-48">
-                      <DropdownMenuItem
-                        render={
-                          <Link href={`/payroll/runs/${run.id}/gl-export`} />
-                        }
-                      >
-                        <FileText />
-                        GL CSV
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={
-                          <Link href={`/payroll/runs/${run.id}/supplemental`} />
-                        }
-                      >
-                        Correction / off-cycle
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-                {canManage && canReconcilePayRun(run.status) ? (
-                  <ReconcilePayRunButton payRunId={run.id} />
-                ) : null}
-                {canManage && canClosePayRun(run.status) ? (
-                  <ClosePayRunButton payRunId={run.id} />
-                ) : null}
-                {canManage && canDeletePayRun(run.status) ? (
-                  <DeletePayRunButton
-                    payRunId={run.id}
-                    runNumber={run.runNumber}
-                    periodName={run.period.name}
-                    status={run.status}
-                  />
-                ) : null}
-              </>
-            ) : null}
-            {canManage && !isPosted ? (
-              <>
-                {canRecalculatePayRun(run.status) ? (
-                  <RecalculatePayRunButton
-                    payRunId={run.id}
-                    isApproved={isApproved}
-                  />
-                ) : null}
-                {canApprovePayRun(run.status) ? (
-                  <ApprovePayRunButton
-                    payRunId={run.id}
-                    varianceFlagCount={unexplainedVarianceCount}
-                  />
-                ) : null}
-                {canDeletePayRun(run.status) ? (
-                  <DeletePayRunButton
-                    payRunId={run.id}
-                    runNumber={run.runNumber}
-                    periodName={run.period.name}
-                    status={run.status}
-                  />
-                ) : null}
+      <PayRunWorkspaceHeaderActions>
+        <PageActionsEnd>
+          {isPosted ? (
+            <>
+              <Button
+                nativeButton={false}
+                render={<Link href={`/payroll/runs/${run.id}/payments`} />}
+              >
+                <Wallet />
+                {paymentSummary?.prepared
+                  ? `Payments (${paymentSummary.readyCount}/${paymentSummary.paymentCount})`
+                  : "Prepare payments"}
+              </Button>
+              {canReconcile ? (
+                <ReconcilePayRunButton
+                  payRunId={run.id}
+                  hideTrigger
+                  formRef={reconcileFormRef}
+                />
+              ) : null}
+              <OverflowMenu
+                label="More pay run actions"
+                items={postedOverflowItems}
+              />
+              {canClose ? (
+                <ClosePayRunButton
+                  payRunId={run.id}
+                  gates={closeGates.gates}
+                  open={closeOpen}
+                  onOpenChange={setCloseOpen}
+                  hideTrigger
+                />
+              ) : null}
+              {canDelete ? (
+                <DeletePayRunButton
+                  payRunId={run.id}
+                  runNumber={run.runNumber}
+                  periodName={run.period.name}
+                  status={run.status}
+                  open={deleteOpen}
+                  onOpenChange={setDeleteOpen}
+                  hideTrigger
+                />
+              ) : null}
+            </>
+          ) : null}
+          {canManage && !isPosted ? (
+            <>
+              {canApprove ? (
+                <ApprovePayRunButton
+                  payRunId={run.id}
+                  varianceFlagCount={unexplainedVarianceCount}
+                />
+              ) : null}
+              {canPost ? (
                 <form action={postAction}>
                   <input type="hidden" name="payRunId" value={run.id} />
-                  <Button
-                    type="submit"
-                    variant="success"
-                    disabled={postPending || !canPostPayRun(run.status)}
-                  >
+                  <Button type="submit" variant="success" disabled={postPending}>
                     <Lock />
-                    {postPending
-                      ? "Posting…"
-                      : isApproved
-                        ? "Post paysheet"
-                        : "Post (approve first)"}
+                    {postPending ? "Posting…" : "Post paysheet"}
                   </Button>
                 </form>
-              </>
-            ) : null}
-          </PageActionsEnd>
-        }
-      />
+              ) : null}
+              {canRecalculate ? (
+                <RecalculatePayRunButton
+                  payRunId={run.id}
+                  isApproved={isApproved}
+                  hideTrigger={!recalculateIsPrimary}
+                  formRef={
+                    recalculateIsPrimary ? undefined : recalculateFormRef
+                  }
+                />
+              ) : null}
+              {draftOverflowItems.length > 0 ? (
+                <OverflowMenu
+                  label="More pay run actions"
+                  items={draftOverflowItems}
+                />
+              ) : null}
+              {canDelete ? (
+                <DeletePayRunButton
+                  payRunId={run.id}
+                  runNumber={run.runNumber}
+                  periodName={run.period.name}
+                  status={run.status}
+                  open={deleteOpen}
+                  onOpenChange={setDeleteOpen}
+                  hideTrigger
+                />
+              ) : null}
+            </>
+          ) : null}
+        </PageActionsEnd>
+      </PayRunWorkspaceHeaderActions>
 
       {postState.status === "error" ? (
         <div
@@ -1636,85 +1914,96 @@ export function PayRunDetailView({
         />
         <HubMetricTile
           label="Gross"
-          value={run.totalGross}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalGross}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={Wallet}
           tone="info"
         />
         <HubMetricTile
           label="PAYE"
-          value={run.totalPaye}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalPaye}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={Receipt}
           tone="neutral"
         />
         <HubMetricTile
           label="NIS (EE)"
-          value={run.totalNisEmployee}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalNisEmployee}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={ShieldCheck}
           tone="neutral"
         />
         <HubMetricTile
           label="Health"
-          value={run.totalHealthSurcharge}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalHealthSurcharge}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={HeartPulse}
           tone="neutral"
         />
         <HubMetricTile
           label="Deductions"
-          value={run.totalDeductions}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalDeductions}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={Minus}
           tone="warning"
         />
         <HubMetricTile
           label="Net"
-          value={run.totalNet}
+          density="compact"
+          value={
+            <MoneyAmount
+              value={run.totalNet}
+              currency={run.currency}
+              size="card"
+            />
+          }
           icon={CircleDollarSign}
           tone="success"
         />
       </HubMetricGrid>
 
-      {!isPosted ? (
-        <HubAttentionStrip className="mt-4">
-          {isApproved
-            ? "Next: Post paysheet to freeze included payslips."
-            : "Next: Calculate all if needed, then Approve paysheet before posting."}
-        </HubAttentionStrip>
-      ) : !paymentSummary?.prepared ? (
-        <HubAttentionStrip className="mt-4">
-          Next: Prepare payments, then download Excel/CSV or generate the FCB ACH
-          salary file.{" "}
-          <Link
-            href={`/payroll/runs/${run.id}/payments`}
-            className="font-medium underline underline-offset-2"
-          >
-            Open payments
-          </Link>
-        </HubAttentionStrip>
-      ) : run.releaseSummary.pendingCount > 0 ||
-        run.releaseSummary.unreleasedCount > 0 ? (
-        <HubAttentionStrip className="mt-4">
-          {run.releaseSummary.unreleasedCount > 0
-            ? "Next: Release payslips from the Payslips tab, then process the email queue."
-            : "Payslip emails are pending — process the queue under System Email."}{" "}
-          <Link
-            href={
-              run.releaseSummary.unreleasedCount > 0
-                ? `/payroll/runs/${run.id}/payslips`
-                : "/administration/notifications/email"
-            }
-            className="font-medium underline underline-offset-2"
-          >
-            {run.releaseSummary.unreleasedCount > 0
-              ? "Open payslips"
-              : "System Email"}
-          </Link>
-        </HubAttentionStrip>
-      ) : null}
+      <PayRunCloseStatusRail steps={closeSteps} />
 
       {isPosted ? (
         <HubPanel className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground">Payslip release</span>
+              <Link
+                href={`/payroll/runs/${run.id}/payslips`}
+                className="text-muted-foreground hover:text-foreground hover:underline"
+              >
+                Payslip release
+              </Link>
               {run.releaseSummary.releasedCount > 0 ? (
                 <>
                   <Badge variant="success">
@@ -1848,6 +2137,14 @@ export function PayRunDetailView({
         </section>
       ) : null}
 
+      {canManage && !isPosted && !isApproved && !isSupplemental ? (
+        <PayRunDraftAdjustments
+          runId={run.id}
+          currency={run.currency}
+          payslips={run.payslips}
+        />
+      ) : null}
+
       {!isPosted ? (
         <p className="mt-6 text-sm text-muted-foreground">
           {isApproved ? (
@@ -1924,7 +2221,13 @@ export function PayRunDetailView({
         </p>
       )}
 
-      <ExceptionsPanel flags={run.varianceFlags} currency={run.currency} />
+      {!isPosted ? (
+        <PayRunChangeDigestPanel
+          digest={run.changeDigest}
+          flags={run.varianceFlags}
+          currency={run.currency}
+        />
+      ) : null}
 
       {isPosted ? (
         <details className="mt-10 rounded-lg border border-border/70 bg-muted/15 px-4 py-3 text-xs text-muted-foreground">

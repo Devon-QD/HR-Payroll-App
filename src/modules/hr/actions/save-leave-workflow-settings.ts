@@ -13,6 +13,7 @@ import {
   LEAVE_WORKFLOW_SETTING_CODE,
   leaveWorkflowRequiresFinalApprover,
   parseLeaveWorkflowSettings,
+  toLeaveWorkflowSettingValue,
   type LeaveWorkflowSettings,
 } from "@/src/modules/hr/lib/leave-workflow-settings";
 import {
@@ -107,12 +108,34 @@ export async function saveLeaveWorkflowSettings(
     }
   }
 
-  const nextValue: LeaveWorkflowSettings = {
+  const existing = await prisma.domainSetting.findUnique({
+    where: {
+      organizationId_settingCode: {
+        organizationId,
+        settingCode: LEAVE_WORKFLOW_SETTING_CODE,
+      },
+    },
+    select: {
+      id: true,
+      value: true,
+      version: true,
+    },
+  });
+
+  const current = existing
+    ? parseLeaveWorkflowSettings(existing.value)
+    : { ...DEFAULT_LEAVE_WORKFLOW_SETTINGS };
+
+  const nextSettings: LeaveWorkflowSettings = {
     mode: modeRaw,
     finalApproverPositionId: finalApproverPositionId || null,
     requireAllAcksBeforeFinal,
     ackOrder: ackOrderRaw === "SEQUENTIAL" ? "SEQUENTIAL" : "ANY",
+    // Preserve per-category pipelines (or keep migrate/default from parse).
+    categoryPipelines: current.categoryPipelines,
+    categoryPipelinesSource: "stored",
   };
+  const nextValue = toLeaveWorkflowSettingValue(nextSettings);
 
   const hrRoleCodesRaw = textValue(formData, "notifyHrRoleCodes");
   const forfeitureValue: LeaveForfeitureSettings = {
@@ -143,20 +166,6 @@ export async function saveLeaveWorkflowSettings(
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
-    const existing = await prisma.domainSetting.findUnique({
-      where: {
-        organizationId_settingCode: {
-          organizationId,
-          settingCode: LEAVE_WORKFLOW_SETTING_CODE,
-        },
-      },
-      select: {
-        id: true,
-        value: true,
-        version: true,
-      },
-    });
-
     if (existing) {
       await prisma.domainSetting.update({
         where: { id: existing.id },
@@ -166,7 +175,7 @@ export async function saveLeaveWorkflowSettings(
           status: ConfigurationStatus.ACTIVE,
           name: "Leave approval workflow",
           description:
-            "Controls leave acknowledgement and final approval behaviour. Final approver is a Position (typically General Manager).",
+            "Controls leave acknowledgement and approval. Includes per-category pipelines plus legacy mode fields. Final approver is a Position when required by legacy mode.",
           dataType: SettingDataType.JSON,
           moduleKey: "leave",
         },
@@ -179,7 +188,7 @@ export async function saveLeaveWorkflowSettings(
           moduleKey: "leave",
           name: "Leave approval workflow",
           description:
-            "Controls leave acknowledgement and final approval behaviour. Final approver is a Position (typically General Manager).",
+            "Controls leave acknowledgement and approval. Includes per-category pipelines plus legacy mode fields. Final approver is a Position when required by legacy mode.",
           dataType: SettingDataType.JSON,
           value: nextValue,
           status: ConfigurationStatus.ACTIVE,
@@ -248,7 +257,7 @@ export async function saveLeaveWorkflowSettings(
             : DEFAULT_LEAVE_FORFEITURE_SETTINGS,
         },
         newValues: {
-          workflow: nextValue,
+          workflow: nextSettings,
           forfeiture: forfeitureValue,
         },
         ipAddress: metadata.ipAddress,

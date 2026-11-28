@@ -1,21 +1,19 @@
+import Link from "next/link";
 import { Landmark } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { formatMoney } from "@/src/lib/format";
 import type { StatutoryRemittanceReport } from "@/src/modules/payroll/data/get-statutory-remittance";
+import { remittanceKitHref } from "@/src/modules/payroll/lib/statutory-remittance-kit";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
 import {
   ReportEmptyState,
-  ReportExportLinks,
   ReportGenerateButton,
-  ReportPrintLink,
+  ReportLayout,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
-import { PayrollNav } from "./payroll-nav";
 
 export function StatutoryRemittanceReport({
   data,
@@ -34,56 +32,57 @@ export function StatutoryRemittanceReport({
   ].sort((a, b) => b.localeCompare(a));
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
-        title="Statutory remittance"
-        description="PAYE, NIS (employee + employer), and Health Surcharge due for the selected month — summed from posted payslips only. Verify against BIR/NIB filing before payment."
-        backHref="/reports"
-        backLabel="Reports"
-        actions={
-          <PageActionsEnd>
-            <ReportPrintLink
-              href={reportPrintHref("/reports/payroll/remittance", {
-                month: selectedPeriodKey,
-              })}
+    <ReportLayout
+      title="Statutory remittance"
+      description="PAYE, NIS (employee + employer), and Health Surcharge due for the selected month — summed from posted payslips only. Verify against BIR/NIB filing before payment."
+      actions={
+        <ReportOverflowActions
+          printHref={reportPrintHref("/reports/payroll/remittance", {
+            month: selectedPeriodKey,
+            })}
+          exportHref={`/reports/payroll/remittance/export?month=${selectedPeriodKey}`}
+        />
+      }
+      filters={
+        <form
+          method="get"
+          action="/reports/payroll/remittance"
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className="grid gap-1.5 text-sm">
+            <span className="text-muted-foreground">Month</span>
+            <Input
+              type="month"
+              name="month"
+              defaultValue={selectedPeriodKey}
+              className="w-[11rem]"
+              required
             />
-            <ReportExportLinks
-              href={`/reports/payroll/remittance/export?month=${selectedPeriodKey}`}
-            />
-          </PageActionsEnd>
-        }
-      />
-
-      <form
-        method="get"
-        action="/reports/payroll/remittance"
-        className="mb-8 flex flex-wrap items-end gap-3"
-      >
-        <label className="grid gap-1.5 text-sm">
-          <span className="text-muted-foreground">Month</span>
-          <Input
-            type="month"
-            name="month"
-            defaultValue={selectedPeriodKey}
-            className="w-[11rem]"
-            required
-          />
-        </label>
-        <ReportGenerateButton />
-        {optionKeys.length > 0 ? (
-          <p className="pb-2 text-xs text-muted-foreground">
-            Posted months available:{" "}
-            {optionKeys
-              .slice(0, 6)
-              .map((key) => formatPayslipPeriodLabel(key) ?? key)
-              .join(", ")}
-            {optionKeys.length > 6 ? "…" : ""}
-          </p>
-        ) : null}
-      </form>
-
+          </label>
+          <ReportGenerateButton />
+          {optionKeys.length > 0 ? (
+            <p className="pb-2 text-xs text-muted-foreground">
+              Posted months available:{" "}
+              {optionKeys
+                .slice(0, 6)
+                .map((key) => formatPayslipPeriodLabel(key) ?? key)
+                .join(", ")}
+              {optionKeys.length > 6 ? "…" : ""}
+            </p>
+          ) : null}
+        </form>
+      }
+    >
+      <p className="mb-6 text-sm text-muted-foreground">
+        For month-end filing (totals + NIS detail print/export), use the{" "}
+        <Link
+          href={remittanceKitHref(selectedPeriodKey)}
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          month-end remittance kit
+        </Link>
+        .
+      </p>
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -124,48 +123,62 @@ export function StatutoryRemittanceReport({
                     <p className="text-xs text-muted-foreground">
                       PAYE (income tax)
                     </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums">
-                      {formatMoney(total.paye, { currency: total.currency })}
-                    </p>
+                    <div className="mt-1.5">
+                      <MoneyAmount
+                        value={total.paye}
+                        currency={total.currency}
+                        size="card"
+                      />
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">
                       NIS — employee
                     </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums">
-                      {formatMoney(total.nisEmployee, {
-                        currency: total.currency,
-                      })}
-                    </p>
+                    <div className="mt-1.5">
+                      <MoneyAmount
+                        value={total.nisEmployee}
+                        currency={total.currency}
+                        size="card"
+                      />
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">
                       NIS — employer
                     </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums">
-                      {formatMoney(total.nisEmployer, {
-                        currency: total.currency,
-                      })}
-                    </p>
+                    <div className="mt-1.5">
+                      <MoneyAmount
+                        value={total.nisEmployer}
+                        currency={total.currency}
+                        size="card"
+                      />
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">
                       Health Surcharge
                     </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums">
-                      {formatMoney(total.health, { currency: total.currency })}
-                    </p>
+                    <div className="mt-1.5">
+                      <MoneyAmount
+                        value={total.health}
+                        currency={total.currency}
+                        size="card"
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="mt-4 border-t border-border/60 pt-4">
                   <p className="text-xs text-muted-foreground">
                     Total statutory remittance
                   </p>
-                  <p className="mt-1 text-xl font-semibold tabular-nums">
-                    {formatMoney(total.totalRemittance, {
-                      currency: total.currency,
-                    })}
-                  </p>
+                  <div className="mt-1.5">
+                    <MoneyAmount
+                      value={total.totalRemittance}
+                      currency={total.currency}
+                      size="card"
+                    />
+                  </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     PAYE + NIS (employee) + NIS (employer) + Health Surcharge.
                   </p>
@@ -175,6 +188,6 @@ export function StatutoryRemittanceReport({
           </div>
         )}
       </section>
-    </PageShell>
+    </ReportLayout>
   );
 }

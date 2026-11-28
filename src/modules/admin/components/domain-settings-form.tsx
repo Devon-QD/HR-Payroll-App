@@ -17,19 +17,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
-import { AdministrationNav } from "./administration-nav";
 import {
   saveDomainSettings,
   type DomainSettingsFormState,
 } from "@/src/modules/admin/actions/save-domain-settings";
 import type { DomainSettingRecord } from "@/src/modules/admin/data/get-domain-settings";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type DomainSettingsFormProps = {
   settings: DomainSettingRecord[];
@@ -203,17 +201,11 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
   }, {});
 
   return (
-    <form
-      action={formAction}
-      className={pageShellClassName("lg")}
-    >
-      <AdministrationNav />
+    <form action={formAction}>
 
-      <PageHeader
+      <SettingsSectionChrome
         title="Advanced Settings"
         description="Raw key/value configuration for advanced use — values, effective dates, and status. Prefer the dedicated pages in Settings where one exists."
-        backHref="/administration/settings"
-        backLabel="Advanced settings"
         actions={
           <FormPageActions cancelHref="/administration/settings">
             <Button type="submit" disabled={isPending}>
@@ -222,7 +214,8 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
             </Button>
           </FormPageActions>
         }
-      />
+      >
+
 
       {state.status !== "idle" && (
         <div
@@ -405,6 +398,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
           {isPending ? "Saving…" : "Save settings"}
         </Button>
       </footer>
-    </form>
+    
+    </SettingsSectionChrome></form>
   );
 }

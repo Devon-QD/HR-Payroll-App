@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatMoney } from "@/src/lib/format";
 import {
@@ -18,7 +17,6 @@ import {
   type PayeTaxFormState,
 } from "@/src/modules/payroll/actions/manage-paye-tax-config";
 import type { PayeTaxConfigRecord } from "@/src/modules/payroll/lib/paye-contribution";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: PayeTaxFormState = {
   status: "idle",
@@ -68,24 +66,13 @@ export function PayeTaxConfigForm({
 
   return (
     <form action={formAction}>
-      <PageShell>
-        <PayrollNav />
-
-        {config?.id && !sourceId ? (
-          <input type="hidden" name="id" value={config.id} />
-        ) : null}
-        {sourceId ? <input type="hidden" name="sourceId" value={sourceId} /> : null}
-        <input type="hidden" name="bracketsJson" value={bracketsJson} />
-
-        <PageHeader
+      <SettingsSectionChrome
           title={
             config && !sourceId
               ? "Edit PAYE Configuration"
               : "New PAYE Configuration"
           }
           description="Annual taxable income, personal allowance, NIS deductible portion, and progressive brackets — not a flat monthly percentage."
-          backHref="/payroll/settings/paye"
-          backLabel="PAYE"
           actions={
             canManage ? (
               <FormPageActions cancelHref="/payroll/settings/paye">
@@ -96,7 +83,14 @@ export function PayeTaxConfigForm({
               </FormPageActions>
             ) : undefined
           }
-        />
+        >
+        {config?.id && !sourceId ? (
+          <input type="hidden" name="id" value={config.id} />
+        ) : null}
+        {sourceId ? <input type="hidden" name="sourceId" value={sourceId} /> : null}
+        <input type="hidden" name="bracketsJson" value={bracketsJson} />
+
+        
 
         {state.status === "error" && (
           <div
@@ -352,7 +346,7 @@ export function PayeTaxConfigForm({
             ))}
           </div>
         </section>
-      </PageShell>
+      </SettingsSectionChrome>
     </form>
   );
 }
@@ -367,14 +361,9 @@ export function PayeTaxDirectory({
   const current = configs.find((config) => config.isCurrent) ?? null;
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="PAYE (Income Tax)"
         description="Estimated from annual taxable income after personal allowance and approved deductions (including 70% of employee NIS)."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
         actions={
           canManage ? (
             <div className="flex flex-wrap gap-2">
@@ -402,7 +391,8 @@ export function PayeTaxDirectory({
             </div>
           ) : undefined
         }
-      />
+      >
+      
 
       {configs.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
@@ -485,6 +475,6 @@ export function PayeTaxDirectory({
           ))}
         </div>
       )}
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

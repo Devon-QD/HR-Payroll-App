@@ -6,16 +6,14 @@ import {
   ArrowLeftRight,
   Check,
   Copy,
+  FileText,
   Laptop,
   Monitor,
   Package,
-  Pencil,
   Phone,
   Printer,
   Tablet,
   UserRound,
-  Undo2,
-  type LucideIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -31,51 +29,44 @@ import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { StickyEntityContext } from "@/src/components/layout/sticky-entity-context";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
-import { formatDisplayDate, formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
 import {
   AssetAssignForm,
   AssetReturnForm,
 } from "@/src/modules/assets/components/asset-assign-return-forms";
+import { AssetDisposeForm } from "@/src/modules/assets/components/asset-dispose-form";
+import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-documents-panel";
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
+import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
+import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-documents";
 import type {
   AssetDetail,
   AssetFormOptions,
   AssetPairOption,
 } from "@/src/modules/assets/data/get-assets";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import {
+  canAcknowledgeAssetReceipt,
+  canReportAssetDamage,
+} from "@/src/modules/assets/lib/ess-asset-actions-policy";
 
-type DetailSection = "overview" | "specs" | "kit" | "history";
+type DetailSection = "overview" | "specs" | "documents" | "kit" | "history";
 
 const SECTIONS: Array<{ id: DetailSection; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "specs", label: "Specs" },
+  { id: "documents", label: "Documents" },
   { id: "kit", label: "Kit" },
   { id: "history", label: "History" },
 ];
-
-function assetTypeIcon(assetType: string): LucideIcon {
-  switch (assetType) {
-    case "LAPTOP":
-    case "DESKTOP":
-      return Laptop;
-    case "MONITOR":
-      return Monitor;
-    case "PHONE":
-      return Phone;
-    case "TABLET":
-      return Tablet;
-    case "PRINTER":
-      return Printer;
-    default:
-      return Package;
-  }
-}
 
 function AssetTypeIcon({
   assetType,
@@ -145,25 +136,29 @@ function Property({
   action,
 }: {
   label: string;
-  value: string | null | undefined;
+  value: React.ReactNode;
   href?: string;
   className?: string;
   action?: React.ReactNode;
 }) {
+  const empty =
+    value == null || value === "" || (typeof value === "string" && !value.trim());
+  const display = empty ? null : value;
+
   return (
     <div className={cn("min-w-0", className)}>
       <dt className={UI_TYPOGRAPHY.metaLabel}>{label}</dt>
       <dd className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-sm text-foreground">
-        {href && value ? (
+        {href && typeof display === "string" ? (
           <Link
             href={href}
             className="font-medium underline-offset-2 hover:underline"
           >
-            {value}
+            {display}
           </Link>
         ) : (
-          <span className={value ? "font-medium" : "text-muted-foreground"}>
-            {value ?? "—"}
+          <span className={display ? "font-medium" : "text-muted-foreground"}>
+            {display ?? "—"}
           </span>
         )}
         {action}
@@ -189,18 +184,26 @@ function PropertyGroup({
 
 export function AssetDetailView({
   asset,
+  documents = [],
   canManage,
   options,
   pairableChildren,
+  isSelfService = false,
+  detailBasePath = "/assets",
 }: {
   asset: AssetDetail;
+  documents?: AssetDocumentRow[];
   canManage: boolean;
   options: AssetFormOptions | null;
   pairableChildren: AssetPairOption[];
+  /** ESS own-asset view — no cost / full history of other custodians. */
+  isSelfService?: boolean;
+  detailBasePath?: string;
 }) {
   const [section, setSection] = useState<DetailSection>("overview");
   const [assignOpen, setAssignOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
+  const [disposeOpen, setDisposeOpen] = useState(false);
   const [nowMs] = useState(() => Date.now());
 
   const productName =
@@ -240,59 +243,107 @@ export function AssetDetailView({
       ? `Office · ${asset.location.name}`
       : null;
 
-  const canActOnCustody = canManage && options && !isPairedChild;
+  const isDisposed = isAssetDisposalStatus(asset.status);
+  const canActOnCustody =
+    canManage && options && !isPairedChild && !isDisposed;
+  const canDispose = canManage && !isPairedChild && !isDisposed;
   const primaryActionLabel = isAssigned ? "Transfer" : "Assign";
+  const loanDue = openAssignment?.expectedReturnAt ?? null;
+  const loanOverdue =
+    loanDue != null &&
+    new Date(`${loanDue}T00:00:00.000Z`).getTime() <
+      new Date(`${new Date(nowMs).toISOString().slice(0, 10)}T00:00:00.000Z`).getTime();
+  const visibleSections = isSelfService
+    ? SECTIONS.filter(
+        (item) => item.id !== "history" && item.id !== "documents",
+      )
+    : SECTIONS;
+
+  const receiptAcknowledgedAt = openAssignment?.receiptAcknowledgedAt ?? null;
+  const essCanAcknowledge =
+    isSelfService &&
+    canAcknowledgeAssetReceipt({
+      hasProfileViewOwn: true,
+      sessionEmployeeId: asset.assignedEmployeeId,
+      assetAssignedEmployeeId: asset.assignedEmployeeId,
+      openAssignmentEmployeeId: openAssignment?.employee?.id ?? null,
+      receiptAcknowledgedAt,
+    });
+  const essCanReportDamage =
+    isSelfService &&
+    canReportAssetDamage({
+      hasProfileViewOwn: true,
+      sessionEmployeeId: asset.assignedEmployeeId,
+      assetAssignedEmployeeId: asset.assignedEmployeeId,
+      openAssignmentEmployeeId: openAssignment?.employee?.id ?? null,
+      assetStatus: asset.status,
+    });
+
+  const overflowItems = [
+    ...(canActOnCustody && isAssigned
+      ? [
+          {
+            key: "return",
+            label: "Return",
+            onSelect: () => setReturnOpen(true),
+          },
+        ]
+      : []),
+    ...(!isSelfService
+      ? [
+          {
+            key: "label",
+            label: "Print label",
+            href: `/assets/${asset.id}/label/print`,
+          },
+        ]
+      : []),
+    ...(canManage
+      ? [
+          {
+            key: "edit",
+            label: "Edit asset",
+            href: `/assets/${asset.id}/edit`,
+          },
+        ]
+      : []),
+    ...(canDispose
+      ? [
+          {
+            key: "dispose",
+            label: "Dispose / lost / stolen",
+            onSelect: () => setDisposeOpen(true),
+            destructive: true,
+            separatorBefore: true,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <PageShell size="lg">
-      <StickyEntityContext
-        title={asset.assetNumber}
-        meta={productName}
-        badge={
+      <PageHeader
+        code={asset.assetNumber}
+        title={productName}
+        section="Asset"
+        description={[
+          labelAssetEnum(asset.assetType),
+          labelAssetEnum(asset.category),
+        ].join(" · ")}
+        status={
           <Badge variant={assetStatusBadgeVariant(asset.status)}>
             {labelAssetEnum(asset.status)}
           </Badge>
         }
-      />
-
-      <PageHeader
-        title={productName}
-        description={[
-          asset.assetNumber,
-          labelAssetEnum(asset.assetType),
-          labelAssetEnum(asset.category),
-        ].join(" · ")}
-        icon={assetTypeIcon(asset.assetType)}
-        backHref="/assets"
-        backLabel="Assets"
         actions={
           <PageActionsEnd>
-            {canManage ? (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={`/assets/${asset.id}/edit`} />}
-              >
-                <Pencil />
-                Edit
-              </Button>
-            ) : null}
-            {canActOnCustody && isAssigned ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setReturnOpen(true)}
-              >
-                <Undo2 />
-                Return
-              </Button>
-            ) : null}
             {canActOnCustody ? (
               <Button type="button" onClick={() => setAssignOpen(true)}>
                 {isAssigned ? <ArrowLeftRight /> : <UserRound />}
                 {primaryActionLabel}
               </Button>
             ) : null}
+            <OverflowMenu label="Asset actions" items={overflowItems} />
           </PageActionsEnd>
         }
       />
@@ -301,15 +352,17 @@ export function AssetDetailView({
         aria-label="Asset sections"
         className="mb-6 flex flex-wrap items-center gap-1 border-b border-border/70 pb-3"
       >
-        {SECTIONS.map((item) => {
+        {visibleSections.map((item) => {
           const active = section === item.id;
           const kitCount = asset.childAssets.length + (asset.parentAsset ? 1 : 0);
           const label =
             item.id === "kit" && kitCount > 0
               ? `Kit (${kitCount})`
-              : item.id === "history" && asset.assignments.length > 0
-                ? `History (${asset.assignments.length})`
-                : item.label;
+              : item.id === "documents" && documents.length > 0
+                ? `Documents (${documents.length})`
+                : item.id === "history" && asset.assignments.length > 0
+                  ? `History (${asset.assignments.length})`
+                  : item.label;
           return (
             <button
               key={item.id}
@@ -366,6 +419,9 @@ export function AssetDetailView({
                         {daysHeld != null
                           ? ` · ${daysHeld} day${daysHeld === 1 ? "" : "s"}`
                           : null}
+                        {loanDue
+                          ? ` · due ${formatDisplayDate(loanDue)}${loanOverdue ? " (overdue)" : ""}`
+                          : null}
                       </p>
                     </>
                   ) : (
@@ -400,25 +456,17 @@ export function AssetDetailView({
                 </p>
               ) : null}
 
-              {canActOnCustody ? (
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button type="button" onClick={() => setAssignOpen(true)}>
-                    {isAssigned ? <ArrowLeftRight /> : <UserRound />}
-                    {primaryActionLabel}
-                  </Button>
-                  {isAssigned ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setReturnOpen(true)}
-                    >
-                      <Undo2 />
-                      Return
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
             </section>
+
+            {isSelfService ? (
+              <EssAssetActionsPanel
+                assetId={asset.id}
+                receiptAcknowledgedAt={receiptAcknowledgedAt}
+                canAcknowledge={essCanAcknowledge}
+                canReportDamage={essCanReportDamage}
+                currentCondition={asset.condition}
+              />
+            ) : null}
 
             <PropertyGroup title="At a glance">
               <Property
@@ -456,16 +504,30 @@ export function AssetDetailView({
                     : null
                 }
               />
-              <Property
-                label="Purchase cost"
-                value={
-                  asset.purchaseCost
-                    ? formatMoney(Number(asset.purchaseCost), {
-                        currency: asset.currencyCode,
-                      })
-                    : null
-                }
-              />
+              {isSelfService ? null : (
+                <>
+                  <Property label="Supplier" value={asset.supplierName} />
+                  <Property label="Supplier ref" value={asset.supplierRef} />
+                  <Property
+                    label="Purchase cost"
+                    value={
+                      asset.purchaseCost ? (
+                        <MoneyAmount
+                          value={Number(asset.purchaseCost)}
+                          currency={asset.currencyCode}
+                          size="sm"
+                        />
+                      ) : null
+                    }
+                  />
+                </>
+              )}
+              {loanDue ? (
+                <Property
+                  label="Loan due"
+                  value={`${formatDisplayDate(loanDue)}${loanOverdue ? " · overdue" : ""}`}
+                />
+              ) : null}
             </PropertyGroup>
 
             {(warrantySoon || warrantyExpired || !asset.serialNumber) && (
@@ -518,6 +580,27 @@ export function AssetDetailView({
                 />
               </dl>
             </section>
+
+            {isSelfService ? null : (
+              <section className="space-y-3">
+                <SectionHeading>Documents</SectionHeading>
+                <button
+                  type="button"
+                  onClick={() => setSection("documents")}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-3 text-left text-sm transition-colors hover:bg-muted/40"
+                >
+                  <span className="flex items-center gap-2">
+                    <FileText className="size-4 text-muted-foreground" />
+                    {documents.length === 0
+                      ? "No files attached"
+                      : `${documents.length} file${documents.length === 1 ? "" : "s"}`}
+                  </span>
+                  <span className="text-xs font-medium text-primary">
+                    {canManage ? "Manage" : "View"}
+                  </span>
+                </button>
+              </section>
+            )}
 
             {(asset.childAssets.length > 0 || asset.parentAsset) && (
               <section className="space-y-3">
@@ -654,16 +737,24 @@ export function AssetDetailView({
                   : null
               }
             />
-            <Property
-              label="Purchase cost"
-              value={
-                asset.purchaseCost
-                  ? formatMoney(Number(asset.purchaseCost), {
-                      currency: asset.currencyCode,
-                    })
-                  : null
-              }
-            />
+            {isSelfService ? null : (
+              <>
+                <Property label="Supplier" value={asset.supplierName} />
+                <Property label="Supplier ref" value={asset.supplierRef} />
+                <Property
+                  label="Purchase cost"
+                  value={
+                    asset.purchaseCost ? (
+                      <MoneyAmount
+                        value={Number(asset.purchaseCost)}
+                        currency={asset.currencyCode}
+                        size="sm"
+                      />
+                    ) : null
+                  }
+                />
+              </>
+            )}
             <Property
               label="Location"
               value={
@@ -678,21 +769,31 @@ export function AssetDetailView({
             />
           </PropertyGroup>
 
-          {(asset.description || asset.notes) && (
+          {(asset.description || (!isSelfService && asset.notes)) && (
             <PropertyGroup title="Notes">
               <Property
                 label="Description"
                 value={asset.description}
                 className="sm:col-span-2"
               />
-              <Property
-                label="Internal notes"
-                value={asset.notes}
-                className="sm:col-span-2"
-              />
+              {isSelfService ? null : (
+                <Property
+                  label="Internal notes"
+                  value={asset.notes}
+                  className="sm:col-span-2"
+                />
+              )}
             </PropertyGroup>
           )}
         </div>
+      ) : null}
+
+      {section === "documents" ? (
+        <AssetDocumentsPanel
+          assetId={asset.id}
+          documents={documents}
+          canManage={canManage && !isSelfService}
+        />
       ) : null}
 
       {section === "kit" ? (
@@ -702,10 +803,11 @@ export function AssetDetailView({
           childAssets={asset.childAssets}
           pairableChildren={pairableChildren}
           canManage={canManage}
+          detailBasePath={detailBasePath}
         />
       ) : null}
 
-      {section === "history" ? (
+      {section === "history" && !isSelfService ? (
         <AssetMovementHistory
           assetId={asset.id}
           assignments={asset.assignments}
@@ -757,6 +859,27 @@ export function AssetDetailView({
             </DialogContent>
           </Dialog>
         </>
+      ) : null}
+
+      {canDispose ? (
+        <Dialog open={disposeOpen} onOpenChange={setDisposeOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Dispose / lost / stolen</DialogTitle>
+              <DialogDescription>
+                Guided confirmation with audit. Movement history is preserved.
+              </DialogDescription>
+            </DialogHeader>
+            <AssetDisposeForm
+              assetId={asset.id}
+              isAssigned={isAssigned}
+              pairedChildCount={asset.childAssets.length}
+              alwaysOpen
+              hideChrome
+              onCancel={() => setDisposeOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
       ) : null}
     </PageShell>
   );

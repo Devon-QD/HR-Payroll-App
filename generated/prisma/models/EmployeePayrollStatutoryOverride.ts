@@ -1646,6 +1646,9 @@ export type $EmployeePayrollStatutoryOverridePayload<ExtArgs extends runtime.Typ
   name: "EmployeePayrollStatutoryOverride"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    /**
+     * Restrict: maker-checker statutory history must not vanish with employee delete.
+     */
     employee: Prisma.$EmployeePayload<ExtArgs>
     requestedByUser: Prisma.$UserPayload<ExtArgs>
     approvedByUser: Prisma.$UserPayload<ExtArgs> | null

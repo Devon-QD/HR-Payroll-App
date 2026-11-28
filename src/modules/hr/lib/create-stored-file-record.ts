@@ -18,6 +18,8 @@ export async function createStoredFileRecord(
     retentionUntil?: Date | null;
     legalHold?: boolean;
     checksumSha256?: string | null;
+    /** Prior StoredFile this upload replaces (version chain). */
+    replacesFileId?: string | null;
   },
   client: DbClient = prisma,
 ): Promise<string> {
@@ -32,6 +34,7 @@ export async function createStoredFileRecord(
       uploadedByUserId: input.uploadedByUserId,
       retentionUntil: input.retentionUntil ?? null,
       legalHold: input.legalHold ?? false,
+      replacesFileId: input.replacesFileId ?? null,
     },
     select: { id: true },
   });

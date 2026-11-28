@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import {
   aggregatePermissionsFromRoles,
@@ -118,6 +119,9 @@ export const getUserCapabilities = cache(
 export async function requireCapability(
   ...permissions: string[]
 ): Promise<UserCapabilities> {
+  // Session + must-change-password gate before capability checks.
+  await assertSession();
+
   const capabilities = await getUserCapabilities();
 
   if (!capabilities) {

@@ -50,6 +50,7 @@ export type LeaveRequestMinAggregateOutputType = {
   status: $Enums.LeaveRequestStatus | null
   submittedAt: Date | null
   approvedAt: Date | null
+  receivedAt: Date | null
   rejectedAt: Date | null
   cancelledAt: Date | null
   withdrawnAt: Date | null
@@ -76,6 +77,7 @@ export type LeaveRequestMaxAggregateOutputType = {
   status: $Enums.LeaveRequestStatus | null
   submittedAt: Date | null
   approvedAt: Date | null
+  receivedAt: Date | null
   rejectedAt: Date | null
   cancelledAt: Date | null
   withdrawnAt: Date | null
@@ -102,11 +104,13 @@ export type LeaveRequestCountAggregateOutputType = {
   status: number
   submittedAt: number
   approvedAt: number
+  receivedAt: number
   rejectedAt: number
   cancelledAt: number
   withdrawnAt: number
   finalDecisionByUserId: number
   finalDecisionComment: number
+  pipelineSnapshot: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -138,6 +142,7 @@ export type LeaveRequestMinAggregateInputType = {
   status?: true
   submittedAt?: true
   approvedAt?: true
+  receivedAt?: true
   rejectedAt?: true
   cancelledAt?: true
   withdrawnAt?: true
@@ -164,6 +169,7 @@ export type LeaveRequestMaxAggregateInputType = {
   status?: true
   submittedAt?: true
   approvedAt?: true
+  receivedAt?: true
   rejectedAt?: true
   cancelledAt?: true
   withdrawnAt?: true
@@ -190,11 +196,13 @@ export type LeaveRequestCountAggregateInputType = {
   status?: true
   submittedAt?: true
   approvedAt?: true
+  receivedAt?: true
   rejectedAt?: true
   cancelledAt?: true
   withdrawnAt?: true
   finalDecisionByUserId?: true
   finalDecisionComment?: true
+  pipelineSnapshot?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -303,11 +311,13 @@ export type LeaveRequestGroupByOutputType = {
   status: $Enums.LeaveRequestStatus
   submittedAt: Date | null
   approvedAt: Date | null
+  receivedAt: Date | null
   rejectedAt: Date | null
   cancelledAt: Date | null
   withdrawnAt: Date | null
   finalDecisionByUserId: string | null
   finalDecisionComment: string | null
+  pipelineSnapshot: runtime.JsonValue | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -352,11 +362,13 @@ export type LeaveRequestWhereInput = {
   status?: Prisma.EnumLeaveRequestStatusFilter<"LeaveRequest"> | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  receivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   rejectedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -389,11 +401,13 @@ export type LeaveRequestOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  pipelineSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -430,11 +444,13 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumLeaveRequestStatusFilter<"LeaveRequest"> | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  receivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   rejectedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -467,11 +483,13 @@ export type LeaveRequestOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  pipelineSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -501,11 +519,13 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumLeaveRequestStatusWithAggregatesFilter<"LeaveRequest"> | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
+  receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   rejectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   withdrawnAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  pipelineSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"LeaveRequest">
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
@@ -522,10 +542,12 @@ export type LeaveRequestCreateInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -557,11 +579,13 @@ export type LeaveRequestUncheckedCreateInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -582,10 +606,12 @@ export type LeaveRequestUpdateInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -617,11 +643,13 @@ export type LeaveRequestUncheckedUpdateInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -647,11 +675,13 @@ export type LeaveRequestCreateManyInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -668,10 +698,12 @@ export type LeaveRequestUpdateManyMutationInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -692,11 +724,13 @@ export type LeaveRequestUncheckedUpdateManyInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -733,11 +767,13 @@ export type LeaveRequestCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  receivedAt?: Prisma.SortOrder
   rejectedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrder
+  pipelineSnapshot?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -763,6 +799,7 @@ export type LeaveRequestMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  receivedAt?: Prisma.SortOrder
   rejectedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrder
@@ -789,6 +826,7 @@ export type LeaveRequestMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
+  receivedAt?: Prisma.SortOrder
   rejectedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrder
@@ -1173,10 +1211,12 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
@@ -1206,11 +1246,13 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1265,11 +1307,13 @@ export type LeaveRequestScalarWhereInput = {
   status?: Prisma.EnumLeaveRequestStatusFilter<"LeaveRequest"> | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   approvedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
+  receivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   rejectedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -1286,10 +1330,12 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1320,11 +1366,13 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
@@ -1354,10 +1402,12 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1388,10 +1438,12 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1454,10 +1506,12 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1487,11 +1541,13 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1538,10 +1594,12 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1571,11 +1629,13 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1622,10 +1682,12 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1655,11 +1717,13 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1706,10 +1770,12 @@ export type LeaveRequestCreateWithoutDaysInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1740,11 +1806,13 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1780,10 +1848,12 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -1814,11 +1884,13 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1838,10 +1910,12 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -1872,11 +1946,13 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1912,10 +1988,12 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -1946,11 +2024,13 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1970,10 +2050,12 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2004,11 +2086,13 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2044,10 +2128,12 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2078,11 +2164,13 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2102,10 +2190,12 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2136,11 +2226,13 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2176,10 +2268,12 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2210,11 +2304,13 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2234,10 +2330,12 @@ export type LeaveRequestCreateWithoutContractInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
@@ -2267,11 +2365,13 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2322,11 +2422,13 @@ export type LeaveRequestCreateManyOrganizationInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2343,10 +2445,12 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2376,11 +2480,13 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2405,11 +2511,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2431,11 +2539,13 @@ export type LeaveRequestCreateManyCreatedByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2456,10 +2566,12 @@ export type LeaveRequestCreateManyFinalDecisionByInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2476,10 +2588,12 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2510,11 +2624,13 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
@@ -2539,11 +2655,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2559,10 +2677,12 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2593,10 +2713,12 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2622,10 +2744,12 @@ export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2646,11 +2770,13 @@ export type LeaveRequestCreateManyEmployeeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2667,10 +2793,12 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2700,11 +2828,13 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2729,11 +2859,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2754,11 +2886,13 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2775,10 +2909,12 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2808,11 +2944,13 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2837,11 +2975,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2862,11 +3002,13 @@ export type LeaveRequestCreateManyLeaveBalanceInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2883,10 +3025,12 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -2916,11 +3060,13 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2945,11 +3091,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2970,11 +3118,13 @@ export type LeaveRequestCreateManyContractInput = {
   status?: $Enums.LeaveRequestStatus
   submittedAt?: Date | string | null
   approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
   rejectedAt?: Date | string | null
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2991,10 +3141,12 @@ export type LeaveRequestUpdateWithoutContractInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
@@ -3024,11 +3176,13 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3053,11 +3207,13 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
   status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3137,11 +3293,13 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   status?: boolean
   submittedAt?: boolean
   approvedAt?: boolean
+  receivedAt?: boolean
   rejectedAt?: boolean
   cancelledAt?: boolean
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  pipelineSnapshot?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3175,11 +3333,13 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   status?: boolean
   submittedAt?: boolean
   approvedAt?: boolean
+  receivedAt?: boolean
   rejectedAt?: boolean
   cancelledAt?: boolean
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  pipelineSnapshot?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3208,11 +3368,13 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   status?: boolean
   submittedAt?: boolean
   approvedAt?: boolean
+  receivedAt?: boolean
   rejectedAt?: boolean
   cancelledAt?: boolean
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  pipelineSnapshot?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3241,17 +3403,19 @@ export type LeaveRequestSelectScalar = {
   status?: boolean
   submittedAt?: boolean
   approvedAt?: boolean
+  receivedAt?: boolean
   rejectedAt?: boolean
   cancelledAt?: boolean
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  pipelineSnapshot?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
+export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
 export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -3316,11 +3480,19 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     status: $Enums.LeaveRequestStatus
     submittedAt: Date | null
     approvedAt: Date | null
+    /**
+     * When ACKNOWLEDGE pipelines reach terminal RECEIVED.
+     */
+    receivedAt: Date | null
     rejectedAt: Date | null
     cancelledAt: Date | null
     withdrawnAt: Date | null
     finalDecisionByUserId: string | null
     finalDecisionComment: string | null
+    /**
+     * Frozen category pipeline (version 1 JSON) from submit-time policy.
+     */
+    pipelineSnapshot: runtime.JsonValue | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -3773,11 +3945,13 @@ export interface LeaveRequestFieldRefs {
   readonly status: Prisma.FieldRef<"LeaveRequest", 'LeaveRequestStatus'>
   readonly submittedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly approvedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
+  readonly receivedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly rejectedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly withdrawnAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly finalDecisionByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly finalDecisionComment: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly pipelineSnapshot: Prisma.FieldRef<"LeaveRequest", 'Json'>
   readonly createdByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>

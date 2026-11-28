@@ -15,6 +15,10 @@ export const appConfig = {
   /** Default browser metadata description */
   description:
     "Modular enterprise platform for human resources, payroll, and operations.",
+  /** Sidebar version label (keep in sync with package.json). */
+  version: "0.7.6",
+  /** Copyright holder shown in sidebar footer. */
+  copyrightHolder: "Devon Dumas",
 } as const;
 
 export type AppConfig = typeof appConfig;

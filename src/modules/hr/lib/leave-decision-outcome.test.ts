@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isLeaveAwaitingApprovalDecision,
   isLeaveAwaitingDecision,
+  isLeaveTerminalSuccessStatus,
   resolveLeaveDecisionOutcome,
 } from "@/src/modules/hr/lib/leave-decision-outcome";
 
@@ -136,5 +137,12 @@ describe("isLeaveAwaitingDecision", () => {
       false,
     );
     expect(isLeaveAwaitingApprovalDecision("PENDING_APPROVAL")).toBe(true);
+  });
+
+  it("treats APPROVED and RECEIVED as terminal success", () => {
+    expect(isLeaveTerminalSuccessStatus("APPROVED")).toBe(true);
+    expect(isLeaveTerminalSuccessStatus("RECEIVED")).toBe(true);
+    expect(isLeaveTerminalSuccessStatus("REJECTED")).toBe(false);
+    expect(isLeaveAwaitingDecision("RECEIVED")).toBe(false);
   });
 });

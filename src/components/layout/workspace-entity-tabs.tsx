@@ -1,0 +1,130 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { StickyEntityContext } from "@/src/components/layout/sticky-entity-context";
+import { UI_MOTION } from "@/src/config/ui-typography";
+
+export type WorkspaceEntityTabLink = {
+  id: string;
+  href: string;
+  label: string;
+  current: boolean;
+};
+
+export type WorkspaceEntityMoreItem = {
+  id: string;
+  href: string;
+  label: string;
+  current?: boolean;
+};
+
+type WorkspaceEntityTabsProps = {
+  tabs: WorkspaceEntityTabLink[];
+  /** Secondary destinations (JD, appraisals, …) — More overflow. */
+  moreItems?: WorkspaceEntityMoreItem[];
+  ariaLabel: string;
+  /** Sticky strip under the app header while scrolling long bodies. */
+  sticky?: boolean;
+  trailing?: ReactNode;
+  className?: string;
+};
+
+/**
+ * Shared entity / ESS workspace tab strip — underline tabs + optional More
+ * overflow (frost DropdownMenu). Used by HR employee chrome and `/me`.
+ */
+export function WorkspaceEntityTabs({
+  tabs,
+  moreItems = [],
+  ariaLabel,
+  sticky = false,
+  trailing,
+  className,
+}: WorkspaceEntityTabsProps) {
+  const moreActive = moreItems.some((item) => item.current);
+  const visibleMore = moreItems.filter((item) => item.href);
+
+  const nav = (
+    <nav
+      aria-label={ariaLabel}
+      className={cn(
+        "flex w-full flex-wrap items-center gap-1",
+        !sticky && "border-b border-border/70 pb-3",
+        className,
+      )}
+    >
+      {tabs.map((tab) => (
+        <Link
+          key={tab.id}
+          href={tab.href}
+          aria-current={tab.current ? "page" : undefined}
+          className={cn(
+            "rounded-md px-2.5 py-1.5 text-sm font-medium",
+            UI_MOTION.control,
+            tab.current ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
+          )}
+        >
+          {tab.label}
+        </Link>
+      ))}
+
+      {visibleMore.length > 0 ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="More sections"
+                aria-current={moreActive ? "true" : undefined}
+                className={cn(
+                  "h-auto gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium",
+                  UI_MOTION.control,
+                  moreActive ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
+                )}
+              />
+            }
+          >
+            More
+            <ChevronDown className="size-3.5 opacity-70" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-44 rounded-none">
+            {visibleMore.map((item) => (
+              <DropdownMenuItem
+                key={item.id}
+                nativeButton={false}
+                render={<Link href={item.href} />}
+                className={cn(
+                  "rounded-none",
+                  item.current && "bg-muted font-medium",
+                )}
+              >
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+
+      {trailing}
+    </nav>
+  );
+
+  if (!sticky) {
+    return nav;
+  }
+
+  return <StickyEntityContext>{nav}</StickyEntityContext>;
+}

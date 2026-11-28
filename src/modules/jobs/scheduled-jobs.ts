@@ -1,4 +1,6 @@
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
+import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
+import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
@@ -8,6 +10,8 @@ import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/s
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
 import { notifyVacationForfeitureReminders } from "@/src/modules/hr/services/notify-vacation-forfeiture";
+import { postLeaveAccruals } from "@/src/modules/hr/services/post-leave-accruals";
+import { postLeaveCarryForwards } from "@/src/modules/hr/services/post-leave-carry-forward";
 import {
   archiveExpiredStoredFileRetention,
   purgeArchivedStoredFileBinaries,
@@ -78,8 +82,24 @@ const jobs: ScheduledJob[] = [
     run: () => notifyVacationForfeitureReminders(),
   },
   {
+    name: "leave-accruals",
+    run: () => postLeaveAccruals(),
+  },
+  {
+    name: "leave-carry-forward",
+    run: () => postLeaveCarryForwards(),
+  },
+  {
     name: "lifecycle-task-reminders",
     run: () => notifyLifecycleTaskReminders(),
+  },
+  {
+    name: "asset-loan-overdue-reminders",
+    run: () => notifyAssetLoanOverdueReminders(),
+  },
+  {
+    name: "asset-warranty-expiry-reminders",
+    run: () => notifyAssetWarrantyExpiryReminders(),
   },
   {
     name: "correspondence-retention-archive",

@@ -52,6 +52,11 @@ import {
   isPayRunPosted,
 } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
+  batchStatusCountsAsDisburseSent,
+  decidePayRunClose,
+} from "@/src/modules/payroll/lib/pay-run-close-policy";
+import { summarizePayslipDelivery } from "@/src/modules/payroll/lib/payslip-release";
+import {
   notifyPayRunApproved,
   notifyPayRunPosted,
   notifyPayRunReadyForReview,
@@ -63,6 +68,7 @@ import {
   rebuildDraftPayslipFromLineItems,
 } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
 import { releasePayRunPayslipsCore } from "@/src/modules/payroll/services/release-pay-run-payslips";
+import { retryPayRunPayslipEmailDeliveryCore } from "@/src/modules/payroll/services/retry-payslip-email-delivery";
 import {
   loadPayrollOrganizationName,
   planCorrectionDeltaForEmployee,
@@ -72,6 +78,18 @@ import {
   formatBlockedEmployees,
 } from "@/src/modules/payroll/lib/pay-run-readiness-gate";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
+import {
+  ADDITIONAL_DEDUCTION_LABEL,
+  ADDITIONAL_DEDUCTION_NOTES,
+  DRAFT_VARIABLE_EARNING_LABELS,
+  PERIOD_SALARY_OVERRIDE_LABEL,
+  PERIOD_SALARY_OVERRIDE_NOTES,
+  isDraftAdditionalDeductionLine,
+  isDraftPeriodSalaryOverrideLine,
+  isDraftVariableEarningCode,
+  parseDraftAdjustmentFieldName,
+  periodSalaryOverrideDelta,
+} from "@/src/modules/payroll/lib/pay-run-draft-adjustments";
 
 export type PayRunFormState = {
   status: "idle" | "error" | "success";
@@ -190,6 +208,7 @@ function revalidatePayRunPaths(payRunId: string) {
   revalidatePath("/payroll");
   revalidatePath("/payroll/runs");
   revalidatePath(`/payroll/runs/${payRunId}`);
+  revalidatePath(`/payroll/runs/${payRunId}/payslips`);
   revalidatePath(`/payroll/runs/${payRunId}/print`);
   revalidatePath("/me");
 }
@@ -1452,6 +1471,355 @@ export async function addPayrollLineItem(
   return { status: "success", message: successMessage };
 }
 
+/**
+ * Upsert draft Adjustments grid amounts (period salary override, OT / bonus /
+ * commission, additional deduction) across included draft payslips without
+ * recalculating. Caller should Calculate all afterward.
+ *
+ * Salary is period-only: stored as OTHER_EARNING delta vs payslip.baseSalary.
+ * Additional deduction maps to OTHER_DEDUCTION. Contract master is unchanged.
+ */
+export async function saveBulkVariableEarnings(
+  _previousState: PayRunFormState,
+  formData: FormData,
+): Promise<PayRunFormState> {
+  const actor = await requireActor("payroll.manage");
+
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const payRunId = textValue(formData, "payRunId");
+  if (!payRunId) {
+    return { status: "error", message: "Pay run is required." };
+  }
+
+  const organization = await resolvePayrollOrganization({
+    actorUserId: actor.actor.userId,
+  });
+
+  const payRun = await prisma.payRun.findFirst({
+    where: { id: payRunId, organizationId: organization.id },
+    include: {
+      payslips: {
+        where: { status: "DRAFT" },
+        select: {
+          id: true,
+          employeeId: true,
+          employeeName: true,
+          baseSalary: true,
+          lineItems: {
+            where: {
+              OR: [
+                {
+                  code: {
+                    in: ["OVERTIME", "BONUS", "COMMISSION"],
+                  },
+                },
+                {
+                  code: "OTHER_EARNING",
+                  label: PERIOD_SALARY_OVERRIDE_LABEL,
+                },
+                {
+                  code: "OTHER_DEDUCTION",
+                  label: ADDITIONAL_DEDUCTION_LABEL,
+                },
+              ],
+            },
+            select: {
+              id: true,
+              code: true,
+              label: true,
+              notes: true,
+              amount: true,
+              lineType: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!payRun || !isPayRunEditable(payRun.status)) {
+    return {
+      status: "error",
+      message:
+        payRun?.status === "APPROVED"
+          ? "This paysheet is approved. Calculate all employees to unlock before editing adjustments."
+          : "Adjustments can only be edited on a draft pay run.",
+    };
+  }
+
+  if (payRun.runKind !== "REGULAR") {
+    return {
+      status: "error",
+      message:
+        "Bulk adjustments are for regular pay runs. Use per-payslip line items on correction / off-cycle runs.",
+    };
+  }
+
+  const payslipById = new Map(payRun.payslips.map((slip) => [slip.id, slip]));
+  type Change = {
+    payslipId: string;
+    employeeName: string;
+    gridCode: string;
+    lineType: "EARNING" | "DEDUCTION";
+    code: "OVERTIME" | "BONUS" | "COMMISSION" | "OTHER_EARNING" | "OTHER_DEDUCTION";
+    label: string;
+    notes: string | null;
+    isTaxable: boolean;
+    amount: number | null;
+    existingId: string | null;
+  };
+  const changes: Change[] = [];
+
+  for (const [key, rawValue] of formData.entries()) {
+    if (typeof rawValue !== "string") continue;
+    const parsed = parseDraftAdjustmentFieldName(key);
+    if (!parsed) continue;
+
+    const { code: gridCode, payslipId } = parsed;
+    const slip = payslipById.get(payslipId);
+    if (!slip) continue;
+
+    const trimmed = rawValue.trim();
+    const contractBase = Math.round(Number(slip.baseSalary.toString()) * 100) / 100;
+
+    if (gridCode === "SALARY") {
+      let desired: number | null = null;
+      if (trimmed !== "") {
+        const parsedAmount = Number(trimmed);
+        if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+          return {
+            status: "error",
+            message: `Invalid period salary for ${slip.employeeName}.`,
+          };
+        }
+        desired = Math.round(parsedAmount * 100) / 100;
+      }
+
+      const amount = periodSalaryOverrideDelta(contractBase, desired);
+      const existing =
+        slip.lineItems.find((line) => isDraftPeriodSalaryOverrideLine(line)) ??
+        null;
+      const existingAmount = existing
+        ? Math.round(Number(existing.amount.toString()) * 100) / 100
+        : null;
+
+      if (amount == null && !existing) continue;
+      if (
+        amount != null &&
+        existing &&
+        existingAmount != null &&
+        amount === existingAmount
+      ) {
+        continue;
+      }
+
+      changes.push({
+        payslipId: slip.id,
+        employeeName: slip.employeeName,
+        gridCode,
+        lineType: "EARNING",
+        code: "OTHER_EARNING",
+        label: PERIOD_SALARY_OVERRIDE_LABEL,
+        notes: PERIOD_SALARY_OVERRIDE_NOTES,
+        isTaxable: true,
+        amount,
+        existingId: existing?.id ?? null,
+      });
+      continue;
+    }
+
+    if (gridCode === "ADDITIONAL_DEDUCTION") {
+      let amount: number | null = null;
+      if (trimmed !== "") {
+        const parsedAmount = Number(trimmed);
+        if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+          return {
+            status: "error",
+            message: `Invalid additional deduction for ${slip.employeeName}.`,
+          };
+        }
+        amount = Math.round(parsedAmount * 100) / 100;
+        if (amount === 0) amount = null;
+      }
+
+      const existing =
+        slip.lineItems.find((line) => isDraftAdditionalDeductionLine(line)) ??
+        null;
+      const existingAmount = existing
+        ? Math.round(Number(existing.amount.toString()) * 100) / 100
+        : null;
+
+      if (amount == null && !existing) continue;
+      if (
+        amount != null &&
+        existing &&
+        existingAmount != null &&
+        amount === existingAmount
+      ) {
+        continue;
+      }
+
+      changes.push({
+        payslipId: slip.id,
+        employeeName: slip.employeeName,
+        gridCode,
+        lineType: "DEDUCTION",
+        code: "OTHER_DEDUCTION",
+        label: ADDITIONAL_DEDUCTION_LABEL,
+        notes: ADDITIONAL_DEDUCTION_NOTES,
+        isTaxable: false,
+        amount,
+        existingId: existing?.id ?? null,
+      });
+      continue;
+    }
+
+    if (!isDraftVariableEarningCode(gridCode)) continue;
+
+    let amount: number | null = null;
+    if (trimmed !== "") {
+      const parsedAmount = Number(trimmed);
+      if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+        return {
+          status: "error",
+          message: `Invalid ${DRAFT_VARIABLE_EARNING_LABELS[gridCode].toLowerCase()} amount for ${slip.employeeName}.`,
+        };
+      }
+      amount = Math.round(parsedAmount * 100) / 100;
+      if (amount === 0) amount = null;
+    }
+
+    const existing = slip.lineItems.find((line) => line.code === gridCode);
+    const existingAmount = existing
+      ? Math.round(Number(existing.amount.toString()) * 100) / 100
+      : null;
+
+    if (amount == null && !existing) continue;
+    if (
+      amount != null &&
+      existing &&
+      existingAmount != null &&
+      amount === existingAmount
+    ) {
+      continue;
+    }
+
+    changes.push({
+      payslipId: slip.id,
+      employeeName: slip.employeeName,
+      gridCode,
+      lineType: "EARNING",
+      code: gridCode,
+      label: DRAFT_VARIABLE_EARNING_LABELS[gridCode],
+      notes: null,
+      isTaxable: true,
+      amount,
+      existingId: existing?.id ?? null,
+    });
+  }
+
+  if (changes.length === 0) {
+    return {
+      status: "success",
+      message: "No adjustment changes to save.",
+    };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      for (const change of changes) {
+        if (change.amount == null) {
+          if (change.existingId) {
+            await tx.payrollLineItem.delete({
+              where: { id: change.existingId },
+            });
+          }
+          continue;
+        }
+
+        if (change.existingId) {
+          await tx.payrollLineItem.update({
+            where: { id: change.existingId },
+            data: {
+              amount: new Prisma.Decimal(change.amount),
+              label: change.label,
+              notes: change.notes,
+              isTaxable: change.isTaxable,
+              lineType: change.lineType,
+              code: change.code,
+            },
+          });
+        } else {
+          await tx.payrollLineItem.create({
+            data: {
+              organizationId: payRun.organizationId,
+              payRunId: payRun.id,
+              payslipId: change.payslipId,
+              employeeId:
+                payslipById.get(change.payslipId)?.employeeId ?? "",
+              lineType: change.lineType,
+              code: change.code,
+              label: change.label,
+              amount: new Prisma.Decimal(change.amount),
+              isTaxable: change.isTaxable,
+              notes: change.notes,
+              createdById: actor.actor.userId,
+            },
+          });
+        }
+      }
+
+      await tx.auditEvent.create({
+        data: {
+          userId: actor.actor.userId,
+          moduleKey: "payroll",
+          action: "UPDATE",
+          entityType: "PayRun",
+          entityId: payRun.id,
+          description: `Updated draft adjustments (${changes.length} change${
+            changes.length === 1 ? "" : "s"
+          }) on draft pay run ${payRun.runNumber}. Calculate all to apply.`,
+          newValues: {
+            payRunId: payRun.id,
+            changeCount: changes.length,
+            changes: changes.map((change) => ({
+              payslipId: change.payslipId,
+              gridCode: change.gridCode,
+              code: change.code,
+              amount: change.amount,
+            })),
+          },
+          ipAddress: metadata.ipAddress,
+          userAgent: metadata.userAgent,
+          clientHostName: metadata.clientHostName,
+        },
+      });
+    });
+  } catch (error) {
+    console.error("saveBulkVariableEarnings failed:", error);
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Could not save adjustments.",
+    };
+  }
+
+  revalidatePayRunPaths(payRun.id);
+  return {
+    status: "success",
+    message: `Saved ${changes.length} adjustment change${
+      changes.length === 1 ? "" : "s"
+    }. Calculate all to apply to payslips.`,
+  };
+}
+
 export async function deletePayrollLineItem(
   _previousState: PayRunFormState,
   formData: FormData,
@@ -2176,6 +2544,7 @@ export async function closePayRun(
   }
 
   const payRunId = textValue(formData, "payRunId");
+  const closeWaiveReason = nullableText(formData, "closeWaiveReason");
 
   if (!payRunId) {
     return { status: "error", message: "Pay run is required." };
@@ -2187,7 +2556,20 @@ export async function closePayRun(
 
   const payRun = await prisma.payRun.findUnique({
     where: { id: payRunId, organizationId: organization.id },
-    select: { id: true, runNumber: true, status: true },
+    select: {
+      id: true,
+      runNumber: true,
+      status: true,
+      payrollPayments: { select: { id: true }, take: 1 },
+      achPaymentBatches: { select: { status: true } },
+      payslips: {
+        select: {
+          status: true,
+          releasedAt: true,
+          emailDeliveryStatus: true,
+        },
+      },
+    },
   });
 
   if (!payRun) {
@@ -2201,7 +2583,34 @@ export async function closePayRun(
     };
   }
 
+  const releaseSummary = summarizePayslipDelivery(payRun.payslips);
+  const disburseSentOrReconciled = payRun.achPaymentBatches.some((batch) =>
+    batchStatusCountsAsDisburseSent(batch.status),
+  );
+  const closeDecision = decidePayRunClose(
+    {
+      status: payRun.status,
+      paymentPrepared: payRun.payrollPayments.length > 0,
+      disburseSentOrReconciled,
+      postedPayslipCount: releaseSummary.postedCount,
+      unreleasedCount: releaseSummary.unreleasedCount,
+      releasePendingCount: releaseSummary.pendingCount,
+    },
+    closeWaiveReason,
+  );
+
+  if (!closeDecision.ok) {
+    return {
+      status: "error",
+      message: closeDecision.message,
+      fieldErrors: closeDecision.fieldErrors,
+    };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
+  const waivedGates = closeDecision.waived
+    ? closeDecision.gates.filter((gate) => !gate.satisfied).map((gate) => gate.id)
+    : [];
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -2221,9 +2630,20 @@ export async function closePayRun(
           action: "UPDATE",
           entityType: "PayRun",
           entityId: payRun.id,
-          description: `Closed pay run ${payRun.runNumber}. No further payment or reopen without a new run.`,
+          description: closeDecision.waived
+            ? `Closed pay run ${payRun.runNumber} with waive (${waivedGates.join(", ")}): ${closeWaiveReason}`
+            : `Closed pay run ${payRun.runNumber}. Close gates satisfied. No further payment or reopen without a new run.`,
           oldValues: { status: payRun.status },
-          newValues: { status: "CLOSED" },
+          newValues: {
+            status: "CLOSED",
+            closeWaived: closeDecision.waived,
+            closeWaiveReason: closeDecision.waived ? closeWaiveReason : null,
+            waivedGates: closeDecision.waived ? waivedGates : [],
+            closeGates: closeDecision.gates.map((gate) => ({
+              id: gate.id,
+              satisfied: gate.satisfied,
+            })),
+          },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
           clientHostName: metadata.clientHostName,
@@ -2239,7 +2659,12 @@ export async function closePayRun(
   }
 
   revalidatePayRunPaths(payRun.id);
-  return { status: "success", message: "Pay run closed." };
+  return {
+    status: "success",
+    message: closeDecision.waived
+      ? "Pay run closed with audited waive."
+      : "Pay run closed.",
+  };
 }
 
 export async function releasePayRunPayslips(
@@ -2307,6 +2732,75 @@ export async function emailPostedPayslips(
   formData: FormData,
 ): Promise<PayRunFormState> {
   return releasePayRunPayslips(previousState, formData);
+}
+
+/**
+ * Re-queue failed / skipped payslip emails through the SMTP queue.
+ * Does not mark slips as sent — only the queue processor can.
+ */
+export async function retryPayRunPayslipEmailDelivery(
+  _previousState: PayRunFormState,
+  formData: FormData,
+): Promise<PayRunFormState> {
+  const actor = await requireActor("payroll.manage");
+
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const payRunId = textValue(formData, "payRunId");
+  const payslipId = nullableText(formData, "payslipId");
+
+  if (!payRunId) {
+    return { status: "error", message: "Pay run is required." };
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  try {
+    const result = await retryPayRunPayslipEmailDeliveryCore({
+      payRunId,
+      actorUserId: actor.actor.userId,
+      metadata,
+      payslipId,
+      processQueue: true,
+    });
+
+    if (result.retried === 0 && result.queuedNew === 0) {
+      return {
+        status: "error",
+        message: payslipId
+          ? "Nothing to retry for this payslip (needs failed or skipped email delivery, and an address when skipped)."
+          : "No failed or skippable payslip emails to retry on this run.",
+      };
+    }
+
+    revalidatePayRunPaths(payRunId);
+    revalidatePath("/reports/payroll/payslip-delivery");
+    revalidatePath("/administration/notifications/email");
+
+    const queued = result.retried + result.queuedNew;
+    const sentNote =
+      result.queue.sent > 0
+        ? ` ${result.queue.sent} sent via SMTP.`
+        : result.queue.failed > 0
+          ? ` Queue still reporting ${result.queue.failed} failure${result.queue.failed === 1 ? "" : "s"} — check SMTP.`
+          : " Queued for SMTP; status stays pending until delivery succeeds.";
+
+    return {
+      status: "success",
+      message: `Re-queued ${queued} payslip email${queued === 1 ? "" : "s"}.${sentNote}`,
+    };
+  } catch (error) {
+    console.error("retryPayRunPayslipEmailDelivery failed:", error);
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Could not retry payslip email delivery.",
+    };
+  }
 }
 
 export async function deleteDraftPayRun(

@@ -7,6 +7,13 @@ import { PerformanceAppraisalStatus, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  canAcknowledgePerformanceAppraisal,
+  canCancelPerformanceAppraisal,
+  canCompletePerformanceAppraisal,
+  canReviewPerformanceAppraisal,
+  canSubmitPerformanceAppraisal,
+} from "@/src/modules/hr/lib/appraisal-acl";
 
 export type PerformanceAppraisalRatingState = {
   status: "idle" | "error" | "conflict";
@@ -86,6 +93,8 @@ function revalidateAppraisal(employeeId: string, appraisalId: string) {
   );
 
   revalidatePath(`/people/employees/${employeeId}`);
+  revalidatePath("/me/appraisals");
+  revalidatePath(`/me/appraisals/${appraisalId}`);
 }
 
 export async function savePerformanceAppraisalRatings(
@@ -377,9 +386,24 @@ async function transitionAppraisal(
       | "employeeAcknowledgedAt"
       | "completedAt";
     requireAllFinalRatings?: boolean;
+    authorize: (input: {
+      actor: {
+        userId: string;
+        employeeId: string | null;
+        can: (...permissions: string[]) => boolean;
+      };
+      appraisalEmployeeId: string;
+      status: string;
+    }) => boolean;
+    /** Prefer ESS redirect when the actor is the subject employee. */
+    selfServiceRedirect?: boolean;
   },
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
+  // Submit/ack accept ESS or HR; review/complete/cancel stay people.manage.
+  const actor = await requireActor(
+    "people.manage",
+    "people.profile.view_own",
+  );
   if (!actor.ok) {
     throw new Error(actor.message);
   }
@@ -415,7 +439,19 @@ async function transitionAppraisal(
   }
 
   if (
+    !options.authorize({
+      actor: actor.actor,
+      appraisalEmployeeId: employeeId,
+      status: appraisal.status,
+    })
+  ) {
+    throw new Error("You do not have permission to perform this action.");
+  }
+
+  // Final ratings are an HR/supervisor concern — only enforce when HR submits.
+  if (
     options.requireAllFinalRatings &&
+    actor.actor.can("people.manage") &&
     appraisal.criteria.some((criterion) => criterion.finalRating === null)
   ) {
     return;
@@ -491,16 +527,19 @@ async function transitionAppraisal(
       actorUserId: userId,
     });
   }
+
+  if (
+    options.selfServiceRedirect &&
+    actor.actor.employeeId === employeeId &&
+    !actor.actor.can("people.manage")
+  ) {
+    redirect(`/me/appraisals/${appraisalId}`);
+  }
 }
 
 export async function submitPerformanceAppraisal(
   formData: FormData,
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
-  if (!actor.ok) {
-    throw new Error(actor.message);
-  }
-
   await transitionAppraisal(formData, {
     allowedStatuses: [
       PerformanceAppraisalStatus.DRAFT,
@@ -509,65 +548,53 @@ export async function submitPerformanceAppraisal(
     nextStatus: PerformanceAppraisalStatus.SUBMITTED,
     action: "SUBMIT",
     requireAllFinalRatings: true,
+    authorize: canSubmitPerformanceAppraisal,
+    selfServiceRedirect: true,
   });
 }
 
 export async function reviewPerformanceAppraisal(
   formData: FormData,
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
-  if (!actor.ok) {
-    throw new Error(actor.message);
-  }
-
   await transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.SUBMITTED],
     nextStatus: PerformanceAppraisalStatus.SUPERVISOR_REVIEWED,
     action: "REVIEW",
     timestampField: "supervisorReviewedAt",
+    authorize: ({ actor, status }) =>
+      canReviewPerformanceAppraisal({ actor, status }),
   });
 }
 
 export async function acknowledgePerformanceAppraisal(
   formData: FormData,
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
-  if (!actor.ok) {
-    throw new Error(actor.message);
-  }
-
   await transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.SUPERVISOR_REVIEWED],
     nextStatus: PerformanceAppraisalStatus.EMPLOYEE_ACKNOWLEDGED,
     action: "ACKNOWLEDGE",
     timestampField: "employeeAcknowledgedAt",
+    authorize: canAcknowledgePerformanceAppraisal,
+    selfServiceRedirect: true,
   });
 }
 
 export async function completePerformanceAppraisal(
   formData: FormData,
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
-  if (!actor.ok) {
-    throw new Error(actor.message);
-  }
-
   await transitionAppraisal(formData, {
     allowedStatuses: [PerformanceAppraisalStatus.EMPLOYEE_ACKNOWLEDGED],
     nextStatus: PerformanceAppraisalStatus.COMPLETED,
     action: "COMPLETE",
     timestampField: "completedAt",
+    authorize: ({ actor, status }) =>
+      canCompletePerformanceAppraisal({ actor, status }),
   });
 }
 
 export async function cancelPerformanceAppraisal(
   formData: FormData,
 ): Promise<void> {
-  const actor = await requireActor("people.manage");
-  if (!actor.ok) {
-    throw new Error(actor.message);
-  }
-
   await transitionAppraisal(formData, {
     allowedStatuses: [
       PerformanceAppraisalStatus.DRAFT,
@@ -576,5 +603,7 @@ export async function cancelPerformanceAppraisal(
     ],
     nextStatus: PerformanceAppraisalStatus.CANCELLED,
     action: "CANCEL",
+    authorize: ({ actor, status }) =>
+      canCancelPerformanceAppraisal({ actor, status }),
   });
 }

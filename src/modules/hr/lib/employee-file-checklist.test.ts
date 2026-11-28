@@ -244,8 +244,9 @@ describe("summarizeChecklistCompleteness", () => {
     });
 
     const summary = summarizeChecklistCompleteness(items);
-    expect(summary.totalCount).toBe(5);
-    expect(summary.completeCount).toBe(5);
+    // Default pack: marriage is optional and excluded from required counts.
+    expect(summary.totalCount).toBe(4);
+    expect(summary.completeCount).toBe(4);
     expect(summary.percentComplete).toBe(100);
     expect(summary.isComplete).toBe(true);
     expect(summary.missingLabels).toEqual([]);
@@ -273,6 +274,56 @@ describe("summarizeChecklistCompleteness", () => {
     expect(summary.completeCount).toBe(0);
     expect(summary.percentComplete).toBe(0);
     expect(summary.missingLabels).toContain("Signed Assumption of Duty forms");
+  });
+
+  it("drives required counts from pack slots (variance)", () => {
+    const items = resolveEmployeeFileChecklist({
+      overrides: [],
+      qualifications: [],
+      credentials: [
+        {
+          id: "id1",
+          name: "Passport",
+          hasAttachment: true,
+          employeeVisible: true,
+        },
+      ],
+      correspondences: [],
+      packItems: [
+        {
+          itemType: "COPY_OF_ID",
+          required: true,
+          sortOrder: 10,
+          label: "National ID / passport",
+        },
+        {
+          itemType: "BIRTH_CERTIFICATE",
+          required: true,
+          sortOrder: 20,
+        },
+        {
+          itemType: "ASSUMPTION_OF_DUTY",
+          required: false,
+          sortOrder: 30,
+        },
+      ],
+    });
+
+    expect(items.map((item) => item.itemType)).toEqual([
+      "COPY_OF_ID",
+      "BIRTH_CERTIFICATE",
+      "ASSUMPTION_OF_DUTY",
+    ]);
+    expect(items[0]?.label).toBe("National ID / passport");
+    expect(items.find((item) => item.itemType === "ASSUMPTION_OF_DUTY")?.required).toBe(
+      false,
+    );
+
+    const summary = summarizeChecklistCompleteness(items);
+    expect(summary.totalCount).toBe(2);
+    expect(summary.completeCount).toBe(1);
+    expect(summary.missingLabels).toEqual(["Copy of Birth Certificate"]);
+    expect(summary.isComplete).toBe(false);
   });
 });
 

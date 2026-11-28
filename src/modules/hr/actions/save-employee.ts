@@ -637,6 +637,32 @@ export async function updateEmployee(
     };
   }
 
+  // Present on edit for full employees; omit key when not in form (board, etc.).
+  const leaveWorkflowProfileSubmitted = formData.has("leaveWorkflowProfileId");
+  const leaveWorkflowProfileId = leaveWorkflowProfileSubmitted
+    ? nullableText(formData, "leaveWorkflowProfileId")
+    : undefined;
+
+  if (leaveWorkflowProfileId) {
+    const profile = await prisma.leaveWorkflowProfile.findFirst({
+      where: {
+        id: leaveWorkflowProfileId,
+        organizationId,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    if (!profile) {
+      return {
+        status: "error",
+        message: "Select an active leave workflow profile.",
+        fieldErrors: {
+          leaveWorkflowProfileId: "Select an active leave workflow profile.",
+        },
+      };
+    }
+  }
+
   try {
     const metadata = await getAuditRequestMetadata(formData);
 
@@ -670,6 +696,9 @@ export async function updateEmployee(
           employmentType: validation.values.employmentType,
           hireDate: validation.values.hireDate!,
           terminationDate: validation.values.terminationDate,
+          ...(leaveWorkflowProfileSubmitted
+            ? { leaveWorkflowProfileId: leaveWorkflowProfileId ?? null }
+            : {}),
         },
       });
 
@@ -729,6 +758,7 @@ export async function updateEmployee(
           terminationDate: current.terminationDate,
           departmentId: current.departmentId,
           positionId: current.positionId,
+          leaveWorkflowProfileId: current.leaveWorkflowProfileId,
         },
         newValues: {
           firstName: updated.firstName,
@@ -754,6 +784,7 @@ export async function updateEmployee(
           terminationDate: updated.terminationDate,
           departmentId: updated.departmentId,
           positionId: updated.positionId,
+          leaveWorkflowProfileId: updated.leaveWorkflowProfileId,
           loginEmail,
         },
         ...metadata,

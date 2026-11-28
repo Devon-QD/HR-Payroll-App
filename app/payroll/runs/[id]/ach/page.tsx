@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { AchPreviewView } from "@/src/modules/payroll/components/ach-preview-view";
 import { loadAchPreviewPage } from "@/src/modules/payroll/data/get-ach-preview";
@@ -57,42 +54,26 @@ export default async function AchPreviewPage({ params }: PageProps) {
 
   if (result.status === "not_posted") {
     return (
-      <>
-        <PageHeader
-          title={`ACH export · ${result.runNumber}`}
-          description={`${result.periodName} · ${payRunStatusLabel(result.runStatus)}`}
-          actions={
-            <PageActionsEnd>
-              <Button
-                nativeButton={false}
-                variant="outline"
-                render={<Link href={`/payroll/runs/${result.payRunId}`} />}
-              >
-                Back to pay run
-              </Button>
-            </PageActionsEnd>
-          }
-        />
-        <div
-          role="status"
-          className="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
-        >
-          <p className="font-medium">Post this pay run first</p>
-          <p className="mt-1 text-muted-foreground">
-            ACH preview and file generation are available after the paysheet is
-            posted. This run is still{" "}
-            {payRunStatusLabel(result.runStatus).toLowerCase()}.
-          </p>
-          <p className="mt-3">
-            <Link
-              href={`/payroll/runs/${result.payRunId}`}
-              className="underline underline-offset-2"
-            >
-              Open pay run to post
-            </Link>
-          </p>
-        </div>
-      </>
+      <div
+        role="status"
+        className="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
+      >
+        <p className="font-medium">Post this pay run first</p>
+        <p className="mt-1 text-muted-foreground">
+          ACH preview and file generation are available after the paysheet is
+          posted. This run is still{" "}
+          {payRunStatusLabel(result.runStatus).toLowerCase()}
+          {result.periodName ? ` · ${result.periodName}` : ""}.
+        </p>
+        <p className="mt-3">
+          <Link
+            href={`/payroll/runs/${result.payRunId}`}
+            className="underline underline-offset-2"
+          >
+            Open overview to post
+          </Link>
+        </p>
+      </div>
     );
   }
 

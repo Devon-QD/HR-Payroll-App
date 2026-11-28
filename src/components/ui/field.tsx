@@ -15,24 +15,28 @@ export function FieldLabel({ className, ...props }: FieldLabelProps) {
 type FieldHintProps = {
   children: ReactNode;
   className?: string;
+  id?: string;
 };
 
 /** Muted helper text under a field. */
-export function FieldHint({ children, className }: FieldHintProps) {
+export function FieldHint({ children, className, id }: FieldHintProps) {
   return (
-    <p className={cn("mt-2", UI_TYPOGRAPHY.fieldHint, className)}>{children}</p>
+    <p id={id} className={cn("mt-2", UI_TYPOGRAPHY.fieldHint, className)}>
+      {children}
+    </p>
   );
 }
 
 type FieldErrorProps = {
   children: ReactNode;
   className?: string;
+  id?: string;
 };
 
 /** Field-level validation error. */
-export function FieldError({ children, className }: FieldErrorProps) {
+export function FieldError({ children, className, id }: FieldErrorProps) {
   return (
-    <p className={cn("mt-2", UI_TYPOGRAPHY.fieldError, className)}>
+    <p id={id} className={cn("mt-2", UI_TYPOGRAPHY.fieldError, className)}>
       {children}
     </p>
   );

@@ -1,0 +1,710 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Command } from "cmdk";
+import {
+  Briefcase,
+  CalendarDays,
+  ClipboardList,
+  Clock,
+  FileSignature,
+  LayoutDashboard,
+  Package,
+  Plus,
+  Settings,
+  ShieldAlert,
+  UserRound,
+  Users,
+  Wallet,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+
+import "@/components/ui/nx-icon-badge.css";
+import { cn } from "@/lib/utils";
+import { navigationConfig } from "@/src/config/navigation.config";
+import { filterSettingsGroups } from "@/src/config/settings-nav.config";
+import {
+  readPaletteRecents,
+  recordPaletteRecent,
+  type PaletteRecentItem,
+} from "@/src/lib/command-palette-recents";
+import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import {
+  ASSET_SEARCH_MIN_LENGTH,
+  PAY_RUN_SEARCH_MIN_LENGTH,
+  PEOPLE_SEARCH_MIN_LENGTH,
+} from "@/src/lib/command-palette-search";
+import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-check";
+
+type PaletteCommand = {
+  id: string;
+  label: string;
+  href: string;
+  group: string;
+  keywords?: string;
+  anyOf?: readonly string[];
+  icon: LucideIcon;
+  /** Secondary line (entity meta). */
+  detail?: string;
+};
+
+type PeopleHit = {
+  id: string;
+  employeeNumber: string;
+  firstName: string;
+  lastName: string;
+  preferredName: string | null;
+  department: { name: string } | null;
+  position: { title: string } | null;
+};
+
+type AssetHit = {
+  id: string;
+  assetNumber: string;
+  assetTag: string | null;
+  modelName: string | null;
+  manufacturer: string | null;
+  status: string;
+};
+
+type PayRunHit = {
+  id: string;
+  runNumber: string;
+  status: string;
+  periodName: string;
+  periodKey: string;
+};
+
+const SEARCH_DEBOUNCE_MS = 200;
+const PEOPLE_SEARCH_PERMS = [
+  "people.directory.view",
+  "people.manage",
+  "payroll.view",
+  "payroll.manage",
+] as const;
+const ASSET_SEARCH_PERMS = ["assets.view", "assets.manage"] as const;
+
+const ACTION_COMMANDS: PaletteCommand[] = [
+  {
+    id: "request-leave",
+    label: "Request leave",
+    href: "/me/leave/new",
+    group: "Actions",
+    keywords: "time off vacation",
+    anyOf: ["leave.request"],
+    icon: CalendarDays,
+  },
+  {
+    id: "leave-approvals",
+    label: "Leave awaiting decision",
+    href: "/people/leave#approvals",
+    group: "Actions",
+    keywords: "approve pending",
+    anyOf: ["leave.approve", "leave.manage"],
+    icon: ClipboardList,
+  },
+  {
+    id: "new-employee",
+    label: "Hire employee",
+    href: "/people/employees/new",
+    group: "Actions",
+    keywords: "create person",
+    anyOf: ["people.manage"],
+    icon: Users,
+  },
+  {
+    id: "contracts-expiring",
+    label: "Contracts expiring soon",
+    href: "/contracts?within=90",
+    group: "Actions",
+    keywords: "renew expire",
+    anyOf: ["contracts.view", "contracts.manage"],
+    icon: FileSignature,
+  },
+  {
+    id: "my-profile",
+    label: "My profile",
+    href: "/me",
+    group: "Actions",
+    anyOf: ["people.profile.view_own"],
+    icon: UserRound,
+  },
+  {
+    id: "my-payslips",
+    label: "My payslips",
+    href: "/me/payslips",
+    group: "Actions",
+    anyOf: ["people.profile.view_own"],
+    icon: Wallet,
+  },
+  {
+    id: "new-asset",
+    label: "New asset",
+    href: "/assets/new",
+    group: "Actions",
+    keywords: "create hardware receive register",
+    anyOf: ["assets.manage"],
+    icon: Plus,
+  },
+  {
+    id: "bulk-receive-assets",
+    label: "Bulk receive assets",
+    href: "/assets/receive",
+    group: "Actions",
+    keywords: "intake shipment hardware",
+    anyOf: ["assets.manage"],
+    icon: Package,
+  },
+  {
+    id: "assets-warranty",
+    label: "Assets · warranty within 90 days",
+    href: "/assets?warranty=90",
+    group: "Actions",
+    keywords: "expire coverage filter",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: ShieldAlert,
+  },
+  {
+    id: "assets-in-repair",
+    label: "Assets in repair",
+    href: "/assets?status=IN_REPAIR",
+    group: "Actions",
+    keywords: "fix service hardware",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: Wrench,
+  },
+  {
+    id: "assets-available",
+    label: "Available assets",
+    href: "/assets?status=AVAILABLE",
+    group: "Actions",
+    keywords: "unassigned pool issue",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: Package,
+  },
+  {
+    id: "my-assets",
+    label: "My assets",
+    href: "/me/assets",
+    group: "Actions",
+    keywords: "equipment hardware assigned to me",
+    anyOf: ["people.profile.view_own"],
+    icon: Package,
+  },
+  {
+    id: "find-asset-by-tag",
+    label: "Find asset by tag / number",
+    href: "/assets/by-tag",
+    group: "Actions",
+    keywords: "scan lookup qr barcode",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: Package,
+  },
+  {
+    id: "scan-assign-asset",
+    label: "Scan → assign asset",
+    href: "/assets/by-tag?mode=assign",
+    group: "Actions",
+    keywords: "scan assign qr custody issue transfer",
+    anyOf: ["assets.manage"],
+    icon: Package,
+  },
+  {
+    id: "scan-verify-asset",
+    label: "Scan → verify asset",
+    href: "/assets/by-tag?mode=verify",
+    group: "Actions",
+    keywords: "scan verify cycle count physical audit",
+    anyOf: ["assets.manage"],
+    icon: Package,
+  },
+  {
+    id: "asset-verifications",
+    label: "Asset verification campaigns",
+    href: "/assets/verifications",
+    group: "Actions",
+    keywords: "cycle count physical verification campaign variance",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: Package,
+  },
+];
+
+function iconForHref(href: string): LucideIcon {
+  if (href === "/") return LayoutDashboard;
+  if (href.startsWith("/people")) return Users;
+  if (href.startsWith("/payroll")) return Wallet;
+  if (href.startsWith("/contracts")) return Briefcase;
+  if (href.startsWith("/assets")) return Package;
+  if (href.startsWith("/reports")) return ClipboardList;
+  if (href.startsWith("/settings") || href.startsWith("/administration")) {
+    return Settings;
+  }
+  if (href.startsWith("/me")) return UserRound;
+  return LayoutDashboard;
+}
+
+function personDisplayName(person: PeopleHit): string {
+  return [person.preferredName ?? person.firstName, person.lastName].join(" ");
+}
+
+function assetDisplayLabel(asset: AssetHit): string {
+  const tag = asset.assetTag ? ` · ${asset.assetTag}` : "";
+  return `${asset.assetNumber}${tag}`;
+}
+
+function assetDetail(asset: AssetHit): string {
+  const parts = [
+    asset.manufacturer,
+    asset.modelName,
+    asset.status.replaceAll("_", " ").toLowerCase(),
+  ].filter(Boolean);
+  return parts.join(" · ");
+}
+
+function statusLabel(status: string): string {
+  return status.replaceAll("_", " ").toLowerCase();
+}
+
+export function CommandPalette() {
+  const router = useRouter();
+  const { user, capabilities, canAny } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [recents, setRecents] = useState<PaletteRecentItem[]>([]);
+  const [people, setPeople] = useState<PeopleHit[]>([]);
+  const [assets, setAssets] = useState<AssetHit[]>([]);
+  const [payRuns, setPayRuns] = useState<PayRunHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const requestIdRef = useRef(0);
+
+  const canSearchPeople = canAny(...PEOPLE_SEARCH_PERMS);
+  const canSearchAssets = canAny(...ASSET_SEARCH_PERMS);
+  const canSearchPayRuns = canAny(...PAYROLL_VIEW_CAPABILITIES);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((current) => !current);
+      }
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !user?.id) return;
+    setRecents(readPaletteRecents(user.id));
+    setQuery("");
+    setPeople([]);
+    setAssets([]);
+    setPayRuns([]);
+  }, [open, user?.id]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const trimmed = query.trim();
+    const wantPeople =
+      canSearchPeople && trimmed.length >= PEOPLE_SEARCH_MIN_LENGTH;
+    const wantAssets =
+      canSearchAssets && trimmed.length >= ASSET_SEARCH_MIN_LENGTH;
+    const wantPayRuns =
+      canSearchPayRuns && trimmed.length >= PAY_RUN_SEARCH_MIN_LENGTH;
+
+    if (!wantPeople && !wantAssets && !wantPayRuns) {
+      requestIdRef.current += 1;
+      setPeople([]);
+      setAssets([]);
+      setPayRuns([]);
+      setSearching(false);
+      return;
+    }
+
+    const requestId = ++requestIdRef.current;
+    setSearching(true);
+
+    const timeoutId = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const fetches: Promise<void>[] = [];
+
+          if (wantPeople) {
+            fetches.push(
+              fetch(
+                `/api/people/search?query=${encodeURIComponent(trimmed)}`,
+                { credentials: "same-origin", cache: "no-store" },
+              )
+                .then(async (response) => {
+                  if (!response.ok) return;
+                  const payload = (await response.json()) as {
+                    employees?: PeopleHit[];
+                  };
+                  if (requestId !== requestIdRef.current) return;
+                  setPeople(
+                    Array.isArray(payload.employees) ? payload.employees : [],
+                  );
+                })
+                .catch(() => {
+                  if (requestId === requestIdRef.current) setPeople([]);
+                }),
+            );
+          } else {
+            setPeople([]);
+          }
+
+          if (wantAssets) {
+            fetches.push(
+              fetch(
+                `/api/assets/search?query=${encodeURIComponent(trimmed)}`,
+                { credentials: "same-origin", cache: "no-store" },
+              )
+                .then(async (response) => {
+                  if (!response.ok) return;
+                  const payload = (await response.json()) as {
+                    assets?: AssetHit[];
+                  };
+                  if (requestId !== requestIdRef.current) return;
+                  setAssets(
+                    Array.isArray(payload.assets) ? payload.assets : [],
+                  );
+                })
+                .catch(() => {
+                  if (requestId === requestIdRef.current) setAssets([]);
+                }),
+            );
+          } else {
+            setAssets([]);
+          }
+
+          if (wantPayRuns) {
+            fetches.push(
+              fetch(
+                `/api/payroll/runs/search?query=${encodeURIComponent(trimmed)}`,
+                { credentials: "same-origin", cache: "no-store" },
+              )
+                .then(async (response) => {
+                  if (!response.ok) return;
+                  const payload = (await response.json()) as {
+                    runs?: PayRunHit[];
+                  };
+                  if (requestId !== requestIdRef.current) return;
+                  setPayRuns(Array.isArray(payload.runs) ? payload.runs : []);
+                })
+                .catch(() => {
+                  if (requestId === requestIdRef.current) setPayRuns([]);
+                }),
+            );
+          } else {
+            setPayRuns([]);
+          }
+
+          await Promise.all(fetches);
+        } finally {
+          if (requestId === requestIdRef.current) {
+            setSearching(false);
+          }
+        }
+      })();
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    open,
+    query,
+    canSearchPeople,
+    canSearchAssets,
+    canSearchPayRuns,
+  ]);
+
+  const navCommands = useMemo(() => {
+    const items: PaletteCommand[] = [];
+    for (const section of navigationConfig) {
+      for (const item of section.items) {
+        items.push({
+          id: `nav-${item.href}`,
+          label: item.title,
+          href: item.href,
+          group: "Navigate",
+          anyOf: item.anyOf,
+          icon: item.icon ?? iconForHref(item.href),
+        });
+      }
+    }
+    return items;
+  }, []);
+
+  const settingsCommands = useMemo(() => {
+    const groups = filterSettingsGroups({
+      canAny,
+      isSystemAdmin: capabilities?.isSystemAdmin ?? false,
+    });
+    const items: PaletteCommand[] = [];
+    for (const group of groups) {
+      for (const item of group.items) {
+        items.push({
+          id: `settings-${item.href}`,
+          label: item.label,
+          href: item.href,
+          group: "Settings",
+          keywords: `${group.label} ${item.description}`,
+          anyOf: item.anyOf,
+          icon: item.icon,
+          detail: group.label,
+        });
+      }
+    }
+    return items;
+  }, [canAny, capabilities?.isSystemAdmin]);
+
+  const staticCommands = useMemo(() => {
+    const allowed = (command: PaletteCommand) => {
+      if (!command.anyOf || command.anyOf.length === 0) return true;
+      return canAny(...command.anyOf);
+    };
+    return [...ACTION_COMMANDS, ...navCommands, ...settingsCommands].filter(
+      allowed,
+    );
+  }, [canAny, navCommands, settingsCommands]);
+
+  const recentCommands = useMemo(() => {
+    return recents
+      .filter((item) => {
+        if (!item.anyOf || item.anyOf.length === 0) return true;
+        return canAny(...item.anyOf);
+      })
+      .map(
+        (item): PaletteCommand => ({
+          id: `recent-${item.id}`,
+          label: item.label,
+          href: item.href,
+          group: "Recents",
+          keywords: item.keywords,
+          anyOf: item.anyOf,
+          icon: iconForHref(item.href),
+        }),
+      );
+  }, [recents, canAny]);
+
+  const peopleCommands = useMemo((): PaletteCommand[] => {
+    return people.map((person) => {
+      const name = personDisplayName(person);
+      const detail = [
+        person.employeeNumber,
+        person.position?.title,
+        person.department?.name,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return {
+        id: `person-${person.id}`,
+        label: name,
+        href: `/people/employees/${person.id}`,
+        group: "People",
+        keywords: `${person.employeeNumber} ${person.firstName} ${person.lastName}`,
+        anyOf: [...PEOPLE_SEARCH_PERMS],
+        icon: Users,
+        detail,
+      };
+    });
+  }, [people]);
+
+  const assetCommands = useMemo((): PaletteCommand[] => {
+    return assets.map((asset) => ({
+      id: `asset-${asset.id}`,
+      label: assetDisplayLabel(asset),
+      href: `/assets/${asset.id}`,
+      group: "Assets",
+      keywords: `${asset.assetNumber} ${asset.assetTag ?? ""} ${asset.modelName ?? ""} ${asset.manufacturer ?? ""}`,
+      anyOf: [...ASSET_SEARCH_PERMS],
+      icon: Package,
+      detail: assetDetail(asset),
+    }));
+  }, [assets]);
+
+  const payRunCommands = useMemo((): PaletteCommand[] => {
+    return payRuns.map((run) => ({
+      id: `payrun-${run.id}`,
+      label: run.runNumber,
+      href: `/payroll/runs/${run.id}`,
+      group: "Pay runs",
+      keywords: `${run.periodName} ${run.periodKey} ${run.status}`,
+      anyOf: [...PAYROLL_VIEW_CAPABILITIES],
+      icon: Wallet,
+      detail: `${run.periodName} · ${statusLabel(run.status)}`,
+    }));
+  }, [payRuns]);
+
+  const run = useCallback(
+    (command: PaletteCommand) => {
+      if (user?.id) {
+        const next = recordPaletteRecent(user.id, {
+          id: command.id.replace(/^(recent-|person-|asset-|payrun-)/, ""),
+          label: command.label,
+          href: command.href,
+          anyOf: command.anyOf ? [...command.anyOf] : undefined,
+          keywords: command.keywords,
+        });
+        setRecents(next);
+      }
+      setOpen(false);
+      router.push(command.href);
+    },
+    [router, user?.id],
+  );
+
+  if (!user || !open) {
+    return null;
+  }
+
+  const trimmed = query.trim();
+  const showEntityHint =
+    searching ||
+    (trimmed.length > 0 &&
+      trimmed.length < PEOPLE_SEARCH_MIN_LENGTH &&
+      canSearchPeople);
+
+  const groups = [
+    "Recents",
+    "People",
+    "Assets",
+    "Pay runs",
+    "Actions",
+    "Navigate",
+    "Settings",
+  ] as const;
+
+  const allCommands: PaletteCommand[] = [
+    ...recentCommands,
+    ...peopleCommands,
+    ...assetCommands,
+    ...payRunCommands,
+    ...staticCommands,
+  ];
+
+  // Avoid duplicate hrefs when a Recent also appears in Navigate/Actions.
+  const seenHrefs = new Set<string>();
+  const commandsByGroup = new Map<string, PaletteCommand[]>();
+  for (const command of allCommands) {
+    const key = `${command.group}:${command.href}`;
+    if (seenHrefs.has(key)) continue;
+    // Within Recents vs static, allow same href only once overall when query empty
+    // so Recents stay unique; when searching, entity ids differ from nav.
+    if (
+      command.group !== "People" &&
+      command.group !== "Assets" &&
+      command.group !== "Pay runs" &&
+      seenHrefs.has(`href:${command.href}`)
+    ) {
+      continue;
+    }
+    seenHrefs.add(key);
+    seenHrefs.add(`href:${command.href}`);
+    const list = commandsByGroup.get(command.group) ?? [];
+    list.push(command);
+    commandsByGroup.set(command.group, list);
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-4 pt-[12vh] supports-backdrop-filter:backdrop-blur-xs"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setOpen(false);
+      }}
+    >
+      <Command
+        label="Command palette"
+        shouldFilter
+        // Substring match — cmdk's default fuzzy letter-skipping drowns entity
+        // hits under unrelated Settings rows (e.g. "smith" → "permissions").
+        filter={(value, search) => {
+          const q = search.trim().toLowerCase();
+          if (!q) return 1;
+          return value.toLowerCase().includes(q) ? 1 : 0;
+        }}
+        className={cn(
+          "w-full max-w-xl overflow-hidden rounded-none border border-border bg-popover text-popover-foreground shadow-lg",
+        )}
+      >
+        <Command.Input
+          autoFocus
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Search people, assets, pay runs, settings…"
+          className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground"
+        />
+        <Command.List className="max-h-80 overflow-y-auto p-2">
+          <Command.Empty className="px-3 py-6 text-sm text-muted-foreground">
+            {searching ? "Searching…" : "No matching commands."}
+          </Command.Empty>
+          {showEntityHint && !searching && people.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-muted-foreground">
+              Type at least {PEOPLE_SEARCH_MIN_LENGTH} characters to search
+              people
+              {canSearchAssets
+                ? `; ${ASSET_SEARCH_MIN_LENGTH}+ for assets`
+                : ""}
+              {canSearchPayRuns ? ` or pay runs` : ""}.
+            </p>
+          ) : null}
+          {groups.map((group) => {
+            const items = commandsByGroup.get(group) ?? [];
+            if (items.length === 0) return null;
+            return (
+              <Command.Group
+                key={group}
+                heading={group}
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
+              >
+                {items.map((command) => {
+                  const Icon =
+                    group === "Recents" ? Clock : command.icon;
+                  return (
+                    <Command.Item
+                      key={command.id}
+                      value={`${command.label} ${command.keywords ?? ""} ${command.detail ?? ""} ${command.href}`}
+                      onSelect={() => run(command)}
+                      className="flex cursor-pointer items-center gap-2 rounded-none px-2 py-2 text-sm aria-selected:bg-muted"
+                    >
+                      <span
+                        className="nx-icon-badge size-6 shrink-0"
+                        data-tone="neutral"
+                        aria-hidden
+                      >
+                        <Icon className="size-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
+                        <span className="block truncate">{command.label}</span>
+                        {command.detail ? (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {command.detail}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="ml-auto max-w-[40%] truncate text-xs text-muted-foreground">
+                        {command.href}
+                      </span>
+                    </Command.Item>
+                  );
+                })}
+              </Command.Group>
+            );
+          })}
+        </Command.List>
+        <div className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+          <kbd className="rounded-none border border-border px-1">⌘</kbd>
+          <span className="mx-1">/</span>
+          <kbd className="rounded-none border border-border px-1">Ctrl</kbd>
+          <span className="ml-1">+ K · Esc to close</span>
+        </div>
+      </Command>
+    </div>
+  );
+}

@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BankExportProfileEditor } from "@/src/modules/payroll/components/bank-export-profile-editor";
-import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -33,31 +31,17 @@ export default async function BankExportProfilesSettingsPage() {
     : [];
 
   return (
-    <PageShell size="lg">
-      <PayrollNav />
-      <PageHeader
+    <SettingsSectionChrome
         title="Bank export profiles"
         description="Adapter configuration for payment batches. Seeded GENERIC_CSV / MANUAL_REGISTER profiles are placeholders — do not treat column layouts as official bank ACH formats."
-        backHref="/payroll/settings"
-        backLabel="Payroll settings"
-        actions={
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/payroll/settings" />}
-          >
-            Back to settings
-          </Button>
-        }
-      />
-
+    >
       <section>
         <SectionHeading>Profiles</SectionHeading>
         {profiles.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            No profiles seeded yet. Run the platform seed to create
-            MANUAL_REGISTER and GENERIC_CSV placeholders.
-          </p>
+          <HubEmptyState
+            className="mt-3"
+            message="No profiles seeded yet. Run the platform seed to create MANUAL_REGISTER and GENERIC_CSV placeholders."
+          />
         ) : (
           <div className="mt-2">
             {profiles.map((profile) => (
@@ -80,6 +64,6 @@ export default async function BankExportProfilesSettingsPage() {
           </div>
         )}
       </section>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

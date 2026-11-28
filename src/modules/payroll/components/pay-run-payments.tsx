@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
   Download,
   FileText,
   Landmark,
+  Send,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,13 +15,16 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
 import {
   HubEmptyState,
   HubMetricGrid,
   HubMetricTile,
   HubPanel,
 } from "@/src/components/layout/hub-ui";
+import {
+  OverflowMenu,
+  type OverflowMenuItem,
+} from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   approvePayRunPaymentBatch,
@@ -35,10 +39,18 @@ import {
   resolvePayRunAllocation,
   type PayrollPaymentActionState,
 } from "@/src/modules/payroll/actions/manage-payroll-payments";
+import {
+  PayRunDisburseFlowRail,
+  PayRunDisburseNextStrip,
+} from "@/src/modules/payroll/components/pay-run-disburse-flow";
 import type {
   AchPaymentBatchDetailData,
   PayRunPaymentsPageData,
 } from "@/src/modules/payroll/data/get-payroll-payments";
+import {
+  buildPayRunDisburseFlow,
+  payRunDisburseNextAction,
+} from "@/src/modules/payroll/lib/pay-run-disburse-flow";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 
 const idle: PayrollPaymentActionState = { status: "idle", message: "" };
@@ -76,6 +88,8 @@ function PaymentActionForm({
   action,
   children,
   hidden,
+  formRef,
+  className = "inline-flex",
 }: {
   action: (
     prev: PayrollPaymentActionState,
@@ -83,6 +97,8 @@ function PaymentActionForm({
   ) => Promise<PayrollPaymentActionState>;
   children: React.ReactNode;
   hidden: Record<string, string>;
+  formRef?: React.RefObject<HTMLFormElement | null>;
+  className?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, idle);
 
@@ -95,7 +111,7 @@ function PaymentActionForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="inline-flex">
+    <form ref={formRef} action={formAction} className={className}>
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
@@ -121,8 +137,30 @@ export function PayRunPaymentsView({
   capabilities: PayRunPaymentsCapabilities;
   achError?: string | null;
 }) {
-  const { paymentSummary, flags } = data;
+  const { paymentSummary, flags, disburse } = data;
   const isPosted = isPayRunPosted(data.status);
+  const manualBatchFormRef = useRef<HTMLFormElement>(null);
+  const canManualBatch =
+    isPosted &&
+    paymentSummary.prepared &&
+    capabilities.canCreateBatch &&
+    flags.manualPaymentEnabled;
+
+  const disburseSteps = buildPayRunDisburseFlow({
+    payRunId: data.payRunId,
+    status: data.status,
+    paymentPrepared: paymentSummary.prepared,
+    hasBankWorksheet: disburse.hasBankWorksheet,
+    hasMarkedSent: disburse.hasMarkedSent,
+    hasReconciled: disburse.hasReconciled,
+    achExportEnabled: flags.achExportEnabled,
+    activeBatchId: disburse.activeBatchId,
+  });
+  const disburseNext = payRunDisburseNextAction(disburseSteps);
+  const needsTrackingBatch =
+    disburseNext?.stepId === "sent" &&
+    !disburse.activeBatchId &&
+    canManualBatch;
 
   useEffect(() => {
     if (achError?.trim()) {
@@ -130,87 +168,152 @@ export function PayRunPaymentsView({
     }
   }, [achError]);
 
+  const preparedOverflowItems: OverflowMenuItem[] = [
+    ...(canManualBatch
+      ? [
+          {
+            key: "manual-batch",
+            label: "Create tracking batch",
+            onSelect: () => manualBatchFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(capabilities.canExportFiles
+      ? [
+          {
+            key: "bank-csv",
+            label: "Bank CSV",
+            href: `/payroll/runs/${data.payRunId}/bank-export`,
+            separatorBefore: canManualBatch,
+          },
+          {
+            key: "bank-xlsx",
+            label: "Download Excel (bank entry)",
+            href: `/payroll/runs/${data.payRunId}/bank-export-xlsx`,
+          },
+        ]
+      : []),
+    ...(flags.achExportEnabled
+      ? [
+          {
+            key: "ach",
+            label: "Optional: FCB ACH salary file",
+            href: `/payroll/runs/${data.payRunId}/ach`,
+            separatorBefore: true,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <PageHeader
-        title={`Payments · ${data.runNumber}`}
-        description="Payment snapshots are frozen after prepare — changing employee bank accounts later does not rewrite these rows."
-        actions={
-          <PageActionsEnd>
-            {capabilities.canPrepare && isPosted && !paymentSummary.prepared ? (
-              <PaymentActionForm
-                action={preparePayRunPayments}
-                hidden={{ payRunId: data.payRunId }}
-              >
-                <Button type="submit">
-                  <Wallet />
-                  Prepare payments
-                </Button>
-              </PaymentActionForm>
-            ) : null}
-            {isPosted && paymentSummary.prepared ? (
-              <>
-                {flags.achExportEnabled ? (
-                  <Button
-                    nativeButton={false}
-                    render={
-                      <Link href={`/payroll/runs/${data.payRunId}/ach`} />
-                    }
-                  >
-                    <Landmark />
-                    FCB ACH salary file
-                  </Button>
-                ) : null}
-                {capabilities.canCreateBatch && flags.manualPaymentEnabled ? (
-                  <PaymentActionForm
-                    action={createPayRunPaymentBatch}
-                    hidden={{ payRunId: data.payRunId, mode: "manual" }}
-                  >
-                    <Button type="submit" variant="outline">
-                      <FileText />
-                      Manual register batch
-                    </Button>
-                  </PaymentActionForm>
-                ) : null}
-                {capabilities.canExportFiles ? (
-                  <>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      render={
-                        <Link href={`/payroll/runs/${data.payRunId}/bank-export`} />
-                      }
-                    >
-                      <Download />
-                      Bank CSV
-                    </Button>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      render={
-                        <Link
-                          href={`/payroll/runs/${data.payRunId}/bank-export-xlsx`}
-                        />
-                      }
-                    >
-                      <Download />
-                      Download Excel (bank entry)
-                    </Button>
-                  </>
-                ) : null}
-              </>
-            ) : null}
-            {isPosted &&
-            !paymentSummary.prepared &&
-            capabilities.canExportFiles ? (
-              <p className="max-w-xs text-xs text-muted-foreground sm:text-right">
-                Prepare payments first to freeze bank lines. Excel/CSV before
-                prepare use live payslip distribution.
-              </p>
-            ) : null}
-          </PageActionsEnd>
-        }
+      <PayRunDisburseFlowRail
+        steps={disburseSteps}
+        achExportEnabled={flags.achExportEnabled}
+        paymentPrepared={paymentSummary.prepared}
+        payRunId={data.payRunId}
       />
+
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <PageActionsEnd>
+          {capabilities.canPrepare && isPosted && !paymentSummary.prepared ? (
+            <PaymentActionForm
+              action={preparePayRunPayments}
+              hidden={{ payRunId: data.payRunId }}
+            >
+              <Button type="submit">
+                <Wallet />
+                Prepare payments
+              </Button>
+            </PaymentActionForm>
+          ) : null}
+          {isPosted &&
+          paymentSummary.prepared &&
+          disburseNext?.stepId === "worksheet" &&
+          capabilities.canExportFiles ? (
+            <Button
+              nativeButton={false}
+              render={
+                <Link href={`/payroll/runs/${data.payRunId}/bank-export-xlsx`} />
+              }
+            >
+              <Download />
+              Download Excel
+            </Button>
+          ) : null}
+          {needsTrackingBatch ? (
+            <PaymentActionForm
+              action={createPayRunPaymentBatch}
+              hidden={{ payRunId: data.payRunId, mode: "manual" }}
+            >
+              <Button type="submit">
+                <Send />
+                Create tracking batch
+              </Button>
+            </PaymentActionForm>
+          ) : null}
+          {disburseNext?.stepId === "sent" && disburse.activeBatchId ? (
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  href={`/payroll/runs/${data.payRunId}/payments/${disburse.activeBatchId}`}
+                />
+              }
+            >
+              <Send />
+              Open batch to mark sent
+            </Button>
+          ) : null}
+          {disburseNext?.stepId === "reconcile" && disburse.activeBatchId ? (
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  href={`/payroll/runs/${data.payRunId}/payments/${disburse.activeBatchId}`}
+                />
+              }
+            >
+              <CheckCircle2 />
+              Open batch to reconcile
+            </Button>
+          ) : null}
+          {isPosted && paymentSummary.prepared ? (
+            <>
+              {canManualBatch ? (
+                <PaymentActionForm
+                  action={createPayRunPaymentBatch}
+                  hidden={{ payRunId: data.payRunId, mode: "manual" }}
+                  formRef={manualBatchFormRef}
+                  className="hidden"
+                >
+                  <button type="submit" hidden />
+                </PaymentActionForm>
+              ) : null}
+              <OverflowMenu
+                label="Payment actions"
+                items={preparedOverflowItems}
+              />
+            </>
+          ) : null}
+          {isPosted &&
+          !paymentSummary.prepared &&
+          capabilities.canExportFiles ? (
+            <p className="max-w-xs text-xs text-muted-foreground sm:text-right">
+              Prepare first to freeze bank lines. Excel before prepare uses live
+              payslip distribution.
+            </p>
+          ) : null}
+        </PageActionsEnd>
+      </div>
+
+      <PayRunDisburseNextStrip steps={disburseSteps} />
+
+      <p className="mb-4 text-sm text-muted-foreground">
+        After prepare, payment snapshots are frozen — changing employee bank
+        accounts later does not rewrite these rows. Use Excel for bank-website
+        entry; mark sent only after the bank portal confirms.
+      </p>
 
       {!flags.bankingEnabled ? (
         <p className="mb-4 text-sm text-muted-foreground">
@@ -219,37 +322,15 @@ export function PayRunPaymentsView({
         </p>
       ) : null}
 
-      {!flags.achExportEnabled ? (
-        <div
-          role="status"
-          className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
-        >
-          <p className="font-medium">ACH export is disabled</p>
-          <p className="mt-1 text-muted-foreground">
-            Turn on ACH export in{" "}
-            <Link
-              href="/payroll/settings/ach"
-              className="underline underline-offset-2"
-            >
-              ACH settings
-            </Link>
-            . Until then, use <strong>Manual register batch</strong>,{" "}
-            <strong>Bank CSV</strong>, or{" "}
-            <strong>Download Excel (bank entry)</strong> after prepare.
-          </p>
-        </div>
-      ) : null}
-
       {isPosted && !paymentSummary.prepared ? (
         <div
           role="status"
           className="mb-4 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
         >
-          <p className="font-medium">Payments not prepared</p>
+          <p className="font-medium">Step 1 — Prepare payments</p>
           <p className="mt-1 text-muted-foreground">
-            Prepare to freeze disbursement snapshots. If you download Excel/CSV
-            before prepare, rows use live payslip bank distribution (not a
-            frozen payment batch).
+            Freeze disbursement snapshots before downloading the bank
+            worksheet. Live Excel/CSV before prepare is preview-only.
           </p>
           {capabilities.canExportFiles ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -282,8 +363,9 @@ export function PayRunPaymentsView({
 
       {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
         <p className="mb-4 text-sm text-muted-foreground">
-          Maker-checker is on: the user who prepares a batch cannot approve it
-          unless <code className="text-xs">ALLOW_BATCH_SELF_APPROVAL</code> is
+          Maker-checker is on for ACH batches: the user who prepares a batch
+          cannot approve it unless{" "}
+          <code className="text-xs">ALLOW_BATCH_SELF_APPROVAL</code> is
           enabled.
         </p>
       ) : null}
@@ -462,103 +544,237 @@ export function AchPaymentBatchDetailView({
   batch: AchPaymentBatchDetailData;
   capabilities: AchPaymentBatchCapabilities;
 }) {
+  const generateFormRef = useRef<HTMLFormElement>(null);
+  const releaseFormRef = useRef<HTMLFormElement>(null);
+  const reconcileFormRef = useRef<HTMLFormElement>(null);
+  const cancelFormRef = useRef<HTMLFormElement>(null);
+
+  const showApprove = capabilities.canApprove && batch.canApprove;
+  const showGenerate = capabilities.canGenerate && batch.canGenerate;
+  const showRelease = capabilities.canRelease && batch.canRelease;
+  const showReconcile = capabilities.canReconcile && batch.canReconcile;
+  const showCancel = capabilities.canCancel && batch.canCancel;
+  const showDownload = Boolean(batch.downloadHref);
+  const isManualAdapter =
+    batch.profile.adapterKind === "MANUAL_REGISTER" ||
+    batch.profile.adapterKind === "FIRST_CITIZENS_MANUAL_WORKSHEET";
+
+  // Disburse narrative priority: approve → mark sent → reconcile → worksheet/download → generate
+  const primaryKind = showApprove
+    ? "approve"
+    : showRelease
+      ? "sent"
+      : showReconcile
+        ? "reconcile"
+        : showDownload
+          ? "download"
+          : showGenerate
+            ? "generate"
+            : null;
+
+  const overflowItems: OverflowMenuItem[] = [
+    ...(showGenerate && primaryKind !== "generate"
+      ? [
+          {
+            key: "generate",
+            label: "Generate file",
+            onSelect: () => generateFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(showRelease && primaryKind !== "sent"
+      ? [
+          {
+            key: "sent",
+            label: "Mark sent",
+            onSelect: () => releaseFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(showReconcile && primaryKind !== "reconcile"
+      ? [
+          {
+            key: "reconcile",
+            label: "Mark reconciled",
+            onSelect: () => reconcileFormRef.current?.requestSubmit(),
+          },
+        ]
+      : []),
+    ...(showDownload && primaryKind !== "download"
+      ? [
+          {
+            key: "download",
+            label: "Download file",
+            href: batch.downloadHref!,
+          },
+        ]
+      : []),
+    {
+      key: "fcb-worksheet",
+      label: "FCB manual worksheet",
+      href: batch.fcbWorksheetHref,
+    },
+    {
+      key: "payments",
+      label: "Back to Disburse",
+      href: `/payroll/runs/${batch.payRun.id}/payments`,
+      separatorBefore: true,
+    },
+    {
+      key: "excel",
+      label: "Download Excel (bank entry)",
+      href: `/payroll/runs/${batch.payRun.id}/bank-export-xlsx`,
+    },
+    ...(showCancel
+      ? [
+          {
+            key: "cancel",
+            label: "Cancel batch",
+            onSelect: () => cancelFormRef.current?.requestSubmit(),
+            destructive: true,
+            separatorBefore: true,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <PageHeader
-        title={batch.batchNumber}
-        description={`${batch.profile.name}${batch.profile.isPlaceholder ? " · Placeholder / requires bank confirmation" : ""} · ${batch.detailCount} lines · ${batch.controlTotalLabel}`}
-        backHref={`/payroll/runs/${batch.payRun.id}/payments`}
-        backLabel="Payments"
-        actions={
-          <PageActionsEnd>
-            {capabilities.canApprove && batch.canApprove ? (
-              <PaymentActionForm
-                action={approvePayRunPaymentBatch}
-                hidden={{
-                  batchId: batch.id,
-                  payRunId: batch.payRun.id,
-                }}
-              >
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="font-mono text-xs font-semibold tracking-tight text-muted-foreground">
+            {batch.batchNumber}
+          </p>
+          <SectionHeading>{batch.profile.name}</SectionHeading>
+          <p className="text-sm text-muted-foreground">
+            {batch.profile.isPlaceholder
+              ? "Placeholder / requires bank confirmation · "
+              : ""}
+            {batch.detailCount} lines · {batch.controlTotalLabel}
+            {isManualAdapter ? " · worksheet tracking batch" : ""}
+          </p>
+        </div>
+        <PageActionsEnd>
+          {showApprove ? (
+            <PaymentActionForm
+              action={approvePayRunPaymentBatch}
+              hidden={{
+                batchId: batch.id,
+                payRunId: batch.payRun.id,
+              }}
+            >
+              <Button type="submit" variant="success">
+                <CheckCircle2 />
+                Approve batch
+              </Button>
+            </PaymentActionForm>
+          ) : null}
+          {showRelease ? (
+            <PaymentActionForm
+              action={releasePayRunPaymentBatch}
+              hidden={{
+                batchId: batch.id,
+                payRunId: batch.payRun.id,
+              }}
+              formRef={primaryKind === "sent" ? undefined : releaseFormRef}
+              className={primaryKind === "sent" ? "inline-flex" : "hidden"}
+            >
+              {primaryKind === "sent" ? (
+                <Button type="submit">
+                  <Send />
+                  Mark sent
+                </Button>
+              ) : (
+                <button type="submit" hidden />
+              )}
+            </PaymentActionForm>
+          ) : null}
+          {showReconcile ? (
+            <PaymentActionForm
+              action={reconcilePayRunPaymentBatch}
+              hidden={{
+                batchId: batch.id,
+                payRunId: batch.payRun.id,
+              }}
+              formRef={
+                primaryKind === "reconcile" ? undefined : reconcileFormRef
+              }
+              className={
+                primaryKind === "reconcile" ? "inline-flex" : "hidden"
+              }
+            >
+              {primaryKind === "reconcile" ? (
                 <Button type="submit" variant="success">
                   <CheckCircle2 />
-                  Approve batch
+                  Mark reconciled
                 </Button>
-              </PaymentActionForm>
-            ) : null}
-            {capabilities.canGenerate && batch.canGenerate ? (
-              <PaymentActionForm
-                action={generatePayRunPaymentBatchFile}
-                hidden={{
-                  batchId: batch.id,
-                  payRunId: batch.payRun.id,
-                }}
-              >
+              ) : (
+                <button type="submit" hidden />
+              )}
+            </PaymentActionForm>
+          ) : null}
+          {primaryKind === "download" && batch.downloadHref ? (
+            <Button
+              nativeButton={false}
+              render={<Link href={batch.downloadHref} />}
+            >
+              <Download />
+              Download
+            </Button>
+          ) : null}
+          {showGenerate ? (
+            <PaymentActionForm
+              action={generatePayRunPaymentBatchFile}
+              hidden={{
+                batchId: batch.id,
+                payRunId: batch.payRun.id,
+              }}
+              formRef={
+                primaryKind === "generate" ? undefined : generateFormRef
+              }
+              className={
+                primaryKind === "generate" ? "inline-flex" : "hidden"
+              }
+            >
+              {primaryKind === "generate" ? (
                 <Button type="submit" variant="outline">
                   <FileText />
                   Generate file
                 </Button>
-              </PaymentActionForm>
-            ) : null}
-            {capabilities.canRelease && batch.canRelease ? (
-              <PaymentActionForm
-                action={releasePayRunPaymentBatch}
-                hidden={{
-                  batchId: batch.id,
-                  payRunId: batch.payRun.id,
-                }}
-              >
-                <Button type="submit" variant="outline">
-                  Mark released
-                </Button>
-              </PaymentActionForm>
-            ) : null}
-            {capabilities.canReconcile && batch.canReconcile ? (
-              <PaymentActionForm
-                action={reconcilePayRunPaymentBatch}
-                hidden={{
-                  batchId: batch.id,
-                  payRunId: batch.payRun.id,
-                }}
-              >
-                <Button type="submit" variant="outline">
-                  Mark reconciled
-                </Button>
-              </PaymentActionForm>
-            ) : null}
-            {capabilities.canCancel && batch.canCancel ? (
-              <PaymentActionForm
-                action={cancelPayRunPaymentBatch}
-                hidden={{
-                  batchId: batch.id,
-                  payRunId: batch.payRun.id,
-                  reason: "Cancelled from payment batch detail",
-                }}
-              >
-                <Button type="submit" variant="destructive">
-                  Cancel batch
-                </Button>
-              </PaymentActionForm>
-            ) : null}
-            {batch.downloadHref ? (
-              <Button
-                nativeButton={false}
-                render={<Link href={batch.downloadHref} />}
-              >
-                <Download />
-                Download
-              </Button>
-            ) : null}
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={batch.fcbWorksheetHref} />}
+              ) : (
+                <button type="submit" hidden />
+              )}
+            </PaymentActionForm>
+          ) : null}
+          {showCancel ? (
+            <PaymentActionForm
+              action={cancelPayRunPaymentBatch}
+              hidden={{
+                batchId: batch.id,
+                payRunId: batch.payRun.id,
+                reason: "Cancelled from payment batch detail",
+              }}
+              formRef={cancelFormRef}
+              className="hidden"
             >
-              <Download />
-              FCB manual worksheet
-            </Button>
-          </PageActionsEnd>
-        }
-      />
+              <button type="submit" hidden />
+            </PaymentActionForm>
+          ) : null}
+          <OverflowMenu label="Batch actions" items={overflowItems} />
+        </PageActionsEnd>
+      </div>
+
+      <p className="mb-4 text-sm text-muted-foreground">
+        Disburse step on this batch: enter payments via{" "}
+        <Link
+          href={`/payroll/runs/${batch.payRun.id}/bank-export-xlsx`}
+          className="underline underline-offset-2"
+        >
+          Excel
+        </Link>{" "}
+        or the FCB worksheet, then <strong>Mark sent</strong> after the bank
+        portal confirms, then reconcile. ACH .txt is optional and separate.
+      </p>
 
       {batch.approvalBlockedReason ? (
         <div
@@ -582,8 +798,8 @@ export function AchPaymentBatchDetailView({
           </p>
           <p className="mt-1 text-muted-foreground">
             {batch.importDisabledReason} Use the{" "}
-            <strong>FCB manual worksheet</strong> for Business Online template
-            entry, or clear the import kill switch on the export profile.
+            <strong>FCB manual worksheet</strong> or run Excel for bank-website
+            entry — do not invent a NACHA layout.
           </p>
         </div>
       ) : null}

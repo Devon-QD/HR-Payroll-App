@@ -18,8 +18,12 @@ export default async function MyAssetsPage() {
     isFeatureEnabled("assets"),
   ]);
 
-  if (!capabilities.can("people.profile.view_own") || !capabilities.employeeId) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   if (!assetsEnabled) {
@@ -33,7 +37,14 @@ export default async function MyAssetsPage() {
 
   return (
     <div className="space-y-4">
-      <AssetRegisterDirectory data={data} filters={{}} showFilters={false} />
+      <AssetRegisterDirectory
+        data={data}
+        filters={{}}
+        showFilters={false}
+        detailBasePath="/me/assets"
+        linkAssignees={false}
+        showEssReceiptBadges
+      />
       {data.rows.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground">
           No hardware is currently assigned to you. Contact HR or IT if you
@@ -41,8 +52,8 @@ export default async function MyAssetsPage() {
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Read-only view of assets assigned to you. Ask HR/IT to process a
-          return or transfer.
+          Open an asset to acknowledge receipt or report damage. Ask HR/IT to
+          process a return or transfer.
         </p>
       )}
     </div>

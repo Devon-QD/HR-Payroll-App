@@ -1,6 +1,6 @@
 "use client";
 
-import { Printer, X } from "lucide-react";
+import { Download, Printer, X } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,10 @@ import { closePrintView } from "@/src/lib/close-print-view";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
 import { PAYSLIP_LETTER_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
-import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
+import {
+  PAYSLIP_PDF_DOWNLOAD_LABEL,
+  PAYSLIP_PRINT_ACTION_LABEL,
+} from "@/src/modules/payroll/lib/payslip-print";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
   PayslipYtdBreakdown,
@@ -18,11 +21,24 @@ import type { ProjectedTaxYearPosition } from "@/src/modules/payroll/lib/project
 
 function PrintToolbarActions({
   closeHref,
+  pdfHref,
 }: {
   closeHref: string;
+  pdfHref?: string | null;
 }) {
   return (
     <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+      {pdfHref ? (
+        <Button
+          nativeButton={false}
+          variant="outline"
+          className="w-full sm:w-auto"
+          render={<Link href={pdfHref} />}
+        >
+          <Download />
+          {PAYSLIP_PDF_DOWNLOAD_LABEL}
+        </Button>
+      ) : null}
       <Button
         type="button"
         variant="outline"
@@ -66,6 +82,7 @@ export function PayslipPrintView({
   projectedTaxYearPosition = null,
   isOfficial = false,
   closeHref = "/payroll",
+  pdfHref = null,
   hideToolbar = false,
 }: {
   payslip: PayslipPreview;
@@ -76,6 +93,8 @@ export function PayslipPrintView({
   isOfficial?: boolean;
   /** Where Close goes when there is no useful history / referrer. */
   closeHref?: string;
+  /** Server Playwright PDF (same Letter + watermark as print). */
+  pdfHref?: string | null;
   /** Headless ZIP export — hide on-screen toolbar; print layout unchanged. */
   hideToolbar?: boolean;
 }) {
@@ -92,11 +111,14 @@ export function PayslipPrintView({
                 {" · Letter"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {PAYSLIP_PRINT_ACTION_LABEL}. Set paper to Letter, scale 100%.
-                Disable headers and footers for the cleanest output.
+                {pdfHref
+                  ? `${PAYSLIP_PDF_DOWNLOAD_LABEL} uses the branded Letter layout. Or `
+                  : ""}
+                {PAYSLIP_PRINT_ACTION_LABEL} — set paper to Letter, scale 100%,
+                and disable headers/footers for the cleanest output.
               </p>
             </div>
-            <PrintToolbarActions closeHref={closeHref} />
+            <PrintToolbarActions closeHref={closeHref} pdfHref={pdfHref} />
           </div>
         </div>
       )}

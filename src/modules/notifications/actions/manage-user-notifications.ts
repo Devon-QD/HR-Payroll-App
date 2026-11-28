@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -12,9 +12,12 @@ function textValue(formData: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function resolveCurrentUserId(): Promise<string | null> {
-  const user = await getCurrentUser();
-  return user?.id ?? null;
+async function requireNotificationActorUserId(): Promise<string | null> {
+  const check = await requireActor("notification.view_own");
+  if (!check.ok) {
+    return null;
+  }
+  return check.actor.userId;
 }
 
 function safeInternalUrl(value: string): string | null {
@@ -34,7 +37,7 @@ export async function markNotificationRead(formData: FormData): Promise<void> {
 
   const requestedUrl = textValue(formData, "actionUrl");
 
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
 
   if (!userId || !notificationId) {
     return;
@@ -67,7 +70,7 @@ export async function markNotificationUnread(
 ): Promise<void> {
   const notificationId = textValue(formData, "recipientId");
 
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
 
   if (!userId || !notificationId) {
     return;
@@ -90,7 +93,7 @@ export async function markNotificationUnread(
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
 
   if (!userId) {
     return;
@@ -114,7 +117,7 @@ export async function markAllNotificationsRead(): Promise<void> {
 /** Hide one notification from the current user's inbox (keeps audit trail on the notification row). */
 export async function dismissNotification(formData: FormData): Promise<void> {
   const notificationId = textValue(formData, "recipientId");
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
 
   if (!userId || !notificationId) {
     return;
@@ -139,7 +142,7 @@ export async function dismissNotification(formData: FormData): Promise<void> {
 
 /** Clear past (read) notifications from the current user's inbox. */
 export async function clearReadNotifications(): Promise<void> {
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
 
   if (!userId) {
     return;
@@ -163,7 +166,7 @@ export async function clearReadNotifications(): Promise<void> {
 export async function markNotificationReadById(
   notificationId: string,
 ): Promise<void> {
-  const userId = await resolveCurrentUserId();
+  const userId = await requireNotificationActorUserId();
   const id = notificationId.trim();
 
   if (!userId || !id) {

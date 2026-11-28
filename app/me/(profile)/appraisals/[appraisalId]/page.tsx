@@ -1,0 +1,228 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, Send, UserCheck } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  acknowledgePerformanceAppraisal,
+  submitPerformanceAppraisal,
+} from "@/src/modules/hr/actions/manage-performance-appraisal";
+import { getPerformanceAppraisalProfile } from "@/src/modules/hr/data/get-performance-appraisals";
+import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import {
+  canAcknowledgePerformanceAppraisal,
+  canSubmitPerformanceAppraisal,
+} from "@/src/modules/hr/lib/appraisal-acl";
+import { isFullEmployee } from "@/src/modules/hr/lib/workforce-category";
+import { getEmployeeById } from "@/src/modules/hr/data/get-employee-form-data";
+
+export const metadata: Metadata = {
+  title: "My Appraisal",
+};
+
+export const dynamic = "force-dynamic";
+
+function label(value: string): string {
+  return value
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+export default async function MyAppraisalDetailPage({
+  params,
+}: {
+  params: Promise<{
+    appraisalId: string;
+  }>;
+}) {
+  const capabilities = await requireAuthenticatedCapabilities();
+
+  if (!capabilities.can("people.profile.view_own") || !capabilities.employeeId) {
+    redirect("/");
+  }
+
+  const profile = await getEmployeeById(capabilities.employeeId);
+  if (!profile || !isFullEmployee(profile.workforceCategory)) {
+    redirect("/me");
+  }
+
+  const { appraisalId } = await params;
+  const appraisal = await getPerformanceAppraisalProfile(
+    capabilities.employeeId,
+    appraisalId,
+  );
+
+  if (!appraisal) {
+    notFound();
+  }
+
+  const aclActor = {
+    userId: capabilities.userId,
+    employeeId: capabilities.employeeId,
+    can: (...codes: string[]) => capabilities.canAny(...codes),
+  };
+
+  const canSubmit = canSubmitPerformanceAppraisal({
+    actor: aclActor,
+    appraisalEmployeeId: appraisal.employee.id,
+    status: appraisal.status,
+  });
+  const canAcknowledge = canAcknowledgePerformanceAppraisal({
+    actor: aclActor,
+    appraisalEmployeeId: appraisal.employee.id,
+    status: appraisal.status,
+  });
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Button
+            nativeButton={false}
+            variant="ghost"
+            size="sm"
+            className="mb-2 -ml-2"
+            render={<Link href="/me/appraisals" />}
+          >
+            <ArrowLeft />
+            Appraisals
+          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-semibold tracking-tight">
+              {appraisal.title}
+            </h1>
+            <Badge
+              variant={
+                appraisal.status === "COMPLETED"
+                  ? "success"
+                  : appraisal.status === "SUPERVISOR_REVIEWED"
+                    ? "warning"
+                    : "secondary"
+              }
+            >
+              {label(appraisal.status)}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {appraisal.periodStart} to {appraisal.periodEnd}
+            {appraisal.supervisor
+              ? ` · Supervisor ${appraisal.supervisor.name}`
+              : ""}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {canSubmit ? (
+            <form action={submitPerformanceAppraisal}>
+              <input
+                type="hidden"
+                name="employeeId"
+                value={appraisal.employee.id}
+              />
+              <input type="hidden" name="appraisalId" value={appraisal.id} />
+              <Button type="submit">
+                <Send />
+                Submit appraisal
+              </Button>
+            </form>
+          ) : null}
+          {canAcknowledge ? (
+            <form action={acknowledgePerformanceAppraisal}>
+              <input
+                type="hidden"
+                name="employeeId"
+                value={appraisal.employee.id}
+              />
+              <input type="hidden" name="appraisalId" value={appraisal.id} />
+              <Button type="submit">
+                <UserCheck />
+                Acknowledge review
+              </Button>
+            </form>
+          ) : null}
+        </div>
+      </div>
+
+      <section className="grid gap-6 md:grid-cols-3">
+        <div>
+          <p className="text-xs text-muted-foreground">Overall score</p>
+          <p className="mt-1 text-sm font-medium">
+            {appraisal.overallScore
+              ? `${appraisal.overallScore} / ${appraisal.maximumScore}`
+              : "Not rated"}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Assignment</p>
+          <p className="mt-1 text-sm font-medium">
+            {appraisal.assignment?.positionTitle ??
+              appraisal.assignment?.departmentName ??
+              "Not linked"}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Job description</p>
+          <p className="mt-1 text-sm font-medium">
+            {appraisal.jobDescription
+              ? `Version ${appraisal.jobDescription.versionNumber}`
+              : "Not linked"}
+          </p>
+        </div>
+      </section>
+
+      {(appraisal.supervisorComments || appraisal.developmentPlan) && (
+        <section className="grid gap-6 md:grid-cols-2">
+          {appraisal.supervisorComments ? (
+            <div>
+              <p className="text-xs text-muted-foreground">Supervisor comments</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm">
+                {appraisal.supervisorComments}
+              </p>
+            </div>
+          ) : null}
+          {appraisal.developmentPlan ? (
+            <div>
+              <p className="text-xs text-muted-foreground">Development plan</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm">
+                {appraisal.developmentPlan}
+              </p>
+            </div>
+          ) : null}
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          Criteria
+        </h2>
+        <div className="divide-y divide-border/70">
+          {appraisal.criteria.map((criterion) => (
+            <article key={criterion.id} className="grid gap-4 py-5 md:grid-cols-[1fr_8rem_8rem]">
+              <div>
+                <p className="font-medium">{criterion.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {criterion.description ?? "No description provided."}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Your rating</p>
+                <p className="mt-1 text-sm font-medium">
+                  {criterion.employeeRating ?? "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Final rating</p>
+                <p className="mt-1 text-sm font-medium">
+                  {criterion.finalRating ?? "—"}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -12,8 +12,7 @@ import {
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubMetricGrid,
   HubMetricTile,
@@ -27,7 +26,6 @@ import {
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import { ReportExportLinks, ReportPrintLink } from "@/src/modules/reports/components/report-layout";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
-import { AdministrationNav } from "./administration-nav";
 import { AuditEventsTable } from "./audit-events-table";
 import type {
   AuditFilters,
@@ -121,14 +119,9 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
   };
 
   return (
-    <PageShell size="lg">
-      <AdministrationNav />
-
-      <PageHeader
+    <SettingsSectionChrome
         title="Audit Trail"
         description="Review immutable records of administrative and system activity across the platform."
-        backHref="/settings"
-        backLabel="Settings"
         actions={
           data.total > 0 ? (
             <PageActionsEnd>
@@ -137,7 +130,8 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
             </PageActionsEnd>
           ) : undefined
         }
-      />
+      >
+      
 
       <HubMetricGrid columns={4}>
         <HubMetricTile
@@ -292,6 +286,6 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
           </Button>
         </div>
       </footer>
-    </PageShell>
+    </SettingsSectionChrome>
   );
 }

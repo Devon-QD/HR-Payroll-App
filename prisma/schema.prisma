@@ -215,6 +215,16 @@ enum LeaveUnit {
   @@schema("hr")
 }
 
+/// Coarse leave-type band used for calendar/timeline coloring and reporting.
+enum LeaveTypeCategory {
+  VACATION
+  SICK
+  PERSONAL
+  OTHER
+
+  @@schema("hr")
+}
+
 enum LeaveAccrualMethod {
   ANNUAL_GRANT
   MONTHLY
@@ -248,6 +258,8 @@ enum LeaveRequestStatus {
   PENDING_APPROVAL
   MANAGER_APPROVED
   APPROVED
+  /// ACKNOWLEDGE pipeline terminal (e.g. sick leave recorded by HR).
+  RECEIVED
   REJECTED
   CANCELLED
   WITHDRAWN
@@ -621,6 +633,7 @@ model Organization {
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
   organizationHolidays  OrganizationHoliday[]
+  leaveWorkflowProfiles LeaveWorkflowProfile[]
 
   leaveRequests LeaveRequest[]
   employeeCorrespondences EmployeeCorrespondence[]
@@ -663,10 +676,14 @@ model Organization {
   payrollPayments          PayrollPayment[]
   achPaymentBatches        AchPaymentBatch[]
   bankExportProfiles       BankExportProfile[]
+  statutoryRemittanceLedgerEntries StatutoryRemittanceLedgerEntry[]
   auditEvents              AuditEvent[]
   assets                   Asset[]
   assetAssignments         AssetAssignment[]
   assetDocuments           AssetDocument[]
+  assetEssReports          AssetEssReport[]
+  assetVerificationCampaigns AssetVerificationCampaign[]
+  assetVerificationLines     AssetVerificationLine[]
 
   employeePriorEmploymentDocuments EmployeePriorEmploymentDocument[] @relation("EmployeePriorEmploymentDocumentOrganization")
 
@@ -751,7 +768,13 @@ model User {
   assignedOffboardingTasks           EmployeeOffboardingTask[] @relation("OffboardingTaskAssignee")
   createdPayrollRecurringItems       EmployeePayrollRecurringItem[] @relation("PayrollRecurringItemCreator")
   assignedAssetAssignments           AssetAssignment[] @relation("AssetAssignmentAssignedBy")
+  acknowledgedAssetAssignments       AssetAssignment[] @relation("AssetAssignmentReceiptAcknowledger")
   uploadedAssetDocuments             AssetDocument[] @relation("AssetDocumentUploader")
+  reportedAssetEssReports            AssetEssReport[] @relation("AssetEssReportReporter")
+  createdAssetVerificationCampaigns  AssetVerificationCampaign[] @relation("AssetVerificationCampaignCreator")
+  closedAssetVerificationCampaigns   AssetVerificationCampaign[] @relation("AssetVerificationCampaignCloser")
+  observedAssetVerificationLines     AssetVerificationLine[] @relation("AssetVerificationLineObserver")
+  reconciledAssetVerificationLines   AssetVerificationLine[] @relation("AssetVerificationLineReconciler")
 
   employeeId String?   @unique
   employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
@@ -793,6 +816,8 @@ model User {
   excludedByUserPayslips                           Payslip[]                          @relation("PayslipExcludedByUser")
   releasedByPayslips                               Payslip[]                          @relation("PayslipReleasedBy")
   createdByPayrollLineItems                        PayrollLineItem[]                  @relation("PayrollLineItemCreatedBy")
+  preparedStatutoryRemittanceLedgerEntries         StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPreparedBy")
+  paidFiledStatutoryRemittanceLedgerEntries        StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPaidFiledBy")
   recipientUserEmailDeliverys                      EmailDelivery[]                    @relation("EmailDeliveryRecipientUser")
 
   @@index([organizationId, status])
@@ -1102,6 +1127,9 @@ model Position {
   description                String?
   /** Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR). */
   systemRoleCode             String?
+  /// Optional default leave workflow profile for holders of this position.
+  /// Employee.leaveWorkflowProfileId still wins when set.
+  defaultLeaveWorkflowProfileId String?
   isActive                   Boolean  @default(true)
   createdAt                  DateTime @default(now())
   updatedAt                  DateTime @updatedAt
@@ -1116,6 +1144,7 @@ model Position {
   assignments              EmployeeAssignment[]
   jobDescriptions          PositionJobDescription[]
   userRoleGrants           UserRole[]
+  defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
 
   leaveApprovalSteps    LeaveApprovalStep[]
   leaveAcknowledgements LeaveRequestAcknowledgement[]
@@ -1126,6 +1155,7 @@ model Position {
   @@index([reportsToPositionId])
   @@index([subDepartmentId])
   @@index([headOfDepartmentPositionId])
+  @@index([defaultLeaveWorkflowProfileId])
   @@map("positions")
   @@schema("hr")
 }
@@ -1138,6 +1168,8 @@ model Employee {
   organizationId   String
   departmentId     String?
   positionId       String?
+  /// Optional per-employee leave workflow profile override (wins over position default + org).
+  leaveWorkflowProfileId String?
   employeeNumber   String
   firstName        String
   middleName       String?
@@ -1173,6 +1205,7 @@ model Employee {
   organization   Organization           @relation(fields: [organizationId], references: [id])
   department     Department?            @relation(fields: [departmentId], references: [id])
   position       Position?              @relation(fields: [positionId], references: [id])
+  leaveWorkflowProfile LeaveWorkflowProfile? @relation("EmployeeLeaveWorkflowProfile", fields: [leaveWorkflowProfileId], references: [id], onDelete: SetNull)
   contracts      EmploymentContract[]
   assignments    EmployeeAssignment[]
   appraisals     PerformanceAppraisal[]
@@ -1210,6 +1243,7 @@ model Employee {
 
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
   assetAssignments AssetAssignment[]
+  assetEssReports AssetEssReport[]
 
   user User?
 
@@ -1218,7 +1252,32 @@ model Employee {
   @@index([organizationId, workforceCategory])
   @@index([departmentId])
   @@index([positionId])
+  @@index([leaveWorkflowProfileId])
   @@map("employees")
+  @@schema("hr")
+}
+
+/// Named leave workflow template: full categoryPipelines set (SICK/VACATION/…).
+/// Complements org DomainSetting `leave.workflow.categoryPipelines`; assign to
+/// employees (or position defaults) when chains differ by role.
+model LeaveWorkflowProfile {
+  id                String   @id @default(cuid())
+  organizationId    String
+  name              String
+  description       String?
+  /// LeaveCategoryPipelines JSON (SICK / VACATION / PERSONAL / OTHER).
+  categoryPipelines Json
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees           Employee[]   @relation("EmployeeLeaveWorkflowProfile")
+  defaultForPositions Position[]   @relation("PositionDefaultLeaveWorkflowProfile")
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+  @@map("leave_workflow_profiles")
   @@schema("hr")
 }
 
@@ -1257,6 +1316,8 @@ model PositionJobDescription {
   @@unique([positionId, versionNumber])
   @@index([status])
   @@index([isCurrent])
+  /// People directory / title resolution: current ACTIVE JD per position.
+  @@index([positionId, isCurrent, status])
   @@map("position_job_descriptions")
   @@schema("hr")
 }
@@ -1318,29 +1379,30 @@ model EmployeeAssignment {
 }
 
 model LeaveType {
-  id                     String    @id @default(cuid())
+  id                     String            @id @default(cuid())
   organizationId         String
   code                   String
   name                   String
   description            String?
-  unit                   LeaveUnit @default(DAYS)
-  isPaid                 Boolean   @default(true)
-  requiresBalance        Boolean   @default(true)
-  requiresDocument       Boolean   @default(false)
-  documentRequiredAfter  Decimal?  @db.Decimal(7, 2)
-  minimumNoticeDays      Int       @default(0)
-  maximumConsecutiveDays Decimal?  @db.Decimal(7, 2)
-  allowsHalfDay          Boolean   @default(false)
-  allowsNegativeBalance  Boolean   @default(false)
-  carryForwardAllowed    Boolean   @default(false)
-  carryForwardLimit      Decimal?  @db.Decimal(9, 2)
+  category               LeaveTypeCategory @default(OTHER)
+  unit                   LeaveUnit         @default(DAYS)
+  isPaid                 Boolean           @default(true)
+  requiresBalance        Boolean           @default(true)
+  requiresDocument       Boolean           @default(false)
+  documentRequiredAfter  Decimal?          @db.Decimal(7, 2)
+  minimumNoticeDays      Int               @default(0)
+  maximumConsecutiveDays Decimal?          @db.Decimal(7, 2)
+  allowsHalfDay          Boolean           @default(false)
+  allowsNegativeBalance  Boolean           @default(false)
+  carryForwardAllowed    Boolean           @default(false)
+  carryForwardLimit      Decimal?          @db.Decimal(9, 2)
   carryForwardExpiryDays Int?
   colour                 String?
-  sortOrder              Int       @default(0)
-  isSystem               Boolean   @default(false)
-  isActive               Boolean   @default(true)
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  sortOrder              Int               @default(0)
+  isSystem               Boolean           @default(false)
+  isActive               Boolean           @default(true)
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
 
   organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   entitlementRules LeaveEntitlementRule[]
@@ -1476,11 +1538,15 @@ model LeaveRequest {
   status                LeaveRequestStatus @default(DRAFT)
   submittedAt           DateTime?
   approvedAt            DateTime?
+  /// When ACKNOWLEDGE pipelines reach terminal RECEIVED.
+  receivedAt            DateTime?
   rejectedAt            DateTime?
   cancelledAt           DateTime?
   withdrawnAt           DateTime?
   finalDecisionByUserId String?
   finalDecisionComment  String?
+  /// Frozen category pipeline (version 1 JSON) from submit-time policy.
+  pipelineSnapshot      Json?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -1560,7 +1626,8 @@ model LeaveRequestAcknowledgement {
   id                     String                      @id @default(cuid())
   leaveRequestId         String
   sequenceNumber         Int
-  positionId             String
+  /// Null for CAPABILITY pool steps (e.g. leave.manage) on category pipelines.
+  positionId             String?
   acknowledgerUserId     String?
   acknowledgerEmployeeId String?
   status                 LeaveAcknowledgementStatus  @default(PENDING)
@@ -1571,7 +1638,7 @@ model LeaveRequestAcknowledgement {
   updatedAt              DateTime                    @updatedAt
 
   leaveRequest         LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
-  position             Position     @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  position             Position?    @relation(fields: [positionId], references: [id], onDelete: Restrict)
   acknowledgerUser     User?        @relation("LeaveAcknowledgementUser", fields: [acknowledgerUserId], references: [id], onDelete: SetNull)
   acknowledgerEmployee Employee?    @relation(fields: [acknowledgerEmployeeId], references: [id], onDelete: SetNull)
 
@@ -1705,16 +1772,20 @@ model EmployeeCredential {
   storageKey      String?
   mimeType        String?
   fileSize        Int?
+  /// Current attachment pointer (version chain via StoredFile.replacesFileId).
+  storedFileId    String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  storedFile   StoredFile?  @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
   checklistLinks EmployeeFileChecklistItem[]
 
   @@index([organizationId, expiryDate])
   @@index([employeeId])
   @@index([expiryDate])
+  @@index([storedFileId])
   @@map("employee_credentials")
   @@schema("hr")
 }
@@ -1733,15 +1804,19 @@ model EmployeeTrainingRecord {
   storageKey      String?
   mimeType        String?
   fileSize        Int?
+  /// Current attachment pointer (version chain via StoredFile.replacesFileId).
+  storedFileId    String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  storedFile   StoredFile?  @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, expiryDate])
   @@index([employeeId])
   @@index([expiryDate])
+  @@index([storedFileId])
   @@map("employee_training_records")
   @@schema("hr")
 }
@@ -1769,6 +1844,8 @@ model EmployeeQualificationDocument {
   storageKey      String?
   mimeType        String?
   fileSize        Int?
+  /// Current attachment pointer (version chain via StoredFile.replacesFileId).
+  storedFileId    String?
   /// HR-only notes; not shown on employee self-service.
   notes           String?
   createdAt       DateTime                   @default(now())
@@ -1776,12 +1853,14 @@ model EmployeeQualificationDocument {
 
   organization Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee     Employee                      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  storedFile   StoredFile?                   @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
   entries      EmployeeQualificationEntry[]
   checklistLinks EmployeeFileChecklistItem[]
 
   @@index([organizationId])
   @@index([employeeId])
   @@index([documentType])
+  @@index([storedFileId])
   @@map("employee_qualification_documents")
   @@schema("hr")
 }
@@ -1825,6 +1904,8 @@ model EmployeeFileChecklistItem {
   storageKey                  String?
   mimeType                    String?
   fileSize                    Int?
+  /// Current direct-attachment pointer (version chain via StoredFile.replacesFileId).
+  storedFileId                String?
   /// Manual confirmation that assumption of duty was signed (when no letter ack).
   assumptionOfDutySignedAt    DateTime?
   assumptionOfDutyConfirmedByUserId String?
@@ -1838,6 +1919,7 @@ model EmployeeFileChecklistItem {
   qualificationDocument     EmployeeQualificationDocument? @relation(fields: [qualificationDocumentId], references: [id], onDelete: SetNull)
   credential                EmployeeCredential?            @relation(fields: [credentialId], references: [id], onDelete: SetNull)
   correspondence            EmployeeCorrespondence?        @relation(fields: [correspondenceId], references: [id], onDelete: SetNull)
+  storedFile                StoredFile?                    @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
   assumptionOfDutyConfirmedBy User?                        @relation("AssumptionOfDutyConfirmer", fields: [assumptionOfDutyConfirmedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([employeeId, itemType])
@@ -1846,6 +1928,7 @@ model EmployeeFileChecklistItem {
   @@index([qualificationDocumentId])
   @@index([credentialId])
   @@index([correspondenceId])
+  @@index([storedFileId])
   @@index([assumptionOfDutyConfirmedByUserId])
   @@map("employee_file_checklist_items")
   @@schema("hr")
@@ -2080,6 +2163,8 @@ model EmploymentContract {
   @@index([status])
   @@index([endDate])
   @@index([isCurrent, endDate])
+  /// Dashboard / Needs you: current ACTIVE contracts with upcoming probation end.
+  @@index([isCurrent, status, probationEndDate])
   @@index([sourceContractId])
   @@index([positionId])
   @@index([departmentId])
@@ -2172,13 +2257,21 @@ model StoredFile {
   retentionUntil DateTime?
   legalHold      Boolean   @default(false)
   archivedAt     DateTime?
+  /// Prior version this file replaces (immutable chain; checklist points at current).
+  replacesFileId String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   uploadedBy   User?        @relation("StoredFileUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  replacesFile StoredFile?  @relation("StoredFileVersions", fields: [replacesFileId], references: [id], onDelete: SetNull)
+  replacedBy   StoredFile[] @relation("StoredFileVersions")
   employmentContracts EmploymentContract[]
   fileUpdateRequests  EmployeeFileUpdateRequest[]
+  employeeCredentials EmployeeCredential[]
+  employeeTrainingRecords EmployeeTrainingRecord[]
+  employeeQualificationDocuments EmployeeQualificationDocument[]
+  employeeFileChecklistItems EmployeeFileChecklistItem[]
   employeeTaxProfiles EmployeeTaxProfile[]
   priorEmploymentDocuments EmployeePriorEmploymentDocument[]
   assetDocuments AssetDocument[]
@@ -2187,6 +2280,7 @@ model StoredFile {
   @@index([uploadedByUserId])
   @@index([retentionUntil])
   @@index([legalHold])
+  @@index([replacesFileId])
   @@map("stored_files")
   @@schema("hr")
 }
@@ -2748,7 +2842,8 @@ model EmployeePayrollStatutoryOverride {
   updatedAt         DateTime               @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// Restrict: maker-checker statutory history must not vanish with employee delete.
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
 
   requestedByUser User  @relation("EmployeePayrollStatutoryOverrideRequestedByUser", fields: [requestedByUserId], references: [id], onDelete: Restrict)
   approvedByUser  User? @relation("EmployeePayrollStatutoryOverrideApprovedByUser", fields: [approvedByUserId], references: [id], onDelete: SetNull)
@@ -2921,7 +3016,8 @@ model EmployeeEarningTreatmentOverride {
   updatedAt                 DateTime             @updatedAt
 
   organization        Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee            Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// Restrict: tax-treatment override history must not vanish with employee delete.
+  employee            Employee                  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   componentDefinition PayrollComponentDefinition @relation(fields: [componentDefinitionId], references: [id], onDelete: Cascade)
 
   enteredByUser  User  @relation("EmployeeEarningTreatmentOverrideEnteredByUser", fields: [enteredByUserId], references: [id], onDelete: Restrict)
@@ -3132,6 +3228,8 @@ model EmployeeBankAccount {
   supersededByAccounts EmployeeBankAccount[] @relation("EmployeeBankAccountSupersedesAccount")
 
   @@index([employeeId, isActive])
+  /// Payroll readiness: active, non-archived accounts per employee.
+  @@index([employeeId, isActive, archivedAt])
   @@index([organizationId, employeeId])
   @@index([financialInstitutionId])
   @@index([employeeId, effectiveFrom, effectiveTo])
@@ -3963,6 +4061,7 @@ model PayrollPeriod {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   payRuns      PayRun[]
   payslips     Payslip[]
+  remittanceLedgerEntries StatutoryRemittanceLedgerEntry[]
 
   createdBy User? @relation("PayrollPeriodCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
@@ -3971,6 +4070,59 @@ model PayrollPeriod {
   @@index([organizationId, status])
   @@index([createdById])
   @@map("payroll_periods")
+  @@schema("payroll")
+}
+
+/// TT statutory remittance agency tracked on the period ledger (BIR/NIB/Health).
+enum StatutoryRemittanceAgency {
+  PAYE
+  NIS
+  HEALTH
+
+  @@schema("payroll")
+}
+
+/// due → prepared → paid/filed for one period × agency remittance line.
+enum StatutoryRemittanceLedgerStatus {
+  DUE
+  PREPARED
+  PAID_FILED
+
+  @@schema("payroll")
+}
+
+/// Period × agency remittance tracking (PAYE / NIS / Health Surcharge).
+/// Drives the pay-run close checklist Remit step — independent of CLOSED.
+model StatutoryRemittanceLedgerEntry {
+  id                String                         @id @default(cuid())
+  organizationId    String
+  payrollPeriodId   String
+  agency            StatutoryRemittanceAgency
+  status            StatutoryRemittanceLedgerStatus @default(DUE)
+  /// Snapshot of statutory amount due when the row was last refreshed.
+  amountDue         Decimal                        @default(0) @db.Decimal(14, 2)
+  currencyCode      String                         @default("TTD")
+  /// Bank / BIR / NIB / Health filing or payment reference.
+  reference         String?
+  preparedAt        DateTime?
+  preparedByUserId  String?
+  paidFiledAt       DateTime?
+  paidFiledByUserId String?
+  notes             String?
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payrollPeriod PayrollPeriod @relation(fields: [payrollPeriodId], references: [id], onDelete: Restrict)
+  preparedBy    User?         @relation("StatutoryRemittanceLedgerPreparedBy", fields: [preparedByUserId], references: [id], onDelete: SetNull)
+  paidFiledBy   User?         @relation("StatutoryRemittanceLedgerPaidFiledBy", fields: [paidFiledByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, payrollPeriodId, agency])
+  @@index([organizationId, status])
+  @@index([payrollPeriodId])
+  @@index([preparedByUserId])
+  @@index([paidFiledByUserId])
+  @@map("statutory_remittance_ledger_entries")
   @@schema("payroll")
 }
 
@@ -4220,7 +4372,8 @@ model Notification {
   expiresAt   DateTime?
   createdAt   DateTime             @default(now())
 
-  recipients NotificationRecipient[]
+  recipients     NotificationRecipient[]
+  emailDeliveries EmailDelivery[]
 
   @@index([moduleKey])
   @@index([createdAt])
@@ -4278,7 +4431,10 @@ model EmailDelivery {
 
   attempts EmailDeliveryAttempt[]
 
-  recipientUser User? @relation("EmailDeliveryRecipientUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  /// Optional link to the in-app notification that queued this email.
+  /// SetNull keeps SMTP history when bell notifications are purged.
+  notification  Notification? @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+  recipientUser User?         @relation("EmailDeliveryRecipientUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
 
   @@index([status, nextAttemptAt])
   @@index([recipientUserId])
@@ -4411,6 +4567,14 @@ enum AssetDocumentKind {
   @@schema("assets")
 }
 
+/// ESS employee self-service actions against an assigned asset (A3-06).
+enum AssetEssReportType {
+  RECEIPT_ACKNOWLEDGEMENT
+  DAMAGE
+
+  @@schema("assets")
+}
+
 /// One identifiable company-controlled item (laptop, phone, etc.).
 model Asset {
   id                   String         @id @default(cuid())
@@ -4432,6 +4596,10 @@ model Asset {
   purchaseCost         Decimal?       @db.Decimal(14, 2)
   currencyCode         String         @default("TTD")
   warrantyEndsOn       DateTime?      @db.Date
+  /// Soft supplier label (no Supplier FK yet). Used with warrantyEndsOn for reminders.
+  supplierName         String?
+  /// PO / invoice / vendor ticket reference for warranty claims.
+  supplierRef          String?
   notes                String?
   assignedEmployeeId   String?
   locationId           String?
@@ -4448,12 +4616,18 @@ model Asset {
   childAssets      Asset[]           @relation("AssetKit")
   assignments      AssetAssignment[]
   documents        AssetDocument[]
+  essReports       AssetEssReport[]
+  verificationLines AssetVerificationLine[]
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
   @@index([organizationId, status])
+  /// Hub / Needs you counts: exclude archived then filter by status.
+  @@index([organizationId, archivedAt, status])
   @@index([organizationId, assetType])
   @@index([organizationId, warrantyEndsOn])
+  /// Warranty-within-N filters on non-archived register rows.
+  @@index([organizationId, archivedAt, warrantyEndsOn])
   @@index([assignedEmployeeId])
   @@index([locationId])
   @@index([parentAssetId])
@@ -4471,12 +4645,16 @@ model AssetAssignment {
   locationId       String?
   assignmentType   AssetAssignmentType @default(ISSUE)
   assignedAt       DateTime            @default(now())
+  /// Due date for LOAN (and optional other types). Written on assign; overdue jobs + hub filters read open rows where this is past today.
   expectedReturnAt DateTime?
   returnedAt       DateTime?
   conditionAtIssue AssetCondition?
   conditionAtReturn AssetCondition?
   notes            String?
   assignedByUserId String?
+  /// ESS: employee confirmed physical receipt of this open custody row.
+  receiptAcknowledgedAt        DateTime?
+  receiptAcknowledgedByUserId  String?
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
@@ -4485,13 +4663,49 @@ model AssetAssignment {
   employee     Employee?    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   location     Location?    @relation(fields: [locationId], references: [id], onDelete: Restrict)
   assignedBy   User?        @relation("AssetAssignmentAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  receiptAcknowledgedBy User? @relation("AssetAssignmentReceiptAcknowledger", fields: [receiptAcknowledgedByUserId], references: [id], onDelete: SetNull)
+  essReports   AssetEssReport[]
 
   @@index([organizationId, assetId, returnedAt])
   @@index([employeeId, returnedAt])
   @@index([locationId, returnedAt])
   @@index([assetId, assignedAt])
   @@index([assignedByUserId])
+  @@index([receiptAcknowledgedByUserId])
+  @@index([organizationId, expectedReturnAt, returnedAt])
+  @@index([organizationId, receiptAcknowledgedAt, returnedAt])
   @@map("asset_assignments")
+  @@schema("assets")
+}
+
+/// Immutable ESS event log (receipt ack / damage). AuditEvent mirrors each write.
+model AssetEssReport {
+  id               String             @id @default(cuid())
+  organizationId   String
+  assetId          String
+  assignmentId     String?
+  employeeId       String
+  reportType       AssetEssReportType
+  /// Reported condition for DAMAGE; null for receipt acknowledgement.
+  conditionReported AssetCondition?
+  /// When true, asset.status was set to IN_REPAIR (custody retained).
+  markedInRepair   Boolean            @default(false)
+  notes            String?
+  reportedByUserId String?
+  createdAt        DateTime           @default(now())
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  asset        Asset            @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  assignment   AssetAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  employee     Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  reportedBy   User?            @relation("AssetEssReportReporter", fields: [reportedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, assetId, createdAt])
+  @@index([organizationId, reportType, createdAt])
+  @@index([assignmentId])
+  @@index([employeeId, createdAt])
+  @@index([reportedByUserId])
+  @@map("asset_ess_reports")
   @@schema("assets")
 }
 
@@ -4516,5 +4730,122 @@ model AssetDocument {
   @@index([assetId])
   @@index([uploadedByUserId])
   @@map("asset_documents")
+  @@schema("assets")
+}
+
+/// Physical verification campaign status (A3-01).
+enum AssetVerificationCampaignStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CANCELLED
+
+  @@schema("assets")
+}
+
+/// Observation on a verification line — does not mutate the Asset register.
+enum AssetVerificationObservation {
+  PENDING
+  OK
+  MISSING
+  DAMAGED
+  UNEXPECTED
+
+  @@schema("assets")
+}
+
+/// Explicit reconcile action — only path that may update Asset from a campaign.
+enum AssetVerificationReconcileAction {
+  NONE
+  UPDATE_CONDITION
+  MARK_LOST
+  MARK_IN_REPAIR
+
+  @@schema("assets")
+}
+
+/// Cycle-count / physical verification session (snapshot + observations).
+model AssetVerificationCampaign {
+  id              String                          @id @default(cuid())
+  organizationId  String
+  name            String
+  status          AssetVerificationCampaignStatus @default(DRAFT)
+  notes           String?
+  /// Optional scope: assets currently at this location (null = org-wide).
+  scopeLocationId String?
+  scopeCategory   AssetCategory?
+  scopeAssetType  AssetType?
+  /// Snapshot size when campaign was started (OPEN).
+  expectedCount   Int                             @default(0)
+  /// Lines with a non-PENDING observation.
+  observedCount   Int                             @default(0)
+  /// Lines whose observation is MISSING / DAMAGED / UNEXPECTED (variance).
+  varianceCount   Int                             @default(0)
+  startedAt       DateTime?
+  closedAt        DateTime?
+  createdByUserId String?
+  closedByUserId  String?
+  createdAt       DateTime                        @default(now())
+  updatedAt       DateTime                        @updatedAt
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?                   @relation("AssetVerificationCampaignCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  closedBy     User?                   @relation("AssetVerificationCampaignCloser", fields: [closedByUserId], references: [id], onDelete: SetNull)
+  lines        AssetVerificationLine[]
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([createdByUserId])
+  @@index([closedByUserId])
+  @@map("asset_verification_campaigns")
+  @@schema("assets")
+}
+
+/// One expected (or unexpected) asset in a campaign — observation then optional reconcile.
+model AssetVerificationLine {
+  id             String   @id @default(cuid())
+  organizationId String
+  campaignId     String
+  assetId        String
+  /// True when scanned/found but not in the start snapshot.
+  isUnexpected   Boolean  @default(false)
+
+  /// Denormalized snapshot at line creation (immutable register truth at that moment).
+  snapshotAssetNumber  String
+  snapshotAssetTag     String?
+  snapshotStatus       AssetStatus
+  snapshotCondition    AssetCondition
+  snapshotEmployeeId   String?
+  snapshotEmployeeLabel String?
+  snapshotLocationId   String?
+  snapshotLocationLabel String?
+
+  /// Observation only — never auto-writes Asset.* (reconcile required).
+  observation       AssetVerificationObservation @default(PENDING)
+  observedCondition AssetCondition?
+  observedNotes     String?
+  observedAt        DateTime?
+  observedByUserId  String?
+
+  reconcileAction    AssetVerificationReconcileAction?
+  reconciledAt       DateTime?
+  reconciledByUserId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign     AssetVerificationCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  asset        Asset                     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  observedBy   User?                     @relation("AssetVerificationLineObserver", fields: [observedByUserId], references: [id], onDelete: SetNull)
+  reconciledBy User?                     @relation("AssetVerificationLineReconciler", fields: [reconciledByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([campaignId, assetId])
+  @@index([organizationId, campaignId, observation])
+  @@index([organizationId, assetId])
+  @@index([campaignId, isUnexpected])
+  @@index([observedByUserId])
+  @@index([reconciledByUserId])
+  @@map("asset_verification_lines")
   @@schema("assets")
 }

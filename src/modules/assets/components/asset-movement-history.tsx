@@ -127,6 +127,36 @@ export function AssetMovementHistory({
                         ? "Still at location"
                         : "Still with employee"}
                   </div>
+                  {assignment.receiptAcknowledgedAt ? (
+                    <div className="sm:col-span-2">
+                      <span className="font-medium text-foreground">
+                        Receipt ·{" "}
+                      </span>
+                      Acknowledged{" "}
+                      {formatDisplayDate(
+                        assignment.receiptAcknowledgedAt.slice(0, 10),
+                      )}
+                    </div>
+                  ) : null}
+                  {assignment.expectedReturnAt ? (
+                    <div className="sm:col-span-2">
+                      <span className="font-medium text-foreground">
+                        Due ·{" "}
+                      </span>
+                      {formatDisplayDate(assignment.expectedReturnAt)}
+                      {isCurrent &&
+                      new Date(
+                        `${assignment.expectedReturnAt}T00:00:00.000Z`,
+                      ).getTime() <
+                        new Date(
+                          `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`,
+                        ).getTime() ? (
+                        <Badge variant="destructive" className="ml-2">
+                          Overdue
+                        </Badge>
+                      ) : null}
+                    </div>
+                  ) : null}
                   {daysHeld != null ? (
                     <div className="sm:col-span-2">
                       Held {daysHeld} day{daysHeld === 1 ? "" : "s"}
@@ -145,6 +175,7 @@ export function AssetMovementHistory({
                         assetId={assetId}
                         assignmentId={assignment.id}
                         assignedAt={outDate}
+                        expectedReturnAt={assignment.expectedReturnAt}
                         returnedAt={backDate}
                       />
                       <Button

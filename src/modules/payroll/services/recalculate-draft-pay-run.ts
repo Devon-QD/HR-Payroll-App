@@ -192,10 +192,22 @@ export async function recalculateDraftPayRunCore(
       snapshots.push({ payslipId: slip.id, row: planned.snapshot });
     }
   } else {
+    if (organizationId == null) {
+      const payRunRow = await prisma.payRun.findUnique({
+        where: { id: input.payRun.id },
+        select: { organizationId: true },
+      });
+      if (!payRunRow) {
+        return { ok: false, message: "Pay run not found." };
+      }
+      organizationId = payRunRow.organizationId;
+    }
+    organizationName = await loadPayrollOrganizationName(organizationId);
     for (const slip of included) {
       const snapshot = await buildEmployeePayRunSnapshot(slip.employeeId, asOf, {
         periodStart: input.payRun.payrollPeriod.periodStart,
         periodEnd: input.payRun.payrollPeriod.periodEnd,
+        organizationName,
         lineItems: slip.lineItems,
       });
 
@@ -473,6 +485,7 @@ export async function rebuildDraftPayslipFromLineItems(input: {
       {
         periodStart: input.payRun.payrollPeriod.periodStart,
         periodEnd: input.payRun.payrollPeriod.periodEnd,
+        organizationName,
       },
     );
 
@@ -511,12 +524,16 @@ export async function rebuildDraftPayslipFromLineItems(input: {
       blockingIssues: [],
     });
   } else {
+    const organizationName = await loadPayrollOrganizationName(
+      input.payRun.organizationId,
+    );
     snapshot = await buildEmployeePayRunSnapshot(
       input.payslip.employeeId,
       input.payRun.payrollPeriod.periodEnd,
       {
         periodStart: input.payRun.payrollPeriod.periodStart,
         periodEnd: input.payRun.payrollPeriod.periodEnd,
+        organizationName,
         lineItems: input.payslip.lineItems,
       },
     );

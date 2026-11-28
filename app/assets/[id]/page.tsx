@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
+import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import {
   getAssetAssignOptions,
   getAssetById,
@@ -17,10 +18,15 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const asset = await getAssetById(id);
-  return {
-    title: asset ? asset.assetNumber : "Asset",
-  };
+  try {
+    const asset = await getAssetById(id);
+    return {
+      title: asset ? asset.assetNumber : "Asset",
+    };
+  } catch {
+    // Org-scoped getter may throw on transient DB/schema issues; page body owns authZ.
+    return { title: "Asset" };
+  }
 }
 
 export default async function AssetDetailPage({
@@ -32,8 +38,9 @@ export default async function AssetDetailPage({
   const { id } = await params;
   const canManage = capabilities.can("assets.manage");
 
-  const [asset, options, pairableChildren] = await Promise.all([
+  const [asset, documents, options, pairableChildren] = await Promise.all([
     getAssetById(id),
+    getAssetDocuments(id),
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
   ]);
@@ -45,6 +52,7 @@ export default async function AssetDetailPage({
   return (
     <AssetDetailView
       asset={asset}
+      documents={documents}
       canManage={canManage}
       options={options}
       pairableChildren={pairableChildren}

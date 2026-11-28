@@ -7,14 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import {
   createSupplementalPayRun,
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
-import { PayrollNav } from "./payroll-nav";
 
 const initialState: PayRunFormState = {
   status: "idle",
@@ -110,26 +107,26 @@ export function CreateSupplementalPayRunForm({
         />
       ))}
 
-      <PageShell>
-        <PayrollNav />
-
-        <PageHeader
-          title={`New ${kindLabel.toLowerCase()} run`}
-          description={`${periodName} · sourced from posted run ${sourceRunNumber}. Creates a new draft with its own payslips — the original posted run is not changed.`}
-          backHref={`/payroll/runs/${sourcePayRunId}`}
-          backLabel="Source pay run"
-          actions={
-            <FormPageActions cancelHref={`/payroll/runs/${sourcePayRunId}`}>
-              <Button
-                type="submit"
-                disabled={pending || selected.size === 0}
-              >
-                <Save />
-                {pending ? "Creating…" : `Create ${kindLabel.toLowerCase()} draft`}
-              </Button>
-            </FormPageActions>
-          }
-        />
+      <>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <SectionHeading>New {kindLabel.toLowerCase()} run</SectionHeading>
+            <p className="text-sm text-muted-foreground">
+              {periodName} · sourced from posted run {sourceRunNumber}. Creates
+              a new draft with its own payslips — the original posted run is not
+              changed.
+            </p>
+          </div>
+          <FormPageActions cancelHref={`/payroll/runs/${sourcePayRunId}`}>
+            <Button
+              type="submit"
+              disabled={pending || selected.size === 0}
+            >
+              <Save />
+              {pending ? "Creating…" : `Create ${kindLabel.toLowerCase()} draft`}
+            </Button>
+          </FormPageActions>
+        </div>
 
         {state.status === "error" ? (
           <div
@@ -254,7 +251,7 @@ export function CreateSupplementalPayRunForm({
             placeholder="Optional reason for this correction or off-cycle run"
           />
         </section>
-      </PageShell>
+      </>
     </form>
   );
 }

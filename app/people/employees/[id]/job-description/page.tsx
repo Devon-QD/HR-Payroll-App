@@ -47,7 +47,6 @@ export default async function EmployeeJobDescriptionPage({
     <EmployeeSectionChrome
       chrome={chrome}
       current="job-description"
-      title="Job Description"
       actions={
         document ? (
           <Button
@@ -68,6 +67,14 @@ export default async function EmployeeJobDescriptionPage({
               data.currentContract
                 ? "No job description is attached to the current contract. Attach one on the contract — this page is a view of that attachment."
                 : "Create a contract and attach a job description there. This page only shows the description on the current contract."
+            }
+            action={
+              <Button
+                nativeButton={false}
+                render={<Link href={contractHref} />}
+              >
+                {data.currentContract ? "Open contract" : "Contracts"}
+              </Button>
             }
           />
         ) : (

@@ -14,7 +14,7 @@ import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-pay
 import { listGratuityAccrualEntries } from "@/src/modules/payroll/services/gratuity-accruals";
 
 export const metadata: Metadata = {
-  title: "Gratuity",
+  title: "Payroll · Gratuity",
 };
 
 export const dynamic = "force-dynamic";

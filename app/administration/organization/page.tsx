@@ -1,17 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Building2, Globe2, Mail, Network, Pencil } from "lucide-react";
+import { Globe2, Mail, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
-import { AdministrationNav } from "@/src/modules/admin/components/administration-nav";
 import { OrganizationReportingLinesSection } from "@/src/modules/admin/components/organization-reporting-lines-section";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { getOrganizationReportingLinesPreview } from "@/src/modules/admin/data/get-organization-reporting-lines";
@@ -62,16 +61,12 @@ function firstDayOfWeekLabel(value: number): string {
 
 function OrganizationContentFallback() {
   return (
-    <>
-      <div className="space-y-3">
-        <Skeleton className="h-8 w-56 max-w-full" />
-        <Skeleton className="h-4 w-96 max-w-full" />
-      </div>
+    <SettingsSectionChrome title="Organization" description="Loading organization profile…">
       <div className="grid gap-8 md:grid-cols-2">
         <Skeleton className="h-36 w-full" />
         <Skeleton className="h-36 w-full" />
       </div>
-    </>
+    </SettingsSectionChrome>
   );
 }
 
@@ -121,65 +116,69 @@ async function OrganizationPageContent() {
 
   if (!organization) {
     return (
-      <PageHeader
+      <SettingsSectionChrome
         title="Organization"
         description="No organization profile has been configured."
       />
     );
   }
 
-  const headerMeta = [
-    organization.code,
+  const metaBits = [
     organization.shortName && organization.shortName !== organization.name
       ? organization.shortName
       : null,
     organization.legalName && organization.legalName !== organization.name
       ? organization.legalName
       : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
 
   return (
-    <>
-      <PageHeader
-        title={organization.name}
-        icon={Building2}
-        backHref="/settings"
-        backLabel="Settings"
-        description={`${headerMeta ? `${headerMeta}. ` : ""}Contact and regional defaults for this workspace. Structure and reporting live under People → Organization.`}
-        badge={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant={employmentStatusBadgeVariant(organization.status)}>
-              {formatStatus(organization.status)}
-            </Badge>
-            {!organization.isActive ? (
-              <Badge variant="outline">Inactive record</Badge>
-            ) : null}
-            <Badge variant="outline">v{organization.version}</Badge>
-          </div>
-        }
-        actions={
-          <PageActionsEnd>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/people/structure" />}
-            >
-              <Network />
-              People Organization
-            </Button>
-            <Button
-              nativeButton={false}
-              render={<Link href="/administration/organization/edit" />}
-            >
-              <Pencil />
-              Edit
-            </Button>
-          </PageActionsEnd>
-        }
-      />
-
+    <SettingsSectionChrome
+      code={
+        organization.code && organization.code !== organization.name
+          ? organization.code
+          : undefined
+      }
+      title={organization.name}
+      section="Organization"
+      description={
+        metaBits.length > 0
+          ? `${metaBits.join(" · ")}. Contact and regional defaults for this workspace.`
+          : "Contact and regional defaults for this workspace. Structure and reporting live under People → Organization."
+      }
+      status={
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant={employmentStatusBadgeVariant(organization.status)}>
+            {formatStatus(organization.status)}
+          </Badge>
+          {!organization.isActive ? (
+            <Badge variant="outline">Inactive record</Badge>
+          ) : null}
+          <Badge variant="outline">v{organization.version}</Badge>
+        </div>
+      }
+      actions={
+        <PageActionsEnd>
+          <Button
+            nativeButton={false}
+            render={<Link href="/administration/organization/edit" />}
+          >
+            <Pencil />
+            Edit
+          </Button>
+          <OverflowMenu
+            label="Organization actions"
+            items={[
+              {
+                key: "people-structure",
+                label: "People Organization",
+                href: "/people/structure",
+              },
+            ]}
+          />
+        </PageActionsEnd>
+      }
+    >
       <section className="grid gap-8 md:grid-cols-2">
         <div>
           <div className="mb-4 flex items-center gap-2">
@@ -235,20 +234,17 @@ async function OrganizationPageContent() {
           />
         </Suspense>
       </div>
-    </>
+    </SettingsSectionChrome>
   );
 }
 
 /**
- * Sync shell: AdministrationNav paints immediately; profile + reporting stream.
+ * Sync shell: profile + reporting stream.
  */
 export default function OrganizationPage() {
   return (
-    <PageShell>
-      <AdministrationNav />
-      <Suspense fallback={<OrganizationContentFallback />}>
-        <OrganizationPageContent />
-      </Suspense>
-    </PageShell>
+    <Suspense fallback={<OrganizationContentFallback />}>
+      <OrganizationPageContent />
+    </Suspense>
   );
 }

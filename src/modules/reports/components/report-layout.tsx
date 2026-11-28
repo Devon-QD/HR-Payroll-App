@@ -19,6 +19,8 @@ type ReportLayoutProps = {
   actions?: React.ReactNode;
   backHref?: string;
   backLabel?: string;
+  /** PageShell width — wide registers (posted payroll) use `xl`. */
+  size?: "md" | "lg" | "xl";
   /** Optional chrome above the page header (nav, sticky entity strip). */
   beforeHeader?: React.ReactNode;
 };
@@ -29,12 +31,13 @@ export function ReportLayout({
   children,
   filters,
   actions,
-  backHref = "/reports",
-  backLabel = "Reports",
+  backHref,
+  backLabel,
+  size = "lg",
   beforeHeader,
 }: ReportLayoutProps) {
   return (
-    <PageShell size="lg">
+    <PageShell size={size}>
       {beforeHeader}
       <PageHeader
         title={title}

@@ -172,6 +172,143 @@ describe("resolveContractPaySegments", () => {
   });
 });
 
+describe("resolveContractPaySegments vs probation / contract period", () => {
+  const decemberStart = new Date("2026-12-01T12:00:00.000Z");
+  const decemberEnd = new Date("2026-12-31T12:00:00.000Z");
+
+  it("pays full month when contract spans the period during active probation", () => {
+    // Kemba-style: probation ends mid-December; contract runs years longer.
+    // Payable window must follow contract dates, not probationEndDate.
+    const result = resolveContractPaySegments({
+      periodStart: decemberStart,
+      periodEnd: decemberEnd,
+      employeeHireDate: "2026-06-08",
+      contracts: [
+        {
+          id: "kemba-style",
+          contractNumber: "CON-00039",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-06-08",
+          endDate: "2029-06-07",
+          // Probation anniversary would be 2026-12-08 — must not truncate pay.
+          baseSalary: 21_800,
+          jobTitle: "Accountant",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+
+    expect(result.segments).toHaveLength(1);
+    expect(result.segments[0]?.days).toBe(31);
+    expect(result.segments[0]?.factor).toBe(1);
+    expect(result.unpaidGapDays).toBe(0);
+    expect(prorateMoney(21_800, result.segments[0]!.factor)).toBe(21_800);
+  });
+
+  it("does not treat a mid-period probation anniversary as a pay end", () => {
+    // If probation were wrongly used as endDate, only 8 of 31 days would pay.
+    const ifProbationWereEnd = resolveContractPaySegments({
+      periodStart: decemberStart,
+      periodEnd: decemberEnd,
+      employeeHireDate: "2026-06-08",
+      contracts: [
+        {
+          id: "wrong-window",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-06-08",
+          endDate: "2026-12-08",
+          baseSalary: 21_800,
+          jobTitle: "Accountant",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+    expect(ifProbationWereEnd.segments[0]?.days).toBe(8);
+    expect(prorateMoney(21_800, ifProbationWereEnd.segments[0]!.factor)).toBe(
+      5_625.81,
+    );
+
+    const withContractPeriod = resolveContractPaySegments({
+      periodStart: decemberStart,
+      periodEnd: decemberEnd,
+      employeeHireDate: "2026-06-08",
+      contracts: [
+        {
+          id: "contract-period",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-06-08",
+          endDate: "2029-06-07",
+          baseSalary: 21_800,
+          jobTitle: "Accountant",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+    expect(withContractPeriod.segments[0]?.days).toBe(31);
+    expect(prorateMoney(21_800, withContractPeriod.segments[0]!.factor)).toBe(
+      21_800,
+    );
+  });
+
+  it("prorates only from mid-month contract start (hire/contract), not probation", () => {
+    const result = resolveContractPaySegments({
+      periodStart: decemberStart,
+      periodEnd: decemberEnd,
+      employeeHireDate: "2026-12-16",
+      contracts: [
+        {
+          id: "mid-start",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-12-16",
+          endDate: "2029-12-15",
+          baseSalary: 31_000,
+          jobTitle: "Analyst",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+
+    expect(result.segments).toHaveLength(1);
+    expect(result.segments[0]?.days).toBe(16);
+    expect(result.segments[0]?.factor).toBe(16 / 31);
+    expect(prorateMoney(31_000, result.segments[0]!.factor)).toBe(16_000);
+  });
+
+  it("pays full month after probation has already ended", () => {
+    const result = resolveContractPaySegments({
+      periodStart: decemberStart,
+      periodEnd: decemberEnd,
+      employeeHireDate: "2026-01-01",
+      contracts: [
+        {
+          id: "post-probation",
+          isCurrent: true,
+          status: "ACTIVE",
+          startDate: "2026-01-01",
+          endDate: "2028-12-31",
+          baseSalary: 18_000,
+          jobTitle: "Clerk",
+          currency: "TTD",
+          allowances: [],
+        },
+      ],
+    });
+
+    expect(result.segments).toHaveLength(1);
+    expect(result.segments[0]?.days).toBe(31);
+    expect(result.segments[0]?.factor).toBe(1);
+    expect(prorateMoney(18_000, result.segments[0]!.factor)).toBe(18_000);
+  });
+});
+
 describe("resolveContractPaySegments unpaid gaps", () => {
   const octoberStart = new Date("2026-10-01T12:00:00.000Z");
   const octoberEnd = new Date("2026-10-31T12:00:00.000Z");

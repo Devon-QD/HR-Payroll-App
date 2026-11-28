@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildPayslipSecureUrl,
   canReleasePayRunPayslips,
+  canRetryPayslipEmailDelivery,
   isPayslipEligibleForRelease,
   payslipDeliveryStatusFromEmailQueue,
+  payslipEmailDeliveryStatusLabel,
   summarizePayslipDelivery,
 } from "./payslip-release";
 
@@ -108,5 +110,48 @@ describe("payslipDeliveryStatusFromEmailQueue", () => {
     expect(payslipDeliveryStatusFromEmailQueue("PENDING")).toBe("PENDING");
     expect(payslipDeliveryStatusFromEmailQueue("PROCESSING")).toBe("PENDING");
     expect(payslipDeliveryStatusFromEmailQueue("CANCELLED")).toBeNull();
+  });
+});
+
+describe("payslipEmailDeliveryStatusLabel", () => {
+  it("labels known delivery statuses", () => {
+    expect(payslipEmailDeliveryStatusLabel("PENDING")).toBe("Email pending");
+    expect(payslipEmailDeliveryStatusLabel("SENT")).toBe("Emailed");
+    expect(payslipEmailDeliveryStatusLabel("FAILED")).toBe("Email failed");
+    expect(payslipEmailDeliveryStatusLabel("SKIPPED")).toBe("No email");
+    expect(payslipEmailDeliveryStatusLabel(null)).toBeNull();
+  });
+});
+
+describe("canRetryPayslipEmailDelivery", () => {
+  it("allows retry only for released failed or skipped slips", () => {
+    expect(
+      canRetryPayslipEmailDelivery({
+        status: "POSTED",
+        releasedAt: "2026-07-01",
+        emailDeliveryStatus: "FAILED",
+      }),
+    ).toBe(true);
+    expect(
+      canRetryPayslipEmailDelivery({
+        status: "POSTED",
+        releasedAt: "2026-07-01",
+        emailDeliveryStatus: "SKIPPED",
+      }),
+    ).toBe(true);
+    expect(
+      canRetryPayslipEmailDelivery({
+        status: "POSTED",
+        releasedAt: "2026-07-01",
+        emailDeliveryStatus: "SENT",
+      }),
+    ).toBe(false);
+    expect(
+      canRetryPayslipEmailDelivery({
+        status: "POSTED",
+        releasedAt: null,
+        emailDeliveryStatus: "FAILED",
+      }),
+    ).toBe(false);
   });
 });

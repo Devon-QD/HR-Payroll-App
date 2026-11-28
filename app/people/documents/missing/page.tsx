@@ -81,8 +81,6 @@ export default async function MissingDocumentsPage({
       <PeoplePageHeader
         title="Missing documents"
         description="Employees with incomplete employee-file checklist items"
-        backHref="/people/documents"
-        backLabel="Documents"
         actions={
           <PageActionsEnd>
             <RemindAllMissingFileButton

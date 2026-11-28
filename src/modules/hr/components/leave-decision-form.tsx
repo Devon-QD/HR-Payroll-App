@@ -45,13 +45,13 @@ export function LeaveDecisionForm({
   }, [state, router]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {state.status === "error" && (
         <p className="text-sm text-destructive">{state.message}</p>
       )}
 
       {mode === "hr" ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Manager approved this request. Confirm to finalize, or reject with a
           comment.
         </p>
@@ -64,8 +64,8 @@ export function LeaveDecisionForm({
 
         <Textarea
           id="decisionComment"
-          rows={3}
-          className="mt-2"
+          rows={2}
+          className="mt-1.5"
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="Required when rejecting"

@@ -2,21 +2,17 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
 import { formatPayrollPeriodRangeLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
 import {
   ReportEmptyState,
-  ReportExportLinks,
-  ReportPrintLink,
+  ReportLayout,
 } from "@/src/modules/reports/components/report-layout";
+import { ReportOverflowActions } from "@/src/modules/reports/components/report-overflow-actions";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import { MonthlyPayrollScopeFields } from "./monthly-payroll-scope-fields";
 import { PostedPayrollRegisterDocument } from "./posted-payroll-register-document";
-import { PayrollNav } from "./payroll-nav";
 
 const PRESETS = [
   { value: "custom", label: "Custom range" },
@@ -97,90 +93,87 @@ export function MonthlyPayrollReport({
   });
 
   return (
-    <PageShell size="xl">
-      <PayrollNav />
+    <ReportLayout
+      size="xl"
+      title="Posted payroll"
+      description="Generate a pay-run style payroll register from posted payslips — all employees, selected people, or a department. Multi-employee amounts are auto-calculated for the period."
+      actions={
+        generated ? (
+          <ReportOverflowActions
+            printHref={printHref}
+            exportHref={exportHref}
+            printLabel="View / print"
+          />
+        ) : undefined
+      }
+      filters={
+        <form
+          method="get"
+          action="/reports/payroll/monthly"
+          className="space-y-4 rounded-lg border border-border/70 bg-muted/20 px-4 py-4"
+        >
+          <MonthlyPayrollScopeFields
+            initialScope={scope}
+            initialSelectedEmployees={selectedEmployees}
+            departments={departments}
+            selectedDepartmentId={selectedDepartmentId}
+          />
 
-      <PageHeader
-        title="Posted payroll"
-        description="Generate a pay-run style payroll register from posted payslips — all employees, selected people, or a department. Multi-employee amounts are auto-calculated for the period."
-        backHref="/reports"
-        backLabel="Reports"
-        actions={
-          generated ? (
-            <PageActionsEnd>
-              <ReportPrintLink href={printHref} label="View / print" />
-              <ReportExportLinks href={exportHref} />
-            </PageActionsEnd>
-          ) : undefined
-        }
-      />
-
-      <form
-        method="get"
-        action="/reports/payroll/monthly"
-        className="mb-8 space-y-4 rounded-lg border border-border/70 bg-muted/20 px-4 py-4"
-      >
-        <MonthlyPayrollScopeFields
-          initialScope={scope}
-          initialSelectedEmployees={selectedEmployees}
-          departments={departments}
-          selectedDepartmentId={selectedDepartmentId}
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">Period</span>
-            <select
-              name="preset"
-              defaultValue={period.preset}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              {PRESETS.map((preset) => (
-                <option key={preset.value} value={preset.value}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">Start month</span>
-            <Input
-              type="month"
-              name="start"
-              defaultValue={period.startPeriodKey}
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">End month</span>
-            <Input
-              type="month"
-              name="end"
-              defaultValue={period.endPeriodKey}
-            />
-          </label>
-          <div className="flex flex-wrap items-end gap-2">
-            <Button type="submit" name="generated" value="1">
-              Generate report
-            </Button>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="grid gap-1.5 text-sm">
+              <span className="text-muted-foreground">Period</span>
+              <select
+                name="preset"
+                defaultValue={period.preset}
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {PRESETS.map((preset) => (
+                  <option key={preset.value} value={preset.value}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              <span className="text-muted-foreground">Start month</span>
+              <Input
+                type="month"
+                name="start"
+                defaultValue={period.startPeriodKey}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              <span className="text-muted-foreground">End month</span>
+              <Input
+                type="month"
+                name="end"
+                defaultValue={period.endPeriodKey}
+              />
+            </label>
+            <div className="flex flex-wrap items-end gap-2">
+              <Button type="submit" name="generated" value="1">
+                Generate report
+              </Button>
+            </div>
           </div>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          The generated document matches a pay-run register (basic, allowances,
-          gross, PAYE, NIS, health, deductions, net). Excel uses the standard
-          document font size. Corrections and off-cycle runs are included.
-        </p>
-        {optionKeys.length > 0 ? (
           <p className="text-xs text-muted-foreground">
-            Posted months available:{" "}
-            {optionKeys
-              .slice(0, 6)
-              .map((key) => formatPayslipPeriodLabel(key) ?? key)
-              .join(", ")}
-            {optionKeys.length > 6 ? "…" : ""}
+            The generated document matches a pay-run register (basic, allowances,
+            gross, PAYE, NIS, health, deductions, net). Excel uses the standard
+            document font size. Corrections and off-cycle runs are included.
           </p>
-        ) : null}
-      </form>
-
+          {optionKeys.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Posted months available:{" "}
+              {optionKeys
+                .slice(0, 6)
+                .map((key) => formatPayslipPeriodLabel(key) ?? key)
+                .join(", ")}
+              {optionKeys.length > 6 ? "…" : ""}
+            </p>
+          ) : null}
+        </form>
+      }
+    >
       {!generated ? (
         <ReportEmptyState
           message={
@@ -206,9 +199,12 @@ export function MonthlyPayrollReport({
             <p className="text-sm text-muted-foreground">
               {scopeLabel(data)} · Report generated for this session.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <ReportPrintLink href={printHref} label="View / print" />
-              <ReportExportLinks href={exportHref} />
+            <div className="flex flex-wrap items-center gap-2">
+              <ReportOverflowActions
+                printHref={printHref}
+                exportHref={exportHref}
+                printLabel="View / print"
+              />
               <Button
                 nativeButton={false}
                 size="sm"
@@ -233,6 +229,6 @@ export function MonthlyPayrollReport({
           )}
         </>
       ) : null}
-    </PageShell>
+    </ReportLayout>
   );
 }

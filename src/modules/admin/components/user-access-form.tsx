@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Save, ShieldOff, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -10,9 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageActionsStart } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { AdministrationNav } from "./administration-nav";
+import { FormPageActions } from "@/src/components/layout/page-actions";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import {
+  FieldError,
+  FieldHint,
+  FieldLabel,
+} from "@/src/components/ui/field";
 import {
   saveUserAccess,
   type UserAccessFormState,
@@ -29,7 +32,6 @@ import type {
   UserAccessRecord,
 } from "@/src/modules/admin/data/get-user-access";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
-import { pageShellClassName } from "@/src/components/layout/page-shell";
 
 type UserAccessFormProps = {
   user: UserAccessRecord;
@@ -49,14 +51,6 @@ const initialAssignmentState: RoleAssignmentState = {
 
 function dateValue(value: Date | null | undefined): string {
   return value ? value.toISOString().slice(0, 10) : "";
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return <p className="mt-1 text-xs text-destructive">{message}</p>;
 }
 
 export function UserAccessForm({
@@ -82,6 +76,8 @@ export function UserAccessForm({
         assignment.status === "ACTIVE" || assignment.status === "PENDING",
     )
     .map((assignment) => assignment.roleId);
+
+  const userDetailHref = `/administration/access/users/${user.id}`;
 
   useEffect(() => {
     if (userState.status === "success") {
@@ -110,28 +106,29 @@ export function UserAccessForm({
   }, [revokeState, router]);
 
   return (
-    <div className={pageShellClassName("lg")}>
-      <AdministrationNav />
-
-      <PageHeader
-        title={`${user.firstName} ${user.lastName}`}
-        description="Manage the user account, account status and effective security-role assignments."
-        backHref={`/administration/access/users/${user.id}`}
-        backLabel="User"
+    <SettingsSectionChrome
+        title="Edit user access"
+        description={`Account, status, and role assignments for ${user.firstName} ${user.lastName}.`}
         actions={
-          <PageActionsStart>
+          <FormPageActions cancelHref={userDetailHref}>
             <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href={`/administration/access/users/${user.id}`} />}
+              type="submit"
+              form="user-access-account-form"
+              disabled={userPending}
             >
-              Cancel
+              <Save />
+              {userPending ? "Saving…" : "Save account"}
             </Button>
-          </PageActionsStart>
+          </FormPageActions>
         }
-      />
+      >
 
-      <form action={userAction} className="flex flex-col gap-8">
+
+      <form
+        id="user-access-account-form"
+        action={userAction}
+        className="flex flex-col gap-8"
+      >
         <input type="hidden" name="id" value={user.id} />
         <input type="hidden" name="version" value={user.version} />
 
@@ -145,35 +142,33 @@ export function UserAccessForm({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="firstName" className="text-sm font-medium">
-                First name
-              </label>
+              <FieldLabel htmlFor="firstName">First name</FieldLabel>
               <Input
                 id="firstName"
                 name="firstName"
                 defaultValue={user.firstName}
                 className="mt-2"
               />
-              <FieldError message={userState.errors?.firstName} />
+              {userState.errors?.firstName ? (
+                <FieldError>{userState.errors.firstName}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="lastName" className="text-sm font-medium">
-                Last name
-              </label>
+              <FieldLabel htmlFor="lastName">Last name</FieldLabel>
               <Input
                 id="lastName"
                 name="lastName"
                 defaultValue={user.lastName}
                 className="mt-2"
               />
-              <FieldError message={userState.errors?.lastName} />
+              {userState.errors?.lastName ? (
+                <FieldError>{userState.errors.lastName}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="email" className="text-sm font-medium">
-                Email address
-              </label>
+              <FieldLabel htmlFor="email">Email address</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -181,13 +176,13 @@ export function UserAccessForm({
                 defaultValue={user.email}
                 className="mt-2"
               />
-              <FieldError message={userState.errors?.email} />
+              {userState.errors?.email ? (
+                <FieldError>{userState.errors.email}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="employeeId" className="text-sm font-medium">
-                Linked employee
-              </label>
+              <FieldLabel htmlFor="employeeId">Linked employee</FieldLabel>
               <select
                 id="employeeId"
                 name="employeeId"
@@ -205,16 +200,16 @@ export function UserAccessForm({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <FieldHint>
                 Required for leave approvals when this person is a supervisor.
-              </p>
-              <FieldError message={userState.errors?.employeeId} />
+              </FieldHint>
+              {userState.errors?.employeeId ? (
+                <FieldError>{userState.errors.employeeId}</FieldError>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="status" className="text-sm font-medium">
-                Account status
-              </label>
+              <FieldLabel htmlFor="status">Account status</FieldLabel>
               <select
                 id="status"
                 name="status"
@@ -228,7 +223,9 @@ export function UserAccessForm({
                 <option value="DISABLED">Disabled</option>
                 <option value="ARCHIVED">Archived</option>
               </select>
-              <FieldError message={userState.errors?.status} />
+              {userState.errors?.status ? (
+                <FieldError>{userState.errors.status}</FieldError>
+              ) : null}
             </div>
 
             <div className="flex items-start gap-3 md:col-span-2">
@@ -240,12 +237,10 @@ export function UserAccessForm({
                 className="mt-0.5 size-4"
               />
               <div>
-                <label htmlFor="isActive" className="text-sm font-medium">
-                  Account is active
-                </label>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <FieldLabel htmlFor="isActive">Account is active</FieldLabel>
+                <FieldHint>
                   Inactive accounts should not be permitted to sign in.
-                </p>
+                </FieldHint>
               </div>
             </div>
           </div>
@@ -261,13 +256,6 @@ export function UserAccessForm({
               {userState.message}
             </p>
           )}
-
-          <div className="mt-4 flex justify-end">
-            <Button type="submit" disabled={userPending}>
-              <Save />
-              {userPending ? "Saving…" : "Save account"}
-            </Button>
-          </div>
         </section>
       </form>
 
@@ -379,6 +367,6 @@ export function UserAccessForm({
         roles={roles}
         assignedRoleIds={activeAssignedRoleIds}
       />
-    </div>
+    </SettingsSectionChrome>
   );
 }

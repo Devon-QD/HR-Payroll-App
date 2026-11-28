@@ -52,7 +52,7 @@ export function resolveOnboardingTaskAction(
       };
     case "ASSIGN_EQUIPMENT":
       return {
-        label: "Assign assets",
+        label: "Assign from pool",
         href: `/people/employees/${employeeId}/assets`,
       };
     default:

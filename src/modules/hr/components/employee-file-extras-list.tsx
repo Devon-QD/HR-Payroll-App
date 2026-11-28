@@ -3,6 +3,11 @@ import { Award, GraduationCap, ScrollText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import {
+  CredentialAttachmentVersionHistory,
+  QualificationAttachmentVersionHistory,
+  TrainingAttachmentVersionHistory,
+} from "@/src/modules/hr/components/employee-file-attachment-version-history";
 import { EmployeeFileDocumentRow } from "@/src/modules/hr/components/employee-file-document-row";
 import { formatDisplayDate } from "@/src/lib/format";
 import type {
@@ -47,6 +52,9 @@ type EmployeeFileExtrasListProps = {
   /** Keep the qualifications block visible when the file has none yet. */
   showEmptyQualifications?: boolean;
   qualificationHeadingAction?: ReactNode;
+  /** HR manage: show restore controls under versioned attachments. */
+  canManageVersions?: boolean;
+  employeeId?: string;
 };
 
 export function EmployeeFileExtrasList({
@@ -60,6 +68,8 @@ export function EmployeeFileExtrasList({
   sections = ["qualifications", "credentials", "training"],
   showEmptyQualifications = false,
   qualificationHeadingAction,
+  canManageVersions = false,
+  employeeId,
 }: EmployeeFileExtrasListProps) {
   const showQualifications = sections.includes("qualifications");
   const showCredentials = sections.includes("credentials");
@@ -164,6 +174,18 @@ export function EmployeeFileExtrasList({
                               downloadHref={item.downloadHref}
                               editHref={qualificationEditHref?.(item.id) ?? null}
                               mimeType={item.mimeType}
+                              versionHistory={
+                                canManageVersions &&
+                                employeeId &&
+                                item.versions.length > 1 ? (
+                                  <QualificationAttachmentVersionHistory
+                                    employeeId={employeeId}
+                                    documentId={item.id}
+                                    versions={item.versions}
+                                    canManage={canManageVersions}
+                                  />
+                                ) : null
+                              }
                             />
                           </div>
                         );
@@ -210,6 +232,18 @@ export function EmployeeFileExtrasList({
                     downloadHref={item.downloadHref}
                     editHref={credentialEditHref?.(item.id) ?? null}
                     mimeType={item.mimeType}
+                    versionHistory={
+                      canManageVersions &&
+                      employeeId &&
+                      item.versions.length > 1 ? (
+                        <CredentialAttachmentVersionHistory
+                          employeeId={employeeId}
+                          credentialId={item.id}
+                          versions={item.versions}
+                          canManage={canManageVersions}
+                        />
+                      ) : null
+                    }
                   />
                 </div>
               ))}
@@ -251,6 +285,18 @@ export function EmployeeFileExtrasList({
                     downloadHref={item.downloadHref}
                     editHref={trainingEditHref?.(item.id) ?? null}
                     mimeType={item.mimeType}
+                    versionHistory={
+                      canManageVersions &&
+                      employeeId &&
+                      item.versions.length > 1 ? (
+                        <TrainingAttachmentVersionHistory
+                          employeeId={employeeId}
+                          trainingId={item.id}
+                          versions={item.versions}
+                          canManage={canManageVersions}
+                        />
+                      ) : null
+                    }
                   />
                 </div>
               ))}

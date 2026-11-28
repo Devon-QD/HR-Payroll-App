@@ -11,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import "@/components/ui/nx-icon-badge.css";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import {
   isPeopleSectionActive,
@@ -33,7 +34,7 @@ function CountBadge({ count }: { count: number }) {
 
   return (
     <span
-      className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-white tabular-nums"
+      className="nx-count-badge ml-auto h-5 min-w-5 px-1.5"
       aria-label={`${count} notifications`}
     >
       {formatNotificationBadgeCount(count)}
@@ -46,7 +47,7 @@ function CountBadge({ count }: { count: number }) {
  */
 export function PeopleSectionMenu() {
   const pathname = usePathname();
-  const { canAny } = useAuth();
+  const { canAny, capabilities } = useAuth();
   const { unreadActionUrls } = useNotifications();
   const [open, setOpen] = useState(false);
 
@@ -57,6 +58,14 @@ export function PeopleSectionMenu() {
       );
       const showParent = canAny(...item.anyOf);
       if (!showParent && visibleChildren.length === 0) {
+        return null;
+      }
+      // Manager team space — leave.approve + linked employee (reports
+      // resolved server-side; empty roster still redirects away).
+      if (
+        item.requiresLeaveApprove &&
+        (!canAny("leave.approve") || !capabilities?.employeeId)
+      ) {
         return null;
       }
       return {
@@ -150,7 +159,10 @@ export function PeopleSectionMenu() {
                         aria-current={parentExactActive ? "page" : undefined}
                         className={parentClassName}
                       >
-                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                        <span
+                          className="nx-icon-badge mt-0.5 size-8"
+                          data-tone="default"
+                        >
                           <Icon className="size-4" />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -168,7 +180,10 @@ export function PeopleSectionMenu() {
                       </Link>
                     ) : (
                       <div className={parentClassName}>
-                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                        <span
+                          className="nx-icon-badge mt-0.5 size-8"
+                          data-tone="neutral"
+                        >
                           <Icon className="size-4" />
                         </span>
                         <span className="min-w-0 flex-1">

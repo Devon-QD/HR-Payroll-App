@@ -14,7 +14,7 @@ import {
   requestTaxYearAdjustment,
   type TaxYearAdjustmentFormState,
 } from "@/src/modules/payroll/actions/manage-tax-year-adjustments";
-import { formatMoney } from "@/src/lib/format";
+import { MoneyAmount } from "@/src/components/money-amount";
 import type { TaxYearAdjustmentListRow } from "@/src/modules/payroll/data/get-employee-tax-year-page";
 
 const idle: TaxYearAdjustmentFormState = { status: "idle", message: "" };
@@ -204,8 +204,13 @@ export function EmployeeTaxYearAdjustmentsPanel({
                       from {row.effectiveFrom}
                     </p>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">
-                    {formatMoney(row.adjustmentValue, { currency })}
+                  <td className="px-3 py-2.5 text-right">
+                    <MoneyAmount
+                      value={row.adjustmentValue}
+                      currency={currency}
+                      size="sm"
+                      align="end"
+                    />
                   </td>
                   <td className="px-3 py-2.5">
                     <Badge variant={statusVariant(row.status)}>

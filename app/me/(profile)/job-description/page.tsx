@@ -21,11 +21,12 @@ export const dynamic = "force-dynamic";
 export default async function MyJobDescriptionPage() {
   const capabilities = await requireAuthenticatedCapabilities();
 
-  if (
-    !capabilities.can("people.profile.view_own") ||
-    !capabilities.employeeId
-  ) {
+  if (!capabilities.can("people.profile.view_own")) {
     redirect("/");
+  }
+
+  if (!capabilities.employeeId) {
+    redirect("/me");
   }
 
   const profile = await getEmployeeById(capabilities.employeeId);
@@ -66,7 +67,18 @@ export default async function MyJobDescriptionPage() {
           </div>
         </>
       ) : (
-          <HubEmptyState message="No job description is attached to your current contract yet." />
+          <HubEmptyState
+            message="No job description is attached to your current contract yet."
+            action={
+              <Button
+                nativeButton={false}
+                variant="outline"
+                render={<Link href="/me/contracts" />}
+              >
+                View contracts
+              </Button>
+            }
+          />
       )}
     </div>
   );

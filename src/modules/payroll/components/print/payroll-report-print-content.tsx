@@ -1,13 +1,16 @@
 import { cn } from "@/lib/utils";
+import { MoneyAmount } from "@/src/components/money-amount";
 import { formatMoney } from "@/src/lib/format";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
 import type { StatutoryRemittanceReport } from "@/src/modules/payroll/data/get-statutory-remittance";
+import type { StatutoryRemittanceKit } from "@/src/modules/payroll/data/get-statutory-remittance-kit";
 import type { YearEndEmployeeSummary } from "@/src/modules/payroll/data/get-year-end-payroll-summary";
 import {
   formatPayrollPeriodRangeLabel,
   runKindLabel,
 } from "@/src/modules/payroll/lib/payroll-analytics";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
+import { REMITTANCE_KIT_AGENCIES } from "@/src/modules/payroll/lib/statutory-remittance-kit";
 import {
   ReportPrintEmptyState,
   ReportPrintMuted,
@@ -319,6 +322,169 @@ export function StatutoryRemittanceReportPrintContent({
   );
 }
 
+export function StatutoryRemittanceKitPrintContent({
+  data,
+}: {
+  data: StatutoryRemittanceKit;
+}) {
+  const { frame, remittance, nisDetail } = data;
+  const mixed = remittance.totalsByCurrency.length > 1;
+
+  return (
+    <>
+      <ReportPrintSection title="Filing frame">
+        <ReportPrintSummaryGrid
+          items={[
+            { label: "Payroll month", value: frame.payrollMonthLabel },
+            {
+              label: "Remittance cycle",
+              value: frame.remittanceCycleLabel,
+            },
+            {
+              label: "Posted payslips",
+              value: remittance.payslipCount,
+            },
+          ]}
+        />
+        <p className="mt-2 text-xs text-neutral-600">{frame.guidance}</p>
+        <ul className="mt-3 space-y-1 text-xs text-neutral-700">
+          {REMITTANCE_KIT_AGENCIES.map((line) => (
+            <li key={line.id}>
+              <span className="font-medium">{line.agency}</span>
+              {" — "}
+              {line.purpose}
+            </li>
+          ))}
+        </ul>
+      </ReportPrintSection>
+
+      {remittance.payslipCount === 0 ? (
+        <ReportPrintEmptyState
+          message={`No posted payslips for ${frame.payrollMonthLabel}.`}
+        />
+      ) : (
+        remittance.totalsByCurrency.map((total) => (
+          <ReportPrintSection
+            key={total.currency}
+            title={
+              mixed
+                ? `Statutory totals (${total.currency})`
+                : "Statutory totals"
+            }
+          >
+            <ReportPrintSummaryGrid
+              items={[
+                {
+                  label: "PAYE",
+                  value: formatMoney(total.paye, {
+                    currency: total.currency,
+                  }),
+                },
+                {
+                  label: "NIS (employee)",
+                  value: formatMoney(total.nisEmployee, {
+                    currency: total.currency,
+                  }),
+                },
+                {
+                  label: "NIS (employer)",
+                  value: formatMoney(total.nisEmployer, {
+                    currency: total.currency,
+                  }),
+                },
+                {
+                  label: "Health Surcharge",
+                  value: formatMoney(total.health, {
+                    currency: total.currency,
+                  }),
+                },
+                {
+                  label: "Total remittance",
+                  value: formatMoney(total.totalRemittance, {
+                    currency: total.currency,
+                  }),
+                },
+              ]}
+            />
+          </ReportPrintSection>
+        ))
+      )}
+
+      <ReportPrintSection title="Employee NIS detail">
+        {nisDetail.rows.length === 0 ? (
+          <ReportPrintEmptyState
+            message={`No NIS detail rows for ${frame.payrollMonthLabel}.`}
+          />
+        ) : (
+          <ReportPrintTable
+            headers={[
+              "Employee",
+              "NIS #",
+              "Insurable earnings",
+              "Class",
+              "Weeks",
+              "EE NIS",
+              "ER NIS",
+              "Run",
+            ]}
+            alignRightFrom={2}
+          >
+            {nisDetail.rows.map((row) => (
+              <ReportPrintTableRow key={row.payslipId}>
+                <ReportPrintTableCell>
+                  <div>{row.employeeName}</div>
+                  <ReportPrintMuted>{row.employeeNumber}</ReportPrintMuted>
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.nisNumber ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  <MoneyAmount
+                    value={row.insurableEarnings}
+                    currency={row.currency}
+                    size="sm"
+                    align="end"
+                  />
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>
+                  {row.nisClass ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  {row.contributionWeeks ?? "—"}
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  <MoneyAmount
+                    value={row.nisEmployee}
+                    currency={row.currency}
+                    size="sm"
+                    align="end"
+                  />
+                </ReportPrintTableCell>
+                <ReportPrintTableCell align="right">
+                  <MoneyAmount
+                    value={row.nisEmployer}
+                    currency={row.currency}
+                    size="sm"
+                    align="end"
+                  />
+                </ReportPrintTableCell>
+                <ReportPrintTableCell>{row.runNumber}</ReportPrintTableCell>
+              </ReportPrintTableRow>
+            ))}
+          </ReportPrintTable>
+        )}
+      </ReportPrintSection>
+    </>
+  );
+}
+
+export function remittanceKitMetaLines(data: StatutoryRemittanceKit): string[] {
+  return [
+    `Payroll month: ${data.frame.payrollMonthLabel}`,
+    `Remittance cycle: ${data.frame.remittanceCycleLabel}`,
+  ];
+}
+
 export function YearEndPayrollReportPrintContent({
   year,
   rows,
@@ -354,22 +520,22 @@ export function YearEndPayrollReportPrintContent({
             </ReportPrintMuted>
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.grossPay)}
+            {formatMoney(row.grossPay, { currency: row.currency })}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.paye)}
+            {formatMoney(row.paye, { currency: row.currency })}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.nisEmployee)}
+            {formatMoney(row.nisEmployee, { currency: row.currency })}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.healthSurcharge)}
+            {formatMoney(row.healthSurcharge, { currency: row.currency })}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.totalDeductions)}
+            {formatMoney(row.totalDeductions, { currency: row.currency })}
           </ReportPrintTableCell>
           <ReportPrintTableCell align="right">
-            {formatMoney(row.netPay)}
+            {formatMoney(row.netPay, { currency: row.currency })}
           </ReportPrintTableCell>
         </ReportPrintTableRow>
       ))}

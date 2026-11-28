@@ -62,6 +62,10 @@ export async function requireCurrentUser() {
 export async function requireCurrentEmployeeUser(): Promise<CurrentEmployeeUser> {
   const user = await requireCurrentUser();
 
+  if (user.mustChangePassword) {
+    throw new Error("You must change your password before continuing.");
+  }
+
   if (!user.employeeId || !user.employee) {
     throw new Error("Your user account is not linked to an employee record.");
   }

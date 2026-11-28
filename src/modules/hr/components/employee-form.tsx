@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { Save, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { ageFromDateOfBirth } from "@/src/lib/age";
 import {
   createEmployee,
@@ -29,9 +29,15 @@ import {
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
 
+type LeaveWorkflowProfileOption = {
+  id: string;
+  name: string;
+};
+
 type EmployeeFormProps = {
   employee?: EmployeeFormRecord;
   departments: EmployeeFormDepartment[];
+  leaveWorkflowProfiles?: LeaveWorkflowProfileOption[];
   /** Prefill workforce category on create (e.g. BOARD from ?category=). */
   initialWorkforceCategory?: string;
 };
@@ -57,6 +63,7 @@ function resolveInitialCategory(
 export function EmployeeForm({
   employee,
   departments,
+  leaveWorkflowProfiles = [],
   initialWorkforceCategory,
 }: EmployeeFormProps) {
   const action = employee ? updateEmployee : createEmployee;
@@ -131,19 +138,6 @@ export function EmployeeForm({
                 employee ? `/people/employees/${employee.id}` : "/people"
               }
             >
-              {employee && showOrgAssignment ? (
-                <Button
-                  nativeButton={false}
-                  variant="outline"
-                  render={
-                    <Link
-                      href={`/people/employees/${employee.id}/job-description`}
-                    />
-                  }
-                >
-                  Job description
-                </Button>
-              ) : null}
               <Button
                 type="submit"
                 disabled={pending}
@@ -152,6 +146,18 @@ export function EmployeeForm({
                 <Save />
                 {pending ? "Saving…" : employee ? "Save" : "Create"}
               </Button>
+              {employee && showOrgAssignment ? (
+                <OverflowMenu
+                  label="Employee form actions"
+                  items={[
+                    {
+                      key: "job-description",
+                      label: "Job description",
+                      href: `/people/employees/${employee.id}/job-description`,
+                    },
+                  ]}
+                />
+              ) : null}
             </FormPageActions>
           }
         />
@@ -721,6 +727,48 @@ export function EmployeeForm({
                   ))}
                 </select>
               </div>
+            </div>
+          </section>
+        ) : null}
+
+        {employee && showOrgAssignment ? (
+          <section>
+            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+              Leave workflow
+            </h2>
+            <div className="max-w-md">
+              <label
+                htmlFor="leaveWorkflowProfileId"
+                className="text-sm font-medium"
+              >
+                Workflow profile
+              </label>
+              <select
+                id="leaveWorkflowProfileId"
+                name="leaveWorkflowProfileId"
+                defaultValue={employee.leaveWorkflowProfileId ?? ""}
+                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              >
+                <option value="">
+                  {employee.positionDefaultLeaveWorkflowProfileName
+                    ? `Position default (${employee.positionDefaultLeaveWorkflowProfileName})`
+                    : "Organization category defaults"}
+                </option>
+                {leaveWorkflowProfiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.name}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Overrides position default, then organization Sick/Vacation/
+                Personal/Other pipelines at submit.
+              </p>
+              {state.fieldErrors?.leaveWorkflowProfileId ? (
+                <p className="mt-1 text-xs text-destructive">
+                  {state.fieldErrors.leaveWorkflowProfileId}
+                </p>
+              ) : null}
             </div>
           </section>
         ) : null}

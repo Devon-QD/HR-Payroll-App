@@ -51,6 +51,7 @@ export type EmployeeFileChecklistItemMinAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   assumptionOfDutySignedAt: Date | null
   assumptionOfDutyConfirmedByUserId: string | null
   employeeVisible: boolean | null
@@ -72,6 +73,7 @@ export type EmployeeFileChecklistItemMaxAggregateOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   assumptionOfDutySignedAt: Date | null
   assumptionOfDutyConfirmedByUserId: string | null
   employeeVisible: boolean | null
@@ -93,6 +95,7 @@ export type EmployeeFileChecklistItemCountAggregateOutputType = {
   storageKey: number
   mimeType: number
   fileSize: number
+  storedFileId: number
   assumptionOfDutySignedAt: number
   assumptionOfDutyConfirmedByUserId: number
   employeeVisible: number
@@ -124,6 +127,7 @@ export type EmployeeFileChecklistItemMinAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   assumptionOfDutySignedAt?: true
   assumptionOfDutyConfirmedByUserId?: true
   employeeVisible?: true
@@ -145,6 +149,7 @@ export type EmployeeFileChecklistItemMaxAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   assumptionOfDutySignedAt?: true
   assumptionOfDutyConfirmedByUserId?: true
   employeeVisible?: true
@@ -166,6 +171,7 @@ export type EmployeeFileChecklistItemCountAggregateInputType = {
   storageKey?: true
   mimeType?: true
   fileSize?: true
+  storedFileId?: true
   assumptionOfDutySignedAt?: true
   assumptionOfDutyConfirmedByUserId?: true
   employeeVisible?: true
@@ -274,6 +280,7 @@ export type EmployeeFileChecklistItemGroupByOutputType = {
   storageKey: string | null
   mimeType: string | null
   fileSize: number | null
+  storedFileId: string | null
   assumptionOfDutySignedAt: Date | null
   assumptionOfDutyConfirmedByUserId: string | null
   employeeVisible: boolean
@@ -318,6 +325,7 @@ export type EmployeeFileChecklistItemWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeFileChecklistItem"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   assumptionOfDutySignedAt?: Prisma.DateTimeNullableFilter<"EmployeeFileChecklistItem"> | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeFileChecklistItem"> | boolean
@@ -328,6 +336,7 @@ export type EmployeeFileChecklistItemWhereInput = {
   qualificationDocument?: Prisma.XOR<Prisma.EmployeeQualificationDocumentNullableScalarRelationFilter, Prisma.EmployeeQualificationDocumentWhereInput> | null
   credential?: Prisma.XOR<Prisma.EmployeeCredentialNullableScalarRelationFilter, Prisma.EmployeeCredentialWhereInput> | null
   correspondence?: Prisma.XOR<Prisma.EmployeeCorrespondenceNullableScalarRelationFilter, Prisma.EmployeeCorrespondenceWhereInput> | null
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   assumptionOfDutyConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -345,6 +354,7 @@ export type EmployeeFileChecklistItemOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   assumptionOfDutySignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   assumptionOfDutyConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
@@ -355,6 +365,7 @@ export type EmployeeFileChecklistItemOrderByWithRelationInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentOrderByWithRelationInput
   credential?: Prisma.EmployeeCredentialOrderByWithRelationInput
   correspondence?: Prisma.EmployeeCorrespondenceOrderByWithRelationInput
+  storedFile?: Prisma.StoredFileOrderByWithRelationInput
   assumptionOfDutyConfirmedBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -376,6 +387,7 @@ export type EmployeeFileChecklistItemWhereUniqueInput = Prisma.AtLeast<{
   storageKey?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeFileChecklistItem"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   assumptionOfDutySignedAt?: Prisma.DateTimeNullableFilter<"EmployeeFileChecklistItem"> | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeFileChecklistItem"> | boolean
@@ -386,6 +398,7 @@ export type EmployeeFileChecklistItemWhereUniqueInput = Prisma.AtLeast<{
   qualificationDocument?: Prisma.XOR<Prisma.EmployeeQualificationDocumentNullableScalarRelationFilter, Prisma.EmployeeQualificationDocumentWhereInput> | null
   credential?: Prisma.XOR<Prisma.EmployeeCredentialNullableScalarRelationFilter, Prisma.EmployeeCredentialWhereInput> | null
   correspondence?: Prisma.XOR<Prisma.EmployeeCorrespondenceNullableScalarRelationFilter, Prisma.EmployeeCorrespondenceWhereInput> | null
+  storedFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   assumptionOfDutyConfirmedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "employeeId_itemType">
 
@@ -403,6 +416,7 @@ export type EmployeeFileChecklistItemOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
   fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  storedFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   assumptionOfDutySignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   assumptionOfDutyConfirmedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
@@ -432,6 +446,7 @@ export type EmployeeFileChecklistItemScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | string | null
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | string | null
   fileSize?: Prisma.IntNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | number | null
+  storedFileId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | string | null
   assumptionOfDutySignedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeFileChecklistItem"> | string | null
   employeeVisible?: Prisma.BoolWithAggregatesFilter<"EmployeeFileChecklistItem"> | boolean
@@ -457,6 +472,7 @@ export type EmployeeFileChecklistItemCreateInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -474,6 +490,7 @@ export type EmployeeFileChecklistItemUncheckedCreateInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -499,6 +516,7 @@ export type EmployeeFileChecklistItemUpdateInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -516,6 +534,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -537,6 +556,7 @@ export type EmployeeFileChecklistItemCreateManyInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -573,6 +593,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -609,6 +630,7 @@ export type EmployeeFileChecklistItemCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   assumptionOfDutySignedAt?: Prisma.SortOrder
   assumptionOfDutyConfirmedByUserId?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
@@ -634,6 +656,7 @@ export type EmployeeFileChecklistItemMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   assumptionOfDutySignedAt?: Prisma.SortOrder
   assumptionOfDutyConfirmedByUserId?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
@@ -655,6 +678,7 @@ export type EmployeeFileChecklistItemMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  storedFileId?: Prisma.SortOrder
   assumptionOfDutySignedAt?: Prisma.SortOrder
   assumptionOfDutyConfirmedByUserId?: Prisma.SortOrder
   employeeVisible?: Prisma.SortOrder
@@ -922,6 +946,48 @@ export type EnumEmployeeFileChecklistItemTypeFieldUpdateOperationsInput = {
   set?: $Enums.EmployeeFileChecklistItemType
 }
 
+export type EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput[] | Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeFileChecklistItemCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+}
+
+export type EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput = {
+  create?: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput[] | Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeFileChecklistItemCreateManyStoredFileInputEnvelope
+  connect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+}
+
+export type EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput[] | Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeFileChecklistItemUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeFileChecklistItemCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  delete?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  connect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  update?: Prisma.EmployeeFileChecklistItemUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeFileChecklistItemUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeFileChecklistItemScalarWhereInput | Prisma.EmployeeFileChecklistItemScalarWhereInput[]
+}
+
+export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput> | Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput[] | Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput[]
+  connectOrCreate?: Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput[]
+  upsert?: Prisma.EmployeeFileChecklistItemUpsertWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpsertWithWhereUniqueWithoutStoredFileInput[]
+  createMany?: Prisma.EmployeeFileChecklistItemCreateManyStoredFileInputEnvelope
+  set?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  delete?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  connect?: Prisma.EmployeeFileChecklistItemWhereUniqueInput | Prisma.EmployeeFileChecklistItemWhereUniqueInput[]
+  update?: Prisma.EmployeeFileChecklistItemUpdateWithWhereUniqueWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpdateWithWhereUniqueWithoutStoredFileInput[]
+  updateMany?: Prisma.EmployeeFileChecklistItemUpdateManyWithWhereWithoutStoredFileInput | Prisma.EmployeeFileChecklistItemUpdateManyWithWhereWithoutStoredFileInput[]
+  deleteMany?: Prisma.EmployeeFileChecklistItemScalarWhereInput | Prisma.EmployeeFileChecklistItemScalarWhereInput[]
+}
+
 export type EmployeeFileChecklistItemCreateWithoutOrganizationInput = {
   id?: string
   itemType: $Enums.EmployeeFileChecklistItemType
@@ -939,6 +1005,7 @@ export type EmployeeFileChecklistItemCreateWithoutOrganizationInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -955,6 +1022,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1005,6 +1073,7 @@ export type EmployeeFileChecklistItemScalarWhereInput = {
   storageKey?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   mimeType?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   fileSize?: Prisma.IntNullableFilter<"EmployeeFileChecklistItem"> | number | null
+  storedFileId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   assumptionOfDutySignedAt?: Prisma.DateTimeNullableFilter<"EmployeeFileChecklistItem"> | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.StringNullableFilter<"EmployeeFileChecklistItem"> | string | null
   employeeVisible?: Prisma.BoolFilter<"EmployeeFileChecklistItem"> | boolean
@@ -1030,6 +1099,7 @@ export type EmployeeFileChecklistItemCreateWithoutAssumptionOfDutyConfirmedByInp
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
 }
 
 export type EmployeeFileChecklistItemUncheckedCreateWithoutAssumptionOfDutyConfirmedByInput = {
@@ -1046,6 +1116,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutAssumptionOfDutyConfi
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   employeeVisible?: boolean
   createdAt?: Date | string
@@ -1095,6 +1166,7 @@ export type EmployeeFileChecklistItemCreateWithoutEmployeeInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -1111,6 +1183,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1161,6 +1234,7 @@ export type EmployeeFileChecklistItemCreateWithoutCorrespondenceInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutFileChecklistItemsInput
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -1177,6 +1251,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutCorrespondenceInput =
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1227,6 +1302,7 @@ export type EmployeeFileChecklistItemCreateWithoutCredentialInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutFileChecklistItemsInput
   qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -1243,6 +1319,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutCredentialInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1293,6 +1370,7 @@ export type EmployeeFileChecklistItemCreateWithoutQualificationDocumentInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutFileChecklistItemsInput
   credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
   correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeFileChecklistItemsInput
   assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
 }
 
@@ -1309,6 +1387,7 @@ export type EmployeeFileChecklistItemUncheckedCreateWithoutQualificationDocument
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1342,6 +1421,74 @@ export type EmployeeFileChecklistItemUpdateManyWithWhereWithoutQualificationDocu
   data: Prisma.XOR<Prisma.EmployeeFileChecklistItemUpdateManyMutationInput, Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutQualificationDocumentInput>
 }
 
+export type EmployeeFileChecklistItemCreateWithoutStoredFileInput = {
+  id?: string
+  itemType: $Enums.EmployeeFileChecklistItemType
+  notApplicable?: boolean
+  notes?: string | null
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  assumptionOfDutySignedAt?: Date | string | null
+  employeeVisible?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeFileChecklistItemsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutFileChecklistItemsInput
+  qualificationDocument?: Prisma.EmployeeQualificationDocumentCreateNestedOneWithoutChecklistLinksInput
+  credential?: Prisma.EmployeeCredentialCreateNestedOneWithoutChecklistLinksInput
+  correspondence?: Prisma.EmployeeCorrespondenceCreateNestedOneWithoutChecklistLinksInput
+  assumptionOfDutyConfirmedBy?: Prisma.UserCreateNestedOneWithoutConfirmedAssumptionOfDutyItemsInput
+}
+
+export type EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  itemType: $Enums.EmployeeFileChecklistItemType
+  notApplicable?: boolean
+  notes?: string | null
+  qualificationDocumentId?: string | null
+  credentialId?: string | null
+  correspondenceId?: string | null
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  assumptionOfDutySignedAt?: Date | string | null
+  assumptionOfDutyConfirmedByUserId?: string | null
+  employeeVisible?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeFileChecklistItemCreateOrConnectWithoutStoredFileInput = {
+  where: Prisma.EmployeeFileChecklistItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeFileChecklistItemCreateManyStoredFileInputEnvelope = {
+  data: Prisma.EmployeeFileChecklistItemCreateManyStoredFileInput | Prisma.EmployeeFileChecklistItemCreateManyStoredFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeFileChecklistItemUpsertWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeFileChecklistItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeFileChecklistItemUpdateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedUpdateWithoutStoredFileInput>
+  create: Prisma.XOR<Prisma.EmployeeFileChecklistItemCreateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedCreateWithoutStoredFileInput>
+}
+
+export type EmployeeFileChecklistItemUpdateWithWhereUniqueWithoutStoredFileInput = {
+  where: Prisma.EmployeeFileChecklistItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeFileChecklistItemUpdateWithoutStoredFileInput, Prisma.EmployeeFileChecklistItemUncheckedUpdateWithoutStoredFileInput>
+}
+
+export type EmployeeFileChecklistItemUpdateManyWithWhereWithoutStoredFileInput = {
+  where: Prisma.EmployeeFileChecklistItemScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeFileChecklistItemUpdateManyMutationInput, Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileInput>
+}
+
 export type EmployeeFileChecklistItemCreateManyOrganizationInput = {
   id?: string
   employeeId: string
@@ -1355,6 +1502,7 @@ export type EmployeeFileChecklistItemCreateManyOrganizationInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1379,6 +1527,7 @@ export type EmployeeFileChecklistItemUpdateWithoutOrganizationInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -1395,6 +1544,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutOrganizationInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1415,6 +1565,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutOrganizationInput
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1436,6 +1587,7 @@ export type EmployeeFileChecklistItemCreateManyAssumptionOfDutyConfirmedByInput 
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   employeeVisible?: boolean
   createdAt?: Date | string
@@ -1460,6 +1612,7 @@ export type EmployeeFileChecklistItemUpdateWithoutAssumptionOfDutyConfirmedByInp
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
 }
 
 export type EmployeeFileChecklistItemUncheckedUpdateWithoutAssumptionOfDutyConfirmedByInput = {
@@ -1476,6 +1629,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutAssumptionOfDutyConfi
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1496,6 +1650,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyC
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1515,6 +1670,7 @@ export type EmployeeFileChecklistItemCreateManyEmployeeInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1539,6 +1695,7 @@ export type EmployeeFileChecklistItemUpdateWithoutEmployeeInput = {
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -1555,6 +1712,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutEmployeeInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1575,6 +1733,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1595,6 +1754,7 @@ export type EmployeeFileChecklistItemCreateManyCorrespondenceInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1619,6 +1779,7 @@ export type EmployeeFileChecklistItemUpdateWithoutCorrespondenceInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutFileChecklistItemsNestedInput
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -1635,6 +1796,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutCorrespondenceInput =
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1655,6 +1817,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutCorrespondenceInp
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1675,6 +1838,7 @@ export type EmployeeFileChecklistItemCreateManyCredentialInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1699,6 +1863,7 @@ export type EmployeeFileChecklistItemUpdateWithoutCredentialInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutFileChecklistItemsNestedInput
   qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -1715,6 +1880,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutCredentialInput = {
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1735,6 +1901,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutCredentialInput =
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1755,6 +1922,7 @@ export type EmployeeFileChecklistItemCreateManyQualificationDocumentInput = {
   storageKey?: string | null
   mimeType?: string | null
   fileSize?: number | null
+  storedFileId?: string | null
   assumptionOfDutySignedAt?: Date | string | null
   assumptionOfDutyConfirmedByUserId?: string | null
   employeeVisible?: boolean
@@ -1779,6 +1947,7 @@ export type EmployeeFileChecklistItemUpdateWithoutQualificationDocumentInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutFileChecklistItemsNestedInput
   credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
   correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmployeeFileChecklistItemsNestedInput
   assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
 }
 
@@ -1795,6 +1964,7 @@ export type EmployeeFileChecklistItemUncheckedUpdateWithoutQualificationDocument
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1809,6 +1979,91 @@ export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutQualificationDocu
   itemType?: Prisma.EnumEmployeeFileChecklistItemTypeFieldUpdateOperationsInput | $Enums.EmployeeFileChecklistItemType
   notApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  credentialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correspondenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeFileChecklistItemCreateManyStoredFileInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  itemType: $Enums.EmployeeFileChecklistItemType
+  notApplicable?: boolean
+  notes?: string | null
+  qualificationDocumentId?: string | null
+  credentialId?: string | null
+  correspondenceId?: string | null
+  fileName?: string | null
+  storageKey?: string | null
+  mimeType?: string | null
+  fileSize?: number | null
+  assumptionOfDutySignedAt?: Date | string | null
+  assumptionOfDutyConfirmedByUserId?: string | null
+  employeeVisible?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeFileChecklistItemUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumEmployeeFileChecklistItemTypeFieldUpdateOperationsInput | $Enums.EmployeeFileChecklistItemType
+  notApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeFileChecklistItemsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutFileChecklistItemsNestedInput
+  qualificationDocument?: Prisma.EmployeeQualificationDocumentUpdateOneWithoutChecklistLinksNestedInput
+  credential?: Prisma.EmployeeCredentialUpdateOneWithoutChecklistLinksNestedInput
+  correspondence?: Prisma.EmployeeCorrespondenceUpdateOneWithoutChecklistLinksNestedInput
+  assumptionOfDutyConfirmedBy?: Prisma.UserUpdateOneWithoutConfirmedAssumptionOfDutyItemsNestedInput
+}
+
+export type EmployeeFileChecklistItemUncheckedUpdateWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumEmployeeFileChecklistItemTypeFieldUpdateOperationsInput | $Enums.EmployeeFileChecklistItemType
+  notApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualificationDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  credentialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correspondenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  assumptionOfDutySignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  assumptionOfDutyConfirmedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumEmployeeFileChecklistItemTypeFieldUpdateOperationsInput | $Enums.EmployeeFileChecklistItemType
+  notApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualificationDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   credentialId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   correspondenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1838,6 +2093,7 @@ export type EmployeeFileChecklistItemSelect<ExtArgs extends runtime.Types.Extens
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   assumptionOfDutySignedAt?: boolean
   assumptionOfDutyConfirmedByUserId?: boolean
   employeeVisible?: boolean
@@ -1848,6 +2104,7 @@ export type EmployeeFileChecklistItemSelect<ExtArgs extends runtime.Types.Extens
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }, ExtArgs["result"]["employeeFileChecklistItem"]>
 
@@ -1865,6 +2122,7 @@ export type EmployeeFileChecklistItemSelectCreateManyAndReturn<ExtArgs extends r
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   assumptionOfDutySignedAt?: boolean
   assumptionOfDutyConfirmedByUserId?: boolean
   employeeVisible?: boolean
@@ -1875,6 +2133,7 @@ export type EmployeeFileChecklistItemSelectCreateManyAndReturn<ExtArgs extends r
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }, ExtArgs["result"]["employeeFileChecklistItem"]>
 
@@ -1892,6 +2151,7 @@ export type EmployeeFileChecklistItemSelectUpdateManyAndReturn<ExtArgs extends r
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   assumptionOfDutySignedAt?: boolean
   assumptionOfDutyConfirmedByUserId?: boolean
   employeeVisible?: boolean
@@ -1902,6 +2162,7 @@ export type EmployeeFileChecklistItemSelectUpdateManyAndReturn<ExtArgs extends r
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }, ExtArgs["result"]["employeeFileChecklistItem"]>
 
@@ -1919,6 +2180,7 @@ export type EmployeeFileChecklistItemSelectScalar = {
   storageKey?: boolean
   mimeType?: boolean
   fileSize?: boolean
+  storedFileId?: boolean
   assumptionOfDutySignedAt?: boolean
   assumptionOfDutyConfirmedByUserId?: boolean
   employeeVisible?: boolean
@@ -1926,13 +2188,14 @@ export type EmployeeFileChecklistItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeFileChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "itemType" | "notApplicable" | "notes" | "qualificationDocumentId" | "credentialId" | "correspondenceId" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "assumptionOfDutySignedAt" | "assumptionOfDutyConfirmedByUserId" | "employeeVisible" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeFileChecklistItem"]>
+export type EmployeeFileChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "itemType" | "notApplicable" | "notes" | "qualificationDocumentId" | "credentialId" | "correspondenceId" | "fileName" | "storageKey" | "mimeType" | "fileSize" | "storedFileId" | "assumptionOfDutySignedAt" | "assumptionOfDutyConfirmedByUserId" | "employeeVisible" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeFileChecklistItem"]>
 export type EmployeeFileChecklistItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }
 export type EmployeeFileChecklistItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1941,6 +2204,7 @@ export type EmployeeFileChecklistItemIncludeCreateManyAndReturn<ExtArgs extends 
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }
 export type EmployeeFileChecklistItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1949,6 +2213,7 @@ export type EmployeeFileChecklistItemIncludeUpdateManyAndReturn<ExtArgs extends 
   qualificationDocument?: boolean | Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>
   credential?: boolean | Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>
   correspondence?: boolean | Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>
+  storedFile?: boolean | Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>
   assumptionOfDutyConfirmedBy?: boolean | Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>
 }
 
@@ -1960,6 +2225,7 @@ export type $EmployeeFileChecklistItemPayload<ExtArgs extends runtime.Types.Exte
     qualificationDocument: Prisma.$EmployeeQualificationDocumentPayload<ExtArgs> | null
     credential: Prisma.$EmployeeCredentialPayload<ExtArgs> | null
     correspondence: Prisma.$EmployeeCorrespondencePayload<ExtArgs> | null
+    storedFile: Prisma.$StoredFilePayload<ExtArgs> | null
     assumptionOfDutyConfirmedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1985,6 +2251,10 @@ export type $EmployeeFileChecklistItemPayload<ExtArgs extends runtime.Types.Exte
     storageKey: string | null
     mimeType: string | null
     fileSize: number | null
+    /**
+     * Current direct-attachment pointer (version chain via StoredFile.replacesFileId).
+     */
+    storedFileId: string | null
     /**
      * Manual confirmation that assumption of duty was signed (when no letter ack).
      */
@@ -2395,6 +2665,7 @@ export interface Prisma__EmployeeFileChecklistItemClient<T, Null = never, ExtArg
   qualificationDocument<T extends Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeFileChecklistItem$qualificationDocumentArgs<ExtArgs>>): Prisma.Prisma__EmployeeQualificationDocumentClient<runtime.Types.Result.GetResult<Prisma.$EmployeeQualificationDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   credential<T extends Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeFileChecklistItem$credentialArgs<ExtArgs>>): Prisma.Prisma__EmployeeCredentialClient<runtime.Types.Result.GetResult<Prisma.$EmployeeCredentialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   correspondence<T extends Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeFileChecklistItem$correspondenceArgs<ExtArgs>>): Prisma.Prisma__EmployeeCorrespondenceClient<runtime.Types.Result.GetResult<Prisma.$EmployeeCorrespondencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  storedFile<T extends Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeFileChecklistItem$storedFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assumptionOfDutyConfirmedBy<T extends Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeFileChecklistItem$assumptionOfDutyConfirmedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2438,6 +2709,7 @@ export interface EmployeeFileChecklistItemFieldRefs {
   readonly storageKey: Prisma.FieldRef<"EmployeeFileChecklistItem", 'String'>
   readonly mimeType: Prisma.FieldRef<"EmployeeFileChecklistItem", 'String'>
   readonly fileSize: Prisma.FieldRef<"EmployeeFileChecklistItem", 'Int'>
+  readonly storedFileId: Prisma.FieldRef<"EmployeeFileChecklistItem", 'String'>
   readonly assumptionOfDutySignedAt: Prisma.FieldRef<"EmployeeFileChecklistItem", 'DateTime'>
   readonly assumptionOfDutyConfirmedByUserId: Prisma.FieldRef<"EmployeeFileChecklistItem", 'String'>
   readonly employeeVisible: Prisma.FieldRef<"EmployeeFileChecklistItem", 'Boolean'>
@@ -2898,6 +3170,25 @@ export type EmployeeFileChecklistItem$correspondenceArgs<ExtArgs extends runtime
    */
   include?: Prisma.EmployeeCorrespondenceInclude<ExtArgs> | null
   where?: Prisma.EmployeeCorrespondenceWhereInput
+}
+
+/**
+ * EmployeeFileChecklistItem.storedFile
+ */
+export type EmployeeFileChecklistItem$storedFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

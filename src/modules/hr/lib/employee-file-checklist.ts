@@ -214,10 +214,20 @@ function pickCorrespondence(
   return issued ?? matches[0] ?? null;
 }
 
+/** Slot from an EmployeeFilePack (or default fallback). */
+export type PackChecklistSlot = {
+  itemType: EmployeeFileChecklistItemType;
+  required: boolean;
+  sortOrder: number;
+  label?: string | null;
+};
+
 export type ResolvedChecklistItem = {
   itemType: EmployeeFileChecklistItemType;
   label: string;
   status: EmployeeFileChecklistStatus;
+  /** Pack-required; optional pack items are shown but excluded from required counts. */
+  required: boolean;
   allowsNotApplicable: boolean;
   notApplicable: boolean;
   notes: string | null;
@@ -231,18 +241,36 @@ export type ResolvedChecklistItem = {
   assumptionOfDutySignedAt: string | null;
 };
 
+/** Default slots when no pack is resolved — marriage optional, rest required. */
+export function defaultPackChecklistSlots(): PackChecklistSlot[] {
+  return EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES.map((itemType, index) => ({
+    itemType,
+    required: itemType !== "MARRIAGE_CERTIFICATE",
+    sortOrder: (index + 1) * 10,
+    label: null,
+  }));
+}
+
 export function resolveEmployeeFileChecklist(input: {
   overrides: ChecklistOverrideRow[];
   qualifications: ChecklistQualificationCandidate[];
   credentials: ChecklistCredentialCandidate[];
   correspondences: ChecklistCorrespondenceCandidate[];
   selfServiceOnly?: boolean;
+  /** When set, only these pack slots are rendered (pack variance). */
+  packItems?: PackChecklistSlot[];
 }): ResolvedChecklistItem[] {
   const overrideByType = new Map(
     input.overrides.map((row) => [row.itemType, row] as const),
   );
 
-  return EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES.flatMap((itemType): ResolvedChecklistItem[] => {
+  const slots =
+    input.packItems && input.packItems.length > 0
+      ? [...input.packItems].sort((a, b) => a.sortOrder - b.sortOrder)
+      : defaultPackChecklistSlots();
+
+  return slots.flatMap((slot): ResolvedChecklistItem[] => {
+    const itemType = slot.itemType;
     const override = overrideByType.get(itemType);
     const employeeVisible = override?.employeeVisible ?? true;
 
@@ -252,7 +280,11 @@ export function resolveEmployeeFileChecklist(input: {
 
     const base = {
       itemType,
-      label: checklistItemLabel(itemType),
+      label:
+        slot.label && slot.label.trim().length > 0
+          ? slot.label.trim()
+          : checklistItemLabel(itemType),
+      required: slot.required,
       allowsNotApplicable: allowsNotApplicable(itemType),
       notApplicable: override?.notApplicable ?? false,
       notes: input.selfServiceOnly ? null : (override?.notes ?? null),
@@ -573,9 +605,9 @@ export function assessStandingEmployeeFileDocs(
 }
 
 export type ChecklistCompletenessSummary = {
-  /** Items that count as done (incl. N/A). */
+  /** Required items that count as done (incl. N/A). */
   completeCount: number;
-  /** All checklist slots (typically 5). */
+  /** Required checklist slots from the applicable pack. */
   totalCount: number;
   /** 0–100 integer percent. */
   percentComplete: number;
@@ -587,19 +619,28 @@ export type ChecklistCompletenessSummary = {
 /**
  * Completeness treats N/A as satisfied so optional items do not block
  * onboarding progress. PENDING and MISSING remain incomplete.
+ *
+ * By default only pack-required slots count (`required !== false`). Pass
+ * `{ requiredOnly: false }` to include optional pack items in the denominator.
  */
 export function summarizeChecklistCompleteness(
   items: Array<{
     itemType: EmployeeFileChecklistItemType;
     label: string;
     status: EmployeeFileChecklistStatus;
+    required?: boolean;
   }>,
+  options?: { requiredOnly?: boolean },
 ): ChecklistCompletenessSummary {
-  const totalCount = items.length;
-  const completeCount = items.filter((item) =>
+  const requiredOnly = options?.requiredOnly !== false;
+  const scoped = requiredOnly
+    ? items.filter((item) => item.required !== false)
+    : items;
+  const totalCount = scoped.length;
+  const completeCount = scoped.filter((item) =>
     isChecklistItemSatisfied(item.status),
   ).length;
-  const missing = items.filter(
+  const missing = scoped.filter(
     (item) => !isChecklistItemSatisfied(item.status),
   );
 
@@ -612,6 +653,13 @@ export function summarizeChecklistCompleteness(
     missingItemTypes: missing.map((item) => item.itemType),
     missingLabels: missing.map((item) => item.label),
   };
+}
+
+/** UI copy for pack-required progress, e.g. "Required (3/4)". */
+export function formatRequiredCompletenessLabel(
+  summary: Pick<ChecklistCompletenessSummary, "completeCount" | "totalCount">,
+): string {
+  return `Required (${summary.completeCount}/${summary.totalCount})`;
 }
 
 /**

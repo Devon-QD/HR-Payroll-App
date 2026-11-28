@@ -5,7 +5,7 @@ import { getPayrollSalaries } from "@/src/modules/payroll/data/get-payroll-salar
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Salaries",
+  title: "Payroll · Salaries",
 };
 
 export const dynamic = "force-dynamic";
