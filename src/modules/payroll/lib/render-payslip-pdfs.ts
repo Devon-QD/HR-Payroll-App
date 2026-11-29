@@ -58,8 +58,16 @@ function runtime(): PdfRuntime {
 
 async function sharedBrowser(state: PdfRuntime): Promise<Browser> {
   if (!state.browser) {
+    const dockerArgs =
+      process.env.PLAYWRIGHT_DOCKER === "true"
+        ? [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+          ]
+        : ["--disable-dev-shm-usage"];
     const launching = chromium
-      .launch({ headless: true })
+      .launch({ headless: true, args: dockerArgs })
       .then((browser) => {
         browser.on("disconnected", () => {
           if (state.browser === launching) {

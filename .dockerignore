@@ -1,0 +1,40 @@
+# Git / IDE
+.git
+.github
+.cursor
+.DS_Store
+**/.DS_Store
+
+# Local env & secrets — never bake into images
+.env
+.env.*
+!.env.production.example
+!.env.example
+
+# Dependencies & build outputs (rebuilt in image)
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+tsconfig.tsbuildinfo
+
+# Local data — mounted as volumes in prod, not copied
+uploads
+.local-pg
+
+# Docs / tests not needed at runtime build (keep package files)
+e2e
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+playwright.config.ts
+
+# Misc
+*.md
+!PORTAINER_DEPLOYMENT.md
+STATUS.md
+AGENTS.md
+CLAUDE.md

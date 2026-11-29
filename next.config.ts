@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Production Docker / Portainer image uses the traced standalone server.
+  output: "standalone",
   // LAN / alternate-host access in `next dev` (HMR + /_next/*).
   // Include 127.0.0.1 — browsers often use it instead of "localhost", and
   // Next blocks cross-origin dev assets unless listed here.
@@ -10,6 +12,13 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Keep ExcelJS out of the Turbopack route bundle — faster first XLSX download in dev.
   serverExternalPackages: ["exceljs", "mammoth", "playwright", "playwright-core"],
+  // Ensure Playwright (payslip PDF ZIP) is traced into the standalone output.
+  outputFileTracingIncludes: {
+    "/*": [
+      "./node_modules/playwright/**/*",
+      "./node_modules/playwright-core/**/*",
+    ],
+  },
   experimental: {
     serverActions: {
       // Bulk Word JD import plus 15 MB attachment cap with multipart headroom.

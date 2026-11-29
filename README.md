@@ -22,6 +22,10 @@ npm run dev
 
 Open [http://localhost:3100](http://localhost:3100). Default seeded admin (after seed): `admin@q-nxus.local` / `ChangeMe123!`.
 
+### Production (Ubuntu / Portainer)
+
+Docker + Portainer Git deploy for **http://10.1.1.40:3002** (isolated from Project Management on :3001): see **[PORTAINER_DEPLOYMENT.md](./PORTAINER_DEPLOYMENT.md)**. Use `.env.production.example` for stack secrets — never commit real values.
+
 ### Checks
 
 ```bash

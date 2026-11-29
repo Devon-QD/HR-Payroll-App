@@ -7,6 +7,9 @@ import {
   SESSION_MAX_AGE_SECONDS,
   type SessionOptions,
 } from "@/src/modules/auth/lib/session";
+import { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
+
+export { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
 
 export async function setSessionCookie(
   userId: string,
@@ -16,7 +19,7 @@ export async function setSessionCookie(
   cookieStore.set(SESSION_COOKIE_NAME, createSessionToken(userId, options), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: resolveSessionCookieSecure(),
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
