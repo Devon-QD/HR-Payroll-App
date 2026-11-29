@@ -1,12 +1,14 @@
 # TURHC Connect (Q-NXUS) — production multi-stage image for Portainer / Docker Compose.
-# Build context: repository root. See PORTAINER_DEPLOYMENT.md.
+# Build context: repository root. Target: linux/amd64 (Ubuntu server via Portainer Git build).
+# Do not bake Mac host node_modules / .next — deps install and build inside this image.
+# See PORTAINER_DEPLOYMENT.md.
 
 ARG NODE_VERSION=22
 
 # -----------------------------------------------------------------------------
-# Dependencies
+# Dependencies (linux/amd64 — Ubuntu deploy host 10.1.1.40 via Portainer)
 # -----------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-bookworm-slim AS deps
+FROM --platform=linux/amd64 node:${NODE_VERSION}-bookworm-slim AS deps
 WORKDIR /app
 
 RUN apt-get update \
@@ -14,12 +16,13 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
+# Fresh Linux install — never copy host (darwin) node_modules into the image.
 RUN npm ci
 
 # -----------------------------------------------------------------------------
 # Build
 # -----------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-bookworm-slim AS builder
+FROM --platform=linux/amd64 node:${NODE_VERSION}-bookworm-slim AS builder
 WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -47,7 +50,7 @@ RUN npm run build
 # -----------------------------------------------------------------------------
 # Production runner
 # -----------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-bookworm-slim AS runner
+FROM --platform=linux/amd64 node:${NODE_VERSION}-bookworm-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

@@ -27,7 +27,7 @@ Production-compatible Docker stack for **TURHC Connect** (Q-NXUS / HR-Payroll Ap
 
 ## Architecture notes
 
-- **Runtime:** Next.js 16 (`output: "standalone"`), Node 22, single app process (one worker).
+- **Runtime:** Next.js 16 (`output: "standalone"`), Node 22 bookworm-slim, **`linux/amd64`** (pinned in Dockerfile `FROM --platform` + compose `platform`). Build runs on the Ubuntu host via Portainer Git — not Mac-compiled artefacts.
 - **Database:** PostgreSQL 16 via Prisma (schemas: `core`, `hr`, `payroll`, `notifications`, `audit`, `assets`). DB is **not** published to the host.
 - **Files:** Uploads/ACH/exports under `/app/uploads` → volume `turhc-connect-data`.
 - **Auth:** Custom signed cookies (`AUTH_SECRET`). Not NextAuth. For HTTP LAN, `AUTH_COOKIE_SECURE=false`.
@@ -158,47 +158,51 @@ Prefer `seed-access-roles` then create users via UI, or full `prisma/seed.ts` on
 
 ---
 
-## Migrating data from the current environment → Ubuntu
+## Migrating data from Mac (dev) → Ubuntu (Portainer)
 
-### A. Database
+Do this **after** the Portainer stack is healthy on **http://10.1.1.40:3002**. Transfer only a DB dump + uploads tarball — never Mac `node_modules`, `.next`, or compiled binaries. Keep `pm-tu-*` untouched.
 
-On the **source** machine (with a working `DATABASE_URL`):
+### A. Database (Mac → Ubuntu)
+
+On the **Mac** (source `DATABASE_URL` in local `.env`):
 
 ```bash
 # Custom-format dump (schemas included)
 pg_dump "$DATABASE_URL" -Fc -f turhc-connect-$(date +%Y%m%d).dump
+scp turhc-connect-YYYYMMDD.dump user@10.1.1.40:~/
 ```
 
-Copy the dump to Ubuntu (scp), then restore into the stack DB (**this replaces DB contents**):
+On **Ubuntu**, restore into the TURHC Postgres container (**replaces DB contents**):
 
 ```bash
-# Copy dump into the Postgres container
-docker cp turhc-connect-YYYYMMDD.dump turhc-connect-postgres:/tmp/restore.dump
+docker cp ~/turhc-connect-YYYYMMDD.dump turhc-connect-postgres:/tmp/restore.dump
 
 docker exec -it turhc-connect-postgres \
-  pg_restore -U turhc_connect -d turhc_connect --clean --if-exists /tmp/restore.dump
+  pg_restore -U turhc_connect -d turhc_connect --clean --if-exists --no-owner --role=turhc_connect \
+  /tmp/restore.dump
 ```
 
-If roles/ownership differ, add `--no-owner --role=turhc_connect`.
+Keep `AUTH_SECRET` / `BANK_ACCOUNT_ENCRYPTION_KEY` **identical** to the Mac source if existing sessions / encrypted bank numbers must decrypt. Prefer rotating the session secret after cutover; the bank key must match ciphertext or re-encrypt (`scripts/migrate-encrypt-bank-accounts.ts`).
 
-Keep `AUTH_SECRET` / `BANK_ACCOUNT_ENCRYPTION_KEY` **identical** to the source if you need existing sessions / encrypted bank numbers to decrypt. Prefer rotating session secret after cutover; bank key must match ciphertext or re-encrypt.
+### B. Documents / uploads (Mac → Ubuntu)
 
-### B. Documents / uploads
-
-Source tree is the repo `uploads/` directory (employee-file, ach-exports, etc.):
+On the **Mac**, archive the local `uploads/` tree (employee files, ACH exports, etc.):
 
 ```bash
-# On source
 tar -czf turhc-uploads-$(date +%Y%m%d).tgz -C /path/to/q-nxus uploads
+scp turhc-uploads-YYYYMMDD.tgz user@10.1.1.40:~/
+```
 
-# On Ubuntu — extract into the named volume via a helper container
+On **Ubuntu**, extract into the named volume (not into the Git checkout):
+
+```bash
 docker run --rm \
   -v turhc-connect-data:/data \
-  -v "$(pwd)":/backup \
+  -v "$HOME":/backup \
   alpine sh -c "cd /data && tar -xzf /backup/turhc-uploads-YYYYMMDD.tgz --strip-components=1"
 ```
 
-Confirm files appear under the volume and open an employee attachment in the UI.
+Confirm files under the volume and open an employee attachment in the UI. Then `docker restart turhc-connect-app` if needed and re-check `/api/health`.
 
 ---
 

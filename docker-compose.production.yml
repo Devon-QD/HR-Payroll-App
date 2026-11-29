@@ -12,6 +12,7 @@ name: turhc-connect
 services:
   postgres:
     image: postgres:16-alpine
+    platform: linux/amd64
     container_name: turhc-connect-postgres
     restart: unless-stopped
     environment:
@@ -44,6 +45,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: turhc-connect-app:local
+    platform: linux/amd64
     pull_policy: build
     container_name: turhc-connect-app
     restart: unless-stopped
