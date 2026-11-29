@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
+import { useAssetWorkspaceMode } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import {
   DirectoryDesktopOnly,
   DirectoryListCard,
@@ -10,39 +14,51 @@ import {
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
+import { UI_SURFACE } from "@/src/config/ui-typography";
 import { formatDisplayDate } from "@/src/lib/format";
 import type {
   AssetRegisterData,
   AssetRegisterRow,
 } from "@/src/modules/assets/data/get-assets";
 import {
+  isOpenLoanOverdue,
+  warrantyAttention,
+} from "@/src/modules/assets/lib/asset-attention-rules";
+import {
+  ASSET_CATEGORIES,
   ASSET_STATUSES,
   ASSET_TYPES,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 
+function productLabel(row: {
+  manufacturer: string | null;
+  modelName: string | null;
+  assetNumber: string;
+}): string {
+  return (
+    [row.manufacturer, row.modelName].filter(Boolean).join(" ") ||
+    row.assetNumber
+  );
+}
+
 function warrantyBadge(warrantyEndsOn: string | null): {
   label: string;
   variant: "default" | "secondary" | "destructive" | "outline";
 } | null {
-  if (!warrantyEndsOn) return null;
-  const end = new Date(`${warrantyEndsOn}T00:00:00`);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const days = Math.round(
-    (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  if (days < 0) {
+  const attention = warrantyAttention(warrantyEndsOn);
+  if (!attention) return null;
+  if (attention.kind === "expired") {
     return { label: "Warranty expired", variant: "destructive" };
   }
-  if (days <= 90) {
-    return {
-      label: days === 0 ? "Ends today" : `${days}d left`,
-      variant: "secondary",
-    };
-  }
-  return null;
+  return {
+    label:
+      attention.daysUntilEnd === 0
+        ? "Ends today"
+        : `${attention.daysUntilEnd}d left`,
+    variant: "secondary",
+  };
 }
 
 function LocationAssignee({
@@ -148,6 +164,7 @@ export function AssetRegisterDirectory({
     query?: string;
     status?: string;
     assetType?: string;
+    category?: string;
     warranty?: string;
     loan?: string;
     page?: string;
@@ -161,10 +178,13 @@ export function AssetRegisterDirectory({
   /** ESS list: show receipt-ack pending/done badges. */
   showEssReceiptBadges?: boolean;
 }) {
+  const { mode } = useAssetWorkspaceMode();
+  const advanced = mode === "advanced";
   const filterValues = {
     query: filters.query ?? "",
     status: filters.status ?? "",
     assetType: filters.assetType ?? "",
+    category: filters.category ?? "",
     warranty: filters.warranty ?? "",
     loan: filters.loan ?? "",
   };
@@ -182,6 +202,13 @@ export function AssetRegisterDirectory({
           key: "assetType",
           value: filters.assetType,
           label: `Type: ${labelAssetEnum(filters.assetType)}`,
+        }
+      : null,
+    filters.category
+      ? {
+          key: "category",
+          value: filters.category,
+          label: `Category: ${labelAssetEnum(filters.category)}`,
         }
       : null,
     filters.warranty
@@ -245,6 +272,16 @@ export function AssetRegisterDirectory({
             },
             {
               type: "checkbox",
+              name: "category",
+              label: "Category",
+              multi: false,
+              options: ASSET_CATEGORIES.map((value) => ({
+                value,
+                label: labelAssetEnum(value),
+              })),
+            },
+            {
+              type: "checkbox",
               name: "warranty",
               label: "Warranty",
               multi: false,
@@ -273,19 +310,20 @@ export function AssetRegisterDirectory({
           <DirectoryMobileList>
             {data.rows.map((row) => {
               const warranty = warrantyBadge(row.warrantyEndsOn);
-              const modelLabel =
-                [row.manufacturer, row.modelName].filter(Boolean).join(" ") ||
-                "—";
+              const loanOverdue = isOpenLoanOverdue(
+                row.openAssignment?.expectedReturnAt,
+              );
+              const name = productLabel(row);
               const assignee = mobileAssigneeLabel(row);
 
               return (
                 <DirectoryListCard
                   key={row.id}
                   href={`${detailBasePath}/${row.id}`}
-                  title={modelLabel}
+                  title={name}
                   subtitle={[
-                    row.computerName,
                     row.assetNumber,
+                    row.computerName,
                     row.childCount > 0 ? `+${row.childCount} paired` : null,
                   ]
                     .filter(Boolean)
@@ -293,13 +331,15 @@ export function AssetRegisterDirectory({
                   meta={[
                     labelAssetEnum(row.assetType),
                     assignee,
+                    advanced ? labelAssetEnum(row.category) : null,
+                    advanced ? labelAssetEnum(row.condition) : null,
                     row.serialNumber ? `S/N ${row.serialNumber}` : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
                   badges={
                     <>
-                      <Badge variant="outline">
+                      <Badge variant={assetStatusBadgeVariant(row.status)}>
                         {labelAssetEnum(row.status)}
                       </Badge>
                       {showEssReceiptBadges ? (
@@ -308,6 +348,9 @@ export function AssetRegisterDirectory({
                         ) : (
                           <Badge variant="outline">Ack receipt</Badge>
                         )
+                      ) : null}
+                      {loanOverdue ? (
+                        <Badge variant="destructive">Loan overdue</Badge>
                       ) : null}
                       {warranty ? (
                         <Badge variant={warranty.variant}>
@@ -322,41 +365,49 @@ export function AssetRegisterDirectory({
           </DirectoryMobileList>
 
           <DirectoryDesktopOnly>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
+            <div className={UI_SURFACE.tableScroll}>
+              <table
+                className={
+                  advanced
+                    ? "w-full min-w-[880px] text-left text-sm"
+                    : "w-full text-left text-sm"
+                }
+              >
                 <thead>
                   <tr className="border-b border-border/80 text-xs tracking-wide text-muted-foreground uppercase">
-                    <th className="px-2 py-2 font-medium">Device</th>
+                    <th className="px-2 py-2 font-medium">Asset</th>
                     <th className="px-2 py-2 font-medium">Type</th>
+                    {advanced ? (
+                      <th className="px-2 py-2 font-medium">Category</th>
+                    ) : null}
                     <th className="px-2 py-2 font-medium">Serial / service tag</th>
-                    <th className="px-2 py-2 font-medium">Assignee</th>
+                    <th className="px-2 py-2 font-medium">Custodian</th>
                     <th className="px-2 py-2 font-medium">Status</th>
+                    {advanced ? (
+                      <th className="px-2 py-2 font-medium">Condition</th>
+                    ) : null}
                     <th className="px-2 py-2 font-medium">Warranty</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {data.rows.map((row) => {
                     const warranty = warrantyBadge(row.warrantyEndsOn);
-                    const modelLabel =
-                      [row.manufacturer, row.modelName]
-                        .filter(Boolean)
-                        .join(" ") || "—";
+                    const loanOverdue = isOpenLoanOverdue(
+                      row.openAssignment?.expectedReturnAt,
+                    );
+                    const name = productLabel(row);
                     return (
                       <tr key={row.id} className="hover:bg-muted/20">
                         <td className="px-2 py-3">
-                          {row.computerName ? (
-                            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                              {row.computerName}
-                            </p>
-                          ) : null}
                           <Link
                             href={`${detailBasePath}/${row.id}`}
-                            className="mt-0.5 block font-semibold underline-offset-2 hover:underline"
+                            className="block font-semibold underline-offset-2 hover:underline"
                           >
-                            {modelLabel}
+                            {name}
                           </Link>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             {row.assetNumber}
+                            {row.computerName ? ` · ${row.computerName}` : ""}
                             {row.childCount > 0
                               ? ` · +${row.childCount} paired`
                               : ""}
@@ -368,7 +419,12 @@ export function AssetRegisterDirectory({
                         <td className="px-2 py-3">
                           {labelAssetEnum(row.assetType)}
                         </td>
-                        <td className="px-2 py-3 text-xs text-muted-foreground">
+                        {advanced ? (
+                          <td className="px-2 py-3">
+                            {labelAssetEnum(row.category)}
+                          </td>
+                        ) : null}
+                        <td className="max-w-40 px-2 py-3 text-xs break-all text-muted-foreground">
                           {row.serialNumber ?? "—"}
                         </td>
                         <td className="px-2 py-3">
@@ -376,7 +432,7 @@ export function AssetRegisterDirectory({
                         </td>
                         <td className="px-2 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline">
+                            <Badge variant={assetStatusBadgeVariant(row.status)}>
                               {labelAssetEnum(row.status)}
                             </Badge>
                             {showEssReceiptBadges ? (
@@ -386,21 +442,29 @@ export function AssetRegisterDirectory({
                                 <Badge variant="outline">Ack receipt</Badge>
                               )
                             ) : null}
-                          </div>
-                        </td>
-                        <td className="px-2 py-3">
-                          <div className="flex flex-col gap-1">
-                            <span>
-                              {row.warrantyEndsOn
-                                ? formatDisplayDate(row.warrantyEndsOn)
-                                : "—"}
-                            </span>
-                            {warranty ? (
-                              <Badge variant={warranty.variant}>
-                                {warranty.label}
-                              </Badge>
+                            {loanOverdue ? (
+                              <Badge variant="destructive">Loan overdue</Badge>
                             ) : null}
                           </div>
+                        </td>
+                        {advanced ? (
+                          <td className="px-2 py-3">
+                            {labelAssetEnum(row.condition)}
+                          </td>
+                        ) : null}
+                        <td className="px-2 py-3">
+                          {row.warrantyEndsOn ? (
+                            <div className="flex flex-col gap-1">
+                              <span>{formatDisplayDate(row.warrantyEndsOn)}</span>
+                              {warranty ? (
+                                <Badge variant={warranty.variant}>
+                                  {warranty.label}
+                                </Badge>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </td>
                       </tr>
                     );

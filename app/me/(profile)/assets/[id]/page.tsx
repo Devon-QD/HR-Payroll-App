@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
+import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getMyAssignedAssetById } from "@/src/modules/assets/data/get-assets";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
@@ -26,8 +27,10 @@ export async function generateMetadata({
 
 export default async function MyAssetDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ section?: string; tab?: string }>;
 }) {
   const [capabilities, assetsEnabled] = await Promise.all([
     requireAuthenticatedCapabilities(),
@@ -46,8 +49,9 @@ export default async function MyAssetDetailPage({
     notFound();
   }
 
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const asset = await getMyAssignedAssetById(id, capabilities.employeeId);
+  const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
 
   if (!asset) {
     notFound();
@@ -61,6 +65,9 @@ export default async function MyAssetDetailPage({
       pairableChildren={[]}
       isSelfService
       detailBasePath="/me/assets"
+      initialSection={
+        initialSection === "lifecycle" ? "profile" : initialSection
+      }
     />
   );
 }

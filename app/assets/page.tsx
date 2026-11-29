@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Package, Plus, ShieldAlert, UserRound, Wrench } from "lucide-react";
+import { Package, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -10,14 +10,22 @@ import {
   HubAttentionStrip,
   HubMetricGrid,
   HubMetricTile,
-  hubMetricColumns,
 } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { AssetRegisterBreakdown } from "@/src/modules/assets/components/asset-register-breakdown";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
-import { getAssetAttentionMetrics } from "@/src/modules/assets/data/get-asset-attention-metrics";
+import { AssetWorkspaceModeToggle } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
+import {
+  getAssetAttentionMetrics,
+  getAssetRegisterSummary,
+} from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import {
+  ASSET_STATUSES,
+  labelAssetEnum,
+  parseAssetCategory,
   parseAssetStatus,
   parseAssetType,
 } from "@/src/modules/assets/lib/asset-enums";
@@ -36,6 +44,7 @@ type SearchParams = Promise<{
   query?: string;
   status?: string;
   assetType?: string;
+  category?: string;
   warranty?: string;
   /** Open loans past AssetAssignment.expectedReturnAt (UTC day). */
   loan?: string;
@@ -68,13 +77,15 @@ export default async function AssetsPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [capabilities, params, attention] = await Promise.all([
+  const [capabilities, params, attention, summary] = await Promise.all([
     requireAssetsViewAccess(),
     searchParams,
     getAssetAttentionMetrics(),
+    getAssetRegisterSummary(),
   ]);
   const status = parseAssetStatus(params.status);
   const assetType = parseAssetType(params.assetType);
+  const category = parseAssetCategory(params.category);
   const warranty = parseWarrantyFilter(params.warranty);
   const overdueLoansOnly = params.loan === "overdue";
   const page = parsePage(params.page);
@@ -83,6 +94,7 @@ export default async function AssetsPage({
     query: params.query,
     status,
     assetType,
+    category,
     warrantyWithinDays: warranty.warrantyWithinDays,
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
     overdueLoansOnly,
@@ -93,6 +105,7 @@ export default async function AssetsPage({
   if (params.query) exportQuery.set("query", params.query);
   if (params.status) exportQuery.set("status", params.status);
   if (params.assetType) exportQuery.set("assetType", params.assetType);
+  if (params.category) exportQuery.set("category", params.category);
   if (params.warranty) exportQuery.set("warranty", params.warranty);
   if (params.loan) exportQuery.set("loan", params.loan);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
@@ -113,39 +126,48 @@ export default async function AssetsPage({
     { key: "export", label: "Export Excel", href: exportHref },
   ];
 
+  const listFilters = {
+    query: params.query,
+    status: params.status,
+    assetType: params.assetType,
+    category: params.category,
+    warranty: params.warranty,
+    loan: params.loan,
+  };
+
   const attentionChips = (
     [
-      attention.availableCount > 0
-        ? {
-            key: "available",
-            href: "/assets?status=AVAILABLE",
-            label: "Available",
-            count: attention.availableCount,
-            active: status === "AVAILABLE",
-          }
-        : null,
-      attention.inRepairCount > 0
-        ? {
-            key: "repair",
-            href: "/assets?status=IN_REPAIR",
-            label: "In repair",
-            count: attention.inRepairCount,
-            active: status === "IN_REPAIR",
-          }
-        : null,
       attention.warrantyWithin90Count > 0
         ? {
             key: "warranty",
-            href: "/assets?warranty=90",
+            href: buildListFilterUrl("/assets", {
+              ...listFilters,
+              warranty: "90",
+            }),
             label: "Warranty · 90 days",
             count: attention.warrantyWithin90Count,
             active: params.warranty === "90",
           }
         : null,
+      summary.warrantyExpiredCount > 0
+        ? {
+            key: "warranty-expired",
+            href: buildListFilterUrl("/assets", {
+              ...listFilters,
+              warranty: "expired",
+            }),
+            label: "Warranty expired",
+            count: summary.warrantyExpiredCount,
+            active: params.warranty === "expired",
+          }
+        : null,
       attention.overdueLoanCount > 0
         ? {
             key: "overdue-loans",
-            href: "/assets?loan=overdue",
+            href: buildListFilterUrl("/assets", {
+              ...listFilters,
+              loan: "overdue",
+            }),
             label: "Overdue loans",
             count: attention.overdueLoanCount,
             active: overdueLoansOnly,
@@ -163,6 +185,7 @@ export default async function AssetsPage({
         actions={
           <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
             <PageActionsEnd>
+              <AssetWorkspaceModeToggle />
               {canManage ? (
                 <Button
                   nativeButton={false}
@@ -198,43 +221,27 @@ export default async function AssetsPage({
         </HubAttentionStrip>
       ) : null}
 
-      <HubMetricGrid columns={hubMetricColumns(4)}>
-        <HubMetricTile
-          href="/assets?status=AVAILABLE"
-          label="Available"
-          value={attention.availableCount}
-          hint="Unassigned pool ready to issue"
-          icon={Package}
-          active={status === "AVAILABLE"}
-          emphasize={attention.availableCount > 0}
-        />
-        <HubMetricTile
-          href="/assets?status=ASSIGNED"
-          label="Assigned"
-          value={attention.assignedCount}
-          hint="Currently in employee or office custody"
-          icon={UserRound}
-          active={status === "ASSIGNED"}
-        />
-        <HubMetricTile
-          href="/assets?status=IN_REPAIR"
-          label="In repair"
-          value={attention.inRepairCount}
-          hint="Awaiting return to service"
-          icon={Wrench}
-          active={status === "IN_REPAIR"}
-          emphasize={attention.inRepairCount > 0}
-        />
-        <HubMetricTile
-          href="/assets?warranty=90"
-          label="Warranty · 90 days"
-          value={attention.warrantyWithin90Count}
-          hint="Coverage ending within 90 days"
-          icon={ShieldAlert}
-          active={params.warranty === "90"}
-          emphasize={attention.warrantyWithin90Count > 0}
-        />
+      <HubMetricGrid columns={6}>
+        {ASSET_STATUSES.map((value) => (
+          <HubMetricTile
+            key={value}
+            density="compact"
+            href={buildListFilterUrl("/assets", {
+              ...listFilters,
+              status: value,
+            })}
+            label={labelAssetEnum(value)}
+            value={summary.statusCounts[value]}
+            active={status === value}
+            emphasize={
+              (value === "IN_REPAIR" || value === "LOST" || value === "STOLEN") &&
+              summary.statusCounts[value] > 0
+            }
+          />
+        ))}
       </HubMetricGrid>
+
+      <AssetRegisterBreakdown summary={summary} filters={listFilters} />
 
       <AssetRegisterDirectory
         data={data}
@@ -242,6 +249,7 @@ export default async function AssetsPage({
           query: params.query,
           status: status ?? undefined,
           assetType: assetType ?? undefined,
+          category: category ?? undefined,
           warranty: params.warranty,
           loan: params.loan,
           page: params.page,

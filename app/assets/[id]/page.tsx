@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
+import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import {
   getAssetAssignOptions,
@@ -31,11 +32,14 @@ export async function generateMetadata({
 
 export default async function AssetDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ section?: string; tab?: string }>;
 }) {
   const capabilities = await requireAssetsViewAccess();
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
   const canManage = capabilities.can("assets.manage");
 
   const [asset, documents, options, pairableChildren] = await Promise.all([
@@ -56,6 +60,7 @@ export default async function AssetDetailPage({
       canManage={canManage}
       options={options}
       pairableChildren={pairableChildren}
+      initialSection={initialSection}
     />
   );
 }
