@@ -8,7 +8,11 @@ import {
   filterNavigationForCapabilities,
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
-import { appConfig } from "@/src/config/app.config";
+import {
+  appConfig,
+  buildDescription,
+  buildLabel,
+} from "@/src/config/app.config";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
@@ -85,9 +89,9 @@ export function AppSidebar() {
                   </span>
                   <span
                     className="nx-sidebar-version group-data-[collapsible=icon]:hidden"
-                    title={`v${appConfig.version}`}
+                    title={buildDescription()}
                   >
-                    v{appConfig.version}
+                    {buildLabel()}
                   </span>
                 </div>
               </SidebarMenuButton>

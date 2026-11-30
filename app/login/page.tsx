@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
+import { buildDescription, buildLabel } from "@/src/config/app.config";
 import { LoginForm } from "@/src/modules/auth/components/login-form";
 import { getLoginBranding } from "@/src/modules/admin/data/get-application-chrome";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -49,6 +50,13 @@ export default async function LoginPage() {
           <Link href="/privacy" className="underline-offset-4 hover:underline">
             Privacy notice
           </Link>
+        </p>
+        <p
+          className="mt-2 text-center font-mono text-[11px] text-muted-foreground"
+          title={buildDescription()}
+          data-testid="build-label"
+        >
+          {buildLabel()}
         </p>
       </div>
     </div>

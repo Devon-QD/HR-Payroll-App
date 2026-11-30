@@ -1,4 +1,50 @@
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+/**
+ * Build stamp baked into every build so you can tell which build a browser is
+ * running (sidebar, login page, /api/health). The version comes from
+ * package.json; the commit from the CI/Portainer env, else `git` in the
+ * checkout being built.
+ */
+function readPackageVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync("./package.json", "utf8")) as {
+      version?: string;
+    };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+function resolveBuildCommit(): string {
+  const fromEnv = [
+    process.env.APP_BUILD_COMMIT,
+    process.env.SOURCE_COMMIT,
+    process.env.GIT_COMMIT,
+    process.env.GITHUB_SHA,
+  ].find((value) => value && value.trim());
+
+  if (fromEnv) {
+    return fromEnv.trim().slice(0, 7);
+  }
+
+  try {
+    return execSync("git rev-parse --short=7 HEAD", {
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+const buildVersion = readPackageVersion();
+const buildCommit = resolveBuildCommit();
+const buildTime = new Date().toISOString();
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -44,6 +90,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_APP_VERSION: buildVersion,
+    NEXT_PUBLIC_BUILD_COMMIT: buildCommit,
+    NEXT_PUBLIC_BUILD_TIME: buildTime,
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -15,10 +15,33 @@ export const appConfig = {
   /** Default browser metadata description */
   description:
     "Modular enterprise platform for human resources, payroll, and operations.",
-  /** Sidebar version label (keep in sync with package.json). */
-  version: "0.7.6",
+  /** From package.json, stamped at build time by next.config.ts. */
+  version: process.env.NEXT_PUBLIC_APP_VERSION ?? "dev",
+  /** Short git commit of this build ("unknown" when built without git). */
+  buildCommit: process.env.NEXT_PUBLIC_BUILD_COMMIT ?? "unknown",
+  /** ISO timestamp of when this build was made. */
+  buildTime: process.env.NEXT_PUBLIC_BUILD_TIME ?? "",
   /** Copyright holder shown in sidebar footer. */
   copyrightHolder: "Devon Dumas",
 } as const;
 
 export type AppConfig = typeof appConfig;
+
+/** e.g. "v0.8.0 · b92b7e0" — compare the commit with GitHub to spot stale builds. */
+export function buildLabel(): string {
+  return appConfig.buildCommit && appConfig.buildCommit !== "unknown"
+    ? `v${appConfig.version} · ${appConfig.buildCommit}`
+    : `v${appConfig.version}`;
+}
+
+/** Longer description for tooltips and diagnostics. */
+export function buildDescription(): string {
+  const built = appConfig.buildTime
+    ? new Date(appConfig.buildTime).toLocaleString("en-TT", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "America/Port_of_Spain",
+      })
+    : "unknown time";
+  return `Version ${appConfig.version}, commit ${appConfig.buildCommit}, built ${built}`;
+}
