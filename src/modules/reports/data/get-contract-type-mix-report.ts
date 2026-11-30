@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import {
   EmploymentContractStatus,
@@ -53,7 +54,7 @@ function parseFte(value: { toString(): string } | null | undefined): number {
 
 /** Mix of current employment contracts by contract type. */
 export async function getContractTypeMixReport(): Promise<ContractTypeMixReport> {
-  const asOf = new Date().toISOString().slice(0, 10);
+  const asOf = todayIsoDate();
 
   const contracts = await prisma.employmentContract.findMany({
     where: {

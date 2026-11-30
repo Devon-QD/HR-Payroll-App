@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -20,7 +21,7 @@ function custodyDays(outDate: string, backDate: string | null): number | null {
   const start = new Date(`${outDate}T00:00:00`);
   const end = backDate
     ? new Date(`${backDate}T00:00:00`)
-    : new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00`);
+    : new Date(`${todayIsoDate()}T00:00:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return null;
   }
@@ -152,7 +153,7 @@ export function AssetMovementHistory({
                         `${assignment.expectedReturnAt}T00:00:00.000Z`,
                       ).getTime() <
                         new Date(
-                          `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`,
+                          `${todayIsoDate()}T00:00:00.000Z`,
                         ).getTime() ? (
                         <Badge variant="destructive" className="ml-2">
                           Overdue

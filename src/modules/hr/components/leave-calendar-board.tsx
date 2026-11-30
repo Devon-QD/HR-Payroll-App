@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -168,7 +169,7 @@ export function LeaveCalendarBoard({
   const days = eachDayInclusive(parseIsoDay(from), parseIsoDay(to));
   const weeks = chunkWeeks(days);
   const focusMonth = anchor.slice(0, 7);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayIsoDate();
   const prevAnchor = shiftCalendarAnchor(view, anchor, -1);
   const nextAnchor = shiftCalendarAnchor(view, anchor, 1);
 

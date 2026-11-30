@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import {
   EmploymentStatus,
@@ -72,7 +73,7 @@ function parseFte(value: { toString(): string } | null | undefined): number {
 
 /** Current workforce headcount for non-archived employees in active statuses. */
 export async function getHeadcountReport(): Promise<HeadcountReport> {
-  const asOf = new Date().toISOString().slice(0, 10);
+  const asOf = todayIsoDate();
 
   const employees = await prisma.employee.findMany({
     where: {

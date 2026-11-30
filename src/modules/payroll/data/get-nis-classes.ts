@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import {
   type NisClassVersionSummary,
@@ -150,7 +151,7 @@ export async function getCurrentNisClasses(): Promise<NisEarningsClassRecord[]> 
 
 /** @deprecated Prefer {@link getNisClassesAsOf}. */
 export async function getActiveNisClassesAsOf(
-  asOf: string = new Date().toISOString().slice(0, 10),
+  asOf: string = todayIsoDate(),
 ): Promise<NisEarningsClassRecord[]> {
   return getNisClassesAsOf(asOf);
 }

@@ -1,12 +1,13 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useActionState,
   useEffect,
   useId,
-  useRef,
+  useEffectEvent,
   useState,
   useTransition,
 } from "react";
@@ -71,7 +72,7 @@ export type OffboardingStartDialogProps = {
 };
 
 function todayInputValue(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayIsoDate();
 }
 
 function AssignedAssetRow({
@@ -87,13 +88,13 @@ function AssignedAssetRow({
     returnEmployeeAsset,
     idleReturn,
   );
-  const onReturnedRef = useRef(onReturned);
-  onReturnedRef.current = onReturned;
+  // Latest callback without re-running the effect or writing refs in render.
+  const handleReturned = useEffectEvent(() => onReturned());
 
   useEffect(() => {
     if (state.status === "success") {
       toast.success(state.message || "Asset returned.");
-      onReturnedRef.current();
+      handleReturned();
     }
     if (state.status === "error" && state.message) {
       toast.error(state.message);

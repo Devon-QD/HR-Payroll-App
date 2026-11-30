@@ -1,5 +1,6 @@
 "use server";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -56,7 +57,7 @@ function parseDate(value: string): Date | null {
 }
 
 function buildRequestNumber(sequence: number): string {
-  const stamp = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const stamp = todayIsoDate().replaceAll("-", "");
 
   return `LR-${stamp}-${String(sequence).padStart(4, "0")}`;
 }
@@ -283,14 +284,24 @@ export async function createLeaveRequest(
     attachmentEntry instanceof File && attachmentEntry.size > 0
       ? attachmentEntry
       : null;
+  const physicalDocumentReceived =
+    formData.get("physicalDocumentReceived") === "on" ||
+    formData.get("physicalDocumentReceived") === "true";
+  const physicalDocumentNote = nullableText(formData, "physicalDocumentNote");
 
-  if (!historicalRecord && validated.requiresDocument && !attachmentFile) {
+  if (
+    !historicalRecord &&
+    validated.requiresDocument &&
+    !attachmentFile &&
+    !physicalDocumentReceived
+  ) {
     return {
       status: "error",
       message:
-        "This leave type requires a supporting document for the requested duration.",
+        "This leave type requires supporting documentation for the requested duration. Upload a file or confirm that a physical document has been received.",
       fieldErrors: {
-        attachment: "Upload a supporting document.",
+        attachment:
+          "Upload a supporting document, or mark that a physical document was received.",
       },
     };
   }
@@ -475,6 +486,13 @@ export async function createLeaveRequest(
           employeeComment,
           status: initialStatus,
           submittedAt: new Date(),
+          ...(physicalDocumentReceived
+            ? {
+                physicalDocumentReceivedAt: new Date(),
+                physicalDocumentReceivedByUserId: actorUser.id,
+                physicalDocumentNote,
+              }
+            : {}),
           pipelineSnapshot: pipelineSnapshot
             ? (pipelineSnapshot as unknown as Prisma.InputJsonValue)
             : undefined,

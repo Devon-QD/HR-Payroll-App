@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect } from "react";
 import { Check, ClipboardList, Landmark } from "lucide-react";
 import { toast } from "sonner";
@@ -107,7 +108,7 @@ function MarkPaidFiledForm({ entry }: { entry: RemittanceLedgerEntryView }) {
           defaultValue={
             entry.paidFiledAt
               ? entry.paidFiledAt.slice(0, 10)
-              : new Date().toISOString().slice(0, 10)
+              : todayIsoDate()
           }
         />
       </label>

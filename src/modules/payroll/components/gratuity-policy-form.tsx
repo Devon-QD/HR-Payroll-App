@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { Copy, Gift, Plus, Save } from "lucide-react";
@@ -131,7 +132,7 @@ export function GratuityPolicyForm({
                 type="date"
                 defaultValue={
                   isCopy
-                    ? new Date().toISOString().slice(0, 10)
+                    ? todayIsoDate()
                     : (policy?.effectiveFrom ?? "")
                 }
                 required

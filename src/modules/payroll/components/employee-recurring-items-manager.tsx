@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect, useState } from "react";
 import { Plus, Repeat, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -292,7 +293,7 @@ function AssignmentForm({
           id="startDate"
           name="startDate"
           type="date"
-          defaultValue={item?.startDate ?? new Date().toISOString().slice(0, 10)}
+          defaultValue={item?.startDate ?? todayIsoDate()}
           required
         />
       </div>

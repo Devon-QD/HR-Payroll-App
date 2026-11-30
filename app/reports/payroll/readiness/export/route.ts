@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import {
   findReportDefinition,
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   await requireReportAccess(findReportDefinition("payroll-readiness")!);
   const data = await getPayrollReadiness();
 
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayIsoDate();
 
   return respondWithReportExport({
     request,

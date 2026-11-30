@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import ExcelJS from "exceljs";
 import type { NextRequest } from "next/server";
 
@@ -139,7 +140,7 @@ export async function GET(request: NextRequest) {
 
   const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
   const fileName = sanitizeReportFileName(
-    `asset-register-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    `asset-register-${todayIsoDate()}.xlsx`,
   );
 
   return new Response(buffer, {

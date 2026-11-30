@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -69,7 +70,7 @@ export default async function NewEmployeeCorrespondencePage({
               category: fromTemplate.category,
               title: fromTemplate.title,
               body: fromTemplate.body,
-              effectiveDate: new Date().toISOString().slice(0, 10),
+              effectiveDate: todayIsoDate(),
               retentionUntil: null,
               employeeVisible: fromTemplate.employeeVisible,
               managerVisible: fromTemplate.managerVisible,
