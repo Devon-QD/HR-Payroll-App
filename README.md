@@ -20,7 +20,7 @@ npm run seed:access   # optional: access roles
 npm run dev
 ```
 
-Open [http://localhost:3100](http://localhost:3100). Default seeded admin (after seed): `admin@q-nxus.local` / `ChangeMe123!`.
+Open [http://localhost:3100](http://localhost:3100). Default seeded admin (fresh installs only): `admin@q-nxus.local` / `ChangeMe123!` — you must change it at first sign-in, and re-running the seed never resets it. New employees get an emailed set-password link (needs `APP_BASE_URL` + SMTP); there is no shared default employee password.
 
 ### Checks
 
