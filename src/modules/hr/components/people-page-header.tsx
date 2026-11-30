@@ -11,7 +11,6 @@ import {
   navigationConfig,
 } from "@/src/config/navigation.config";
 import { UI_SURFACE } from "@/src/config/ui-typography";
-import { PeopleSectionMenu } from "@/src/modules/hr/components/people-section-menu";
 import { resolvePeopleSectionIcon } from "@/src/modules/hr/lib/people-section-nav";
 
 type PeoplePageHeaderProps = {
@@ -28,7 +27,7 @@ type PeoplePageHeaderProps = {
    * Pass `null` to hide the icon. Ignored when using identity row.
    */
   icon?: LucideIcon | null;
-  /** Primary page actions (e.g. New employee). Rendered left of the hamburger. */
+  /** Primary page actions (e.g. New person). */
   actions?: ReactNode;
   /** Optional badge beside the title (e.g. leadership role). */
   badge?: ReactNode;
@@ -62,8 +61,6 @@ function resolveSidebarNavIcon(pathname: string): LucideIcon | null {
 
 /**
  * People/Leave page header. Title on the left; primary actions on the right.
- * The section hamburger is fixed (via PeopleSectionMenu) below the app header
- * so it stays reachable while scrolling on every People page.
  * Prefer identity row (`code` + `section`) on detail pages — never stack a
  * second bold title under the shell header.
  */
@@ -94,13 +91,7 @@ export function PeoplePageHeader({
 
   return (
     <div
-      className={cn(
-        // Keep title/actions clear of the fixed top-right hamburger.
-        "pr-12",
-        UI_SURFACE.pageHeaderBand,
-        titleAccentClassName,
-        className,
-      )}
+      className={cn(UI_SURFACE.pageHeaderBand, titleAccentClassName, className)}
     >
       <PageHeader
         title={title}
@@ -116,7 +107,6 @@ export function PeoplePageHeader({
         titleAccentClassName={titleAccentClassName}
         actions={actions}
       />
-      <PeopleSectionMenu />
     </div>
   );
 }

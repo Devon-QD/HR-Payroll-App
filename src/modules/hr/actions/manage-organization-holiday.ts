@@ -1,5 +1,6 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -59,10 +60,10 @@ export async function createOrganizationHoliday(
     };
   }
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   if (!organization) {
     return {
@@ -147,7 +148,7 @@ export async function deactivateOrganizationHoliday(
 
   try {
     await prisma.organizationHoliday.update({
-      where: { id },
+      where: { id, organizationId: await requireSessionOrganizationId() },
       data: { isActive: false },
     });
 

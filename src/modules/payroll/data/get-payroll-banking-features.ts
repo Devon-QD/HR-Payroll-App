@@ -25,10 +25,10 @@ export const getPayrollBankingFeatureMap = cache(
       return result;
     }
 
-    const __sessionOrganizationId = await getSessionOrganizationId();
-      const organization = __sessionOrganizationId
-        ? { id: __sessionOrganizationId }
-        : null;
+    const sessionOrganizationId = await getSessionOrganizationId();
+    const organization = sessionOrganizationId
+      ? { id: sessionOrganizationId }
+      : null;
 
     if (!organization) {
       return result;

@@ -124,6 +124,49 @@ async function main() {
     },
   })
 
+  // Personal leave is a contract-year allowance that slices vacation when
+  // personalDays are set on the contract. Entitlement comes from the contract
+  // leave-year rows — do not seed a universal annual rule.
+  await prisma.leaveType.upsert({
+    where: {
+      organizationId_code: {
+        organizationId: organization.id,
+        code: "PERSONAL",
+      },
+    },
+    update: {
+      name: "Personal Leave",
+      description:
+        "Personal leave drawn from vacation entitlement when the contract year sets a personal allowance.",
+      category: LeaveTypeCategory.PERSONAL,
+      isPaid: true,
+      requiresBalance: true,
+      requiresDocument: false,
+      minimumNoticeDays: 0,
+      allowsHalfDay: true,
+      carryForwardAllowed: false,
+      sortOrder: 15,
+      isSystem: true,
+      isActive: true,
+    },
+    create: {
+      organizationId: organization.id,
+      code: "PERSONAL",
+      name: "Personal Leave",
+      description:
+        "Personal leave drawn from vacation entitlement when the contract year sets a personal allowance.",
+      category: LeaveTypeCategory.PERSONAL,
+      isPaid: true,
+      requiresBalance: true,
+      requiresDocument: false,
+      minimumNoticeDays: 0,
+      allowsHalfDay: true,
+      carryForwardAllowed: false,
+      sortOrder: 15,
+      isSystem: true,
+    },
+  })
+
   const currentYear = new Date().getUTCFullYear()
   const effectiveFrom = new Date(
     `${currentYear}-01-01T00:00:00.000Z`,

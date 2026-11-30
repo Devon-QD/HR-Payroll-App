@@ -20,6 +20,7 @@ import {
   isManualAccountPlaceholder,
   normalizeAchAccountType,
 } from "@/src/modules/payroll/lib/ach-employee-fields";
+import { toCents } from "@/src/modules/payroll/lib/money";
 
 export type PayrollBankAccountInput = {
   bankName: string;
@@ -71,7 +72,7 @@ export function bankFixedAmountTotal(
       return sum;
     }
 
-    return sum + Math.round(account.amount * 100);
+    return sum + toCents(account.amount);
   }, 0);
 
   return totalCents / 100;

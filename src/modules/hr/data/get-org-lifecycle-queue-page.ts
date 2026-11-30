@@ -5,10 +5,10 @@ import { getOrgLifecycleQueue } from "@/src/modules/hr/services/employee-lifecyc
 export async function getOrgLifecycleQueuePageData() {
   await requirePeopleManageAccess();
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   if (!organization) {
     throw new Error("No organization is configured.");

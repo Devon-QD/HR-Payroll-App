@@ -39,7 +39,7 @@ export function NotificationBell() {
           <Button
             variant="ghost"
             size="icon-sm"
-            className="relative"
+            className="relative size-10 xl:size-8"
             aria-label={
               unreadCount > 0
                 ? `Notifications, ${unreadCount} unread`
@@ -55,7 +55,10 @@ export function NotificationBell() {
           </span>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0 sm:w-96">
+      <DropdownMenuContent
+        align="end"
+        className="w-[min(24rem,calc(100vw-1rem))] p-0"
+      >
         <DropdownMenuGroup className="flex items-center justify-between gap-2 px-3 py-2.5">
           <DropdownMenuLabel className="p-0 text-sm font-semibold text-foreground">
             Notifications
@@ -111,32 +114,18 @@ export function NotificationBell() {
           )}
         </div>
         <DropdownMenuSeparator className="my-0" />
-        <div className="flex divide-x divide-border">
-          <DropdownMenuItem
-            className="flex-1 cursor-pointer justify-center rounded-none px-2 py-2.5 text-xs font-medium text-muted-foreground focus:bg-transparent focus:text-foreground data-highlighted:bg-transparent"
-            nativeButton={false}
-            render={
-              <Link
-                href="/notifications?module=payroll"
-                className="block w-full text-center outline-none"
-              />
-            }
-          >
-            Payroll history
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="flex-1 cursor-pointer justify-center rounded-none px-2 py-2.5 text-xs font-medium text-muted-foreground focus:bg-transparent focus:text-foreground data-highlighted:bg-transparent"
-            nativeButton={false}
-            render={
-              <Link
-                href="/notifications"
-                className="block w-full text-center outline-none"
-              />
-            }
-          >
-            View all
-          </DropdownMenuItem>
-        </div>
+        <DropdownMenuItem
+          className="cursor-pointer justify-center rounded-none px-2 py-2.5 text-xs font-medium text-muted-foreground focus:bg-transparent focus:text-foreground data-highlighted:bg-transparent"
+          nativeButton={false}
+          render={
+            <Link
+              href="/notifications"
+              className="block w-full text-center outline-none"
+            />
+          }
+        >
+          View all
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -25,6 +25,45 @@ export type ApplicationChrome = {
   brandAccent: string;
 };
 
+const organizationIdentitySelect = {
+  name: true,
+  shortName: true,
+  legalName: true,
+  code: true,
+} as const;
+
+type OrganizationIdentity = {
+  name: string;
+  shortName: string | null;
+  legalName: string | null;
+  code: string;
+};
+
+function chromeFromOrganization(
+  organization: OrganizationIdentity | null,
+  brandAccent: string,
+): ApplicationChrome {
+  const organizationName =
+    organization?.name?.trim() ||
+    organization?.legalName?.trim() ||
+    appConfig.organizationName;
+
+  const organizationCode = organization?.code?.trim() || appConfig.shortName;
+
+  const shortName =
+    organization?.shortName?.trim() ||
+    organization?.code?.trim() ||
+    appConfig.shortName;
+
+  return {
+    displayName: appConfig.displayName,
+    shortName,
+    organizationName,
+    organizationCode,
+    brandAccent,
+  };
+}
+
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
@@ -32,12 +71,7 @@ export const getApplicationChrome = cache(
       organizationId
         ? prisma.organization.findFirst({
             where: { id: organizationId },
-            select: {
-              name: true,
-              shortName: true,
-              legalName: true,
-              code: true,
-            },
+            select: organizationIdentitySelect,
           })
         : Promise.resolve(null),
       organizationId
@@ -45,25 +79,28 @@ export const getApplicationChrome = cache(
         : Promise.resolve(DEFAULT_BRAND_ACCENT),
     ]);
 
-    const organizationName =
-      organization?.name?.trim() ||
-      organization?.legalName?.trim() ||
-      appConfig.organizationName;
+    return chromeFromOrganization(organization, brandAccent);
+  },
+);
 
-    const organizationCode =
-      organization?.code?.trim() || appConfig.shortName;
+/**
+ * Sign-in screen identity. Uses the signed-in organization when a session
+ * exists; otherwise the active organization record so the public page can
+ * show the customer name. This does not authorize data access.
+ */
+export const getLoginBranding = cache(
+  async (): Promise<ApplicationChrome> => {
+    const organizationId = await getSessionOrganizationId();
+    if (organizationId) {
+      return getApplicationChrome();
+    }
 
-    const shortName =
-      organization?.shortName?.trim() ||
-      organization?.code?.trim() ||
-      appConfig.shortName;
+    const organization = await prisma.organization.findFirst({
+      where: { isActive: true, archivedAt: null },
+      orderBy: { createdAt: "asc" },
+      select: organizationIdentitySelect,
+    });
 
-    return {
-      displayName: appConfig.displayName,
-      shortName,
-      organizationName,
-      organizationCode,
-      brandAccent,
-    };
+    return chromeFromOrganization(organization, DEFAULT_BRAND_ACCENT);
   },
 );

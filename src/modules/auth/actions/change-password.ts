@@ -4,12 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import {
-  hashPassword,
+  hashPasswordAsync,
+  validateNewPassword,
   verifyPasswordAsync,
 } from "@/src/modules/auth/lib/password";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
-import { setSessionCookie } from "@/src/modules/auth/lib/session-cookie";
+import {
+  readSessionToken,
+  setSessionCookie,
+} from "@/src/modules/auth/lib/session-cookie";
+import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
 
 export type ChangePasswordFormState = {
   status: "idle" | "error" | "success";
@@ -31,7 +37,7 @@ export async function changePassword(
   const currentPassword = textValue(formData, "currentPassword");
   const newPassword = textValue(formData, "newPassword");
   const confirmPassword = textValue(formData, "confirmPassword");
-  const nextPath = textValue(formData, "next").trim() || "/";
+  const nextPath = safeRedirectPath(textValue(formData, "next"));
   const mode = textValue(formData, "mode");
   const inPlace = mode === "inplace";
 
@@ -41,8 +47,10 @@ export async function changePassword(
     fieldErrors.currentPassword = "Enter your current password.";
   }
 
-  if (newPassword.length < 8) {
-    fieldErrors.newPassword = "New password must be at least 8 characters.";
+  const policyError = validateNewPassword(newPassword, { email: user.email });
+
+  if (policyError) {
+    fieldErrors.newPassword = policyError;
   }
 
   if (newPassword !== confirmPassword) {
@@ -50,7 +58,7 @@ export async function changePassword(
   }
 
   if (
-    newPassword.length >= 8 &&
+    !policyError &&
     currentPassword &&
     newPassword === currentPassword
   ) {
@@ -99,16 +107,29 @@ export async function changePassword(
       id: account.id,
     },
     data: {
-      passwordHash: hashPassword(newPassword),
+      passwordHash: await hashPasswordAsync(newPassword),
       mustChangePassword: false,
       failedLoginAttempts: 0,
       lockedUntil: null,
+      version: { increment: 1 },
     },
   });
 
-  await setSessionCookie(account.id, {
-    mustChangePassword: false,
+  // Keep this device signed in; end every other session that may have been
+  // opened with the old password.
+  const token = await readSessionToken();
+  await revokeAllUserSessions(account.id, "password_changed", {
+    exceptSessionId: token?.sessionId ?? null,
   });
+
+  if (token) {
+    await setSessionCookie({
+      sessionId: token.sessionId,
+      userId: account.id,
+      expiresAt: token.expiresAt,
+      mustChangePassword: false,
+    });
+  }
   revalidatePath("/", "layout");
 
   if (inPlace) {
@@ -118,8 +139,5 @@ export async function changePassword(
     };
   }
 
-  const safeNext =
-    nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
-
-  redirect(safeNext);
+  redirect(nextPath);
 }

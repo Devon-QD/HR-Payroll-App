@@ -166,7 +166,7 @@ export function PayRunWorkspaceShell({
                 prefetch
                 aria-current={tab.current ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-xs font-medium touch-manipulation",
+                  "inline-flex min-h-10 items-center rounded-md px-2.5 py-2 text-sm font-medium touch-manipulation xl:min-h-0 xl:py-1.5 xl:text-xs",
                   UI_MOTION.control,
                   tab.current ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
                 )}

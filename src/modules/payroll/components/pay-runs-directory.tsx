@@ -95,17 +95,16 @@ function runKindLabel(kind: PayRunListItem["runKind"]) {
 function statusMetaClass(status: PayRunListItem["status"]): string {
   switch (status) {
     case "DRAFT":
-      return "font-normal text-muted-foreground";
+      return "font-semibold text-warning-ink";
     case "APPROVED":
-      return "font-medium text-foreground/80";
+      return "font-semibold text-info";
     case "POSTED":
-      return "font-medium text-foreground";
     case "RECONCILED":
-      return "font-normal text-muted-foreground";
+      return "font-semibold text-success";
     case "CLOSED":
-      return "font-normal text-muted-foreground/70";
+      return "font-semibold text-muted-foreground";
     default:
-      return "font-normal text-muted-foreground";
+      return "font-semibold text-muted-foreground";
   }
 }
 
@@ -132,7 +131,7 @@ function DirectoryFilterBar({
           href={segment.href}
           aria-current={segment.active ? "page" : undefined}
           className={cn(
-            "inline-flex items-center px-3 py-1.5 text-sm",
+            "inline-flex min-h-10 items-center px-3 py-2 text-sm xl:min-h-0 xl:py-1.5",
             UI_MOTION.interactive,
             index > 0 && "border-l border-border",
             segment.active
@@ -284,7 +283,7 @@ export function PayRunsDirectory({
                 <div
                   key={run.id}
                   className={cn(
-                    "grid gap-3 py-5 md:grid-cols-[1fr_8rem_8rem_8rem_2.75rem] md:items-center",
+                    "grid gap-3 py-5 lg:grid-cols-[1fr_8rem_8rem_8rem_2.75rem] lg:items-center",
                     closed && "opacity-70",
                   )}
                 >
@@ -292,13 +291,12 @@ export function PayRunsDirectory({
                     <Link
                       href={runHref}
                       className={cn(
-                        "font-medium hover:underline",
+                        "inline-flex min-h-10 flex-col justify-center font-medium hover:underline",
                         closed && "text-foreground/80",
                       )}
                     >
-                      {run.runNumber}
-                    </Link>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                      <span>{run.runNumber}</span>
+                    <p className="mt-1 text-sm font-normal text-muted-foreground">
                       <span>{run.period.name}</span>
                       <span aria-hidden="true"> · </span>
                       <span className={statusMetaClass(run.status)}>
@@ -313,6 +311,7 @@ export function PayRunsDirectory({
                         </>
                       ) : null}
                     </p>
+                    </Link>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Gross</p>

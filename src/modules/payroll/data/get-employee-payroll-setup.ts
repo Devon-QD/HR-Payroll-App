@@ -7,7 +7,7 @@ import {
 } from "@/src/modules/hr/public";
 import { getSelectableFinancialInstitutionOptions } from "@/src/modules/payroll/data/get-financial-institutions";
 import { resolveStatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
-import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
+import { accountNumberForDisplay } from "@/src/modules/payroll/lib/bank-account-crypto";
 import { toPayrollBankAccountRecords } from "@/src/modules/payroll/lib/employee-bank-account-adapter";
 import {
   computeHealthSurcharge,
@@ -400,8 +400,10 @@ async function buildEmployeePayrollSetup(
         id: account.id,
         bankName: account.bankName,
         branchName: account.branchName,
-        accountNumber:
-          decryptAccountNumber(account.accountNumber) ?? account.accountNumber,
+        accountNumber: accountNumberForDisplay(
+          account.accountNumber,
+          account.accountNumberLastFour,
+        ),
         accountNumberLastFour: account.accountNumberLastFour,
         accountHolderName: account.accountHolderName,
         accountType: account.accountType,

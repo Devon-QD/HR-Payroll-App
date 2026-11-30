@@ -6,7 +6,7 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/src/modules/auth/lib/session"
 
-const PUBLIC_PATHS = ["/login", "/privacy"]
+const PUBLIC_PATHS = ["/login", "/privacy", "/api/health"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
 
 function matchesPath(pathname: string, paths: string[]) {
@@ -105,14 +105,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  if (session && pathname === "/login") {
-    const destination = request.nextUrl.clone()
-    destination.search = ""
-    destination.pathname = session.mustChangePassword
-      ? PASSWORD_CHANGE_PATH
-      : "/"
-    return NextResponse.redirect(destination)
-  }
+  // `/login` with a cookie is not redirected here: the edge cannot see whether
+  // the session was revoked, so the login page itself (which checks the DB)
+  // decides. Redirecting here would loop for revoked/suspended sessions.
 
   if (
     session?.mustChangePassword &&

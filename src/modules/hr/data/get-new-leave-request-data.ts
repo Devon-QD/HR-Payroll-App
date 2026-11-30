@@ -4,7 +4,13 @@ import {
   describeSupervisorResolutionIssue,
   resolveEmployeeSupervisor,
 } from "@/src/modules/hr/data/resolve-employee-supervisor";
+import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
+import { isCurrentContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import {
+  computeContractYearLeaveDisplay,
+  resolveYearScopedBalanceAmounts,
+} from "@/src/modules/hr/lib/contract-year-leave-display";
 import type { LeaveRequestMode } from "@/src/modules/hr/lib/leave-request-mode";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
 import {
@@ -94,8 +100,13 @@ export async function getNewLeaveRequestData(
           select: {
             code: true,
             name: true,
+            category: true,
             requiresDocument: true,
             documentRequiredAfter: true,
+            minimumNoticeDays: true,
+            maximumConsecutiveDays: true,
+            requiresBalance: true,
+            allowsNegativeBalance: true,
           },
         },
       },
@@ -104,30 +115,59 @@ export async function getNewLeaveRequestData(
 
   let balances = await loadBalances();
 
-  if (balances.length === 0) {
-    const currentContract = await prisma.employmentContract.findFirst({
-      where: {
-        employeeId: employee.id,
-        ...liveEmploymentContractWhere,
-        endDate: {
-          not: null,
-        },
+  const liveContract = await prisma.employmentContract.findFirst({
+    where: {
+      employeeId: employee.id,
+      ...liveEmploymentContractWhere,
+      endDate: {
+        not: null,
       },
-      select: {
-        id: true,
-      },
-    });
+    },
+    select: {
+      id: true,
+    },
+  });
 
-    if (currentContract) {
+  if (balances.length === 0 && liveContract) {
+    try {
+      await createContractLeaveBalances(
+        liveContract.id,
+        options.actingUserId,
+      );
+      balances = await loadBalances();
+    } catch (error) {
+      console.error(
+        "Unable to generate leave balances for current contract:",
+        error,
+      );
+    }
+  }
+
+  // Heal: personalDays on leave years but no PERSONAL balance (type was missing).
+  const hasPersonalBalance = balances.some(
+    (balance) =>
+      balance.leaveType.category === "PERSONAL" ||
+      balance.leaveType.code.toUpperCase() === "PERSONAL" ||
+      balance.leaveType.code.toUpperCase() === "PERS",
+  );
+  if (!hasPersonalBalance && liveContract) {
+    const personalYear = await prisma.employmentContractLeaveYear.findFirst({
+      where: {
+        contractId: liveContract.id,
+        personalDays: { not: null },
+      },
+      select: { id: true },
+    });
+    if (personalYear) {
       try {
         await createContractLeaveBalances(
-          currentContract.id,
+          liveContract.id,
           options.actingUserId,
         );
         balances = await loadBalances();
       } catch (error) {
         console.error(
-          "Unable to generate leave balances for current contract:",
+          "Unable to generate personal leave balance for current contract:",
           error,
         );
       }
@@ -142,6 +182,7 @@ export async function getNewLeaveRequestData(
       },
       select: {
         id: true,
+        startDate: true,
         endDate: true,
         contractNumber: true,
         jobTitle: true,
@@ -199,6 +240,111 @@ export async function getNewLeaveRequestData(
     }
   }
 
+  const seenLeaveTypeIds = new Set<string>();
+  const dedupedBalances = balances.filter((balance) => {
+    if (seenLeaveTypeIds.has(balance.leaveTypeId)) {
+      return false;
+    }
+    seenLeaveTypeIds.add(balance.leaveTypeId);
+    return true;
+  });
+
+  const contractIdForYears = currentContract?.id ?? dedupedBalances[0]?.contractId;
+
+  const [leaveYears, vacationBalanceRow] = await Promise.all([
+    contractIdForYears
+      ? prisma.employmentContractLeaveYear.findMany({
+          where: { contractId: contractIdForYears },
+          orderBy: { yearIndex: "asc" },
+          select: {
+            yearIndex: true,
+            periodStart: true,
+            periodEnd: true,
+            personalDays: true,
+            vacationDays: true,
+            additionalVacationDays: true,
+            sickDays: true,
+          },
+        })
+      : Promise.resolve([]),
+    currentContract && employee.organizationId
+      ? (async () => {
+          const vacationType = await prisma.leaveType.findFirst({
+            where: {
+              organizationId: employee.organizationId,
+              isActive: true,
+              category: "VACATION",
+            },
+            select: { id: true, code: true, name: true },
+          });
+          if (!vacationType) {
+            return null;
+          }
+          const vacBalance = await prisma.employeeLeaveBalance.findFirst({
+            where: {
+              employeeId: employee.id,
+              contractId: currentContract.id,
+              leaveTypeId: vacationType.id,
+            },
+            orderBy: { cycleStart: "desc" },
+            select: {
+              id: true,
+              availableBalance: true,
+              leaveTypeId: true,
+            },
+          });
+          if (!vacBalance) {
+            return null;
+          }
+          return {
+            balanceId: vacBalance.id,
+            leaveTypeId: vacBalance.leaveTypeId,
+            leaveTypeCode: vacationType.code,
+            leaveTypeName: vacationType.name,
+            availableBalance: vacBalance.availableBalance.toString(),
+          };
+        })()
+      : Promise.resolve(null),
+  ]);
+
+  const mappedLeaveYears = leaveYears.map((year) => ({
+    yearIndex: year.yearIndex,
+    periodStart: year.periodStart.toISOString().slice(0, 10),
+    periodEnd: year.periodEnd?.toISOString().slice(0, 10) ?? null,
+    personalDays: year.personalDays?.toString() ?? null,
+    vacationDays: year.vacationDays?.toString() ?? null,
+    additionalVacationDays: year.additionalVacationDays?.toString() ?? null,
+    sickDays: year.sickDays?.toString() ?? null,
+  }));
+
+  const currentYear =
+    mappedLeaveYears.find((year) =>
+      isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
+    ) ?? null;
+
+  const yearUsage =
+    currentContract != null
+      ? await getEmployeeLeaveYearUsage(employee.id, currentContract.id)
+      : [];
+
+  const vacationYearDisplay =
+    currentYear != null
+      ? computeContractYearLeaveDisplay({
+          leaveTypeCategory: "VACATION",
+          leaveTypeCode: "VAC",
+          leaveYears: mappedLeaveYears,
+          currentYearIndex: currentYear.yearIndex,
+          usage: yearUsage,
+        })
+      : null;
+
+  const vacationYearAvailable =
+    vacationYearDisplay != null &&
+    !vacationYearDisplay.usedWholeContractBalanceFallback &&
+    vacationYearDisplay.remainingInYear != null
+      ? String(vacationYearDisplay.remainingInYear)
+      : null;
+
   return {
     mode: options.mode,
     employee: {
@@ -232,24 +378,63 @@ export async function getNewLeaveRequestData(
           issueMessage: describeSupervisorResolutionIssue(null),
         },
     holidayDates: [...recurringDates],
-    balances: balances.map((balance) => ({
-      id: balance.id,
-      contractId: balance.contractId,
-      leaveTypeId: balance.leaveTypeId,
-      contractNumber: balance.contract.contractNumber,
-      positionTitle: positionTitle ?? balance.contract.jobTitle,
-      cycleStart: balance.cycleStart.toISOString(),
-      cycleEnd: balance.cycleEnd.toISOString(),
-      leaveTypeCode: balance.leaveType.code,
-      leaveTypeName: balance.leaveType.name,
-      requiresDocument: balance.leaveType.requiresDocument,
-      documentRequiredAfter:
-        balance.leaveType.documentRequiredAfter?.toString() ?? null,
-      entitlement: balance.entitlement.toString(),
-      reserved: balance.reserved.toString(),
-      taken: balance.taken.toString(),
-      availableBalance: balance.availableBalance.toString(),
+    leaveYears: mappedLeaveYears.map((year) => ({
+      ...year,
+      periodStart: `${year.periodStart}T00:00:00.000Z`,
+      periodEnd: year.periodEnd
+        ? `${year.periodEnd}T00:00:00.000Z`
+        : null,
     })),
+    vacationBalance: vacationBalanceRow
+      ? {
+          ...vacationBalanceRow,
+          availableBalance:
+            vacationYearAvailable ?? vacationBalanceRow.availableBalance,
+        }
+      : null,
+    balances: dedupedBalances.map((balance) => {
+      const yearScoped = resolveYearScopedBalanceAmounts({
+        leaveTypeCategory: balance.leaveType.category,
+        leaveTypeCode: balance.leaveType.code,
+        leaveYears: mappedLeaveYears,
+        currentYearIndex: currentYear?.yearIndex ?? null,
+        usage: yearUsage,
+        ledger: {
+          entitlement: balance.entitlement.toString(),
+          reserved: balance.reserved.toString(),
+          taken: balance.taken.toString(),
+          availableBalance: balance.availableBalance.toString(),
+        },
+      });
+
+      return {
+        id: balance.id,
+        contractId: balance.contractId,
+        leaveTypeId: balance.leaveTypeId,
+        contractNumber: balance.contract.contractNumber,
+        positionTitle: positionTitle ?? balance.contract.jobTitle,
+        cycleStart: balance.cycleStart.toISOString(),
+        cycleEnd: balance.cycleEnd.toISOString(),
+        leaveTypeCode: balance.leaveType.code,
+        leaveTypeName: balance.leaveType.name,
+        leaveTypeCategory: balance.leaveType.category,
+        requiresDocument: balance.leaveType.requiresDocument,
+        documentRequiredAfter:
+          balance.leaveType.documentRequiredAfter?.toString() ?? null,
+        minimumNoticeDays: balance.leaveType.minimumNoticeDays,
+        maximumConsecutiveDays:
+          balance.leaveType.maximumConsecutiveDays?.toString() ?? null,
+        requiresBalance: balance.leaveType.requiresBalance,
+        allowsNegativeBalance: balance.leaveType.allowsNegativeBalance,
+        entitlement: yearScoped.entitlement,
+        reserved: yearScoped.reserved,
+        taken: yearScoped.taken,
+        availableBalance: yearScoped.availableBalance,
+        yearScoped: yearScoped.yearScoped,
+        yearIndex: yearScoped.yearIndex,
+        rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
+      };
+    }),
   };
 }
 

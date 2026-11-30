@@ -83,6 +83,9 @@ export function HubMetricTile({
           ? "text-destructive"
           : null;
 
+  const longText =
+    typeof value === "string" && value.trim().length > 18;
+
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -92,15 +95,24 @@ export function HubMetricTile({
             <p
               className={cn(
                 compact ? "mt-1" : "mt-2",
-                "tabular-nums tracking-tight",
-                compact ? UI_TYPOGRAPHY.moneyValue : UI_TYPOGRAPHY.moneyHero,
+                "max-w-full min-w-0 wrap-break-word",
+                longText
+                  ? "text-base font-semibold leading-snug text-foreground"
+                  : cn(
+                      "tabular-nums tracking-tight",
+                      compact
+                        ? UI_TYPOGRAPHY.moneyValue
+                        : UI_TYPOGRAPHY.moneyHero,
+                    ),
                 valueToneClass,
               )}
             >
               {value}
             </p>
           ) : (
-            <div className={compact ? "mt-1" : "mt-2"}>{value}</div>
+            <div className={cn(compact ? "mt-1" : "mt-2", "min-w-0 wrap-break-word")}>
+              {value}
+            </div>
           )}
         </div>
         {Icon ? (
@@ -130,7 +142,7 @@ export function HubMetricTile({
 
   const className = cn(
     "flex h-full min-w-0 flex-col rounded-none",
-    compact ? "p-3" : "p-4",
+    compact ? "min-h-24 p-3" : "min-h-28 p-4",
     UI_ELEVATION.surface,
     href
       ? cn(
@@ -169,7 +181,7 @@ export function HubSectionNav({
     <nav
       aria-label="On this page"
       className={cn(
-        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border/50 bg-background/90 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-background/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
+        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border/50 bg-background/90 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-background/75 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
         className,
       )}
     >
@@ -179,7 +191,7 @@ export function HubSectionNav({
             <a
               href={item.href}
               className={cn(
-                "inline-flex rounded-none px-2.5 py-1.5 text-xs font-medium",
+                "inline-flex min-h-10 items-center rounded-none px-2.5 py-2 text-sm font-medium xl:min-h-0 xl:py-1.5 xl:text-xs",
                 UI_MOTION.control,
                 UI_MOTION.tabIdle,
               )}
@@ -208,7 +220,7 @@ export function HubMetricGrid({
       : columns === 2
         ? "sm:grid-cols-2"
         : columns === 3
-          ? "sm:grid-cols-3"
+          ? "sm:grid-cols-2 lg:grid-cols-3"
           : columns === 5
             ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
             : columns === 6
@@ -220,7 +232,7 @@ export function HubMetricGrid({
                   : "sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <section className={cn("grid items-stretch gap-3", cols, className)}>
+    <section className={cn("grid auto-rows-fr items-stretch gap-3", cols, className)}>
       {children}
     </section>
   );
@@ -379,8 +391,8 @@ export function HubShortcutGrid({
 }
 
 /**
- * Tappable directory card for narrow viewports. Pair with a `hidden md:block`
- * table so desktop keeps dense columns.
+ * Tappable directory card for phone and tablet. Pair with `DirectoryDesktopOnly`
+ * so wide tables start at the lg breakpoint.
  */
 export function DirectoryListCard({
   href,
@@ -442,7 +454,7 @@ export function DirectoryMobileList({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3 md:hidden", className)}>
+    <div className={cn("flex flex-col gap-3 lg:hidden", className)}>
       {children}
     </div>
   );
@@ -455,7 +467,7 @@ export function DirectoryDesktopOnly({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={cn("hidden md:block", className)}>{children}</div>;
+  return <div className={cn("hidden lg:block", className)}>{children}</div>;
 }
 
 export function hubMetricColumns(count: number): 1 | 2 | 3 | 4 {

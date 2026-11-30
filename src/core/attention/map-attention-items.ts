@@ -1,3 +1,4 @@
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import type { UserNotificationRecord } from "@/src/modules/notifications/data/get-user-notifications";
 
@@ -10,10 +11,8 @@ import type {
 export function safeAttentionHref(
   value: string | null | undefined,
 ): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return null;
-  }
-  return value;
+  const safe = safeRedirectPath(value, "");
+  return safe || null;
 }
 
 /** Path + sorted query for overlap checks (fragment ignored). */

@@ -41,7 +41,7 @@ export function ContractTypeMixReportView({
       {data.rows.length === 0 ? (
         <ReportEmptyState message="No current contracts found." />
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-6 sm:space-y-8">
           <section className="space-y-3">
             <h2 className="text-sm font-medium">Mix by type</h2>
             <ReportTable

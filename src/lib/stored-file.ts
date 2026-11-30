@@ -90,6 +90,42 @@ export function resolveStoredFileAbsolutePath(
   return absolutePath;
 }
 
+function startsWith(bytes: Uint8Array, signature: number[], offset = 0) {
+  return signature.every((value, index) => bytes[offset + index] === value);
+}
+
+/**
+ * The browser-reported MIME type is untrusted. Check the file's leading
+ * bytes match it, so e.g. an HTML file renamed to .pdf is rejected.
+ * Types without a known signature are allowed through.
+ */
+export function contentMatchesMimeType(
+  bytes: Uint8Array,
+  mimeType: string,
+): boolean {
+  switch (mimeType) {
+    case "application/pdf":
+      return startsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
+    case "image/png":
+      return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    case "image/jpeg":
+      return startsWith(bytes, [0xff, 0xd8, 0xff]);
+    case "image/webp":
+      return (
+        startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) &&
+        startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)
+      );
+    case "application/msword":
+      // OLE2 compound document.
+      return startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+      return startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]); // ZIP
+    default:
+      return true;
+  }
+}
+
 export async function storeUploadedFile(input: {
   storageKey: string;
   file: File;
@@ -126,6 +162,13 @@ export async function storeUploadedFile(input: {
 
   await mkdir(path.dirname(absolutePath), { recursive: true });
   const bytes = Buffer.from(await input.file.arrayBuffer());
+
+  if (!contentMatchesMimeType(bytes, mimeType)) {
+    throw new Error(
+      "The file contents don't match its type. Upload the original PDF, Word, or image file.",
+    );
+  }
+
   await writeFile(absolutePath, bytes);
 
   return {

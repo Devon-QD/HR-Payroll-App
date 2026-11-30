@@ -4,37 +4,58 @@ import {
   createSessionToken,
   parseSessionToken,
   SESSION_COOKIE_NAME,
-  SESSION_MAX_AGE_SECONDS,
-  type SessionOptions,
+  type SessionPayload,
 } from "@/src/modules/auth/lib/session";
+import { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
 
-export async function setSessionCookie(
-  userId: string,
-  options: SessionOptions = {},
-) {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, createSessionToken(userId, options), {
+export { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
+
+/** @deprecated Use resolveSessionCookieSecure (also honours APP_BASE_URL). */
+export const sessionCookieSecure = resolveSessionCookieSecure;
+
+function sessionCookieOptions(maxAge: number) {
+  return {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    secure: resolveSessionCookieSecure(),
     path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
+    maxAge,
+  };
+}
+
+export async function setSessionCookie(input: {
+  sessionId: string;
+  userId: string;
+  expiresAt: number;
+  mustChangePassword?: boolean;
+}) {
+  const cookieStore = await cookies();
+  const maxAge = Math.max(0, input.expiresAt - Math.floor(Date.now() / 1000));
+  cookieStore.set(
+    SESSION_COOKIE_NAME,
+    createSessionToken(input),
+    sessionCookieOptions(maxAge),
+  );
 }
 
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  // Match Secure/Path so an HTTP browser actually drops the cookie.
+  cookieStore.set(SESSION_COOKIE_NAME, "", sessionCookieOptions(0));
 }
 
-export async function readSessionUserId(): Promise<string | null> {
+/** Verified cookie payload (signature + expiry only; revocation is checked in getCurrentUser). */
+export async function readSessionToken(): Promise<SessionPayload | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    const session = parseSessionToken(token);
-    return session?.userId ?? null;
+    return parseSessionToken(token);
   } catch {
     // Scripts / background jobs have no Next request store.
     return null;
   }
+}
+
+export async function readSessionUserId(): Promise<string | null> {
+  return (await readSessionToken())?.userId ?? null;
 }

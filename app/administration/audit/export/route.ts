@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import type { AuditFilters } from "@/src/modules/admin/data/get-audit-events";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditEventsForExport } from "@/src/modules/reports/data/get-audit-events-export";
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   };
 
   const exportData = await getAuditEventsForExport(filters);
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayIsoDate();
 
   return respondWithReportExport({
     request,

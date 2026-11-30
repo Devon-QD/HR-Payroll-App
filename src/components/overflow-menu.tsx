@@ -52,7 +52,8 @@ export function OverflowMenu({
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size="icon"
+            className="size-10 xl:size-8"
             aria-label={label}
             data-testid={testId}
             data-row-action

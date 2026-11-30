@@ -46,7 +46,7 @@ export function HeadcountReportView({ data }: { data: HeadcountReport }) {
       {data.rows.length === 0 ? (
         <ReportEmptyState message="No employees in headcount." />
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-6 sm:space-y-8">
           <section className="space-y-3">
             <h2 className="text-sm font-medium">By department</h2>
             <ReportTable

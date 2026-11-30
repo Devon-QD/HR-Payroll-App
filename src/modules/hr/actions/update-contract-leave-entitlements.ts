@@ -1,5 +1,7 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
@@ -7,7 +9,14 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { summedEntitlementFromYearRows } from "@/src/modules/hr/lib/contract-leave-years";
+import {
+  parseContractLeaveYearRowsFromForm,
+  parseLeaveMilestoneFields,
+} from "@/src/modules/hr/lib/parse-contract-leave-year-form";
+import type { LeaveEntitlementOverride } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
+import { upsertContractLeaveYears } from "@/src/modules/hr/services/upsert-contract-leave-years";
 
 export type ContractLeaveEntitlementFormState = {
   status: "idle" | "error" | "success";
@@ -38,6 +47,10 @@ function parseNonNegativeDays(
   }
 
   return parsed;
+}
+
+function decimalOrNull(value: number | null): Prisma.Decimal | null {
+  return value == null ? null : new Prisma.Decimal(value);
 }
 
 export async function updateCurrentContractLeaveEntitlements(
@@ -78,7 +91,11 @@ export async function updateCurrentContractLeaveEntitlements(
       )
     : 0;
 
-  if (vacationEnabled && vacationLeaveDays == null && !fieldErrors.vacationLeaveDays) {
+  if (
+    vacationEnabled &&
+    vacationLeaveDays == null &&
+    !fieldErrors.vacationLeaveDays
+  ) {
     fieldErrors.vacationLeaveDays =
       "Enter vacation leave days, or uncheck Include vacation leave.";
   }
@@ -97,6 +114,12 @@ export async function updateCurrentContractLeaveEntitlements(
       "Enter sick leave days, or uncheck Include sick leave.";
   }
 
+  const leaveYearRows = parseContractLeaveYearRowsFromForm(
+    formData,
+    fieldErrors,
+  );
+  const milestones = parseLeaveMilestoneFields(formData, fieldErrors);
+
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
@@ -108,6 +131,7 @@ export async function updateCurrentContractLeaveEntitlements(
   const contract = await prisma.employmentContract.findFirst({
     where: {
       id: contractId,
+      ...employeeOwnedInOrg(await requireSessionOrganizationId()),
       employeeId,
       isCurrent: true,
     },
@@ -117,6 +141,8 @@ export async function updateCurrentContractLeaveEntitlements(
       endDate: true,
       vacationLeaveDaysOverride: true,
       sickLeaveDaysOverride: true,
+      leaveMilestoneCompletedYears: true,
+      leaveMilestoneAdditionalDays: true,
       employee: {
         select: {
           employeeNumber: true,
@@ -142,13 +168,6 @@ export async function updateCurrentContractLeaveEntitlements(
     };
   }
 
-  if (!contract.endDate) {
-    return {
-      status: "error",
-      message: "The contract needs an end date before leave balances can update.",
-    };
-  }
-
   const metadata = await getAuditRequestMetadata(formData);
   const vacationOverride = vacationEnabled
     ? new Prisma.Decimal(vacationLeaveDays as number)
@@ -157,6 +176,28 @@ export async function updateCurrentContractLeaveEntitlements(
     ? new Prisma.Decimal(sickLeaveDays as number)
     : new Prisma.Decimal(0);
 
+  const yearSums = summedEntitlementFromYearRows(leaveYearRows);
+
+  const entitlementOverrides: LeaveEntitlementOverride[] = [];
+  if (yearSums.vacation != null) {
+    entitlementOverrides.push({
+      leaveTypeCode: "VAC",
+      entitlementDays: yearSums.vacation,
+    });
+  }
+  if (yearSums.sick != null) {
+    entitlementOverrides.push({
+      leaveTypeCode: "SICK",
+      entitlementDays: yearSums.sick,
+    });
+  }
+  if (yearSums.personal != null) {
+    entitlementOverrides.push({
+      leaveTypeCode: "PERSONAL",
+      entitlementDays: yearSums.personal,
+    });
+  }
+
   try {
     await prisma.$transaction(async (transaction) => {
       await transaction.employmentContract.update({
@@ -164,15 +205,25 @@ export async function updateCurrentContractLeaveEntitlements(
         data: {
           vacationLeaveDaysOverride: vacationOverride,
           sickLeaveDaysOverride: sickOverride,
+          leaveMilestoneCompletedYears: milestones.leaveMilestoneCompletedYears,
+          leaveMilestoneAdditionalDays: decimalOrNull(
+            milestones.leaveMilestoneAdditionalDays,
+          ),
         },
       });
 
-      await createContractLeaveBalances(
-        contract.id,
-        actor.actor.userId,
-        undefined,
-        transaction,
-      );
+      await upsertContractLeaveYears(transaction, contract.id, leaveYearRows);
+
+      if (contract.endDate) {
+        await createContractLeaveBalances(
+          contract.id,
+          actor.actor.userId,
+          entitlementOverrides.length > 0
+            ? { entitlementOverrides }
+            : undefined,
+          transaction,
+        );
+      }
 
       await transaction.auditEvent.create({
         data: {
@@ -187,10 +238,21 @@ export async function updateCurrentContractLeaveEntitlements(
               contract.vacationLeaveDaysOverride?.toString() ?? null,
             sickLeaveDaysOverride:
               contract.sickLeaveDaysOverride?.toString() ?? null,
+            leaveMilestoneCompletedYears: contract.leaveMilestoneCompletedYears,
+            leaveMilestoneAdditionalDays:
+              contract.leaveMilestoneAdditionalDays?.toString() ?? null,
           },
           newValues: {
             vacationLeaveDaysOverride: vacationOverride?.toString() ?? null,
             sickLeaveDaysOverride: sickOverride?.toString() ?? null,
+            leaveMilestoneCompletedYears:
+              milestones.leaveMilestoneCompletedYears,
+            leaveMilestoneAdditionalDays:
+              milestones.leaveMilestoneAdditionalDays?.toString() ?? null,
+            leaveYearCount: leaveYearRows.length,
+            yearVacationSum: yearSums.vacation,
+            yearSickSum: yearSums.sick,
+            yearPersonalSum: yearSums.personal,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -207,6 +269,14 @@ export async function updateCurrentContractLeaveEntitlements(
     revalidatePath("/me");
     revalidatePath("/me/leave");
     revalidatePath("/me/contracts");
+
+    if (!contract.endDate) {
+      return {
+        status: "success",
+        message:
+          "Leave entitlements saved. Leave balances were not generated because the contract has no end date.",
+      };
+    }
 
     return {
       status: "success",

@@ -230,8 +230,9 @@ describe("payslip-snapshot", () => {
       employeeCount: 2,
       totalGross: 15_000.21,
       totalDeductions: 150.15,
-      // Cent-sum (not float accumulate): 9900.00 + 4950.05
-      totalNet: 14_850.05,
+      // Cent-sum with decimal half-away-from-zero: 9900.01 + 4950.05
+      // (9900.005 previously rounded down via float noise).
+      totalNet: 14_850.06,
     });
   });
 

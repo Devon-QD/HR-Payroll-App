@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@wrksz/themes/client";
-import { KeyRound, LogOut, Moon, Sun } from "lucide-react";
+import { KeyRound, LogOut, MonitorSmartphone, Moon, Sun } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Breadcrumb,
@@ -37,6 +38,7 @@ import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
 import { UI_SURFACE } from "@/src/config/ui-typography";
 import { ChangePasswordDialog } from "@/src/modules/auth/components/change-password-dialog";
 import { logout } from "@/src/modules/auth/actions/login";
+import { signOutOtherSessions } from "@/src/modules/auth/actions/manage-own-sessions";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { NotificationBell } from "@/src/modules/notifications";
 
@@ -64,35 +66,43 @@ export function AppHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 px-4 ${UI_SURFACE.appHeader}`}
+      className={`sticky top-0 z-20 flex h-14 min-w-0 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4 ${UI_SURFACE.appHeader}`}
     >
       {/* Mobile sheet open only — desktop collapse lives in the sidebar. */}
       <SidebarTrigger
-        className="text-muted-foreground hover:text-foreground -ml-1 size-7 rounded-none border border-transparent bg-transparent opacity-70 shadow-none hover:bg-muted/50 hover:opacity-100 md:hidden"
+        className="text-foreground -ml-1 size-10 rounded-none border border-border bg-muted/60 opacity-100 shadow-none hover:bg-muted md:hidden [&_svg]:size-5"
       />
 
       {showBreadcrumbs ? (
-        <Breadcrumb className="hidden min-w-0 sm:block">
-          <BreadcrumbList>
-            {crumbs.map((crumb, index) => (
-              <div key={`${crumb.href}-${index}`} className="contents">
-                {index > 0 && <BreadcrumbSeparator />}
-                <BreadcrumbItem>
-                  {crumb.current ? (
-                    <BreadcrumbPage className="truncate text-[0.9375rem] font-semibold">
-                      {crumb.label}
-                    </BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink
-                      className="text-[0.9375rem] font-medium"
-                      render={<Link href={crumb.href} />}
-                    >
-                      {crumb.label}
-                    </BreadcrumbLink>
+        <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
+          <BreadcrumbList className="flex-nowrap">
+            {crumbs.map((crumb, index) => {
+              const earlier = index < crumbs.length - 1;
+              return (
+                <div
+                  key={`${crumb.href}-${index}`}
+                  className={earlier ? "hidden sm:contents" : "contents"}
+                >
+                  {index > 0 && (
+                    <BreadcrumbSeparator className="hidden sm:block" />
                   )}
-                </BreadcrumbItem>
-              </div>
-            ))}
+                  <BreadcrumbItem className="min-w-0">
+                    {crumb.current ? (
+                      <BreadcrumbPage className="truncate text-[0.9375rem] font-semibold">
+                        {crumb.label}
+                      </BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink
+                        className="truncate text-[0.9375rem] font-medium"
+                        render={<Link href={crumb.href} />}
+                      >
+                        {crumb.label}
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </div>
+              );
+            })}
           </BreadcrumbList>
         </Breadcrumb>
       ) : null}
@@ -106,7 +116,7 @@ export function AppHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="nx-profile-badge"
+                className="nx-profile-badge size-10 xl:size-8"
                 data-role={profileRole}
                 aria-label="Account menu"
                 data-testid="profile-badge"
@@ -119,7 +129,7 @@ export function AppHeader() {
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-none">
+          <DropdownMenuContent align="end" className="w-56 max-w-[calc(100vw-1rem)] rounded-none">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col gap-0.5">
@@ -127,7 +137,7 @@ export function AppHeader() {
                     {displayName}
                   </span>
                   {email && (
-                    <span className="text-sm text-muted-foreground">
+                    <span className="text-sm break-all text-muted-foreground">
                       {email}
                     </span>
                   )}
@@ -156,6 +166,19 @@ export function AppHeader() {
             >
               <KeyRound className="size-4" aria-hidden />
               Change password
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setMenuOpen(false);
+                void signOutOtherSessions()
+                  .then((result) => toast.success(result.message))
+                  .catch(() =>
+                    toast.error("Couldn't sign out other sessions. Try again."),
+                  );
+              }}
+            >
+              <MonitorSmartphone className="size-4" aria-hidden />
+              Sign out other devices
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <form action={logout}>

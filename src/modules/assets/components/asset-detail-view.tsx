@@ -1,20 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeftRight,
-  Check,
-  Copy,
-  FileText,
-  Laptop,
-  Monitor,
-  Package,
-  Phone,
-  Printer,
-  Tablet,
-  UserRound,
-} from "lucide-react";
+import { ArrowLeftRight, Check, Copy, UserRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { HubPanel } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -44,12 +33,26 @@ import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-docum
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
 import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
+import {
+  AssetWorkspaceModeToggle,
+  useAssetWorkspaceMode,
+} from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-documents";
 import type {
   AssetDetail,
   AssetFormOptions,
   AssetPairOption,
 } from "@/src/modules/assets/data/get-assets";
+import {
+  isOpenLoanOverdue,
+  warrantyAttention,
+  warrantyRegisterLabel,
+} from "@/src/modules/assets/lib/asset-attention-rules";
+import { assetRecordGaps } from "@/src/modules/assets/lib/asset-record-gaps";
+import {
+  resolveAssetDetailSection,
+  type AssetDetailSection,
+} from "@/src/modules/assets/lib/asset-detail-sections";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
@@ -58,39 +61,11 @@ import {
   canReportAssetDamage,
 } from "@/src/modules/assets/lib/ess-asset-actions-policy";
 
-type DetailSection = "overview" | "specs" | "documents" | "kit" | "history";
-
-const SECTIONS: Array<{ id: DetailSection; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "specs", label: "Specs" },
-  { id: "documents", label: "Documents" },
-  { id: "kit", label: "Kit" },
-  { id: "history", label: "History" },
+const SECTIONS: Array<{ id: AssetDetailSection; label: string }> = [
+  { id: "profile", label: "Asset profile" },
+  { id: "resources", label: "Resources" },
+  { id: "lifecycle", label: "Lifecycle" },
 ];
-
-function AssetTypeIcon({
-  assetType,
-  className,
-}: {
-  assetType: string;
-  className?: string;
-}) {
-  switch (assetType) {
-    case "LAPTOP":
-    case "DESKTOP":
-      return <Laptop className={className} />;
-    case "MONITOR":
-      return <Monitor className={className} />;
-    case "PHONE":
-      return <Phone className={className} />;
-    case "TABLET":
-      return <Tablet className={className} />;
-    case "PRINTER":
-      return <Printer className={className} />;
-    default:
-      return <Package className={className} />;
-  }
-}
 
 function custodyDays(outDate: string, nowMs: number): number | null {
   const start = new Date(`${outDate}T00:00:00`);
@@ -170,14 +145,24 @@ function Property({
 function PropertyGroup({
   title,
   children,
+  stackOnWide = false,
 }: {
   title: string;
   children: React.ReactNode;
+  /** One column when the section sits in the wide workspace. */
+  stackOnWide?: boolean;
 }) {
   return (
     <section className="space-y-4">
       <SectionHeading>{title}</SectionHeading>
-      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{children}</dl>
+      <dl
+        className={cn(
+          "grid gap-x-8 gap-y-4 sm:grid-cols-2",
+          stackOnWide && "xl:grid-cols-1",
+        )}
+      >
+        {children}
+      </dl>
     </section>
   );
 }
@@ -190,6 +175,7 @@ export function AssetDetailView({
   pairableChildren,
   isSelfService = false,
   detailBasePath = "/assets",
+  initialSection = "profile",
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -199,8 +185,43 @@ export function AssetDetailView({
   /** ESS own-asset view — no cost / full history of other custodians. */
   isSelfService?: boolean;
   detailBasePath?: string;
+  /** From `?section=` or legacy `?tab=` (overview, specs, documents, kit, history). */
+  initialSection?: AssetDetailSection;
 }) {
-  const [section, setSection] = useState<DetailSection>("overview");
+  const { mode } = useAssetWorkspaceMode();
+  const [section, setSection] = useState<AssetDetailSection>(
+    isSelfService && initialSection === "lifecycle" ? "profile" : initialSection,
+  );
+
+  useEffect(() => {
+    function syncFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const next = resolveAssetDetailSection(
+        params.get("section") ?? params.get("tab"),
+      );
+      setSection(isSelfService && next === "lifecycle" ? "profile" : next);
+    }
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, [isSelfService]);
+
+  function showSection(next: AssetDetailSection) {
+    const resolved =
+      isSelfService && next === "lifecycle" ? "profile" : next;
+    setSection(resolved);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    if (resolved === "profile") {
+      url.searchParams.delete("section");
+    } else {
+      url.searchParams.set("section", resolved);
+    }
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }
   const [assignOpen, setAssignOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
   const [disposeOpen, setDisposeOpen] = useState(false);
@@ -224,18 +245,33 @@ export function AssetDetailView({
     ? custodyDays(openAssignment.assignedAt.slice(0, 10), nowMs)
     : null;
 
-  const warrantyEnds = asset.warrantyEndsOn
-    ? new Date(`${asset.warrantyEndsOn}T00:00:00`)
-    : null;
-  const warrantySoon =
-    warrantyEnds != null &&
-    !Number.isNaN(warrantyEnds.getTime()) &&
-    warrantyEnds.getTime() - nowMs < 1000 * 60 * 60 * 24 * 60 &&
-    warrantyEnds.getTime() >= nowMs;
-  const warrantyExpired =
-    warrantyEnds != null &&
-    !Number.isNaN(warrantyEnds.getTime()) &&
-    warrantyEnds.getTime() < nowMs;
+  const warranty = warrantyAttention(asset.warrantyEndsOn, new Date(nowMs));
+  const warrantyLabel = warrantyRegisterLabel(
+    asset.warrantyEndsOn,
+    new Date(nowMs),
+  );
+  const recordGaps = isSelfService
+    ? []
+    : assetRecordGaps({
+        assetTag: asset.assetTag,
+        locationId: asset.locationId,
+        status: asset.status,
+        assignedEmployeeId: asset.assignedEmployeeId,
+      });
+  const workspace = mode === "advanced" && !isSelfService;
+
+  const warrantyText =
+    warrantyLabel.kind === "missing"
+      ? "Not recorded"
+      : warrantyLabel.kind === "expired"
+        ? `Expired · ${formatDisplayDate(warrantyLabel.endsOn)}`
+        : `Active · ${formatDisplayDate(warrantyLabel.endsOn)}${
+            warranty?.kind === "expiring"
+              ? warranty.daysUntilEnd === 0
+                ? " · ends today"
+                : ` · ${warranty.daysUntilEnd} days left`
+              : ""
+          }`;
 
   const assigneeLabel = asset.assignedEmployee
     ? employeeDisplayName(asset.assignedEmployee)
@@ -249,15 +285,12 @@ export function AssetDetailView({
   const canDispose = canManage && !isPairedChild && !isDisposed;
   const primaryActionLabel = isAssigned ? "Transfer" : "Assign";
   const loanDue = openAssignment?.expectedReturnAt ?? null;
-  const loanOverdue =
-    loanDue != null &&
-    new Date(`${loanDue}T00:00:00.000Z`).getTime() <
-      new Date(`${new Date(nowMs).toISOString().slice(0, 10)}T00:00:00.000Z`).getTime();
+  const loanOverdue = isOpenLoanOverdue(loanDue, new Date(nowMs));
   const visibleSections = isSelfService
-    ? SECTIONS.filter(
-        (item) => item.id !== "history" && item.id !== "documents",
-      )
+    ? SECTIONS.filter((item) => item.id !== "lifecycle")
     : SECTIONS;
+  const kitCount = asset.childAssets.length + (asset.parentAsset ? 1 : 0);
+  const documentCount = isSelfService ? 0 : documents.length;
 
   const receiptAcknowledgedAt = openAssignment?.receiptAcknowledgedAt ?? null;
   const essCanAcknowledge =
@@ -330,13 +363,20 @@ export function AssetDetailView({
           labelAssetEnum(asset.assetType),
           labelAssetEnum(asset.category),
         ].join(" · ")}
+        badge={
+          <CopyValueButton value={asset.assetNumber} label="Copy number" />
+        }
         status={
-          <Badge variant={assetStatusBadgeVariant(asset.status)}>
-            {labelAssetEnum(asset.status)}
-          </Badge>
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge variant={assetStatusBadgeVariant(asset.status)}>
+              {labelAssetEnum(asset.status)}
+            </Badge>
+            <Badge variant="outline">{labelAssetEnum(asset.condition)}</Badge>
+          </span>
         }
         actions={
           <PageActionsEnd>
+            {isSelfService ? null : <AssetWorkspaceModeToggle />}
             {canActOnCustody ? (
               <Button type="button" onClick={() => setAssignOpen(true)}>
                 {isAssigned ? <ArrowLeftRight /> : <UserRound />}
@@ -348,26 +388,58 @@ export function AssetDetailView({
         }
       />
 
+      <p className="text-sm text-muted-foreground">
+        Custodian{" "}
+        {asset.assignedEmployee && !isSelfService ? (
+          <Link
+            href={`/people/employees/${asset.assignedEmployee.id}/assets`}
+            className="font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {assigneeLabel} (#{asset.assignedEmployee.employeeNumber})
+          </Link>
+        ) : (
+          <span className="font-medium text-foreground">
+            {assigneeLabel
+              ? asset.assignedEmployee
+                ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
+                : assigneeLabel
+              : "Unassigned"}
+          </span>
+        )}
+      </p>
+
+      {mode === "advanced" && !isSelfService ? (
+        <p className="text-xs text-muted-foreground">
+          {documentCount} document{documentCount === 1 ? "" : "s"}
+          {" · "}
+          {kitCount} in kit
+          {" · "}
+          {asset.assignments.length} custody record
+          {asset.assignments.length === 1 ? "" : "s"}
+        </p>
+      ) : null}
+
       <nav
         aria-label="Asset sections"
-        className="mb-6 flex flex-wrap items-center gap-1 border-b border-border/70 pb-3"
+        className={cn(
+          "flex flex-wrap items-center gap-1 border-b border-border/70 pb-3",
+          workspace && "xl:hidden",
+        )}
       >
         {visibleSections.map((item) => {
           const active = section === item.id;
-          const kitCount = asset.childAssets.length + (asset.parentAsset ? 1 : 0);
-          const label =
-            item.id === "kit" && kitCount > 0
-              ? `Kit (${kitCount})`
-              : item.id === "documents" && documents.length > 0
-                ? `Documents (${documents.length})`
-                : item.id === "history" && asset.assignments.length > 0
-                  ? `History (${asset.assignments.length})`
-                  : item.label;
+          const count =
+            item.id === "resources"
+              ? documentCount + kitCount
+              : item.id === "lifecycle"
+                ? asset.assignments.length
+                : 0;
+          const label = count > 0 ? `${item.label} (${count})` : item.label;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => setSection(item.id)}
+              onClick={() => showSection(item.id)}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "rounded-md px-2.5 py-1.5 text-sm font-medium",
@@ -381,306 +453,63 @@ export function AssetDetailView({
         })}
       </nav>
 
-      {section === "overview" ? (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.9fr)]">
-          <div className="space-y-8">
-            <section
-              className={cn(
-                "rounded-xl border border-border/70 bg-background/60 p-5",
-                isAssigned ? "border-primary/25 bg-primary/[0.03]" : null,
-              )}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 space-y-2">
-                  <p className={UI_TYPOGRAPHY.metaLabel}>Custody</p>
-                  {isAssigned && assigneeLabel ? (
-                    <>
-                      <p className={UI_TYPOGRAPHY.entityTitle}>
-                        {asset.assignedEmployee ? (
-                          <Link
-                            href={`/people/employees/${asset.assignedEmployee.id}/assets`}
-                            className="underline-offset-2 hover:underline"
-                          >
-                            {assigneeLabel}
-                          </Link>
-                        ) : (
-                          assigneeLabel
-                        )}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {asset.assignedEmployee
-                          ? `#${asset.assignedEmployee.employeeNumber}`
-                          : asset.location
-                            ? asset.location.code
-                            : null}
-                        {openAssignment
-                          ? ` · since ${formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}`
-                          : null}
-                        {daysHeld != null
-                          ? ` · ${daysHeld} day${daysHeld === 1 ? "" : "s"}`
-                          : null}
-                        {loanDue
-                          ? ` · due ${formatDisplayDate(loanDue)}${loanOverdue ? " (overdue)" : ""}`
-                          : null}
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className={UI_TYPOGRAPHY.entityTitle}>Available</p>
-                      <p className="text-sm text-muted-foreground">
-                        Not currently assigned to a person or office.
-                      </p>
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={assetStatusBadgeVariant(asset.status)}>
-                    {labelAssetEnum(asset.status)}
-                  </Badge>
-                  <Badge variant="outline">
-                    {labelAssetEnum(asset.condition)}
-                  </Badge>
-                </div>
-              </div>
-
-              {isPairedChild && asset.parentAsset ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Paired under{" "}
-                  <Link
-                    href={`/assets/${asset.parentAsset.id}`}
-                    className="font-medium text-foreground underline-offset-2 hover:underline"
-                  >
-                    {asset.parentAsset.assetNumber}
-                  </Link>
-                  . Assign or return from the parent so the kit moves together.
-                </p>
-              ) : null}
-
+      <div
+        className={cn(
+          "min-w-0",
+          workspace && "xl:grid xl:grid-cols-3 xl:items-start xl:gap-4",
+        )}
+      >
+      <div
+        className={cn(
+          "min-w-0 space-y-8",
+          workspace && "xl:border xl:border-border/70 xl:p-4",
+          section !== "profile" && "hidden",
+          section !== "profile" && workspace && "xl:block",
+        )}
+      >
+          {openAssignment ? (
+            <section className="space-y-2">
+              <SectionHeading>Custody</SectionHeading>
+              <p className="text-sm text-muted-foreground">
+                Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
+                {daysHeld != null
+                  ? ` · ${daysHeld} day${daysHeld === 1 ? "" : "s"}`
+                  : ""}
+                {loanDue
+                  ? ` · due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " (overdue)" : ""}`
+                  : ""}
+              </p>
             </section>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Not currently assigned to a person or office.
+            </p>
+          )}
 
-            {isSelfService ? (
-              <EssAssetActionsPanel
-                assetId={asset.id}
-                receiptAcknowledgedAt={receiptAcknowledgedAt}
-                canAcknowledge={essCanAcknowledge}
-                canReportDamage={essCanReportDamage}
-                currentCondition={asset.condition}
-              />
-            ) : null}
+          {isPairedChild && asset.parentAsset ? (
+            <p className="text-sm text-muted-foreground">
+              Paired under{" "}
+              <Link
+                href={`${detailBasePath}/${asset.parentAsset.id}`}
+                className="font-medium text-foreground underline-offset-2 hover:underline"
+              >
+                {asset.parentAsset.assetNumber}
+              </Link>
+              . Assign or return from the parent so the kit moves together.
+            </p>
+          ) : null}
 
-            <PropertyGroup title="At a glance">
-              <Property
-                label="Asset tag"
-                value={asset.assetTag}
-                action={
-                  asset.assetTag ? (
-                    <CopyValueButton value={asset.assetTag} label="Copy" />
-                  ) : null
-                }
-              />
-              <Property
-                label="Serial / service tag"
-                value={asset.serialNumber}
-                action={
-                  asset.serialNumber ? (
-                    <CopyValueButton value={asset.serialNumber} label="Copy" />
-                  ) : null
-                }
-              />
-              <Property label="Device name" value={asset.computerName} />
-              <Property
-                label="Location"
-                value={
-                  asset.location
-                    ? `${asset.location.name} (${asset.location.code})`
-                    : null
-                }
-              />
-              <Property
-                label="Warranty ends"
-                value={
-                  asset.warrantyEndsOn
-                    ? formatDisplayDate(asset.warrantyEndsOn)
-                    : null
-                }
-              />
-              {isSelfService ? null : (
-                <>
-                  <Property label="Supplier" value={asset.supplierName} />
-                  <Property label="Supplier ref" value={asset.supplierRef} />
-                  <Property
-                    label="Purchase cost"
-                    value={
-                      asset.purchaseCost ? (
-                        <MoneyAmount
-                          value={Number(asset.purchaseCost)}
-                          currency={asset.currencyCode}
-                          size="sm"
-                        />
-                      ) : null
-                    }
-                  />
-                </>
-              )}
-              {loanDue ? (
-                <Property
-                  label="Loan due"
-                  value={`${formatDisplayDate(loanDue)}${loanOverdue ? " · overdue" : ""}`}
-                />
-              ) : null}
-            </PropertyGroup>
+          {isSelfService ? (
+            <EssAssetActionsPanel
+              assetId={asset.id}
+              receiptAcknowledgedAt={receiptAcknowledgedAt}
+              canAcknowledge={essCanAcknowledge}
+              canReportDamage={essCanReportDamage}
+              currentCondition={asset.condition}
+            />
+          ) : null}
 
-            {(warrantySoon || warrantyExpired || !asset.serialNumber) && (
-              <div className="space-y-2">
-                {warrantyExpired ? (
-                  <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                    Warranty expired {formatDisplayDate(asset.warrantyEndsOn!)}.
-                  </p>
-                ) : null}
-                {warrantySoon && !warrantyExpired ? (
-                  <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning">
-                    Warranty ends soon (
-                    {formatDisplayDate(asset.warrantyEndsOn!)}).
-                  </p>
-                ) : null}
-                {!asset.serialNumber ? (
-                  <p className="rounded-md border border-border/70 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                    Serial / service tag is missing — add it under Edit for
-                    clearer inventory matching.
-                  </p>
-                ) : null}
-              </div>
-            )}
-          </div>
-
-          <aside className="space-y-6 lg:border-l lg:border-border/60 lg:pl-6">
-            <section className="space-y-3">
-              <SectionHeading>Identity</SectionHeading>
-              <div className="flex items-start gap-3">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <AssetTypeIcon
-                    assetType={asset.assetType}
-                    className="size-5"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium">{productName}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {labelAssetEnum(asset.assetType)} ·{" "}
-                    {labelAssetEnum(asset.category)}
-                  </p>
-                </div>
-              </div>
-              <dl className="grid gap-3">
-                <Property label="Brand" value={asset.manufacturer} />
-                <Property label="Model" value={asset.modelName} />
-                <Property
-                  label="Condition"
-                  value={labelAssetEnum(asset.condition)}
-                />
-              </dl>
-            </section>
-
-            {isSelfService ? null : (
-              <section className="space-y-3">
-                <SectionHeading>Documents</SectionHeading>
-                <button
-                  type="button"
-                  onClick={() => setSection("documents")}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-3 text-left text-sm transition-colors hover:bg-muted/40"
-                >
-                  <span className="flex items-center gap-2">
-                    <FileText className="size-4 text-muted-foreground" />
-                    {documents.length === 0
-                      ? "No files attached"
-                      : `${documents.length} file${documents.length === 1 ? "" : "s"}`}
-                  </span>
-                  <span className="text-xs font-medium text-primary">
-                    {canManage ? "Manage" : "View"}
-                  </span>
-                </button>
-              </section>
-            )}
-
-            {(asset.childAssets.length > 0 || asset.parentAsset) && (
-              <section className="space-y-3">
-                <SectionHeading>Kit</SectionHeading>
-                {asset.parentAsset ? (
-                  <Link
-                    href={`/assets/${asset.parentAsset.id}`}
-                    className="flex items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm underline-offset-2 hover:bg-muted/40 hover:underline"
-                  >
-                    <Package className="size-4 text-muted-foreground" />
-                    Parent · {asset.parentAsset.assetNumber}
-                  </Link>
-                ) : null}
-                {asset.childAssets.slice(0, 4).map((child) => (
-                  <Link
-                    key={child.id}
-                    href={`/assets/${child.id}`}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm underline-offset-2 hover:bg-muted/40 hover:underline"
-                  >
-                    <span>{child.assetNumber}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {labelAssetEnum(child.assetType)}
-                    </span>
-                  </Link>
-                ))}
-                {asset.childAssets.length > 4 ? (
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-                    onClick={() => setSection("kit")}
-                  >
-                    View all {asset.childAssets.length} paired items
-                  </button>
-                ) : asset.childAssets.length > 0 || asset.parentAsset ? (
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-                    onClick={() => setSection("kit")}
-                  >
-                    Manage kit
-                  </button>
-                ) : null}
-              </section>
-            )}
-
-            {asset.assignments.length > 0 ? (
-              <section className="space-y-3">
-                <SectionHeading>Recent movement</SectionHeading>
-                <button
-                  type="button"
-                  onClick={() => setSection("history")}
-                  className="w-full rounded-lg border border-border/70 px-3 py-3 text-left text-sm transition-colors hover:bg-muted/40"
-                >
-                  <p className="font-medium">
-                    {asset.assignments[0]?.employee
-                      ? employeeDisplayName(asset.assignments[0].employee)
-                      : asset.assignments[0]?.location
-                        ? `Office · ${asset.assignments[0].location.name}`
-                        : "Movement"}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {labelAssetEnum(asset.assignments[0]!.assignmentType)} ·{" "}
-                    {formatDisplayDate(
-                      asset.assignments[0]!.assignedAt.slice(0, 10),
-                    )}
-                    {asset.assignments.length > 1
-                      ? ` · +${asset.assignments.length - 1} earlier`
-                      : null}
-                  </p>
-                </button>
-              </section>
-            ) : null}
-          </aside>
-        </div>
-      ) : null}
-
-      {section === "specs" ? (
-        <div className="space-y-10">
-          <PropertyGroup title="Identification">
-            <Property label="Asset number" value={asset.assetNumber} />
+          <PropertyGroup title="Identification" stackOnWide={workspace}>
             <Property
               label="Asset tag"
               value={asset.assetTag}
@@ -702,41 +531,30 @@ export function AssetDetailView({
             <Property label="Device name" value={asset.computerName} />
             <Property label="Brand" value={asset.manufacturer} />
             <Property label="Model" value={asset.modelName} />
-            <Property
-              label="Type"
-              value={labelAssetEnum(asset.assetType)}
-            />
-            <Property
-              label="Category"
-              value={labelAssetEnum(asset.category)}
-            />
+            <Property label="Type" value={labelAssetEnum(asset.assetType)} />
+            <Property label="Category" value={labelAssetEnum(asset.category)} />
           </PropertyGroup>
 
-          <PropertyGroup title="Procurement">
+          <PropertyGroup title="Procurement" stackOnWide={workspace}>
             <Property
               label="Purchase date"
               value={
-                asset.purchaseDate
-                  ? formatDisplayDate(asset.purchaseDate)
-                  : null
+                asset.purchaseDate ? formatDisplayDate(asset.purchaseDate) : null
               }
             />
             <Property
               label="Received date"
               value={
-                asset.receivedDate
-                  ? formatDisplayDate(asset.receivedDate)
-                  : null
+                asset.receivedDate ? formatDisplayDate(asset.receivedDate) : null
               }
             />
-            <Property
-              label="Warranty ends"
-              value={
-                asset.warrantyEndsOn
-                  ? formatDisplayDate(asset.warrantyEndsOn)
-                  : null
-              }
-            />
+            <Property label="Warranty" value={warrantyText} />
+            {loanDue ? (
+              <Property
+                label="Loan due"
+                value={`${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " · overdue" : ""}`}
+              />
+            ) : null}
             {isSelfService ? null : (
               <>
                 <Property label="Supplier" value={asset.supplierName} />
@@ -763,14 +581,10 @@ export function AssetDetailView({
                   : null
               }
             />
-            <Property
-              label="Condition"
-              value={labelAssetEnum(asset.condition)}
-            />
           </PropertyGroup>
 
-          {(asset.description || (!isSelfService && asset.notes)) && (
-            <PropertyGroup title="Notes">
+          {asset.description || (!isSelfService && asset.notes) ? (
+            <PropertyGroup title="Notes" stackOnWide={workspace}>
               <Property
                 label="Description"
                 value={asset.description}
@@ -784,36 +598,105 @@ export function AssetDetailView({
                 />
               )}
             </PropertyGroup>
+          ) : null}
+
+          {recordGaps.length > 0 ? (
+            <HubPanel>
+              <SectionHeading>Not recorded</SectionHeading>
+              <p className="mt-2 text-sm font-medium">
+                {recordGaps.length} detail{recordGaps.length === 1 ? "" : "s"} not
+                recorded
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                {recordGaps.map((gap) => (
+                  <li key={gap.key}>{gap.label}</li>
+                ))}
+              </ul>
+              {canManage ? (
+                <Link
+                  href={`/assets/${asset.id}/edit`}
+                  className="mt-3 inline-flex text-sm font-medium underline-offset-2 hover:underline"
+                >
+                  Update record
+                </Link>
+              ) : null}
+            </HubPanel>
+          ) : null}
+      </div>
+
+      <div
+        className={cn(
+          "min-w-0 space-y-6 sm:space-y-8",
+          workspace && "xl:border xl:border-border/70 xl:p-4",
+          section !== "resources" && "hidden",
+          section !== "resources" && workspace && "xl:block",
+        )}
+      >
+          {isSelfService ? null : (
+            <AssetDocumentsPanel
+              assetId={asset.id}
+              documents={documents}
+              canManage={canManage}
+            />
           )}
+          <AssetKitPanel
+            assetId={asset.id}
+            parentAsset={asset.parentAsset}
+            childAssets={asset.childAssets}
+            pairableChildren={pairableChildren}
+            canManage={canManage && !isSelfService}
+            detailBasePath={detailBasePath}
+          />
+      </div>
+
+      {!isSelfService ? (
+        <div
+          className={cn(
+            "min-w-0 space-y-6",
+            workspace && "xl:border xl:border-border/70 xl:p-4",
+            section !== "lifecycle" && "hidden",
+            section !== "lifecycle" && workspace && "xl:block",
+          )}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            <HubPanel>
+              <p className={UI_TYPOGRAPHY.metaLabel}>Current custody</p>
+              <p className="mt-1 text-sm font-medium">
+                {assigneeLabel
+                  ? asset.assignedEmployee
+                    ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
+                    : assigneeLabel
+                  : "Unassigned"}
+              </p>
+              {openAssignment ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
+                  {loanOverdue ? " · loan overdue" : ""}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  No open assignment.
+                </p>
+              )}
+            </HubPanel>
+            {daysHeld != null ? (
+              <HubPanel>
+                <p className={UI_TYPOGRAPHY.metaLabel}>Assignment duration</p>
+                <p className="mt-1 text-sm font-medium tabular-nums">
+                  {daysHeld} day{daysHeld === 1 ? "" : "s"}
+                </p>
+              </HubPanel>
+            ) : null}
+          </div>
+          <AssetMovementHistory
+            assetId={asset.id}
+            assignments={asset.assignments}
+            canManage={canManage}
+            registeredAt={asset.createdAt}
+          />
         </div>
       ) : null}
-
-      {section === "documents" ? (
-        <AssetDocumentsPanel
-          assetId={asset.id}
-          documents={documents}
-          canManage={canManage && !isSelfService}
-        />
-      ) : null}
-
-      {section === "kit" ? (
-        <AssetKitPanel
-          assetId={asset.id}
-          parentAsset={asset.parentAsset}
-          childAssets={asset.childAssets}
-          pairableChildren={pairableChildren}
-          canManage={canManage}
-          detailBasePath={detailBasePath}
-        />
-      ) : null}
-
-      {section === "history" && !isSelfService ? (
-        <AssetMovementHistory
-          assetId={asset.id}
-          assignments={asset.assignments}
-          canManage={canManage}
-        />
-      ) : null}
+      </div>
 
       {canActOnCustody && options ? (
         <>

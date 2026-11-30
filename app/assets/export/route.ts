@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import ExcelJS from "exceljs";
 import type { NextRequest } from "next/server";
 
@@ -11,6 +12,7 @@ import { getAssetRegisterExportRows } from "@/src/modules/assets/data/get-assets
 import { checkAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import {
   labelAssetEnum,
+  parseAssetCategory,
   parseAssetStatus,
   parseAssetType,
 } from "@/src/modules/assets/lib/asset-enums";
@@ -79,8 +81,11 @@ export async function GET(request: NextRequest) {
     query: searchParams.get("query") ?? undefined,
     status: parseAssetStatus(searchParams.get("status") ?? undefined),
     assetType: parseAssetType(searchParams.get("assetType") ?? undefined),
+    category: parseAssetCategory(searchParams.get("category") ?? undefined),
     warrantyWithinDays: warranty.warrantyWithinDays,
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
+    overdueLoansOnly: searchParams.get("loan") === "overdue",
+    attentionRequiredOnly: searchParams.get("attention") === "required",
   });
 
   const workbook = new ExcelJS.Workbook();
@@ -135,7 +140,7 @@ export async function GET(request: NextRequest) {
 
   const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
   const fileName = sanitizeReportFileName(
-    `asset-register-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    `asset-register-${todayIsoDate()}.xlsx`,
   );
 
   return new Response(buffer, {

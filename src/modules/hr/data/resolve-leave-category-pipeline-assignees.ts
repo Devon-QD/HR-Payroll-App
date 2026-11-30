@@ -16,10 +16,9 @@ import type {
   LeavePipelineAssigneeKind,
 } from "@/src/modules/hr/lib/leave-category-pipeline-api";
 import {
-  walkReportingLineAncestors,
-  type ReportingLineHolder,
-  type ReportingLinePosition,
-} from "@/src/modules/hr/lib/leave-reporting-line";
+  resolveLeaveAuthorityAlongReportingLine,
+  type LeaveAuthoritySeat,
+} from "@/src/modules/hr/lib/leave-authority-holder";
 
 export type ResolvedPipelineAssignee = {
   sequenceNumber: number;
@@ -50,73 +49,6 @@ export type ResolveLeaveCategoryPipelineAssigneesResult =
       supervisor: ResolvedEmployeeSupervisor | null;
     };
 
-type PositionHolderRow = {
-  isActing: boolean;
-  startDate: Date;
-  employee: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    user: {
-      id: string;
-      email: string;
-      firstName: string;
-      lastName: string;
-      isActive: boolean;
-    } | null;
-  };
-};
-
-function pickHolder(
-  assignmentHolders: PositionHolderRow[],
-  employeeHolders: Array<{
-    id: string;
-    firstName: string;
-    lastName: string;
-    user: PositionHolderRow["employee"]["user"];
-  }>,
-): ReportingLineHolder | null {
-  const combined: Array<{
-    isActing: boolean;
-    employee: PositionHolderRow["employee"];
-  }> = [
-    ...assignmentHolders.map((item) => ({
-      isActing: item.isActing,
-      employee: item.employee,
-    })),
-    ...employeeHolders
-      .filter(
-        (holder) =>
-          !assignmentHolders.some(
-            (assigned) => assigned.employee.id === holder.id,
-          ),
-      )
-      .map((holder) => ({
-        isActing: false,
-        employee: holder,
-      })),
-  ];
-
-  if (combined.length === 0) {
-    return null;
-  }
-
-  const withActiveUser = combined.find(
-    (holder) => holder.employee.user?.isActive,
-  );
-  const chosen = withActiveUser ?? combined[0]!;
-  const user = chosen.employee.user?.isActive ? chosen.employee.user : null;
-
-  return {
-    positionId: "",
-    employeeId: chosen.employee.id,
-    employeeName: `${chosen.employee.firstName} ${chosen.employee.lastName}`,
-    userId: user?.id ?? null,
-    userEmail: user?.email ?? null,
-    userName: user ? `${user.firstName} ${user.lastName}` : null,
-  };
-}
-
 async function resolveReportingLineManager(input: {
   employeeId: string;
   organizationId: string;
@@ -131,12 +63,19 @@ async function resolveReportingLineManager(input: {
       select: {
         id: true,
         positionId: true,
-        position: { select: { id: true, title: true } },
+        position: {
+          select: { id: true, title: true, reportsToPositionId: true },
+        },
         assignments: {
           where: { isCurrent: true, positionId: { not: null } },
           orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
           take: 1,
-          select: { position: { select: { id: true, title: true } } },
+          select: {
+            reportsToPositionId: true,
+            position: {
+              select: { id: true, title: true, reportsToPositionId: true },
+            },
+          },
         },
       },
     }),
@@ -146,6 +85,7 @@ async function resolveReportingLineManager(input: {
         id: true,
         title: true,
         reportsToPositionId: true,
+        chartGroup: true,
         assignments: {
           where: { isCurrent: true },
           orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
@@ -157,6 +97,7 @@ async function resolveReportingLineManager(input: {
                 id: true,
                 firstName: true,
                 lastName: true,
+                employmentStatus: true,
                 user: {
                   select: {
                     id: true,
@@ -179,6 +120,7 @@ async function resolveReportingLineManager(input: {
             id: true,
             firstName: true,
             lastName: true,
+            employmentStatus: true,
             user: {
               select: {
                 id: true,
@@ -194,8 +136,9 @@ async function resolveReportingLineManager(input: {
     }),
   ]);
 
+  const currentAssignment = employee?.assignments[0] ?? null;
   const startPosition =
-    employee?.assignments[0]?.position ?? employee?.position ?? null;
+    currentAssignment?.position ?? employee?.position ?? null;
 
   if (!employee || !startPosition) {
     return {
@@ -205,49 +148,84 @@ async function resolveReportingLineManager(input: {
     };
   }
 
-  const positionsById = new Map<string, ReportingLinePosition>();
-  const holdersByPositionId = new Map<string, ReportingLineHolder>();
+  const seatsById = new Map<string, LeaveAuthoritySeat>();
 
   for (const position of positions) {
-    positionsById.set(position.id, {
-      id: position.id,
-      title: position.title,
-      reportsToPositionId: position.reportsToPositionId,
+    const assignmentHolders = position.assignments.map((item) => {
+      const user = item.employee.user?.isActive ? item.employee.user : null;
+      return {
+        isActing: item.isActing,
+        employeeId: item.employee.id,
+        employeeName: `${item.employee.firstName} ${item.employee.lastName}`,
+        employmentStatus: item.employee.employmentStatus,
+        userId: user?.id ?? null,
+        userEmail: user?.email ?? null,
+        userName: user ? `${user.firstName} ${user.lastName}` : null,
+      };
     });
-
-    const holder = pickHolder(position.assignments, position.employees);
-    if (holder) {
-      holdersByPositionId.set(position.id, {
-        ...holder,
-        positionId: position.id,
+    const employeeHolders = position.employees
+      .filter(
+        (holder) =>
+          !assignmentHolders.some(
+            (assigned) => assigned.employeeId === holder.id,
+          ),
+      )
+      .map((holder) => {
+        const user = holder.user?.isActive ? holder.user : null;
+        return {
+          isActing: false,
+          employeeId: holder.id,
+          employeeName: `${holder.firstName} ${holder.lastName}`,
+          employmentStatus: holder.employmentStatus,
+          userId: user?.id ?? null,
+          userEmail: user?.email ?? null,
+          userName: user ? `${user.firstName} ${user.lastName}` : null,
+        };
       });
-    }
+
+    seatsById.set(position.id, {
+      positionId: position.id,
+      positionTitle: position.title,
+      reportsToPositionId: position.reportsToPositionId,
+      chartGroup: position.chartGroup,
+      candidates: [...assignmentHolders, ...employeeHolders],
+    });
   }
 
-  // Hop 1 = immediate supervisor; hop 2 = reporting-line manager.
-  const ancestors = walkReportingLineAncestors({
-    startPositionId: startPosition.id,
-    positionsById,
+  // Immediate (usable) supervisor first, then next usable seat above them.
+  // Prefer per-assignment reportsTo override when set.
+  const subjectImmediateReportsTo =
+    currentAssignment?.reportsToPositionId ??
+    startPosition.reportsToPositionId ??
+    seatsById.get(startPosition.id)?.reportsToPositionId ??
+    null;
+  const immediate = resolveLeaveAuthorityAlongReportingLine({
+    startSeatId: subjectImmediateReportsTo,
+    seatsById,
   });
 
-  const managerPosition = ancestors[1] ?? null;
-  if (!managerPosition) {
+  if (!immediate.ok) {
     return {
       ok: false,
       message:
-        "No reporting-line manager could be resolved above the immediate supervisor. Check position reporting lines under Employees → Organization.",
+        "No reporting-line manager could be resolved above the immediate supervisor. Check position reporting lines under Organization.",
     };
   }
 
-  const holder = holdersByPositionId.get(managerPosition.id) ?? null;
-  if (!holder) {
+  const higher = resolveLeaveAuthorityAlongReportingLine({
+    startSeatId: immediate.seat.reportsToPositionId,
+    seatsById,
+  });
+
+  if (!higher.ok) {
     return {
       ok: false,
-      message: `Reporting-line manager position (${managerPosition.title}) has no assigned employee.`,
+      message:
+        "No reporting-line manager could be resolved above the immediate supervisor. Check position reporting lines under Organization.",
     };
   }
 
-  if (holder.employeeId === input.excludeEmployeeId) {
+  if (higher.holder.employeeId === input.excludeEmployeeId) {
     return {
       ok: false,
       message:
@@ -255,23 +233,16 @@ async function resolveReportingLineManager(input: {
     };
   }
 
-  if (!holder.userId) {
-    return {
-      ok: false,
-      message: `Reporting-line manager ${holder.employeeName} (${managerPosition.title}) does not have a linked user account.`,
-    };
-  }
-
   return {
     ok: true,
     assignee: {
-      positionId: managerPosition.id,
-      positionTitle: managerPosition.title,
-      userId: holder.userId,
-      userEmail: holder.userEmail,
-      userName: holder.userName,
-      employeeId: holder.employeeId,
-      employeeName: holder.employeeName,
+      positionId: higher.seat.positionId,
+      positionTitle: higher.seat.positionTitle,
+      userId: higher.holder.userId,
+      userEmail: higher.holder.userEmail,
+      userName: higher.holder.userName,
+      employeeId: higher.holder.employeeId,
+      employeeName: higher.holder.employeeName,
     },
   };
 }

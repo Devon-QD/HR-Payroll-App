@@ -25,6 +25,7 @@ import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowle
 import { LeaveApproverDecisionPanel } from "@/src/modules/hr/components/leave-approver-decision-panel";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecycle-actions";
+import { LeavePhysicalDocumentForm } from "@/src/modules/hr/components/leave-physical-document-form";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
@@ -283,9 +284,12 @@ function DisclosureSection({
 
 export function LeaveRequestDetailView({
   request,
+  balanceContext = null,
   approverContext = null,
 }: {
   request: LeaveRequestDetail;
+  /** Year-scoped entitlement for everyone viewing the request. */
+  balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
     overlapHints: {
       id: string;
@@ -304,6 +308,22 @@ export function LeaveRequestDetailView({
   const needsAction = request.canAcknowledge || request.canDecide;
   const showLifecycle = request.canWithdraw || request.canCancel;
   const hasNotes = Boolean(request.reason || request.employeeComment);
+  const showDocumentation =
+    request.documentRequired ||
+    request.hasDigitalAttachment ||
+    request.physicalDocumentReceived;
+  const documentationSummary = !request.documentRequired
+    ? request.hasDigitalAttachment || request.physicalDocumentReceived
+      ? "Optional proof on file"
+      : null
+    : request.documentSatisfied
+      ? [
+          request.hasDigitalAttachment ? "Uploaded" : null,
+          request.physicalDocumentReceived ? "Physical received" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || "Satisfied"
+      : "Required — missing";
   const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
   const employeeHref = `/people/employees/${request.employeeId}`;
   const nextAction = resolveNextAction({ request, pipeline, needsAction });
@@ -328,7 +348,7 @@ export function LeaveRequestDetailView({
     .join(" · ");
 
   return (
-    <PageShell size={PEOPLE_SHELL_SIZE} className="gap-5 sm:gap-6">
+    <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         code={request.requestNumber ?? request.employeeNumber}
         title={request.employeeName}
@@ -439,6 +459,19 @@ export function LeaveRequestDetailView({
                   </span>
                 }
               />
+              {showDocumentation ? (
+                <Fact
+                  labelText="Supporting docs"
+                  value={
+                    request.documentRequired
+                      ? request.documentSatisfied
+                        ? "On file"
+                        : "Required"
+                      : "On file"
+                  }
+                  hint={documentationSummary ?? undefined}
+                />
+              ) : null}
               <Fact
                 labelText="Submitted"
                 value={
@@ -447,7 +480,49 @@ export function LeaveRequestDetailView({
                     : "—"
                 }
               />
+              {balanceContext?.scopedToContractYear &&
+              balanceContext.yearEntitlement != null ? (
+                <Fact
+                  labelText="This year’s entitlement"
+                  value={
+                    <span className="tabular-nums">
+                      {balanceContext.yearEntitlement} {balanceContext.unitLabel}
+                    </span>
+                  }
+                  hint={
+                    balanceContext.yearPeriodLabel
+                      ? `Year ${balanceContext.yearIndex ?? "—"}: ${balanceContext.yearPeriodLabel}`
+                      : undefined
+                  }
+                />
+              ) : null}
+              {balanceContext?.scopedToContractYear ? (
+                <Fact
+                  labelText="Remaining this year"
+                  value={
+                    <span className="tabular-nums">
+                      {balanceContext.availableBalance}{" "}
+                      {balanceContext.unitLabel}
+                    </span>
+                  }
+                  hint={
+                    balanceContext.rolledOverFromPriorYears
+                      ? `Includes ${balanceContext.rolledOverFromPriorYears} rolled over from earlier years of this contract`
+                      : request.leaveTypeCategory.toUpperCase() === "SICK"
+                        ? "Sick leave does not roll over between contract years"
+                        : undefined
+                  }
+                />
+              ) : null}
             </div>
+            {balanceContext?.rolledOverFromPriorYears ? (
+              <p className="mt-3 text-xs leading-snug text-muted-foreground">
+                Rolled over: {balanceContext.rolledOverFromPriorYears}{" "}
+                {balanceContext.unitLabel} unused from earlier years of this
+                contract — shown separately from this year’s entitlement and
+                already included in remaining.
+              </p>
+            ) : null}
             <p className="mt-3 text-sm text-muted-foreground">
               <Link
                 href={employeeHref}
@@ -644,66 +719,139 @@ export function LeaveRequestDetailView({
         </DisclosureSection>
       ) : null}
 
-      {request.attachments.length > 0 ? (
+      {showDocumentation ? (
         <DisclosureSection
           id="leave-docs-heading"
           title="Supporting documents"
-          summary={`${request.attachments.length} file${request.attachments.length === 1 ? "" : "s"}`}
+          summary={documentationSummary ?? undefined}
         >
-          <ListFrame>
-            {request.attachments.map((attachment) => {
-              const sizeLabel = formatFileSize(attachment.fileSize);
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Fact
+                labelText="Policy"
+                value={
+                  request.documentRequired
+                    ? "Documentation required"
+                    : "Not required for this duration"
+                }
+                hint={
+                  request.documentRequired
+                    ? `${formatQuantity(request.requestedQuantity)} calculated day${dayLabel === "day" ? "" : "s"} (includes sandwich weekends when applicable)`
+                    : undefined
+                }
+              />
+              <Fact
+                labelText="Status"
+                value={
+                  request.documentSatisfied
+                    ? "Satisfied"
+                    : request.documentRequired
+                      ? "Outstanding"
+                      : "—"
+                }
+                hint={
+                  [
+                    request.hasDigitalAttachment
+                      ? `${request.attachments.length} upload${request.attachments.length === 1 ? "" : "s"}`
+                      : null,
+                    request.physicalDocumentReceived
+                      ? "Physical received"
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || undefined
+                }
+              />
+            </div>
 
-              return (
-                <div
-                  key={attachment.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {attachment.fileName}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {[
-                        attachment.mimeType,
-                        sizeLabel || null,
-                        formatDateTime(attachment.uploadedAt),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
+            {request.physicalDocumentReceived ? (
+              <div className="border border-border/70 px-3 py-2.5">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Physical document
+                </p>
+                <p className="mt-1 text-sm font-medium">
+                  Received
+                  {request.physicalDocumentReceivedAt
+                    ? ` · ${formatDateTime(request.physicalDocumentReceivedAt)}`
+                    : ""}
+                </p>
+                {request.physicalDocumentReceivedByName ? (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Recorded by {request.physicalDocumentReceivedByName}
+                  </p>
+                ) : null}
+                {request.physicalDocumentNote ? (
+                  <p className="mt-2 text-sm whitespace-pre-wrap">
+                    {request.physicalDocumentNote}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
 
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      size="sm"
-                      render={
-                        <a
-                          href={attachment.viewUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        />
-                      }
+            {request.attachments.length > 0 ? (
+              <ListFrame>
+                {request.attachments.map((attachment) => {
+                  const sizeLabel = formatFileSize(attachment.fileSize);
+
+                  return (
+                    <div
+                      key={attachment.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-2.5"
                     >
-                      <FileText />
-                      View
-                    </Button>
-                    <Button
-                      nativeButton={false}
-                      variant="outline"
-                      size="sm"
-                      render={<a href={attachment.downloadUrl} download />}
-                    >
-                      <Download />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </ListFrame>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {attachment.fileName}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {[
+                            attachment.mimeType,
+                            sizeLabel || null,
+                            formatDateTime(attachment.uploadedAt),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          nativeButton={false}
+                          variant="outline"
+                          size="sm"
+                          render={
+                            <a
+                              href={attachment.viewUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            />
+                          }
+                        >
+                          <FileText />
+                          View
+                        </Button>
+                        <Button
+                          nativeButton={false}
+                          variant="outline"
+                          size="sm"
+                          render={
+                            <a href={attachment.downloadUrl} download />
+                          }
+                        >
+                          <Download />
+                          Download
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </ListFrame>
+            ) : null}
+
+            {request.canRecordPhysicalDocument &&
+            !request.physicalDocumentReceived ? (
+              <LeavePhysicalDocumentForm leaveRequestId={request.id} />
+            ) : null}
+          </div>
         </DisclosureSection>
       ) : null}
 

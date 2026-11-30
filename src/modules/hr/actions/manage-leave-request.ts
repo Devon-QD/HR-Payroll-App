@@ -23,7 +23,15 @@ import {
   applyLeaveRelease,
 } from "@/src/modules/hr/lib/leave-balance-math";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
+import {
+  assertLeaveRequestSameOrganization,
+  resolveActorOrganizationId,
+} from "@/src/modules/hr/lib/leave-request-organization";
 import { deleteLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
+import {
+  applyVacationSliceBalanceMovement,
+  readPersistedVacationSliceQuantity,
+} from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
 export type LeaveLifecycleFormState = {
   status: "idle" | "error" | "success";
@@ -83,6 +91,18 @@ async function loadOwnedLeaveRequest(leaveRequestId: string) {
     return {
       ok: false as const,
       error: "The leave request could not be found.",
+    };
+  }
+
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    resolveActorOrganizationId(user),
+  );
+
+  if (!organizationAccess.ok) {
+    return {
+      ok: false as const,
+      error: organizationAccess.message,
     };
   }
 
@@ -327,6 +347,23 @@ export async function withdrawLeaveRequest(
         });
       }
 
+      const vacationSliceQuantity = readPersistedVacationSliceQuantity(
+        request as { vacationSliceQuantity?: Prisma.Decimal | null },
+      );
+      await applyVacationSliceBalanceMovement({
+        transaction,
+        movement: "release",
+        vacationSliceQuantity,
+        employeeId: request.employeeId,
+        contractId: request.contractId,
+        organizationId: request.organizationId,
+        leaveRequestId: request.id,
+        requestNumber: request.requestNumber,
+        actorUserId: user.id,
+        effectiveDate: now,
+        description: `Released vacation slice for withdrawn personal leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+      });
+
       await transaction.auditEvent.create({
         data: {
           userId: user.id,
@@ -543,6 +580,23 @@ export async function cancelLeaveRequest(
         });
       }
 
+      const vacationSliceQuantity = readPersistedVacationSliceQuantity(
+        request as { vacationSliceQuantity?: Prisma.Decimal | null },
+      );
+      await applyVacationSliceBalanceMovement({
+        transaction,
+        movement: "cancelTaken",
+        vacationSliceQuantity,
+        employeeId: request.employeeId,
+        contractId: request.contractId,
+        organizationId: request.organizationId,
+        leaveRequestId: request.id,
+        requestNumber: request.requestNumber,
+        actorUserId: user.id,
+        effectiveDate: now,
+        description: `Reversed vacation slice for cancelled personal leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+      });
+
       await transaction.auditEvent.create({
         data: {
           userId: user.id,
@@ -723,6 +777,18 @@ export async function deleteLeaveRequest(
     };
   }
 
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    organizationId,
+  );
+
+  if (!organizationAccess.ok) {
+    return {
+      status: "error",
+      message: organizationAccess.message,
+    };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
   const quantity = request.requestedQuantity.toString();
@@ -810,6 +876,28 @@ export async function deleteLeaveRequest(
                 : `Reversed taken leave for admin-deleted request${leaveRequestAuditSuffix(requestNumber)}.`,
             createdByUserId: actorUser.id,
           },
+        });
+      }
+
+      if (restoreKind !== "none") {
+        const vacationSliceQuantity = readPersistedVacationSliceQuantity(
+          request as { vacationSliceQuantity?: Prisma.Decimal | null },
+        );
+        await applyVacationSliceBalanceMovement({
+          transaction,
+          movement: restoreKind === "release" ? "release" : "cancelTaken",
+          vacationSliceQuantity,
+          employeeId: request.employeeId,
+          contractId: request.contractId,
+          organizationId: request.organizationId,
+          leaveRequestId: request.id,
+          requestNumber,
+          actorUserId: actorUser.id,
+          effectiveDate: now,
+          description:
+            restoreKind === "release"
+              ? `Released vacation slice for admin-deleted personal leave request${leaveRequestAuditSuffix(requestNumber)}.`
+              : `Reversed vacation slice for admin-deleted personal leave request${leaveRequestAuditSuffix(requestNumber)}.`,
         });
       }
 

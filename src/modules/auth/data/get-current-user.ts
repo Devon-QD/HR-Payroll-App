@@ -1,7 +1,9 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { readSessionUserId } from "@/src/modules/auth/lib/session-cookie";
+import { isSignInAllowed } from "@/src/modules/auth/lib/account-status";
+import { readSessionToken } from "@/src/modules/auth/lib/session-cookie";
+import { touchUserSession } from "@/src/modules/auth/services/user-sessions";
 
 const currentUserSelect = {
   id: true,
@@ -11,6 +13,7 @@ const currentUserSelect = {
   firstName: true,
   lastName: true,
   isActive: true,
+  status: true,
   mustChangePassword: true,
   employee: {
     select: {
@@ -33,21 +36,58 @@ export type CurrentEmployeeUser = CurrentUser & {
   employee: NonNullable<CurrentUser["employee"]>;
 };
 
-/** Deduped per React request — layout + page share one session user lookup. */
+/**
+ * Session row + user in one query, deduped per React request.
+ *
+ * Returns null when the cookie is missing/forged/expired, the session was
+ * revoked (logout, password reset, suspension, "sign out everywhere"), or the
+ * account status no longer allows sign-in. Each browser/device has its own
+ * session, so one user can be signed in from many places at once.
+ */
 export const getCurrentUser = cache(async () => {
-  const userId = await readSessionUserId();
+  const token = await readSessionToken();
 
-  if (!userId) {
+  if (!token) {
     return null;
   }
 
-  return prisma.user.findUnique({
-    where: {
-      id: userId,
+  const session = await prisma.userSession.findUnique({
+    where: { id: token.sessionId },
+    select: {
+      userId: true,
+      expiresAt: true,
+      revokedAt: true,
+      lastSeenAt: true,
+      user: { select: currentUserSelect },
     },
-    select: currentUserSelect,
   });
+
+  if (
+    !session ||
+    session.userId !== token.userId ||
+    session.revokedAt ||
+    session.expiresAt.getTime() <= Date.now()
+  ) {
+    return null;
+  }
+
+  const user = session.user;
+
+  // Suspended / disabled / locked / archived accounts are signed out at once,
+  // not when their cookie expires.
+  if (!isSignInAllowed(user)) {
+    return null;
+  }
+
+  touchUserSession(token.sessionId, session.lastSeenAt);
+
+  return user;
 });
+
+/** Current session id (for "this device" in session lists / sign-out-others). */
+export async function getCurrentSessionId(): Promise<string | null> {
+  return (await readSessionToken())?.sessionId ?? null;
+}
 
 export async function requireCurrentUser() {
   const user = await getCurrentUser();

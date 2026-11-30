@@ -51,6 +51,9 @@ export function EmployeeFileDocumentPreview({
 
         <div className="min-h-64 flex-1 overflow-auto rounded-lg border border-border/70 bg-muted/30">
           {previewHref && kind === "image" ? (
+            // Authenticated, per-user file stream: next/image optimisation
+            // would cache it server-side, so a plain <img> is intentional.
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewHref}
               alt={title}

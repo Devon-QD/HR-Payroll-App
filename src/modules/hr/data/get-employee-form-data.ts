@@ -55,9 +55,9 @@ export type EmployeeFormRecord = {
 export async function getEmployeeFormOptions(): Promise<
   EmployeeFormDepartment[]
 > {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   if (!organization) {

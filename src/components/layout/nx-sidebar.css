@@ -40,10 +40,16 @@ html:not(.dark) .nx-sidebar-version {
   opacity: 1;
 }
 
-html:not(.dark) [data-slot="sidebar-inner"].nx-sidebar,
-html:not(.dark) .nx-sidebar[data-mobile="true"] {
+/* Stacking context for the desktop panel only. The mobile sheet is the
+   fixed dialog popup; position:relative on it drops the drawer into document
+   flow below the page. */
+html:not(.dark) [data-slot="sidebar-inner"].nx-sidebar {
   position: relative;
   z-index: 20;
+}
+
+html:not(.dark) [data-slot="sidebar-inner"].nx-sidebar,
+html:not(.dark) .nx-sidebar[data-mobile="true"] {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 22%),
     linear-gradient(
@@ -83,10 +89,13 @@ html:not(.dark) .nx-sidebar-footer {
   white-space: nowrap;
 }
 
-.dark [data-slot="sidebar-inner"].nx-sidebar,
-.dark .nx-sidebar[data-mobile="true"] {
+.dark [data-slot="sidebar-inner"].nx-sidebar {
   position: relative;
   z-index: 20;
+}
+
+.dark [data-slot="sidebar-inner"].nx-sidebar,
+.dark .nx-sidebar[data-mobile="true"] {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 18%),
     linear-gradient(
@@ -110,6 +119,16 @@ html:not(.dark) .nx-sidebar-footer {
   }
 }
 
+/* Sheet popup must stay a viewport drawer. Frost rules above must not
+   change this; unlayered CSS would otherwise beat the `fixed` utility. */
+.nx-sidebar[data-mobile="true"] {
+  position: fixed;
+  z-index: 50;
+  inset-block: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
 .dark .nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] {
   background: var(--org-sidebar-active-bg, var(--sidebar-accent));
   color: var(--org-sidebar-active-fg, #fafafa);
@@ -119,6 +138,8 @@ html:not(.dark) .nx-sidebar-footer {
 /* Soft nav motion — wash + text only, no left accent rail */
 .nx-sidebar [data-slot="sidebar-menu-button"] {
   border-radius: 0;
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
   transition:
     transform 180ms ease-out,
     opacity 180ms ease-out,

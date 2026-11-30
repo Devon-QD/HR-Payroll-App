@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -107,7 +108,7 @@ export function TrainingForm({ employee, mode, initial }: TrainingFormProps) {
               name="completedAt"
               type="date"
               defaultValue={
-                initial?.completedAt ?? new Date().toISOString().slice(0, 10)
+                initial?.completedAt ?? todayIsoDate()
               }
               required
             />

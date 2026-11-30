@@ -14,7 +14,11 @@ import { exportFcbLegacyNachaNoHeader } from "@/src/modules/payroll/lib/ach/fcb-
 import { FCB_TT_LEGACY_NACHA_NO_HEADER_V1 } from "@/src/modules/payroll/lib/ach/fcb-legacy-format";
 import type { AchCandidateRow } from "@/src/modules/payroll/lib/ach/ach-validation";
 import { getAchParticipantBanks } from "@/src/modules/payroll/data/get-ach-participant-banks";
-import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
+import {
+  BANK_ACCOUNT_DECRYPT_ERROR,
+  decryptAccountNumber,
+  isEncryptedAccountNumber,
+} from "@/src/modules/payroll/lib/bank-account-crypto";
 import { resolveFirstCitizensAbaNumber } from "@/src/modules/payroll/lib/payment-instructions";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { createAchPaymentBatch } from "@/src/modules/payroll/services/ach-payment-batch";
@@ -205,15 +209,17 @@ export async function generateFcbLegacyAchFromPayRun(
     batch.effectivePaymentDate?.toISOString().slice(0, 10) ??
     run.payrollPeriod.periodEnd.toISOString().slice(0, 10);
 
-  const rows: AchCandidateRow[] = batch.details.map((detail) => {
-    let accountNumber: string | null = null;
-    try {
-      accountNumber = decryptAccountNumber(
-        detail.payrollPaymentAllocation.accountNumberEncrypted,
-      );
-    } catch {
-      accountNumber = null;
+  for (const detail of batch.details) {
+    const stored = detail.payrollPaymentAllocation.accountNumberEncrypted;
+    if (isEncryptedAccountNumber(stored) && !decryptAccountNumber(stored)) {
+      return { status: "error", message: BANK_ACCOUNT_DECRYPT_ERROR };
     }
+  }
+
+  const rows: AchCandidateRow[] = batch.details.map((detail) => {
+    const accountNumber = decryptAccountNumber(
+      detail.payrollPaymentAllocation.accountNumberEncrypted,
+    );
     const bank = detail.payrollPaymentAllocation.employeeBankAccount;
     const routing =
       detail.abaNumber ||

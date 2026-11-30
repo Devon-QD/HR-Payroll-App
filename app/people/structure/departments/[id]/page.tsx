@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   BriefcaseBusiness,
-  Building2,
   UsersRound,
 } from "lucide-react";
 

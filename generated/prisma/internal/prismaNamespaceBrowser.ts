@@ -54,6 +54,9 @@ export const ModelName = {
   Organization: 'Organization',
   OrganizationHoliday: 'OrganizationHoliday',
   User: 'User',
+  UserSession: 'UserSession',
+  UserAuthToken: 'UserAuthToken',
+  AuthRateLimit: 'AuthRateLimit',
   Role: 'Role',
   UserRole: 'UserRole',
   Permission: 'Permission',
@@ -95,6 +98,7 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
@@ -231,6 +235,46 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent'
+} as const
+
+export type UserSessionScalarFieldEnum = (typeof UserSessionScalarFieldEnum)[keyof typeof UserSessionScalarFieldEnum]
+
+
+export const UserAuthTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  purpose: 'purpose',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt',
+  createdByUserId: 'createdByUserId'
+} as const
+
+export type UserAuthTokenScalarFieldEnum = (typeof UserAuthTokenScalarFieldEnum)[keyof typeof UserAuthTokenScalarFieldEnum]
+
+
+export const AuthRateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  windowStart: 'windowStart',
+  blockedUntil: 'blockedUntil',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AuthRateLimitScalarFieldEnum = (typeof AuthRateLimitScalarFieldEnum)[keyof typeof AuthRateLimitScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -461,6 +505,7 @@ export const PositionScalarFieldEnum = {
   description: 'description',
   systemRoleCode: 'systemRoleCode',
   defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
+  chartGroup: 'chartGroup',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -572,6 +617,7 @@ export const EmployeeAssignmentScalarFieldEnum = {
   departmentId: 'departmentId',
   positionId: 'positionId',
   jobDescriptionId: 'jobDescriptionId',
+  reportsToPositionId: 'reportsToPositionId',
   assignmentType: 'assignmentType',
   startDate: 'startDate',
   endDate: 'endDate',
@@ -710,6 +756,10 @@ export const LeaveRequestScalarFieldEnum = {
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
   pipelineSnapshot: 'pipelineSnapshot',
+  vacationSliceQuantity: 'vacationSliceQuantity',
+  physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
+  physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
+  physicalDocumentNote: 'physicalDocumentNote',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1089,11 +1139,30 @@ export const EmploymentContractScalarFieldEnum = {
   notes: 'notes',
   vacationLeaveDaysOverride: 'vacationLeaveDaysOverride',
   sickLeaveDaysOverride: 'sickLeaveDaysOverride',
+  leaveMilestoneCompletedYears: 'leaveMilestoneCompletedYears',
+  leaveMilestoneAdditionalDays: 'leaveMilestoneAdditionalDays',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
+
+
+export const EmploymentContractLeaveYearScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  yearIndex: 'yearIndex',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  vacationDays: 'vacationDays',
+  personalDays: 'personalDays',
+  additionalVacationDays: 'additionalVacationDays',
+  sickDays: 'sickDays',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentContractLeaveYearScalarFieldEnum = (typeof EmploymentContractLeaveYearScalarFieldEnum)[keyof typeof EmploymentContractLeaveYearScalarFieldEnum]
 
 
 export const EmploymentContractApprovalStepScalarFieldEnum = {

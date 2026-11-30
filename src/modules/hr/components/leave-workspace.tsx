@@ -122,7 +122,7 @@ function RequestList({
                 <Link
                   key={request.id}
                   href={detailHref}
-                  className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_6rem]"
+                  className="grid gap-4 py-5 hover:bg-muted/20 lg:grid-cols-[1fr_11rem_6rem]"
                 >
                   {body}
                 </Link>
@@ -132,7 +132,7 @@ function RequestList({
             return (
               <div
                 key={request.id}
-                className="grid gap-4 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_6rem_auto]"
+                className="grid gap-4 py-5 hover:bg-muted/20 lg:grid-cols-[1fr_11rem_6rem_auto]"
               >
                 <Link
                   href={detailHref}
@@ -225,7 +225,7 @@ function CurrentlyOnLeaveRoster({
             <Link
               key={entry.id}
               href={`/people/leave/${entry.id}`}
-              className="grid gap-4 border-l-[3px] py-5 pl-3 hover:bg-muted/20 md:grid-cols-[1fr_12rem_14rem]"
+              className="grid gap-4 border-l-[3px] py-5 pl-3 hover:bg-muted/20 lg:grid-cols-[1fr_12rem_14rem]"
               style={{ borderLeftColor: entry.leaveTypeColour }}
             >
               <div>
@@ -418,7 +418,7 @@ export function LeaveWorkspace({
                     {vacationForfeitureQueue.map((item) => (
                       <div
                         key={item.contractId}
-                        className="grid gap-3 py-4 md:grid-cols-[1fr_8rem_8rem_auto]"
+                        className="grid gap-3 py-4 lg:grid-cols-[1fr_8rem_8rem_auto]"
                       >
                         <div>
                           <p className="font-medium">{item.employeeName}</p>

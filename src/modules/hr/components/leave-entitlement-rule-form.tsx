@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -152,7 +153,7 @@ export function LeaveEntitlementRuleForm({
           name="effectiveFrom"
           type="date"
           defaultValue={
-            rule?.effectiveFrom ?? new Date().toISOString().slice(0, 10)
+            rule?.effectiveFrom ?? todayIsoDate()
           }
           required
         />

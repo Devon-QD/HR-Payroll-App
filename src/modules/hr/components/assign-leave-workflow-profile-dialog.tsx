@@ -69,8 +69,8 @@ export function AssignLeaveWorkflowProfileDialog({
   }, [state, onOpenChange, router]);
 
   const fallbackHint = assignment.positionDefaultProfileName
-    ? `Without an override, this employee uses “${assignment.positionDefaultProfileName}” from their position.`
-    : "Without an override, this employee uses the organization category pipelines.";
+    ? `Without an override, this employee uses “${assignment.positionDefaultProfileName}” from their position. Prefer setting defaults on the position instead of per person.`
+    : "Without an override, this employee uses the organization category pipelines. Prefer position defaults for role-band exceptions.";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

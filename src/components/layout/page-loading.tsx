@@ -48,7 +48,7 @@ export function PageLoading({
           metricCount <= 2
             ? "sm:grid-cols-2"
             : metricCount === 3
-              ? "sm:grid-cols-3"
+              ? "sm:grid-cols-2 lg:grid-cols-3"
               : "sm:grid-cols-2 lg:grid-cols-4",
         )}
       >
@@ -65,7 +65,7 @@ export function PageLoading({
       </section>
 
       {/* Mobile card rows */}
-      <div className="flex flex-col gap-3 md:hidden">
+      <div className="flex flex-col gap-3 lg:hidden">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
@@ -84,7 +84,7 @@ export function PageLoading({
       </div>
 
       {/* Desktop list rows */}
-      <div className="hidden divide-y divide-border/60 md:block">
+      <div className="hidden divide-y divide-border/60 lg:block">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}

@@ -565,7 +565,7 @@ function ExcludePayslipControls({
   return (
     <form
       action={formAction}
-      className="flex w-full min-w-[16rem] flex-col gap-2 md:col-span-full"
+      className="flex w-full min-w-0 flex-col gap-2 lg:col-span-full"
     >
       <input type="hidden" name="payRunId" value={runId} />
       <input type="hidden" name="payslipId" value={slip.id} />
@@ -757,7 +757,7 @@ function AddAdjustmentPanel({
       <form
         key={formKey}
         action={formAction}
-        className="grid gap-2 md:grid-cols-6"
+        className="grid gap-2 lg:grid-cols-6"
       >
         <input type="hidden" name="payRunId" value={runId} />
         <input type="hidden" name="payslipId" value={slip.id} />
@@ -765,7 +765,7 @@ function AddAdjustmentPanel({
         <input type="hidden" name="code" value={correctionCodeForKind(kind)} />
         <input type="hidden" name="label" value={defaultAdjustmentLabel(kind)} />
 
-        <fieldset className="grid gap-1 text-xs md:col-span-2">
+        <fieldset className="grid gap-1 text-xs lg:col-span-2">
           <legend className="text-muted-foreground">Type</legend>
           <div className="flex h-9 flex-wrap items-center gap-3">
             <label className="flex cursor-pointer items-center gap-1.5">
@@ -809,7 +809,7 @@ function AddAdjustmentPanel({
           ) : null}
         </label>
 
-        <label className="grid gap-1 text-xs md:col-span-2">
+        <label className="grid gap-1 text-xs lg:col-span-2">
           <span className="text-muted-foreground">Reason</span>
           <input
             name="notes"
@@ -829,10 +829,10 @@ function AddAdjustmentPanel({
             Taxable earning
           </label>
         ) : (
-          <div className="hidden md:block" aria-hidden />
+          <div className="hidden lg:block" aria-hidden />
         )}
 
-        <div className="flex items-end md:col-span-6">
+        <div className="flex items-end lg:col-span-6">
           <Button type="submit" size="sm" disabled={pending}>
             <Plus />
             {pending ? "Adding…" : "Add adjustment"}
@@ -898,7 +898,7 @@ function SalaryAdjustmentPanel({
       <form
         key={formKey}
         action={formAction}
-        className="grid gap-2 md:grid-cols-6"
+        className="grid gap-2 lg:grid-cols-6"
       >
         <input type="hidden" name="payRunId" value={runId} />
         <input type="hidden" name="payslipId" value={slip.id} />
@@ -910,7 +910,7 @@ function SalaryAdjustmentPanel({
           <input type="hidden" name="isTaxable" value="on" />
         ) : null}
 
-        <fieldset className="grid gap-2 text-xs md:col-span-3">
+        <fieldset className="grid gap-2 text-xs lg:col-span-3">
           <legend className="text-muted-foreground">Adjustment type</legend>
           <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border/70 bg-background/80 p-2 has-[:checked]:border-foreground/40">
             <input
@@ -967,7 +967,7 @@ function SalaryAdjustmentPanel({
           ) : null}
         </label>
 
-        <label className="grid gap-1 text-xs md:col-span-2">
+        <label className="grid gap-1 text-xs lg:col-span-2">
           <span className="text-muted-foreground">Reason (required)</span>
           <input
             name="notes"
@@ -981,7 +981,7 @@ function SalaryAdjustmentPanel({
           ) : null}
         </label>
 
-        <div className="flex items-end md:col-span-6">
+        <div className="flex items-end lg:col-span-6">
           <Button
             type="submit"
             size="sm"
@@ -1045,11 +1045,11 @@ function AdvancedLineItemsForm({
     <form
       key={formKey}
       action={formAction}
-      className="grid gap-2 md:grid-cols-6"
+      className="grid gap-2 lg:grid-cols-6"
     >
       <input type="hidden" name="payRunId" value={runId} />
       <input type="hidden" name="payslipId" value={slip.id} />
-      <div className="md:col-span-6 flex flex-wrap items-center gap-2">
+      <div className="lg:col-span-6 flex flex-wrap items-center gap-2">
         <p className="text-xs text-muted-foreground">
           Prior-month NIS/PAYE catch-up — use exact labels (positive = recover,
           negative = refund):
@@ -1108,7 +1108,7 @@ function AdvancedLineItemsForm({
           <option value="GRATUITY_TAX">Gratuity tax</option>
         </select>
       </label>
-      <label className="grid gap-1 text-xs md:col-span-2">
+      <label className="grid gap-1 text-xs lg:col-span-2">
         <span className="text-muted-foreground">Label</span>
         <input
           name="label"
@@ -1134,7 +1134,7 @@ function AdvancedLineItemsForm({
         <input name="isTaxable" type="checkbox" defaultChecked />
         Taxable earning
       </label>
-      <label className="grid gap-1 text-xs md:col-span-5">
+      <label className="grid gap-1 text-xs lg:col-span-5">
         <span className="text-muted-foreground">Notes</span>
         <input
           name="notes"
@@ -1183,7 +1183,7 @@ function PayrollLineItemsEditor({
   }
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg border border-border/70 bg-muted/15 p-3 md:col-span-full">
+    <div className="mt-3 space-y-3 rounded-lg border border-border/70 bg-muted/15 p-3 lg:col-span-full">
       {adjustmentLines.length > 0 ? (
         <div className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -1293,11 +1293,12 @@ function CorrectionDeltaPanel({
     runKind === "CORRECTION" ? "Delta payment" : "Difference";
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-3 md:col-span-full">
+    <div className="mt-3 space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-3 lg:col-span-full">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Correction delta vs {comparison.sourceLabel}
       </p>
-      <div className="grid grid-cols-[7.5rem_1fr_1fr_1fr] gap-x-3 gap-y-1 text-xs">
+      <div className="min-w-0 overflow-x-auto">
+      <div className="grid min-w-[20rem] grid-cols-[7.5rem_1fr_1fr_1fr] gap-x-3 gap-y-1 text-xs">
         <span className="text-muted-foreground" />
         <span className="text-muted-foreground">Gross</span>
         <span className="text-muted-foreground">Deductions</span>
@@ -1319,6 +1320,7 @@ function CorrectionDeltaPanel({
         <span className={`font-medium ${netToneClass}`}>
           {comparison.delta.netPay}
         </span>
+      </div>
       </div>
 
       {comparison.lineDeltas.length > 0 ? (
@@ -1427,7 +1429,7 @@ export function PayRunPayslipRow({
 
   return (
     <div className="py-3">
-      <div className="grid gap-3 md:grid-cols-[1fr_8rem_auto] md:items-center">
+      <div className="grid gap-3 lg:grid-cols-[1fr_8rem_auto] lg:items-center">
         <button
           type="button"
           className="flex min-w-0 items-start gap-2 rounded-sm text-left outline-none transition-colors hover:bg-muted/25 focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -1469,7 +1471,7 @@ export function PayRunPayslipRow({
           </span>
         </button>
 
-        <div className="pl-6 md:pl-0">
+        <div className="pl-6 lg:pl-0">
           {!slip.isExcluded ? (
             <>
               <p className="text-xs text-muted-foreground">Net</p>
@@ -1481,7 +1483,7 @@ export function PayRunPayslipRow({
         </div>
 
         <div
-          className="flex justify-end pl-6 md:pl-0"
+          className="flex justify-end pl-6 lg:pl-0"
           data-row-action
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
@@ -1602,6 +1604,25 @@ const BANK_FILE_BATCH_STATUSES = new Set([
   "RELEASED",
   "RECONCILED",
 ]);
+
+/** Header payments link: complete is green, partial is amber, none ready is red. */
+function paymentProgressClass(
+  summary: {
+    prepared: boolean;
+    readyCount: number;
+    paymentCount: number;
+  } | null,
+): string {
+  if (!summary?.prepared) return "text-warning-ink";
+  if (
+    summary.paymentCount > 0 &&
+    summary.readyCount >= summary.paymentCount
+  ) {
+    return "text-success";
+  }
+  if (summary.readyCount === 0) return "text-destructive";
+  return "text-warning-ink";
+}
 
 /** Close-checklist “Bank worksheet” signal — Excel/CSV export or batch file. */
 function hasBankFileSignal(input: {
@@ -1753,6 +1774,11 @@ export function PayRunDetailView({
       : []),
   ];
 
+  // Derived from plain flags (not the items array, whose handlers close over
+  // a ref) so render never depends on ref-carrying values.
+  const showDraftOverflow =
+    (canRecalculate && !recalculateIsPrimary) || canDelete;
+
   const draftOverflowItems: OverflowMenuItem[] = [
     ...(canRecalculate && !recalculateIsPrimary
       ? [
@@ -1782,15 +1808,18 @@ export function PayRunDetailView({
         <PageActionsEnd>
           {isPosted ? (
             <>
-              <Button
-                nativeButton={false}
-                render={<Link href={`/payroll/runs/${run.id}/payments`} />}
+              <Link
+                href={`/payroll/runs/${run.id}/payments`}
+                className={cn(
+                  "inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-semibold hover:underline",
+                  paymentProgressClass(paymentSummary),
+                )}
               >
-                <Wallet />
+                <Wallet className="size-3.5" />
                 {paymentSummary?.prepared
                   ? `Payments (${paymentSummary.readyCount}/${paymentSummary.paymentCount})`
                   : "Prepare payments"}
-              </Button>
+              </Link>
               {canReconcile ? (
                 <ReconcilePayRunButton
                   payRunId={run.id}
@@ -1846,12 +1875,10 @@ export function PayRunDetailView({
                   payRunId={run.id}
                   isApproved={isApproved}
                   hideTrigger={!recalculateIsPrimary}
-                  formRef={
-                    recalculateIsPrimary ? undefined : recalculateFormRef
-                  }
+                  formRef={recalculateFormRef}
                 />
               ) : null}
-              {draftOverflowItems.length > 0 ? (
+              {showDraftOverflow ? (
                 <OverflowMenu
                   label="More pay run actions"
                   items={draftOverflowItems}
@@ -2101,7 +2128,7 @@ export function PayRunDetailView({
       </section>
 
       {run.lastRecalc || run.exports.length > 0 ? (
-        <section className="mt-6 grid gap-4 text-sm md:grid-cols-3">
+        <section className="mt-6 grid gap-4 text-sm lg:grid-cols-3">
           {run.lastRecalc ? (
             <div>
               <p className="text-xs text-muted-foreground">Last recalculated</p>
@@ -2116,7 +2143,7 @@ export function PayRunDetailView({
             </div>
           ) : null}
           {run.exports.length > 0 ? (
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <p className="text-xs text-muted-foreground">Export history</p>
               <ul className="mt-1 space-y-0.5">
                 {run.exports.map((entry, index) => (

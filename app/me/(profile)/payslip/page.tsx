@@ -131,14 +131,14 @@ export default async function MyPayslipPage({
     periodKey: resolvedPeriodKey,
     current: payslipPreviewToYtdContribution(payslip),
   });
-  const ytdBreakdown = await getPayslipYtdBreakdown(
-    capabilities.employeeId,
-    ytd,
-  );
-  const projectedTaxYearPosition = await getApprovedProjectedTaxYearPosition(
-    capabilities.employeeId,
-    taxYearFromAsOfKey(toStatutoryAsOfKey(new Date(payslip.period.asOf))),
-  );
+  // Independent lookups — run together instead of one after another.
+  const [ytdBreakdown, projectedTaxYearPosition] = await Promise.all([
+    getPayslipYtdBreakdown(capabilities.employeeId, ytd),
+    getApprovedProjectedTaxYearPosition(
+      capabilities.employeeId,
+      taxYearFromAsOfKey(toStatutoryAsOfKey(new Date(payslip.period.asOf))),
+    ),
+  ]);
 
   const printParams = new URLSearchParams();
   printParams.set("period", resolvedPeriodKey);

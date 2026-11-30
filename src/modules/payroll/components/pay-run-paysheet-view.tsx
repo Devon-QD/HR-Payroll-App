@@ -136,7 +136,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
         </p>
       ) : (
         <div className="overflow-x-auto rounded-md border border-border/70">
-          <table className="w-full min-w-[72rem] text-left text-sm">
+          <table className="w-max min-w-full text-left text-sm whitespace-nowrap">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5 font-medium">Emp #</th>
@@ -172,7 +172,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
                       </div>
                     ) : null}
                     {row.coverageNote ? (
-                      <div className="mt-0.5 text-xs text-muted-foreground">
+                      <div className="mt-0.5 max-w-[16rem] text-xs whitespace-normal text-muted-foreground">
                         {row.coverageNote}
                       </div>
                     ) : null}

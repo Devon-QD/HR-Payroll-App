@@ -48,6 +48,8 @@ function KitMemberLine({
         </span>
       </div>
       <span className="text-xs text-muted-foreground">
+        {labelAssetEnum(member.condition)}
+        {" · "}
         {labelAssetEnum(member.status)}
       </span>
     </div>
@@ -90,7 +92,7 @@ export function AssetKitPanel({
   return (
     <div>
       <h2 className="mb-1 text-sm font-semibold tracking-wide uppercase">
-        Paired equipment
+        Associated equipment ({childAssets.length + (parentAsset ? 1 : 0)})
       </h2>
       <p className="mb-4 text-sm text-muted-foreground">
         Parent–child kits move together when you assign or return the parent.

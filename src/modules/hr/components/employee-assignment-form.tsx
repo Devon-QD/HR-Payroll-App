@@ -15,6 +15,7 @@ import {
   createEmployeeAssignment,
   type EmployeeAssignmentFormState,
 } from "@/src/modules/hr/actions/create-employee-assignment";
+import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
 import { PositionStructureDialog } from "@/src/modules/hr/components/organization-structure-dialogs";
 import type { EmployeeAssignmentHistory } from "@/src/modules/hr/data/get-employee-assignments";
 import type { EmployeeFormDepartment } from "@/src/modules/hr/data/get-employee-form-data";
@@ -202,13 +203,12 @@ export function EmployeeAssignmentForm({
                   Effective date
                 </label>
 
-                <Input
+                <AssignmentStartDateField
                   id="startDate"
-                  name="startDate"
-                  type="date"
-                  min={history.employee.hireDate}
-                  className="mt-2"
-                  required
+                  employeeKey={history.employee.id}
+                  minDate={history.employee.hireDate}
+                  contractStartDate={history.employee.currentContractStartDate}
+                  contractEndDate={history.employee.currentContractEndDate}
                 />
               </div>
 

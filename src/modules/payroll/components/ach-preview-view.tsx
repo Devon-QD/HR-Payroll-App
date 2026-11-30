@@ -211,7 +211,7 @@ export function AchPreviewView({
         />
         <HubMetricTile
           label="Format"
-          value={v.exportFormat}
+          value="Legacy NACHA"
           icon={Settings}
         />
         <HubMetricTile
@@ -341,7 +341,85 @@ export function AchPreviewView({
           40–54). Trace Number (positions 80–94) is an opaque 15-digit string —
           digits that look like a period inside it are coincidental.
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 flex flex-col gap-3 lg:hidden">
+          {v.rows.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              No prepared bank payment allocations. Prepare payments on the pay
+              run first.
+            </p>
+          ) : (
+            v.rows.map((row) => (
+              <article
+                key={`card-${row.employeeNumber}-${row.sequence}`}
+                className="min-w-0 border border-border/70 p-4 text-sm"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium wrap-break-word">{row.employeeName}</p>
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
+                      {row.employeeNumber}
+                      {row.accountNumberMasked
+                        ? ` · ${row.accountNumberMasked}`
+                        : ""}
+                      {row.accountType ? ` · ${row.accountType}` : ""}
+                    </p>
+                  </div>
+                  {row.excluded ? (
+                    <Badge variant="secondary">
+                      {row.settlementMethod === "MANUAL" ||
+                      /outside ACH/i.test(row.exclusionReason ?? "")
+                        ? "Outside ACH"
+                        : "Excluded"}
+                    </Badge>
+                  ) : row.ok ? (
+                    <Badge variant="success">PASS</Badge>
+                  ) : (
+                    <Badge variant="destructive">FAIL</Badge>
+                  )}
+                </div>
+                <p className="mt-3 font-medium">
+                  {formatAchPreviewTotal(row.amount, row.currencyCode)}
+                </p>
+                <dl className="mt-2 space-y-1 text-xs text-muted-foreground">
+                  <div className="flex min-w-0 flex-wrap gap-x-2">
+                    <dt className="font-medium text-foreground">Individual ID</dt>
+                    <dd className="min-w-0 font-mono wrap-break-word">
+                      {row.achIndividualIdentification}
+                    </dd>
+                  </div>
+                  <div className="flex min-w-0 flex-wrap gap-x-2">
+                    <dt className="font-medium text-foreground">Trace</dt>
+                    <dd className="min-w-0 font-mono wrap-break-word">
+                      {row.achTraceNumber ?? row.traceNumber ?? "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    {row.bankName} · {row.routingNumber ?? "—"} ·{" "}
+                    {row.transactionCode ?? "—"}
+                  </div>
+                </dl>
+                {row.excluded && row.exclusionReason ? (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {row.exclusionReason}
+                  </p>
+                ) : null}
+                {!row.excluded && !row.ok
+                  ? row.issues
+                      .filter((issue) => issue.severity === "error")
+                      .map((issue) => (
+                        <p
+                          key={`${issue.code}-${issue.message}`}
+                          className="mt-2 text-xs text-muted-foreground"
+                        >
+                          {issue.field}: {issue.message}
+                        </p>
+                      ))
+                  : null}
+              </article>
+            ))
+          )}
+        </div>
+        <div className="mt-3 hidden min-w-0 max-w-full overflow-x-auto lg:block">
           <table className="w-full min-w-[80rem] text-left text-sm">
             <thead className="border-b border-border/70 text-xs text-muted-foreground">
               <tr>

@@ -2,6 +2,9 @@ import type {
   OrganizationChartData,
   OrganizationChartPosition,
 } from "@/src/modules/hr/data/get-organization-chart";
+import { aggregateGovernanceChartUnits } from "@/src/modules/hr/lib/organization-chart-governance";
+import { applyAssignmentOverrideChartPlacement } from "@/src/modules/hr/lib/organization-chart-override-placement";
+import { isGovernanceChartUnitId } from "@/src/modules/hr/lib/position-chart-group";
 
 export type OrganizationSelection =
   | { type: "org" }
@@ -82,7 +85,13 @@ export function getEligibleReportingManagers(
   const excluded = new Set([positionId, ...descendants]);
 
   return [...positionMap.values()]
-    .filter((position) => position.isActive && !excluded.has(position.id))
+    .filter(
+      (position) =>
+        position.isActive &&
+        !excluded.has(position.id) &&
+        !isGovernanceChartUnitId(position.id) &&
+        !position.isChartUnit,
+    )
     .sort((left, right) => {
       const departmentCompare = left.departmentName.localeCompare(
         right.departmentName,
@@ -102,6 +111,8 @@ function filterSubtreeToDepartment(
 ): OrganizationChartPosition {
   return {
     ...position,
+    holders: [...position.holders],
+    overrideReports: [...(position.overrideReports ?? [])],
     directReports: position.directReports
       .filter((child) => child.departmentId === departmentId)
       .map((child) => filterSubtreeToDepartment(child, departmentId)),
@@ -160,13 +171,19 @@ export function buildOrganizationDiagramView(
   const positionMap = flattenOrganizationPositions(data);
 
   if (selection.type === "org") {
+    const aggregated = aggregateGovernanceChartUnits({
+      rootPositions: data.rootPositions,
+      unassignedPositions: data.unassignedPositions,
+    });
     return {
       title: "Whole organization",
       description: `${data.organization.name} reporting hierarchy`,
-      roots: data.rootPositions,
+      roots: applyAssignmentOverrideChartPlacement(aggregated.rootPositions),
       ancestors: [],
       highlightedPositionId: null,
-      unassignedPositions: data.unassignedPositions,
+      unassignedPositions: applyAssignmentOverrideChartPlacement(
+        aggregated.unassignedPositions,
+      ),
     };
   }
 
@@ -177,7 +194,7 @@ export function buildOrganizationDiagramView(
       title: departmentName ?? "Department",
       description:
         "Positions in this department and their internal reporting lines",
-      roots,
+      roots: applyAssignmentOverrideChartPlacement(roots),
       ancestors: [],
       highlightedPositionId: null,
       unassignedPositions: [],
@@ -200,7 +217,7 @@ export function buildOrganizationDiagramView(
   return {
     title: focus.title,
     description: `${focus.departmentName} · reporting lines`,
-    roots: [focus],
+    roots: applyAssignmentOverrideChartPlacement([focus]),
     ancestors: getPositionAncestors(focus, positionMap),
     highlightedPositionId: focus.id,
     unassignedPositions: [],

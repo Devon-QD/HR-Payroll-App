@@ -61,9 +61,9 @@ export type RoleTemplateOption = {
 };
 
 async function getOrganizationId(): Promise<string | null> {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   return organization?.id ?? null;

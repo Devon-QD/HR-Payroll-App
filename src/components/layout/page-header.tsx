@@ -104,10 +104,10 @@ export function PageHeader({
       {themedNav}
 
       {useIdentityRow ? (
-        <div className="grid grid-cols-1 items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h1
             className={cn(
-              "flex min-w-0 items-center gap-2.5",
+              "flex min-w-0 max-w-full flex-[1_1_12rem] flex-wrap items-center gap-x-2.5 gap-y-1",
               UI_TYPOGRAPHY.identityTitle,
             )}
           >
@@ -120,7 +120,7 @@ export function PageHeader({
                 {code}
               </span>
             ) : null}
-            <span data-slot="page-header-name" className="min-w-0 truncate">
+            <span data-slot="page-header-name" className="min-w-0 wrap-break-word">
               {title}
             </span>
             {section ? (
@@ -141,14 +141,14 @@ export function PageHeader({
             ) : null}
             {badge}
           </h1>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <div className="flex w-full min-w-0 max-w-full flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">
             {status}
             {actions != null ? <PageActions>{actions}</PageActions> : null}
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 space-y-1.5">
+        <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0 max-w-full flex-[1_1_16rem] space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               {Icon ? (
                 <Icon
@@ -156,7 +156,9 @@ export function PageHeader({
                   aria-hidden
                 />
               ) : null}
-              <h1 className={UI_TYPOGRAPHY.pageTitle}>{title}</h1>
+              <h1 className={cn(UI_TYPOGRAPHY.pageTitle, "wrap-break-word")}>
+                {title}
+              </h1>
               {badge}
             </div>
             {description ? (

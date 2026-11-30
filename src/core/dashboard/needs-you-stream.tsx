@@ -132,7 +132,7 @@ export function NeedsYouStream({
               <Link
                 href={inboxHref}
                 className={cn(
-                  "text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
+                  "inline-flex min-h-10 items-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
                   UI_MOTION.interactive,
                 )}
               >
@@ -143,7 +143,7 @@ export function NeedsYouStream({
               <button
                 type="button"
                 className={cn(
-                  "text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
+                  "inline-flex min-h-10 items-center px-1 text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
                   UI_MOTION.interactive,
                 )}
                 onClick={() => setShowCleared((v) => !v)}
@@ -157,7 +157,7 @@ export function NeedsYouStream({
               <button
                 type="button"
                 className={cn(
-                  "text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
+                  "inline-flex min-h-10 items-center px-1 text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
                   UI_MOTION.interactive,
                 )}
                 onClick={clearAllVisible}
@@ -169,7 +169,7 @@ export function NeedsYouStream({
               <button
                 type="button"
                 className={cn(
-                  "text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
+                  "inline-flex min-h-10 items-center px-1 text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
                   UI_MOTION.interactive,
                 )}
                 onClick={restoreAllCleared}
@@ -234,7 +234,7 @@ export function NeedsYouStream({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon"
                     className={cn(
                       "nx-dashboard-stream-dismiss mt-0.5 shrink-0",
                       UI_MOTION.interactive,

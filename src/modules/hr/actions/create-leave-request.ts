@@ -1,5 +1,6 @@
 "use server";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -25,6 +26,7 @@ import {
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
+import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -55,7 +57,7 @@ function parseDate(value: string): Date | null {
 }
 
 function buildRequestNumber(sequence: number): string {
-  const stamp = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const stamp = todayIsoDate().replaceAll("-", "");
 
   return `LR-${stamp}-${String(sequence).padStart(4, "0")}`;
 }
@@ -282,14 +284,24 @@ export async function createLeaveRequest(
     attachmentEntry instanceof File && attachmentEntry.size > 0
       ? attachmentEntry
       : null;
+  const physicalDocumentReceived =
+    formData.get("physicalDocumentReceived") === "on" ||
+    formData.get("physicalDocumentReceived") === "true";
+  const physicalDocumentNote = nullableText(formData, "physicalDocumentNote");
 
-  if (!historicalRecord && validated.requiresDocument && !attachmentFile) {
+  if (
+    !historicalRecord &&
+    validated.requiresDocument &&
+    !attachmentFile &&
+    !physicalDocumentReceived
+  ) {
     return {
       status: "error",
       message:
-        "This leave type requires a supporting document for the requested duration.",
+        "This leave type requires supporting documentation for the requested duration. Upload a file or confirm that a physical document has been received.",
       fieldErrors: {
-        attachment: "Upload a supporting document.",
+        attachment:
+          "Upload a supporting document, or mark that a physical document was received.",
       },
     };
   }
@@ -456,6 +468,7 @@ export async function createLeaveRequest(
 
       const requestNumber = buildRequestNumber(sequence);
 
+      // vacationSliceQuantity requires prisma generate after the schema lands.
       const created = await transaction.leaveRequest.create({
         data: {
           organizationId: targetEmployee.organizationId,
@@ -467,10 +480,19 @@ export async function createLeaveRequest(
           startDate: startDate!,
           endDate: endDate!,
           requestedQuantity: validated.requestedQuantity,
+          // Persisted at create so later approve/reject/cancel do not re-read year rows.
+          vacationSliceQuantity: validated.vacationSliceQuantity,
           reason,
           employeeComment,
           status: initialStatus,
           submittedAt: new Date(),
+          ...(physicalDocumentReceived
+            ? {
+                physicalDocumentReceivedAt: new Date(),
+                physicalDocumentReceivedByUserId: actorUser.id,
+                physicalDocumentNote,
+              }
+            : {}),
           pipelineSnapshot: pipelineSnapshot
             ? (pipelineSnapshot as unknown as Prisma.InputJsonValue)
             : undefined,
@@ -505,6 +527,8 @@ export async function createLeaveRequest(
                 },
               }
             : {}),
+        } as Parameters<typeof transaction.leaveRequest.create>[0]["data"] & {
+          vacationSliceQuantity?: Prisma.Decimal | null;
         },
         include: {
           leaveType: {
@@ -608,6 +632,26 @@ export async function createLeaveRequest(
               : `Reserved leave for request ${requestNumber}.`,
             createdByUserId: actorUser.id,
           },
+        });
+      }
+
+      // Same movement on vacation for vacationSliceQuantity only (slice of vacation).
+      if (validated.vacationSliceQuantity != null) {
+        await applyVacationSliceBalanceMovement({
+          transaction,
+          movement: historicalRecord ? "takeDirect" : "reserve",
+          vacationSliceQuantity: validated.vacationSliceQuantity,
+          vacationLeaveBalanceId: validated.vacationLeaveBalanceId,
+          employeeId: targetEmployee.id,
+          contractId: validated.contractId,
+          organizationId: targetEmployee.organizationId,
+          leaveRequestId: created.id,
+          requestNumber,
+          actorUserId: actorUser.id,
+          effectiveDate: startDate!,
+          description: historicalRecord
+            ? `Historical vacation slice taken for personal leave request ${requestNumber}.`
+            : `Reserved vacation slice for personal leave request ${requestNumber}.`,
         });
       }
 

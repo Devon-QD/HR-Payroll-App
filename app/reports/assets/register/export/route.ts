@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { getAssetRegisterReport } from "@/src/modules/reports/data/get-asset-reports";
 import { requireReportAccess } from "@/src/modules/reports/data/require-reports-access";
 import { respondWithReportExport } from "@/src/modules/reports/lib/export-response";
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     employeeId: params.get("employeeId") ?? undefined,
   });
 
-  const date = new Date().toISOString().slice(0, 10);
+  const date = todayIsoDate();
   return respondWithReportExport({
     request,
     table: buildAssetRegisterExportTable(data),

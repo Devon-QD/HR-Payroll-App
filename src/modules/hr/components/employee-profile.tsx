@@ -737,10 +737,10 @@ export function EmployeeProfile({
                   <tr>
                     <th className="px-3 py-2.5 font-medium">Leave type</th>
                     <th className="px-3 py-2.5 text-right font-medium">
-                      Entitlement
+                      Year entitlement
                     </th>
                     <th className="px-3 py-2.5 text-right font-medium">
-                      Available
+                      Available this year
                     </th>
                     <th className="px-3 py-2.5 font-medium">Cycle ends</th>
                   </tr>
@@ -755,6 +755,12 @@ export function EmployeeProfile({
                         <span className="ml-2 text-xs text-muted-foreground">
                           {balance.leaveTypeCode}
                         </span>
+                        {balance.rolledOverFromPriorYears ? (
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            +{formatLeaveQuantity(balance.rolledOverFromPriorYears)}{" "}
+                            rolled over
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums">
                         {formatLeaveQuantity(balance.entitlement)}

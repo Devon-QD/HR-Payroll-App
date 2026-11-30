@@ -335,6 +335,7 @@ export type UserWhereInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepListRelationFilter
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentListRelationFilter
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestListRelationFilter
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentListRelationFilter
@@ -407,6 +408,9 @@ export type UserWhereInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryListRelationFilter
+  sessions?: Prisma.UserSessionListRelationFilter
+  authTokens?: Prisma.UserAuthTokenListRelationFilter
+  issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -439,6 +443,7 @@ export type UserOrderByWithRelationInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepOrderByRelationAggregateInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementOrderByRelationAggregateInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentOrderByRelationAggregateInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestOrderByRelationAggregateInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceOrderByRelationAggregateInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceOrderByRelationAggregateInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentOrderByRelationAggregateInput
@@ -511,6 +516,9 @@ export type UserOrderByWithRelationInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryOrderByRelationAggregateInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryOrderByRelationAggregateInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryOrderByRelationAggregateInput
+  sessions?: Prisma.UserSessionOrderByRelationAggregateInput
+  authTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
+  issuedAuthTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -546,6 +554,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   leaveApprovalSteps?: Prisma.LeaveApprovalStepListRelationFilter
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementListRelationFilter
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentListRelationFilter
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestListRelationFilter
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceListRelationFilter
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentListRelationFilter
@@ -618,6 +627,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryListRelationFilter
+  sessions?: Prisma.UserSessionListRelationFilter
+  authTokens?: Prisma.UserAuthTokenListRelationFilter
+  issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
 }, "id" | "email" | "employeeId">
 
 export type UserOrderByWithAggregationInput = {
@@ -698,6 +710,7 @@ export type UserCreateInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -770,6 +783,9 @@ export type UserCreateInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -801,6 +817,7 @@ export type UserUncheckedCreateInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -872,6 +889,9 @@ export type UserUncheckedCreateInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -902,6 +922,7 @@ export type UserUpdateInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -974,6 +995,9 @@ export type UserUpdateInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1005,6 +1029,7 @@ export type UserUncheckedUpdateInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1076,6 +1101,9 @@ export type UserUncheckedUpdateInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1278,6 +1306,50 @@ export type EnumUserAccountStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserAccountStatus
 }
 
+export type UserCreateNestedOneWithoutSessionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
+  upsert?: Prisma.UserUpsertWithoutSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutAuthTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutIssuedAuthTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedCreateWithoutIssuedAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIssuedAuthTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuthTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthTokensInput
+  upsert?: Prisma.UserUpsertWithoutAuthTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuthTokensInput, Prisma.UserUpdateWithoutAuthTokensInput>, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+}
+
+export type UserUpdateOneWithoutIssuedAuthTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedCreateWithoutIssuedAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIssuedAuthTokensInput
+  upsert?: Prisma.UserUpsertWithoutIssuedAuthTokensInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIssuedAuthTokensInput, Prisma.UserUpdateWithoutIssuedAuthTokensInput>, Prisma.UserUncheckedUpdateWithoutIssuedAuthTokensInput>
+}
+
 export type UserCreateNestedOneWithoutRolesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRolesInput
@@ -1352,6 +1424,12 @@ export type UserCreateNestedOneWithoutCreatedLeaveRequestsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneWithoutFinalLeaveDecisionsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutFinalLeaveDecisionsInput, Prisma.UserUncheckedCreateWithoutFinalLeaveDecisionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutFinalLeaveDecisionsInput
@@ -1370,6 +1448,16 @@ export type UserUpdateOneWithoutCreatedLeaveRequestsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedLeaveRequestsInput, Prisma.UserUpdateWithoutCreatedLeaveRequestsInput>, Prisma.UserUncheckedUpdateWithoutCreatedLeaveRequestsInput>
+}
+
+export type UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput
+  upsert?: Prisma.UserUpsertWithoutPhysicalLeaveDocumentsReceivedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput>, Prisma.UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput>
 }
 
 export type UserCreateNestedOneWithoutLeaveApprovalStepsInput = {
@@ -2621,6 +2709,7 @@ export type UserCreateWithoutOrganizationInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -2693,6 +2782,9 @@ export type UserCreateWithoutOrganizationInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -2723,6 +2815,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -2794,6 +2887,9 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -2846,7 +2942,7 @@ export type UserScalarWhereInput = {
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
 }
 
-export type UserCreateWithoutRolesInput = {
+export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
   firstName: string
@@ -2864,6 +2960,7 @@ export type UserCreateWithoutRolesInput = {
   updatedAt?: Date | string
   archivedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
@@ -2873,6 +2970,7 @@ export type UserCreateWithoutRolesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -2945,9 +3043,11 @@ export type UserCreateWithoutRolesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserUncheckedCreateWithoutRolesInput = {
+export type UserUncheckedCreateWithoutSessionsInput = {
   id?: string
   organizationId: string
   email: string
@@ -2966,6 +3066,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   updatedAt?: Date | string
   archivedAt?: Date | string | null
   employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
@@ -2975,6 +3076,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3046,25 +3148,27 @@ export type UserUncheckedCreateWithoutRolesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserCreateOrConnectWithoutRolesInput = {
+export type UserCreateOrConnectWithoutSessionsInput = {
   where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
 }
 
-export type UserUpsertWithoutRolesInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutRolesInput, Prisma.UserUncheckedUpdateWithoutRolesInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput>
+export type UserUpsertWithoutSessionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSessionsInput, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
   where?: Prisma.UserWhereInput
 }
 
-export type UserUpdateToOneWithWhereWithoutRolesInput = {
+export type UserUpdateToOneWithWhereWithoutSessionsInput = {
   where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutRolesInput, Prisma.UserUncheckedUpdateWithoutRolesInput>
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSessionsInput, Prisma.UserUncheckedUpdateWithoutSessionsInput>
 }
 
-export type UserUpdateWithoutRolesInput = {
+export type UserUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3082,6 +3186,7 @@ export type UserUpdateWithoutRolesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
@@ -3091,6 +3196,7 @@ export type UserUpdateWithoutRolesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3163,9 +3269,11 @@ export type UserUpdateWithoutRolesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
-export type UserUncheckedUpdateWithoutRolesInput = {
+export type UserUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3184,6 +3292,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
@@ -3193,6 +3302,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -3264,9 +3374,11 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
-export type UserCreateWithoutEmployeeInput = {
+export type UserCreateWithoutAuthTokensInput = {
   id?: string
   email: string
   firstName: string
@@ -3294,6 +3406,7 @@ export type UserCreateWithoutEmployeeInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -3325,6 +3438,7 @@ export type UserCreateWithoutEmployeeInput = {
   closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
   observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
   reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
   createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
   updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
   verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
@@ -3365,9 +3479,11 @@ export type UserCreateWithoutEmployeeInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserUncheckedCreateWithoutEmployeeInput = {
+export type UserUncheckedCreateWithoutAuthTokensInput = {
   id?: string
   organizationId: string
   email: string
@@ -3385,6 +3501,7 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   archivedAt?: Date | string | null
+  employeeId?: string | null
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
@@ -3395,6 +3512,7 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3466,6 +3584,1316 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutAuthTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+}
+
+export type UserCreateWithoutIssuedAuthTokensInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutIssuedAuthTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedCreateWithoutIssuedAuthTokensInput>
+}
+
+export type UserUpsertWithoutAuthTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuthTokensInput, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuthTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuthTokensInput, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+}
+
+export type UserUpdateWithoutAuthTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuthTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUpsertWithoutIssuedAuthTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedUpdateWithoutIssuedAuthTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedCreateWithoutIssuedAuthTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutIssuedAuthTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutIssuedAuthTokensInput, Prisma.UserUncheckedUpdateWithoutIssuedAuthTokensInput>
+}
+
+export type UserUpdateWithoutIssuedAuthTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRolesInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutRolesInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutRolesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput>
+}
+
+export type UserUpsertWithoutRolesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRolesInput, Prisma.UserUncheckedUpdateWithoutRolesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRolesInput, Prisma.UserUncheckedCreateWithoutRolesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRolesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRolesInput, Prisma.UserUncheckedUpdateWithoutRolesInput>
+}
+
+export type UserUpdateWithoutRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutEmployeeInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutEmployeeInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -3512,6 +4940,7 @@ export type UserUpdateWithoutEmployeeInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -3583,6 +5012,9 @@ export type UserUpdateWithoutEmployeeInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -3613,6 +5045,7 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -3684,6 +5117,9 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedLeaveTransactionsInput = {
@@ -3713,6 +5149,7 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -3785,6 +5222,9 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
@@ -3815,6 +5255,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -3886,6 +5327,9 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveTransactionsInput = {
@@ -3931,6 +5375,7 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -4003,6 +5448,9 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
@@ -4033,6 +5481,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -4104,6 +5553,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutFinalLeaveDecisionsInput = {
@@ -4133,6 +5585,7 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -4205,6 +5658,9 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
@@ -4235,6 +5691,7 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -4306,6 +5763,9 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutFinalLeaveDecisionsInput = {
@@ -4336,6 +5796,222 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
   createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedLeaveRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutCreatedLeaveRequestsInput>
+}
+
+export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
   finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
@@ -4412,9 +6088,12 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
+export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   id?: string
   organizationId: string
   email: string
@@ -4438,6 +6117,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
   createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
@@ -4513,11 +6193,14 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserCreateOrConnectWithoutCreatedLeaveRequestsInput = {
+export type UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput = {
   where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLeaveRequestsInput, Prisma.UserUncheckedCreateWithoutCreatedLeaveRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput>
 }
 
 export type UserUpsertWithoutFinalLeaveDecisionsInput = {
@@ -4558,6 +6241,7 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -4630,6 +6314,9 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
@@ -4660,6 +6347,7 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -4731,6 +6419,9 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedLeaveRequestsInput = {
@@ -4767,6 +6458,228 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
   createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUpsertWithoutPhysicalLeaveDocumentsReceivedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPhysicalLeaveDocumentsReceivedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput, Prisma.UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput>
+}
+
+export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
   finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
@@ -4843,9 +6756,12 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
-export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
+export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4869,6 +6785,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
   supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
   createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
@@ -4944,6 +6861,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutLeaveApprovalStepsInput = {
@@ -4973,6 +6893,7 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -5045,6 +6966,9 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -5075,6 +6999,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -5146,6 +7071,9 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -5191,6 +7119,7 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5263,6 +7192,9 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -5293,6 +7225,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5364,6 +7297,9 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutLeaveAcknowledgementsInput = {
@@ -5393,6 +7329,7 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -5465,6 +7402,9 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
@@ -5495,6 +7435,7 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -5566,6 +7507,9 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutLeaveAcknowledgementsInput = {
@@ -5611,6 +7555,7 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -5683,6 +7628,9 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
@@ -5713,6 +7661,7 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -5784,6 +7733,9 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -5813,6 +7765,7 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -5885,6 +7838,9 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -5915,6 +7871,7 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -5986,6 +7943,9 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedLeaveAttachmentsInput = {
@@ -6031,6 +7991,7 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -6103,6 +8064,9 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
@@ -6133,6 +8097,7 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -6204,6 +8169,9 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutIssuedCorrespondencesInput = {
@@ -6234,6 +8202,7 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -6305,6 +8274,9 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
@@ -6336,6 +8308,7 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -6406,6 +8379,9 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCorrespondencesInput = {
@@ -6441,6 +8417,7 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -6512,6 +8489,9 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
@@ -6543,6 +8523,7 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -6613,6 +8594,9 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedCorrespondencesInput = {
@@ -6659,6 +8643,7 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -6730,6 +8715,9 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
@@ -6761,6 +8749,7 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -6831,6 +8820,9 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedCorrespondencesInput = {
@@ -6872,6 +8864,7 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -6943,6 +8936,9 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
@@ -6974,6 +8970,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -7044,6 +9041,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -7074,6 +9074,7 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7145,6 +9146,9 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -7176,6 +9180,7 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7246,6 +9251,9 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -7292,6 +9300,7 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -7363,6 +9372,9 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -7394,6 +9406,7 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -7464,6 +9477,9 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutRequestedFileUpdatesInput = {
@@ -7494,6 +9510,7 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7565,6 +9582,9 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
@@ -7596,6 +9616,7 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7666,6 +9687,9 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequestedFileUpdatesInput = {
@@ -7701,6 +9725,7 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -7772,6 +9797,9 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
@@ -7803,6 +9831,7 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -7873,6 +9902,9 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutResolvedFileUpdatesInput = {
@@ -7919,6 +9951,7 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -7990,6 +10023,9 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
@@ -8021,6 +10057,7 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8091,6 +10128,9 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutResolvedFileUpdatesInput = {
@@ -8132,6 +10172,7 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -8203,6 +10244,9 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
@@ -8234,6 +10278,7 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -8304,6 +10349,9 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -8334,6 +10382,7 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -8405,6 +10454,9 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -8436,6 +10488,7 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
@@ -8506,6 +10559,9 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -8552,6 +10608,7 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -8623,6 +10680,9 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -8654,6 +10714,7 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
@@ -8724,6 +10785,9 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -8754,6 +10818,7 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -8825,6 +10890,9 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -8856,6 +10924,7 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -8926,6 +10995,9 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReviewedCorrespondenceResponsesInput = {
@@ -8972,6 +11044,7 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9043,6 +11116,9 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
@@ -9074,6 +11150,7 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9144,6 +11221,9 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSupervisedAppraisalsInput = {
@@ -9173,6 +11253,7 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9245,6 +11326,9 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
@@ -9275,6 +11359,7 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -9346,6 +11431,9 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSupervisedAppraisalsInput = {
@@ -9391,6 +11479,7 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9463,6 +11552,9 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
@@ -9493,6 +11585,7 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9564,6 +11657,9 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutApprovedEmploymentContractsInput = {
@@ -9594,6 +11690,7 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -9665,6 +11762,9 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
@@ -9696,6 +11796,7 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -9766,6 +11867,9 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedEmploymentContractsInput = {
@@ -9812,6 +11916,7 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -9883,6 +11988,9 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
@@ -9914,6 +12022,7 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -9984,6 +12093,9 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutContractApprovalStepsInput = {
@@ -10014,6 +12126,7 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10085,6 +12198,9 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
@@ -10116,6 +12232,7 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -10186,6 +12303,9 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutContractApprovalStepsInput = {
@@ -10232,6 +12352,7 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -10303,6 +12424,9 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
@@ -10334,6 +12458,7 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -10404,6 +12529,9 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutUploadedStoredFilesInput = {
@@ -10434,6 +12562,7 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10505,6 +12634,9 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
@@ -10536,6 +12668,7 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -10606,6 +12739,9 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedStoredFilesInput = {
@@ -10652,6 +12788,7 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -10723,6 +12860,9 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
@@ -10754,6 +12894,7 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -10824,6 +12965,9 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutOpenedOnboardingCasesInput = {
@@ -10854,6 +12998,7 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -10925,6 +13070,9 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
@@ -10956,6 +13104,7 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -11026,6 +13175,9 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOnboardingCasesInput = {
@@ -11061,6 +13213,7 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -11132,6 +13285,9 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
@@ -11163,6 +13319,7 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -11233,6 +13390,9 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOnboardingCasesInput = {
@@ -11279,6 +13439,7 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11350,6 +13511,9 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
@@ -11381,6 +13545,7 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11451,6 +13616,9 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutOwnedOnboardingCasesInput = {
@@ -11492,6 +13660,7 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -11563,6 +13732,9 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
@@ -11594,6 +13766,7 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -11664,6 +13837,9 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignedOnboardingTasksInput = {
@@ -11694,6 +13870,7 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -11765,6 +13942,9 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
@@ -11796,6 +13976,7 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -11866,6 +14047,9 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOnboardingTasksInput = {
@@ -11901,6 +14085,7 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -11972,6 +14157,9 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
@@ -12003,6 +14191,7 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -12073,6 +14262,9 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOnboardingTasksInput = {
@@ -12119,6 +14311,7 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -12190,6 +14383,9 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
@@ -12221,6 +14417,7 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -12291,6 +14488,9 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCompletedOnboardingTasksInput = {
@@ -12332,6 +14532,7 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -12403,6 +14604,9 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
@@ -12434,6 +14638,7 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -12504,6 +14709,9 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutOpenedOffboardingCasesInput = {
@@ -12534,6 +14742,7 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -12605,6 +14814,9 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
@@ -12636,6 +14848,7 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -12706,6 +14919,9 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOffboardingCasesInput = {
@@ -12741,6 +14957,7 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -12812,6 +15029,9 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
@@ -12843,6 +15063,7 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -12913,6 +15134,9 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOffboardingCasesInput = {
@@ -12959,6 +15183,7 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -13030,6 +15255,9 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
@@ -13061,6 +15289,7 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -13131,6 +15360,9 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutOwnedOffboardingCasesInput = {
@@ -13172,6 +15404,7 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -13243,6 +15476,9 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
@@ -13274,6 +15510,7 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -13344,6 +15581,9 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignedOffboardingTasksInput = {
@@ -13374,6 +15614,7 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -13445,6 +15686,9 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
@@ -13476,6 +15720,7 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -13546,6 +15791,9 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOffboardingTasksInput = {
@@ -13581,6 +15829,7 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -13652,6 +15901,9 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
@@ -13683,6 +15935,7 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -13753,6 +16006,9 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOffboardingTasksInput = {
@@ -13799,6 +16055,7 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -13870,6 +16127,9 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
@@ -13901,6 +16161,7 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -13971,6 +16232,9 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCompletedOffboardingTasksInput = {
@@ -14012,6 +16276,7 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -14083,6 +16348,9 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
@@ -14114,6 +16382,7 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -14184,6 +16453,9 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -14214,6 +16486,7 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -14285,6 +16558,9 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -14316,6 +16592,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -14386,6 +16663,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -14421,6 +16701,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -14492,6 +16773,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -14523,6 +16807,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -14593,6 +16878,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -14639,6 +16927,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -14710,6 +16999,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -14741,6 +17033,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -14811,6 +17104,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -14852,6 +17148,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -14923,6 +17220,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -14954,6 +17254,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -15024,6 +17325,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15054,6 +17358,7 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -15125,6 +17430,9 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15156,6 +17464,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -15226,6 +17535,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15261,6 +17573,7 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -15332,6 +17645,9 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15363,6 +17679,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -15433,6 +17750,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15468,6 +17788,7 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -15539,6 +17860,9 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15570,6 +17894,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -15640,6 +17965,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15686,6 +18014,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -15757,6 +18086,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15788,6 +18120,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -15858,6 +18191,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -15899,6 +18235,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -15970,6 +18307,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -16001,6 +18341,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -16071,6 +18412,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -16112,6 +18456,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -16183,6 +18528,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -16214,6 +18562,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -16284,6 +18633,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16314,6 +18666,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -16385,6 +18738,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16416,6 +18772,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -16486,6 +18843,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16521,6 +18881,7 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -16592,6 +18953,9 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16623,6 +18987,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -16693,6 +19058,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16728,6 +19096,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -16799,6 +19168,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16830,6 +19202,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -16900,6 +19273,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -16946,6 +19322,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -17017,6 +19394,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -17048,6 +19428,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -17118,6 +19499,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -17159,6 +19543,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -17230,6 +19615,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -17261,6 +19649,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -17331,6 +19720,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -17372,6 +19764,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -17443,6 +19836,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -17474,6 +19870,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -17544,6 +19941,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -17574,6 +19974,7 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -17645,6 +20046,9 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -17676,6 +20080,7 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -17746,6 +20151,9 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -17792,6 +20200,7 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -17863,6 +20272,9 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -17894,6 +20306,7 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -17964,6 +20377,9 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -17994,6 +20410,7 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -18065,6 +20482,9 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18096,6 +20516,7 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -18166,6 +20587,9 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18201,6 +20625,7 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -18272,6 +20697,9 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18303,6 +20731,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -18373,6 +20802,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18419,6 +20851,7 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -18490,6 +20923,9 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18521,6 +20957,7 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -18591,6 +21028,9 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18632,6 +21072,7 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -18703,6 +21144,9 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -18734,6 +21178,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -18804,6 +21249,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -18834,6 +21282,7 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -18905,6 +21354,9 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -18936,6 +21388,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -19006,6 +21459,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19041,6 +21497,7 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -19112,6 +21569,9 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19143,6 +21603,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -19213,6 +21674,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19259,6 +21723,7 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -19330,6 +21795,9 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19361,6 +21829,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -19431,6 +21900,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19472,6 +21944,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -19543,6 +22016,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -19574,6 +22050,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -19644,6 +22121,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -19674,6 +22154,7 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -19745,6 +22226,9 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -19776,6 +22260,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -19846,6 +22331,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -19881,6 +22369,7 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -19952,6 +22441,9 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -19983,6 +22475,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -20053,6 +22546,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -20099,6 +22595,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -20170,6 +22667,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -20201,6 +22701,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -20271,6 +22772,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -20312,6 +22816,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -20383,6 +22888,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -20414,6 +22922,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -20484,6 +22993,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -20514,6 +23026,7 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -20585,6 +23098,9 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -20616,6 +23132,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -20686,6 +23203,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -20721,6 +23241,7 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -20792,6 +23313,9 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -20823,6 +23347,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -20893,6 +23418,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -20939,6 +23467,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -21010,6 +23539,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -21041,6 +23573,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -21111,6 +23644,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -21152,6 +23688,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -21223,6 +23760,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -21254,6 +23794,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -21324,6 +23865,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -21354,6 +23898,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -21425,6 +23970,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -21456,6 +24004,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -21526,6 +24075,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -21561,6 +24113,7 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -21632,6 +24185,9 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -21663,6 +24219,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -21733,6 +24290,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -21779,6 +24339,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -21850,6 +24411,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -21881,6 +24445,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -21951,6 +24516,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -21992,6 +24560,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -22063,6 +24632,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -22094,6 +24666,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -22164,6 +24737,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -22194,6 +24770,7 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -22265,6 +24842,9 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -22296,6 +24876,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -22366,6 +24947,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -22412,6 +24996,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -22483,6 +25068,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -22514,6 +25102,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -22584,6 +25173,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -22614,6 +25206,7 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -22685,6 +25278,9 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -22716,6 +25312,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -22786,6 +25383,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -22821,6 +25421,7 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -22892,6 +25493,9 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -22923,6 +25527,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -22993,6 +25598,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayrollPaymentsInput = {
@@ -23039,6 +25647,7 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -23110,6 +25719,9 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -23141,6 +25753,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -23211,6 +25824,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserPayrollPaymentsInput = {
@@ -23252,6 +25868,7 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -23323,6 +25940,9 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -23354,6 +25974,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -23424,6 +26045,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -23454,6 +26078,7 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -23525,6 +26150,9 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -23556,6 +26184,7 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -23626,6 +26255,9 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -23672,6 +26304,7 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -23743,6 +26376,9 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -23774,6 +26410,7 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -23844,6 +26481,9 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -23874,6 +26514,7 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -23945,6 +26586,9 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -23976,6 +26620,7 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -24046,6 +26691,9 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -24081,6 +26729,7 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -24152,6 +26801,9 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -24183,6 +26835,7 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -24253,6 +26906,9 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -24288,6 +26944,7 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -24359,6 +27016,9 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -24390,6 +27050,7 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -24460,6 +27121,9 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -24495,6 +27159,7 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -24566,6 +27231,9 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -24597,6 +27265,7 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -24667,6 +27336,9 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -24713,6 +27385,7 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -24784,6 +27457,9 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -24815,6 +27491,7 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -24885,6 +27562,9 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -24926,6 +27606,7 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -24997,6 +27678,9 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -25028,6 +27712,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -25098,6 +27783,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -25139,6 +27827,7 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -25210,6 +27899,9 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -25241,6 +27933,7 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -25311,6 +28004,9 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -25352,6 +28048,7 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -25423,6 +28120,9 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -25454,6 +28154,7 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -25524,6 +28225,9 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -25554,6 +28258,7 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -25625,6 +28330,9 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -25656,6 +28364,7 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -25726,6 +28435,9 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserNisClassZRatesInput = {
@@ -25761,6 +28473,7 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -25832,6 +28545,9 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -25863,6 +28579,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -25933,6 +28650,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserNisClassZRatesInput = {
@@ -25979,6 +28699,7 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -26050,6 +28771,9 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
@@ -26081,6 +28805,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -26151,6 +28876,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserNisClassZRatesInput = {
@@ -26192,6 +28920,7 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -26263,6 +28992,9 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -26294,6 +29026,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -26364,6 +29097,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -26394,6 +29130,7 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -26465,6 +29202,9 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -26496,6 +29236,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -26566,6 +29307,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -26612,6 +29356,7 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -26683,6 +29428,9 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -26714,6 +29462,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -26784,6 +29533,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutApprovedGratuitySettlementsInput = {
@@ -26814,6 +29566,7 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -26885,6 +29638,9 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
@@ -26916,6 +29672,7 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -26986,6 +29743,9 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedGratuitySettlementsInput = {
@@ -27021,6 +29781,7 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -27092,6 +29853,9 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
@@ -27123,6 +29887,7 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -27193,6 +29958,9 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVoidedGratuitySettlementsInput = {
@@ -27228,6 +29996,7 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -27299,6 +30068,9 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -27330,6 +30102,7 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -27400,6 +30173,9 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRemittedGratuityTaxSettlementsInput = {
@@ -27446,6 +30222,7 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -27517,6 +30294,9 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
@@ -27548,6 +30328,7 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -27618,6 +30399,9 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutVoidedGratuitySettlementsInput = {
@@ -27659,6 +30443,7 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -27730,6 +30515,9 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
@@ -27761,6 +30549,7 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -27831,6 +30620,9 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutRemittedGratuityTaxSettlementsInput = {
@@ -27872,6 +30664,7 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -27943,6 +30736,9 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -27974,6 +30770,7 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -28044,6 +30841,9 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPostedGratuityAccrualsInput = {
@@ -28074,6 +30874,7 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -28145,6 +30946,9 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
@@ -28176,6 +30980,7 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -28246,6 +31051,9 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPostedGratuityAccrualsInput = {
@@ -28292,6 +31100,7 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -28363,6 +31172,9 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
@@ -28394,6 +31206,7 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -28464,6 +31277,9 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -28494,6 +31310,7 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -28565,6 +31382,9 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -28596,6 +31416,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -28666,6 +31487,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollPeriodsInput = {
@@ -28712,6 +31536,7 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -28783,6 +31608,9 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
@@ -28814,6 +31642,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -28884,6 +31713,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -28914,6 +31746,7 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -28985,6 +31818,9 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -29016,6 +31852,7 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -29086,6 +31923,9 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -29121,6 +31961,7 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -29192,6 +32033,9 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -29223,6 +32067,7 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -29293,6 +32138,9 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -29339,6 +32187,7 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -29410,6 +32259,9 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -29441,6 +32293,7 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -29511,6 +32364,9 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -29552,6 +32408,7 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -29623,6 +32480,9 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -29654,6 +32514,7 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -29724,6 +32585,9 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutApprovedByPayRunsInput = {
@@ -29754,6 +32618,7 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -29825,6 +32690,9 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
@@ -29856,6 +32724,7 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -29926,6 +32795,9 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByPayRunsInput = {
@@ -29961,6 +32833,7 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -30032,6 +32905,9 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
@@ -30063,6 +32939,7 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -30133,6 +33010,9 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPostedByPayRunsInput = {
@@ -30168,6 +33048,7 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -30239,6 +33120,9 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
@@ -30270,6 +33154,7 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -30340,6 +33225,9 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayRunsInput = {
@@ -30386,6 +33274,7 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -30457,6 +33346,9 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
@@ -30488,6 +33380,7 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -30558,6 +33451,9 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutPostedByPayRunsInput = {
@@ -30599,6 +33495,7 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -30670,6 +33567,9 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
@@ -30701,6 +33601,7 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -30771,6 +33672,9 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedByPayRunsInput = {
@@ -30812,6 +33716,7 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -30883,6 +33788,9 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
@@ -30914,6 +33822,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -30984,6 +33893,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutExcludedByUserPayslipsInput = {
@@ -31014,6 +33926,7 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -31085,6 +33998,9 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
@@ -31116,6 +34032,7 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -31186,6 +34103,9 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutExcludedByUserPayslipsInput = {
@@ -31221,6 +34141,7 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -31292,6 +34213,9 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
@@ -31323,6 +34247,7 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -31393,6 +34318,9 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByPayslipsInput = {
@@ -31439,6 +34367,7 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -31510,6 +34439,9 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
@@ -31541,6 +34473,7 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -31611,6 +34544,9 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutReleasedByPayslipsInput = {
@@ -31652,6 +34588,7 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -31723,6 +34660,9 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
@@ -31754,6 +34694,7 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -31824,6 +34765,9 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -31854,6 +34798,7 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -31925,6 +34870,9 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -31956,6 +34904,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -32026,6 +34975,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollLineItemsInput = {
@@ -32072,6 +35024,7 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -32143,6 +35096,9 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
@@ -32174,6 +35130,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -32244,6 +35201,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -32274,6 +35234,7 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -32345,6 +35306,9 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -32376,6 +35340,7 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -32446,6 +35411,9 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPayrollRecurringItemsInput = {
@@ -32492,6 +35460,7 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -32563,6 +35532,9 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
@@ -32594,6 +35566,7 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -32664,6 +35637,9 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -32693,6 +35669,7 @@ export type UserCreateWithoutNotificationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -32765,6 +35742,9 @@ export type UserCreateWithoutNotificationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -32795,6 +35775,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -32866,6 +35847,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -32911,6 +35895,7 @@ export type UserUpdateWithoutNotificationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -32983,6 +35968,9 @@ export type UserUpdateWithoutNotificationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -33013,6 +36001,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -33084,6 +36073,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -33114,6 +36106,7 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -33185,6 +36178,9 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -33216,6 +36212,7 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -33286,6 +36283,9 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRecipientUserEmailDeliverysInput = {
@@ -33332,6 +36332,7 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -33403,6 +36404,9 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
@@ -33434,6 +36438,7 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -33504,6 +36509,9 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -33533,6 +36541,7 @@ export type UserCreateWithoutAuditEventsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -33605,6 +36614,9 @@ export type UserCreateWithoutAuditEventsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -33635,6 +36647,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -33706,6 +36719,9 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -33751,6 +36767,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -33823,6 +36840,9 @@ export type UserUpdateWithoutAuditEventsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -33853,6 +36873,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -33924,6 +36945,9 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignedAssetAssignmentsInput = {
@@ -33954,6 +36978,7 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -34025,6 +37050,9 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
@@ -34056,6 +37084,7 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -34126,6 +37155,9 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedAssetAssignmentsInput = {
@@ -34161,6 +37193,7 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -34232,6 +37265,9 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -34263,6 +37299,7 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -34333,6 +37370,9 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedAssetAssignmentsInput = {
@@ -34379,6 +37419,7 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -34450,6 +37491,9 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
@@ -34481,6 +37525,7 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -34551,6 +37596,9 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedAssetAssignmentsInput = {
@@ -34592,6 +37640,7 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -34663,6 +37712,9 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -34694,6 +37746,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -34764,6 +37817,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutReportedAssetEssReportsInput = {
@@ -34794,6 +37850,7 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -34865,6 +37922,9 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
@@ -34896,6 +37956,7 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -34966,6 +38027,9 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReportedAssetEssReportsInput = {
@@ -35012,6 +38076,7 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -35083,6 +38148,9 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
@@ -35114,6 +38182,7 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -35184,6 +38253,9 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutUploadedAssetDocumentsInput = {
@@ -35214,6 +38286,7 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -35285,6 +38358,9 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
@@ -35316,6 +38392,7 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -35386,6 +38463,9 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadedAssetDocumentsInput = {
@@ -35432,6 +38512,7 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -35503,6 +38584,9 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
@@ -35534,6 +38618,7 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -35604,6 +38689,9 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -35634,6 +38722,7 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -35705,6 +38794,9 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -35736,6 +38828,7 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -35806,6 +38899,9 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssetVerificationCampaignsInput = {
@@ -35841,6 +38937,7 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -35912,6 +39009,9 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
@@ -35943,6 +39043,7 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -36013,6 +39114,9 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutClosedAssetVerificationCampaignsInput = {
@@ -36059,6 +39163,7 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -36130,6 +39235,9 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -36161,6 +39269,7 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -36231,6 +39340,9 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutClosedAssetVerificationCampaignsInput = {
@@ -36272,6 +39384,7 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -36343,6 +39456,9 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
@@ -36374,6 +39490,7 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -36444,6 +39561,9 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutObservedAssetVerificationLinesInput = {
@@ -36474,6 +39594,7 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -36545,6 +39666,9 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
@@ -36576,6 +39700,7 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -36646,6 +39771,9 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutObservedAssetVerificationLinesInput = {
@@ -36681,6 +39809,7 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
@@ -36752,6 +39881,9 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
@@ -36783,6 +39915,7 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -36853,6 +39986,9 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReconciledAssetVerificationLinesInput = {
@@ -36899,6 +40035,7 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -36970,6 +40107,9 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
@@ -37001,6 +40141,7 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -37071,6 +40212,9 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutReconciledAssetVerificationLinesInput = {
@@ -37112,6 +40256,7 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -37183,6 +40328,9 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
@@ -37214,6 +40362,7 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -37284,6 +40433,9 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -37333,6 +40485,7 @@ export type UserUpdateWithoutOrganizationInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
@@ -37405,6 +40558,9 @@ export type UserUpdateWithoutOrganizationInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -37435,6 +40591,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
   uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
   issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
   acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
   uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -37506,6 +40663,9 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -37544,6 +40704,7 @@ export type UserCountOutputType = {
   leaveApprovalSteps: number
   leaveAcknowledgements: number
   uploadedLeaveAttachments: number
+  physicalLeaveDocumentsReceived: number
   issuedCorrespondences: number
   acknowledgedCorrespondences: number
   uploadedCorrespondenceAttachments: number
@@ -37615,6 +40776,9 @@ export type UserCountOutputType = {
   preparedStatutoryRemittanceLedgerEntries: number
   paidFiledStatutoryRemittanceLedgerEntries: number
   recipientUserEmailDeliverys: number
+  sessions: number
+  authTokens: number
+  issuedAuthTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -37628,6 +40792,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   leaveApprovalSteps?: boolean | UserCountOutputTypeCountLeaveApprovalStepsArgs
   leaveAcknowledgements?: boolean | UserCountOutputTypeCountLeaveAcknowledgementsArgs
   uploadedLeaveAttachments?: boolean | UserCountOutputTypeCountUploadedLeaveAttachmentsArgs
+  physicalLeaveDocumentsReceived?: boolean | UserCountOutputTypeCountPhysicalLeaveDocumentsReceivedArgs
   issuedCorrespondences?: boolean | UserCountOutputTypeCountIssuedCorrespondencesArgs
   acknowledgedCorrespondences?: boolean | UserCountOutputTypeCountAcknowledgedCorrespondencesArgs
   uploadedCorrespondenceAttachments?: boolean | UserCountOutputTypeCountUploadedCorrespondenceAttachmentsArgs
@@ -37699,6 +40864,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   preparedStatutoryRemittanceLedgerEntries?: boolean | UserCountOutputTypeCountPreparedStatutoryRemittanceLedgerEntriesArgs
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | UserCountOutputTypeCountPaidFiledStatutoryRemittanceLedgerEntriesArgs
   recipientUserEmailDeliverys?: boolean | UserCountOutputTypeCountRecipientUserEmailDeliverysArgs
+  sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  authTokens?: boolean | UserCountOutputTypeCountAuthTokensArgs
+  issuedAuthTokens?: boolean | UserCountOutputTypeCountIssuedAuthTokensArgs
 }
 
 /**
@@ -37779,6 +40947,13 @@ export type UserCountOutputTypeCountLeaveAcknowledgementsArgs<ExtArgs extends ru
  */
 export type UserCountOutputTypeCountUploadedLeaveAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveAttachmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPhysicalLeaveDocumentsReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveRequestWhereInput
 }
 
 /**
@@ -38278,6 +41453,27 @@ export type UserCountOutputTypeCountRecipientUserEmailDeliverysArgs<ExtArgs exte
   where?: Prisma.EmailDeliveryWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserAuthTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountIssuedAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserAuthTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -38309,6 +41505,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   leaveApprovalSteps?: boolean | Prisma.User$leaveApprovalStepsArgs<ExtArgs>
   leaveAcknowledgements?: boolean | Prisma.User$leaveAcknowledgementsArgs<ExtArgs>
   uploadedLeaveAttachments?: boolean | Prisma.User$uploadedLeaveAttachmentsArgs<ExtArgs>
+  physicalLeaveDocumentsReceived?: boolean | Prisma.User$physicalLeaveDocumentsReceivedArgs<ExtArgs>
   issuedCorrespondences?: boolean | Prisma.User$issuedCorrespondencesArgs<ExtArgs>
   acknowledgedCorrespondences?: boolean | Prisma.User$acknowledgedCorrespondencesArgs<ExtArgs>
   uploadedCorrespondenceAttachments?: boolean | Prisma.User$uploadedCorrespondenceAttachmentsArgs<ExtArgs>
@@ -38381,6 +41578,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   preparedStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$preparedStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   recipientUserEmailDeliverys?: boolean | Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>
+  sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
+  issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -38464,6 +41664,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   leaveApprovalSteps?: boolean | Prisma.User$leaveApprovalStepsArgs<ExtArgs>
   leaveAcknowledgements?: boolean | Prisma.User$leaveAcknowledgementsArgs<ExtArgs>
   uploadedLeaveAttachments?: boolean | Prisma.User$uploadedLeaveAttachmentsArgs<ExtArgs>
+  physicalLeaveDocumentsReceived?: boolean | Prisma.User$physicalLeaveDocumentsReceivedArgs<ExtArgs>
   issuedCorrespondences?: boolean | Prisma.User$issuedCorrespondencesArgs<ExtArgs>
   acknowledgedCorrespondences?: boolean | Prisma.User$acknowledgedCorrespondencesArgs<ExtArgs>
   uploadedCorrespondenceAttachments?: boolean | Prisma.User$uploadedCorrespondenceAttachmentsArgs<ExtArgs>
@@ -38536,6 +41737,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   preparedStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$preparedStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   recipientUserEmailDeliverys?: boolean | Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>
+  sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
+  issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -38561,6 +41765,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     leaveApprovalSteps: Prisma.$LeaveApprovalStepPayload<ExtArgs>[]
     leaveAcknowledgements: Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>[]
     uploadedLeaveAttachments: Prisma.$LeaveAttachmentPayload<ExtArgs>[]
+    physicalLeaveDocumentsReceived: Prisma.$LeaveRequestPayload<ExtArgs>[]
     issuedCorrespondences: Prisma.$EmployeeCorrespondencePayload<ExtArgs>[]
     acknowledgedCorrespondences: Prisma.$EmployeeCorrespondencePayload<ExtArgs>[]
     uploadedCorrespondenceAttachments: Prisma.$EmployeeCorrespondenceAttachmentPayload<ExtArgs>[]
@@ -38633,6 +41838,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     preparedStatutoryRemittanceLedgerEntries: Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>[]
     paidFiledStatutoryRemittanceLedgerEntries: Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>[]
     recipientUserEmailDeliverys: Prisma.$EmailDeliveryPayload<ExtArgs>[]
+    sessions: Prisma.$UserSessionPayload<ExtArgs>[]
+    authTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
+    issuedAuthTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -39058,6 +42266,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   leaveApprovalSteps<T extends Prisma.User$leaveApprovalStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaveApprovalStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveApprovalStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveAcknowledgements<T extends Prisma.User$leaveAcknowledgementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaveAcknowledgementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestAcknowledgementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedLeaveAttachments<T extends Prisma.User$uploadedLeaveAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedLeaveAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  physicalLeaveDocumentsReceived<T extends Prisma.User$physicalLeaveDocumentsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$physicalLeaveDocumentsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   issuedCorrespondences<T extends Prisma.User$issuedCorrespondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$issuedCorrespondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   acknowledgedCorrespondences<T extends Prisma.User$acknowledgedCorrespondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$acknowledgedCorrespondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedCorrespondenceAttachments<T extends Prisma.User$uploadedCorrespondenceAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedCorrespondenceAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCorrespondenceAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -39130,6 +42339,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   preparedStatutoryRemittanceLedgerEntries<T extends Prisma.User$preparedStatutoryRemittanceLedgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$preparedStatutoryRemittanceLedgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paidFiledStatutoryRemittanceLedgerEntries<T extends Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipientUserEmailDeliverys<T extends Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authTokens<T extends Prisma.User$authTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedAuthTokens<T extends Prisma.User$issuedAuthTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$issuedAuthTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -39815,6 +43027,30 @@ export type User$uploadedLeaveAttachmentsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.LeaveAttachmentScalarFieldEnum | Prisma.LeaveAttachmentScalarFieldEnum[]
+}
+
+/**
+ * User.physicalLeaveDocumentsReceived
+ */
+export type User$physicalLeaveDocumentsReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveRequest
+   */
+  select?: Prisma.LeaveRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveRequest
+   */
+  omit?: Prisma.LeaveRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveRequestInclude<ExtArgs> | null
+  where?: Prisma.LeaveRequestWhereInput
+  orderBy?: Prisma.LeaveRequestOrderByWithRelationInput | Prisma.LeaveRequestOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
 }
 
 /**
@@ -41538,6 +44774,78 @@ export type User$recipientUserEmailDeliverysArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.EmailDeliveryScalarFieldEnum | Prisma.EmailDeliveryScalarFieldEnum[]
+}
+
+/**
+ * User.sessions
+ */
+export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserSession
+   */
+  select?: Prisma.UserSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserSession
+   */
+  omit?: Prisma.UserSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSessionInclude<ExtArgs> | null
+  where?: Prisma.UserSessionWhereInput
+  orderBy?: Prisma.UserSessionOrderByWithRelationInput | Prisma.UserSessionOrderByWithRelationInput[]
+  cursor?: Prisma.UserSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserSessionScalarFieldEnum | Prisma.UserSessionScalarFieldEnum[]
+}
+
+/**
+ * User.authTokens
+ */
+export type User$authTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserAuthToken
+   */
+  select?: Prisma.UserAuthTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserAuthToken
+   */
+  omit?: Prisma.UserAuthTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserAuthTokenInclude<ExtArgs> | null
+  where?: Prisma.UserAuthTokenWhereInput
+  orderBy?: Prisma.UserAuthTokenOrderByWithRelationInput | Prisma.UserAuthTokenOrderByWithRelationInput[]
+  cursor?: Prisma.UserAuthTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserAuthTokenScalarFieldEnum | Prisma.UserAuthTokenScalarFieldEnum[]
+}
+
+/**
+ * User.issuedAuthTokens
+ */
+export type User$issuedAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserAuthToken
+   */
+  select?: Prisma.UserAuthTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserAuthToken
+   */
+  omit?: Prisma.UserAuthTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserAuthTokenInclude<ExtArgs> | null
+  where?: Prisma.UserAuthTokenWhereInput
+  orderBy?: Prisma.UserAuthTokenOrderByWithRelationInput | Prisma.UserAuthTokenOrderByWithRelationInput[]
+  cursor?: Prisma.UserAuthTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserAuthTokenScalarFieldEnum | Prisma.UserAuthTokenScalarFieldEnum[]
 }
 
 /**

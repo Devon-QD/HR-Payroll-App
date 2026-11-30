@@ -383,13 +383,9 @@ async function seedDomainSettings(): Promise<void> {
                 label: "Immediate supervisor",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
-              },
-              {
                 assigneeKind: "CAPABILITY",
                 capabilityCode: "leave.manage",
-                label: "Leave managers",
+                label: "HR verification",
               },
             ],
           },
@@ -398,11 +394,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
@@ -411,11 +408,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
@@ -424,11 +422,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
@@ -683,7 +682,7 @@ async function seedAdministrator(): Promise<void> {
       status: UserAccountStatus.ACTIVE,
       isActive: true,
       emailVerifiedAt: new Date(),
-      passwordHash,
+      // Never reset an existing administrator's password on re-seed.
     },
     create: {
       id: administratorUserId,
@@ -695,6 +694,8 @@ async function seedAdministrator(): Promise<void> {
       isActive: true,
       emailVerifiedAt: new Date(),
       passwordHash,
+      // Well-known bootstrap password: must be changed at first sign-in.
+      mustChangePassword: true,
     },
   });
 
@@ -794,7 +795,7 @@ async function main(): Promise<void> {
 
   console.log("Q-NXUS platform foundation seeded successfully.");
   console.log("Initial administrator: admin@q-nxus.local");
-  console.log("Initial administrator password: ChangeMe123!");
+  console.log("Initial administrator password (new installs only, must be changed at first sign-in): ChangeMe123!");
 }
 
 main()

@@ -1,12 +1,16 @@
 import {
+  EmailPriority,
   RoleAssignmentStatus,
   UserAccountStatus,
+  UserAuthTokenPurpose,
   UserRoleSource,
   type Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { buildEmployeeUserEmail } from "@/src/modules/auth/lib/employee-login-email";
-import { hashPassword } from "@/src/modules/auth/lib/password";
+import { issueAuthToken } from "@/src/modules/auth/services/auth-tokens";
+import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
+import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import { planPositionRoleSync } from "@/src/modules/auth/lib/position-role-sync";
 import { canSyncPositionRoleCode } from "@/src/modules/auth/lib/position-system-roles";
 
@@ -14,9 +18,6 @@ export {
   buildEmployeeUserEmail,
   normalizeLoginEmail,
 } from "@/src/modules/auth/lib/employee-login-email";
-
-const DEFAULT_EMPLOYEE_PASSWORD =
-  process.env.DEFAULT_EMPLOYEE_PASSWORD ?? "ChangeMe123!";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -171,6 +172,22 @@ export async function syncEmployeeUserLoginEmail(
     },
   });
 
+  // Sign-in identity changed: end existing sessions and tell the old address,
+  // so a changed email can't quietly be used to take the account over.
+  await revokeAllUserSessions(userId, "account_status_changed", { db });
+  await queueEmail({
+    templateKey: "auth.login_email_changed",
+    moduleKey: "auth",
+    relatedType: "User",
+    relatedId: userId,
+    recipientEmail: currentUser.email,
+    subject: "Your sign-in email was changed",
+    textBody: `The sign-in email for your account was changed to ${email}. If you did not expect this, contact HR or your system administrator immediately.`,
+    priority: EmailPriority.HIGH,
+  }).catch((error: unknown) => {
+    console.error("Login email change notice failed:", error);
+  });
+
   return {
     email,
     updated: true,
@@ -234,54 +251,41 @@ export async function provisionEmployeeUser(
     },
   });
 
-  if (existingEmail?.employeeId && existingEmail.employeeId !== employeeId) {
-    throw new Error(
-      `Cannot create a user account because ${email} is already linked to another employee.`,
+  // Never adopt an existing account here. Linking an unlinked user (e.g. an
+  // administrator) to a new employee would let whoever creates the employee
+  // take that account over. Linking existing users is an Access-admin task.
+  if (existingEmail) {
+    throw new EmployeeLoginEmailConflictError(
+      existingEmail.employeeId && existingEmail.employeeId !== employeeId
+        ? `Cannot create a user account because ${email} is already linked to another employee.`
+        : `Cannot create a user account because ${email} already belongs to an existing user. Use a different personal email, or link the existing user from Administration → Access.`,
     );
   }
 
-  const passwordHash = hashPassword(DEFAULT_EMPLOYEE_PASSWORD);
+  // No password: the employee chooses one through a single-use invite link.
+  const user = await db.user.create({
+    data: {
+      organizationId: employee.organizationId,
+      email,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      passwordHash: null,
+      mustChangePassword: false,
+      status: UserAccountStatus.INVITED,
+      isActive: true,
+      employeeId: employee.id,
+    },
+    select: {
+      id: true,
+      email: true,
+    },
+  });
 
-  const user =
-    existingEmail && !existingEmail.employeeId
-      ? await db.user.update({
-          where: {
-            id: existingEmail.id,
-          },
-          data: {
-            employeeId: employee.id,
-            firstName: employee.firstName,
-            lastName: employee.lastName,
-            passwordHash,
-            mustChangePassword: true,
-            status: UserAccountStatus.ACTIVE,
-            isActive: true,
-            failedLoginAttempts: 0,
-            lockedUntil: null,
-          },
-          select: {
-            id: true,
-            email: true,
-          },
-        })
-      : await db.user.create({
-          data: {
-            organizationId: employee.organizationId,
-            email,
-            firstName: employee.firstName,
-            lastName: employee.lastName,
-            passwordHash,
-            mustChangePassword: true,
-            status: UserAccountStatus.ACTIVE,
-            isActive: true,
-            emailVerifiedAt: new Date(),
-            employeeId: employee.id,
-          },
-          select: {
-            id: true,
-            email: true,
-          },
-        });
+  const invite = await issueAuthToken({
+    userId: user.id,
+    purpose: UserAuthTokenPurpose.INVITE,
+    db,
+  });
 
   // Create grants only self-service EMPLOYEE. Elevated roles (HR, payroll, leave
   // approver, position systemRoleCode) are assigned later via Access admin or
@@ -290,8 +294,10 @@ export async function provisionEmployeeUser(
 
   return {
     userId: user.id,
-    created: !existingEmail,
+    created: true,
     email: user.email,
+    firstName: employee.firstName,
+    inviteToken: invite.rawToken,
   };
 }
 

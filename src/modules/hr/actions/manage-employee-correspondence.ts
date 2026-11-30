@@ -1,5 +1,6 @@
 "use server";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -642,7 +643,7 @@ export async function supersedeEmployeeCorrespondence(
   }
 
   const metadata = await getAuditRequestMetadata(formData);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
 
   const draft = await prisma.$transaction(async (transaction) => {
     const created = await transaction.employeeCorrespondence.create({
@@ -1045,7 +1046,7 @@ export async function issueAssumptionOfDutyFromOffer(
     birNumber: offer.employee.birNumber,
   });
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
   const title = template
     ? applyCorrespondenceMergeFields(template.defaultTitle, mergeContext)
     : "Assumption of Duty";

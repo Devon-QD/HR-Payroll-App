@@ -205,9 +205,9 @@ export function isEmployeeDirectoryListing(
 export async function getEmployees(
   filters: EmployeeDirectoryFilters,
 ): Promise<EmployeeDirectoryData> {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   const { sort, order } = parseEmployeeDirectorySort(filters);
@@ -383,10 +383,10 @@ export async function searchEmployeeDirectoryLive(
     return [];
   }
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   if (!organization) {
     return [];

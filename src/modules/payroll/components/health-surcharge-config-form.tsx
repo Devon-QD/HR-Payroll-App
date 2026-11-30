@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { Copy, HeartPulse, Plus, Save } from "lucide-react";
@@ -96,7 +97,7 @@ export function HealthSurchargeConfigForm({
                 type="date"
                 defaultValue={
                   sourceId
-                    ? new Date().toISOString().slice(0, 10)
+                    ? todayIsoDate()
                     : (config?.effectiveFrom ?? "")
                 }
                 required

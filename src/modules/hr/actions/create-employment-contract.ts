@@ -35,12 +35,22 @@ import { findOrCreatePositionJobDescriptionStub } from "@/src/modules/hr/lib/fin
 import { hydrateStubJobDescriptions } from "@/src/modules/hr/lib/hydrate-stub-job-descriptions";
 import { resolveCompleteJobDescription } from "@/src/modules/hr/lib/resolve-complete-job-description";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
-import { activateEmploymentContractInTransaction } from "@/src/modules/hr/services/activate-employment-contract";
+import {
+  activateEmploymentContractInTransaction,
+  applyContractAssignment,
+} from "@/src/modules/hr/services/activate-employment-contract";
 import {
   AssignEmployeeError,
   syncAssignedEmployeeAccessRoles,
 } from "@/src/modules/hr/services/assign-employee-to-position";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
+import { upsertContractLeaveYears } from "@/src/modules/hr/services/upsert-contract-leave-years";
+import { summedEntitlementFromYearRows } from "@/src/modules/hr/lib/contract-leave-years";
+import {
+  parseContractLeaveYearRowsFromForm,
+  parseLeaveMilestoneFields,
+} from "@/src/modules/hr/lib/parse-contract-leave-year-form";
+import type { LeaveEntitlementOverride } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { CurrentSeatMismatchError } from "@/src/modules/hr/lib/current-seat";
 import { revalidatePathsAfterContractActivate } from "@/src/modules/hr/lib/revalidate-after-contract-activate";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
@@ -280,6 +290,31 @@ export async function createEmploymentContract(
     "sickLeaveDays",
     "sick leave",
   );
+  const leaveYearRows = parseContractLeaveYearRowsFromForm(
+    formData,
+    fieldErrors,
+  );
+  const milestones = parseLeaveMilestoneFields(formData, fieldErrors);
+  const yearSums = summedEntitlementFromYearRows(leaveYearRows);
+  const yearEntitlementOverrides: LeaveEntitlementOverride[] = [];
+  if (yearSums.vacation != null) {
+    yearEntitlementOverrides.push({
+      leaveTypeCode: "VAC",
+      entitlementDays: yearSums.vacation,
+    });
+  }
+  if (yearSums.sick != null) {
+    yearEntitlementOverrides.push({
+      leaveTypeCode: "SICK",
+      entitlementDays: yearSums.sick,
+    });
+  }
+  if (yearSums.personal != null) {
+    yearEntitlementOverrides.push({
+      leaveTypeCode: "PERSONAL",
+      entitlementDays: yearSums.personal,
+    });
+  }
 
   if (allowances === null) {
     fieldErrors.allowances = "The allowance information could not be read.";
@@ -334,11 +369,8 @@ export async function createEmploymentContract(
     fieldErrors.startDate = "Enter a valid start date.";
   }
 
-  if (!endDate) {
-    fieldErrors.endDate =
-      "Enter a contract end date. Leave balances and gratuity estimates require an end date.";
-  }
-
+  // End date is optional for employees (open-ended contracts). Non-employee
+  // payees still require an engagement end — checked after employee load.
   if (endDate && startDate && endDate < startDate) {
     fieldErrors.endDate = "The end date cannot be before the start date.";
   }
@@ -431,6 +463,7 @@ export async function createEmploymentContract(
         take: 1,
         select: {
           id: true,
+          positionId: true,
           startDate: true,
           position: {
             select: {
@@ -854,7 +887,7 @@ export async function createEmploymentContract(
             contractType: contractTypeValue as EmploymentContractType,
             changeType: changeTypeValue as ContractChangeType,
             startDate: startDate!,
-            endDate: endDate!,
+            endDate: endDate,
             jobTitle: jobTitle!,
             baseSalary: baseSalary!,
             currency,
@@ -880,6 +913,10 @@ export async function createEmploymentContract(
                 : null,
             vacationLeaveDaysOverride: vacationLeaveDays,
             sickLeaveDaysOverride: sickLeaveDays,
+            leaveMilestoneCompletedYears:
+              milestones.leaveMilestoneCompletedYears,
+            leaveMilestoneAdditionalDays:
+              milestones.leaveMilestoneAdditionalDays,
           };
 
           let updated;
@@ -1063,16 +1100,60 @@ export async function createEmploymentContract(
             },
           });
 
+          await upsertContractLeaveYears(
+            transaction,
+            updated.id,
+            leaveYearRows,
+          );
+
           // Keep leave ledgers aligned with leave overrides / period changes.
           // Activate-only paths previously skipped rebuild when balances already
           // existed, so in-place edits left profile leave showing stale days.
+          // Open-ended contracts skip balance generation (no end date).
           if (finalStatus === "ACTIVE" && endDate) {
             await createContractLeaveBalances(
               updated.id,
               actor.actor.userId,
-              undefined,
+              yearEntitlementOverrides.length > 0
+                ? { entitlementOverrides: yearEntitlementOverrides }
+                : undefined,
               transaction,
             );
+          }
+
+          // Live current contracts own the org seat — realign assignment cache
+          // when in-place edits change position (chart follows contract).
+          if (
+            isInPlaceEdit &&
+            finalStatus === "ACTIVE" &&
+            updated.isCurrent
+          ) {
+            const seatMoved = await applyContractAssignment(transaction, {
+              employeeId,
+              organizationId: employee.organizationId,
+              actorUserId: actor.actor.userId,
+              audit: metadata,
+              // Seat write may follow other employee updates in this request.
+              employeeUpdatedAt: null,
+              contract: {
+                positionId: updated.positionId,
+                departmentId: updated.departmentId,
+                jobDescriptionId: updated.jobDescriptionId,
+                changeType: updated.changeType,
+                startDate: updated.startDate,
+              },
+              employee: {
+                positionId: employee.positionId,
+                departmentId: employee.departmentId,
+                assignments: employee.assignments.map((assignment) => ({
+                  id: assignment.id,
+                  positionId: assignment.positionId,
+                })),
+              },
+            });
+            if (seatMoved) {
+              needsSync = true;
+            }
           }
 
           return {
@@ -1196,7 +1277,7 @@ export async function createEmploymentContract(
             changeType: changeTypeValue as ContractChangeType,
             status: "DRAFT",
             startDate: startDate!,
-            endDate: endDate!,
+            endDate: endDate,
             jobTitle: jobTitle!,
             baseSalary: baseSalary!,
             currency,
@@ -1223,8 +1304,14 @@ export async function createEmploymentContract(
                 : null,
             vacationLeaveDaysOverride: vacationLeaveDays,
             sickLeaveDaysOverride: sickLeaveDays,
+            leaveMilestoneCompletedYears:
+              milestones.leaveMilestoneCompletedYears,
+            leaveMilestoneAdditionalDays:
+              milestones.leaveMilestoneAdditionalDays,
           },
         });
+
+        await upsertContractLeaveYears(transaction, created.id, leaveYearRows);
 
         for (const allowance of allowances ?? []) {
           let categoryId = allowance.categoryId;
@@ -1321,6 +1408,21 @@ export async function createEmploymentContract(
               transaction,
             );
             finalStatus = activation.historical ? "EXPIRED" : "ACTIVE";
+
+            // Activate builds balances from whole-contract overrides. When year
+            // rows supply VAC/SICK/PERSONAL sums, re-apply those for this contract.
+            if (
+              finalStatus === "ACTIVE" &&
+              endDate &&
+              yearEntitlementOverrides.length > 0
+            ) {
+              await createContractLeaveBalances(
+                created.id,
+                actor.actor.userId,
+                { entitlementOverrides: yearEntitlementOverrides },
+                transaction,
+              );
+            }
 
             await transaction.auditEvent.create({
               data: {

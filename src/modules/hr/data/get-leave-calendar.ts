@@ -1,13 +1,17 @@
 import { prisma } from "@/lib/prisma";
+import { formatDisplayDate } from "@/src/lib/format";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { isIsoDateInContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
+import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
   type CalendarViewMode,
   isoDay,
   resolveCalendarWindow,
 } from "@/src/modules/hr/lib/leave-calendar-grid";
+import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
 
@@ -425,30 +429,56 @@ export type LeaveApproverBalanceContext = {
   availableAfterReject: string;
   requestedQuantity: string;
   unitLabel: string;
+  /** True when figures are scoped to the contract year of the leave dates. */
+  scopedToContractYear: boolean;
+  yearIndex: number | null;
+  yearPeriodLabel: string | null;
+  /** This year’s configured grant (vacation includes additional). */
+  yearEntitlement: string | null;
+  /** Vacation only: unused from earlier years of this contract. */
+  rolledOverFromPriorYears: string | null;
 };
 
 export async function getLeaveApproverBalanceContext(input: {
   leaveBalanceId: string | null;
-  requestedQuantity: string;
+  employeeId: string;
+  contractId: string;
+  leaveTypeCategory: string;
   leaveTypeName: string;
   leaveTypeCode: string;
+  /** ISO date of the leave start — selects the contract year. */
+  startDate: string;
+  requestedQuantity: string;
 }): Promise<LeaveApproverBalanceContext | null> {
   if (!input.leaveBalanceId) return null;
 
-  const balance = await prisma.employeeLeaveBalance.findUnique({
-    where: { id: input.leaveBalanceId },
-    select: {
-      availableBalance: true,
-      leaveType: { select: { unit: true, name: true, code: true } },
-    },
-  });
-  if (!balance) return null;
+  const [balance, leaveYears, usage] = await Promise.all([
+    prisma.employeeLeaveBalance.findUnique({
+      where: { id: input.leaveBalanceId },
+      select: {
+        availableBalance: true,
+        leaveType: {
+          select: { unit: true, name: true, code: true, category: true },
+        },
+      },
+    }),
+    prisma.employmentContractLeaveYear.findMany({
+      where: { contractId: input.contractId },
+      orderBy: { yearIndex: "asc" },
+      select: {
+        yearIndex: true,
+        periodStart: true,
+        periodEnd: true,
+        vacationDays: true,
+        personalDays: true,
+        additionalVacationDays: true,
+        sickDays: true,
+      },
+    }),
+    getEmployeeLeaveYearUsage(input.employeeId, input.contractId),
+  ]);
 
-  const available = Number(balance.availableBalance.toString());
-  const qty = Number(input.requestedQuantity);
-  const afterReject = Number.isFinite(available) && Number.isFinite(qty)
-    ? available + qty
-    : available;
+  if (!balance) return null;
 
   const format = (value: number) =>
     new Intl.NumberFormat("en-TT", {
@@ -456,13 +486,83 @@ export async function getLeaveApproverBalanceContext(input: {
       maximumFractionDigits: 2,
     }).format(value);
 
+  const qty = Number(input.requestedQuantity);
+  const category = balance.leaveType.category || input.leaveTypeCategory;
+  const code = balance.leaveType.code || input.leaveTypeCode;
+  const startIso = input.startDate.slice(0, 10);
+
+  const yearRows = leaveYears.map((year) => ({
+    yearIndex: year.yearIndex,
+    periodStart: year.periodStart.toISOString().slice(0, 10),
+    periodEnd: year.periodEnd?.toISOString().slice(0, 10) ?? null,
+    vacationDays: year.vacationDays?.toString() ?? null,
+    personalDays: year.personalDays?.toString() ?? null,
+    additionalVacationDays: year.additionalVacationDays?.toString() ?? null,
+    sickDays: year.sickDays?.toString() ?? null,
+  }));
+
+  const matchedYear = yearRows.find((year) =>
+    isIsoDateInContractLeaveYearPeriod(
+      startIso,
+      year.periodStart,
+      year.periodEnd,
+    ),
+  );
+
+  let available = Number(balance.availableBalance.toString());
+  let scopedToContractYear = false;
+  let yearIndex: number | null = null;
+  let yearPeriodLabel: string | null = null;
+  let yearEntitlement: string | null = null;
+  let rolledOverFromPriorYears: string | null = null;
+
+  if (matchedYear) {
+    const yearDisplay = computeContractYearLeaveDisplay({
+      leaveTypeCategory: category,
+      leaveTypeCode: code,
+      leaveYears: yearRows,
+      currentYearIndex: matchedYear.yearIndex,
+      usage,
+    });
+
+    if (
+      !yearDisplay.usedWholeContractBalanceFallback &&
+      yearDisplay.remainingInYear != null
+    ) {
+      available = yearDisplay.remainingInYear;
+      scopedToContractYear = true;
+      yearIndex = matchedYear.yearIndex;
+      yearPeriodLabel = `${formatDisplayDate(matchedYear.periodStart)}${
+        matchedYear.periodEnd
+          ? ` – ${formatDisplayDate(matchedYear.periodEnd)}`
+          : " – open-ended"
+      }`;
+      yearEntitlement =
+        yearDisplay.yearGrant != null ? format(yearDisplay.yearGrant) : null;
+      rolledOverFromPriorYears =
+        yearDisplay.rolledOverFromPriorYears > 0
+          ? format(yearDisplay.rolledOverFromPriorYears)
+          : null;
+    }
+  }
+
+  const afterReject =
+    Number.isFinite(available) && Number.isFinite(qty)
+      ? available + qty
+      : available;
+
   return {
     leaveTypeName: balance.leaveType.name || input.leaveTypeName,
-    leaveTypeCode: balance.leaveType.code || input.leaveTypeCode,
+    leaveTypeCode: code,
     availableBalance: format(available),
     availableAfterApprove: format(available),
     availableAfterReject: format(afterReject),
     requestedQuantity: format(qty),
     unitLabel: balance.leaveType.unit === "HOURS" ? "hours" : "days",
+    scopedToContractYear,
+    yearIndex,
+    yearPeriodLabel,
+    yearEntitlement,
+    rolledOverFromPriorYears,
   };
 }

@@ -1,9 +1,12 @@
 import { LeaveRequestStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isCurrentContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
+import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import {
   isLeavePeriodStarted,
   splitLeaveTakenForDisplay,
 } from "@/src/modules/hr/lib/leave-balance-math";
+import { resolveYearScopedBalanceAmounts } from "@/src/modules/hr/lib/contract-year-leave-display";
 import {
   getVacationForfeitureWarningForEmployee,
   type VacationForfeitureWarning,
@@ -30,7 +33,7 @@ export type SelfServiceSupervisorSummary = {
 export type SelfServiceLeaveBalanceSummary = {
   leaveTypeName: string;
   leaveTypeCode: string;
-  /** Contract entitlement for the current cycle. */
+  /** Contract-year entitlement when year rows exist; else ledger entitlement. */
   entitlement: string;
   availableBalance: string;
   reserved: string;
@@ -39,6 +42,8 @@ export type SelfServiceLeaveBalanceSummary = {
   /** Approved leave that has started or completed. */
   taken: string;
   cycleEnd: string;
+  yearScoped?: boolean;
+  rolledOverFromPriorYears?: string | null;
 };
 
 export type SelfServiceVacationForfeitureWarning = VacationForfeitureWarning;
@@ -59,6 +64,7 @@ export async function getSelfServiceProfileExtras(
     leaveBalances,
     approvedRequests,
     vacationForfeitureWarning,
+    currentContract,
   ] = await Promise.all([
     resolveEmployeeSupervisor(employeeId),
     prisma.employeeLeaveBalance.findMany({
@@ -88,6 +94,7 @@ export async function getSelfServiceProfileExtras(
           select: {
             code: true,
             name: true,
+            category: true,
           },
         },
       },
@@ -106,7 +113,46 @@ export async function getSelfServiceProfileExtras(
       },
     }),
     getVacationForfeitureWarningForEmployee(employeeId),
+    prisma.employmentContract.findFirst({
+      where: {
+        employeeId,
+        ...liveEmploymentContractWhere,
+      },
+      select: {
+        id: true,
+        leaveYears: {
+          orderBy: { yearIndex: "asc" },
+          select: {
+            yearIndex: true,
+            periodStart: true,
+            periodEnd: true,
+            vacationDays: true,
+            personalDays: true,
+            additionalVacationDays: true,
+            sickDays: true,
+          },
+        },
+      },
+    }),
   ]);
+
+  const yearUsage = currentContract
+    ? await getEmployeeLeaveYearUsage(employeeId, currentContract.id)
+    : [];
+
+  const leaveYears = (currentContract?.leaveYears ?? []).map((year) => ({
+    yearIndex: year.yearIndex,
+    periodStart: year.periodStart.toISOString().slice(0, 10),
+    periodEnd: year.periodEnd?.toISOString().slice(0, 10) ?? null,
+    vacationDays: year.vacationDays?.toString() ?? null,
+    personalDays: year.personalDays?.toString() ?? null,
+    additionalVacationDays: year.additionalVacationDays?.toString() ?? null,
+    sickDays: year.sickDays?.toString() ?? null,
+  }));
+  const currentYear =
+    leaveYears.find((year) =>
+      isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
+    ) ?? null;
 
   const approvedNotYetStartedByBalanceId = new Map<string, number>();
   const approvedNotYetStartedByLeaveTypeId = new Map<string, number>();
@@ -148,16 +194,31 @@ export async function getSelfServiceProfileExtras(
         balance.taken.toString(),
         String(approvedNotYetStarted),
       );
+      const yearScoped = resolveYearScopedBalanceAmounts({
+        leaveTypeCategory: balance.leaveType.category,
+        leaveTypeCode: balance.leaveType.code,
+        leaveYears,
+        currentYearIndex: currentYear?.yearIndex ?? null,
+        usage: yearUsage,
+        ledger: {
+          entitlement: balance.entitlement.toString(),
+          reserved: balance.reserved.toString(),
+          taken: split.taken,
+          availableBalance: balance.availableBalance.toString(),
+        },
+      });
 
       return {
         leaveTypeName: balance.leaveType.name,
         leaveTypeCode: balance.leaveType.code,
-        entitlement: balance.entitlement.toString(),
-        availableBalance: balance.availableBalance.toString(),
-        reserved: balance.reserved.toString(),
-        approved: split.approved,
-        taken: split.taken,
+        entitlement: yearScoped.entitlement,
+        availableBalance: yearScoped.availableBalance,
+        reserved: yearScoped.reserved,
+        approved: yearScoped.yearScoped ? yearScoped.reserved : split.approved,
+        taken: yearScoped.taken,
         cycleEnd: balance.cycleEnd.toISOString().slice(0, 10),
+        yearScoped: yearScoped.yearScoped,
+        rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
       };
     }),
     vacationForfeitureWarning,

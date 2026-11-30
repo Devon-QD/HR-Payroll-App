@@ -1,5 +1,9 @@
 import type { BankingDataSource, Prisma } from "@/generated/prisma/client";
-import { encryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
+import {
+  encryptAccountNumber,
+  isEncryptedAccountNumber,
+  isMaskedAccountDisplay,
+} from "@/src/modules/payroll/lib/bank-account-crypto";
 import {
   accountNumberLastFour,
   maskBankAccountForAudit,
@@ -126,6 +130,11 @@ export async function replaceEmployeeBankSetup(
     return { error: validation.error };
   }
 
+  const existingAccounts = await tx.employeeBankAccount.findMany({
+    where: { employeeId: input.employeeId, isActive: true },
+    select: { accountNumber: true, accountNumberLastFour: true },
+  });
+
   const supersededIds = await deactivateEmployeeBankSetup(tx, {
     employeeId: input.employeeId,
     changeReason: input.changeReason ?? "Replaced by updated payment instructions",
@@ -142,8 +151,23 @@ export async function replaceEmployeeBankSetup(
 
   for (const [index, account] of accounts.entries()) {
     const isPrimary = index === primaryIndex;
-    const encryptedNumber =
-      encryptAccountNumber(account.accountNumber) ?? account.accountNumber;
+    let numberToStore = account.accountNumber;
+    if (isMaskedAccountDisplay(numberToStore)) {
+      const lastFour = numberToStore.replace(/\D/g, "").slice(-4);
+      const previous = existingAccounts.find(
+        (row) => row.accountNumberLastFour === lastFour,
+      );
+      if (!previous) {
+        return {
+          error:
+            "Re-enter the full account number. The saved number could not be kept.",
+        };
+      }
+      numberToStore = previous.accountNumber;
+    }
+    const encryptedNumber = isEncryptedAccountNumber(numberToStore)
+      ? numberToStore
+      : (encryptAccountNumber(numberToStore) ?? numberToStore);
     const verificationStatus =
       account.verificationStatus ??
       (account.isVerified ? "VERIFIED" : "NOT_REQUIRED");

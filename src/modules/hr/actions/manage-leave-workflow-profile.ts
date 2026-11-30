@@ -398,6 +398,120 @@ export async function assignEmployeeLeaveWorkflowProfile(
 }
 
 /**
+ * Set or clear a position’s default leave workflow profile.
+ * Employees without a personal override inherit this (else org pipelines).
+ */
+export async function assignPositionLeaveWorkflowProfile(
+  _previousState: LeaveWorkflowProfileFormState,
+  formData: FormData,
+): Promise<LeaveWorkflowProfileFormState> {
+  const actor = await requireActor("people.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  let organizationId: string | null = null;
+  try {
+    const user = await requireCurrentUser();
+    organizationId = user.employee?.organizationId ?? user.organizationId;
+  } catch (error) {
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "An active user account is required.",
+    };
+  }
+
+  if (!organizationId) {
+    return {
+      status: "error",
+      message: "No organization is associated with this session.",
+    };
+  }
+
+  const positionId = textValue(formData, "positionId");
+  const profileIdRaw = textValue(formData, "leaveWorkflowProfileId");
+  const profileId = profileIdRaw.length > 0 ? profileIdRaw : null;
+
+  if (!positionId) {
+    return { status: "error", message: "Missing position id." };
+  }
+
+  const position = await prisma.position.findFirst({
+    where: {
+      id: positionId,
+      department: { organizationId },
+    },
+    select: {
+      id: true,
+      title: true,
+      defaultLeaveWorkflowProfileId: true,
+    },
+  });
+
+  if (!position) {
+    return { status: "error", message: "Position not found." };
+  }
+
+  if (profileId) {
+    const profile = await prisma.leaveWorkflowProfile.findFirst({
+      where: {
+        id: profileId,
+        organizationId,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    if (!profile) {
+      return {
+        status: "error",
+        message: "Select an active leave workflow profile.",
+      };
+    }
+  }
+
+  const metadata = await getAuditRequestMetadata(formData);
+
+  await prisma.$transaction(async (transaction) => {
+    await transaction.position.update({
+      where: { id: positionId },
+      data: { defaultLeaveWorkflowProfileId: profileId },
+    });
+
+    await recordAuditEvent(transaction, {
+      userId: actor.actor.userId,
+      organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "Position",
+      entityId: positionId,
+      description: `Updated default leave workflow profile for position “${position.title}”.`,
+      oldValues: {
+        defaultLeaveWorkflowProfileId: position.defaultLeaveWorkflowProfileId,
+      },
+      newValues: {
+        defaultLeaveWorkflowProfileId: profileId,
+      },
+      ...metadata,
+    });
+  });
+
+  revalidatePath(`/people/structure/positions/${positionId}`);
+  revalidatePath(`/people/structure/positions/${positionId}/edit`);
+  revalidatePath("/people/structure/chart");
+  revalidatePath("/people/leave/workflow/profiles");
+
+  return {
+    status: "success",
+    message: profileId
+      ? "Position leave workflow default saved."
+      : "Position will use organization leave workflow defaults.",
+  };
+}
+
+/**
  * Hard-deletes a leave workflow profile.
  *
  * If employees or positions still reference it, their FKs are cleared first

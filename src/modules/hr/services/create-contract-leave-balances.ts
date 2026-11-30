@@ -4,8 +4,15 @@ import {
   entitlementOverridesFromContractFields,
   type LeaveEntitlementOverride,
 } from "@/src/modules/hr/lib/contract-leave-overrides";
+import {
+  completedServiceMonths,
+  entitlementQuantityDelta,
+  selectGrantRules,
+} from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { summedPersonalEntitlementFromYearRows } from "@/src/modules/hr/lib/contract-leave-years";
 import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual";
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
+import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-personal-leave-type";
 
 export type { LeaveEntitlementOverride };
 
@@ -48,6 +55,7 @@ export async function createContractLeaveBalances(
         select: {
           organizationId: true,
           employmentType: true,
+          hireDate: true,
         },
       },
     },
@@ -80,6 +88,35 @@ export async function createContractLeaveBalances(
       override.leaveTypeCode.toUpperCase(),
       override.entitlementDays,
     );
+  }
+
+  // Contract leave-year personalDays create a PERSONAL balance even when the
+  // caller only passed VAC/SICK overrides (or none).
+  if (
+    !overrideByCode.has("PERSONAL") &&
+    !overrideByCode.has("PERS")
+  ) {
+    const leaveYears = await db.employmentContractLeaveYear.findMany({
+      where: { contractId: contract.id },
+      select: {
+        personalDays: true,
+      },
+    });
+    const personalSum = summedPersonalEntitlementFromYearRows(
+      leaveYears.map((year) => ({
+        personalDays:
+          year.personalDays == null
+            ? null
+            : Number(year.personalDays.toString()),
+      })),
+    );
+    if (personalSum != null) {
+      overrideByCode.set("PERSONAL", personalSum);
+    }
+  }
+
+  if (overrideByCode.has("PERSONAL") || overrideByCode.has("PERS")) {
+    await ensurePersonalLeaveType(contract.employee.organizationId, db);
   }
 
   const rules = await db.leaveEntitlementRule.findMany({
@@ -134,6 +171,9 @@ export async function createContractLeaveBalances(
       annualEntitlement: true,
       accrualMethod: true,
       prorateFirstYear: true,
+      prorateFinalYear: true,
+      minimumServiceMonths: true,
+      maximumServiceMonths: true,
       leaveType: {
         select: {
           code: true,
@@ -143,13 +183,14 @@ export async function createContractLeaveBalances(
     },
   });
 
-  const selectedRules = new Map<string, (typeof rules)[number]>();
+  // Tenure is Employee.hireDate (required) measured to this contract's start.
+  // The contract row has no separate service-start field. If hireDate is
+  // missing, skip the service-month filter rather than guessing tenure.
+  const serviceMonths = contract.employee.hireDate
+    ? completedServiceMonths(contract.employee.hireDate, contract.startDate)
+    : null;
 
-  for (const rule of rules) {
-    if (!selectedRules.has(rule.leaveTypeId)) {
-      selectedRules.set(rule.leaveTypeId, rule);
-    }
-  }
+  const selectedRules = selectGrantRules(rules, serviceMonths);
 
   type BalancePlan = {
     leaveTypeId: string;
@@ -161,7 +202,7 @@ export async function createContractLeaveBalances(
   const plans: BalancePlan[] = [];
   const plannedTypeIds = new Set<string>();
 
-  for (const rule of selectedRules.values()) {
+  for (const rule of selectedRules) {
     const overrideDays = overrideByCode.get(rule.leaveType.code.toUpperCase());
     // MONTHLY / PER_PAY_PERIOD: entitlement stays 0; scheduled accrual job posts.
     // Contract overrides still grant upfront (explicit HR override wins).
@@ -174,6 +215,7 @@ export async function createContractLeaveBalances(
               contractStart: contract.startDate,
               contractEnd: contractEndDate,
               prorate: rule.prorateFirstYear,
+              prorateFinalYear: rule.prorateFinalYear,
             })
           : new Prisma.Decimal(0);
 
@@ -188,30 +230,58 @@ export async function createContractLeaveBalances(
   }
 
   // Overrides for leave types that have no matching entitlement rule.
+  // Codes are matched first; PERSONAL/PERS (and category aliases) also resolve
+  // to an active PERSONAL-category leave type when present in the org.
   if (overrideByCode.size > 0) {
     const leftoverCodes = [...overrideByCode.keys()];
+    const personalAliasCodes = leftoverCodes.filter((code) => {
+      const upper = code.toUpperCase();
+      return upper === "PERSONAL" || upper === "PERS";
+    });
     const leaveTypes = await db.leaveType.findMany({
       where: {
         organizationId: contract.employee.organizationId,
         isActive: true,
         requiresBalance: true,
-        code: {
-          in: leftoverCodes,
-        },
+        OR: [
+          {
+            code: {
+              in: leftoverCodes,
+            },
+          },
+          ...(personalAliasCodes.length > 0
+            ? [{ category: "PERSONAL" as const }]
+            : []),
+        ],
       },
       select: {
         id: true,
         code: true,
         name: true,
+        category: true,
       },
+      orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
     });
+
+    const consumedCodes = new Set<string>();
 
     for (const leaveType of leaveTypes) {
       if (plannedTypeIds.has(leaveType.id)) {
         continue;
       }
 
-      const overrideDays = overrideByCode.get(leaveType.code.toUpperCase());
+      let overrideDays = overrideByCode.get(leaveType.code.toUpperCase());
+
+      if (overrideDays === undefined && leaveType.category === "PERSONAL") {
+        for (const alias of personalAliasCodes) {
+          const days = overrideByCode.get(alias);
+          if (days !== undefined) {
+            overrideDays = days;
+            consumedCodes.add(alias);
+            break;
+          }
+        }
+      }
 
       if (overrideDays === undefined) {
         continue;
@@ -224,6 +294,11 @@ export async function createContractLeaveBalances(
         entitlement: new Prisma.Decimal(overrideDays),
       });
       plannedTypeIds.add(leaveType.id);
+      consumedCodes.add(leaveType.code.toUpperCase());
+    }
+
+    for (const code of consumedCodes) {
+      overrideByCode.delete(code);
     }
   }
 
@@ -240,6 +315,7 @@ export async function createContractLeaveBalances(
       orderBy: [{ cycleEnd: "desc" }],
       select: {
         id: true,
+        entitlement: true,
         availableBalance: true,
         taken: true,
         reserved: true,
@@ -258,20 +334,58 @@ export async function createContractLeaveBalances(
         .plus(existing.adjustments)
         .minus(existing.reserved)
         .minus(existing.taken);
+      const entitlementDelta = entitlementQuantityDelta(
+        existing.entitlement.toString(),
+        plan.entitlement.toString(),
+      );
 
-      await db.employeeLeaveBalance.update({
-        where: {
-          id: existing.id,
-        },
-        data: {
-          employeeId: contract.employeeId,
-          cycleStart: contract.startDate,
-          cycleEnd: contractEndDate,
-          entitlement: plan.entitlement,
-          availableBalance,
-          lastCalculatedAt: new Date(),
-        },
-      });
+      const writeEntitlementUpdate = async (tx: Prisma.TransactionClient) => {
+        await tx.employeeLeaveBalance.update({
+          where: {
+            id: existing.id,
+          },
+          data: {
+            employeeId: contract.employeeId,
+            cycleStart: contract.startDate,
+            cycleEnd: contractEndDate,
+            entitlement: plan.entitlement,
+            availableBalance,
+            lastCalculatedAt: new Date(),
+          },
+        });
+
+        if (entitlementDelta === null) {
+          return;
+        }
+
+        await tx.leaveBalanceTransaction.create({
+          data: {
+            employeeId: contract.employeeId,
+            contractId: contract.id,
+            leaveTypeId: plan.leaveTypeId,
+            leaveBalanceId: existing.id,
+            transactionType: LeaveBalanceTransactionType.ENTITLEMENT,
+            quantity: new Prisma.Decimal(entitlementDelta),
+            balanceBefore: existing.availableBalance,
+            balanceAfter: availableBalance,
+            effectiveDate: contract.startDate,
+            referenceType: "EMPLOYMENT_CONTRACT",
+            referenceId: contract.id,
+            description:
+              `${plan.leaveTypeName} entitlement updated by ` +
+              `${entitlementDelta} for contract period ` +
+              `${contract.startDate.toISOString().slice(0, 10)} ` +
+              `to ${contractEndDate.toISOString().slice(0, 10)}.`,
+            createdByUserId: createdByUserId ?? null,
+          },
+        });
+      };
+
+      if ("$transaction" in db) {
+        await db.$transaction(writeEntitlementUpdate);
+      } else {
+        await writeEntitlementUpdate(db);
+      }
 
       updated += 1;
       continue;

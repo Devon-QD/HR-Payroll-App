@@ -152,6 +152,7 @@ export function MonthlyPayrollEmployeePicker({
           <input
             ref={inputRef}
             type="search"
+            role="combobox"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Name, number or email"
@@ -242,6 +243,7 @@ export function MonthlyPayrollEmployeePicker({
                 key={employee.id}
                 type="button"
                 role="option"
+                aria-selected={false}
                 className={cn(
                   "flex w-full items-start justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted/60",
                   UI_MOTION.interactive,

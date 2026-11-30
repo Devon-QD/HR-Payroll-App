@@ -9,7 +9,7 @@
 export const UI_TYPOGRAPHY = {
   /** Compact identity / page title — prefer code+section row when available. */
   pageTitle:
-    "font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl",
+    "font-heading text-lg font-semibold tracking-tight wrap-break-word text-foreground sm:text-xl",
   /** Identity-row h1 — slightly denser than standalone page titles. */
   identityTitle:
     "font-heading text-[1.0625rem] font-semibold tracking-tight text-foreground sm:text-lg",
@@ -55,13 +55,13 @@ export const UI_SURFACE = {
    * Keeps run/employee identity visible while scrolling long pages.
    */
   stickyEntityContext:
-    "sticky top-14 z-10 -mx-4 border-b border-border/50 bg-card/80 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-card/70 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
+    "sticky top-14 z-10 -mx-4 border-b border-border/50 bg-card px-4 py-2.5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
   /** Soft list / inbox frames (no outer border-y). */
   listFrame: "divide-y divide-border/70",
   /** Compact directory rows (desktop-friendly density). */
   listRow: "grid gap-3 py-3.5 md:py-4",
   /** Horizontal scroll for data tables on small screens. */
-  tableScroll: "overflow-x-auto",
+  tableScroll: "min-w-0 max-w-full overflow-x-auto",
   /** Empty / placeholder states. */
   emptyState: "py-12 text-center text-sm text-muted-foreground",
   /** Search + filter bars. */

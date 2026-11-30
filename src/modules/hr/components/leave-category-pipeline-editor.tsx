@@ -16,6 +16,7 @@ import {
   LEAVE_PIPELINE_KINDS,
   cloneLeaveCategoryPipeline,
   cloneLeaveCategoryPipelines,
+  leaveCategoryPipelineGuidance,
   leaveCategoryPipelineKeyLabel,
   leaveCategoryPipelinePreviewLine,
   leavePipelineAssigneeKindLabel,
@@ -83,8 +84,8 @@ function normalizeStep(
 
 function terminalHint(kind: LeavePipelineKind): string {
   return leavePipelineTerminalForKind(kind) === "RECEIVED"
-    ? "After the last step, the request becomes Received (not approved vacation)."
-    : "After the last step, the request is Approved or Rejected.";
+    ? "After the last step (usually HR), the absence is Recorded / Received — not vacation-approved."
+    : "After the last step (usually HR verification), the request is Approved or Rejected.";
 }
 
 export function LeaveCategoryPipelineEditor({
@@ -162,8 +163,9 @@ export function LeaveCategoryPipelineEditor({
         <div>
           <SectionHeading>Category pipelines</SectionHeading>
           <p className="mt-1 text-sm text-muted-foreground">
-            Configure Sick, Vacation, Personal, and Other routing. Leave types
-            inherit the pipeline for their category.
+            Default path is one supervisory action, then HR. Leave types inherit
+            the pipeline for their category. Entitlements stay on the contract
+            year — this page only configures who must act.
           </p>
         </div>
         <OverflowMenu
@@ -210,6 +212,10 @@ export function LeaveCategoryPipelineEditor({
           </button>
         ))}
       </nav>
+
+      <p className="text-sm text-muted-foreground">
+        {leaveCategoryPipelineGuidance(activeCategory)}
+      </p>
 
       <div className="space-y-4 rounded-md border border-border/60 bg-card/60 p-4 supports-backdrop-filter:bg-card/50 backdrop-blur-sm">
         <div className="grid gap-4 md:grid-cols-2">

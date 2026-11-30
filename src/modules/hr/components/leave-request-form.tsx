@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState } from "react";
-import { CalendarDays, CircleDollarSign, Send } from "lucide-react";
+import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  CircleDollarSign,
+  Send,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
@@ -19,29 +27,99 @@ import {
   type LeaveRequestFormState,
 } from "@/src/modules/hr/actions/create-leave-request";
 import { fetchLeaveOverlapHints } from "@/src/modules/hr/actions/get-leave-overlap-hints";
+import {
+  previewLeaveRequestRoute,
+  type LeaveRequestRoutePreview,
+} from "@/src/modules/hr/actions/preview-leave-request-route";
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { countWorkingDaysInclusive } from "@/src/modules/hr/lib/leave-day-math";
+import {
+  buildChargeableLeaveDays,
+  countWorkingDaysInclusive,
+} from "@/src/modules/hr/lib/leave-day-math";
+import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
+import {
+  applyPersonalLeaveSliceToRemainings,
+  availablePersonalLeave,
+  planPersonalLeaveFromVacation,
+} from "@/src/modules/hr/lib/personal-leave-from-vacation";
 
 const initialState: LeaveRequestFormState = {
   status: "idle",
   message: "",
 };
 
-function formatQuantity(value: string): string {
+type StepId =
+  | "who"
+  | "type"
+  | "dates"
+  | "particulars"
+  | "support"
+  | "route"
+  | "review";
+
+function formatQuantity(value: string | number): string {
   return new Intl.NumberFormat("en-TT", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(Number(value));
 }
 
+function StepRail({
+  steps,
+  current,
+}: {
+  steps: { id: StepId; label: string }[];
+  current: StepId;
+}) {
+  const currentIndex = steps.findIndex((step) => step.id === current);
+
+  return (
+    <ol className="flex flex-wrap gap-2 border-y border-border py-3">
+      {steps.map((step, index) => {
+        const done = index < currentIndex;
+        const active = step.id === current;
+        return (
+          <li
+            key={step.id}
+            className={cn(
+              "flex items-center gap-2 border px-2.5 py-1 text-xs",
+              active && "border-foreground bg-foreground text-background",
+              done && !active && "border-success/40 text-success",
+              !done && !active && "border-border text-muted-foreground",
+            )}
+          >
+            <span className="font-medium tabular-nums">{index + 1}</span>
+            <span>{step.label}</span>
+            {done ? <Check className="size-3" /> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const isOnBehalf = data.mode === "onBehalf";
-  // AppHeader crumbs own People on-behalf trail; Me create uses frosted back.
   const backHref = isOnBehalf ? undefined : "/me/leave";
   const backLabel = isOnBehalf ? "Leave" : "My leave";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
+
+  const steps = useMemo(() => {
+    const base: { id: StepId; label: string }[] = [
+      ...(isOnBehalf ? [{ id: "who" as const, label: "Who" }] : []),
+      { id: "type", label: "Leave type" },
+      { id: "dates", label: "Dates" },
+      { id: "particulars", label: "Particulars" },
+      { id: "support", label: "Supporting info" },
+      { id: "route", label: "Authorization" },
+      { id: "review", label: "Submit" },
+    ];
+    return base;
+  }, [isOnBehalf]);
+
+  const [step, setStep] = useState<StepId>(isOnBehalf ? "who" : "type");
   const [state, action, pending] = useActionState(
     createLeaveRequest,
     initialState,
@@ -52,24 +130,123 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   );
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [reason, setReason] = useState("");
+  const [employeeComment, setEmployeeComment] = useState("");
+  const [physicalDocumentReceived, setPhysicalDocumentReceived] =
+    useState(false);
+  const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
   const [historicalRecord, setHistoricalRecord] = useState(false);
   const [overlapHints, setOverlapHints] = useState<
     Awaited<ReturnType<typeof fetchLeaveOverlapHints>>
   >([]);
+  const [routePreview, setRoutePreview] =
+    useState<LeaveRequestRoutePreview | null>(null);
+  const [routePending, startRoutePreview] = useTransition();
 
   const selectedBalance = data.balances.find(
     (balance) => balance.id === leaveBalanceId,
   );
+  const category = selectedBalance?.leaveTypeCategory ?? null;
+  const isPersonal = category === "PERSONAL";
+  const isSick = category === "SICK";
 
-  const workingDays = useMemo(
-    () => countWorkingDaysInclusive(startDate, endDate, data.holidayDates),
-    [startDate, endDate, data.holidayDates],
+  const chargeableDays = useMemo(
+    () =>
+      buildChargeableLeaveDays(
+        startDate,
+        endDate,
+        data.holidayDates,
+        category,
+      ),
+    [startDate, endDate, data.holidayDates, category],
   );
 
-  /** Read-only forecast: available after this request is submitted (reserved). */
+  const workingDays = useMemo(
+    () =>
+      countWorkingDaysInclusive(
+        startDate,
+        endDate,
+        data.holidayDates,
+        category,
+      ),
+    [startDate, endDate, data.holidayDates, category],
+  );
+
+  const personalPreview = useMemo(() => {
+    if (!isPersonal || !selectedBalance || !startDate || !endDate) {
+      return null;
+    }
+
+    const leaveYears = data.leaveYears.map((year) => ({
+      periodStart: new Date(year.periodStart),
+      periodEnd: year.periodEnd ? new Date(year.periodEnd) : null,
+      personalDays: year.personalDays,
+    }));
+
+    const plan = planPersonalLeaveFromVacation({
+      leaveTypeCategory: "PERSONAL",
+      requestedQuantity: String(workingDays),
+      chargeableDays: chargeableDays.map((day) => ({
+        leaveDate: new Date(`${day.date}T00:00:00.000Z`),
+        quantity: String(day.quantity),
+      })),
+      leaveYears,
+    });
+
+    const vacationAvailable =
+      data.vacationBalance?.availableBalance ??
+      data.balances.find((b) => b.leaveTypeCategory === "VACATION")
+        ?.availableBalance ??
+      "0";
+
+    const sliceApplies = plan.vacationSliceQuantity != null;
+    const effectiveAvailable = availablePersonalLeave({
+      personalRemaining: selectedBalance.availableBalance,
+      vacationRemaining: vacationAvailable,
+      sliceApplies,
+    });
+
+    const remainings = applyPersonalLeaveSliceToRemainings({
+      personalRemaining: selectedBalance.availableBalance,
+      vacationRemaining: vacationAvailable,
+      personalDeduction: plan.personalDeduction,
+      vacationSliceQuantity: plan.vacationSliceQuantity,
+    });
+
+    return {
+      plan,
+      sliceApplies,
+      effectiveAvailable,
+      vacationAvailable,
+      personalAfter: remainings.personalRemaining,
+      vacationAfter: remainings.vacationRemaining,
+      shortfall:
+        Number(plan.personalDeduction) > Number(effectiveAvailable) ||
+        (plan.vacationSliceQuantity != null &&
+          Number(plan.vacationSliceQuantity) > Number(vacationAvailable)),
+    };
+  }, [
+    isPersonal,
+    selectedBalance,
+    startDate,
+    endDate,
+    workingDays,
+    chargeableDays,
+    data.leaveYears,
+    data.vacationBalance,
+    data.balances,
+  ]);
+
   const balanceForecast = useMemo(() => {
     if (!selectedBalance || !startDate || !endDate || endDate < startDate) {
       return null;
+    }
+    if (isPersonal && personalPreview) {
+      return {
+        available: Number(personalPreview.effectiveAvailable),
+        after: Number(personalPreview.personalAfter),
+        shortfall: personalPreview.shortfall,
+      };
     }
     const available = Number(selectedBalance.availableBalance);
     if (!Number.isFinite(available)) {
@@ -79,16 +256,47 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
     return {
       available,
       after,
-      shortfall: after < 0,
+      shortfall: after < 0 && !selectedBalance.allowsNegativeBalance,
     };
-  }, [selectedBalance, startDate, endDate, workingDays]);
+  }, [
+    selectedBalance,
+    startDate,
+    endDate,
+    workingDays,
+    isPersonal,
+    personalPreview,
+  ]);
 
   const documentRequired = Boolean(
     !historicalRecord &&
-      selectedBalance?.requiresDocument &&
-      (selectedBalance.documentRequiredAfter == null ||
-        workingDays >= Number(selectedBalance.documentRequiredAfter)),
+      selectedBalance &&
+      isLeaveDocumentRequired({
+        requiresDocument: selectedBalance.requiresDocument,
+        documentRequiredAfter: selectedBalance.documentRequiredAfter,
+        requestedQuantity: workingDays,
+      }),
   );
+
+  const documentThresholdLabel =
+    selectedBalance?.documentRequiredAfter != null
+      ? Number(selectedBalance.documentRequiredAfter)
+      : null;
+
+  const sandwichCallout = useMemo(() => {
+    if (!isSick || !startDate || !endDate || endDate < startDate) {
+      return null;
+    }
+    const weekendCharged = chargeableDays.filter(
+      (day) => !day.isWorkingDay && day.quantity > 0,
+    ).length;
+    if (weekendCharged === 0) {
+      return null;
+    }
+    return {
+      weekendCharged,
+      total: workingDays,
+    };
+  }, [isSick, startDate, endDate, chargeableDays, workingDays]);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -116,9 +324,80 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
     };
   }, [data.employee.id, startDate, endDate]);
 
+  useEffect(() => {
+    if (step !== "route" && step !== "review") {
+      return;
+    }
+    if (!selectedBalance || historicalRecord) {
+      if (historicalRecord) {
+        setRoutePreview({
+          ok: true,
+          pipelineKind: "APPROVE",
+          pipelineCategory: "OTHER",
+          pipelineSource: null,
+          terminalLabel: "Recorded as approved (historical)",
+          steps: [],
+        });
+      }
+      return;
+    }
+
+    startRoutePreview(() => {
+      void previewLeaveRequestRoute({
+        employeeId: data.employee.id,
+        leaveTypeCategory: selectedBalance.leaveTypeCategory,
+        mode: data.mode,
+        historicalRecord,
+      }).then(setRoutePreview);
+    });
+  }, [
+    step,
+    selectedBalance,
+    historicalRecord,
+    data.employee.id,
+    data.mode,
+  ]);
+
   const canSubmit =
     data.balances.length > 0 &&
+    Boolean(selectedBalance) &&
+    Boolean(startDate) &&
+    Boolean(endDate) &&
+    endDate >= startDate &&
     (historicalRecord || data.supervisor.canApprove);
+
+  const stepIndex = steps.findIndex((item) => item.id === step);
+
+  function goNext() {
+    const next = steps[stepIndex + 1];
+    if (next) setStep(next.id);
+  }
+
+  function goBack() {
+    const prev = steps[stepIndex - 1];
+    if (prev) setStep(prev.id);
+  }
+
+  function canAdvance(): boolean {
+    switch (step) {
+      case "who":
+        return true;
+      case "type":
+        return Boolean(selectedBalance);
+      case "dates":
+        return Boolean(startDate && endDate && endDate >= startDate);
+      case "particulars":
+        return workingDays > 0 || historicalRecord;
+      case "support":
+        return true;
+      case "route":
+        return historicalRecord || routePreview?.ok !== false;
+      case "review":
+        return canSubmit;
+      default:
+        return false;
+    }
+  }
 
   const headerTitle = isOnBehalf
     ? "Request leave for an employee"
@@ -126,18 +405,32 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const headerDescription = isOnBehalf
     ? `On behalf of ${data.employee.employeeName} · ${data.employee.employeeNumber}`
     : `${data.employee.employeeName} · ${data.employee.employeeNumber}`;
+
   const headerActions = (
     <FormPageActions cancelHref={cancelHref}>
-      <Button type="submit" disabled={pending || !canSubmit}>
-        <Send />
-        {pending
-          ? historicalRecord
-            ? "Recording…"
-            : "Submitting…"
-          : historicalRecord
-            ? "Record past leave"
-            : "Submit request"}
-      </Button>
+      {step !== steps[0]?.id ? (
+        <Button type="button" variant="outline" onClick={goBack}>
+          <ArrowLeft />
+          Back
+        </Button>
+      ) : null}
+      {step !== "review" ? (
+        <Button type="button" disabled={!canAdvance()} onClick={goNext}>
+          Continue
+          <ArrowRight />
+        </Button>
+      ) : (
+        <Button type="submit" disabled={pending || !canSubmit}>
+          <Send />
+          {pending
+            ? historicalRecord
+              ? "Recording…"
+              : "Submitting…"
+            : historicalRecord
+              ? "Record past leave"
+              : "Submit request"}
+        </Button>
+      )}
     </FormPageActions>
   );
 
@@ -145,6 +438,19 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
     <form action={action}>
       <input type="hidden" name="mode" value={data.mode} />
       <input type="hidden" name="employeeId" value={data.employee.id} />
+      <input
+        type="hidden"
+        name="leaveTypeId"
+        value={selectedBalance?.leaveTypeId ?? ""}
+      />
+      <input
+        type="hidden"
+        name="contractId"
+        value={selectedBalance?.contractId ?? ""}
+      />
+      {historicalRecord ? (
+        <input type="hidden" name="historicalRecord" value="on" />
+      ) : null}
 
       <PageShell>
         {isOnBehalf ? (
@@ -163,48 +469,22 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
           />
         )}
 
-        {isOnBehalf ? (
-          <p className="text-sm text-muted-foreground">
-            <Link
-              href="/people/leave/new"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              Change employee
-            </Link>
-          </p>
-        ) : null}
+        <StepRail steps={steps} current={step} />
 
-        {!data.supervisor.canApprove && !historicalRecord && (
+        {!data.supervisor.canApprove && !historicalRecord ? (
           <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground dark:text-warning">
             <p className="font-medium">Approver not ready</p>
             <p className="mt-1 text-sm opacity-90">
               {data.supervisor.issueMessage}
             </p>
-            {data.supervisor.employeeName && (
-              <p className="mt-2 text-sm">
-                Reporting line: {data.supervisor.employeeName}
-                {data.supervisor.positionTitle
-                  ? ` · ${data.supervisor.positionTitle}`
-                  : ""}
-              </p>
-            )}
           </div>
-        )}
+        ) : null}
 
-        {data.supervisor.canApprove && data.supervisor.employeeName && (
-          <div className="text-sm text-muted-foreground">
-            Approver: {data.supervisor.employeeName}
-            {data.supervisor.positionTitle
-              ? ` · ${data.supervisor.positionTitle}`
-              : ""}
-          </div>
-        )}
-
-        {state.status === "error" && (
+        {state.status === "error" ? (
           <div className="border-y border-destructive/40 bg-destructive/5 py-4 text-sm text-destructive">
             {state.message}
           </div>
-        )}
+        ) : null}
 
         {data.balances.length === 0 ? (
           <div className="py-12 text-center">
@@ -217,143 +497,336 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 : !data.currentContract.hasEndDate
                   ? isOnBehalf
                     ? "This employee’s current contract needs an end date before leave balances can be generated."
-                    : "Your current contract needs an end date before leave balances can be generated. Amend the contract and set an end date."
-                  : isOnBehalf
-                    ? "Leave entitlement rules may be missing, or balances could not be generated for this contract."
-                    : "Leave entitlement rules may be missing, or balances could not be generated for this contract. Check the employment contract and its leave entitlement setup."}
+                    : "Your current contract needs an end date before leave balances can be generated."
+                  : "Leave entitlement rules may be missing, or balances could not be generated for this contract."}
             </p>
           </div>
         ) : (
           <>
-            <input
-              type="hidden"
-              name="leaveTypeId"
-              value={selectedBalance?.leaveTypeId ?? ""}
-            />
-            <input
-              type="hidden"
-              name="contractId"
-              value={selectedBalance?.contractId ?? ""}
-            />
-
-            <section>
-              <div className="mb-4 flex items-center gap-2">
-                <CalendarDays className="size-4 text-muted-foreground" />
+            {step === "who" && isOnBehalf ? (
+              <section className="space-y-4">
                 <h2 className="text-sm font-semibold tracking-wide uppercase">
-                  Leave details
+                  Requesting for
                 </h2>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2">
-                {isOnBehalf ? (
-                  <label className="md:col-span-2 flex items-start gap-3 rounded-md border border-border p-3">
-                    <input
-                      type="checkbox"
-                      name="historicalRecord"
-                      checked={historicalRecord}
-                      onChange={(event) =>
-                        setHistoricalRecord(event.target.checked)
-                      }
-                      className="mt-0.5 size-4"
-                    />
-                    <span>
-                      <span className="block text-sm font-medium">
-                        Record as past approved leave
-                      </span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground">
-                        For paper cutover: skips notice and approval, posts the
-                        days as already taken, and requires an end date before
-                        today.
-                      </span>
+                <div className="border border-border p-4">
+                  <p className="text-sm font-medium">
+                    {data.employee.employeeName}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {data.employee.employeeNumber}
+                    {data.currentContract
+                      ? ` · ${data.currentContract.contractNumber}`
+                      : ""}
+                    {data.currentContract?.positionTitle
+                      ? ` · ${data.currentContract.positionTitle}`
+                      : ""}
+                  </p>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  <Link
+                    href="/people/leave/new"
+                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    Change employee
+                  </Link>
+                </p>
+                <label className="flex items-start gap-3 border border-border p-3">
+                  <input
+                    type="checkbox"
+                    checked={historicalRecord}
+                    onChange={(event) =>
+                      setHistoricalRecord(event.target.checked)
+                    }
+                    className="mt-0.5 size-4"
+                  />
+                  <span>
+                    <span className="block text-sm font-medium">
+                      Record as past approved leave
                     </span>
-                  </label>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      For paper cutover: skips notice and approval, posts the
+                      days as already taken, and requires an end date before
+                      today.
+                    </span>
+                  </span>
+                </label>
+              </section>
+            ) : null}
+
+            {step === "type" ? (
+              <section className="space-y-4">
+                <div>
+                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                    Leave type
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Available days are for the current contract year (with
+                    vacation rollover from earlier years when applicable).
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {data.balances.map((balance) => {
+                    const selected = balance.id === leaveBalanceId;
+                    const personalEffective =
+                      balance.leaveTypeCategory === "PERSONAL" &&
+                      data.vacationBalance
+                        ? availablePersonalLeave({
+                            personalRemaining: balance.availableBalance,
+                            vacationRemaining:
+                              data.vacationBalance.availableBalance,
+                            sliceApplies: data.leaveYears.some(
+                              (year) => year.personalDays != null,
+                            ),
+                          })
+                        : null;
+
+                    return (
+                      <button
+                        key={balance.id}
+                        type="button"
+                        onClick={() => setLeaveBalanceId(balance.id)}
+                        className={cn(
+                          "border p-4 text-left transition-colors",
+                          selected
+                            ? "border-foreground bg-muted/30"
+                            : "border-border hover:border-foreground/40",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-medium">
+                              {balance.leaveTypeName}
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {balance.leaveTypeCode} ·{" "}
+                              {balance.leaveTypeCategory}
+                            </p>
+                          </div>
+                          {selected ? (
+                            <Check className="size-4 shrink-0" />
+                          ) : null}
+                        </div>
+                        <p className="mt-3 text-lg font-semibold tabular-nums">
+                          {formatQuantity(
+                            personalEffective ?? balance.availableBalance,
+                          )}
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">
+                            available this year
+                          </span>
+                        </p>
+                        {balance.yearScoped && balance.entitlement != null ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Year entitlement {formatQuantity(balance.entitlement)}
+                            {balance.rolledOverFromPriorYears
+                              ? ` · ${formatQuantity(balance.rolledOverFromPriorYears)} rolled over`
+                              : ""}
+                          </p>
+                        ) : null}
+                        {personalEffective != null &&
+                        personalEffective !== balance.availableBalance ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Limited by vacation (
+                            {formatQuantity(balance.availableBalance)} personal
+                            pool)
+                          </p>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                {state.fieldErrors?.leaveTypeId ? (
+                  <p className="text-xs text-destructive">
+                    {state.fieldErrors.leaveTypeId}
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
+
+            {step === "dates" ? (
+              <section className="space-y-4">
+                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  Dates
+                </h2>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="startDate" className="text-sm font-medium">
+                      Start date
+                    </label>
+                    <Input
+                      id="startDate"
+                      name="startDate"
+                      type="date"
+                      value={startDate}
+                      onChange={(event) => setStartDate(event.target.value)}
+                      className="mt-2"
+                      required
+                    />
+                    {state.fieldErrors?.startDate ? (
+                      <p className="mt-1 text-xs text-destructive">
+                        {state.fieldErrors.startDate}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <label htmlFor="endDate" className="text-sm font-medium">
+                      End date
+                    </label>
+                    <Input
+                      id="endDate"
+                      name="endDate"
+                      type="date"
+                      value={endDate}
+                      onChange={(event) => setEndDate(event.target.value)}
+                      className="mt-2"
+                      required
+                    />
+                    {state.fieldErrors?.endDate ? (
+                      <p className="mt-1 text-xs text-destructive">
+                        {state.fieldErrors.endDate}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                {selectedBalance?.minimumNoticeDays != null &&
+                selectedBalance.minimumNoticeDays > 0 &&
+                !historicalRecord ? (
+                  <p className="text-xs text-muted-foreground">
+                    This leave type expects at least{" "}
+                    {selectedBalance.minimumNoticeDays} day(s) notice.
+                  </p>
+                ) : null}
+                {isSick ? (
+                  <p className="text-xs text-muted-foreground">
+                    Sick leave counts Mon–Fri working days. A Friday–Monday span
+                    also charges the weekend (4 days).
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
+
+            {step === "particulars" ? (
+              <section className="space-y-4">
+                <div>
+                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                    Calculated particulars
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {selectedBalance?.leaveTypeName} · {startDate} → {endDate}
+                  </p>
+                </div>
+
+                {sandwichCallout ? (
+                  <div className="border border-border bg-muted/20 px-3 py-3 text-sm">
+                    <p className="font-medium">Sick sandwich weekend</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      This range includes Friday and Monday, so{" "}
+                      {sandwichCallout.weekendCharged} weekend day(s) are
+                      charged. Total chargeable days:{" "}
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {sandwichCallout.total}
+                      </span>
+                      .
+                    </p>
+                  </div>
                 ) : null}
 
-                <div className="md:col-span-2">
-                  <label
-                    htmlFor="leaveBalanceId"
-                    className="text-sm font-medium"
-                  >
-                    Leave type
-                  </label>
-
-                  <select
-                    id="leaveBalanceId"
-                    value={leaveBalanceId}
-                    onChange={(event) => setLeaveBalanceId(event.target.value)}
-                    className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
-                    required
-                  >
-                    {data.balances.map((balance) => (
-                      <option key={balance.id} value={balance.id}>
-                        {balance.leaveTypeName} (
-                        {formatQuantity(balance.availableBalance)}
-                        {" "}
-                        available)
-                      </option>
-                    ))}
-                  </select>
-
-                  {state.fieldErrors?.leaveTypeId && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {state.fieldErrors.leaveTypeId}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="startDate" className="text-sm font-medium">
-                    Start date
-                  </label>
-
-                  <Input
-                    id="startDate"
-                    name="startDate"
-                    type="date"
-                    value={startDate}
-                    onChange={(event) => setStartDate(event.target.value)}
-                    className="mt-2"
-                    required
+                <HubMetricGrid columns={isPersonal ? 4 : 3}>
+                  <HubMetricTile
+                    label="Chargeable days"
+                    value={workingDays}
+                    hint={
+                      isSick
+                        ? "Mon–Fri + sandwich weekends"
+                        : "Weekends and org holidays excluded"
+                    }
+                    icon={CalendarDays}
                   />
-
-                  {state.fieldErrors?.startDate && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {state.fieldErrors.startDate}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="endDate" className="text-sm font-medium">
-                    End date
-                  </label>
-
-                  <Input
-                    id="endDate"
-                    name="endDate"
-                    type="date"
-                    value={endDate}
-                    onChange={(event) => setEndDate(event.target.value)}
-                    className="mt-2"
-                    required
+                  <HubMetricTile
+                    label={
+                      isPersonal
+                        ? "Personal available this year"
+                        : "Available this year"
+                    }
+                    value={
+                      isPersonal && personalPreview
+                        ? formatQuantity(personalPreview.effectiveAvailable)
+                        : selectedBalance
+                          ? formatQuantity(selectedBalance.availableBalance)
+                          : "—"
+                    }
+                    hint={
+                      selectedBalance
+                        ? selectedBalance.leaveTypeCode
+                        : "Select a leave type"
+                    }
+                    icon={CircleDollarSign}
                   />
+                  <HubMetricTile
+                    label={isPersonal ? "Personal after" : "After this request"}
+                    value={
+                      balanceForecast
+                        ? formatQuantity(balanceForecast.after)
+                        : "—"
+                    }
+                    hint={
+                      balanceForecast?.shortfall
+                        ? "Forecast exceeds available balance"
+                        : "Read-only forecast if submitted"
+                    }
+                    tone={balanceForecast?.shortfall ? "warning" : "neutral"}
+                    icon={CircleDollarSign}
+                  />
+                  {isPersonal && personalPreview ? (
+                    <HubMetricTile
+                      label="Vacation after"
+                      value={formatQuantity(personalPreview.vacationAfter)}
+                      hint={
+                        personalPreview.sliceApplies
+                          ? `Also deducts ${formatQuantity(personalPreview.plan.vacationSliceQuantity ?? 0)} from vacation`
+                          : "No vacation slice for these dates"
+                      }
+                      tone={
+                        personalPreview.shortfall ? "warning" : "neutral"
+                      }
+                      icon={CircleDollarSign}
+                    />
+                  ) : null}
+                </HubMetricGrid>
 
-                  {state.fieldErrors?.endDate && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {state.fieldErrors.endDate}
+                {isPersonal && personalPreview ? (
+                  <div className="border border-border px-3 py-3 text-sm">
+                    <p className="font-medium">Personal ↔ vacation</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {personalPreview.sliceApplies
+                        ? "Personal days are a slice of vacation for years where personal allowance is set. Utilization counts once."
+                        : "For these dates, personal does not slice vacation (year personalDays not set)."}
                     </p>
-                  )}
-                </div>
+                    <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+                      <div>
+                        <dt className="text-muted-foreground">
+                          Vacation available now
+                        </dt>
+                        <dd className="mt-0.5 font-medium tabular-nums">
+                          {formatQuantity(personalPreview.vacationAvailable)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">
+                          Vacation slice
+                        </dt>
+                        <dd className="mt-0.5 font-medium tabular-nums">
+                          {personalPreview.plan.vacationSliceQuantity ?? "—"}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                ) : null}
 
                 {overlapHints.length > 0 ? (
-                  <div className="md:col-span-2 border border-border/70 bg-muted/20 px-3 py-3 text-sm">
+                  <div className="border border-border/70 bg-muted/20 px-3 py-3 text-sm">
                     <p className="font-medium">
                       Department overlap · {overlapHints.length} other request
                       {overlapHints.length === 1 ? "" : "s"}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Staffing hint only — leave type names are shown; medical
-                      attachments stay confidential.
                     </p>
                     <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                       {overlapHints.map((hint) => (
@@ -367,107 +840,432 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                   </div>
                 ) : null}
 
-                <HubMetricGrid columns={3} className="md:col-span-2">
-                  <HubMetricTile
-                    label="Working days"
-                    value={workingDays}
-                    hint="Weekends and org holidays excluded"
-                    icon={CalendarDays}
-                  />
-                  <HubMetricTile
-                    label="Available now"
-                    value={
-                      selectedBalance
-                        ? formatQuantity(selectedBalance.availableBalance)
-                        : "—"
-                    }
-                    hint={
-                      selectedBalance
-                        ? selectedBalance.leaveTypeCode
-                        : "Select a leave type"
-                    }
-                    icon={CircleDollarSign}
-                  />
-                  <HubMetricTile
-                    label="After this request"
-                    value={
-                      balanceForecast
-                        ? formatQuantity(String(balanceForecast.after))
-                        : "—"
-                    }
-                    hint={
-                      balanceForecast
-                        ? balanceForecast.shortfall
-                          ? "Forecast exceeds available balance"
-                          : "Read-only forecast if submitted"
-                        : "Pick dates to forecast"
-                    }
-                    tone={
-                      balanceForecast?.shortfall ? "warning" : "neutral"
-                    }
-                    icon={CircleDollarSign}
-                  />
-                </HubMetricGrid>
+                {chargeableDays.length > 0 && chargeableDays.length <= 14 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[320px] text-xs">
+                      <thead>
+                        <tr className="border-b border-border text-left text-muted-foreground">
+                          <th className="px-2 py-2 font-medium">Date</th>
+                          <th className="px-2 py-2 text-right font-medium">
+                            Charge
+                          </th>
+                          <th className="px-2 py-2 font-medium">Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {chargeableDays.map((day) => (
+                          <tr
+                            key={day.date}
+                            className="border-b border-border last:border-b-0"
+                          >
+                            <td className="px-2 py-2 tabular-nums">
+                              {day.date}
+                            </td>
+                            <td className="px-2 py-2 text-right tabular-nums">
+                              {day.quantity}
+                            </td>
+                            <td className="px-2 py-2 text-muted-foreground">
+                              {day.isPublicHoliday
+                                ? "Holiday"
+                                : !day.isWorkingDay && day.quantity > 0
+                                  ? "Sandwich weekend"
+                                  : !day.isWorkingDay
+                                    ? "Weekend"
+                                    : "Working day"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
 
-                <div className="md:col-span-2">
-                  <label htmlFor="attachment" className="text-sm font-medium">
-                    Supporting document
-                    {documentRequired ? " (required)" : " (optional)"}
-                  </label>
+            {/* Keep file input + physical attestation mounted across later steps. */}
+            <div className={cn(step === "support" ? "space-y-4" : "sr-only")}>
+              {step === "support" ? (
+                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  Supporting information
+                </h2>
+              ) : null}
+              <div className="grid gap-5">
+                {step === "support" && documentRequired ? (
+                  <div className="border border-border px-3 py-2.5 text-sm">
+                    <p className="font-medium">Supporting documentation required</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Sick leave of more than{" "}
+                      {documentThresholdLabel ?? 2} calculated working day
+                      {(documentThresholdLabel ?? 2) === 1 ? "" : "s"} requires
+                      proof. This request is{" "}
+                      <span className="font-medium text-foreground tabular-nums">
+                        {formatQuantity(workingDays)}
+                      </span>{" "}
+                      day{workingDays === 1 ? "" : "s"}
+                      {sandwichCallout
+                        ? " (includes sandwich weekend days)"
+                        : ""}
+                      . Upload a file, or confirm that a physical document has
+                      been presented.
+                    </p>
+                  </div>
+                ) : null}
+
+                <div>
+                  {step === "support" ? (
+                    <label htmlFor="attachment" className="text-sm font-medium">
+                      Supporting document
+                      {documentRequired
+                        ? physicalDocumentReceived
+                          ? " (optional if physical received)"
+                          : " (required — or mark physical below)"
+                        : " (optional)"}
+                    </label>
+                  ) : null}
                   <Input
                     id="attachment"
                     name="attachment"
                     type="file"
                     accept=".pdf,.doc,.docx,image/*"
                     className="mt-2"
-                    required={documentRequired}
-                  />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    PDF, Word, or image up to 15 MB.
-                  </p>
-                  {state.fieldErrors?.attachment && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {state.fieldErrors.attachment}
-                    </p>
-                  )}
-                </div>
-
-                <div className="md:col-span-2">
-                  <label htmlFor="reason" className="text-sm font-medium">
-                    Reason
-                  </label>
-
-                  <Textarea
-                    id="reason"
-                    name="reason"
-                    rows={3}
-                    className="mt-2"
-                    placeholder="Optional reason for the absence"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label
-                    htmlFor="employeeComment"
-                    className="text-sm font-medium"
-                  >
-                    Comment for approver
-                  </label>
-
-                  <Textarea
-                    id="employeeComment"
-                    name="employeeComment"
-                    rows={3}
-                    className="mt-2"
-                    placeholder={
-                      isOnBehalf
-                        ? "Optional note for the approver"
-                        : "Optional note for your supervisor"
+                    required={
+                      documentRequired &&
+                      !physicalDocumentReceived &&
+                      step === "support"
                     }
                   />
+                  {step === "support" ? (
+                    <>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        PDF, Word, or image up to 15 MB.
+                      </p>
+                      {state.fieldErrors?.attachment ? (
+                        <p className="mt-1 text-xs text-destructive">
+                          {state.fieldErrors.attachment}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
                 </div>
+
+                <input
+                  type="hidden"
+                  name="physicalDocumentReceived"
+                  value={physicalDocumentReceived ? "true" : "false"}
+                />
+                <input
+                  type="hidden"
+                  name="physicalDocumentNote"
+                  value={physicalDocumentNote}
+                />
+
+                {step === "support" ? (
+                  <>
+                    <label className="flex items-start gap-3 border border-border p-3">
+                      <input
+                        type="checkbox"
+                        checked={physicalDocumentReceived}
+                        onChange={(event) =>
+                          setPhysicalDocumentReceived(event.target.checked)
+                        }
+                        className="mt-0.5 size-4"
+                      />
+                      <span>
+                        <span className="block text-sm font-medium">
+                          Physical supporting document received
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          Use when a paper or original document has been
+                          presented instead of (or in addition to) a digital
+                          upload. HR can also record this later on the request.
+                        </span>
+                      </span>
+                    </label>
+
+                    {physicalDocumentReceived ? (
+                      <div>
+                        <label
+                          htmlFor="physicalDocumentNoteVisible"
+                          className="text-sm font-medium"
+                        >
+                          Physical document note (optional)
+                        </label>
+                        <Textarea
+                          id="physicalDocumentNoteVisible"
+                          rows={2}
+                          className="mt-2"
+                          value={physicalDocumentNote}
+                          onChange={(event) =>
+                            setPhysicalDocumentNote(event.target.value)
+                          }
+                          placeholder="e.g. Medical certificate presented to HR desk"
+                        />
+                      </div>
+                    ) : null}
+
+                    <div>
+                      <label htmlFor="reason" className="text-sm font-medium">
+                        Reason
+                      </label>
+                      <Textarea
+                        id="reason"
+                        name="reason"
+                        rows={3}
+                        className="mt-2"
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="Optional reason for the absence"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="employeeComment"
+                        className="text-sm font-medium"
+                      >
+                        Comment for approver
+                      </label>
+                      <Textarea
+                        id="employeeComment"
+                        name="employeeComment"
+                        rows={3}
+                        className="mt-2"
+                        value={employeeComment}
+                        onChange={(event) =>
+                          setEmployeeComment(event.target.value)
+                        }
+                        placeholder={
+                          isOnBehalf
+                            ? "Optional note for the approver"
+                            : "Optional note for your supervisor"
+                        }
+                      />
+                    </div>
+
+                    {isOnBehalf ? (
+                      <label className="flex items-start gap-3 border border-border p-3">
+                        <input
+                          type="checkbox"
+                          checked={historicalRecord}
+                          onChange={(event) =>
+                            setHistoricalRecord(event.target.checked)
+                          }
+                          className="mt-0.5 size-4"
+                        />
+                        <span>
+                          <span className="block text-sm font-medium">
+                            Record as past approved leave
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            Skips approval and posts as taken.
+                          </span>
+                        </span>
+                      </label>
+                    ) : null}
+                  </>
+                ) : null}
               </div>
-            </section>
+            </div>
+
+            {step === "route" ? (
+              <section className="space-y-4">
+                <div>
+                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                    Expected authorization route
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Preview of the current leave category pipeline. Assignees
+                    are resolved for this employee; the approval engine is
+                    unchanged.
+                  </p>
+                </div>
+                {routePending && !routePreview ? (
+                  <p className="text-sm text-muted-foreground">
+                    Resolving route…
+                  </p>
+                ) : null}
+                {routePreview ? (
+                  routePreview.ok ? (
+                    <div className="space-y-3 border border-border p-4">
+                      <p className="text-sm font-medium">
+                        {routePreview.pipelineKind}
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">
+                          {routePreview.pipelineCategory}
+                          {routePreview.pipelineSource
+                            ? ` · ${routePreview.pipelineSource}`
+                            : ""}
+                        </span>
+                      </p>
+                      {routePreview.steps.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">
+                          {routePreview.terminalLabel}
+                        </p>
+                      ) : (
+                        <ol className="space-y-2">
+                          {routePreview.steps.map((item) => (
+                            <li
+                              key={item.sequenceNumber}
+                              className="flex gap-3 text-sm"
+                            >
+                              <span className="font-medium tabular-nums text-muted-foreground">
+                                {item.sequenceNumber}
+                              </span>
+                              <span>
+                                <span className="font-medium">
+                                  {item.stepLabel}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {item.assigneeDisplay}
+                                  {item.isCapabilityPool
+                                    ? " · capability pool"
+                                    : ""}
+                                </span>
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Outcome: {routePreview.terminalLabel}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground dark:text-warning">
+                      <p className="font-medium">Route not ready</p>
+                      <p className="mt-1 text-xs opacity-90">
+                        {routePreview.message}
+                      </p>
+                      {routePreview.steps.length > 0 ? (
+                        <ol className="mt-2 space-y-1 text-xs">
+                          {routePreview.steps.map((item) => (
+                            <li key={item.sequenceNumber}>
+                              {item.sequenceNumber}. {item.stepLabel} —{" "}
+                              {item.assigneeDisplay}
+                            </li>
+                          ))}
+                        </ol>
+                      ) : null}
+                    </div>
+                  )
+                ) : null}
+              </section>
+            ) : null}
+
+            {step === "review" ? (
+              <section className="space-y-4">
+                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  Review & submit
+                </h2>
+                <dl className="grid gap-3 border border-border p-4 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Employee</dt>
+                    <dd className="mt-1 font-medium">
+                      {data.employee.employeeName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Leave type</dt>
+                    <dd className="mt-1 font-medium">
+                      {selectedBalance?.leaveTypeName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Dates</dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {startDate} → {endDate}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">
+                      Chargeable days
+                    </dt>
+                    <dd className="mt-1 font-medium tabular-nums">
+                      {workingDays}
+                    </dd>
+                  </div>
+                  {isPersonal && personalPreview ? (
+                    <>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">
+                          Personal after
+                        </dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {formatQuantity(personalPreview.personalAfter)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">
+                          Vacation after
+                        </dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {formatQuantity(personalPreview.vacationAfter)}
+                        </dd>
+                      </div>
+                    </>
+                  ) : (
+                    <div>
+                      <dt className="text-xs text-muted-foreground">
+                        Balance after
+                      </dt>
+                      <dd className="mt-1 font-medium tabular-nums">
+                        {balanceForecast
+                          ? formatQuantity(balanceForecast.after)
+                          : "—"}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBalance?.requiresDocument ? (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">
+                        Supporting documentation
+                      </dt>
+                      <dd className="mt-1 font-medium">
+                        {documentRequired
+                          ? physicalDocumentReceived
+                            ? "Required — physical document marked received"
+                            : "Required — upload a file on the Supporting info step (or mark physical received)"
+                          : `Not required (≤ ${documentThresholdLabel ?? 2} calculated days)`}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+                {/* Keep named fields present on final submit */}
+                <input type="hidden" name="startDate" value={startDate} />
+                <input type="hidden" name="endDate" value={endDate} />
+                <input type="hidden" name="reason" value={reason} />
+                <input
+                  type="hidden"
+                  name="employeeComment"
+                  value={employeeComment}
+                />
+                {!canSubmit ? (
+                  <p className="text-sm text-destructive">
+                    Cannot submit until balances and approver requirements are
+                    met.
+                  </p>
+                ) : null}
+              </section>
+            ) : (
+              <>
+                {/* Persist date/reason fields across steps so FormData works if user submits early */}
+                {step !== "dates" ? (
+                  <>
+                    <input type="hidden" name="startDate" value={startDate} />
+                    <input type="hidden" name="endDate" value={endDate} />
+                  </>
+                ) : null}
+                {step !== "support" ? (
+                  <>
+                    <input type="hidden" name="reason" value={reason} />
+                    <input
+                      type="hidden"
+                      name="employeeComment"
+                      value={employeeComment}
+                    />
+                  </>
+                ) : null}
+              </>
+            )}
           </>
         )}
       </PageShell>

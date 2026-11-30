@@ -566,6 +566,13 @@ export const WorkforceCategory = {
 export type WorkforceCategory = (typeof WorkforceCategory)[keyof typeof WorkforceCategory]
 
 
+export const PositionChartGroup = {
+  GOVERNANCE: 'GOVERNANCE'
+} as const
+
+export type PositionChartGroup = (typeof PositionChartGroup)[keyof typeof PositionChartGroup]
+
+
 export const PayRunPayeeGroup = {
   EMPLOYEE: 'EMPLOYEE',
   BOARD: 'BOARD',
@@ -624,6 +631,14 @@ export const NotificationReadStatus = {
 } as const
 
 export type NotificationReadStatus = (typeof NotificationReadStatus)[keyof typeof NotificationReadStatus]
+
+
+export const UserAuthTokenPurpose = {
+  INVITE: 'INVITE',
+  PASSWORD_RESET: 'PASSWORD_RESET'
+} as const
+
+export type UserAuthTokenPurpose = (typeof UserAuthTokenPurpose)[keyof typeof UserAuthTokenPurpose]
 
 
 export const PayFrequency = {

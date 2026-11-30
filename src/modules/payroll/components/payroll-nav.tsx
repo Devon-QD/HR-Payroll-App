@@ -69,7 +69,7 @@ export function PayrollNav() {
             key={item.title}
             href={item.href}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-2 text-sm xl:min-h-0 xl:py-1.5",
               UI_MOTION.control,
               active
                 ? cn(UI_MOTION.tabActive, "font-medium")

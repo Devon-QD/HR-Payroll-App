@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Save, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -268,7 +269,7 @@ export function CorrespondenceForm({
               type="date"
               defaultValue={
                 initial?.effectiveDate ??
-                new Date().toISOString().slice(0, 10)
+                todayIsoDate()
               }
               required
             />

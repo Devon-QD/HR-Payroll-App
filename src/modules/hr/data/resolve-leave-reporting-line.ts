@@ -218,6 +218,7 @@ export async function resolveLeaveReportingLine(input: {
           orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
           take: 1,
           select: {
+            reportsToPositionId: true,
             position: { select: { id: true, title: true } },
           },
         },
@@ -343,12 +344,17 @@ export async function resolveLeaveReportingLine(input: {
 
   const positionsById = new Map<string, ReportingLinePosition>();
   const holdersByPositionId = new Map<string, ReportingLineHolder>();
+  const assignmentReportsToOverride =
+    employee.assignments[0]?.reportsToPositionId ?? null;
 
   for (const position of positions) {
     positionsById.set(position.id, {
       id: position.id,
       title: position.title,
-      reportsToPositionId: position.reportsToPositionId,
+      reportsToPositionId:
+        position.id === requesterPosition.id && assignmentReportsToOverride
+          ? assignmentReportsToOverride
+          : position.reportsToPositionId,
     });
 
     const holder = pickHolder(position.assignments, position.employees);

@@ -140,10 +140,10 @@ function validateLeaveType(formData: FormData) {
 }
 
 async function resolveOrganizationId() {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   return organization?.id ?? null;
 }

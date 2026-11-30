@@ -46,7 +46,7 @@ export default async function SettingsPage() {
         />
       ) : null}
 
-      <div className="space-y-10">
+      <div className="space-y-6 sm:space-y-8">
         {groups.map((group) => (
           <section
             key={group.id}

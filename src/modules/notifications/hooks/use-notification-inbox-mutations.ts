@@ -1,5 +1,6 @@
 "use client";
 
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { useCallback, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,10 +21,7 @@ function asFormData(notificationId: string): FormData {
 }
 
 function safeInternalUrl(value: string | null | undefined): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return null;
-  }
-  return value;
+  return safeRedirectPath(value, "") || null;
 }
 
 /**

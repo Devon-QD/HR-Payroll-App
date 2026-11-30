@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   CheckCircle2,
-  ClipboardCheck,
   Pencil,
   Send,
   ShieldCheck,

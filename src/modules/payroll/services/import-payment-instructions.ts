@@ -108,15 +108,11 @@ export async function loadPaymentInstructionImportContext(
 
   for (const employee of employees) {
     for (const account of employee.bankAccounts) {
-      let digits = "";
-      try {
-        digits = (decryptAccountNumber(account.accountNumber) ?? "").replace(
-          /\D/g,
-          "",
-        );
-      } catch {
-        digits = account.accountNumberLastFour;
-      }
+      const plain = decryptAccountNumber(account.accountNumber);
+      const digits = (plain ?? account.accountNumberLastFour ?? "").replace(
+        /\D/g,
+        "",
+      );
       existingActiveKeys.add(`${employee.employeeNumber}|${digits}`);
     }
   }

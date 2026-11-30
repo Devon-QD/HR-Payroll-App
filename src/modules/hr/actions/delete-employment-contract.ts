@@ -1,5 +1,7 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -283,6 +285,7 @@ export async function deleteEmploymentContract(
   const contract = await prisma.employmentContract.findFirst({
     where: {
       id: contractId,
+      ...employeeOwnedInOrg(await requireSessionOrganizationId()),
       employeeId,
     },
     include: {

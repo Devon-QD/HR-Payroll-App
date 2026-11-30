@@ -90,7 +90,7 @@ export function ResetUserPasswordForm({
               type="password"
               autoComplete="new-password"
               required
-              minLength={8}
+              minLength={10}
               className="mt-2"
             />
             {state.fieldErrors?.newPassword ? (
@@ -99,7 +99,7 @@ export function ResetUserPasswordForm({
               </p>
             ) : (
               <p className="mt-1 text-xs text-muted-foreground">
-                At least 8 characters.
+                At least 10 characters, using three of: lowercase, uppercase, numbers, symbols.
               </p>
             )}
           </div>
@@ -114,7 +114,7 @@ export function ResetUserPasswordForm({
               type="password"
               autoComplete="new-password"
               required
-              minLength={8}
+              minLength={10}
               className="mt-2"
             />
             {state.fieldErrors?.confirmPassword && (

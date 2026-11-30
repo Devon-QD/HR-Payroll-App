@@ -7,7 +7,6 @@ import {
   Settings,
   Users,
   Wallet,
-  Bell,
   UserRound,
 } from "lucide-react";
 
@@ -74,12 +73,6 @@ export const navigationConfig: NavSection[] = [
     label: "Platform",
     showLabel: false,
     items: [
-      {
-        title: "Inbox",
-        href: "/notifications",
-        icon: Bell,
-        anyOf: ["notification.view_own"],
-      },
       {
         title: "Dashboard",
         href: "/",

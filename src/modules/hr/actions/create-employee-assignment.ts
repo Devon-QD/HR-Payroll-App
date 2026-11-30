@@ -1,5 +1,7 @@
 "use server";
 
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
+import { isEmployeeInSessionOrganization } from "@/src/modules/auth/lib/organization-scope";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -110,6 +112,13 @@ export async function createEmployeeAssignment(
     };
   }
 
+  if (!(await isEmployeeInSessionOrganization(employeeId))) {
+    return {
+      status: "error",
+      message: "The employee could not be found.",
+    };
+  }
+
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
@@ -144,10 +153,7 @@ export async function createEmployeeAssignment(
       };
     }
 
-    const safeReturnTo =
-      returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
-        ? returnTo
-        : null;
+    const safeReturnTo = safeRedirectPath(returnTo, "") || null;
 
     redirect(safeReturnTo ?? `/people/employees/${employeeId}/assignments`);
   } catch (error: unknown) {

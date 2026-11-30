@@ -16,15 +16,15 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
  * - warning: cautionary actions (rare on buttons)
  * - secondary / ghost / link: low-emphasis toolbar and icon actions
  *
- * Badges (semantic map — use helpers below; avoid ad-hoc colors)
+ * Badges render as status words: no border, no fill, color only.
  * - success: Active / Approved / Completed / Posted / Issued
  * - warning: Pending / Submitted / Draft / Expiring soon / On leave
- *   (badge text uses warning-foreground in light, warning in dark — never
- *   put warning-foreground on a translucent wash in dark mode)
+ *   (text uses warning-ink so amber stays readable on the canvas)
+ * - info: In-progress states that are neither draft nor complete (pay run Approved)
  * - destructive: Rejected / Cancelled / Failed / Terminated / Overdue / Missing
- * - secondary: Inactive / Archived / Neutral meta (excluded, superseded, withdrawn)
- * - outline: Supplementary labels (category, kind, IDs) — not lifecycle status
- * - default: primary emphasis when no semantic match (rare)
+ * - secondary: Inactive / Archived / Closed / neutral meta
+ * - outline: Supplementary labels (category, kind, IDs) — foreground, still unboxed
+ * - default: primary-colored words when no semantic match (rare)
  *
  * Typography — see `src/config/ui-typography.ts` and
  * `SectionHeading` / `EntityTitle` / `FieldLabel` components.
@@ -50,9 +50,10 @@ export const UI_COLOR_CONVENTIONS = {
   badge: {
     success: "Active, approved, completed, posted, issued",
     warning: "Pending, submitted, draft, awaiting decision, on leave, expiring",
+    info: "Approved or in progress, not yet posted",
     destructive: "Rejected, cancelled, terminated, failed, overdue, missing",
     default: "Primary emphasis when no semantic match",
-    secondary: "Inactive, archived, superseded, excluded, withdrawn",
+    secondary: "Inactive, archived, closed, superseded, excluded, withdrawn",
     outline: "Supplementary metadata labels (not lifecycle status)",
   },
 } as const;
@@ -248,7 +249,7 @@ export function payRunStatusBadgeVariant(status: string): BadgeVariant {
     case "CLOSED":
       return "secondary";
     case "APPROVED":
-      return "outline";
+      return "info";
     case "DRAFT":
       return "warning";
     case "FAILED":

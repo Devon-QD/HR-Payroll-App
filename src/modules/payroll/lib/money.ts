@@ -1,16 +1,24 @@
 /**
  * Payroll money helpers — integer cents for arithmetic, decimal currency at boundaries.
  *
- * Rounding policy: half-away-from-zero via Math.round (matches prior roundMoney).
+ * Rounding policy: half-away-from-zero on the decimal value (see toCents).
  * Public payslip APIs remain currency units as number (2 d.p.).
  */
 
-/** Convert a currency amount to integer cents. Non-finite → 0. */
+/**
+ * Convert a currency amount to integer cents. Non-finite → 0.
+ *
+ * Rounds half away from zero on the *decimal* value: `value * 100` is first
+ * snapped to 15 significant digits to remove binary floating-point noise
+ * (1.005 * 100 === 100.49999999999999), so 1.005 → 101 and -0.125 → -13.
+ */
 export function toCents(value: number): number {
   if (!Number.isFinite(value)) {
     return 0;
   }
-  return Math.round(value * 100);
+  const scaled = Number((Math.abs(value) * 100).toPrecision(15));
+  const cents = Math.round(scaled);
+  return value < 0 && cents !== 0 ? -cents : cents;
 }
 
 /** Convert integer cents to a currency amount. */

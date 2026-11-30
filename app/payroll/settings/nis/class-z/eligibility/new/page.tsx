@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -32,7 +33,7 @@ export default async function NewEligibilityPage({
     notFound();
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
 
   return (
     <NisEligibilityConfigForm

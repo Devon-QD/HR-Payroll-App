@@ -18,4 +18,6 @@ export const SERVER_ACTION_AUTH_HELPERS = [
  */
 export const SERVER_ACTION_AUTH_ALLOWLIST = [
   "src/modules/auth/actions/login.ts",
+  // Forgot-password / set-password-from-link: authority is the link token.
+  "src/modules/auth/actions/password-links.ts",
 ] as const;

@@ -1,0 +1,122 @@
+# TURHC Connect (Q-NXUS) — Portainer Git-repo production stack
+# Target host: Ubuntu 10.1.1.40 — app at http://10.1.1.40:3002
+#
+# Isolates from Project Management (pm-tu-* on :3001). Do not rename
+# containers/networks/volumes to pm-tu-* or share those resources.
+#
+# Portainer: set Compose path to this file, inject secrets via stack env
+# (never commit real .env.production). See PORTAINER_DEPLOYMENT.md.
+
+name: turhc-connect
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    platform: linux/amd64
+    container_name: turhc-connect-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-turhc_connect}
+      POSTGRES_USER: ${POSTGRES_USER:-turhc_connect}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Portainer stack env}
+    volumes:
+      - turhc-connect-pgdata:/var/lib/postgresql/data
+    networks:
+      - turhc-connect-net
+    # DB stays on the internal network only — no host port publish.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    # Single Postgres instance; no replicas.
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: turhc-connect-app:local
+    platform: linux/amd64
+    pull_policy: build
+    container_name: turhc-connect-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3002:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      APP_BASE_URL: ${APP_BASE_URL:-http://10.1.1.40:3002}
+      # Internal Docker DNS — TLS not used on private bridge; escape hatch required.
+      # Password must be URL-safe (prefer hex from openssl rand -hex 32).
+      DATABASE_URL: postgresql://${POSTGRES_USER:-turhc_connect}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-turhc_connect}
+      DATABASE_SSL_ALLOW_INSECURE: "true"
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in Portainer stack env}
+      # HTTP LAN deploy — Secure cookies would break login over http://
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      BANK_ACCOUNT_ENCRYPTION_KEY: ${BANK_ACCOUNT_ENCRYPTION_KEY:?Set BANK_ACCOUNT_ENCRYPTION_KEY}
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:-}
+      DEFAULT_EMPLOYEE_PASSWORD: ${DEFAULT_EMPLOYEE_PASSWORD:-ChangeMe123!}
+      PAYROLL_RUN_APPROVAL_REQUIRED: ${PAYROLL_RUN_APPROVAL_REQUIRED:-true}
+      ALLOW_DEMO_DATA_RESET: ${ALLOW_DEMO_DATA_RESET:-false}
+      ENABLE_BACKGROUND_JOBS: ${ENABLE_BACKGROUND_JOBS:-true}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-TURHC Connect}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-3}
+      PAYSLIP_PDF_MAX_CONCURRENT_PAGES: ${PAYSLIP_PDF_MAX_CONCURRENT_PAGES:-2}
+      PLAYWRIGHT_DOCKER: "true"
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      UPLOADS_DIR: /app/uploads
+      SKIP_MIGRATE: ${SKIP_MIGRATE:-false}
+    volumes:
+      - turhc-connect-data:/app/uploads
+    networks:
+      - turhc-connect-net
+    shm_size: "256mb"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    # Prefer a single app worker (Next.js one process). Do not scale replicas
+    # unless concurrency of uploads/jobs/PDF is re-validated.
+
+networks:
+  turhc-connect-net:
+    name: turhc-connect-net
+    driver: bridge
+
+volumes:
+  turhc-connect-pgdata:
+    name: turhc-connect-pgdata
+  turhc-connect-data:
+    name: turhc-connect-data

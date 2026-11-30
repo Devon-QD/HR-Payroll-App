@@ -75,3 +75,17 @@ export async function resolveActorOrganizationId(input?: {
 
   return null;
 }
+
+/** True when the employee exists in the signed-in user's organization. */
+export async function isEmployeeInSessionOrganization(
+  employeeId: string,
+): Promise<boolean> {
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId || !employeeId) {
+    return false;
+  }
+  const count = await prisma.employee.count({
+    where: { id: employeeId, organizationId },
+  });
+  return count === 1;
+}

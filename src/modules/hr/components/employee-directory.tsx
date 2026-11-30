@@ -16,6 +16,7 @@ import {
   ListSearchFilters,
   type ActiveFilterChip,
 } from "@/src/components/list-search-filters";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
   DirectoryDesktopOnly,
@@ -155,7 +156,7 @@ function PeopleCategorySwitcher({
             role="tab"
             aria-selected={active}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors",
               active
                 ? isBoard
                   ? cn(BOARD_MEMBER_UI.button, "shadow-none")
@@ -342,6 +343,16 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
               <Plus />
               New person
             </Button>
+            <OverflowMenu
+              label="People actions"
+              items={[
+                {
+                  key: "leave",
+                  label: "Leave",
+                  href: "/people/leave",
+                },
+              ]}
+            />
           </div>
         }
       />
@@ -536,7 +547,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
 
                 <DirectoryDesktopOnly>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-left text-sm md:min-w-[900px]">
+                    <table className="w-full min-w-[640px] text-left text-sm xl:min-w-[900px]">
                       <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                         <tr>
                           <SortableColumnHeader
@@ -567,7 +578,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                             currentSort={data.sort}
                             currentOrder={data.order}
                             filterValues={filterValues}
-                            className="hidden md:table-cell"
+                            className="hidden xl:table-cell"
                           />
                           <SortableColumnHeader
                             label="Type"
@@ -654,7 +665,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                                 />
                               </td>
 
-                              <td className="hidden px-3 py-4 md:table-cell">
+                              <td className="hidden px-3 py-4 xl:table-cell">
                                 <HighlightedQueryText
                                   text={
                                     employee.position?.title ?? "Unassigned"

@@ -69,8 +69,8 @@ export function LeaveWorkflowProfileForm({
         title={isEdit ? data.profile!.name : "New workflow profile"}
         description={
           isEdit
-            ? "Edit the named leave pipeline set assigned to employees or positions."
-            : "Clone organization category pipelines into a named profile, then adjust steps per category."
+            ? "Edit who must act for Sick, Vacation, Personal, and Other. Prefer one decision officer then HR unless policy requires an extra step."
+            : "Starts from organization category pipelines (supervisor/manager then HR). Adjust only where a group needs a different path."
         }
         actions={
           <Button type="submit" disabled={pending}>

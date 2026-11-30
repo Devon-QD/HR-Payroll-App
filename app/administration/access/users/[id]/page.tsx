@@ -7,7 +7,6 @@ import {
   Mail,
   Pencil,
   ShieldCheck,
-  UserRound,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import {
-  activeStateBadgeVariant,
   recordStatusBadgeVariant,
 } from "@/src/config/ui-colors";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";

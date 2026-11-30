@@ -209,6 +209,23 @@ export type EnumUserAccountStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumUserAccountStatusFilter<$PrismaModel>
 }
 
+export type EnumUserAuthTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+}
+
+export type EnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+}
+
 export type EnumRoleAssignmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.RoleAssignmentStatus | Prisma.EnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.RoleAssignmentStatus[] | Prisma.ListEnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
@@ -438,6 +455,23 @@ export type EnumModuleHealthWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumModuleHealthFilter<$PrismaModel>
   _max?: Prisma.NestedEnumModuleHealthFilter<$PrismaModel>
+}
+
+export type EnumPositionChartGroupNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+}
+
+export type EnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel>
 }
 
 export type EnumEmployeeIdTypeNullableFilter<$PrismaModel = never> = {
@@ -2480,6 +2514,23 @@ export type NestedEnumUserAccountStatusWithAggregatesFilter<$PrismaModel = never
   _max?: Prisma.NestedEnumUserAccountStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumUserAuthTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+}
+
+export type NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+}
+
 export type NestedEnumRoleAssignmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.RoleAssignmentStatus | Prisma.EnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.RoleAssignmentStatus[] | Prisma.ListEnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
@@ -2655,6 +2706,23 @@ export type NestedEnumModuleHealthWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumModuleHealthFilter<$PrismaModel>
   _max?: Prisma.NestedEnumModuleHealthFilter<$PrismaModel>
+}
+
+export type NestedEnumPositionChartGroupNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+}
+
+export type NestedEnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumEmployeeIdTypeNullableFilter<$PrismaModel = never> = {

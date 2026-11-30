@@ -8,7 +8,11 @@ import {
   filterNavigationForCapabilities,
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
-import { appConfig } from "@/src/config/app.config";
+import {
+  appConfig,
+  buildDescription,
+  buildLabel,
+} from "@/src/config/app.config";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
@@ -44,7 +48,7 @@ function SidebarCollapseControl() {
       title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       className={cn(
-        "nx-sidebar-collapse hidden size-6 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
+        "nx-sidebar-collapse hidden size-10 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
         "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
         "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
         "transition-colors duration-150",
@@ -85,9 +89,9 @@ export function AppSidebar() {
                   </span>
                   <span
                     className="nx-sidebar-version group-data-[collapsible=icon]:hidden"
-                    title={`v${appConfig.version}`}
+                    title={buildDescription()}
                   >
-                    v{appConfig.version}
+                    {buildLabel()}
                   </span>
                 </div>
               </SidebarMenuButton>

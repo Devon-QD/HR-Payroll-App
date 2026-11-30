@@ -3,13 +3,22 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const SESSION_COOKIE_NAME = "qnxus_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12;
 
+/**
+ * Signed cookie payload. The signature proves the cookie was issued by this
+ * server; `sessionId` points at a `UserSession` row so every sign-in is its own
+ * revocable session (many devices / tabs / browsers per user are fine).
+ */
 export type SessionPayload = {
+  sessionId: string;
   userId: string;
   expiresAt: number;
   mustChangePassword: boolean;
 };
 
-export type SessionOptions = {
+export type SessionTokenInput = {
+  sessionId: string;
+  userId: string;
+  expiresAt: number;
   mustChangePassword?: boolean;
 };
 
@@ -29,61 +38,70 @@ function sign(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
-export function createSessionToken(
-  userId: string,
-  options: SessionOptions = {},
-): string {
+export function sessionExpiryFromNow(): number {
+  return Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS;
+}
+
+export function createSessionToken(input: SessionTokenInput): string {
   const secret = requireSessionSecret();
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS;
-  const mustChangePassword = options.mustChangePassword ? "1" : "0";
-  const body = `${userId}.${expiresAt}.${mustChangePassword}`;
+  const mustChangePassword = input.mustChangePassword ? "1" : "0";
+  const body = `${input.sessionId}.${input.userId}.${input.expiresAt}.${mustChangePassword}`;
   return `${body}.${sign(body, secret)}`;
 }
 
-function parseSessionParts(token: string): {
+type SessionParts = {
+  sessionId: string;
   userId: string;
   expiresAtRaw: string;
   mustChangePasswordRaw: string;
   signature: string;
   body: string;
-} | null {
+};
+
+function parseSessionParts(token: string): SessionParts | null {
   const parts = token.split(".");
 
-  // Current format: userId.expiresAt.mustChangePassword.signature
-  if (parts.length === 4) {
-    const [userId, expiresAtRaw, mustChangePasswordRaw, signature] = parts;
-
-    if (!userId || !expiresAtRaw || !mustChangePasswordRaw || !signature) {
-      return null;
-    }
-
-    return {
-      userId,
-      expiresAtRaw,
-      mustChangePasswordRaw,
-      signature,
-      body: `${userId}.${expiresAtRaw}.${mustChangePasswordRaw}`,
-    };
+  // Format: sessionId.userId.expiresAt.mustChangePassword.signature
+  if (parts.length !== 5) {
+    return null;
   }
 
-  // Legacy format: userId.expiresAt.signature
-  if (parts.length === 3) {
-    const [userId, expiresAtRaw, signature] = parts;
+  const [sessionId, userId, expiresAtRaw, mustChangePasswordRaw, signature] =
+    parts;
 
-    if (!userId || !expiresAtRaw || !signature) {
-      return null;
-    }
-
-    return {
-      userId,
-      expiresAtRaw,
-      mustChangePasswordRaw: "0",
-      signature,
-      body: `${userId}.${expiresAtRaw}`,
-    };
+  if (
+    !sessionId ||
+    !userId ||
+    !expiresAtRaw ||
+    (mustChangePasswordRaw !== "0" && mustChangePasswordRaw !== "1") ||
+    !signature
+  ) {
+    return null;
   }
 
-  return null;
+  return {
+    sessionId,
+    userId,
+    expiresAtRaw,
+    mustChangePasswordRaw,
+    signature,
+    body: `${sessionId}.${userId}.${expiresAtRaw}.${mustChangePasswordRaw}`,
+  };
+}
+
+function toPayload(parts: SessionParts): SessionPayload | null {
+  const expiresAt = Number(parts.expiresAtRaw);
+
+  if (!Number.isFinite(expiresAt) || expiresAt * 1000 <= Date.now()) {
+    return null;
+  }
+
+  return {
+    sessionId: parts.sessionId,
+    userId: parts.userId,
+    expiresAt,
+    mustChangePassword: parts.mustChangePasswordRaw === "1",
+  };
 }
 
 export function parseSessionToken(
@@ -105,31 +123,36 @@ export function parseSessionToken(
     return null;
   }
 
-  const expected = sign(parts.body, secret);
   const provided = Buffer.from(parts.signature);
-  const expectedBuffer = Buffer.from(expected);
+  const expected = Buffer.from(sign(parts.body, secret));
 
   if (
-    provided.length !== expectedBuffer.length ||
-    !timingSafeEqual(provided, expectedBuffer)
+    provided.length !== expected.length ||
+    !timingSafeEqual(provided, expected)
   ) {
     return null;
   }
 
-  const expiresAt = Number(parts.expiresAtRaw);
-
-  if (!Number.isFinite(expiresAt) || expiresAt * 1000 <= Date.now()) {
-    return null;
-  }
-
-  return {
-    userId: parts.userId,
-    expiresAt,
-    mustChangePassword: parts.mustChangePasswordRaw === "1",
-  };
+  return toPayload(parts);
 }
 
-/** Edge-safe verification using Web Crypto (for proxy.ts). */
+/** Length-independent constant-time string compare (edge runtime has no timingSafeEqual). */
+function constantTimeEqual(left: string, right: string): boolean {
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+
+  for (let index = 0; index < length; index += 1) {
+    diff |= (left.charCodeAt(index) || 0) ^ (right.charCodeAt(index) || 0);
+  }
+
+  return diff === 0;
+}
+
+/**
+ * Edge-safe signature check using Web Crypto (for proxy.ts). This only proves
+ * the cookie is authentic and unexpired — revocation is enforced on the Node
+ * side in `getCurrentUser`, which looks the session row up.
+ */
 export async function parseSessionTokenEdge(
   token: string | undefined | null,
   secret: string,
@@ -161,23 +184,11 @@ export async function parseSessionTokenEdge(
     new TextEncoder().encode(parts.body),
   );
 
-  const expected = arrayBufferToBase64Url(signed);
-
-  if (expected !== parts.signature) {
+  if (!constantTimeEqual(arrayBufferToBase64Url(signed), parts.signature)) {
     return null;
   }
 
-  const expiresAt = Number(parts.expiresAtRaw);
-
-  if (!Number.isFinite(expiresAt) || expiresAt * 1000 <= Date.now()) {
-    return null;
-  }
-
-  return {
-    userId: parts.userId,
-    expiresAt,
-    mustChangePassword: parts.mustChangePasswordRaw === "1",
-  };
+  return toPayload(parts);
 }
 
 function arrayBufferToBase64Url(buffer: ArrayBuffer): string {

@@ -8,6 +8,7 @@ import {
   EmploymentStatus,
   EmploymentType,
   Prisma,
+  UserAuthTokenPurpose,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -28,6 +29,7 @@ import {
   WorkforceCategory,
 } from "@/src/modules/hr/lib/workforce-category";
 import { redactIdentityForAudit } from "@/src/modules/hr/lib/redact-identity";
+import { sendAccountLinkEmail } from "@/src/modules/auth/services/auth-tokens";
 import { syncHireAccessRoles } from "@/src/modules/hr/services/sync-hire-access-roles";
 
 export type EmployeeFormState = {
@@ -314,9 +316,9 @@ export async function createEmployee(
     };
   }
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   if (!organization) {
@@ -377,6 +379,17 @@ export async function createEmployee(
 
   try {
     const metadata = await getAuditRequestMetadata(formData);
+
+    // Mutable holder: TS doesn't track assignments made inside the
+    // transaction callback, so a plain `let` would narrow to `null`.
+    const inviteHolder: {
+      current: {
+        userId: string;
+        email: string;
+        firstName: string;
+        rawToken: string;
+      } | null;
+    } = { current: null };
 
     const employee = await prisma.$transaction(async (transaction) => {
       const sequence = await transaction.numberingSequence.findFirst({
@@ -491,7 +504,18 @@ export async function createEmployee(
       }
 
       if (loginEmail) {
-        await provisionEmployeeUser(created.id, transaction);
+        const provisioned = await provisionEmployeeUser(
+          created.id,
+          transaction,
+        );
+        if ("inviteToken" in provisioned && provisioned.inviteToken) {
+          inviteHolder.current = {
+            userId: provisioned.userId,
+            email: provisioned.email,
+            firstName: provisioned.firstName,
+            rawToken: provisioned.inviteToken,
+          };
+        }
       }
 
       await recordAuditEvent(transaction, {
@@ -538,6 +562,16 @@ export async function createEmployee(
     // Position-linked elevated roles (post-commit; same pattern as assign).
     await syncHireAccessRoles(employee.id);
 
+    // Invite email only after commit, so a rolled-back hire sends nothing.
+    if (inviteHolder.current) {
+      await sendAccountLinkEmail({
+        ...inviteHolder.current,
+        purpose: UserAuthTokenPurpose.INVITE,
+      }).catch((error: unknown) => {
+        console.error("Employee invite email failed:", error);
+      });
+    }
+
     revalidatePath("/people");
     redirect(
       employee.workforceCategory === WorkforceCategory.BOARD
@@ -556,7 +590,7 @@ export async function createEmployee(
 
     if (
       error instanceof Error &&
-      /already linked to another employee|personal email is required|EMPLOYEE self-service role/i.test(
+      /already linked to another employee|already belongs to an existing user|personal email is required|EMPLOYEE self-service role/i.test(
         error.message,
       )
     ) {

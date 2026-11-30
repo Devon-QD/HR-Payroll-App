@@ -1,15 +1,15 @@
 {
   "name": "q-nxus",
-  "version": "0.7.6",
+  "version": "0.8.0",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3100",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3100",
-    "lint": "eslint",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit",
     "check:custody": "npx tsx --env-file=.env scripts/check-asset-custody-integrity.ts",
     "jobs:run": "npx tsx scripts/run-scheduled-jobs.ts",
     "smoke:hr": "npx tsx scripts/smoke-hr-contract-spine.ts",

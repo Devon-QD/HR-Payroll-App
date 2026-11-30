@@ -257,7 +257,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
       {settings.length === 0 ? (
         <HubEmptyState message="No advanced settings are configured." />
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-6 sm:space-y-8">
           {Object.entries(groupedSettings).map(
             ([moduleKey, moduleSettings]) => (
               <section key={moduleKey}>

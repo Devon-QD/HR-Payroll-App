@@ -14,6 +14,7 @@ import {
   createEmployeeAssignment,
   type EmployeeAssignmentFormState,
 } from "@/src/modules/hr/actions/create-employee-assignment";
+import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
 
 const initialState: EmployeeAssignmentFormState = {
@@ -187,13 +188,12 @@ export function PositionAssignmentForm({
                 Effective date
               </label>
 
-              <Input
+              <AssignmentStartDateField
                 id="startDate"
-                name="startDate"
-                type="date"
-                min={selectedEmployee?.hireDate}
-                className="mt-2"
-                required
+                employeeKey={employeeId}
+                minDate={selectedEmployee?.hireDate}
+                contractStartDate={selectedEmployee?.currentContractStartDate}
+                contractEndDate={selectedEmployee?.currentContractEndDate}
               />
             </div>
 

@@ -5,7 +5,10 @@
 
 import type { BankAccountType, PayrollPaymentMethod } from "@/generated/prisma/client";
 import {
+  BankAccountDecryptError,
   decryptAccountNumber,
+  isEncryptedAccountNumber,
+  isMaskedAccountDisplay,
   encryptAccountNumber,
 } from "@/src/modules/payroll/lib/bank-account-crypto";
 import {
@@ -93,11 +96,17 @@ function parsePaymentMethod(value: string | null | undefined): PayrollPaymentMet
 }
 
 function plaintextAccountNumber(stored: string | null | undefined): string {
-  try {
-    return decryptAccountNumber(stored) ?? "";
-  } catch {
-    return stored ?? "";
+  if (!stored?.trim() || isMaskedAccountDisplay(stored)) {
+    return "";
   }
+  if (!isEncryptedAccountNumber(stored)) {
+    return stored;
+  }
+  const plain = decryptAccountNumber(stored);
+  if (!plain) {
+    throw new BankAccountDecryptError();
+  }
+  return plain;
 }
 
 function findEnrichment(

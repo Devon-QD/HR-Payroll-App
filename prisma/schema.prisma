@@ -540,6 +540,14 @@ enum WorkforceCategory {
   @@schema("hr")
 }
 
+/// Chart display / leave-routing group. GOVERNANCE seats collapse to a Board unit
+/// on the org chart and are skipped when walking leave approval ancestry.
+enum PositionChartGroup {
+  GOVERNANCE
+
+  @@schema("hr")
+}
+
 /// Which workforce category a regular pay run includes (kept separate so board fees don't mix with salary).
 enum PayRunPayeeGroup {
   EMPLOYEE
@@ -742,6 +750,7 @@ model User {
   leaveApprovalSteps       LeaveApprovalStep[] @relation("LeaveApprovalUser")
   leaveAcknowledgements    LeaveRequestAcknowledgement[] @relation("LeaveAcknowledgementUser")
   uploadedLeaveAttachments LeaveAttachment[]   @relation("LeaveAttachmentUploader")
+  physicalLeaveDocumentsReceived LeaveRequest[] @relation("LeavePhysicalDocumentReceiver")
 
   issuedCorrespondences              EmployeeCorrespondence[] @relation("CorrespondenceIssuer")
   acknowledgedCorrespondences        EmployeeCorrespondence[] @relation("CorrespondenceAcknowledger")
@@ -819,9 +828,73 @@ model User {
   preparedStatutoryRemittanceLedgerEntries         StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPreparedBy")
   paidFiledStatutoryRemittanceLedgerEntries        StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPaidFiledBy")
   recipientUserEmailDeliverys                      EmailDelivery[]                    @relation("EmailDeliveryRecipientUser")
+  sessions                                         UserSession[]
+  authTokens                                       UserAuthToken[]                    @relation("UserAuthTokenOwner")
+  issuedAuthTokens                                 UserAuthToken[]                    @relation("UserAuthTokenIssuer")
 
   @@index([organizationId, status])
   @@map("users")
+  @@schema("core")
+}
+
+enum UserAuthTokenPurpose {
+  INVITE
+  PASSWORD_RESET
+
+  @@schema("core")
+}
+
+/// One row per signed-in browser/device. A user may hold many at once;
+/// each can be revoked individually (logout) or all together (password
+/// reset, suspension, role change, "sign out everywhere").
+model UserSession {
+  id           String    @id @default(cuid())
+  userId       String
+  createdAt    DateTime  @default(now())
+  lastSeenAt   DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  revokeReason String?
+  ipAddress    String?
+  userAgent    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+  @@schema("core")
+}
+
+/// Single-use invite / password-reset link. Only the SHA-256 hash is stored.
+model UserAuthToken {
+  id              String               @id @default(cuid())
+  userId          String
+  purpose         UserAuthTokenPurpose
+  tokenHash       String               @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime             @default(now())
+  createdByUserId String?
+
+  user      User  @relation("UserAuthTokenOwner", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("UserAuthTokenIssuer", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, purpose, usedAt])
+  @@map("user_auth_tokens")
+  @@schema("core")
+}
+
+/// Fixed-window sign-in / reset throttling shared by every app process.
+model AuthRateLimit {
+  key          String    @id
+  count        Int       @default(0)
+  windowStart  DateTime  @default(now())
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([updatedAt])
+  @@map("auth_rate_limits")
   @@schema("core")
 }
 
@@ -1130,6 +1203,8 @@ model Position {
   /// Optional default leave workflow profile for holders of this position.
   /// Employee.leaveWorkflowProfileId still wins when set.
   defaultLeaveWorkflowProfileId String?
+  /// When GOVERNANCE, chart collapses into a Board unit and leave routing skips the seat.
+  chartGroup                 PositionChartGroup?
   isActive                   Boolean  @default(true)
   createdAt                  DateTime @default(now())
   updatedAt                  DateTime @updatedAt
@@ -1142,6 +1217,8 @@ model Position {
   headedPositions          Position[]               @relation("PositionDepartmentHead")
   employees                Employee[]
   assignments              EmployeeAssignment[]
+  /// Current assignments that override their seat’s default reports-to to this position.
+  assignmentReportingOverrides EmployeeAssignment[] @relation("AssignmentReportingOverride")
   jobDescriptions          PositionJobDescription[]
   userRoleGrants           UserRole[]
   defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
@@ -1156,6 +1233,7 @@ model Position {
   @@index([subDepartmentId])
   @@index([headOfDepartmentPositionId])
   @@index([defaultLeaveWorkflowProfileId])
+  @@index([chartGroup])
   @@map("positions")
   @@schema("hr")
 }
@@ -1349,6 +1427,9 @@ model EmployeeAssignment {
   departmentId     String
   positionId       String?
   jobDescriptionId String?
+  /// When set, leave/supervisor resolution starts here instead of Position.reportsToPositionId.
+  /// Null = use the position’s default reporting line (same seat, different supervisors).
+  reportsToPositionId String?
   assignmentType   EmployeeAssignmentType @default(INITIAL_APPOINTMENT)
   startDate        DateTime
   endDate          DateTime?
@@ -1362,15 +1443,17 @@ model EmployeeAssignment {
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
 
-  employee       Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  department     Department              @relation(fields: [departmentId], references: [id])
-  position       Position?               @relation(fields: [positionId], references: [id])
-  jobDescription PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
-  appraisals     PerformanceAppraisal[]
+  employee            Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  department          Department              @relation(fields: [departmentId], references: [id])
+  position            Position?               @relation(fields: [positionId], references: [id])
+  reportsToPosition   Position?               @relation("AssignmentReportingOverride", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
+  jobDescription      PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
+  appraisals          PerformanceAppraisal[]
 
   @@index([departmentId])
   @@index([positionId])
   @@index([jobDescriptionId])
+  @@index([reportsToPositionId])
   @@index([employeeId, isCurrent])
   @@index([isCurrent, positionId])
   @@index([startDate])
@@ -1547,6 +1630,12 @@ model LeaveRequest {
   finalDecisionComment  String?
   /// Frozen category pipeline (version 1 JSON) from submit-time policy.
   pipelineSnapshot      Json?
+  /// Days of a PERSONAL request that also reserve vacation. Null = separate-balance behavior.
+  vacationSliceQuantity Decimal?       @db.Decimal(9, 2)
+  /// When a physical (non-uploaded) supporting document was presented/received.
+  physicalDocumentReceivedAt       DateTime?
+  physicalDocumentReceivedByUserId String?
+  physicalDocumentNote             String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -1558,6 +1647,7 @@ model LeaveRequest {
   leaveBalance    EmployeeLeaveBalance? @relation(fields: [leaveBalanceId], references: [id], onDelete: SetNull)
   finalDecisionBy User?                 @relation("LeaveFinalDecisionUser", fields: [finalDecisionByUserId], references: [id], onDelete: SetNull)
   createdBy       User?                 @relation("LeaveRequestCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  physicalDocumentReceivedBy User?      @relation("LeavePhysicalDocumentReceiver", fields: [physicalDocumentReceivedByUserId], references: [id], onDelete: SetNull)
   days             LeaveRequestDay[]
   approvalSteps    LeaveApprovalStep[]
   acknowledgements LeaveRequestAcknowledgement[]
@@ -1575,6 +1665,7 @@ model LeaveRequest {
   @@index([startDate, endDate])
   @@index([finalDecisionByUserId])
   @@index([createdByUserId])
+  @@index([physicalDocumentReceivedByUserId])
   @@map("leave_requests")
   @@schema("hr")
 }
@@ -2138,6 +2229,9 @@ model EmploymentContract {
   /// Entitlement overrides captured at draft time; applied on activate.
   vacationLeaveDaysOverride Decimal?         @db.Decimal(9, 2)
   sickLeaveDaysOverride     Decimal?         @db.Decimal(9, 2)
+  /// Optional milestone suggestion inputs (not a policy engine).
+  leaveMilestoneCompletedYears Int?
+  leaveMilestoneAdditionalDays Decimal?      @db.Decimal(9, 2)
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
@@ -2154,6 +2248,7 @@ model EmploymentContract {
 
   leaveBalances     EmployeeLeaveBalance[]
   leaveTransactions LeaveBalanceTransaction[]
+  leaveYears        EmploymentContractLeaveYear[]
 
   leaveRequests LeaveRequest[]
   gratuitySettlement EmployeeGratuitySettlement?
@@ -2172,6 +2267,30 @@ model EmploymentContract {
   @@index([approvedByUserId])
   @@index([storedFileId])
   @@map("employment_contracts")
+  @@schema("hr")
+}
+
+/// Per-anniversary-year leave entitlements for one employment contract.
+model EmploymentContractLeaveYear {
+  id                     String    @id @default(cuid())
+  contractId             String
+  /// 1-based anniversary year index within the contract period.
+  yearIndex              Int
+  periodStart            DateTime
+  /// Nullable so open-ended contracts can save year-1 without an end date.
+  periodEnd              DateTime?
+  vacationDays           Decimal?  @db.Decimal(9, 2)
+  personalDays           Decimal?  @db.Decimal(9, 2)
+  additionalVacationDays Decimal?  @db.Decimal(9, 2)
+  sickDays               Decimal?  @db.Decimal(9, 2)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  contract EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@unique([contractId, yearIndex])
+  @@index([contractId])
+  @@map("employment_contract_leave_years")
   @@schema("hr")
 }
 

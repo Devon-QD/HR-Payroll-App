@@ -182,7 +182,7 @@ export async function NotificationInbox({
             href={filter.href}
             aria-current={filter.active ? "page" : undefined}
             className={cn(
-              "inline-flex items-center px-3 py-1.5 text-sm",
+              "inline-flex min-h-10 items-center px-3 py-2 text-sm xl:min-h-0 xl:py-1.5",
               UI_MOTION.interactive,
               index > 0 && "border-l border-border",
               filter.active

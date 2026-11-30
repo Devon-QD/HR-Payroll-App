@@ -32,6 +32,8 @@
   --success-foreground: #ffffff;
   --warning: #f59e0b;
   --warning-foreground: #1b2635;
+  /* Amber ink for status words on canvas (the wash yellow fails contrast). */
+  --warning-ink: #b45309;
   --info: #2563eb;
   --info-foreground: #ffffff;
   --border: #d1d5db;
@@ -111,6 +113,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-ink: var(--warning-ink);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-accent-foreground: var(--accent-foreground);
@@ -172,6 +175,7 @@
   --success-foreground: #ffffff;
   --warning: #f59e0b;
   --warning-foreground: #18181b;
+  --warning-ink: #fbbf24;
   --info: #3b82f6;
   --info-foreground: #ffffff;
   --border: #3f3f46;
@@ -212,6 +216,8 @@
     font-size: 16px;
     /* Keep page chrome from shifting when body overflow toggles. */
     scrollbar-gutter: stable;
+    max-width: 100%;
+    overflow-x: clip;
   }
   body {
     @apply bg-canvas text-foreground antialiased;
@@ -220,6 +226,8 @@
     font-weight: 500;
     line-height: 1.55;
     letter-spacing: 0.005em;
+    max-width: 100%;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -1165,5 +1173,201 @@
   .report-print-page .report-print-table td,
   .report-print-page .report-print-summary p {
     color: #171717 !important;
+  }
+}
+
+/*
+ * Organization chart print — only the active chart canvas (+ legend) prints.
+ * Legal landscape @page is injected at print time. Browser/OS headers &
+ * footers remain user-controlled in the print dialog.
+ */
+@media print {
+  body.printing-org-chart * {
+    visibility: hidden !important;
+  }
+
+  body.printing-org-chart .org-chart-print-root,
+  body.printing-org-chart .org-chart-print-root * {
+    visibility: visible !important;
+  }
+
+  body.printing-org-chart .org-chart-print-hide,
+  body.printing-org-chart .org-chart-print-hide * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.printing-org-chart .org-chart-print-only {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  body.printing-org-chart .org-chart-print-root {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 13.2in !important;
+    max-width: 13.2in !important;
+    height: 7.7in !important;
+    max-height: 7.7in !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body.printing-org-chart .org-chart-print-fit {
+    transform-origin: top left !important;
+    transform: scale(var(--org-chart-print-scale, 1)) !important;
+    width: max-content !important;
+    max-width: none !important;
+  }
+
+  body.printing-org-chart .org-chart-print-viewport {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  body.printing-org-chart .org-chart-print-canvas {
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.printing-org-chart .org-chart-print-legend {
+    margin-top: 0.75rem;
+    break-inside: avoid;
+  }
+
+  body.printing-org-chart [data-slot="dialog-portal"],
+  body.printing-org-chart [data-slot="dialog-overlay"],
+  body.printing-org-chart [data-slot="dialog-content"],
+  body.printing-org-chart [data-sonner-toaster] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+/*
+ * Phone and tablet scale. Unlayered so min sizes win over compact utilities.
+ * Desktop (lg+) keeps the denser control heights.
+ */
+[data-slot="sidebar-inset"] {
+  max-width: 100%;
+}
+
+[data-slot="sidebar-inset"] :where(.flex-col) > *,
+[data-slot="sidebar-inset"] :where(.grid) > * {
+  min-width: 0;
+}
+
+[data-slot="sidebar-inset"] .overflow-x-auto,
+[data-slot="dialog-content"] .overflow-x-auto {
+  max-width: 100%;
+}
+
+[data-slot="dialog-content"] {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+[data-slot="sidebar-inset"] pre,
+[data-slot="dialog-content"] pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1279px) {
+  [data-slot="button"][data-size="default"],
+  [data-slot="button"][data-size="sm"],
+  [data-slot="button"][data-size="lg"] {
+    min-height: 2.5rem;
+    height: auto;
+  }
+
+  [data-slot="button"][data-size="xs"],
+  [data-slot="button"][data-size="icon"],
+  [data-slot="button"][data-size="icon-xs"],
+  [data-slot="button"][data-size="icon-sm"],
+  [data-slot="button"][data-size="icon-lg"] {
+    width: auto;
+    min-width: 2.5rem;
+    height: auto;
+    min-height: 2.5rem;
+  }
+
+  [data-slot="button"][data-size="icon"],
+  [data-slot="button"][data-size="icon-xs"],
+  [data-slot="button"][data-size="icon-sm"],
+  [data-slot="button"][data-size="icon-lg"] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  [data-slot="sidebar-inset"] [role="tab"] {
+    min-height: 2.5rem;
+  }
+
+  [data-slot="page-header"] [data-slot="button"] {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    text-align: center;
+  }
+
+  [data-slot="input"],
+  [data-slot="sidebar-inset"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]),
+  [data-slot="sidebar-inset"] select,
+  select:not([data-slot]),
+  input[type="date"]:not([data-slot]),
+  input[type="datetime-local"]:not([data-slot]),
+  input[type="time"]:not([data-slot]) {
+    min-height: 2.5rem;
+    max-width: 100%;
+  }
+
+  [data-slot="sidebar-inset"] nav a:not(.contents):not(.grid) {
+    min-height: 2.5rem;
+  }
+
+  [data-slot="sidebar-inset"] label:has(input[type="checkbox"]),
+  [data-slot="sidebar-inset"] label:has(input[type="radio"]) {
+    min-height: 2.5rem;
+  }
+
+  input[type="checkbox"]:not([data-slot]),
+  input[type="radio"]:not([data-slot]) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-slot="input"],
+  [data-slot="sidebar-inset"] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+  [data-slot="sidebar-inset"] select,
+  [data-slot="sidebar-inset"] textarea,
+  select:not([data-slot]),
+  input[type="date"]:not([data-slot]),
+  input[type="datetime-local"]:not([data-slot]),
+  input[type="time"]:not([data-slot]),
+  [data-slot="textarea"] {
+    font-size: 1rem;
   }
 }

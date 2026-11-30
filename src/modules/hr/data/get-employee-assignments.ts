@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import type { EmployeeFormDepartment } from "./get-employee-form-data";
 import { getEmployeeFormOptions } from "./get-employee-form-data";
 
@@ -40,6 +41,8 @@ export type EmployeeAssignmentHistory = {
     updatedAt: string;
     departmentId: string | null;
     positionId: string | null;
+    currentContractStartDate: string | null;
+    currentContractEndDate: string | null;
   };
   assignments: EmployeeAssignmentRecord[];
 };
@@ -60,6 +63,17 @@ export async function getEmployeeAssignmentHistory(
       updatedAt: true,
       departmentId: true,
       positionId: true,
+      contracts: {
+        where: liveEmploymentContractWhere,
+        take: 1,
+        orderBy: {
+          startDate: "desc",
+        },
+        select: {
+          startDate: true,
+          endDate: true,
+        },
+      },
       assignments: {
         orderBy: [
           {
@@ -110,6 +124,8 @@ export async function getEmployeeAssignmentHistory(
     return null;
   }
 
+  const liveContract = employee.contracts[0] ?? null;
+
   return {
     employee: {
       id: employee.id,
@@ -120,6 +136,10 @@ export async function getEmployeeAssignmentHistory(
       updatedAt: employee.updatedAt.toISOString(),
       departmentId: employee.departmentId,
       positionId: employee.positionId,
+      currentContractStartDate:
+        liveContract?.startDate.toISOString().slice(0, 10) ?? null,
+      currentContractEndDate:
+        liveContract?.endDate?.toISOString().slice(0, 10) ?? null,
     },
     assignments: employee.assignments.map((assignment) => ({
       id: assignment.id,
@@ -163,6 +183,8 @@ export type PositionAssignmentEmployeeOption = {
   updatedAt: string;
   departmentName: string | null;
   positionTitle: string | null;
+  currentContractStartDate: string | null;
+  currentContractEndDate: string | null;
 };
 
 export type PositionAssignmentFormData = {
@@ -245,6 +267,17 @@ export async function getPositionAssignmentFormData(
           title: true,
         },
       },
+      contracts: {
+        where: liveEmploymentContractWhere,
+        take: 1,
+        orderBy: {
+          startDate: "desc",
+        },
+        select: {
+          startDate: true,
+          endDate: true,
+        },
+      },
     },
   });
 
@@ -256,15 +289,23 @@ export async function getPositionAssignmentFormData(
       departmentId: position.department.id,
       departmentName: position.department.name,
     },
-    employees: employees.map((employee) => ({
-      id: employee.id,
-      employeeNumber: employee.employeeNumber,
-      firstName: employee.firstName,
-      lastName: employee.lastName,
-      hireDate: employee.hireDate.toISOString().slice(0, 10),
-      updatedAt: employee.updatedAt.toISOString(),
-      departmentName: employee.department?.name ?? null,
-      positionTitle: employee.position?.title ?? null,
-    })),
+    employees: employees.map((employee) => {
+      const liveContract = employee.contracts[0] ?? null;
+
+      return {
+        id: employee.id,
+        employeeNumber: employee.employeeNumber,
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        hireDate: employee.hireDate.toISOString().slice(0, 10),
+        updatedAt: employee.updatedAt.toISOString(),
+        departmentName: employee.department?.name ?? null,
+        positionTitle: employee.position?.title ?? null,
+        currentContractStartDate:
+          liveContract?.startDate.toISOString().slice(0, 10) ?? null,
+        currentContractEndDate:
+          liveContract?.endDate?.toISOString().slice(0, 10) ?? null,
+      };
+    }),
   };
 }
