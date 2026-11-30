@@ -106,9 +106,36 @@ export function LeaveApproverDecisionPanel({
             <dl className="space-y-1.5 text-sm">
               <p className="text-xs text-muted-foreground">
                 {balance.leaveTypeName}
+                {balance.scopedToContractYear && balance.yearPeriodLabel
+                  ? ` · Year ${balance.yearIndex ?? "—"} (${balance.yearPeriodLabel})`
+                  : null}
               </p>
+              {balance.scopedToContractYear && balance.yearEntitlement ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-xs text-muted-foreground">
+                    This year’s entitlement
+                  </dt>
+                  <dd className="tabular-nums font-medium">
+                    {balance.yearEntitlement} {balance.unitLabel}
+                  </dd>
+                </div>
+              ) : null}
+              {balance.rolledOverFromPriorYears ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-xs text-muted-foreground">
+                    Rolled over (earlier years)
+                  </dt>
+                  <dd className="tabular-nums font-medium">
+                    {balance.rolledOverFromPriorYears} {balance.unitLabel}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-xs text-muted-foreground">Available now</dt>
+                <dt className="text-xs text-muted-foreground">
+                  {balance.scopedToContractYear
+                    ? "Remaining this year"
+                    : "Available now"}
+                </dt>
                 <dd className="tabular-nums font-medium">
                   {balance.availableBalance} {balance.unitLabel}
                 </dd>

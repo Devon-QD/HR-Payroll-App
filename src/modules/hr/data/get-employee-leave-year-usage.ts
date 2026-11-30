@@ -1,0 +1,72 @@
+import { LeaveRequestStatus } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { isLeavePeriodStarted } from "@/src/modules/hr/lib/leave-balance-math";
+import type { ContractYearLeaveUsageEvent } from "@/src/modules/hr/lib/contract-year-leave-display";
+
+const CONSUMING_STATUSES: LeaveRequestStatus[] = [
+  LeaveRequestStatus.SUBMITTED,
+  LeaveRequestStatus.PENDING_APPROVAL,
+  LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT,
+  LeaveRequestStatus.MANAGER_APPROVED,
+  LeaveRequestStatus.APPROVED,
+  LeaveRequestStatus.RECEIVED,
+];
+
+/**
+ * Leave usage on a specific employment contract, for contract-year display.
+ */
+export async function getEmployeeLeaveYearUsage(
+  employeeId: string,
+  contractId: string,
+): Promise<ContractYearLeaveUsageEvent[]> {
+  const asOf = new Date();
+
+  const requests = await prisma.leaveRequest.findMany({
+    where: {
+      employeeId,
+      contractId,
+      status: { in: CONSUMING_STATUSES },
+    },
+    select: {
+      startDate: true,
+      requestedQuantity: true,
+      vacationSliceQuantity: true,
+      status: true,
+      leaveType: {
+        select: {
+          code: true,
+          category: true,
+        },
+      },
+    },
+  });
+
+  return requests.map((request) => {
+    const quantity = Number(request.requestedQuantity.toString());
+    const slice =
+      request.vacationSliceQuantity == null
+        ? null
+        : Number(request.vacationSliceQuantity.toString());
+
+    const isTerminalTaken =
+      request.status === LeaveRequestStatus.APPROVED ||
+      request.status === LeaveRequestStatus.RECEIVED;
+
+    let bucket: "reserved" | "taken" = "reserved";
+    if (isTerminalTaken) {
+      bucket = isLeavePeriodStarted(request.startDate, asOf)
+        ? "taken"
+        : "reserved";
+    }
+
+    return {
+      leaveTypeCategory: request.leaveType.category,
+      leaveTypeCode: request.leaveType.code,
+      startDate: request.startDate.toISOString().slice(0, 10),
+      quantity: Number.isFinite(quantity) ? quantity : 0,
+      vacationSliceQuantity:
+        slice != null && Number.isFinite(slice) ? slice : null,
+      bucket,
+    };
+  });
+}

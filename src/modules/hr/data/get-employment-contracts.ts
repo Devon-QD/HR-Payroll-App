@@ -369,6 +369,17 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
   storedFileId: string | null;
   vacationLeaveDaysOverride: string | null;
   sickLeaveDaysOverride: string | null;
+  leaveMilestoneCompletedYears: number | null;
+  leaveMilestoneAdditionalDays: string | null;
+  leaveYears: {
+    yearIndex: number;
+    periodStart: string;
+    periodEnd: string | null;
+    vacationDays: string | null;
+    personalDays: string | null;
+    additionalVacationDays: string | null;
+    sickDays: string | null;
+  }[];
   allowances: {
     id: string;
     categoryId: string;
@@ -436,6 +447,20 @@ export async function getEmploymentContractProfile(
       storedFileId: true,
       vacationLeaveDaysOverride: true,
       sickLeaveDaysOverride: true,
+      leaveMilestoneCompletedYears: true,
+      leaveMilestoneAdditionalDays: true,
+      leaveYears: {
+        orderBy: { yearIndex: "asc" },
+        select: {
+          yearIndex: true,
+          periodStart: true,
+          periodEnd: true,
+          vacationDays: true,
+          personalDays: true,
+          additionalVacationDays: true,
+          sickDays: true,
+        },
+      },
       employee: {
         select: {
           id: true,
@@ -600,6 +625,19 @@ export async function getEmploymentContractProfile(
     vacationLeaveDaysOverride:
       contract.vacationLeaveDaysOverride?.toString() ?? null,
     sickLeaveDaysOverride: contract.sickLeaveDaysOverride?.toString() ?? null,
+    leaveMilestoneCompletedYears: contract.leaveMilestoneCompletedYears,
+    leaveMilestoneAdditionalDays:
+      contract.leaveMilestoneAdditionalDays?.toString() ?? null,
+    leaveYears: contract.leaveYears.map((year) => ({
+      yearIndex: year.yearIndex,
+      periodStart: year.periodStart.toISOString().slice(0, 10),
+      periodEnd: year.periodEnd?.toISOString().slice(0, 10) ?? null,
+      vacationDays: year.vacationDays?.toString() ?? null,
+      personalDays: year.personalDays?.toString() ?? null,
+      additionalVacationDays:
+        year.additionalVacationDays?.toString() ?? null,
+      sickDays: year.sickDays?.toString() ?? null,
+    })),
     previousVersions,
     allowances: contract.allowances.map((allowance) => ({
       id: allowance.id,

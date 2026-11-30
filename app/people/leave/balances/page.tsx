@@ -21,8 +21,12 @@ import {
 } from "@/src/components/layout/hub-ui";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
+import {
+  isCurrentContractLeaveYearPeriod,
+} from "@/src/modules/hr/components/contract-leave-year-display";
 import { LeaveBalancesSearch } from "@/src/modules/hr/components/leave-balances-search";
 import { CurrentContractLeaveEntitlementForm } from "@/src/modules/hr/components/current-contract-leave-entitlement-form";
+import { ContractLeaveYearSummary } from "@/src/modules/hr/components/contract-leave-year-summary";
 import { LeaveOpeningBalanceForm } from "@/src/modules/hr/components/leave-opening-balance-form";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import {
@@ -35,9 +39,14 @@ import {
   type CurrentContractLeaveEntitlementData,
   type LeaveBalanceEmployeeMatch,
 } from "@/src/modules/hr/data/get-contract-leave-balances";
+import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { requireLeaveBalancesAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildLeaveBalancesUrl } from "@/src/modules/hr/lib/leave-balances-url";
+import {
+  resolveYearScopedBalanceAmounts,
+  type ContractYearLeaveUsageEvent,
+} from "@/src/modules/hr/lib/contract-year-leave-display";
 
 export const metadata: Metadata = {
   title: "Leave Balances",
@@ -78,13 +87,13 @@ function LeaveSummaryChips({
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground">
       <span>
-        VAC avail{" "}
+        VAC this year{" "}
         <span className="font-medium text-foreground">
           {formatQuantity(summary.vacationAvailable)}
         </span>
       </span>
       <span>
-        SICK avail{" "}
+        SICK this year{" "}
         <span className="font-medium text-foreground">
           {formatQuantity(summary.sickAvailable)}
         </span>
@@ -105,12 +114,63 @@ function LeaveSummaryChips({
   );
 }
 
+type DisplayBalance = ContractLeaveBalanceRecord & {
+  displayEntitlement: string;
+  displayReserved: string;
+  displayTaken: string;
+  displayAvailable: string;
+  yearScoped: boolean;
+  yearIndex: number | null;
+  rolledOverFromPriorYears: string | null;
+};
+
+function toDisplayBalances(
+  balances: ContractLeaveBalanceRecord[],
+  entitlementEditor: CurrentContractLeaveEntitlementData | null,
+  yearUsage: ContractYearLeaveUsageEvent[],
+): DisplayBalance[] {
+  const leaveYears = entitlementEditor?.leaveYears ?? [];
+  const currentYear =
+    leaveYears.find((year) =>
+      isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
+    ) ?? null;
+
+  return balances.map((balance) => {
+    const yearScoped = resolveYearScopedBalanceAmounts({
+      leaveTypeCategory: balance.leaveTypeCategory,
+      leaveTypeCode: balance.leaveTypeCode,
+      leaveYears,
+      currentYearIndex: currentYear?.yearIndex ?? null,
+      usage: yearUsage,
+      ledger: {
+        entitlement: balance.entitlement,
+        reserved: balance.approved,
+        taken: balance.taken,
+        availableBalance: balance.availableBalance,
+      },
+    });
+
+    return {
+      ...balance,
+      displayEntitlement: yearScoped.entitlement,
+      displayReserved: yearScoped.reserved,
+      displayTaken: yearScoped.taken,
+      displayAvailable: yearScoped.availableBalance,
+      yearScoped: yearScoped.yearScoped,
+      yearIndex: yearScoped.yearIndex,
+      rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
+    };
+  });
+}
+
 function LeaveBreakdownPanel({
   balances,
   focusForfeiture,
+  yearLabel,
 }: {
-  balances: ContractLeaveBalanceRecord[];
+  balances: DisplayBalance[];
   focusForfeiture: boolean;
+  yearLabel: string | null;
 }) {
   if (balances.length === 0) {
     return null;
@@ -126,8 +186,9 @@ function LeaveBreakdownPanel({
           Leave breakdown
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Entitlement, used (taken), approved/reserved, and remaining available
-          on the current employment contract.
+          Contract-year entitlement, taken, reserved, and available
+          {yearLabel ? ` (${yearLabel})` : ""}. Vacation may include rollover
+          from earlier years; sick does not roll over.
         </p>
       </div>
 
@@ -136,7 +197,7 @@ function LeaveBreakdownPanel({
           const highlight =
             focusForfeiture &&
             balance.leaveTypeCode === "VAC" &&
-            Number(balance.availableBalance) > 0;
+            Number(balance.displayAvailable) > 0;
 
           return (
             <div
@@ -152,15 +213,19 @@ function LeaveBreakdownPanel({
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Entitlement</dt>
+                  <dt className="text-xs text-muted-foreground">
+                    {balance.yearScoped
+                      ? "Year entitlement"
+                      : "Entitlement"}
+                  </dt>
                   <dd className="font-medium tabular-nums">
-                    {formatQuantity(balance.entitlement)}
+                    {formatQuantity(balance.displayEntitlement)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Taken</dt>
                   <dd className="font-medium tabular-nums">
-                    {formatQuantity(balance.taken)}
+                    {formatQuantity(balance.displayTaken)}
                   </dd>
                 </div>
                 <div>
@@ -168,21 +233,31 @@ function LeaveBreakdownPanel({
                     Approved / reserved
                   </dt>
                   <dd className="font-medium tabular-nums">
-                    {formatQuantity(balance.approved)}
+                    {formatQuantity(balance.displayReserved)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Available</dt>
+                  <dt className="text-xs text-muted-foreground">
+                    {balance.yearScoped
+                      ? "Available this year"
+                      : "Available"}
+                  </dt>
                   <dd
                     className={cn(
                       "font-semibold tabular-nums",
                       highlight && "text-warning-foreground dark:text-warning",
                     )}
                   >
-                    {formatQuantity(balance.availableBalance)}
+                    {formatQuantity(balance.displayAvailable)}
                   </dd>
                 </div>
               </dl>
+              {balance.rolledOverFromPriorYears ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Includes {formatQuantity(balance.rolledOverFromPriorYears)}{" "}
+                  rolled over from earlier years
+                </p>
+              ) : null}
             </div>
           );
         })}
@@ -260,6 +335,8 @@ function LeaveBalancesDetail({
   employee,
   balances,
   entitlementEditor,
+  yearUsage,
+  canEditEntitlements,
   canEditOpeningBalances,
   forfeitureWarning,
   focusForfeiture,
@@ -267,16 +344,34 @@ function LeaveBalancesDetail({
   employee: LeaveBalanceEmployeeMatch;
   balances: ContractLeaveBalanceRecord[];
   entitlementEditor: CurrentContractLeaveEntitlementData | null;
+  yearUsage: ContractYearLeaveUsageEvent[];
+  canEditEntitlements: boolean;
   canEditOpeningBalances: boolean;
   forfeitureWarning: Awaited<
     ReturnType<typeof getVacationForfeitureWarningForEmployee>
   >;
   focusForfeiture: boolean;
 }) {
-  const totalAvailable = balances.reduce(
-    (total, balance) => total + Number(balance.availableBalance),
+  const displayBalances = toDisplayBalances(
+    balances,
+    entitlementEditor,
+    yearUsage,
+  );
+  const totalAvailable = displayBalances.reduce(
+    (total, balance) => total + Number(balance.displayAvailable),
     0,
   );
+  const currentYear =
+    entitlementEditor?.leaveYears.find((year) =>
+      isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
+    ) ?? null;
+  const yearLabel = currentYear
+    ? `Year ${currentYear.yearIndex}: ${formatDate(currentYear.periodStart)}${
+        currentYear.periodEnd
+          ? ` – ${formatDate(currentYear.periodEnd)}`
+          : " – open-ended"
+      }`
+    : null;
 
   const showForfeitureBanner = Boolean(forfeitureWarning || focusForfeiture);
 
@@ -313,7 +408,7 @@ function LeaveBalancesDetail({
                 <p className="text-muted-foreground">
                   Review vacation available below and schedule leave so it
                   finishes on or before the contract end date. Vacation cannot
-                  roll over.
+                  roll over past contract end.
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
@@ -378,20 +473,23 @@ function LeaveBalancesDetail({
           label="Leave types"
           value={balances.length}
           hint={
-            balances.length > 0 ? "Current employment contract" : undefined
+            balances.length > 0
+              ? yearLabel ?? "Current employment contract"
+              : undefined
           }
           icon={CalendarRange}
         />
         <HubMetricTile
-          label="Available leave"
+          label="Available this year"
           value={formatQuantity(String(totalAvailable))}
           icon={CircleDollarSign}
         />
       </HubMetricGrid>
 
       <LeaveBreakdownPanel
-        balances={balances}
+        balances={displayBalances}
         focusForfeiture={focusForfeiture}
+        yearLabel={yearLabel}
       />
 
       <section>
@@ -400,11 +498,13 @@ function LeaveBalancesDetail({
             <Clock3 className="size-4 text-muted-foreground" />
 
             <h2 className="text-sm font-semibold tracking-wide uppercase">
-              Current contract leave detail
+              Current contract year detail
             </h2>
           </div>
 
-          {balances.length > 0 ? (
+          {yearLabel ? (
+            <p className="text-xs text-muted-foreground">{yearLabel}</p>
+          ) : balances.length > 0 ? (
             <p className="text-xs text-muted-foreground">
               Active cycle period highlighted
             </p>
@@ -432,24 +532,24 @@ function LeaveBalancesDetail({
                   <th className="px-3 py-3 font-medium">Contract period</th>
                   <th className="px-3 py-3 font-medium">Leave type</th>
                   <th className="px-3 py-3 text-right font-medium">
-                    Entitlement
+                    Year entitlement
                   </th>
                   <th className="px-3 py-3 text-right font-medium">Approved</th>
                   <th className="px-3 py-3 text-right font-medium">Taken</th>
                   <th className="px-3 py-3 text-right font-medium">
-                    Available
+                    Available this year
                   </th>
                 </tr>
               </thead>
 
               <tbody>
-                {balances.map((balance) => {
+                {displayBalances.map((balance) => {
                   const isCurrentCycle = balance.isCurrentCycle;
                   const isVacation = balance.leaveTypeCode === "VAC";
                   const highlightForfeiture =
                     focusForfeiture &&
                     isVacation &&
-                    Number(balance.availableBalance) > 0;
+                    Number(balance.displayAvailable) > 0;
 
                   return (
                     <tr
@@ -477,7 +577,14 @@ function LeaveBalancesDetail({
                             Current contract
                           </Badge>
 
-                          {isCurrentCycle ? (
+                          {balance.yearScoped && balance.yearIndex != null ? (
+                            <Badge
+                              variant="outline"
+                              className="border-success/30 text-success"
+                            >
+                              Year {balance.yearIndex}
+                            </Badge>
+                          ) : isCurrentCycle ? (
                             <Badge
                               variant="outline"
                               className="border-success/30 text-success"
@@ -490,6 +597,12 @@ function LeaveBalancesDetail({
                         {balance.contractNumber ? (
                           <p className="mt-1 text-xs text-muted-foreground">
                             {balance.contractNumber}
+                          </p>
+                        ) : null}
+                        {balance.rolledOverFromPriorYears ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            +{formatQuantity(balance.rolledOverFromPriorYears)}{" "}
+                            rolled over
                           </p>
                         ) : null}
                       </td>
@@ -505,15 +618,15 @@ function LeaveBalancesDetail({
                       </td>
 
                       <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.entitlement)}
+                        {formatQuantity(balance.displayEntitlement)}
                       </td>
 
                       <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.approved)}
+                        {formatQuantity(balance.displayReserved)}
                       </td>
 
                       <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.taken)}
+                        {formatQuantity(balance.displayTaken)}
                       </td>
 
                       <td
@@ -523,7 +636,7 @@ function LeaveBalancesDetail({
                           highlightForfeiture && "text-warning-foreground dark:text-warning",
                         )}
                       >
-                        {formatQuantity(balance.availableBalance)}
+                        {formatQuantity(balance.displayAvailable)}
                       </td>
                     </tr>
                   );
@@ -533,6 +646,14 @@ function LeaveBalancesDetail({
           </div>
         )}
       </section>
+
+      {entitlementEditor && entitlementEditor.leaveYears.length > 0 ? (
+        <ContractLeaveYearSummary
+          rows={entitlementEditor.leaveYears}
+          title="Configured contract years"
+          compact
+        />
+      ) : null}
 
       {canEditOpeningBalances ? (
         <LeaveOpeningBalanceForm
@@ -547,7 +668,7 @@ function LeaveBalancesDetail({
         />
       ) : null}
 
-      {entitlementEditor ? (
+      {canEditEntitlements && entitlementEditor ? (
         <CurrentContractLeaveEntitlementForm contract={entitlementEditor} />
       ) : null}
     </div>
@@ -579,6 +700,7 @@ export default async function LeaveBalancesPage({
   let balances: ContractLeaveBalanceRecord[] = [];
   let matches: LeaveBalanceEmployeeMatch[] = [];
   let entitlementEditor: CurrentContractLeaveEntitlementData | null = null;
+  let yearUsage: ContractYearLeaveUsageEvent[] = [];
   let forfeitureWarning: Awaited<
     ReturnType<typeof getVacationForfeitureWarningForEmployee>
   > = null;
@@ -594,14 +716,18 @@ export default async function LeaveBalancesPage({
           employeeId: selectedEmployee.id,
         }),
         getVacationForfeitureWarningForEmployee(selectedEmployee.id),
-        canEditEntitlements
-          ? getCurrentContractLeaveEntitlementData(selectedEmployee.id)
-          : Promise.resolve(null),
+        getCurrentContractLeaveEntitlementData(selectedEmployee.id),
       ]);
 
       balances = balanceRows;
       forfeitureWarning = warning;
       entitlementEditor = editor;
+      if (editor?.contractId) {
+        yearUsage = await getEmployeeLeaveYearUsage(
+          selectedEmployee.id,
+          editor.contractId,
+        );
+      }
     }
   } else if (query) {
     matches = await searchEmployeesForLeaveBalances(query);
@@ -626,7 +752,7 @@ export default async function LeaveBalancesPage({
     <PageShell size="lg">
       <PeoplePageHeader
         title="Leave Balances"
-        description="Search by name for entitlement, taken, and available leave. Vacation use-or-lose alerts open this same employee breakdown."
+        description="Search by name for contract-year entitlement, taken, and available leave. Vacation use-or-lose alerts open this same employee breakdown."
       />
 
       <LeaveBalancesSearch
@@ -661,6 +787,8 @@ export default async function LeaveBalancesPage({
           employee={selectedEmployee}
           balances={balances}
           entitlementEditor={entitlementEditor}
+          yearUsage={yearUsage}
+          canEditEntitlements={canEditEntitlements}
           canEditOpeningBalances={canEditOpeningBalances}
           forfeitureWarning={forfeitureWarning}
           focusForfeiture={focusForfeiture}

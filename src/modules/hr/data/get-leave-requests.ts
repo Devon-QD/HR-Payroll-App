@@ -4,6 +4,11 @@ import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
+import {
+  assertLeaveRequestSameOrganization,
+  isActorOwnLeaveRequest,
+  resolveActorOrganizationId,
+} from "@/src/modules/hr/lib/leave-request-organization";
 
 function formatDate(value: Date): string {
   return value.toISOString().slice(0, 10);
@@ -33,6 +38,7 @@ function serializeRequest(request: {
     colour: string | null;
   };
   contract: {
+    id: string;
     contractNumber: string | null;
     jobTitle: string;
   };
@@ -119,6 +125,7 @@ function serializeRequest(request: {
       leaveTypeCode: request.leaveType.code,
       leaveTypeName: request.leaveType.name,
     }),
+    contractId: request.contract.id,
     contractNumber: request.contract.contractNumber,
     positionTitle:
       resolveEmployeePositionTitle({
@@ -192,6 +199,7 @@ const requestSelect = {
   },
   contract: {
     select: {
+      id: true,
       contractNumber: true,
       jobTitle: true,
     },
@@ -314,6 +322,7 @@ const listRequestSelect = {
   },
   contract: {
     select: {
+      id: true,
       contractNumber: true,
       jobTitle: true,
     },
@@ -828,6 +837,19 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     return null;
   }
 
+  const actorOrganizationId = resolveActorOrganizationId(user);
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    actorOrganizationId,
+  );
+  const isOwner = request.employeeId === user.employeeId;
+
+  // Cross-organization ids stay hidden. An employee with no resolved
+  // organization can still open their own request.
+  if (!organizationAccess.ok && !(isOwner && !actorOrganizationId)) {
+    return null;
+  }
+
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
 
@@ -850,7 +872,6 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       (step.approverUserId === user.id || canManageLeave),
   );
 
-  const isOwner = request.employeeId === user.employeeId;
   const today = new Date();
   const todayUtc = new Date(
     Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
@@ -896,10 +917,12 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     canDecide:
       Boolean(pendingStep) &&
       awaitingApprovalDecision &&
+      !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
       (pendingStep?.approverUserId === user.id || canManageLeave),
     canAcknowledge:
       request.status === "AWAITING_ACKNOWLEDGEMENT" &&
       Boolean(pendingAck) &&
+      !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
       (pendingAck?.acknowledgerUserId === user.id || canManageLeave),
     canWithdraw: isOwner && awaitingDecision,
     canCancel:

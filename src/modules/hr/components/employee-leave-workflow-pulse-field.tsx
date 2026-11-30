@@ -20,6 +20,12 @@ export function EmployeeLeaveWorkflowPulseField({
   canAssign,
 }: EmployeeLeaveWorkflowPulseFieldProps) {
   const [open, setOpen] = useState(false);
+  const vacationLine = assignment.routingPreview?.categories.find(
+    (category) => category.category === "VACATION",
+  )?.line;
+  const sickLine = assignment.routingPreview?.categories.find(
+    (category) => category.category === "SICK",
+  )?.line;
 
   return (
     <div>
@@ -38,6 +44,12 @@ export function EmployeeLeaveWorkflowPulseField({
           </Button>
         ) : null}
       </div>
+      {vacationLine ? (
+        <p className="mt-1 text-xs text-muted-foreground">{vacationLine}</p>
+      ) : null}
+      {sickLine ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">{sickLine}</p>
+      ) : null}
       {canAssign ? (
         <AssignLeaveWorkflowProfileDialog
           open={open}

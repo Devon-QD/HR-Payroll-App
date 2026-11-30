@@ -245,6 +245,11 @@ export type PerformanceAppraisalCriterion = Prisma.PerformanceAppraisalCriterion
  */
 export type EmploymentContract = Prisma.EmploymentContractModel
 /**
+ * Model EmploymentContractLeaveYear
+ * Per-anniversary-year leave entitlements for one employment contract.
+ */
+export type EmploymentContractLeaveYear = Prisma.EmploymentContractLeaveYearModel
+/**
  * Model EmploymentContractApprovalStep
  * 
  */

@@ -2,7 +2,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
+import {
+  assertPersonalLeaveSliceFits,
+  planPersonalLeaveFromVacation,
+} from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
+import { findContractVacationLeaveBalance } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
 export type ValidatedContractLeaveRequest = {
   employeeId: string;
@@ -17,7 +22,59 @@ export type ValidatedContractLeaveRequest = {
     isWorkingDay: boolean;
     isPublicHoliday: boolean;
   }[];
+  /**
+   * Quantity also reserved/taken on the VACATION balance for PERSONAL slice
+   * requests. Null when this request does not deduct vacation.
+   * Requires prisma generate after LeaveRequest.vacationSliceQuantity lands.
+   */
+  vacationSliceQuantity: Prisma.Decimal | null;
+  /** Vacation balance id when vacationSliceQuantity is set; else null. */
+  vacationLeaveBalanceId: string | null;
 };
+
+type ContractLeaveYearRow = {
+  periodStart: Date;
+  periodEnd: Date | null;
+  personalDays: Prisma.Decimal | null;
+};
+
+/**
+ * Load EmploymentContractLeaveYear rows. The delegate may be missing until
+ * prisma generate after the schema agent lands — treat as no year rows.
+ */
+async function loadContractLeaveYears(
+  contractId: string,
+): Promise<ContractLeaveYearRow[]> {
+  const leaveYearDelegate = (
+    prisma as unknown as {
+      employmentContractLeaveYear?: {
+        findMany: (args: {
+          where: { contractId: string };
+          select: {
+            periodStart: true;
+            periodEnd: true;
+            personalDays: true;
+          };
+          orderBy: { yearIndex: "asc" };
+        }) => Promise<ContractLeaveYearRow[]>;
+      };
+    }
+  ).employmentContractLeaveYear;
+
+  if (!leaveYearDelegate) {
+    return [];
+  }
+
+  return leaveYearDelegate.findMany({
+    where: { contractId },
+    select: {
+      periodStart: true,
+      periodEnd: true,
+      personalDays: true,
+    },
+    orderBy: { yearIndex: "asc" },
+  });
+}
 
 export async function validateContractLeaveRequest({
   employeeId,
@@ -73,6 +130,7 @@ export async function validateContractLeaveRequest({
     },
     select: {
       id: true,
+      category: true,
       requiresBalance: true,
       allowsNegativeBalance: true,
       maximumConsecutiveDays: true,
@@ -113,6 +171,7 @@ export async function validateContractLeaveRequest({
     startDate,
     endDate,
     holidayDates,
+    category: leaveType.category,
   });
 
   if (calculation.requestedQuantity.lte(0)) {
@@ -163,6 +222,46 @@ export async function validateContractLeaveRequest({
     );
   }
 
+  const leaveYears = await loadContractLeaveYears(contractId);
+  const slicePlan = planPersonalLeaveFromVacation({
+    leaveTypeCategory: leaveType.category,
+    requestedQuantity: calculation.requestedQuantity.toString(),
+    chargeableDays: calculation.days.map((day) => ({
+      leaveDate: day.leaveDate,
+      quantity: day.quantity.toString(),
+    })),
+    leaveYears: leaveYears.map((year) => ({
+      periodStart: year.periodStart,
+      periodEnd: year.periodEnd,
+      personalDays:
+        year.personalDays == null ? null : year.personalDays.toString(),
+    })),
+  });
+
+  let vacationSliceQuantity: Prisma.Decimal | null = null;
+  let vacationLeaveBalanceId: string | null = null;
+
+  if (slicePlan.vacationSliceQuantity != null) {
+    // Fail clearly when vacation balance is missing — never invent one.
+    const vacationBalance = await findContractVacationLeaveBalance(prisma, {
+      organizationId: contract.employee.organizationId,
+      contractId,
+      cycleStart: contract.startDate,
+      cycleEnd: contract.endDate,
+    });
+
+    assertPersonalLeaveSliceFits({
+      personalRemaining: balance
+        ? balance.availableBalance.toString()
+        : "0",
+      vacationRemaining: vacationBalance.availableBalance.toString(),
+      vacationSliceQuantity: slicePlan.vacationSliceQuantity,
+    });
+
+    vacationSliceQuantity = new Prisma.Decimal(slicePlan.vacationSliceQuantity);
+    vacationLeaveBalanceId = vacationBalance.id;
+  }
+
   return {
     employeeId,
     contractId,
@@ -171,5 +270,7 @@ export async function validateContractLeaveRequest({
     requestedQuantity: calculation.requestedQuantity,
     requiresDocument: documentRequired,
     days: calculation.days,
+    vacationSliceQuantity,
+    vacationLeaveBalanceId,
   };
 }

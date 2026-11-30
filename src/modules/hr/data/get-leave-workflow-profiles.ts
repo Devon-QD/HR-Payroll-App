@@ -12,9 +12,14 @@ import {
   type LeaveWorkflowPipelineSource,
 } from "@/src/modules/hr/lib/leave-workflow-profile";
 import { getLeaveCategoryPipelines } from "@/src/modules/hr/data/get-leave-category-pipeline";
+import {
+  getLeaveRoutingPreviewForEmployee,
+  getLeaveRoutingPreviewForPosition,
+} from "@/src/modules/hr/data/get-leave-routing-preview";
 import { getWorkflowPositionOptions } from "@/src/modules/hr/data/get-workflow-position-options";
 import { getPermissionOptions } from "@/src/modules/admin/data/get-access-administration";
 import { LEAVE_MANAGE_CAPABILITY_CODE } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
 
 const CAPABILITY_MODULE_KEYS = new Set(["leave", "people", "hr"]);
 
@@ -29,6 +34,7 @@ export type LeaveWorkflowProfileListItem = {
   preview: {
     SICK: string;
     VACATION: string;
+    PERSONAL: string;
   };
 };
 
@@ -49,6 +55,8 @@ export type EmployeeLeaveWorkflowAssignment = {
   /** Display: profile name, position default, or "Org default". */
   appliesLabel: string;
   profiles: LeaveWorkflowProfileOption[];
+  /** Resolved sick / vacation / personal routing when available. */
+  routingPreview: LeaveRoutingPreview | null;
 };
 
 export async function listLeaveWorkflowProfiles(
@@ -91,6 +99,7 @@ export async function listLeaveWorkflowProfiles(
       preview: {
         SICK: leaveCategoryPipelinePreviewLine(pipelines.SICK),
         VACATION: leaveCategoryPipelinePreviewLine(pipelines.VACATION),
+        PERSONAL: leaveCategoryPipelinePreviewLine(pipelines.PERSONAL),
       },
     };
   });
@@ -119,6 +128,72 @@ export async function listActiveLeaveWorkflowProfileOptions(
   });
 }
 
+export type PositionLeaveWorkflowAssignment = {
+  positionId: string;
+  positionTitle: string;
+  assignedProfileId: string | null;
+  assignedProfileName: string | null;
+  appliesLabel: string;
+  profiles: LeaveWorkflowProfileOption[];
+  routingPreview: LeaveRoutingPreview | null;
+};
+
+/**
+ * Position default leave workflow (Structure → Position).
+ */
+export async function getPositionLeaveWorkflowAssignment(
+  positionId: string,
+): Promise<PositionLeaveWorkflowAssignment | null> {
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) {
+    return null;
+  }
+
+  const [position, profiles, routingPreview] = await Promise.all([
+    prisma.position.findFirst({
+      where: {
+        id: positionId,
+        department: { organizationId },
+      },
+      select: {
+        id: true,
+        title: true,
+        defaultLeaveWorkflowProfileId: true,
+        defaultLeaveWorkflowProfile: {
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
+          },
+        },
+      },
+    }),
+    listActiveLeaveWorkflowProfileOptions(organizationId),
+    getLeaveRoutingPreviewForPosition(positionId),
+  ]);
+
+  if (!position) {
+    return null;
+  }
+
+  const activeDefault =
+    position.defaultLeaveWorkflowProfile?.isActive === true
+      ? position.defaultLeaveWorkflowProfile
+      : null;
+
+  return {
+    positionId: position.id,
+    positionTitle: position.title,
+    assignedProfileId: activeDefault?.id ?? null,
+    assignedProfileName: activeDefault?.name ?? null,
+    appliesLabel: activeDefault
+      ? `${activeDefault.name} (position default)`
+      : "Org default",
+    profiles,
+    routingPreview,
+  };
+}
+
 /**
  * What leave workflow applies for an employee (Overview / assign dialog).
  */
@@ -130,7 +205,7 @@ export async function getEmployeeLeaveWorkflowAssignment(
     return null;
   }
 
-  const [employee, profiles, orgPipelines] = await Promise.all([
+  const [employee, profiles, orgPipelines, routingPreview] = await Promise.all([
     prisma.employee.findFirst({
       where: { id: employeeId, organizationId },
       select: {
@@ -160,6 +235,7 @@ export async function getEmployeeLeaveWorkflowAssignment(
     }),
     listActiveLeaveWorkflowProfileOptions(organizationId),
     getLeaveCategoryPipelines(organizationId),
+    getLeaveRoutingPreviewForEmployee(employeeId),
   ]);
 
   if (!employee) {
@@ -207,6 +283,7 @@ export async function getEmployeeLeaveWorkflowAssignment(
       profileName: resolution.profileName,
     }),
     profiles,
+    routingPreview,
   };
 }
 

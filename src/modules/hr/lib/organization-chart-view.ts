@@ -2,6 +2,8 @@ import type {
   OrganizationChartData,
   OrganizationChartPosition,
 } from "@/src/modules/hr/data/get-organization-chart";
+import { aggregateGovernanceChartUnits } from "@/src/modules/hr/lib/organization-chart-governance";
+import { isGovernanceChartUnitId } from "@/src/modules/hr/lib/position-chart-group";
 
 export type OrganizationSelection =
   | { type: "org" }
@@ -82,7 +84,13 @@ export function getEligibleReportingManagers(
   const excluded = new Set([positionId, ...descendants]);
 
   return [...positionMap.values()]
-    .filter((position) => position.isActive && !excluded.has(position.id))
+    .filter(
+      (position) =>
+        position.isActive &&
+        !excluded.has(position.id) &&
+        !isGovernanceChartUnitId(position.id) &&
+        !position.isChartUnit,
+    )
     .sort((left, right) => {
       const departmentCompare = left.departmentName.localeCompare(
         right.departmentName,
@@ -160,13 +168,17 @@ export function buildOrganizationDiagramView(
   const positionMap = flattenOrganizationPositions(data);
 
   if (selection.type === "org") {
+    const aggregated = aggregateGovernanceChartUnits({
+      rootPositions: data.rootPositions,
+      unassignedPositions: data.unassignedPositions,
+    });
     return {
       title: "Whole organization",
       description: `${data.organization.name} reporting hierarchy`,
-      roots: data.rootPositions,
+      roots: aggregated.rootPositions,
       ancestors: [],
       highlightedPositionId: null,
-      unassignedPositions: data.unassignedPositions,
+      unassignedPositions: aggregated.unassignedPositions,
     };
   }
 

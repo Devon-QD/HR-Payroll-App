@@ -26,6 +26,16 @@ import {
 } from "@/src/modules/hr/lib/leave-reporting-line";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
 import {
+  assertLeaveRequestSameOrganization,
+  isActorOwnLeaveRequest,
+  OWN_LEAVE_ACKNOWLEDGE_DENIED_MESSAGE,
+  resolveActorOrganizationId,
+} from "@/src/modules/hr/lib/leave-request-organization";
+import {
+  applyVacationSliceBalanceMovement,
+  readPersistedVacationSliceQuantity,
+} from "@/src/modules/hr/services/apply-vacation-slice-movement";
+import {
   notifyLeavePipelineTerminalOutcome,
   notifyLeaveStepAssignees,
 } from "@/src/modules/hr/services/notify-leave-pipeline-events";
@@ -107,10 +117,29 @@ export async function acknowledgeLeaveRequest(
     };
   }
 
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    resolveActorOrganizationId(user),
+  );
+
+  if (!organizationAccess.ok) {
+    return {
+      status: "error",
+      message: organizationAccess.message,
+    };
+  }
+
   if (request.status !== LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT) {
     return {
       status: "error",
       message: "This leave request is not awaiting acknowledgement.",
+    };
+  }
+
+  if (isActorOwnLeaveRequest(user.employeeId, request.employeeId)) {
+    return {
+      status: "error",
+      message: OWN_LEAVE_ACKNOWLEDGE_DENIED_MESSAGE,
     };
   }
 
@@ -290,6 +319,23 @@ export async function acknowledgeLeaveRequest(
             },
           });
         }
+
+        const vacationSliceQuantity = readPersistedVacationSliceQuantity(
+          request as { vacationSliceQuantity?: Prisma.Decimal | null },
+        );
+        await applyVacationSliceBalanceMovement({
+          transaction,
+          movement: "approve",
+          vacationSliceQuantity,
+          employeeId: request.employeeId,
+          contractId: request.contractId,
+          organizationId: request.organizationId,
+          leaveRequestId: request.id,
+          requestNumber: request.requestNumber,
+          actorUserId: user.id,
+          effectiveDate: request.startDate,
+          description: `Vacation slice taken for received personal leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+        });
 
         await transaction.auditEvent.create({
           data: {

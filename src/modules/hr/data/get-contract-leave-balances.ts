@@ -1,10 +1,18 @@
 import { LeaveRequestStatus, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { isCurrentContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
+import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import {
   isLeavePeriodStarted,
   splitLeaveTakenForDisplay,
 } from "@/src/modules/hr/lib/leave-balance-math";
+import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
+import {
+  resolveYearScopedBalanceAmounts,
+  type ContractYearEntitlementRow,
+  type ContractYearLeaveUsageEvent,
+} from "@/src/modules/hr/lib/contract-year-leave-display";
 import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
@@ -30,6 +38,8 @@ export type ContractLeaveBalanceRecord = {
   isCurrentCycle: boolean;
   leaveTypeCode: string;
   leaveTypeName: string;
+  leaveTypeCategory: string;
+  carryForwardAllowed: boolean;
   entitlement: string;
   accrued: string;
   carriedForward: string;
@@ -142,19 +152,60 @@ async function attachLeaveSummaries(
   }
 
   const employeeIds = matches.map((match) => match.id);
-  const balances = await prisma.employeeLeaveBalance.findMany({
-    where: {
-      employeeId: { in: employeeIds },
-      contract: liveEmploymentContractWhere,
-    },
-    select: {
-      employeeId: true,
-      availableBalance: true,
-      taken: true,
-      reserved: true,
-      leaveType: { select: { code: true } },
-    },
-  });
+  const [balances, contracts] = await Promise.all([
+    prisma.employeeLeaveBalance.findMany({
+      where: {
+        employeeId: { in: employeeIds },
+        contract: liveEmploymentContractWhere,
+      },
+      select: {
+        employeeId: true,
+        contractId: true,
+        entitlement: true,
+        availableBalance: true,
+        taken: true,
+        reserved: true,
+        leaveType: { select: { code: true, category: true } },
+      },
+    }),
+    prisma.employmentContract.findMany({
+      where: {
+        employeeId: { in: employeeIds },
+        ...liveEmploymentContractWhere,
+      },
+      select: {
+        id: true,
+        employeeId: true,
+        leaveYears: {
+          orderBy: { yearIndex: "asc" },
+          select: {
+            yearIndex: true,
+            periodStart: true,
+            periodEnd: true,
+            vacationDays: true,
+            personalDays: true,
+            additionalVacationDays: true,
+            sickDays: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const contractByEmployee = new Map(
+    contracts.map((contract) => [contract.employeeId, contract]),
+  );
+
+  const usageByContractId = new Map<string, ContractYearLeaveUsageEvent[]>();
+  await Promise.all(
+    contracts.map(async (contract) => {
+      const usage = await getEmployeeLeaveYearUsage(
+        contract.employeeId,
+        contract.id,
+      );
+      usageByContractId.set(contract.id, usage);
+    }),
+  );
 
   const summaryByEmployee = new Map<
     string,
@@ -169,9 +220,40 @@ async function attachLeaveSummaries(
     const summary = summaryByEmployee.get(balance.employeeId);
     if (!summary) continue;
 
-    const available = Number(balance.availableBalance);
-    const taken = Number(balance.taken);
-    const reserved = Number(balance.reserved);
+    const contract = contractByEmployee.get(balance.employeeId);
+    const leaveYears: ContractYearEntitlementRow[] = (
+      contract?.leaveYears ?? []
+    ).map((year) => ({
+      yearIndex: year.yearIndex,
+      periodStart: year.periodStart.toISOString().slice(0, 10),
+      periodEnd: year.periodEnd?.toISOString().slice(0, 10) ?? null,
+      vacationDays: year.vacationDays?.toString() ?? null,
+      personalDays: year.personalDays?.toString() ?? null,
+      additionalVacationDays:
+        year.additionalVacationDays?.toString() ?? null,
+      sickDays: year.sickDays?.toString() ?? null,
+    }));
+    const currentYear =
+      leaveYears.find((year) =>
+        isCurrentContractLeaveYearPeriod(year.periodStart, year.periodEnd),
+      ) ?? null;
+    const yearScoped = resolveYearScopedBalanceAmounts({
+      leaveTypeCategory: balance.leaveType.category,
+      leaveTypeCode: balance.leaveType.code,
+      leaveYears,
+      currentYearIndex: currentYear?.yearIndex ?? null,
+      usage: contract ? (usageByContractId.get(contract.id) ?? []) : [],
+      ledger: {
+        entitlement: balance.entitlement.toString(),
+        reserved: balance.reserved.toString(),
+        taken: balance.taken.toString(),
+        availableBalance: balance.availableBalance.toString(),
+      },
+    });
+
+    const available = Number(yearScoped.availableBalance);
+    const taken = Number(yearScoped.taken);
+    const reserved = Number(yearScoped.reserved);
     summary.leaveTypeCount += 1;
     summary.totalAvailable = String(Number(summary.totalAvailable) + available);
     summary.totalTaken = String(Number(summary.totalTaken) + taken);
@@ -290,12 +372,28 @@ export async function getLeaveBalanceEmployee(
   return withSummary ?? match;
 }
 
+export type CurrentContractLeaveYearEditorRow = {
+  yearIndex: number;
+  periodStart: string;
+  periodEnd: string | null;
+  vacationDays: string | null;
+  personalDays: string | null;
+  additionalVacationDays: string | null;
+  sickDays: string | null;
+};
+
 export type CurrentContractLeaveEntitlementData = {
   employeeId: string;
   contractId: string;
   contractNumber: string | null;
+  startDate: string;
+  endDate: string | null;
+  hireDate: string | null;
   vacationLeaveDaysOverride: string | null;
   sickLeaveDaysOverride: string | null;
+  leaveMilestoneCompletedYears: number | null;
+  leaveMilestoneAdditionalDays: string | null;
+  leaveYears: CurrentContractLeaveYearEditorRow[];
 };
 
 export async function getCurrentContractLeaveEntitlementData(
@@ -306,13 +404,33 @@ export async function getCurrentContractLeaveEntitlementData(
       employeeId,
       isCurrent: true,
       status: "ACTIVE",
-      endDate: { not: null },
     },
     select: {
       id: true,
       contractNumber: true,
+      startDate: true,
+      endDate: true,
       vacationLeaveDaysOverride: true,
       sickLeaveDaysOverride: true,
+      leaveMilestoneCompletedYears: true,
+      leaveMilestoneAdditionalDays: true,
+      leaveYears: {
+        orderBy: { yearIndex: "asc" },
+        select: {
+          yearIndex: true,
+          periodStart: true,
+          periodEnd: true,
+          vacationDays: true,
+          personalDays: true,
+          additionalVacationDays: true,
+          sickDays: true,
+        },
+      },
+      employee: {
+        select: {
+          hireDate: true,
+        },
+      },
     },
     orderBy: {
       startDate: "desc",
@@ -323,13 +441,40 @@ export async function getCurrentContractLeaveEntitlementData(
     return null;
   }
 
+  const periods = splitContractIntoLeaveYears(
+    contract.startDate,
+    contract.endDate,
+  );
+  const storedByIndex = new Map(
+    contract.leaveYears.map((year) => [year.yearIndex, year]),
+  );
+
   return {
     employeeId,
     contractId: contract.id,
     contractNumber: contract.contractNumber,
+    startDate: contract.startDate.toISOString().slice(0, 10),
+    endDate: contract.endDate?.toISOString().slice(0, 10) ?? null,
+    hireDate: contract.employee.hireDate?.toISOString().slice(0, 10) ?? null,
     vacationLeaveDaysOverride:
       contract.vacationLeaveDaysOverride?.toString() ?? null,
     sickLeaveDaysOverride: contract.sickLeaveDaysOverride?.toString() ?? null,
+    leaveMilestoneCompletedYears: contract.leaveMilestoneCompletedYears,
+    leaveMilestoneAdditionalDays:
+      contract.leaveMilestoneAdditionalDays?.toString() ?? null,
+    leaveYears: periods.map((period) => {
+      const stored = storedByIndex.get(period.yearIndex);
+      return {
+        yearIndex: period.yearIndex,
+        periodStart: period.periodStart.toISOString().slice(0, 10),
+        periodEnd: period.periodEnd?.toISOString().slice(0, 10) ?? null,
+        vacationDays: stored?.vacationDays?.toString() ?? null,
+        personalDays: stored?.personalDays?.toString() ?? null,
+        additionalVacationDays:
+          stored?.additionalVacationDays?.toString() ?? null,
+        sickDays: stored?.sickDays?.toString() ?? null,
+      };
+    }),
   };
 }
 
@@ -414,6 +559,8 @@ export async function getContractLeaveBalances(
           select: {
             code: true,
             name: true,
+            category: true,
+            carryForwardAllowed: true,
           },
         },
       },
@@ -492,6 +639,8 @@ export async function getContractLeaveBalances(
       ),
       leaveTypeCode: balance.leaveType.code,
       leaveTypeName: balance.leaveType.name,
+      leaveTypeCategory: balance.leaveType.category,
+      carryForwardAllowed: balance.leaveType.carryForwardAllowed,
       openingBalance: balance.openingBalance.toString(),
       entitlement: balance.entitlement.toString(),
       accrued: balance.accrued.toString(),

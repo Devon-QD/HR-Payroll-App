@@ -93,7 +93,7 @@ export function LeaveWorkflowSettingsForm({
   return (
     <SettingsSectionChrome
       title="Leave workflow"
-      description="Configure per-category pipelines for Sick, Vacation, Personal, and Other leave. Named profiles clone these defaults for per-employee overrides (assign on the employee Overview)."
+      description="Default routing is one supervisory action, then HR — aligned with contract-year entitlements and personal leave that slices vacation. Named profiles override these defaults for specific employees or positions."
       actions={
         <OverflowMenu
           label="Workflow actions"
@@ -374,9 +374,9 @@ function modeHelp(mode: LeaveWorkflowMode): string {
     case "MANAGER_THEN_HR":
       return "Direct manager approves, then HR confirms (current default).";
     case "DIRECT_MANAGER":
-      return "Reporting-line manager decides; no HR confirmation step.";
+      return "Immediate supervisor decides; no HR confirmation step.";
     case "REPORTING_LINE_ACK_THEN_FINAL":
-      return "Everyone between the employee and the final approver acknowledges; then the final approver decides.";
+      return "Legacy multi-step path: acknowledgements up the reporting line, then the final approver. Prefer per-category pipelines (one manager + HR) instead.";
     case "FINAL_ONLY":
       return "Only the configured final approver (e.g. GM) approves or rejects.";
     case "MANAGER_THEN_FINAL":

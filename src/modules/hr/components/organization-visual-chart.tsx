@@ -251,7 +251,12 @@ type ChartPositionNodeProps = {
   isSelected: boolean;
   isDimmed: boolean;
   isExpanded: boolean;
+  canEditReporting?: boolean;
+  dropHighlight?: boolean;
   onSelectPosition?: (positionId: string) => void;
+  onDragStartPosition?: (positionId: string) => void;
+  onDragEndPosition?: () => void;
+  onDropOnPosition?: (managerPositionId: string) => void;
 };
 
 function ChartPositionNode({
@@ -260,17 +265,25 @@ function ChartPositionNode({
   isSelected,
   isDimmed,
   isExpanded,
+  canEditReporting = false,
+  dropHighlight = false,
   onSelectPosition,
+  onDragStartPosition,
+  onDragEndPosition,
+  onDropOnPosition,
 }: ChartPositionNodeProps) {
   const holderCount = node.position.holders.length;
   const vacant = holderCount === 0;
   const multiOccupant = holderCount >= 2;
   const holderLabel = getHolderLabel(node.position);
   const left = node.centerX - NODE_WIDTH / 2;
+  const isUnit = Boolean(node.position.isChartUnit);
+  const draggable = canEditReporting && !isUnit;
 
   return (
     <button
       type="button"
+      draggable={draggable}
       aria-expanded={multiOccupant ? isExpanded : undefined}
       aria-label={
         multiOccupant
@@ -284,7 +297,9 @@ function ChartPositionNode({
         isSelected
           ? "z-10 border-foreground ring-2 ring-foreground/20"
           : "border-border",
+        dropHighlight ? "ring-2 ring-foreground/40" : "",
         isDimmed ? "opacity-45" : "opacity-100",
+        draggable ? "cursor-grab active:cursor-grabbing" : "",
       ].join(" ")}
       style={{
         left,
@@ -292,9 +307,38 @@ function ChartPositionNode({
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
         background: colors.background,
-        borderColor: isSelected ? undefined : colors.border,
+        borderColor: isSelected || dropHighlight ? undefined : colors.border,
       }}
-      onClick={() => onSelectPosition?.(node.position.id)}
+      onClick={() => {
+        if (isUnit) {
+          onSelectPosition?.(node.position.id);
+          return;
+        }
+        onSelectPosition?.(node.position.id);
+      }}
+      onDragStart={(event) => {
+        if (!draggable) {
+          return;
+        }
+        event.dataTransfer.setData("text/position-id", node.position.id);
+        event.dataTransfer.effectAllowed = "move";
+        onDragStartPosition?.(node.position.id);
+      }}
+      onDragEnd={() => onDragEndPosition?.()}
+      onDragOver={(event) => {
+        if (!canEditReporting || isUnit) {
+          return;
+        }
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      }}
+      onDrop={(event) => {
+        if (!canEditReporting || isUnit) {
+          return;
+        }
+        event.preventDefault();
+        onDropOnPosition?.(node.position.id);
+      }}
     >
       <span className="h-1 shrink-0" style={{ background: colors.accent }} />
 
@@ -377,6 +421,14 @@ type OrganizationVisualChartProps = {
   roots: OrganizationChartPosition[];
   highlightedPositionId: string | null;
   onSelectPosition?: (positionId: string) => void;
+  /** When set, cards can be dragged onto a manager to set reports-to. */
+  canEditReporting?: boolean;
+  onLinkReporting?: (input: {
+    positionId: string;
+    reportsToPositionId: string;
+  }) => void;
+  /** Extra classes for the scroll viewport (e.g. fullscreen min-height). */
+  viewportClassName?: string;
 };
 
 function findPositionInForest(
@@ -402,10 +454,15 @@ export function OrganizationVisualChart({
   roots,
   highlightedPositionId,
   onSelectPosition,
+  canEditReporting = false,
+  onLinkReporting,
+  viewportClassName,
 }: OrganizationVisualChartProps) {
   const [expandedPositionId, setExpandedPositionId] = useState<string | null>(
     highlightedPositionId,
   );
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+  const draggingPositionIdRef = useRef<string | null>(null);
   const previousHighlightRef = useRef(highlightedPositionId);
 
   useEffect(() => {
@@ -486,13 +543,21 @@ export function OrganizationVisualChart({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border border-border bg-muted/10">
+      <div
+        className={[
+          "overflow-auto border border-border bg-muted/10",
+          viewportClassName,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div
           className="relative"
           style={{
             width: chart.width,
             height: chart.height,
             minWidth: "100%",
+            minHeight: "100%",
           }}
         >
           <svg
@@ -539,6 +604,8 @@ export function OrganizationVisualChart({
                 colors={colors}
                 isSelected={highlightedPositionId === node.position.id}
                 isExpanded={expandedPositionId === node.position.id}
+                canEditReporting={canEditReporting}
+                dropHighlight={dropTargetId === node.position.id}
                 isDimmed={
                   hasSelection &&
                   highlightedPositionId !== node.position.id &&
@@ -549,11 +616,41 @@ export function OrganizationVisualChart({
                   )
                 }
                 onSelectPosition={handleSelectPosition}
+                onDragStartPosition={(positionId) => {
+                  draggingPositionIdRef.current = positionId;
+                  setDropTargetId(null);
+                }}
+                onDragEndPosition={() => {
+                  draggingPositionIdRef.current = null;
+                  setDropTargetId(null);
+                }}
+                onDropOnPosition={(managerPositionId) => {
+                  const sourceId = draggingPositionIdRef.current;
+                  if (!sourceId || sourceId === managerPositionId) {
+                    draggingPositionIdRef.current = null;
+                    setDropTargetId(null);
+                    return;
+                  }
+                  setDropTargetId(managerPositionId);
+                  onLinkReporting?.({
+                    positionId: sourceId,
+                    reportsToPositionId: managerPositionId,
+                  });
+                  draggingPositionIdRef.current = null;
+                  setDropTargetId(null);
+                }}
               />
             );
           })}
         </div>
       </div>
+
+      {canEditReporting ? (
+        <p className="text-xs text-muted-foreground">
+          Drag a position onto its manager to set the reporting line, or use
+          Reports to in the detail panel.
+        </p>
+      ) : null}
 
       {chart.departmentNames.size > 0 && (
         <div className="flex flex-wrap gap-3">

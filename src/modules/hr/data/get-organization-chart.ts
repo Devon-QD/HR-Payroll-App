@@ -9,7 +9,12 @@ export type OrganizationChartPosition = {
   departmentId: string;
   departmentName: string;
   reportsToPositionId: string | null;
+  /** GOVERNANCE = board-style seat; collapsed in chart display. */
+  chartGroup: "GOVERNANCE" | null;
   isActive: boolean;
+  updatedAt: string;
+  /** Synthetic Board unit node (not a real Position row). */
+  isChartUnit?: boolean;
   holders: {
     assignmentId: string;
     employeeId: string;
@@ -80,7 +85,9 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
               description: true,
               departmentId: true,
               reportsToPositionId: true,
+              chartGroup: true,
               isActive: true,
+              updatedAt: true,
               assignments: {
                 where: {
                   isCurrent: true,
@@ -130,7 +137,10 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
         departmentId: position.departmentId,
         departmentName: department.name,
         reportsToPositionId: position.reportsToPositionId,
+        chartGroup:
+          position.chartGroup === "GOVERNANCE" ? ("GOVERNANCE" as const) : null,
         isActive: position.isActive,
+        updatedAt: position.updatedAt.toISOString(),
         holders: position.assignments.map((assignment) => ({
           assignmentId: assignment.id,
           employeeId: assignment.employee.id,

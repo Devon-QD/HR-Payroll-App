@@ -7,9 +7,13 @@ import { Network } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { LeaveRoutingPreviewPanel } from "@/src/modules/hr/components/leave-routing-preview-panel";
+import { OrganizationHierarchyHealthPanel } from "@/src/modules/hr/components/organization-hierarchy-health-panel";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
 import type { OrganizationChartData } from "@/src/modules/hr/data/get-organization-chart";
 import type { DepartmentRecord } from "@/src/modules/hr/data/get-people-structure";
+import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
+import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import {
   buildOrganizationDiagramView,
   type OrganizationSelection,
@@ -19,6 +23,8 @@ type OrganizationChartWorkspaceProps = {
   departments: DepartmentRecord[];
   chartData: OrganizationChartData;
   initialSelection?: OrganizationSelection;
+  hierarchyHealth: OrganizationHierarchyHealth;
+  leaveRoutingPreview?: LeaveRoutingPreview | null;
 };
 
 function parseInitialSelection(
@@ -66,6 +72,8 @@ export function OrganizationChartWorkspace({
   departments,
   chartData,
   initialSelection,
+  hierarchyHealth,
+  leaveRoutingPreview = null,
 }: OrganizationChartWorkspaceProps) {
   const router = useRouter();
   const [selection, setSelection] = useState<OrganizationSelection>(() =>
@@ -138,6 +146,29 @@ export function OrganizationChartWorkspace({
             >
               Show whole organization
             </Button>
+          )}
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <OrganizationHierarchyHealthPanel
+            health={hierarchyHealth}
+            onSelectPosition={(positionId) =>
+              updateSelection({ type: "position", positionId })
+            }
+          />
+          {selection.type === "position" &&
+          leaveRoutingPreview?.subjectKey ===
+            `position:${selection.positionId}` ? (
+            <LeaveRoutingPreviewPanel preview={leaveRoutingPreview} />
+          ) : selection.type === "position" ? (
+            <div className="border border-dashed border-border p-4 text-sm text-muted-foreground">
+              Resolving leave routing for this position…
+            </div>
+          ) : (
+            <div className="border border-dashed border-border p-4 text-sm text-muted-foreground">
+              Select a position to preview leave routing (supervisor → HR from
+              the org chart and category pipelines).
+            </div>
           )}
         </div>
 

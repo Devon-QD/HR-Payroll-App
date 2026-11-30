@@ -1,0 +1,192 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
+import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
+import {
+  isLeaveRequestMode,
+  LEAVE_ON_BEHALF_PERMISSION,
+} from "@/src/modules/hr/lib/leave-request-mode";
+import {
+  leavePipelineAssigneeKindLabel,
+  leavePipelineKindLabel,
+  resolveLeaveCategoryPipelineKey,
+} from "@/src/modules/hr/lib/leave-category-pipeline";
+
+export type LeaveRequestRoutePreviewStep = {
+  sequenceNumber: number;
+  stepLabel: string;
+  assigneeKind: string;
+  assigneeDisplay: string;
+  isCapabilityPool: boolean;
+};
+
+export type LeaveRequestRoutePreview =
+  | {
+      ok: true;
+      pipelineKind: string;
+      pipelineCategory: string;
+      pipelineSource: string | null;
+      terminalLabel: string;
+      steps: LeaveRequestRoutePreviewStep[];
+    }
+  | {
+      ok: false;
+      message: string;
+      steps: LeaveRequestRoutePreviewStep[];
+    };
+
+function assigneeDisplayName(step: {
+  userName: string | null;
+  employeeName: string | null;
+  positionTitle: string | null;
+  capabilityCode: string | null;
+  isCapabilityPool: boolean;
+  label: string | null;
+  assigneeKind: string;
+}): string {
+  if (step.userName) {
+    return step.userName;
+  }
+  if (step.employeeName) {
+    return step.positionTitle
+      ? `${step.employeeName} · ${step.positionTitle}`
+      : step.employeeName;
+  }
+  if (step.isCapabilityPool && step.capabilityCode) {
+    return step.label ?? `Users with ${step.capabilityCode}`;
+  }
+  if (step.label) {
+    return step.label;
+  }
+  return leavePipelineAssigneeKindLabel(
+    step.assigneeKind as Parameters<typeof leavePipelineAssigneeKindLabel>[0],
+  );
+}
+
+export async function previewLeaveRequestRoute(input: {
+  employeeId: string;
+  leaveTypeCategory: string;
+  mode: string;
+  historicalRecord?: boolean;
+}): Promise<LeaveRequestRoutePreview> {
+  if (!isLeaveRequestMode(input.mode)) {
+    return { ok: false, message: "Invalid leave request mode.", steps: [] };
+  }
+
+  if (input.historicalRecord) {
+    return {
+      ok: true,
+      pipelineKind: "APPROVE",
+      pipelineCategory: "OTHER",
+      pipelineSource: null,
+      terminalLabel: "Recorded as approved (historical)",
+      steps: [],
+    };
+  }
+
+  const permissionCheck =
+    input.mode === "onBehalf"
+      ? await requireActor(LEAVE_ON_BEHALF_PERMISSION)
+      : await requireActor("leave.request");
+
+  if (!permissionCheck.ok) {
+    return { ok: false, message: permissionCheck.message, steps: [] };
+  }
+
+  let actorUser;
+  try {
+    actorUser = await requireCurrentUser();
+  } catch {
+    return {
+      ok: false,
+      message: "An active user account is required.",
+      steps: [],
+    };
+  }
+
+  const employee = await prisma.employee.findFirst({
+    where: {
+      id: input.employeeId,
+      organizationId: actorUser.organizationId,
+      isArchived: false,
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      organizationId: true,
+    },
+  });
+
+  if (!employee) {
+    return { ok: false, message: "Employee not found.", steps: [] };
+  }
+
+  if (
+    input.mode === "self" &&
+    permissionCheck.actor.employeeId !== employee.id
+  ) {
+    return {
+      ok: false,
+      message: "You can only preview routes for your own employee record.",
+      steps: [],
+    };
+  }
+
+  const category = resolveLeaveCategoryPipelineKey(input.leaveTypeCategory);
+
+  const resolvedPipeline = await snapshotLeaveCategoryPipelineForEmployee({
+    organizationId: employee.organizationId,
+    employeeId: employee.id,
+    category,
+  });
+
+  const subjectLabel =
+    input.mode === "onBehalf"
+      ? `${employee.firstName} ${employee.lastName}`
+      : "You";
+
+  const resolved = await resolveLeaveCategoryPipelineAssignees({
+    employeeId: employee.id,
+    organizationId: employee.organizationId,
+    steps: resolvedPipeline.snapshot.steps,
+    subjectLabel,
+  });
+
+  const steps: LeaveRequestRoutePreviewStep[] = resolved.assignees.map(
+    (assignee) => ({
+      sequenceNumber: assignee.sequenceNumber,
+      stepLabel:
+        assignee.label ??
+        leavePipelineAssigneeKindLabel(assignee.assigneeKind),
+      assigneeKind: assignee.assigneeKind,
+      assigneeDisplay: assigneeDisplayName(assignee),
+      isCapabilityPool: assignee.isCapabilityPool,
+    }),
+  );
+
+  if (!resolved.ok) {
+    return {
+      ok: false,
+      message: resolved.message,
+      steps,
+    };
+  }
+
+  const terminalLabel =
+    resolvedPipeline.snapshot.kind === "ACKNOWLEDGE"
+      ? "Received after acknowledgements"
+      : "Approved or rejected after approvals";
+
+  return {
+    ok: true,
+    pipelineKind: leavePipelineKindLabel(resolvedPipeline.snapshot.kind),
+    pipelineCategory: category,
+    pipelineSource: resolvedPipeline.resolution.source,
+    terminalLabel,
+    steps,
+  };
+}

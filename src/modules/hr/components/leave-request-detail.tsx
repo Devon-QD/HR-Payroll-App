@@ -283,9 +283,12 @@ function DisclosureSection({
 
 export function LeaveRequestDetailView({
   request,
+  balanceContext = null,
   approverContext = null,
 }: {
   request: LeaveRequestDetail;
+  /** Year-scoped entitlement for everyone viewing the request. */
+  balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
     overlapHints: {
       id: string;
@@ -447,7 +450,49 @@ export function LeaveRequestDetailView({
                     : "—"
                 }
               />
+              {balanceContext?.scopedToContractYear &&
+              balanceContext.yearEntitlement != null ? (
+                <Fact
+                  labelText="This year’s entitlement"
+                  value={
+                    <span className="tabular-nums">
+                      {balanceContext.yearEntitlement} {balanceContext.unitLabel}
+                    </span>
+                  }
+                  hint={
+                    balanceContext.yearPeriodLabel
+                      ? `Year ${balanceContext.yearIndex ?? "—"}: ${balanceContext.yearPeriodLabel}`
+                      : undefined
+                  }
+                />
+              ) : null}
+              {balanceContext?.scopedToContractYear ? (
+                <Fact
+                  labelText="Remaining this year"
+                  value={
+                    <span className="tabular-nums">
+                      {balanceContext.availableBalance}{" "}
+                      {balanceContext.unitLabel}
+                    </span>
+                  }
+                  hint={
+                    balanceContext.rolledOverFromPriorYears
+                      ? `Includes ${balanceContext.rolledOverFromPriorYears} rolled over from earlier years of this contract`
+                      : request.leaveTypeCategory.toUpperCase() === "SICK"
+                        ? "Sick leave does not roll over between contract years"
+                        : undefined
+                  }
+                />
+              ) : null}
             </div>
+            {balanceContext?.rolledOverFromPriorYears ? (
+              <p className="mt-3 text-xs leading-snug text-muted-foreground">
+                Rolled over: {balanceContext.rolledOverFromPriorYears}{" "}
+                {balanceContext.unitLabel} unused from earlier years of this
+                contract — shown separately from this year’s entitlement and
+                already included in remaining.
+              </p>
+            ) : null}
             <p className="mt-3 text-sm text-muted-foreground">
               <Link
                 href={employeeHref}

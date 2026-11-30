@@ -428,6 +428,7 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
@@ -500,7 +501,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine"
+    modelProps: "organization" | "organizationHoliday" | "user" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3757,6 +3758,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmploymentContractCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmploymentContractCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentContractLeaveYear: {
+      payload: Prisma.$EmploymentContractLeaveYearPayload<ExtArgs>
+      fields: Prisma.EmploymentContractLeaveYearFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentContractLeaveYearFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentContractLeaveYearFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentContractLeaveYearFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentContractLeaveYearFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentContractLeaveYearFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentContractLeaveYearCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentContractLeaveYearCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentContractLeaveYearCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentContractLeaveYearDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        update: {
+          args: Prisma.EmploymentContractLeaveYearUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentContractLeaveYearDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentContractLeaveYearUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentContractLeaveYearUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentContractLeaveYearUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentContractLeaveYearPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentContractLeaveYearAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentContractLeaveYear>
+        }
+        groupBy: {
+          args: Prisma.EmploymentContractLeaveYearGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentContractLeaveYearGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentContractLeaveYearCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentContractLeaveYearCountAggregateOutputType> | number
         }
       }
     }
@@ -8557,6 +8632,7 @@ export const LeaveRequestScalarFieldEnum = {
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
   pipelineSnapshot: 'pipelineSnapshot',
+  vacationSliceQuantity: 'vacationSliceQuantity',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -8936,11 +9012,30 @@ export const EmploymentContractScalarFieldEnum = {
   notes: 'notes',
   vacationLeaveDaysOverride: 'vacationLeaveDaysOverride',
   sickLeaveDaysOverride: 'sickLeaveDaysOverride',
+  leaveMilestoneCompletedYears: 'leaveMilestoneCompletedYears',
+  leaveMilestoneAdditionalDays: 'leaveMilestoneAdditionalDays',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
+
+
+export const EmploymentContractLeaveYearScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  yearIndex: 'yearIndex',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  vacationDays: 'vacationDays',
+  personalDays: 'personalDays',
+  additionalVacationDays: 'additionalVacationDays',
+  sickDays: 'sickDays',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentContractLeaveYearScalarFieldEnum = (typeof EmploymentContractLeaveYearScalarFieldEnum)[keyof typeof EmploymentContractLeaveYearScalarFieldEnum]
 
 
 export const EmploymentContractApprovalStepScalarFieldEnum = {
@@ -12047,6 +12142,7 @@ export type GlobalOmitConfig = {
   performanceAppraisal?: Prisma.PerformanceAppraisalOmit
   performanceAppraisalCriterion?: Prisma.PerformanceAppraisalCriterionOmit
   employmentContract?: Prisma.EmploymentContractOmit
+  employmentContractLeaveYear?: Prisma.EmploymentContractLeaveYearOmit
   employmentContractApprovalStep?: Prisma.EmploymentContractApprovalStepOmit
   allowanceCategory?: Prisma.AllowanceCategoryOmit
   employmentContractAllowance?: Prisma.EmploymentContractAllowanceOmit

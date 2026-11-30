@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileSignature, Plus, Save } from "lucide-react";
+import { Briefcase, FileSignature, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -73,6 +73,16 @@ import {
   ContractAllowanceEditor,
   type ContractAllowanceInput,
 } from "./contract-allowance-editor";
+import {
+  ContractLeaveEntitlementSection,
+  ContractLeaveMilestoneFields,
+} from "@/src/modules/hr/components/contract-leave-entitlement-section";
+import {
+  ContractLeaveYearGrid,
+  type ContractLeaveYearGridRow,
+} from "@/src/modules/hr/components/contract-leave-year-grid";
+import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
+import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
 
 const initialState: EmploymentContractFormState = {
   status: "idle",
@@ -164,6 +174,58 @@ function previewLeaveDays(
   } catch {
     return "";
   }
+}
+
+function buildLeaveYearGridRows(
+  startDate: string,
+  endDate: string,
+  previous?: ContractLeaveYearGridRow[],
+  stored?: EmploymentContractProfile["leaveYears"],
+): ContractLeaveYearGridRow[] {
+  if (!startDate) {
+    return [];
+  }
+
+  const periods = splitContractIntoLeaveYears(
+    new Date(`${startDate}T00:00:00.000Z`),
+    endDate ? new Date(`${endDate}T00:00:00.000Z`) : null,
+  );
+  const previousByIndex = new Map(
+    (previous ?? []).map((row) => [row.yearIndex, row]),
+  );
+  const storedByIndex = new Map(
+    (stored ?? []).map((row) => [row.yearIndex, row]),
+  );
+
+  return periods.map((period) => {
+    const prior = previousByIndex.get(period.yearIndex);
+    const fromStore = storedByIndex.get(period.yearIndex);
+    return {
+      yearIndex: period.yearIndex,
+      periodStart: period.periodStart.toISOString().slice(0, 10),
+      periodEnd: period.periodEnd?.toISOString().slice(0, 10) ?? null,
+      vacationDays:
+        prior?.vacationDays ??
+        (fromStore?.vacationDays != null
+          ? formatLeaveOverrideDays(fromStore.vacationDays)
+          : ""),
+      personalDays:
+        prior?.personalDays ??
+        (fromStore?.personalDays != null
+          ? formatLeaveOverrideDays(fromStore.personalDays)
+          : ""),
+      additionalVacationDays:
+        prior?.additionalVacationDays ??
+        (fromStore?.additionalVacationDays != null
+          ? formatLeaveOverrideDays(fromStore.additionalVacationDays)
+          : ""),
+      sickDays:
+        prior?.sickDays ??
+        (fromStore?.sickDays != null
+          ? formatLeaveOverrideDays(fromStore.sickDays)
+          : ""),
+    };
+  });
 }
 
 function departmentIdForPosition(
@@ -440,6 +502,24 @@ export function EmploymentContractForm({
   const [sickLeaveTouched, setSickLeaveTouched] = useState(
     hasSourceSickOverride,
   );
+  const [leaveYears, setLeaveYears] = useState<ContractLeaveYearGridRow[]>(() =>
+    buildLeaveYearGridRows(
+      initialStart,
+      initialEnd,
+      undefined,
+      sourceContract?.leaveYears,
+    ),
+  );
+  const [milestoneCompletedYears, setMilestoneCompletedYears] = useState(
+    sourceContract?.leaveMilestoneCompletedYears != null
+      ? String(sourceContract.leaveMilestoneCompletedYears)
+      : "",
+  );
+  const [milestoneAdditionalDays, setMilestoneAdditionalDays] = useState(
+    sourceContract?.leaveMilestoneAdditionalDays != null
+      ? formatLeaveOverrideDays(sourceContract.leaveMilestoneAdditionalDays)
+      : "",
+  );
 
   const isCustomPeriod = contractPeriod === "custom";
   const sourceWasCollected = Boolean(sourceContract?.collectedAt);
@@ -454,6 +534,15 @@ export function EmploymentContractForm({
     if (sickLeaveEnabled && !sickLeaveTouched) {
       setSickLeaveDays(previewLeaveDays(sickRule, nextStartDate, nextEndDate));
     }
+
+    setLeaveYears((previous) =>
+      buildLeaveYearGridRows(
+        nextStartDate,
+        nextEndDate,
+        previous,
+        sourceContract?.leaveYears,
+      ),
+    );
   }
 
   function applyProbationFromPreset(
@@ -1302,7 +1391,7 @@ export function EmploymentContractForm({
               value={endDate}
               onChange={(event) => handleEndDateChange(event.target.value)}
               readOnly={!isCustomPeriod}
-              required
+              required={nonEmployeePayee}
             />
             {state.fieldErrors?.endDate ? (
               <FieldError>{state.fieldErrors.endDate}</FieldError>
@@ -1311,13 +1400,28 @@ export function EmploymentContractForm({
                 {nonEmployeePayee
                   ? "Required engagement end. Closing the contract drops the payee from active payroll."
                   : isCustomPeriod
-                    ? "Required for leave balances and gratuity estimates. If the end date is already in the past, Save & activate records it as expired history without becoming current."
-                    : "Auto-calculated from the start date and period. Choose Custom to edit."}
+                    ? "Optional for open-ended contracts. Leave balances generate only when an end date is set. If the end date is already in the past, Save & activate records it as expired history without becoming current."
+                    : "Auto-calculated from the start date and period. Choose Custom to clear or edit for an open-ended contract."}
               </p>
             )}
           </div>
+        </div>
+      </section>
 
-          <div className="space-y-3 md:col-span-2">
+      <ContractLeaveEntitlementSection
+        description={
+          !startDate ? (
+            <p>Enter a contract start date to edit per-year leave figures.</p>
+          ) : !endDate ? (
+            <p>
+              Open-ended contracts show a single anniversary year. Leave balances
+              generate when an end date is set.
+            </p>
+          ) : null
+        }
+      >
+        <div className="grid max-w-4xl gap-4">
+          <div className="space-y-3">
             <label className="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -1345,8 +1449,7 @@ export function EmploymentContractForm({
                   Include vacation leave
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Uncheck for short-term or other contracts with no vacation
-                  entitlement.
+                  Contract-wide fallback when year vacation cells are blank.
                 </span>
               </span>
             </label>
@@ -1388,7 +1491,7 @@ export function EmploymentContractForm({
             )}
           </div>
 
-          <div className="space-y-3 md:col-span-2">
+          <div className="space-y-3">
             <label className="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -1416,7 +1519,7 @@ export function EmploymentContractForm({
                   Include sick leave
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Uncheck for contracts with no sick leave entitlement.
+                  Contract-wide fallback when year sick cells are blank.
                 </span>
               </span>
             </label>
@@ -1458,6 +1561,82 @@ export function EmploymentContractForm({
             )}
           </div>
 
+          <ContractLeaveMilestoneFields>
+            <div className="grid gap-3 sm:grid-cols-2 max-w-xl">
+              <div>
+                <FieldLabel htmlFor="leaveMilestoneCompletedYears">
+                  After completed years
+                </FieldLabel>
+                <Input
+                  id="leaveMilestoneCompletedYears"
+                  name="leaveMilestoneCompletedYears"
+                  type="number"
+                  min="0"
+                  step="1"
+                  className="mt-2"
+                  value={milestoneCompletedYears}
+                  onChange={(event) =>
+                    setMilestoneCompletedYears(event.target.value)
+                  }
+                />
+                {state.fieldErrors?.leaveMilestoneCompletedYears ? (
+                  <FieldError>
+                    {state.fieldErrors.leaveMilestoneCompletedYears}
+                  </FieldError>
+                ) : null}
+              </div>
+              <div>
+                <FieldLabel htmlFor="leaveMilestoneAdditionalDays">
+                  Add additional days
+                </FieldLabel>
+                <Input
+                  id="leaveMilestoneAdditionalDays"
+                  name="leaveMilestoneAdditionalDays"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className="mt-2"
+                  value={milestoneAdditionalDays}
+                  onChange={(event) =>
+                    setMilestoneAdditionalDays(event.target.value)
+                  }
+                />
+                {state.fieldErrors?.leaveMilestoneAdditionalDays ? (
+                  <FieldError>
+                    {state.fieldErrors.leaveMilestoneAdditionalDays}
+                  </FieldError>
+                ) : null}
+              </div>
+            </div>
+          </ContractLeaveMilestoneFields>
+
+          {leaveYears.length > 0 ? (
+            <ContractLeaveYearGrid
+              rows={leaveYears}
+              onChange={setLeaveYears}
+              hireDate={employeeHireDate || null}
+              milestoneCompletedYears={milestoneCompletedYears}
+              milestoneAdditionalDays={milestoneAdditionalDays}
+              fieldErrors={state.fieldErrors}
+            />
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Enter a start date to edit per-year leave figures. Open-ended
+              contracts show a single year row.
+            </p>
+          )}
+        </div>
+      </ContractLeaveEntitlementSection>
+
+      <section>
+        <div className="mb-4 flex items-center gap-2">
+          <FileSignature className="size-4 text-muted-foreground" />
+          <h2 className="text-sm font-semibold tracking-wide uppercase">
+            Terms & compensation
+          </h2>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label htmlFor="fte" className="text-sm font-medium">
               FTE

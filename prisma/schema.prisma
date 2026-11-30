@@ -540,6 +540,14 @@ enum WorkforceCategory {
   @@schema("hr")
 }
 
+/// Chart display / leave-routing group. GOVERNANCE seats collapse to a Board unit
+/// on the org chart and are skipped when walking leave approval ancestry.
+enum PositionChartGroup {
+  GOVERNANCE
+
+  @@schema("hr")
+}
+
 /// Which workforce category a regular pay run includes (kept separate so board fees don't mix with salary).
 enum PayRunPayeeGroup {
   EMPLOYEE
@@ -1130,6 +1138,8 @@ model Position {
   /// Optional default leave workflow profile for holders of this position.
   /// Employee.leaveWorkflowProfileId still wins when set.
   defaultLeaveWorkflowProfileId String?
+  /// When GOVERNANCE, chart collapses into a Board unit and leave routing skips the seat.
+  chartGroup                 PositionChartGroup?
   isActive                   Boolean  @default(true)
   createdAt                  DateTime @default(now())
   updatedAt                  DateTime @updatedAt
@@ -1156,6 +1166,7 @@ model Position {
   @@index([subDepartmentId])
   @@index([headOfDepartmentPositionId])
   @@index([defaultLeaveWorkflowProfileId])
+  @@index([chartGroup])
   @@map("positions")
   @@schema("hr")
 }
@@ -1547,6 +1558,8 @@ model LeaveRequest {
   finalDecisionComment  String?
   /// Frozen category pipeline (version 1 JSON) from submit-time policy.
   pipelineSnapshot      Json?
+  /// Days of a PERSONAL request that also reserve vacation. Null = separate-balance behavior.
+  vacationSliceQuantity Decimal?       @db.Decimal(9, 2)
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -2138,6 +2151,9 @@ model EmploymentContract {
   /// Entitlement overrides captured at draft time; applied on activate.
   vacationLeaveDaysOverride Decimal?         @db.Decimal(9, 2)
   sickLeaveDaysOverride     Decimal?         @db.Decimal(9, 2)
+  /// Optional milestone suggestion inputs (not a policy engine).
+  leaveMilestoneCompletedYears Int?
+  leaveMilestoneAdditionalDays Decimal?      @db.Decimal(9, 2)
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
@@ -2154,6 +2170,7 @@ model EmploymentContract {
 
   leaveBalances     EmployeeLeaveBalance[]
   leaveTransactions LeaveBalanceTransaction[]
+  leaveYears        EmploymentContractLeaveYear[]
 
   leaveRequests LeaveRequest[]
   gratuitySettlement EmployeeGratuitySettlement?
@@ -2172,6 +2189,30 @@ model EmploymentContract {
   @@index([approvedByUserId])
   @@index([storedFileId])
   @@map("employment_contracts")
+  @@schema("hr")
+}
+
+/// Per-anniversary-year leave entitlements for one employment contract.
+model EmploymentContractLeaveYear {
+  id                     String    @id @default(cuid())
+  contractId             String
+  /// 1-based anniversary year index within the contract period.
+  yearIndex              Int
+  periodStart            DateTime
+  /// Nullable so open-ended contracts can save year-1 without an end date.
+  periodEnd              DateTime?
+  vacationDays           Decimal?  @db.Decimal(9, 2)
+  personalDays           Decimal?  @db.Decimal(9, 2)
+  additionalVacationDays Decimal?  @db.Decimal(9, 2)
+  sickDays               Decimal?  @db.Decimal(9, 2)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  contract EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@unique([contractId, yearIndex])
+  @@index([contractId])
+  @@map("employment_contract_leave_years")
   @@schema("hr")
 }
 

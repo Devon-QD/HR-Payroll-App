@@ -15,6 +15,7 @@ import { EmploymentContractDetailActions } from "@/src/modules/hr/components/emp
 import { EmploymentContractLifecyclePanel } from "@/src/modules/hr/components/employment-contract-lifecycle-panel";
 import { JobDescriptionAttachForm } from "@/src/modules/hr/components/job-description-attach-form";
 import { ContractGratuityPanel } from "@/src/modules/hr/components/contract-gratuity-panel";
+import { ContractLeaveYearSummary } from "@/src/modules/hr/components/contract-leave-year-summary";
 import { ContractStoredFileVersionHistory } from "@/src/modules/hr/components/stored-file-version-history";
 import {
   calculateContractCompensation,
@@ -417,6 +418,13 @@ export default async function EmploymentContractPage({
           />
         </div>
       </section>
+
+      {contract.leaveYears.length > 0 ? (
+        <ContractLeaveYearSummary
+          rows={contract.leaveYears}
+          title="Leave entitlement by year"
+        />
+      ) : null}
 
       <section>
         <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">

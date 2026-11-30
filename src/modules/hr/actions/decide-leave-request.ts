@@ -31,7 +31,17 @@ import {
   type LeaveDecisionOutcome,
 } from "@/src/modules/hr/lib/leave-decision-outcome";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
+import {
+  assertLeaveRequestSameOrganization,
+  isActorOwnLeaveRequest,
+  OWN_LEAVE_APPROVE_DENIED_MESSAGE,
+  resolveActorOrganizationId,
+} from "@/src/modules/hr/lib/leave-request-organization";
 import { canFinalApproverAct } from "@/src/modules/hr/lib/leave-reporting-line";
+import {
+  applyVacationSliceBalanceMovement,
+  readPersistedVacationSliceQuantity,
+} from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import {
   notifyLeavePipelineTerminalOutcome,
   notifyLeaveStepAssignees,
@@ -156,6 +166,18 @@ export async function decideLeaveRequest(
     };
   }
 
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    resolveActorOrganizationId(user),
+  );
+
+  if (!organizationAccess.ok) {
+    return {
+      status: "error",
+      message: organizationAccess.message,
+    };
+  }
+
   if (!isLeaveAwaitingApprovalDecision(request.status)) {
     return {
       status: "error",
@@ -163,6 +185,16 @@ export async function decideLeaveRequest(
         request.status === LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT
           ? "This leave request is still awaiting acknowledgements."
           : "This leave request is no longer awaiting a decision.",
+    };
+  }
+
+  if (
+    decision === "APPROVE" &&
+    isActorOwnLeaveRequest(user.employeeId, request.employeeId)
+  ) {
+    return {
+      status: "error",
+      message: OWN_LEAVE_APPROVE_DENIED_MESSAGE,
     };
   }
 
@@ -575,6 +607,26 @@ export async function decideLeaveRequest(
           },
         });
       }
+
+      // Persisted vacationSliceQuantity — do not re-read contract year rows.
+      const vacationSliceQuantity = readPersistedVacationSliceQuantity(
+        request as { vacationSliceQuantity?: Prisma.Decimal | null },
+      );
+      await applyVacationSliceBalanceMovement({
+        transaction,
+        movement: outcome.applyBalance === "approve" ? "approve" : "release",
+        vacationSliceQuantity,
+        employeeId: request.employeeId,
+        contractId: request.contractId,
+        organizationId: request.organizationId,
+        leaveRequestId: request.id,
+        requestNumber: request.requestNumber,
+        actorUserId: user.id,
+        effectiveDate: approved ? request.startDate : now,
+        description: approved
+          ? `Vacation slice taken for approved personal leave request${leaveRequestAuditSuffix(request.requestNumber)}.`
+          : `Released vacation slice for rejected personal leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+      });
 
       await transaction.auditEvent.create({
         data: {

@@ -95,6 +95,7 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
@@ -710,6 +711,7 @@ export const LeaveRequestScalarFieldEnum = {
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
   pipelineSnapshot: 'pipelineSnapshot',
+  vacationSliceQuantity: 'vacationSliceQuantity',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1089,11 +1091,30 @@ export const EmploymentContractScalarFieldEnum = {
   notes: 'notes',
   vacationLeaveDaysOverride: 'vacationLeaveDaysOverride',
   sickLeaveDaysOverride: 'sickLeaveDaysOverride',
+  leaveMilestoneCompletedYears: 'leaveMilestoneCompletedYears',
+  leaveMilestoneAdditionalDays: 'leaveMilestoneAdditionalDays',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
+
+
+export const EmploymentContractLeaveYearScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  yearIndex: 'yearIndex',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  vacationDays: 'vacationDays',
+  personalDays: 'personalDays',
+  additionalVacationDays: 'additionalVacationDays',
+  sickDays: 'sickDays',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentContractLeaveYearScalarFieldEnum = (typeof EmploymentContractLeaveYearScalarFieldEnum)[keyof typeof EmploymentContractLeaveYearScalarFieldEnum]
 
 
 export const EmploymentContractApprovalStepScalarFieldEnum = {

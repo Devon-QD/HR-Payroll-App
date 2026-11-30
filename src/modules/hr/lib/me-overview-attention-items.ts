@@ -70,7 +70,7 @@ export function buildMeOverviewAttentionItems(input: {
           key: "leave-balance",
           label: `${vacation.availableBalance} ${vacation.leaveTypeName.toLowerCase()} day${
             available === 1 ? "" : "s"
-          } available`,
+          } available this year`,
           detail: "Request leave when you need time away",
           href: "/me/leave",
         });

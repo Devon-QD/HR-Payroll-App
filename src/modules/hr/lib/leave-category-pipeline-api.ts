@@ -19,6 +19,7 @@ export {
   isLeaveCategoryPipelineKey,
   isLeavePipelineAssigneeKind,
   isLeavePipelineKind,
+  leaveCategoryPipelineGuidance,
   leaveCategoryPipelineKeyLabel,
   leaveCategoryPipelinePreviewLine,
   leavePipelineAssigneeKindLabel,

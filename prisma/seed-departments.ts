@@ -200,6 +200,7 @@ export async function seedBoardDepartmentAndPositions(
         data: {
           title,
           isActive: true,
+          chartGroup: "GOVERNANCE",
         },
       });
       continue;
@@ -210,6 +211,7 @@ export async function seedBoardDepartmentAndPositions(
         departmentId,
         title,
         isActive: true,
+        chartGroup: "GOVERNANCE",
       },
     });
   }

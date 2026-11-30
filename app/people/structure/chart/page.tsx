@@ -1,68 +1,35 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
-import { OrganizationChartWorkspace } from "@/src/modules/hr/components/organization-chart-workspace";
-import { getOrganizationChart } from "@/src/modules/hr/data/get-organization-chart";
-import { getPeopleStructure } from "@/src/modules/hr/data/get-people-structure";
-import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
-import type { OrganizationSelection } from "@/src/modules/hr/lib/organization-chart-view";
-
-export const metadata: Metadata = {
-  title: "Organization chart",
-};
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{
   department?: string;
   position?: string;
+  view?: string;
 }>;
 
-function parseSearchSelection(params: {
-  department?: string;
-  position?: string;
-}): OrganizationSelection | undefined {
-  if (params.position) {
-    return {
-      type: "position",
-      positionId: params.position,
-    };
-  }
-
-  if (params.department) {
-    return {
-      type: "department",
-      departmentId: params.department,
-    };
-  }
-
-  return undefined;
-}
-
-export default async function OrganizationChartPage({
+/**
+ * Chart is folded into `/people/structure`. Keep this route as a redirect so
+ * old bookmarks and “View chart” links still work.
+ */
+export default async function OrganizationChartRedirectPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
-  await requirePeopleDirectoryAccess();
+  const params = await searchParams;
+  const next = new URLSearchParams();
 
-  const [departments, chartData] = await Promise.all([
-    getPeopleStructure(),
-    getOrganizationChart(),
-  ]);
-
-  if (!chartData) {
-    notFound();
+  if (params.position) {
+    next.set("position", params.position);
+  } else if (params.department) {
+    next.set("department", params.department);
   }
 
-  const params = await searchParams;
-  const initialSelection = parseSearchSelection(params);
+  if (params.view) {
+    next.set("view", params.view);
+  }
 
-  return (
-    <OrganizationChartWorkspace
-      departments={departments}
-      chartData={chartData}
-      initialSelection={initialSelection}
-    />
-  );
+  const suffix = next.size > 0 ? `?${next.toString()}` : "";
+  redirect(`/people/structure${suffix}`);
 }

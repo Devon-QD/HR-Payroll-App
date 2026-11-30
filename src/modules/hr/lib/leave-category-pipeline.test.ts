@@ -17,19 +17,18 @@ import {
 import { parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
 
 describe("DEFAULT_LEAVE_CATEGORY_PIPELINES", () => {
-  it("defines SICK as ACKNOWLEDGE ending in RECEIVED with supervisor → RLM → leave.manage", () => {
+  it("defines SICK as ACKNOWLEDGE: supervisor then HR (leave.manage)", () => {
     const sick = DEFAULT_LEAVE_CATEGORY_PIPELINES.SICK;
     expect(sick.kind).toBe("ACKNOWLEDGE");
     expect(leavePipelineTerminalForKind(sick.kind)).toBe("RECEIVED");
     expect(sick.steps.map((step) => step.assigneeKind)).toEqual([
       "IMMEDIATE_SUPERVISOR",
-      "REPORTING_LINE_MANAGER",
       "CAPABILITY",
     ]);
-    expect(sick.steps[2]?.capabilityCode).toBe("leave.manage");
+    expect(sick.steps[1]?.capabilityCode).toBe("leave.manage");
   });
 
-  it("defines VACATION as APPROVE with supervisor → reporting-line manager", () => {
+  it("defines VACATION as APPROVE: one manager then HR verification", () => {
     const vacation = DEFAULT_LEAVE_CATEGORY_PIPELINES.VACATION;
     expect(vacation.kind).toBe("APPROVE");
     expect(leavePipelineTerminalForKind(vacation.kind)).toBe(
@@ -37,11 +36,12 @@ describe("DEFAULT_LEAVE_CATEGORY_PIPELINES", () => {
     );
     expect(vacation.steps.map((step) => step.assigneeKind)).toEqual([
       "IMMEDIATE_SUPERVISOR",
-      "REPORTING_LINE_MANAGER",
+      "CAPABILITY",
     ]);
+    expect(vacation.steps[1]?.capabilityCode).toBe("leave.manage");
   });
 
-  it("starts PERSONAL and OTHER as APPROVE like vacation", () => {
+  it("starts PERSONAL and OTHER as APPROVE like vacation (manager then HR)", () => {
     expect(DEFAULT_LEAVE_CATEGORY_PIPELINES.PERSONAL.kind).toBe("APPROVE");
     expect(DEFAULT_LEAVE_CATEGORY_PIPELINES.OTHER.kind).toBe("APPROVE");
     expect(

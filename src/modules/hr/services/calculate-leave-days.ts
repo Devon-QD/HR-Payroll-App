@@ -1,5 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 
+import { buildChargeableLeaveDays } from "@/src/modules/hr/lib/leave-day-math";
+
 export type CalculatedLeaveDay = {
   leaveDate: Date;
   quantity: Prisma.Decimal;
@@ -19,48 +21,46 @@ function toIsoDate(value: Date): string {
 
 /**
  * Count leave days between inclusive start/end.
- * Weekends (Sat/Sun) and organization holidays are non-working.
+ * Working days are Monday–Friday excluding organization holidays.
+ * Optional category: SICK applies the Fri–Mon sandwich (Sat/Sun charged);
+ * other/omitted categories keep weekend quantity 0.
  */
 export function calculateLeaveDays({
   startDate,
   endDate,
   holidayDates = [],
+  category,
 }: {
   startDate: Date;
   endDate: Date;
   /** ISO `YYYY-MM-DD` holiday dates (UTC calendar). */
   holidayDates?: string[];
+  /** Leave type category; only `"SICK"` enables sandwich weekends. */
+  category?: string | null;
 }): {
   days: CalculatedLeaveDay[];
   requestedQuantity: Prisma.Decimal;
 } {
   const start = startOfUtcDay(startDate);
   const end = startOfUtcDay(endDate);
-  const holidays = new Set(holidayDates);
 
   if (end < start) {
     throw new Error("Leave end date cannot be before the start date.");
   }
 
-  const days: CalculatedLeaveDay[] = [];
-  const cursor = new Date(start);
+  const built = buildChargeableLeaveDays(
+    toIsoDate(start),
+    toIsoDate(end),
+    holidayDates,
+    category,
+  );
 
-  while (cursor <= end) {
-    const dayOfWeek = cursor.getUTCDay();
-    const iso = toIsoDate(cursor);
-    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-    const isPublicHoliday = holidays.has(iso);
-    const isWorkingDay = !isWeekend && !isPublicHoliday;
-
-    days.push({
-      leaveDate: new Date(cursor),
-      quantity: new Prisma.Decimal(isWorkingDay ? 1 : 0),
-      isWorkingDay,
-      isPublicHoliday,
-    });
-
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
+  const days: CalculatedLeaveDay[] = built.map((day) => ({
+    leaveDate: new Date(`${day.date}T00:00:00.000Z`),
+    quantity: new Prisma.Decimal(day.quantity),
+    isWorkingDay: day.isWorkingDay,
+    isPublicHoliday: day.isPublicHoliday,
+  }));
 
   const requestedQuantity = days.reduce(
     (total, day) => total.plus(day.quantity),

@@ -25,6 +25,7 @@ import {
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
+import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -456,6 +457,7 @@ export async function createLeaveRequest(
 
       const requestNumber = buildRequestNumber(sequence);
 
+      // vacationSliceQuantity requires prisma generate after the schema lands.
       const created = await transaction.leaveRequest.create({
         data: {
           organizationId: targetEmployee.organizationId,
@@ -467,6 +469,8 @@ export async function createLeaveRequest(
           startDate: startDate!,
           endDate: endDate!,
           requestedQuantity: validated.requestedQuantity,
+          // Persisted at create so later approve/reject/cancel do not re-read year rows.
+          vacationSliceQuantity: validated.vacationSliceQuantity,
           reason,
           employeeComment,
           status: initialStatus,
@@ -505,6 +509,8 @@ export async function createLeaveRequest(
                 },
               }
             : {}),
+        } as Parameters<typeof transaction.leaveRequest.create>[0]["data"] & {
+          vacationSliceQuantity?: Prisma.Decimal | null;
         },
         include: {
           leaveType: {
@@ -608,6 +614,26 @@ export async function createLeaveRequest(
               : `Reserved leave for request ${requestNumber}.`,
             createdByUserId: actorUser.id,
           },
+        });
+      }
+
+      // Same movement on vacation for vacationSliceQuantity only (slice of vacation).
+      if (validated.vacationSliceQuantity != null) {
+        await applyVacationSliceBalanceMovement({
+          transaction,
+          movement: historicalRecord ? "takeDirect" : "reserve",
+          vacationSliceQuantity: validated.vacationSliceQuantity,
+          vacationLeaveBalanceId: validated.vacationLeaveBalanceId,
+          employeeId: targetEmployee.id,
+          contractId: validated.contractId,
+          organizationId: targetEmployee.organizationId,
+          leaveRequestId: created.id,
+          requestNumber,
+          actorUserId: actorUser.id,
+          effectiveDate: startDate!,
+          description: historicalRecord
+            ? `Historical vacation slice taken for personal leave request ${requestNumber}.`
+            : `Reserved vacation slice for personal leave request ${requestNumber}.`,
         });
       }
 

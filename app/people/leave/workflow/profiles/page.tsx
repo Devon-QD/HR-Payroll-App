@@ -24,7 +24,7 @@ export default async function LeaveWorkflowProfilesPage() {
   return (
     <SettingsSectionChrome
       title="Workflow profiles"
-      description="Named pipeline sets for employees who need a different chain than the organization category defaults (e.g. executives, field staff)."
+      description="Named pipeline sets when someone needs a different path than the organization default (one supervisory action, then HR). Use sparingly — e.g. executives or field staff."
       actions={
         <Button
           nativeButton={false}
@@ -70,6 +70,9 @@ export default async function LeaveWorkflowProfilesPage() {
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Vacation: {profile.preview.VACATION}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Personal: {profile.preview.PERSONAL}
                   </p>
                 </Link>
                 <div>

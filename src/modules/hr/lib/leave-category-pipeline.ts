@@ -98,38 +98,60 @@ function step(
   };
 }
 
-/** Product defaults: SICK ack chain; VACATION/PERSONAL/OTHER approve like vacation. */
+/**
+ * Product defaults aligned to contract-year leave operations:
+ * - Sick: one supervisory acknowledgement, then HR (no Decline for ordinary sick).
+ * - Vacation / Personal: one managerial decision, then HR verification.
+ * - Other: same as vacation (configurable).
+ *
+ * A second reporting-line manager step is optional (not default). Higher officers
+ * may still be given a REPORTING_LINE_MANAGER or POSITION step when policy requires it.
+ */
 export const DEFAULT_LEAVE_CATEGORY_PIPELINES: LeaveCategoryPipelines = {
   SICK: {
     kind: "ACKNOWLEDGE",
     steps: [
       step("IMMEDIATE_SUPERVISOR", { label: "Immediate supervisor" }),
-      step("REPORTING_LINE_MANAGER", { label: "Reporting-line manager" }),
       step("CAPABILITY", {
         capabilityCode: LEAVE_MANAGE_CAPABILITY_CODE,
-        label: "Leave managers",
+        label: "HR verification",
       }),
     ],
   },
   VACATION: {
     kind: "APPROVE",
     steps: [
-      step("IMMEDIATE_SUPERVISOR", { label: "Immediate supervisor" }),
-      step("REPORTING_LINE_MANAGER", { label: "Reporting-line manager" }),
+      step("IMMEDIATE_SUPERVISOR", {
+        label: "Authorized manager or eligible officer",
+      }),
+      step("CAPABILITY", {
+        capabilityCode: LEAVE_MANAGE_CAPABILITY_CODE,
+        label: "HR verification",
+      }),
     ],
   },
   PERSONAL: {
     kind: "APPROVE",
     steps: [
-      step("IMMEDIATE_SUPERVISOR", { label: "Immediate supervisor" }),
-      step("REPORTING_LINE_MANAGER", { label: "Reporting-line manager" }),
+      step("IMMEDIATE_SUPERVISOR", {
+        label: "Authorized manager or eligible officer",
+      }),
+      step("CAPABILITY", {
+        capabilityCode: LEAVE_MANAGE_CAPABILITY_CODE,
+        label: "HR verification",
+      }),
     ],
   },
   OTHER: {
     kind: "APPROVE",
     steps: [
-      step("IMMEDIATE_SUPERVISOR", { label: "Immediate supervisor" }),
-      step("REPORTING_LINE_MANAGER", { label: "Reporting-line manager" }),
+      step("IMMEDIATE_SUPERVISOR", {
+        label: "Authorized manager or eligible officer",
+      }),
+      step("CAPABILITY", {
+        capabilityCode: LEAVE_MANAGE_CAPABILITY_CODE,
+        label: "HR verification",
+      }),
     ],
   },
 };
@@ -520,15 +542,33 @@ export function leavePipelineAssigneeKindLabel(
 ): string {
   switch (kind) {
     case "IMMEDIATE_SUPERVISOR":
-      return "Immediate supervisor";
+      return "Immediate supervisor / eligible officer";
     case "REPORTING_LINE_MANAGER":
-      return "Reporting-line manager";
+      return "Higher officer on reporting line";
     case "CAPABILITY":
-      return "Capability holders";
+      return "Capability holders (e.g. HR)";
     case "POSITION":
-      return "Position";
+      return "Named position";
     default:
       return kind;
+  }
+}
+
+/** Short guidance shown above each category tab in the workflow editor. */
+export function leaveCategoryPipelineGuidance(
+  key: LeaveCategoryPipelineKey,
+): string {
+  switch (key) {
+    case "SICK":
+      return "Ordinary sick leave is recorded retrospectively: one supervisory acknowledgement, then HR verification. Prefer Acknowledge pipelines. Do not add a Decline step for ordinary sick leave.";
+    case "VACATION":
+      return "Vacation is requested in advance: one authorized manager (or eligible higher officer) approves or declines, then HR verifies and records. Entitlements are per contract year.";
+    case "PERSONAL":
+      return "Personal leave uses the same decision + HR path as vacation. When the contract year sets personal days, those days also reduce vacation (shown on My Leave and the request form).";
+    case "OTHER":
+      return "Other leave types follow the vacation-style approve path by default. Adjust steps only when policy requires an extra recommendation or a named position.";
+    default:
+      return "";
   }
 }
 
@@ -577,15 +617,17 @@ export function validateLeaveCategoryPipelines(
 }
 
 /**
- * Short config-UI preview, e.g. “Resolves via reporting line + HR pool”.
+ * Short config-UI preview, e.g. “Supervisor then HR (acknowledge → received)”.
  */
 export function leaveCategoryPipelinePreviewLine(
   pipeline: LeaveCategoryPipeline,
 ): string {
-  const hasReportingLine = pipeline.steps.some(
-    (item) =>
-      item.assigneeKind === "IMMEDIATE_SUPERVISOR" ||
-      item.assigneeKind === "REPORTING_LINE_MANAGER",
+  const stepCount = pipeline.steps.length;
+  const hasSupervisor = pipeline.steps.some(
+    (item) => item.assigneeKind === "IMMEDIATE_SUPERVISOR",
+  );
+  const hasHigherOfficer = pipeline.steps.some(
+    (item) => item.assigneeKind === "REPORTING_LINE_MANAGER",
   );
   const hasHrPool = pipeline.steps.some(
     (item) =>
@@ -596,21 +638,31 @@ export function leaveCategoryPipelinePreviewLine(
   const hasNamedPosition = pipeline.steps.some(
     (item) => item.assigneeKind === "POSITION",
   );
-  const hasOtherCapability = pipeline.steps.some(
-    (item) =>
-      item.assigneeKind === "CAPABILITY" &&
-      item.capabilityCode !== LEAVE_MANAGE_CAPABILITY_CODE &&
-      item.capabilityCode !== "leave.approve",
-  );
+
+  const action =
+    pipeline.kind === "ACKNOWLEDGE" ? "acknowledge → received" : "approve → HR";
+
+  if (
+    stepCount === 2 &&
+    hasSupervisor &&
+    hasHrPool &&
+    !hasHigherOfficer &&
+    !hasNamedPosition
+  ) {
+    return pipeline.kind === "ACKNOWLEDGE"
+      ? "Supervisor then HR (acknowledge → received)"
+      : "One manager then HR (approve → verify)";
+  }
 
   const parts: string[] = [];
-  if (hasReportingLine) {
-    parts.push("reporting line");
+  if (hasSupervisor) {
+    parts.push("supervisor");
+  }
+  if (hasHigherOfficer) {
+    parts.push("higher officer");
   }
   if (hasHrPool) {
-    parts.push("HR pool");
-  } else if (hasOtherCapability) {
-    parts.push("capability holders");
+    parts.push("HR");
   }
   if (hasNamedPosition) {
     parts.push("named position");
@@ -623,14 +675,14 @@ export function leaveCategoryPipelinePreviewLine(
   }
 
   if (parts.length === 1) {
-    return `Resolves via ${parts[0]}`;
+    return `${parts[0]} only (${action})`;
   }
 
   if (parts.length === 2) {
-    return `Resolves via ${parts[0]} + ${parts[1]}`;
+    return `${parts[0]} then ${parts[1]} (${action})`;
   }
 
-  return `Resolves via ${parts.slice(0, -1).join(", ")} + ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(", ")} then ${parts[parts.length - 1]} (${action})`;
 }
 
 /** Read-only leave-type form copy: “Uses Sick pipeline”. */

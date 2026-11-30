@@ -24,6 +24,8 @@ import {
   activeStateBadgeVariant,
   employmentStatusBadgeVariant,
 } from "@/src/config/ui-colors";
+import { PositionLeaveWorkflowPanel } from "@/src/modules/hr/components/position-leave-workflow-panel";
+import { getPositionLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { getPositionProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 
@@ -44,7 +46,10 @@ export default async function PositionPage({
   const canManage = capabilities.can("people.manage");
 
   const { id } = await params;
-  const position = await getPositionProfile(id);
+  const [position, leaveWorkflowAssignment] = await Promise.all([
+    getPositionProfile(id),
+    getPositionLeaveWorkflowAssignment(id),
+  ]);
 
   if (!position) {
     notFound();
@@ -145,6 +150,13 @@ export default async function PositionPage({
           </Link>
         </HubPanel>
       </HubMetricGrid>
+
+      {leaveWorkflowAssignment ? (
+        <PositionLeaveWorkflowPanel
+          assignment={leaveWorkflowAssignment}
+          canManage={canManage}
+        />
+      ) : null}
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

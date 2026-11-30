@@ -41,27 +41,32 @@ export default async function LeaveRequestPage({
     ? await requireSessionOrganizationId()
     : null;
 
-  const [overlapHints, balance] = showApproverContext && organizationId
-    ? await Promise.all([
-        getLeaveOverlapHints({
+  const balance = await getLeaveApproverBalanceContext({
+    leaveBalanceId: request.leaveBalanceId,
+    employeeId: request.employeeId,
+    contractId: request.contractId,
+    leaveTypeCategory: request.leaveTypeCategory,
+    leaveTypeName: request.leaveTypeName,
+    leaveTypeCode: request.leaveTypeCode,
+    startDate: request.startDate,
+    requestedQuantity: request.requestedQuantity,
+  });
+
+  const overlapHints =
+    showApproverContext && organizationId
+      ? await getLeaveOverlapHints({
           employeeId: request.employeeId,
           startDate: request.startDate,
           endDate: request.endDate,
           organizationId,
           excludeRequestId: request.id,
-        }),
-        getLeaveApproverBalanceContext({
-          leaveBalanceId: request.leaveBalanceId,
-          requestedQuantity: request.requestedQuantity,
-          leaveTypeName: request.leaveTypeName,
-          leaveTypeCode: request.leaveTypeCode,
-        }),
-      ])
-    : [[], null];
+        })
+      : [];
 
   return (
     <LeaveRequestDetailView
       request={request}
+      balanceContext={balance}
       approverContext={
         showApproverContext
           ? { overlapHints, balance }

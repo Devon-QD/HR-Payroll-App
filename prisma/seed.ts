@@ -383,13 +383,9 @@ async function seedDomainSettings(): Promise<void> {
                 label: "Immediate supervisor",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
-              },
-              {
                 assigneeKind: "CAPABILITY",
                 capabilityCode: "leave.manage",
-                label: "Leave managers",
+                label: "HR verification",
               },
             ],
           },
@@ -398,11 +394,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
@@ -411,11 +408,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
@@ -424,11 +422,12 @@ async function seedDomainSettings(): Promise<void> {
             steps: [
               {
                 assigneeKind: "IMMEDIATE_SUPERVISOR",
-                label: "Immediate supervisor",
+                label: "Authorized manager or eligible officer",
               },
               {
-                assigneeKind: "REPORTING_LINE_MANAGER",
-                label: "Reporting-line manager",
+                assigneeKind: "CAPABILITY",
+                capabilityCode: "leave.manage",
+                label: "HR verification",
               },
             ],
           },
