@@ -22,6 +22,10 @@ npm run dev
 
 Open [http://localhost:3100](http://localhost:3100). Default seeded admin (fresh installs only): `admin@q-nxus.local` / `ChangeMe123!` — you must change it at first sign-in, and re-running the seed never resets it. New employees get an emailed set-password link (needs `APP_BASE_URL` + SMTP); there is no shared default employee password.
 
+### Production (Ubuntu / Portainer)
+
+Docker + Portainer Git deploy for **http://10.1.1.40:3002** (isolated from Project Management on :3001): see **[PORTAINER_DEPLOYMENT.md](./PORTAINER_DEPLOYMENT.md)**. Use `.env.production.example` for stack secrets — never commit real values.
+
 ### Checks
 
 ```bash

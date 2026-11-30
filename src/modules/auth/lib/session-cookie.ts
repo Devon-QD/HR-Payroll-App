@@ -6,31 +6,18 @@ import {
   SESSION_COOKIE_NAME,
   type SessionPayload,
 } from "@/src/modules/auth/lib/session";
+import { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
 
-/**
- * `Secure` cookies are discarded by browsers on http:// origins other than
- * localhost. Production on this LAN is http:// (see AUTH_COOKIE_SECURE in the
- * compose stack). When the flag is unset, keep the previous production default.
- */
-export function sessionCookieSecure(): boolean {
-  const flag = process.env.AUTH_COOKIE_SECURE?.trim().toLowerCase();
+export { resolveSessionCookieSecure } from "@/src/modules/auth/lib/session-cookie-secure";
 
-  if (flag === "true" || flag === "1") {
-    return true;
-  }
-
-  if (flag === "false" || flag === "0") {
-    return false;
-  }
-
-  return process.env.NODE_ENV === "production";
-}
+/** @deprecated Use resolveSessionCookieSecure (also honours APP_BASE_URL). */
+export const sessionCookieSecure = resolveSessionCookieSecure;
 
 function sessionCookieOptions(maxAge: number) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: sessionCookieSecure(),
+    secure: resolveSessionCookieSecure(),
     path: "/",
     maxAge,
   };

@@ -19,6 +19,30 @@ function readPackageVersion(): string {
   }
 }
 
+function readCommitFromGitDir(gitDir: string): string | null {
+  try {
+    const head = readFileSync(`${gitDir}/HEAD`, "utf8").trim();
+    if (/^[0-9a-f]{40}$/i.test(head)) {
+      return head.slice(0, 7);
+    }
+    const ref = head.match(/^ref:\s*(\S+)$/)?.[1];
+    if (!ref) {
+      return null;
+    }
+    try {
+      return readFileSync(`${gitDir}/${ref}`, "utf8").trim().slice(0, 7);
+    } catch {
+      const packed = readFileSync(`${gitDir}/packed-refs`, "utf8");
+      const line = packed
+        .split("\n")
+        .find((entry) => entry.trim().endsWith(` ${ref}`));
+      return line ? line.slice(0, 7) : null;
+    }
+  } catch {
+    return null;
+  }
+}
+
 function resolveBuildCommit(): string {
   const fromEnv = [
     process.env.APP_BUILD_COMMIT,
@@ -29,6 +53,13 @@ function resolveBuildCommit(): string {
 
   if (fromEnv) {
     return fromEnv.trim().slice(0, 7);
+  }
+
+  // Read .git directly: works in Docker builds (Portainer Git stacks) where
+  // only .git/HEAD and refs are in the build context and git isn't installed.
+  const fromGitFiles = readCommitFromGitDir(".git");
+  if (fromGitFiles) {
+    return fromGitFiles;
   }
 
   try {
@@ -98,7 +129,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // Production image copies `.next/standalone` (see deploy Dockerfile).
+  // Production Docker / Portainer image uses the traced standalone server.
   output: "standalone",
   // LAN / alternate-host access in `next dev` (HMR + /_next/*).
   // Include 127.0.0.1 — browsers often use it instead of "localhost", and
@@ -109,6 +140,13 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Keep ExcelJS out of the Turbopack route bundle — faster first XLSX download in dev.
   serverExternalPackages: ["exceljs", "mammoth", "playwright", "playwright-core"],
+  // Ensure Playwright (payslip PDF ZIP) is traced into the standalone output.
+  outputFileTracingIncludes: {
+    "/*": [
+      "./node_modules/playwright/**/*",
+      "./node_modules/playwright-core/**/*",
+    ],
+  },
   experimental: {
     serverActions: {
       // Bulk Word JD import plus 15 MB attachment cap with multipart headroom.
