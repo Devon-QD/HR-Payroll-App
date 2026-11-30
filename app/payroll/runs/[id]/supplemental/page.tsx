@@ -23,17 +23,18 @@ export default async function SupplementalPayRunPage({
   searchParams,
 }: SupplementalPayRunPageProps) {
   const capabilities = await requirePayrollManageAccess();
-  const { id } = await params;
-  const { kind } = await searchParams;
-  const source = await getPayRunDetail(id, {
-    actorUserId: capabilities.userId,
-  });
+  const [{ id }, { kind }] = await Promise.all([params, searchParams]);
+  // Readiness doesn't depend on the run — load both at once.
+  const [source, readiness] = await Promise.all([
+    getPayRunDetail(id, {
+      actorUserId: capabilities.userId,
+    }),
+    getPayrollReadiness(),
+  ]);
 
   if (!source || !isPayRunPosted(source.status)) {
     notFound();
   }
-
-  const readiness = await getPayrollReadiness();
   const sourceEmployeeIds = new Set(
     source.payslips
       .filter((slip) => !slip.isExcluded)

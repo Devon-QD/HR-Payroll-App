@@ -1774,6 +1774,11 @@ export function PayRunDetailView({
       : []),
   ];
 
+  // Derived from plain flags (not the items array, whose handlers close over
+  // a ref) so render never depends on ref-carrying values.
+  const showDraftOverflow =
+    (canRecalculate && !recalculateIsPrimary) || canDelete;
+
   const draftOverflowItems: OverflowMenuItem[] = [
     ...(canRecalculate && !recalculateIsPrimary
       ? [
@@ -1870,12 +1875,10 @@ export function PayRunDetailView({
                   payRunId={run.id}
                   isApproved={isApproved}
                   hideTrigger={!recalculateIsPrimary}
-                  formRef={
-                    recalculateIsPrimary ? undefined : recalculateFormRef
-                  }
+                  formRef={recalculateFormRef}
                 />
               ) : null}
-              {draftOverflowItems.length > 0 ? (
+              {showDraftOverflow ? (
                 <OverflowMenu
                   label="More pay run actions"
                   items={draftOverflowItems}

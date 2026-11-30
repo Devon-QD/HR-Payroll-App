@@ -24,7 +24,6 @@ import {
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
 import { cn } from "@/lib/utils";
-import { UI_MOTION } from "@/src/config/ui-typography";
 import { BOARD_MEMBER_UI } from "@/src/modules/hr/lib/workforce-category";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,

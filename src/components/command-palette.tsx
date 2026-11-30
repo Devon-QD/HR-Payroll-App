@@ -541,10 +541,12 @@ export function CommandPalette() {
     }));
   }, [payRuns]);
 
+  const userId = user?.id ?? null;
+
   const run = useCallback(
     (command: PaletteCommand) => {
-      if (user?.id) {
-        const next = recordPaletteRecent(user.id, {
+      if (userId) {
+        const next = recordPaletteRecent(userId, {
           id: command.id.replace(/^(recent-|person-|asset-|payrun-)/, ""),
           label: command.label,
           href: command.href,
@@ -556,7 +558,7 @@ export function CommandPalette() {
       setOpen(false);
       router.push(command.href);
     },
-    [router, user?.id],
+    [router, userId],
   );
 
   if (!user || !open) {

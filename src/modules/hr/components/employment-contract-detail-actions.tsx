@@ -80,87 +80,81 @@ export function EmploymentContractDetailActions({
 
   const pending = collectPending || deletePending;
 
-  const items: OverflowMenuItem[] = [];
-
-  if (showMarkCollected) {
-    items.push({
-      key: "collect",
-      label: collectPending ? "Saving…" : "Mark as collected",
-      disabled: pending,
-      onSelect: () => {
-        collectFormRef.current?.requestSubmit();
-      },
-    });
+  // Event handlers (not render-time code) are the only place refs are read.
+  function submitCollect() {
+    collectFormRef.current?.requestSubmit();
   }
 
-  if (editHref) {
-    items.push({
-      key: "edit",
-      label: "Edit",
-      href: editHref,
-      disabled: pending,
-    });
+  function confirmAndDelete() {
+    const confirmed = window.confirm(
+      cleanupEligible
+        ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
+        : "Permanently delete this employment contract?\n\nDelete only if it was created in error. Prefer Amend for corrections after the contract has been used. This cannot be undone.",
+    );
+    if (!confirmed) {
+      return;
+    }
+    deleteFormRef.current?.requestSubmit();
   }
 
-  if (amendHref) {
-    items.push({
-      key: "amend",
-      label: "Amend",
-      href: amendHref,
+  const hasLeadingItems = Boolean(
+    showMarkCollected || editHref || amendHref || renewHref,
+  );
+
+  // Built as one literal (no push calls) so React can see the ref-reading
+  // handlers are only invoked on select, never during render.
+  const items: OverflowMenuItem[] = [
+    ...(showMarkCollected
+      ? [
+          {
+            key: "collect",
+            label: collectPending ? "Saving…" : "Mark as collected",
+            disabled: pending,
+            onSelect: submitCollect,
+          },
+        ]
+      : []),
+    ...(editHref
+      ? [{ key: "edit", label: "Edit", href: editHref, disabled: pending }]
+      : []),
+    ...(amendHref
+      ? [{ key: "amend", label: "Amend", href: amendHref, disabled: pending }]
+      : []),
+    ...(renewHref
+      ? [{ key: "renew", label: "Renew", href: renewHref, disabled: pending }]
+      : []),
+    {
+      key: "hire-exit",
+      label: "Hire / exit",
+      href: `/people/employees/${employeeId}/lifecycle`,
+      separatorBefore: hasLeadingItems,
       disabled: pending,
-    });
-  }
-
-  if (renewHref) {
-    items.push({
-      key: "renew",
-      label: "Renew",
-      href: renewHref,
-      disabled: pending,
-    });
-  }
-
-  items.push({
-    key: "hire-exit",
-    label: "Hire / exit",
-    href: `/people/employees/${employeeId}/lifecycle`,
-    separatorBefore: items.length > 0,
-    disabled: pending,
-  });
-
-  if (closeHref) {
-    items.push({
-      key: "close",
-      label: "Close contract",
-      href: closeHref,
-      destructive: true,
-      separatorBefore: true,
-      disabled: pending,
-    });
-  }
-
-  items.push({
-    key: "delete",
-    label: deletePending
-      ? "Deleting…"
-      : cleanupEligible
-        ? "Delete expired"
-        : "Delete",
-    destructive: true,
-    separatorBefore: !closeHref,
-    disabled: pending,
-    onSelect: () => {
-      const confirmed = window.confirm(
-        cleanupEligible
-          ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
-          : "Permanently delete this employment contract?\n\nDelete only if it was created in error. Prefer Amend for corrections after the contract has been used. This cannot be undone.",
-      );
-      if (!confirmed) {
-        return;
-      }
-      deleteFormRef.current?.requestSubmit();
     },
-  });
+    ...(closeHref
+      ? [
+          {
+            key: "close",
+            label: "Close contract",
+            href: closeHref,
+            destructive: true,
+            separatorBefore: true,
+            disabled: pending,
+          },
+        ]
+      : []),
+    {
+      key: "delete",
+      label: deletePending
+        ? "Deleting…"
+        : cleanupEligible
+          ? "Delete expired"
+          : "Delete",
+      destructive: true,
+      separatorBefore: !closeHref,
+      disabled: pending,
+      onSelect: confirmAndDelete,
+    },
+  ];
 
   return (
     <>

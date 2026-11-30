@@ -34,7 +34,13 @@ jobs:
         run: npx prisma generate
 
       - name: Typecheck
+        # tsc needs more than Node's default ~2 GB heap for this codebase.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Unit tests
         run: npm test

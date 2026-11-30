@@ -506,7 +506,7 @@ function BudgetPanel({
   scenario: GratuityBudgetScenarioView;
 }) {
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-8">
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="flex items-center gap-2">

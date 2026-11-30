@@ -95,7 +95,7 @@ async function main() {
       const existing = byIndex.get(period.yearIndex);
       let vacationDays = dec(existing?.vacationDays ?? null);
       let personalDays = dec(existing?.personalDays ?? null);
-      let additionalVacationDays = dec(existing?.additionalVacationDays ?? null);
+      const additionalVacationDays = dec(existing?.additionalVacationDays ?? null);
       let sickDays = dec(existing?.sickDays ?? null);
 
       // Put existing vacation override onto each year UNLESS already filled.

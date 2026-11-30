@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   BriefcaseBusiness,
   Building2,
   Network,
   Pencil,
   Plus,
+  Printer,
   Save,
   UserPlus,
 } from "lucide-react";
@@ -26,11 +27,17 @@ import {
 } from "@/src/components/overflow-menu";
 import { FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
+  updateAssignmentReporting,
+  type AssignmentReportingFormState,
+} from "@/src/modules/hr/actions/update-assignment-reporting";
+import {
   updatePositionReporting,
   type PositionReportingFormState,
 } from "@/src/modules/hr/actions/update-position-reporting";
 import { AttachEmployeeToPositionDialog } from "@/src/modules/hr/components/attach-employee-to-position-dialog";
 import { DeleteDepartmentButton } from "@/src/modules/hr/components/delete-department-button";
+import { DeletePositionButton } from "@/src/modules/hr/components/delete-position-button";
+import { InlineAssignmentReportingForm } from "@/src/modules/hr/components/inline-assignment-reporting-form";
 import { LeaveRoutingPreviewPanel } from "@/src/modules/hr/components/leave-routing-preview-panel";
 import { OrganizationHierarchyHealthPanel } from "@/src/modules/hr/components/organization-hierarchy-health-panel";
 import { OrganizationStructureTree } from "@/src/modules/hr/components/organization-structure-tree";
@@ -42,23 +49,44 @@ import {
   OrganizationChartFullscreen,
   OrganizationChartFullscreenTrigger,
 } from "@/src/modules/hr/components/organization-chart-fullscreen";
+import { OrganizationPositionActionsDialog } from "@/src/modules/hr/components/organization-position-actions-dialog";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import type { OrganizationChartData } from "@/src/modules/hr/data/get-organization-chart";
 import type { DepartmentRecord } from "@/src/modules/hr/data/get-people-structure";
 import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
 import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
+import { applyBoardMemberVisibility } from "@/src/modules/hr/lib/organization-chart-governance";
 import {
   buildOrganizationDiagramView,
   flattenOrganizationPositions,
   getEligibleReportingManagers,
+  type OrganizationDiagramView,
   type OrganizationSelection,
 } from "@/src/modules/hr/lib/organization-chart-view";
+import {
+  measureOrgChartPrintScale,
+  ORG_CHART_PRINT_PAGE_STYLE,
+} from "@/src/modules/hr/lib/organization-chart-print";
 import {
   GOVERNANCE_CHART_UNIT_ID,
   isGovernanceChartGroup,
   isGovernanceChartUnitId,
 } from "@/src/modules/hr/lib/position-chart-group";
+
+function withPrintBoardVisibility(
+  view: OrganizationDiagramView,
+  includeBoardMembers: boolean | null,
+): OrganizationDiagramView {
+  if (includeBoardMembers === null || includeBoardMembers) {
+    return view;
+  }
+
+  return {
+    ...view,
+    roots: applyBoardMemberVisibility(view.roots, false),
+  };
+}
 
 type PeopleOrganizationWorkspaceProps = {
   departments: DepartmentRecord[];
@@ -70,6 +98,11 @@ type PeopleOrganizationWorkspaceProps = {
 };
 
 const reportingInitialState: PositionReportingFormState = {
+  status: "idle",
+  message: "",
+};
+
+const assignmentReportingInitialState: AssignmentReportingFormState = {
   status: "idle",
   message: "",
 };
@@ -217,6 +250,20 @@ export function PeopleOrganizationWorkspace({
   >();
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [chartFullscreenOpen, setChartFullscreenOpen] = useState(false);
+  /**
+   * Print option — when true, print keeps the chart’s Board minimize/expand
+   * state. When false, force-hide governance seats for print (ops stay).
+   */
+  const [printIncludeBoardMembers, setPrintIncludeBoardMembers] =
+    useState(true);
+  /** Non-null while preparing/printing so the chart can collapse board seats. */
+  const [printBoardOverride, setPrintBoardOverride] = useState<boolean | null>(
+    null,
+  );
+  const [positionActionsOpen, setPositionActionsOpen] = useState(false);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState<
+    string | null
+  >(null);
   const [editingPosition, setEditingPosition] = useState<{
     id: string;
     title: string;
@@ -227,9 +274,17 @@ export function PeopleOrganizationWorkspace({
     updatedAt: string;
     departmentName: string;
   } | null>(null);
-  function updateSelection(nextSelection: OrganizationSelection) {
+  function updateSelection(
+    nextSelection: OrganizationSelection,
+    options?: { assignmentId?: string | null },
+  ) {
     setSelection(nextSelection);
     setAssignDialogOpen(false);
+    if (options && "assignmentId" in options) {
+      setSelectedAssignmentId(options.assignmentId ?? null);
+    } else {
+      setSelectedAssignmentId(null);
+    }
 
     const params = new URLSearchParams();
 
@@ -264,29 +319,24 @@ export function PeopleOrganizationWorkspace({
     return undefined;
   }, [departments, selection]);
 
-  let selectedPosition:
-    | (typeof departments)[number]["positions"][number] & {
-        departmentId: string;
-        departmentName: string;
-      }
-    | undefined;
-
-  if (selection.type === "position") {
-    for (const department of departments) {
-      const position = department.positions.find(
-        (item) => item.id === selection.positionId,
-      );
-
-      if (position) {
-        selectedPosition = {
-          ...position,
-          departmentId: department.id,
-          departmentName: department.name,
-        };
-        break;
-      }
+  const selectedPosition = useMemo(() => {
+    if (selection.type !== "position" || !selectedDepartment) {
+      return undefined;
     }
-  }
+
+    const positionId = selection.positionId;
+    const position = selectedDepartment.positions.find(
+      (item) => item.id === positionId,
+    );
+
+    return position
+      ? {
+          ...position,
+          departmentId: selectedDepartment.id,
+          departmentName: selectedDepartment.name,
+        }
+      : undefined;
+  }, [selectedDepartment, selection]);
 
   const chartPositionById = useMemo(
     () => flattenOrganizationPositions(chartData),
@@ -348,6 +398,43 @@ export function PeopleOrganizationWorkspace({
     toast.error(result.message || "Could not update reporting line.");
   }
 
+  async function linkHolderReportingFromChart(input: {
+    assignmentId: string;
+    seatPositionId: string;
+    reportsToPositionId: string;
+  }) {
+    if (isGovernanceChartUnitId(input.reportsToPositionId)) {
+      toast.error("Drop onto a real position, not the Board unit card.");
+      return;
+    }
+
+    if (input.seatPositionId === input.reportsToPositionId) {
+      toast.error("An employee cannot report to their own position seat.");
+      return;
+    }
+
+    const manager = chartPositionById.get(input.reportsToPositionId);
+    if (!manager || manager.isChartUnit) {
+      toast.error("That reporting position is not available on the chart.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.set("assignmentId", input.assignmentId);
+    formData.set("reportsToPositionId", input.reportsToPositionId);
+
+    const result = await updateAssignmentReporting(
+      assignmentReportingInitialState,
+      formData,
+    );
+    if (result.status === "success") {
+      toast.success(result.message);
+      router.refresh();
+      return;
+    }
+    toast.error(result.message || "Could not update employee reporting.");
+  }
+
   const reportingOverview = useMemo(() => {
     return [...chartPositionById.values()]
       .filter(
@@ -405,17 +492,37 @@ export function PeopleOrganizationWorkspace({
     [chartData],
   );
 
+  const printAwareDiagramView = useMemo(
+    () => withPrintBoardVisibility(diagramView, printBoardOverride),
+    [diagramView, printBoardOverride],
+  );
+
+  const printAwareFullscreenDiagramView = useMemo(
+    () => withPrintBoardVisibility(fullscreenDiagramView, printBoardOverride),
+    [fullscreenDiagramView, printBoardOverride],
+  );
+
   const selectedChartPosition = selectedPosition
     ? (chartPositionById.get(selectedPosition.id) ?? null)
     : null;
 
+  const selectedHolder =
+    selectedChartPosition?.holders.find(
+      (holder) => holder.assignmentId === selectedAssignmentId,
+    ) ??
+    (selectedChartPosition?.holders.length === 1
+      ? selectedChartPosition.holders[0]
+      : null);
+
+  const selectedPositionId = selectedPosition?.id ?? null;
+
   const availableManagers = useMemo(() => {
-    if (!selectedPosition) {
+    if (!selectedPositionId) {
       return [];
     }
 
     return getEligibleReportingManagers(
-      selectedPosition.id,
+      selectedPositionId,
       chartPositionById,
     ).map((manager) => ({
       id: manager.id,
@@ -424,7 +531,113 @@ export function PeopleOrganizationWorkspace({
       departmentName: manager.departmentName,
       holderNames: manager.holders.map((holder) => holder.employeeName),
     }));
-  }, [selectedPosition, chartPositionById]);
+  }, [selectedPositionId, chartPositionById]);
+
+  const positionDefaultReportsToTitle = selectedPosition?.reportsToPositionId
+    ? (chartPositionById.get(selectedPosition.reportsToPositionId)?.title ??
+      null)
+    : null;
+
+  function selectChartPosition(positionId: string) {
+    if (isGovernanceChartUnitId(positionId)) {
+      updateSelection({ type: "org" });
+      setPositionActionsOpen(false);
+      return;
+    }
+    updateSelection({ type: "position", positionId });
+    setPositionActionsOpen(true);
+  }
+
+  function selectChartHolder(input: {
+    positionId: string;
+    assignmentId: string;
+  }) {
+    updateSelection(
+      {
+        type: "position",
+        positionId: input.positionId,
+      },
+      { assignmentId: input.assignmentId },
+    );
+    setPositionActionsOpen(true);
+  }
+
+  function printOrganizationChart() {
+    setPositionActionsOpen(false);
+    flushSync(() => {
+      // Checked: leave roots alone so Board chevron/minimize state prints as-is.
+      // Unchecked: strip governance seats for this print only (GM/staff remain).
+      setPrintBoardOverride(printIncludeBoardMembers ? null : false);
+    });
+
+    const runPrint = () => {
+      const pageStyle = document.createElement("style");
+      pageStyle.setAttribute("data-org-chart-print-page", "");
+      pageStyle.textContent = ORG_CHART_PRINT_PAGE_STYLE;
+      document.head.appendChild(pageStyle);
+
+      const fit = document.querySelector(
+        ".org-chart-print-root .org-chart-print-fit",
+      ) as HTMLElement | null;
+
+      document.documentElement.style.removeProperty("--org-chart-print-scale");
+
+      const width = Math.max(
+        fit?.scrollWidth ?? 0,
+        fit?.offsetWidth ?? 0,
+        1,
+      );
+      const height = Math.max(
+        fit?.scrollHeight ?? 0,
+        fit?.offsetHeight ?? 0,
+        1,
+      );
+      const scale = measureOrgChartPrintScale(width, height);
+      document.documentElement.style.setProperty(
+        "--org-chart-print-scale",
+        String(scale),
+      );
+
+      document.body.classList.add("printing-org-chart");
+
+      const cleanup = () => {
+        document.body.classList.remove("printing-org-chart");
+        document.documentElement.style.removeProperty(
+          "--org-chart-print-scale",
+        );
+        pageStyle.remove();
+        setPrintBoardOverride(null);
+        window.removeEventListener("afterprint", cleanup);
+      };
+
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      // Fallback if afterprint does not fire in some browsers.
+      window.setTimeout(cleanup, 1000);
+    };
+
+    // Let layout settle after board visibility change before measuring scale.
+    window.requestAnimationFrame(() => {
+      window.setTimeout(runPrint, 50);
+    });
+  }
+
+  async function savePositionReporting(formData: FormData) {
+    const result = await updatePositionReporting(
+      reportingInitialState,
+      formData,
+    );
+    if (result.status === "success") {
+      toast.success(result.message);
+      router.refresh();
+      return;
+    }
+    if (result.status === "conflict") {
+      toast.warning(result.message);
+      return;
+    }
+    toast.error(result.message || "Could not update reporting line.");
+  }
 
   function openNewDepartment() {
     setEditingDepartment(null);
@@ -568,14 +781,24 @@ export function PeopleOrganizationWorkspace({
         )}
       </div>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <section
+        className={
+          chartFullscreenOpen
+            ? "space-y-3"
+            : "org-chart-print-root space-y-3"
+        }
+      >
+        <div className="org-chart-print-hide flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold tracking-wide uppercase">
               {diagramView.title}
             </h2>
             <p className="text-xs text-muted-foreground">
               {diagramView.description}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Print uses legal landscape and scales to fit one page. Browser
+              URL/date footers are controlled in the print dialog.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -589,6 +812,26 @@ export function PeopleOrganizationWorkspace({
                 Show whole organization
               </Button>
             ) : null}
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                className="size-3.5 accent-foreground"
+                checked={printIncludeBoardMembers}
+                onChange={(event) =>
+                  setPrintIncludeBoardMembers(event.target.checked)
+                }
+              />
+              Print Board seats as shown
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={printOrganizationChart}
+            >
+              <Printer />
+              Print chart
+            </Button>
             <OrganizationChartFullscreenTrigger
               onClick={() => {
                 updateSelection({ type: "org" });
@@ -597,24 +840,26 @@ export function PeopleOrganizationWorkspace({
             />
           </div>
         </div>
-        <OrganizationVisualChart
-          roots={diagramView.roots}
-          highlightedPositionId={
-            selection.type === "position" &&
-            selection.positionId !== GOVERNANCE_CHART_UNIT_ID
-              ? selection.positionId
-              : diagramView.highlightedPositionId
-          }
-          canEditReporting={canManage}
-          onSelectPosition={(positionId) => {
-            if (isGovernanceChartUnitId(positionId)) {
-              updateSelection({ type: "org" });
-              return;
+        <div className="org-chart-print-fit space-y-3">
+          <p className="org-chart-print-only mb-1 hidden text-sm font-semibold tracking-wide uppercase">
+            {printAwareDiagramView.title}
+          </p>
+          <OrganizationVisualChart
+            roots={printAwareDiagramView.roots}
+            highlightedPositionId={
+              selection.type === "position" &&
+              selection.positionId !== GOVERNANCE_CHART_UNIT_ID
+                ? selection.positionId
+                : printAwareDiagramView.highlightedPositionId
             }
-            updateSelection({ type: "position", positionId });
-          }}
-          onLinkReporting={linkReportingFromChart}
-        />
+            highlightedAssignmentId={selectedAssignmentId}
+            canEditReporting={canManage}
+            onSelectPosition={selectChartPosition}
+            onSelectHolder={selectChartHolder}
+            onLinkReporting={linkReportingFromChart}
+            onLinkHolderReporting={linkHolderReportingFromChart}
+          />
+        </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -975,6 +1220,22 @@ export function PeopleOrganizationWorkspace({
                       <Pencil />
                       Edit position
                     </Button>
+                    {!isGovernanceChartUnitId(selectedPosition.id) &&
+                    !isGovernanceChartGroup(
+                      selectedChartPosition?.chartGroup ?? null,
+                    ) ? (
+                      <DeletePositionButton
+                        positionId={selectedPosition.id}
+                        positionTitle={selectedPosition.title}
+                        size="sm"
+                        onDeleted={() =>
+                          updateSelection({
+                            type: "department",
+                            departmentId: selectedPosition.departmentId,
+                          })
+                        }
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -993,7 +1254,7 @@ export function PeopleOrganizationWorkspace({
                 <div className="mb-3 flex items-center gap-2">
                   <Network className="size-4 text-muted-foreground" />
                   <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Reporting line
+                    Position reporting default
                   </p>
                 </div>
 
@@ -1025,6 +1286,99 @@ export function PeopleOrganizationWorkspace({
                   </p>
                 )}
               </div>
+
+              {selectedChartPosition &&
+              selectedChartPosition.holders.length > 0 ? (
+                <div className="mt-5 border border-border p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <UserPlus className="size-4 text-muted-foreground" />
+                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      Employee reporting
+                      {selectedChartPosition.holders.length > 1
+                        ? " (per person)"
+                        : ""}
+                    </p>
+                  </div>
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    Shared seats use per-employee reports-to for leave routing
+                    and chart placement. Drag a person node onto a manager on
+                    the chart, or set it here.
+                  </p>
+
+                  {selectedChartPosition.holders.length > 1 ? (
+                    <div className="mb-3 flex flex-wrap gap-2">
+                      {selectedChartPosition.holders.map((holder) => {
+                        const isSelected =
+                          selectedHolder?.assignmentId === holder.assignmentId;
+                        return (
+                          <Button
+                            key={holder.assignmentId}
+                            type="button"
+                            size="sm"
+                            variant={isSelected ? "default" : "outline"}
+                            onClick={() =>
+                              setSelectedAssignmentId(holder.assignmentId)
+                            }
+                          >
+                            {holder.preferredName ?? holder.employeeName}
+                            {holder.isActing ? " (acting)" : ""}
+                            {holder.reportsToPositionId ? " · override" : ""}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+
+                  {selectedHolder && canManage ? (
+                    <InlineAssignmentReportingForm
+                      assignmentId={selectedHolder.assignmentId}
+                      employeeName={
+                        selectedHolder.preferredName ??
+                        selectedHolder.employeeName
+                      }
+                      reportsToPositionId={selectedHolder.reportsToPositionId}
+                      positionDefaultReportsToId={
+                        selectedPosition.reportsToPositionId
+                      }
+                      positionDefaultReportsToTitle={
+                        positionDefaultReportsToTitle
+                      }
+                      availableManagers={availableManagers}
+                    />
+                  ) : selectedHolder ? (
+                    <p className="text-sm">
+                      {selectedHolder.reportsToPositionId
+                        ? (
+                            <>
+                              Reports to{" "}
+                              <span className="font-medium">
+                                {chartPositionById.get(
+                                  selectedHolder.reportsToPositionId,
+                                )?.title ?? "Unknown position"}
+                              </span>
+                              <span className="text-muted-foreground">
+                                {" "}
+                                (assignment override)
+                              </span>
+                            </>
+                          )
+                        : (
+                            <span className="text-muted-foreground">
+                              Uses position default
+                              {positionDefaultReportsToTitle
+                                ? ` (${positionDefaultReportsToTitle})`
+                                : ""}
+                            </span>
+                          )}
+                    </p>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Select a person above (or expand the multi-holder card on
+                      the chart) to set their reporting line.
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </section>
           )}
         </div>
@@ -1078,15 +1432,36 @@ export function PeopleOrganizationWorkspace({
       <OrganizationChartFullscreen
         open={chartFullscreenOpen}
         onOpenChange={setChartFullscreenOpen}
-        title={fullscreenDiagramView.title}
-        description={fullscreenDiagramView.description}
-        diagramView={fullscreenDiagramView}
+        title={printAwareFullscreenDiagramView.title}
+        description={printAwareFullscreenDiagramView.description}
+        diagramView={printAwareFullscreenDiagramView}
         highlightedPositionId={
           selection.type === "position" &&
           selection.positionId !== GOVERNANCE_CHART_UNIT_ID
             ? selection.positionId
             : null
         }
+        highlightedAssignmentId={selectedAssignmentId}
+        canManage={canManage}
+        positionActionsOpen={positionActionsOpen}
+        onSelectPosition={selectChartPosition}
+        onSelectHolder={selectChartHolder}
+        onLinkReporting={linkReportingFromChart}
+        onLinkHolderReporting={linkHolderReportingFromChart}
+        onShowWholeOrganization={() => updateSelection({ type: "org" })}
+        onNewPosition={() =>
+          openNewPosition(
+            selectedPosition?.departmentId ?? selectedDepartment?.id,
+          )
+        }
+        onPrintChart={printOrganizationChart}
+        printIncludeBoardMembers={printIncludeBoardMembers}
+        onPrintIncludeBoardMembersChange={setPrintIncludeBoardMembers}
+      />
+
+      <OrganizationPositionActionsDialog
+        open={positionActionsOpen}
+        onOpenChange={setPositionActionsOpen}
         canManage={canManage}
         selectedPosition={
           selectedPosition
@@ -1096,36 +1471,19 @@ export function PeopleOrganizationWorkspace({
                 updatedAt: selectedPosition.updatedAt,
                 reportsToPositionId: selectedPosition.reportsToPositionId,
                 departmentName: selectedPosition.departmentName,
+                chartGroup: selectedChartPosition?.chartGroup ?? null,
               }
             : null
         }
         selectedChartPosition={selectedChartPosition}
+        selectedHolder={selectedHolder}
         availableManagers={availableManagers}
-        onSelectPosition={(positionId) => {
-          if (isGovernanceChartUnitId(positionId)) {
-            updateSelection({ type: "org" });
-            return;
-          }
-          updateSelection({ type: "position", positionId });
-        }}
-        onLinkReporting={linkReportingFromChart}
-        onShowWholeOrganization={() => updateSelection({ type: "org" })}
-        onSaveReporting={async (formData) => {
-          const result = await updatePositionReporting(
-            reportingInitialState,
-            formData,
-          );
-          if (result.status === "success") {
-            toast.success(result.message);
-            router.refresh();
-            return;
-          }
-          if (result.status === "conflict") {
-            toast.warning(result.message);
-            return;
-          }
-          toast.error(result.message || "Could not update reporting line.");
-        }}
+        positionDefaultReportsToTitle={positionDefaultReportsToTitle}
+        leaveRoutingPreview={leaveRoutingPreview}
+        onSelectAssignment={(assignmentId) =>
+          setSelectedAssignmentId(assignmentId)
+        }
+        onSaveReporting={savePositionReporting}
         onAssignEmployee={() => {
           if (selectedPosition) {
             setAssignDialogOpen(true);
@@ -1136,6 +1494,10 @@ export function PeopleOrganizationWorkspace({
             selectedPosition?.departmentId ?? selectedDepartment?.id,
           )
         }
+        onDeletedPosition={() => {
+          setPositionActionsOpen(false);
+          updateSelection({ type: "org" });
+        }}
       />
     </PageShell>
   );

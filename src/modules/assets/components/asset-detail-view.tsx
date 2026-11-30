@@ -626,7 +626,7 @@ export function AssetDetailView({
 
       <div
         className={cn(
-          "min-w-0 space-y-10",
+          "min-w-0 space-y-6 sm:space-y-8",
           workspace && "xl:border xl:border-border/70 xl:p-4",
           section !== "resources" && "hidden",
           section !== "resources" && workspace && "xl:block",

@@ -14,6 +14,7 @@ import { showIncomingNotificationToast } from "@/src/modules/notifications/lib/s
 import type { AppNotification } from "@/src/types/notifications";
 
 const POLL_INTERVAL_MS = 20_000;
+const WAKE_REFRESH_DEDUPE_MS = 3_000;
 const BELL_ENDPOINT = "/api/notifications/bell";
 
 type NotificationContextValue = {
@@ -240,13 +241,25 @@ export function NotificationProvider({
       void refresh();
     }, POLL_INTERVAL_MS);
 
-    const onFocus = () => {
+    // Returning to a tab fires both `visibilitychange` and `focus`; collapse
+    // them (and quick focus flips) into one request.
+    let lastWakeRefresh = 0;
+    const refreshOnWake = () => {
+      const now = Date.now();
+      if (now - lastWakeRefresh < WAKE_REFRESH_DEDUPE_MS) {
+        return;
+      }
+      lastWakeRefresh = now;
       void refresh();
+    };
+
+    const onFocus = () => {
+      refreshOnWake();
     };
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") {
-        void refresh();
+        refreshOnWake();
       }
     };
 

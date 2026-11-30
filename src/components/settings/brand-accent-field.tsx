@@ -34,14 +34,13 @@ export function BrandAccentField({
       </p>
       <input type="hidden" name={name} value={color} />
 
-      <div className="flex flex-wrap gap-2" role="list" aria-label="Presets">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Presets">
         {BRAND_ACCENT_PRESETS.map((preset) => {
           const active = color === preset.hex;
           return (
             <button
               key={preset.hex}
               type="button"
-              role="listitem"
               title={preset.label}
               aria-label={preset.label}
               aria-pressed={active}
