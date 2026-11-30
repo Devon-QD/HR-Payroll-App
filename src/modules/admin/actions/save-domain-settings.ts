@@ -9,6 +9,8 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { inOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 
 export type DomainSettingsFormState = {
@@ -149,6 +151,8 @@ export async function saveDomainSettings(
     };
   }
 
+  const organizationId = await requireSessionOrganizationId();
+
   const settingIds = formData
     .getAll("settingIds")
     .filter((value): value is string => typeof value === "string");
@@ -173,6 +177,7 @@ export async function saveDomainSettings(
         const current = await transaction.domainSetting.findUnique({
           where: {
             id: settingId,
+            ...inOrg(organizationId),
           },
         });
 

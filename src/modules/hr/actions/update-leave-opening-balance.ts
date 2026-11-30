@@ -1,5 +1,7 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -62,6 +64,7 @@ export async function updateLeaveOpeningBalance(
   const balance = await prisma.employeeLeaveBalance.findFirst({
     where: {
       id: leaveBalanceId,
+      ...employeeOwnedInOrg(await requireSessionOrganizationId()),
       employeeId,
       contract: {
         isCurrent: true,

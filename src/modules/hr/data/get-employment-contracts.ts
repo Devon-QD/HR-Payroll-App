@@ -776,9 +776,9 @@ function probationMonitorCategory(
 }
 
 export async function getContractMonitoringDashboard(): Promise<ContractMonitoringDashboard> {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   if (!organization) {
@@ -1058,9 +1058,9 @@ export type AllowanceCategoryRecord = {
 export async function getAllowanceCategories(): Promise<
   AllowanceCategoryRecord[]
 > {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   if (!organization) {

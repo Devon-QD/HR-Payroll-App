@@ -1,5 +1,7 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
@@ -129,6 +131,7 @@ export async function updateCurrentContractLeaveEntitlements(
   const contract = await prisma.employmentContract.findFirst({
     where: {
       id: contractId,
+      ...employeeOwnedInOrg(await requireSessionOrganizationId()),
       employeeId,
       isCurrent: true,
     },

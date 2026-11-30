@@ -1,5 +1,7 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { inOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -52,6 +54,7 @@ export async function deleteDepartment(
   const department = await prisma.department.findUnique({
     where: {
       id: departmentId,
+      ...inOrg(await requireSessionOrganizationId()),
     },
     include: {
       positions: {

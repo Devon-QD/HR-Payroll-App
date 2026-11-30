@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { SequenceResetFrequency } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { inOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   currentNumberFromNextNumber,
@@ -42,6 +44,8 @@ export async function saveNumberingSequences(
     };
   }
 
+  const organizationId = await requireSessionOrganizationId();
+
   const sequenceIds = formData
     .getAll("sequenceIds")
     .filter((value): value is string => typeof value === "string");
@@ -66,6 +70,7 @@ export async function saveNumberingSequences(
         const current = await transaction.numberingSequence.findUnique({
           where: {
             id: sequenceId,
+            ...inOrg(organizationId),
           },
         });
 
@@ -296,6 +301,8 @@ export async function resetNumberingSequence(
     };
   }
 
+  const organizationId = await requireSessionOrganizationId();
+
   const id = textValue(formData, "id");
   const submittedVersion = Number(textValue(formData, "version"));
 
@@ -314,6 +321,7 @@ export async function resetNumberingSequence(
       const current = await transaction.numberingSequence.findUnique({
         where: {
           id,
+          ...inOrg(organizationId),
         },
       });
 

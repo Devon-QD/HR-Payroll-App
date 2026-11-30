@@ -1,5 +1,7 @@
 "use server";
 
+import { jobDescriptionInOrg, positionInOrg } from "@/src/modules/auth/lib/tenant-scope";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -206,6 +208,7 @@ export async function createJobDescription(
       const position = await transaction.position.findUnique({
         where: {
           id: positionId,
+          ...positionInOrg(await requireSessionOrganizationId()),
         },
         select: {
           id: true,
@@ -345,6 +348,7 @@ export async function updateJobDescription(
     const current = await prisma.positionJobDescription.findUnique({
       where: {
         id,
+        ...jobDescriptionInOrg(await requireSessionOrganizationId()),
       },
       include: {
         criteria: true,

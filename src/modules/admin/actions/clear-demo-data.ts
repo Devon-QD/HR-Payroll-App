@@ -72,9 +72,9 @@ async function requireSystemAdminActor(): Promise<
 }
 
 async function resolveOrganizationId(): Promise<string | null> {
-  const __sessionOrganizationId = await getSessionOrganizationId();
-  const organization = __sessionOrganizationId
-    ? { id: __sessionOrganizationId }
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
     : null;
 
   return organization?.id ?? null;

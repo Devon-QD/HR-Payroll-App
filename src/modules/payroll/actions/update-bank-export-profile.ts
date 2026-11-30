@@ -1,5 +1,6 @@
 "use server";
 
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -71,7 +72,7 @@ export async function updateBankExportProfile(
   }
 
   const existing = await prisma.bankExportProfile.findUnique({
-    where: { id },
+    where: { id, organizationId: await requireSessionOrganizationId() },
   });
 
   if (!existing) {
@@ -101,10 +102,10 @@ export async function updateBankExportProfile(
     },
   });
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   const metadata = await getAuditRequestMetadata(formData);
   await recordAuditEvent(prisma, {

@@ -91,9 +91,9 @@ export async function saveRole(
   }
 
   try {
-    const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
+    const sessionOrganizationId = await getSessionOrganizationId();
+    const organization = sessionOrganizationId
+      ? { id: sessionOrganizationId }
       : null;
 
     if (!organization) {
@@ -573,9 +573,9 @@ export async function duplicateRoleAsCustom(
   }
 
   try {
-    const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
+    const sessionOrganizationId = await getSessionOrganizationId();
+    const organization = sessionOrganizationId
+      ? { id: sessionOrganizationId }
       : null;
 
     if (!organization) {

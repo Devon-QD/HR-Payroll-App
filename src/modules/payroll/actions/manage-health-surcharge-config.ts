@@ -145,10 +145,10 @@ export async function saveHealthSurchargeConfig(
     };
   }
 
-  const __sessionOrganizationId = await getSessionOrganizationId();
-    const organization = __sessionOrganizationId
-      ? { id: __sessionOrganizationId }
-      : null;
+  const sessionOrganizationId = await getSessionOrganizationId();
+  const organization = sessionOrganizationId
+    ? { id: sessionOrganizationId }
+    : null;
 
   if (!organization) {
     return { status: "error", message: "No organization is configured." };
