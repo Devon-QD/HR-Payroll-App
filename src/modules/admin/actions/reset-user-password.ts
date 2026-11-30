@@ -2,10 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 
+import {
+  UserAccountStatus,
+  UserAuthTokenPurpose,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { hashPassword } from "@/src/modules/auth/lib/password";
+import {
+  hashPasswordAsync,
+  validateNewPassword,
+} from "@/src/modules/auth/lib/password";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { assertCanManageUserAccount } from "@/src/modules/admin/lib/privilege-ceiling";
+import {
+  issueAuthToken,
+  sendAccountLinkEmail,
+} from "@/src/modules/auth/services/auth-tokens";
+import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
 
 export type ResetUserPasswordFormState = {
   status: "idle" | "success" | "error";
@@ -53,8 +67,10 @@ export async function resetUserPassword(
     };
   }
 
-  if (newPassword.length < 8) {
-    fieldErrors.newPassword = "New password must be at least 8 characters.";
+  const policyError = validateNewPassword(newPassword);
+
+  if (policyError) {
+    fieldErrors.newPassword = policyError;
   }
 
   if (newPassword !== confirmPassword) {
@@ -69,9 +85,10 @@ export async function resetUserPassword(
     };
   }
 
-  const target = await prisma.user.findUnique({
+  const target = await prisma.user.findFirst({
     where: {
       id: userId,
+      organizationId: await requireSessionOrganizationId(),
     },
     select: {
       id: true,
@@ -89,6 +106,17 @@ export async function resetUserPassword(
     };
   }
 
+  const ceiling = await assertCanManageUserAccount(actor.actor, target.id);
+
+  if (ceiling) {
+    return {
+      status: "error",
+      message: ceiling,
+    };
+  }
+
+  const passwordHash = await hashPasswordAsync(newPassword);
+
   const { ipAddress, userAgent, clientHostName } =
     await getAuditRequestMetadata(formData);
 
@@ -98,7 +126,7 @@ export async function resetUserPassword(
         id: target.id,
       },
       data: {
-        passwordHash: hashPassword(newPassword),
+        passwordHash,
         mustChangePassword,
         failedLoginAttempts: 0,
         lockedUntil: null,
@@ -106,6 +134,11 @@ export async function resetUserPassword(
           increment: 1,
         },
       },
+    });
+
+    // A reset ends every existing session for that user.
+    await revokeAllUserSessions(target.id, "password_reset", {
+      db: transaction,
     });
 
     await transaction.auditEvent.create({
@@ -141,5 +174,151 @@ export async function resetUserPassword(
     message: mustChangePassword
       ? `Password updated. ${target.firstName} must change it on next sign-in.`
       : `Password updated for ${target.firstName} ${target.lastName}.`,
+  };
+}
+
+export type UserAccountLinkState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
+/**
+ * Email the user a single-use link to choose their own password (preferred
+ * over typing a password for them). Works for invited and active accounts.
+ */
+export async function sendUserPasswordLink(
+  _previousState: UserAccountLinkState,
+  formData: FormData,
+): Promise<UserAccountLinkState> {
+  const actor = await requireActor(
+    "administration.manage",
+    "identity.user.update",
+  );
+
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const userId = String(formData.get("userId") ?? "").trim();
+  const target = userId
+    ? await prisma.user.findFirst({
+        where: { id: userId, organizationId: await requireSessionOrganizationId() },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          status: true,
+          organizationId: true,
+        },
+      })
+    : null;
+
+  if (!target) {
+    return { status: "error", message: "That user account could not be found." };
+  }
+
+  const ceiling = await assertCanManageUserAccount(actor.actor, target.id);
+
+  if (ceiling) {
+    return { status: "error", message: ceiling };
+  }
+
+  const purpose =
+    target.status === UserAccountStatus.INVITED
+      ? UserAuthTokenPurpose.INVITE
+      : UserAuthTokenPurpose.PASSWORD_RESET;
+  const { rawToken } = await issueAuthToken({
+    userId: target.id,
+    purpose,
+    createdByUserId: actor.actor.userId,
+  });
+
+  await sendAccountLinkEmail({
+    userId: target.id,
+    email: target.email,
+    firstName: target.firstName,
+    purpose,
+    rawToken,
+  });
+
+  const { ipAddress, userAgent, clientHostName } =
+    await getAuditRequestMetadata(formData);
+  await prisma.auditEvent.create({
+    data: {
+      userId: actor.actor.userId,
+      organizationId: target.organizationId,
+      moduleKey: "identity",
+      action: "UPDATE",
+      entityType: "User",
+      entityId: target.id,
+      description: `Emailed a ${purpose === UserAuthTokenPurpose.INVITE ? "set-up" : "password reset"} link to ${target.email}.`,
+      ipAddress,
+      userAgent,
+      clientHostName,
+    },
+  });
+
+  return {
+    status: "success",
+    message: `A ${purpose === UserAuthTokenPurpose.INVITE ? "set-up" : "reset"} link was emailed to ${target.email}.`,
+  };
+}
+
+/** End every session for a user (lost device, suspected compromise). */
+export async function signOutUserEverywhere(
+  _previousState: UserAccountLinkState,
+  formData: FormData,
+): Promise<UserAccountLinkState> {
+  const actor = await requireActor(
+    "administration.manage",
+    "identity.user.update",
+    "identity.user.suspend",
+  );
+
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const userId = String(formData.get("userId") ?? "").trim();
+  const target = userId
+    ? await prisma.user.findFirst({
+        where: { id: userId, organizationId: await requireSessionOrganizationId() },
+        select: { id: true, email: true, organizationId: true },
+      })
+    : null;
+
+  if (!target) {
+    return { status: "error", message: "That user account could not be found." };
+  }
+
+  const ceiling = await assertCanManageUserAccount(actor.actor, target.id);
+
+  if (ceiling) {
+    return { status: "error", message: ceiling };
+  }
+
+  const count = await revokeAllUserSessions(target.id, "admin_revoked");
+
+  await prisma.auditEvent.create({
+    data: {
+      userId: actor.actor.userId,
+      organizationId: target.organizationId,
+      moduleKey: "identity",
+      action: "UPDATE",
+      entityType: "User",
+      entityId: target.id,
+      description: `Signed ${target.email} out of ${count} session(s).`,
+    },
+  });
+
+  revalidatePath(`/administration/access/users/${target.id}`);
+
+  return {
+    status: "success",
+    message:
+      count === 0
+        ? "No active sessions to end."
+        : `Ended ${count} active session${count === 1 ? "" : "s"}.`,
   };
 }

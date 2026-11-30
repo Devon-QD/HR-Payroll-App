@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { toast } from "sonner";
@@ -82,9 +83,17 @@ export function LoginForm({
           </div>
 
           <div>
-            <FieldLabel htmlFor="password" className="text-neutral-950 dark:text-card-foreground">
-              Password
-            </FieldLabel>
+            <div className="flex items-baseline justify-between gap-3">
+              <FieldLabel htmlFor="password" className="text-neutral-950 dark:text-card-foreground">
+                Password
+              </FieldLabel>
+              <Link
+                href="/login/forgot"
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative mt-2">
               <Input
                 id="password"

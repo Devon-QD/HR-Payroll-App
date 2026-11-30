@@ -105,14 +105,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  if (session && pathname === "/login") {
-    const destination = request.nextUrl.clone()
-    destination.search = ""
-    destination.pathname = session.mustChangePassword
-      ? PASSWORD_CHANGE_PATH
-      : "/"
-    return NextResponse.redirect(destination)
-  }
+  // `/login` with a cookie is not redirected here: the edge cannot see whether
+  // the session was revoked, so the login page itself (which checks the DB)
+  // decides. Redirecting here would loop for revoked/suspended sessions.
 
   if (
     session?.mustChangePassword &&

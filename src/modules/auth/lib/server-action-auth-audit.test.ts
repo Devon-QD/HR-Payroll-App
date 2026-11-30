@@ -91,9 +91,9 @@ describe("server action auth audit", () => {
       expect(isUseServerModule(source)).toBe(true);
     }
 
-    expect(SERVER_ACTION_AUTH_ALLOWLIST).toHaveLength(1);
-    expect(SERVER_ACTION_AUTH_ALLOWLIST[0]).toBe(
+    expect([...SERVER_ACTION_AUTH_ALLOWLIST].sort()).toEqual([
       "src/modules/auth/actions/login.ts",
-    );
+      "src/modules/auth/actions/password-links.ts",
+    ]);
   });
 });

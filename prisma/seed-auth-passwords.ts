@@ -46,6 +46,16 @@ function emailForEmployee(employee: {
 }
 
 async function main() {
+  // Demo-only: sets one shared password on every seeded user. Never in production.
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DEMO_PASSWORD_SEED !== "true"
+  ) {
+    throw new Error(
+      "seed-auth-passwords sets a shared demo password and is disabled in production. Set ALLOW_DEMO_PASSWORD_SEED=true to override deliberately.",
+    )
+  }
+
   const passwordHash = hashPassword(DEFAULT_PASSWORD)
 
   const organization = await prisma.organization.findFirst({

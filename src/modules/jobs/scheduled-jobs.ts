@@ -1,3 +1,5 @@
+import { purgeExpiredRateLimits } from "@/src/modules/auth/services/auth-rate-limit";
+import { purgeStaleUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
 import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
@@ -116,6 +118,13 @@ const jobs: ScheduledJob[] = [
   {
     name: "prior-employment-archive-purge",
     run: () => purgeArchivedPriorEmploymentYtd(),
+  },
+  {
+    name: "auth-housekeeping",
+    run: async () => ({
+      sessions: await purgeStaleUserSessions(),
+      rateLimits: await purgeExpiredRateLimits(),
+    }),
   },
 ];
 

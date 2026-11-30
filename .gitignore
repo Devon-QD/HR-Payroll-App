@@ -47,4 +47,10 @@ next-env.d.ts
 # local Prisma schema backups (never publish)
 prisma/schema.prisma.backup-*
 
+# ad-hoc database dumps / migration backups (contain employee data)
+.*-backup-*/
+*-backup-*/
+*.sql.gz
+/backups
+
 /src/generated/prisma

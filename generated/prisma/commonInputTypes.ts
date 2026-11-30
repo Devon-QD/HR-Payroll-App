@@ -209,6 +209,23 @@ export type EnumUserAccountStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumUserAccountStatusFilter<$PrismaModel>
 }
 
+export type EnumUserAuthTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+}
+
+export type EnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+}
+
 export type EnumRoleAssignmentStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.RoleAssignmentStatus | Prisma.EnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
   in?: $Enums.RoleAssignmentStatus[] | Prisma.ListEnumRoleAssignmentStatusFieldRefInput<$PrismaModel>
@@ -2495,6 +2512,23 @@ export type NestedEnumUserAccountStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumUserAccountStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumUserAccountStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumUserAuthTokenPurposeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+}
+
+export type NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserAuthTokenPurpose | Prisma.EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserAuthTokenPurpose[] | Prisma.ListEnumUserAuthTokenPurposeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserAuthTokenPurposeWithAggregatesFilter<$PrismaModel> | $Enums.UserAuthTokenPurpose
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserAuthTokenPurposeFilter<$PrismaModel>
 }
 
 export type NestedEnumRoleAssignmentStatusFilter<$PrismaModel = never> = {

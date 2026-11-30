@@ -828,9 +828,73 @@ model User {
   preparedStatutoryRemittanceLedgerEntries         StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPreparedBy")
   paidFiledStatutoryRemittanceLedgerEntries        StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPaidFiledBy")
   recipientUserEmailDeliverys                      EmailDelivery[]                    @relation("EmailDeliveryRecipientUser")
+  sessions                                         UserSession[]
+  authTokens                                       UserAuthToken[]                    @relation("UserAuthTokenOwner")
+  issuedAuthTokens                                 UserAuthToken[]                    @relation("UserAuthTokenIssuer")
 
   @@index([organizationId, status])
   @@map("users")
+  @@schema("core")
+}
+
+enum UserAuthTokenPurpose {
+  INVITE
+  PASSWORD_RESET
+
+  @@schema("core")
+}
+
+/// One row per signed-in browser/device. A user may hold many at once;
+/// each can be revoked individually (logout) or all together (password
+/// reset, suspension, role change, "sign out everywhere").
+model UserSession {
+  id           String    @id @default(cuid())
+  userId       String
+  createdAt    DateTime  @default(now())
+  lastSeenAt   DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  revokeReason String?
+  ipAddress    String?
+  userAgent    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+  @@schema("core")
+}
+
+/// Single-use invite / password-reset link. Only the SHA-256 hash is stored.
+model UserAuthToken {
+  id              String               @id @default(cuid())
+  userId          String
+  purpose         UserAuthTokenPurpose
+  tokenHash       String               @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime             @default(now())
+  createdByUserId String?
+
+  user      User  @relation("UserAuthTokenOwner", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("UserAuthTokenIssuer", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, purpose, usedAt])
+  @@map("user_auth_tokens")
+  @@schema("core")
+}
+
+/// Fixed-window sign-in / reset throttling shared by every app process.
+model AuthRateLimit {
+  key          String    @id
+  count        Int       @default(0)
+  windowStart  DateTime  @default(now())
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([updatedAt])
+  @@map("auth_rate_limits")
   @@schema("core")
 }
 

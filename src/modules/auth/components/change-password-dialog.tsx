@@ -86,13 +86,13 @@ function ChangePasswordDialogForm({ onSuccess }: { onSuccess: () => void }) {
             type="password"
             autoComplete="new-password"
             required
-            minLength={8}
+            minLength={10}
             className="mt-2"
           />
           {state.fieldErrors?.newPassword ? (
             <FieldError>{state.fieldErrors.newPassword}</FieldError>
           ) : (
-            <FieldHint>At least 8 characters.</FieldHint>
+            <FieldHint>At least 10 characters, using three of: lowercase, uppercase, numbers, symbols.</FieldHint>
           )}
         </div>
 
@@ -106,7 +106,7 @@ function ChangePasswordDialogForm({ onSuccess }: { onSuccess: () => void }) {
             type="password"
             autoComplete="new-password"
             required
-            minLength={8}
+            minLength={10}
             className="mt-2"
           />
           {state.fieldErrors?.confirmPassword && (

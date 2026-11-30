@@ -26,6 +26,7 @@ import {
 } from "@/src/modules/admin/actions/manage-user-role";
 import { AssignUserRoleForm } from "@/src/modules/admin/components/assign-user-role-form";
 import { ResetUserPasswordForm } from "@/src/modules/admin/components/reset-user-password-form";
+import { UserSessionControls } from "@/src/modules/admin/components/user-session-controls";
 import type {
   AssignableRole,
   LinkableEmployeeOption,
@@ -258,6 +259,13 @@ export function UserAccessForm({
           )}
         </section>
       </form>
+
+      <UserSessionControls
+        userId={user.id}
+        userName={`${user.firstName} ${user.lastName}`}
+        isSelf={actor?.id === user.id}
+        isInvited={user.status === "INVITED"}
+      />
 
       <ResetUserPasswordForm
         userId={user.id}

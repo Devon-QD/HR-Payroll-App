@@ -1,5 +1,6 @@
 "use server";
 
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -21,15 +22,7 @@ async function requireNotificationActorUserId(): Promise<string | null> {
 }
 
 function safeInternalUrl(value: string): string | null {
-  if (!value.startsWith("/")) {
-    return null;
-  }
-
-  if (value.startsWith("//")) {
-    return null;
-  }
-
-  return value;
+  return safeRedirectPath(value, "") || null;
 }
 
 export async function markNotificationRead(formData: FormData): Promise<void> {

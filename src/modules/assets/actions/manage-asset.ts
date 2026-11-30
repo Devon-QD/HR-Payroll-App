@@ -1,5 +1,6 @@
 "use server";
 
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
@@ -976,8 +977,9 @@ export async function assignAsset(
     revalidateAssetPaths(assetId, employeeId);
   }
   const redirectTo = nullableText(formData, "redirectTo");
-  if (redirectTo?.startsWith("/") && !redirectTo.startsWith("//")) {
-    redirect(redirectTo);
+  const safeRedirectTo = safeRedirectPath(redirectTo, "");
+  if (safeRedirectTo) {
+    redirect(safeRedirectTo);
   }
   redirect(`/assets/${assetId}`);
 }

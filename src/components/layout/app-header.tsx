@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@wrksz/themes/client";
-import { KeyRound, LogOut, Moon, Sun } from "lucide-react";
+import { KeyRound, LogOut, MonitorSmartphone, Moon, Sun } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Breadcrumb,
@@ -37,6 +38,7 @@ import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
 import { UI_SURFACE } from "@/src/config/ui-typography";
 import { ChangePasswordDialog } from "@/src/modules/auth/components/change-password-dialog";
 import { logout } from "@/src/modules/auth/actions/login";
+import { signOutOtherSessions } from "@/src/modules/auth/actions/manage-own-sessions";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { NotificationBell } from "@/src/modules/notifications";
 
@@ -164,6 +166,19 @@ export function AppHeader() {
             >
               <KeyRound className="size-4" aria-hidden />
               Change password
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setMenuOpen(false);
+                void signOutOtherSessions()
+                  .then((result) => toast.success(result.message))
+                  .catch(() =>
+                    toast.error("Couldn't sign out other sessions. Try again."),
+                  );
+              }}
+            >
+              <MonitorSmartphone className="size-4" aria-hidden />
+              Sign out other devices
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <form action={logout}>

@@ -633,6 +633,14 @@ export const NotificationReadStatus = {
 export type NotificationReadStatus = (typeof NotificationReadStatus)[keyof typeof NotificationReadStatus]
 
 
+export const UserAuthTokenPurpose = {
+  INVITE: 'INVITE',
+  PASSWORD_RESET: 'PASSWORD_RESET'
+} as const
+
+export type UserAuthTokenPurpose = (typeof UserAuthTokenPurpose)[keyof typeof UserAuthTokenPurpose]
+
+
 export const PayFrequency = {
   MONTHLY: 'MONTHLY',
   FORTNIGHTLY: 'FORTNIGHTLY',

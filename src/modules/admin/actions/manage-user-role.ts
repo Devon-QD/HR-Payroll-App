@@ -9,6 +9,7 @@ import {
   isDefaultAdministratorUser,
 } from "@/src/modules/admin/lib/protected-administrator";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { roleChangeDeniedReason } from "@/src/modules/admin/lib/role-change-policy";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 
@@ -138,6 +139,24 @@ export async function assignUserRole(
         };
       }
 
+      const rolePermissions = await transaction.rolePermission.findMany({
+        where: { roleId: role.id, permission: { isActive: true } },
+        select: { permission: { select: { code: true } } },
+      });
+      const denied = roleChangeDeniedReason({
+        actor: actor.actor,
+        targetUserId: user.id,
+        roleCode: role.code,
+        rolePermissionCodes: rolePermissions.map((row) => row.permission.code),
+      });
+
+      if (denied) {
+        return {
+          outcome: "denied" as const,
+          message: denied,
+        };
+      }
+
       const duplicate = await transaction.userRole.findFirst({
         where: {
           userId,
@@ -200,6 +219,13 @@ export async function assignUserRole(
       return {
         status: "error",
         message: "The user account no longer exists.",
+      };
+    }
+
+    if (result.outcome === "denied") {
+      return {
+        status: "error",
+        message: result.message,
       };
     }
 
@@ -302,6 +328,26 @@ export async function revokeUserRole(
         };
       }
 
+      const revokePermissions = await transaction.rolePermission.findMany({
+        where: { roleId: current.roleId, permission: { isActive: true } },
+        select: { permission: { select: { code: true } } },
+      });
+      const revokeDenied = roleChangeDeniedReason({
+        actor: actor.actor,
+        targetUserId: current.userId,
+        roleCode: current.role.code,
+        rolePermissionCodes: revokePermissions.map(
+          (row) => row.permission.code,
+        ),
+      });
+
+      if (revokeDenied) {
+        return {
+          outcome: "denied" as const,
+          message: revokeDenied,
+        };
+      }
+
       if (
         current.role.code === "SYSTEM_ADMINISTRATOR" &&
         isDefaultAdministratorUser({
@@ -356,6 +402,13 @@ export async function revokeUserRole(
         outcome: "revoked" as const,
       };
     });
+
+    if (result.outcome === "denied") {
+      return {
+        status: "error",
+        message: result.message,
+      };
+    }
 
     if (result.outcome === "missing") {
       return {

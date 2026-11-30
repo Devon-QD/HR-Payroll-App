@@ -33,6 +33,23 @@ export type OrganizationHoliday = Prisma.OrganizationHolidayModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserSession
+ * One row per signed-in browser/device. A user may hold many at once;
+ * each can be revoked individually (logout) or all together (password
+ * reset, suspension, role change, "sign out everywhere").
+ */
+export type UserSession = Prisma.UserSessionModel
+/**
+ * Model UserAuthToken
+ * Single-use invite / password-reset link. Only the SHA-256 hash is stored.
+ */
+export type UserAuthToken = Prisma.UserAuthTokenModel
+/**
+ * Model AuthRateLimit
+ * Fixed-window sign-in / reset throttling shared by every app process.
+ */
+export type AuthRateLimit = Prisma.AuthRateLimitModel
+/**
  * Model Role
  * 
  */

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -34,8 +35,7 @@ export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
     }
   }, [state]);
 
-  const cancelHref =
-    nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+  const cancelHref = safeRedirectPath(nextPath);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
@@ -86,13 +86,13 @@ export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
               type="password"
               autoComplete="new-password"
               required
-              minLength={8}
+              minLength={10}
               className="mt-2"
             />
             {state.fieldErrors?.newPassword ? (
               <FieldError>{state.fieldErrors.newPassword}</FieldError>
             ) : (
-              <FieldHint>At least 8 characters.</FieldHint>
+              <FieldHint>At least 10 characters, using three of: lowercase, uppercase, numbers, symbols.</FieldHint>
             )}
           </div>
 
@@ -106,7 +106,7 @@ export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
               type="password"
               autoComplete="new-password"
               required
-              minLength={8}
+              minLength={10}
               className="mt-2"
             />
             {state.fieldErrors?.confirmPassword && (

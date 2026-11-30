@@ -9,6 +9,13 @@ import {
   isDefaultAdministratorUser,
 } from "@/src/modules/admin/lib/protected-administrator";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { assertCanManageUserAccount } from "@/src/modules/admin/lib/privilege-ceiling";
+import {
+  isActiveForStatus,
+  isSignInAllowed,
+} from "@/src/modules/auth/lib/account-status";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { buildEmployeeUserEmail } from "@/src/modules/auth/lib/employee-login-email";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 
@@ -48,7 +55,11 @@ export async function saveUserAccess(
   const lastName = textValue(formData, "lastName");
   const email = textValue(formData, "email").toLowerCase();
   const status = textValue(formData, "status");
-  const isActive = formData.get("isActive") === "on";
+  // `status` is the source of truth; a blocked status always clears isActive.
+  const isActive =
+    formData.get("isActive") === "on" &&
+    validStatuses.has(status) &&
+    isActiveForStatus(status as UserAccountStatus);
   const employeeIdValue = textValue(formData, "employeeId");
   const employeeId = employeeIdValue.length > 0 ? employeeIdValue : null;
 
@@ -93,9 +104,10 @@ export async function saveUserAccess(
       await getAuditRequestMetadata(formData);
 
     const result = await prisma.$transaction(async (transaction) => {
-      const current = await transaction.user.findUnique({
+      const current = await transaction.user.findFirst({
         where: {
           id,
+          organizationId: await requireSessionOrganizationId(),
         },
       });
 
@@ -108,6 +120,26 @@ export async function saveUserAccess(
       if (current.version !== submittedVersion) {
         return {
           outcome: "conflict" as const,
+        };
+      }
+
+      const ceiling = await assertCanManageUserAccount(
+        actor.actor,
+        current.id,
+        transaction,
+      );
+
+      if (ceiling) {
+        return {
+          outcome: "denied" as const,
+          message: ceiling,
+        };
+      }
+
+      if (current.id === actor.actor.userId && !isActive) {
+        return {
+          outcome: "denied" as const,
+          message: "You can't deactivate your own account.",
         };
       }
 
@@ -248,6 +280,14 @@ export async function saveUserAccess(
         },
       });
 
+      // Blocked status or a new sign-in email ends existing sessions now,
+      // rather than when the cookie expires.
+      if (!isSignInAllowed(updated) || updated.email !== current.email) {
+        await revokeAllUserSessions(updated.id, "account_status_changed", {
+          db: transaction,
+        });
+      }
+
       await transaction.auditEvent.create({
         data: {
           userId: actor.actor.userId,
@@ -288,6 +328,13 @@ export async function saveUserAccess(
         outcome: "updated" as const,
       };
     });
+
+    if (result.outcome === "denied") {
+      return {
+        status: "error",
+        message: result.message,
+      };
+    }
 
     if (result.outcome === "missing") {
       return {
