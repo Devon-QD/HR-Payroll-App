@@ -1,12 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  ClipboardList,
-  FolderOpen,
-  ListChecks,
-  Network,
-  Users,
-  UsersRound,
-} from "lucide-react";
+import { ClipboardList, Network, Users } from "lucide-react";
 
 import type { PeopleSectionMenuHref } from "@/src/modules/hr/lib/people-section-notification-counts";
 
@@ -24,17 +17,13 @@ export type PeopleSectionNavItem = {
   description: string;
   icon: LucideIcon;
   anyOf: readonly string[];
-  /**
-   * When true, People hamburger should hide this item unless the viewer
-   * has leave.approve (reporting-line managers). Page still redirects if
-   * resolved reports are empty.
-   */
-  requiresLeaveApprove?: boolean;
   children?: readonly PeopleSectionNavChild[];
 };
 
 /**
- * People hamburger destinations — single source for menu icons and page headers.
+ * People section destinations used for header icons.
+ * The directory overflow menu only links to Leave. Organization is opened
+ * from Settings.
  */
 export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
   {
@@ -43,35 +32,6 @@ export const peopleSectionNavItems: readonly PeopleSectionNavItem[] = [
     description: "Employee directory and profiles",
     icon: Users,
     anyOf: ["people.directory.view", "people.manage"],
-  },
-  {
-    title: "Hire / exit",
-    href: "/people/lifecycle",
-    description: "Open onboarding and offboarding cases",
-    icon: ListChecks,
-    anyOf: ["people.manage"],
-  },
-  {
-    title: "Documents",
-    href: "/people/documents",
-    description: "Organization correspondence and files",
-    icon: FolderOpen,
-    anyOf: ["people.manage"],
-  },
-  {
-    title: "My team",
-    href: "/people/team",
-    description: "Direct reports, leave approvals, and probation",
-    icon: UsersRound,
-    anyOf: ["leave.approve", "people.profile.view_own"],
-    requiresLeaveApprove: true,
-  },
-  {
-    title: "Team documents",
-    href: "/people/team-documents",
-    description: "Documents shared with your team",
-    icon: FolderOpen,
-    anyOf: ["people.directory.view", "people.manage", "people.profile.view_own"],
   },
   {
     title: "Leave",

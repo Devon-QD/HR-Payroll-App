@@ -23,7 +23,13 @@ import {
 export type LoginFormState = {
   status: "idle" | "error";
   message: string;
+  /** Email from the failed attempt so the field can be restored. Never a password. */
+  email?: string;
 };
+
+function loginError(message: string, email: string): LoginFormState {
+  return { status: "error", message, email };
+}
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -78,10 +84,7 @@ export async function login(
       email: email || null,
       outcome: "missing_credentials",
     });
-    return {
-      status: "error",
-      message: "Enter your email and password.",
-    };
+    return loginError("Enter your email and password.", email);
   }
 
   let user;
@@ -115,13 +118,12 @@ export async function login(
       email,
       outcome: "database_unavailable",
     });
-    return {
-      status: "error",
-      message:
-        code === "ECONNREFUSED" || code === "P1001"
-          ? "Cannot reach the database. Start Postgres (OrbStack / local-postgres) and try again."
-          : "Sign-in is temporarily unavailable. Try again in a moment.",
-    };
+    return loginError(
+      code === "ECONNREFUSED" || code === "P1001"
+        ? "Cannot reach the database. Start Postgres (OrbStack / local-postgres) and try again."
+        : "Sign-in is temporarily unavailable. Try again in a moment.",
+      email,
+    );
   }
 
   if (!user || !user.passwordHash) {
@@ -134,10 +136,7 @@ export async function login(
       email,
       outcome: "invalid_credentials",
     });
-    return {
-      status: "error",
-      message: "Invalid email or password.",
-    };
+    return loginError("Invalid email or password.", email);
   }
 
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
@@ -150,10 +149,10 @@ export async function login(
       email,
       outcome: "locked",
     });
-    return {
-      status: "error",
-      message: "This account is temporarily locked. Try again later.",
-    };
+    return loginError(
+      "This account is temporarily locked. Try again later.",
+      email,
+    );
   }
 
   if (
@@ -171,10 +170,7 @@ export async function login(
       email,
       outcome: "not_allowed",
     });
-    return {
-      status: "error",
-      message: "This account is not allowed to sign in.",
-    };
+    return loginError("This account is not allowed to sign in.", email);
   }
 
   const valid = await verifyPasswordAsync(password, user.passwordHash);
@@ -216,12 +212,12 @@ export async function login(
       outcome: lockAccount ? "invalid_password_locked" : "invalid_password",
     });
 
-    return {
-      status: "error",
-      message: lockAccount
+    return loginError(
+      lockAccount
         ? "Too many failed attempts. The account is locked for 15 minutes."
         : "Invalid email or password.",
-    };
+      email,
+    );
   }
 
   await prisma.user.update({

@@ -1,15 +1,14 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/src/components/ui/field";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
-import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { login, type LoginFormState } from "@/src/modules/auth/actions/login";
 import { cn } from "@/lib/utils";
 
@@ -18,9 +17,12 @@ const initialState: LoginFormState = {
   message: "",
 };
 
+const fieldClassName =
+  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base dark:bg-white";
+
 export function LoginForm({
-  shortName,
-  organizationName,
+  shortName: _shortName,
+  organizationName: _organizationName,
 }: {
   shortName: string;
   organizationName: string;
@@ -28,6 +30,8 @@ export function LoginForm({
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") ?? "/";
   const [state, action, pending] = useActionState(login, initialState);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const preservedEmail = state.status === "error" ? (state.email ?? "") : undefined;
 
   useEffect(() => {
     if (state.status === "error") {
@@ -38,37 +42,29 @@ export function LoginForm({
   return (
     <form
       action={action}
-      className="mx-auto flex w-full max-w-md flex-col gap-6 text-foreground"
+      className="flex w-full flex-col gap-6 text-neutral-950 dark:text-card-foreground"
     >
       <input type="hidden" name="next" value={nextPath} />
-
-      <div className="space-y-2 text-center">
-        <p className="text-xs font-medium tracking-[0.2em] text-foreground/70 uppercase">
-          {shortName}
-        </p>
-        <h1 className={cn(UI_TYPOGRAPHY.authHero, "text-foreground")}>
-          {organizationName}
-        </h1>
-        <p className="text-sm text-foreground/75">
-          Sign in to continue to your workspace.
-        </p>
-      </div>
 
       <div
         className={cn(
           UI_ELEVATION.authCard,
-          "flex flex-col gap-5 px-6 py-7 sm:px-8 sm:py-8",
+          "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8 dark:bg-card dark:text-card-foreground",
         )}
       >
-        {state.status === "error" && (
-          <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-center text-sm font-medium text-destructive">
+        <h1 className="sr-only">Sign in</h1>
+        {state.status === "error" && state.message ? (
+          <div
+            role="alert"
+            className="rounded-none border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-center text-sm font-medium text-destructive"
+          >
             {state.message}
           </div>
-        )}
+        ) : null}
 
         <div className="space-y-4">
           <div>
-            <FieldLabel htmlFor="email" className="text-card-foreground">
+            <FieldLabel htmlFor="email" className="text-neutral-950 dark:text-card-foreground">
               Email
             </FieldLabel>
             <Input
@@ -76,28 +72,51 @@ export function LoginForm({
               name="email"
               type="email"
               autoComplete="username"
+              autoFocus
               required
-              className="mt-2 bg-background text-foreground"
-              defaultValue="admin@q-nxus.local"
+              placeholder="name@organization.org"
+              className={cn("mt-2", fieldClassName)}
+              defaultValue={preservedEmail}
+              aria-invalid={state.status === "error" || undefined}
             />
           </div>
 
           <div>
-            <FieldLabel htmlFor="password" className="text-card-foreground">
+            <FieldLabel htmlFor="password" className="text-neutral-950 dark:text-card-foreground">
               Password
             </FieldLabel>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="mt-2 bg-background text-foreground"
-            />
+            <div className="relative mt-2">
+              <Input
+                id="password"
+                name="password"
+                type={passwordVisible ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                placeholder="Enter your password"
+                className={cn(fieldClassName, "pr-10")}
+                aria-invalid={state.status === "error" || undefined}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-neutral-600 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-label={passwordVisible ? "Hide password" : "Show password"}
+                onClick={() => setPasswordVisible((visible) => !visible)}
+              >
+                {passwordVisible ? (
+                  <EyeOff className="size-4" aria-hidden />
+                ) : (
+                  <Eye className="size-4" aria-hidden />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button
+          type="submit"
+          disabled={pending}
+          className="h-10 min-h-10 w-full"
+        >
           <LogIn />
           {pending ? "Signing in…" : "Sign in"}
         </Button>

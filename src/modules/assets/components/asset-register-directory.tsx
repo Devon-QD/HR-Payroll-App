@@ -23,6 +23,7 @@ import type {
 import {
   isOpenLoanOverdue,
   warrantyAttention,
+  warrantyRegisterLabel,
 } from "@/src/modules/assets/lib/asset-attention-rules";
 import {
   ASSET_CATEGORIES,
@@ -43,22 +44,49 @@ function productLabel(row: {
   );
 }
 
-function warrantyBadge(warrantyEndsOn: string | null): {
+function warrantyPresentation(warrantyEndsOn: string | null): {
   label: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-} | null {
-  const attention = warrantyAttention(warrantyEndsOn);
-  if (!attention) return null;
-  if (attention.kind === "expired") {
-    return { label: "Warranty expired", variant: "destructive" };
+  detail: string | null;
+  className: string;
+} {
+  const registered = warrantyRegisterLabel(warrantyEndsOn);
+  if (registered.kind === "missing") {
+    return {
+      label: "Not recorded",
+      detail: null,
+      className: "text-muted-foreground",
+    };
   }
-  return {
-    label:
-      attention.daysUntilEnd === 0
+  if (registered.kind === "expired") {
+    return {
+      label: "Expired",
+      detail: formatDisplayDate(registered.endsOn),
+      className: "text-destructive",
+    };
+  }
+  const attention = warrantyAttention(warrantyEndsOn);
+  const soon =
+    attention?.kind === "expiring"
+      ? attention.daysUntilEnd === 0
         ? "Ends today"
-        : `${attention.daysUntilEnd}d left`,
-    variant: "secondary",
+        : `${attention.daysUntilEnd}d left`
+      : null;
+  return {
+    label: "Active",
+    detail: [formatDisplayDate(registered.endsOn), soon].filter(Boolean).join(" · "),
+    className: "text-success",
   };
+}
+
+function conditionClass(condition: string): string {
+  if (condition === "NEW" || condition === "GOOD") return "text-success";
+  if (condition === "FAIR") return "text-warning-ink";
+  if (condition === "POOR") return "text-destructive";
+  return "text-foreground";
+}
+
+function storedLocationName(row: AssetRegisterRow): string | null {
+  return row.location?.name ?? null;
 }
 
 function LocationAssignee({
@@ -167,6 +195,7 @@ export function AssetRegisterDirectory({
     category?: string;
     warranty?: string;
     loan?: string;
+    attention?: string;
     page?: string;
   };
   basePath?: string;
@@ -187,6 +216,7 @@ export function AssetRegisterDirectory({
     category: filters.category ?? "",
     warranty: filters.warranty ?? "",
     loan: filters.loan ?? "",
+    attention: filters.attention ?? "",
   };
 
   const chips = [
@@ -226,6 +256,13 @@ export function AssetRegisterDirectory({
           key: "loan",
           value: "overdue",
           label: "Loans: overdue",
+        }
+      : null,
+    filters.attention === "required"
+      ? {
+          key: "attention",
+          value: "required",
+          label: "Attention required",
         }
       : null,
   ].filter(Boolean) as Array<{ key: string; value?: string; label: string }>;
@@ -307,14 +344,18 @@ export function AssetRegisterDirectory({
         <HubEmptyState message="No assets match these filters." />
       ) : (
         <>
+          <h2 className="text-sm font-semibold">
+            Asset register ({data.totalCount})
+          </h2>
           <DirectoryMobileList>
             {data.rows.map((row) => {
-              const warranty = warrantyBadge(row.warrantyEndsOn);
+              const warranty = warrantyPresentation(row.warrantyEndsOn);
               const loanOverdue = isOpenLoanOverdue(
                 row.openAssignment?.expectedReturnAt,
               );
               const name = productLabel(row);
               const assignee = mobileAssigneeLabel(row);
+              const location = storedLocationName(row);
 
               return (
                 <DirectoryListCard
@@ -323,17 +364,16 @@ export function AssetRegisterDirectory({
                   title={name}
                   subtitle={[
                     row.assetNumber,
-                    row.computerName,
+                    labelAssetEnum(row.assetType),
                     row.childCount > 0 ? `+${row.childCount} paired` : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
                   meta={[
-                    labelAssetEnum(row.assetType),
                     assignee,
-                    advanced ? labelAssetEnum(row.category) : null,
-                    advanced ? labelAssetEnum(row.condition) : null,
-                    row.serialNumber ? `S/N ${row.serialNumber}` : null,
+                    location,
+                    labelAssetEnum(row.condition),
+                    `Warranty: ${warranty.label}${warranty.detail ? ` (${warranty.detail})` : ""}`,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -352,11 +392,6 @@ export function AssetRegisterDirectory({
                       {loanOverdue ? (
                         <Badge variant="destructive">Loan overdue</Badge>
                       ) : null}
-                      {warranty ? (
-                        <Badge variant={warranty.variant}>
-                          {warranty.label}
-                        </Badge>
-                      ) : null}
                     </>
                   }
                 />
@@ -366,36 +401,33 @@ export function AssetRegisterDirectory({
 
           <DirectoryDesktopOnly>
             <div className={UI_SURFACE.tableScroll}>
-              <table
-                className={
-                  advanced
-                    ? "w-full min-w-[880px] text-left text-sm"
-                    : "w-full text-left text-sm"
-                }
-              >
+              <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border/80 text-xs tracking-wide text-muted-foreground uppercase">
                     <th className="px-2 py-2 font-medium">Asset</th>
-                    <th className="px-2 py-2 font-medium">Type</th>
                     {advanced ? (
                       <th className="px-2 py-2 font-medium">Category</th>
                     ) : null}
-                    <th className="px-2 py-2 font-medium">Serial / service tag</th>
                     <th className="px-2 py-2 font-medium">Custodian</th>
-                    <th className="px-2 py-2 font-medium">Status</th>
-                    {advanced ? (
-                      <th className="px-2 py-2 font-medium">Condition</th>
+                    {data.rows.some((row) => storedLocationName(row)) ? (
+                      <th className="px-2 py-2 font-medium">Location</th>
                     ) : null}
+                    <th className="px-2 py-2 font-medium">Condition</th>
                     <th className="px-2 py-2 font-medium">Warranty</th>
+                    <th className="px-2 py-2 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {data.rows.map((row) => {
-                    const warranty = warrantyBadge(row.warrantyEndsOn);
+                    const warranty = warrantyPresentation(row.warrantyEndsOn);
                     const loanOverdue = isOpenLoanOverdue(
                       row.openAssignment?.expectedReturnAt,
                     );
                     const name = productLabel(row);
+                    const location = storedLocationName(row);
+                    const showLocation = data.rows.some((item) =>
+                      storedLocationName(item),
+                    );
                     return (
                       <tr key={row.id} className="hover:bg-muted/20">
                         <td className="px-2 py-3">
@@ -405,9 +437,12 @@ export function AssetRegisterDirectory({
                           >
                             {name}
                           </Link>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
+                          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                             {row.assetNumber}
-                            {row.computerName ? ` · ${row.computerName}` : ""}
+                            {` · ${labelAssetEnum(row.assetType)}`}
+                            {advanced && row.serialNumber
+                              ? ` · ${row.serialNumber}`
+                              : ""}
                             {row.childCount > 0
                               ? ` · +${row.childCount} paired`
                               : ""}
@@ -416,19 +451,31 @@ export function AssetRegisterDirectory({
                               : ""}
                           </p>
                         </td>
-                        <td className="px-2 py-3">
-                          {labelAssetEnum(row.assetType)}
-                        </td>
                         {advanced ? (
                           <td className="px-2 py-3">
                             {labelAssetEnum(row.category)}
                           </td>
                         ) : null}
-                        <td className="max-w-40 px-2 py-3 text-xs break-all text-muted-foreground">
-                          {row.serialNumber ?? "—"}
-                        </td>
                         <td className="px-2 py-3">
                           <AssigneeCell row={row} linkAssignees={linkAssignees} />
+                        </td>
+                        {showLocation ? (
+                          <td className="px-2 py-3">
+                            {location ?? (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                        ) : null}
+                        <td className={`px-2 py-3 ${conditionClass(row.condition)}`}>
+                          {labelAssetEnum(row.condition)}
+                        </td>
+                        <td className="px-2 py-3">
+                          <span className={warranty.className}>{warranty.label}</span>
+                          {warranty.detail ? (
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                              {warranty.detail}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-2 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -446,25 +493,6 @@ export function AssetRegisterDirectory({
                               <Badge variant="destructive">Loan overdue</Badge>
                             ) : null}
                           </div>
-                        </td>
-                        {advanced ? (
-                          <td className="px-2 py-3">
-                            {labelAssetEnum(row.condition)}
-                          </td>
-                        ) : null}
-                        <td className="px-2 py-3">
-                          {row.warrantyEndsOn ? (
-                            <div className="flex flex-col gap-1">
-                              <span>{formatDisplayDate(row.warrantyEndsOn)}</span>
-                              {warranty ? (
-                                <Badge variant={warranty.variant}>
-                                  {warranty.label}
-                                </Badge>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
                         </td>
                       </tr>
                     );

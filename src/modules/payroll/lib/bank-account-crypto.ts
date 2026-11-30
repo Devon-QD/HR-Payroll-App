@@ -10,6 +10,11 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 
 export const BANK_ACCOUNT_CIPHER_PREFIX = "v1:";
 
+export const BANK_ACCOUNT_DECRYPT_ERROR =
+  "Bank account number could not be decrypted. Re-enter the account number before preparing payments or an ACH file.";
+
+const MASKED_ACCOUNT_DISPLAY = /^•+\d{0,4}$/;
+
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
@@ -41,6 +46,20 @@ function deriveKey(): Buffer {
 
 export function isEncryptedAccountNumber(value: string | null | undefined): boolean {
   return typeof value === "string" && value.startsWith(BANK_ACCOUNT_CIPHER_PREFIX);
+}
+
+/** Display form `••••1234`. Not a real account number. */
+export function isMaskedAccountDisplay(
+  value: string | null | undefined,
+): boolean {
+  return MASKED_ACCOUNT_DISPLAY.test(value?.trim() ?? "");
+}
+
+export class BankAccountDecryptError extends Error {
+  constructor() {
+    super(BANK_ACCOUNT_DECRYPT_ERROR);
+    this.name = "BankAccountDecryptError";
+  }
 }
 
 /**
@@ -92,16 +111,47 @@ export function decryptAccountNumber(
   const encoded = trimmed.slice(BANK_ACCOUNT_CIPHER_PREFIX.length);
   const payload = Buffer.from(encoded, "base64url");
   if (payload.length <= IV_LENGTH + TAG_LENGTH) {
-    throw new Error("Invalid encrypted bank account payload.");
+    return null;
   }
 
   const iv = payload.subarray(0, IV_LENGTH);
   const tag = payload.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
   const data = payload.subarray(IV_LENGTH + TAG_LENGTH);
-  const decipher = createDecipheriv(ALGORITHM, deriveKey(), iv);
-  decipher.setAuthTag(tag);
-  const decrypted = Buffer.concat([decipher.update(data), decipher.final()]);
-  return decrypted.toString("utf8");
+  try {
+    const decipher = createDecipheriv(ALGORITHM, deriveKey(), iv);
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([decipher.update(data), decipher.final()]);
+    return decrypted.toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Full account number for a payment file. Throws when ciphertext cannot be
+ * opened, so a file is never built from the raw ciphertext or a guessed number.
+ */
+export function requireDecryptedAccountNumber(
+  stored: string | null | undefined,
+): string {
+  const plain = decryptAccountNumber(stored);
+  if (!plain || isEncryptedAccountNumber(plain) || isMaskedAccountDisplay(plain)) {
+    throw new BankAccountDecryptError();
+  }
+  return plain;
+}
+
+/** UI value: plaintext when it can be opened, otherwise the stored last four. */
+export function accountNumberForDisplay(
+  stored: string | null | undefined,
+  lastFour: string | null | undefined,
+): string {
+  const plain = decryptAccountNumber(stored);
+  if (plain && !isEncryptedAccountNumber(plain) && !isMaskedAccountDisplay(plain)) {
+    return plain;
+  }
+  const tail = (lastFour ?? "").replace(/\D/g, "").slice(-4);
+  return tail ? `••••${tail}` : "";
 }
 
 /** Safe for logs / audit — never returns plaintext digits beyond last four. */

@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  accountNumberForDisplay,
   BANK_ACCOUNT_CIPHER_PREFIX,
   decryptAccountNumber,
   encryptAccountNumber,
   isEncryptedAccountNumber,
   maskAccountNumberForLog,
+  requireDecryptedAccountNumber,
 } from "./bank-account-crypto";
 
 describe("bank-account-crypto", () => {
@@ -55,6 +57,17 @@ describe("bank-account-crypto", () => {
     const withDedicated = encryptAccountNumber("555566667777")!;
     expect(withDedicated).not.toBe(withAuth);
     expect(decryptAccountNumber(withDedicated)).toBe("555566667777");
+  });
+
+  it("returns null and refuses payment use when the key does not match", () => {
+    const encrypted = encryptAccountNumber("111122223333")!;
+    process.env.BANK_ACCOUNT_ENCRYPTION_KEY = "different-bank-key-32chars!";
+    expect(decryptAccountNumber(encrypted)).toBeNull();
+    expect(accountNumberForDisplay(encrypted, "2333")).toBe("••••2333");
+    expect(accountNumberForDisplay(encrypted, "2333")).not.toContain("v1:");
+    expect(() => requireDecryptedAccountNumber(encrypted)).toThrow(
+      /could not be decrypted/,
+    );
   });
 
   it("masks for logs without exposing full number", () => {

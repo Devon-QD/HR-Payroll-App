@@ -36,20 +36,23 @@ export function AssetMovementHistory({
   assetId,
   assignments,
   canManage,
+  registeredAt = null,
 }: {
   assetId: string;
   assignments: Assignment[];
   canManage: boolean;
+  /** Asset.createdAt. Shown as the register event, not a custody row. */
+  registeredAt?: string | null;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
     <div>
-      <SectionHeading>Movement history</SectionHeading>
+      <SectionHeading>Asset timeline</SectionHeading>
       <p className="mt-1 mb-5 text-sm text-muted-foreground">
-        Full custody timeline — every time this asset went out and came back.
+        Custody records only. Each row is an assignment.
       </p>
-      {assignments.length === 0 ? (
+      {assignments.length === 0 && !registeredAt ? (
         <p className="text-sm text-muted-foreground">
           No movements recorded yet.
         </p>
@@ -203,6 +206,18 @@ export function AssetMovementHistory({
               </li>
             );
           })}
+          {registeredAt ? (
+            <li className="relative pb-0">
+              <span
+                className="absolute -left-[1.55rem] top-1.5 size-2.5 rounded-full bg-muted-foreground/40 ring-4 ring-background"
+                aria-hidden
+              />
+              <p className="font-medium">Registered</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Added to the register {formatDisplayDate(registeredAt.slice(0, 10))}
+              </p>
+            </li>
+          ) : null}
         </ol>
       )}
     </div>

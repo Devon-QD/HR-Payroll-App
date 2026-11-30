@@ -171,7 +171,7 @@ export function PayrollSalariesDirectory({
                   key={group.value}
                   href={`/payroll/salaries?payeeGroup=${group.value}`}
                   className={cn(
-                    "rounded-md border px-2.5 py-1 text-xs transition-colors",
+                    "inline-flex min-h-10 items-center rounded-md border px-3 py-2 text-sm transition-colors",
                     group.value === "BOARD"
                       ? BOARD_MEMBER_UI.badge
                       : "border-border/70 text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground",
@@ -278,7 +278,7 @@ export function PayrollSalariesDirectory({
             ) : null}
 
             <div className="divide-y divide-border/70">
-              <div className="hidden gap-4 border-b border-border/70 pb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase md:grid md:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]">
+              <div className="hidden gap-4 border-b border-border/70 pb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase xl:grid xl:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]">
                 <span>Person</span>
                 <span>Department / role</span>
                 <span>Pay frequency</span>
@@ -298,7 +298,7 @@ export function PayrollSalariesDirectory({
                 return (
                   <div
                     key={row.employeeId}
-                    className="grid gap-4 py-5 md:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]"
+                    className="grid gap-4 py-5 xl:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -350,10 +350,10 @@ export function PayrollSalariesDirectory({
                     </div>
 
                     <div>
-                      <p className="text-xs text-muted-foreground md:hidden">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Department / role
                       </p>
-                      <p className="mt-1 text-sm font-medium md:mt-0">
+                      <p className="mt-1 text-sm font-medium xl:mt-0">
                         {isBoard
                           ? (row.positionTitle ?? "Board member")
                           : (row.departmentName ?? "Unassigned")}
@@ -366,10 +366,10 @@ export function PayrollSalariesDirectory({
                     </div>
 
                     <div>
-                      <p className="text-xs text-muted-foreground md:hidden">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Pay frequency
                       </p>
-                      <p className="mt-1 text-sm font-medium md:mt-0">
+                      <p className="mt-1 text-sm font-medium xl:mt-0">
                         {row.payFrequency ? label(row.payFrequency) : "Not set"}
                       </p>
                       {row.currency ? (
@@ -379,11 +379,11 @@ export function PayrollSalariesDirectory({
                       ) : null}
                     </div>
 
-                    <div className="md:text-right">
-                      <p className="text-xs text-muted-foreground md:hidden">
+                    <div className="xl:text-right">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Base pay
                       </p>
-                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
                         {row.baseSalary != null ? (
                           <MoneyAmount
                             value={row.baseSalary}
@@ -397,11 +397,11 @@ export function PayrollSalariesDirectory({
                       </div>
                     </div>
 
-                    <div className="md:text-right">
-                      <p className="text-xs text-muted-foreground md:hidden">
+                    <div className="xl:text-right">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Allowances
                       </p>
-                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
                         {row.monthlyAllowances != null ? (
                           <MoneyAmount
                             value={row.monthlyAllowances}
@@ -420,11 +420,11 @@ export function PayrollSalariesDirectory({
                       </p>
                     </div>
 
-                    <div className="md:text-right">
-                      <p className="text-xs text-muted-foreground md:hidden">
+                    <div className="xl:text-right">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Gross pay
                       </p>
-                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
                         {row.grossPay != null ? (
                           <MoneyAmount
                             value={row.grossPay}
@@ -443,11 +443,11 @@ export function PayrollSalariesDirectory({
                       </p>
                     </div>
 
-                    <div className="md:text-right">
-                      <p className="text-xs text-muted-foreground md:hidden">
+                    <div className="xl:text-right">
+                      <p className="text-xs text-muted-foreground xl:hidden">
                         Taxable pay
                       </p>
-                      <div className="mt-1 md:mt-0 md:flex md:justify-end">
+                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
                         {row.monthlyTaxableEarnings != null ? (
                           <MoneyAmount
                             value={row.monthlyTaxableEarnings}

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ClipboardList,
-  FolderOpen,
-  Network,
-  Users,
-  UsersRound,
-} from "lucide-react";
+import { ClipboardList, Network, Users } from "lucide-react";
 
 import { resolvePeopleSectionIcon } from "@/src/modules/hr/lib/people-section-nav";
 
@@ -16,21 +10,6 @@ describe("resolvePeopleSectionIcon", () => {
     expect(
       resolvePeopleSectionIcon("/people/employees/emp-1/contracts"),
     ).toBe(Users);
-  });
-
-  it("maps My team to UsersRound", () => {
-    expect(resolvePeopleSectionIcon("/people/team")).toBe(UsersRound);
-    expect(resolvePeopleSectionIcon("/me/team")).toBe(UsersRound);
-  });
-
-  it("maps Documents and Team documents to FolderOpen", () => {
-    expect(resolvePeopleSectionIcon("/people/documents")).toBe(FolderOpen);
-    expect(resolvePeopleSectionIcon("/people/documents/missing")).toBe(
-      FolderOpen,
-    );
-    expect(resolvePeopleSectionIcon("/people/team-documents")).toBe(
-      FolderOpen,
-    );
   });
 
   it("maps Leave and leave admin children to ClipboardList", () => {

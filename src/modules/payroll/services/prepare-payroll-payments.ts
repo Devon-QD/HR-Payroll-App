@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { resolveActorOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
+import {
+  BankAccountDecryptError,
+  decryptAccountNumber,
+  isEncryptedAccountNumber,
+} from "@/src/modules/payroll/lib/bank-account-crypto";
 import { toPayslipBankAccountInputs } from "@/src/modules/payroll/lib/employee-bank-account-adapter";
 import {
   isPayrollBankingFeatureEnabled,
@@ -41,11 +45,14 @@ function money(value: { toString(): string }): number {
 }
 
 function plaintextAccount(stored: string): string {
-  try {
-    return decryptAccountNumber(stored) ?? stored;
-  } catch {
+  if (!isEncryptedAccountNumber(stored)) {
     return stored;
   }
+  const plain = decryptAccountNumber(stored);
+  if (!plain) {
+    throw new BankAccountDecryptError();
+  }
+  return plain;
 }
 
 function enrichmentFromEmployee(input: {
@@ -358,6 +365,7 @@ export async function preparePayrollPaymentsForPayRun(input: {
 
   const drafts: PreparedPaymentDraft[] = [];
 
+  try {
   for (const slip of run.payslips) {
     const snapshot = parsePayslipSnapshot(slip.snapshot);
     const employeeAccounts = accountsByEmployee.get(slip.employeeId) ?? [];
@@ -385,6 +393,12 @@ export async function preparePayrollPaymentsForPayRun(input: {
         requireVerifiedAccounts,
       }),
     );
+  }
+  } catch (error) {
+    if (error instanceof BankAccountDecryptError) {
+      return { ok: false, error: error.message };
+    }
+    throw error;
   }
 
   let paymentIds: string[];

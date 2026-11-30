@@ -23,7 +23,11 @@ import {
   resolveBankExportAdapter,
   type BankExportDetailLine,
 } from "@/src/modules/payroll/lib/bank-export-adapter";
-import { decryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
+import {
+  BANK_ACCOUNT_DECRYPT_ERROR,
+  decryptAccountNumber,
+  isEncryptedAccountNumber,
+} from "@/src/modules/payroll/lib/bank-account-crypto";
 import { sumMoney } from "@/src/modules/payroll/lib/money";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
@@ -874,15 +878,17 @@ export async function generateAchPaymentBatchFile(input: {
     transactionType: fcbHeader.transactionType,
   };
 
-  const details: BankExportDetailLine[] = batch.details.map((detail) => {
-    let accountNumber: string | null = null;
-    try {
-      accountNumber = decryptAccountNumber(
-        detail.payrollPaymentAllocation.accountNumberEncrypted,
-      );
-    } catch {
-      accountNumber = null;
+  for (const detail of batch.details) {
+    const stored = detail.payrollPaymentAllocation.accountNumberEncrypted;
+    if (isEncryptedAccountNumber(stored) && !decryptAccountNumber(stored)) {
+      return { ok: false, error: BANK_ACCOUNT_DECRYPT_ERROR };
     }
+  }
+
+  const details: BankExportDetailLine[] = batch.details.map((detail) => {
+    const accountNumber = decryptAccountNumber(
+      detail.payrollPaymentAllocation.accountNumberEncrypted,
+    );
     return {
       sequence: detail.sequence,
       employeeNumber: detail.employeeNumber,

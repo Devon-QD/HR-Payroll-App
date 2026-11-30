@@ -76,7 +76,6 @@ export function AssetDocumentsPanel({
         ) : (
           <ul className="divide-y divide-border/70 rounded-lg border border-border/70">
             {documents.map((doc) => {
-              const sizeLabel = formatFileSize(doc.storedFile.fileSize);
               const uploader = doc.uploadedBy
                 ? `${doc.uploadedBy.firstName} ${doc.uploadedBy.lastName}`.trim()
                 : null;
@@ -90,10 +89,11 @@ export function AssetDocumentsPanel({
                       {doc.storedFile.fileName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {labelAssetEnum(doc.kind)}
+                      {formatFileSize(doc.storedFile.fileSize) ?? "Size not recorded"}
                       {" · "}
                       {formatDisplayDate(doc.createdAt.slice(0, 10))}
-                      {sizeLabel ? ` · ${sizeLabel}` : null}
+                      {" · "}
+                      {labelAssetEnum(doc.kind)}
                       {uploader ? ` · ${uploader}` : null}
                       {doc.notes ? ` · ${doc.notes}` : null}
                     </p>

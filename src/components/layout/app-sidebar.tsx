@@ -44,7 +44,7 @@ function SidebarCollapseControl() {
       title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       className={cn(
-        "nx-sidebar-collapse hidden size-6 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
+        "nx-sidebar-collapse hidden size-10 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
         "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
         "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
         "transition-colors duration-150",

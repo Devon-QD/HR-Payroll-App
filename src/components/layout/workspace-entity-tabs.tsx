@@ -70,7 +70,7 @@ export function WorkspaceEntityTabs({
           href={tab.href}
           aria-current={tab.current ? "page" : undefined}
           className={cn(
-            "rounded-md px-2.5 py-1.5 text-sm font-medium",
+            "inline-flex min-h-10 items-center rounded-md px-2.5 py-2 text-sm font-medium xl:min-h-0 xl:py-1.5",
             UI_MOTION.control,
             tab.current ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
           )}
@@ -90,7 +90,7 @@ export function WorkspaceEntityTabs({
                 aria-label="More sections"
                 aria-current={moreActive ? "true" : undefined}
                 className={cn(
-                  "h-auto gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium",
+                  "h-auto min-h-10 gap-1 rounded-md px-2.5 py-2 text-sm font-medium xl:min-h-0 xl:py-1.5",
                   UI_MOTION.control,
                   moreActive ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
                 )}

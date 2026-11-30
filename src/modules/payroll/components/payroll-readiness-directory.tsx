@@ -121,7 +121,7 @@ function PayeeGroupSwitcher({
             role="tab"
             aria-selected={active}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors",
               active
                 ? isBoard
                   ? cn(BOARD_MEMBER_UI.button, "shadow-none")
@@ -191,7 +191,7 @@ function ReadinessViewSwitcher({
             role="tab"
             aria-selected={active}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors",
               active
                 ? segment.value === "blocked"
                   ? "bg-destructive text-white shadow-xs"

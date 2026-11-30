@@ -153,7 +153,7 @@ export function EmployeeDirectoryLiveSearch({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Name, number, position, or department"
-          className="h-11 w-full min-w-0 rounded-lg border border-input bg-transparent py-2 pr-10 pl-9 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9 sm:text-sm"
+          className="h-11 w-full min-w-0 rounded-lg border border-input bg-transparent py-2 pr-12 pl-9 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9 sm:text-sm"
           aria-label="Search people"
           autoComplete="off"
           autoFocus
@@ -161,7 +161,7 @@ export function EmployeeDirectoryLiveSearch({
         {trimmed ? (
           <button
             type="button"
-            className="absolute top-1/2 right-2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute top-1/2 right-1 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Clear search"
             onClick={() => {
               setQuery("");
@@ -265,7 +265,7 @@ export function EmployeeDirectoryLiveSearch({
 
               <DirectoryDesktopOnly>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm md:min-w-[900px]">
+                  <table className="w-full min-w-[640px] text-left text-sm xl:min-w-[900px]">
                     <thead className="border-b border-border text-xs uppercase text-muted-foreground">
                       <tr>
                         <th className="px-3 py-3 font-medium">Name</th>
@@ -273,7 +273,7 @@ export function EmployeeDirectoryLiveSearch({
                           Number
                         </th>
                         <th className="px-3 py-3 font-medium">Department</th>
-                        <th className="hidden px-3 py-3 font-medium md:table-cell">
+                        <th className="hidden px-3 py-3 font-medium xl:table-cell">
                           Position
                         </th>
                         <th className="hidden px-3 py-3 font-medium lg:table-cell">
@@ -338,7 +338,7 @@ export function EmployeeDirectoryLiveSearch({
                                 tokens={highlightTokens}
                               />
                             </td>
-                            <td className="hidden px-3 py-4 md:table-cell">
+                            <td className="hidden px-3 py-4 xl:table-cell">
                               <HighlightedQueryText
                                 text={
                                   employee.position?.title ?? "Unassigned"

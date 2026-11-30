@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 /**
- * People/Leave layout wrapper. The section hamburger is mounted by
- * `PeoplePageHeader` so title, actions, and menu share one header band.
+ * People/Leave layout wrapper. Page title and actions live in
+ * `PeoplePageHeader`.
  */
 export function PeopleSectionChrome({ children }: { children: ReactNode }) {
   return children;

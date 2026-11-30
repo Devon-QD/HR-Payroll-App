@@ -178,8 +178,8 @@ export function ListSearchFilters({
           <input type="hidden" name="order" value={values.order} />
         ) : null}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[min(100%,20rem)] flex-1 basis-[20rem]">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={inputRef}
@@ -195,7 +195,7 @@ export function ListSearchFilters({
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {fields.length > 0 && (
               <Button
                 type="button"
@@ -243,7 +243,7 @@ export function ListSearchFilters({
             hidden={!filtersOpen}
             className="rounded-lg border border-border bg-muted/20 p-4"
           >
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {fields.map((field) => {
                 if (field.type === "date") {
                   const currentValue = values[field.name];
@@ -307,7 +307,7 @@ export function ListSearchFilters({
                 href={buildListFilterUrl(basePath, values, {
                   omitKeys: [chip.key],
                 })}
-                className="inline-flex rounded-full p-0.5 hover:bg-muted"
+                className="inline-flex size-10 items-center justify-center rounded-full hover:bg-muted xl:size-6"
                 aria-label={`Remove ${chip.label} filter`}
               >
                 <X className="size-3" />

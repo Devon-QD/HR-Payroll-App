@@ -19,7 +19,9 @@ export function PageActionsStart({ children }: PageActionsProps) {
  */
 export function PageActionsEnd({ children }: PageActionsProps) {
   return (
-    <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
+    <div className="ml-auto flex w-full min-w-0 max-w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+      {children}
+    </div>
   );
 }
 
@@ -30,7 +32,7 @@ export function PageActionsEnd({ children }: PageActionsProps) {
  */
 export function PageActions({ children }: PageActionsProps) {
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+    <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
       {children}
     </div>
   );

@@ -1,19 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Package, Plus } from "lucide-react";
+import { AlertTriangle, Boxes, Package, Plus, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import {
-  HubAttentionStrip,
-  HubMetricGrid,
-  HubMetricTile,
-} from "@/src/components/layout/hub-ui";
+import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { AssetRegisterBreakdown } from "@/src/modules/assets/components/asset-register-breakdown";
+import { AssetRegisterAside } from "@/src/modules/assets/components/asset-register-aside";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
+import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
 import { AssetWorkspaceModeToggle } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import {
   getAssetAttentionMetrics,
@@ -23,8 +20,6 @@ import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import {
-  ASSET_STATUSES,
-  labelAssetEnum,
   parseAssetCategory,
   parseAssetStatus,
   parseAssetType,
@@ -48,6 +43,8 @@ type SearchParams = Promise<{
   warranty?: string;
   /** Open loans past AssetAssignment.expectedReturnAt (UTC day). */
   loan?: string;
+  /** Distinct attention set: expired warranty, 90-day warranty, or overdue loan. */
+  attention?: string;
   page?: string;
 }>;
 
@@ -88,6 +85,7 @@ export default async function AssetsPage({
   const category = parseAssetCategory(params.category);
   const warranty = parseWarrantyFilter(params.warranty);
   const overdueLoansOnly = params.loan === "overdue";
+  const attentionRequiredOnly = params.attention === "required";
   const page = parsePage(params.page);
 
   const data = await getAssetRegister({
@@ -98,6 +96,7 @@ export default async function AssetsPage({
     warrantyWithinDays: warranty.warrantyWithinDays,
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
     overdueLoansOnly,
+    attentionRequiredOnly,
     page,
   });
 
@@ -108,6 +107,7 @@ export default async function AssetsPage({
   if (params.category) exportQuery.set("category", params.category);
   if (params.warranty) exportQuery.set("warranty", params.warranty);
   if (params.loan) exportQuery.set("loan", params.loan);
+  if (params.attention) exportQuery.set("attention", params.attention);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
   const canManage = capabilities.can("assets.manage");
@@ -133,48 +133,17 @@ export default async function AssetsPage({
     category: params.category,
     warranty: params.warranty,
     loan: params.loan,
+    attention: params.attention,
   };
 
-  const attentionChips = (
-    [
-      attention.warrantyWithin90Count > 0
-        ? {
-            key: "warranty",
-            href: buildListFilterUrl("/assets", {
-              ...listFilters,
-              warranty: "90",
-            }),
-            label: "Warranty · 90 days",
-            count: attention.warrantyWithin90Count,
-            active: params.warranty === "90",
-          }
-        : null,
-      summary.warrantyExpiredCount > 0
-        ? {
-            key: "warranty-expired",
-            href: buildListFilterUrl("/assets", {
-              ...listFilters,
-              warranty: "expired",
-            }),
-            label: "Warranty expired",
-            count: summary.warrantyExpiredCount,
-            active: params.warranty === "expired",
-          }
-        : null,
-      attention.overdueLoanCount > 0
-        ? {
-            key: "overdue-loans",
-            href: buildListFilterUrl("/assets", {
-              ...listFilters,
-              loan: "overdue",
-            }),
-            label: "Overdue loans",
-            count: attention.overdueLoanCount,
-            active: overdueLoansOnly,
-          }
-        : null,
-    ] as const
-  ).filter((chip): chip is NonNullable<typeof chip> => chip != null);
+  const tileQuery = { query: params.query };
+  const totalActive =
+    !params.status &&
+    !params.assetType &&
+    !params.category &&
+    !params.warranty &&
+    !params.loan &&
+    !attentionRequiredOnly;
 
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
@@ -201,59 +170,76 @@ export default async function AssetsPage({
         }
       />
 
-      {attentionChips.length > 0 ? (
-        <HubAttentionStrip className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-medium">Needs attention</span>
-          {attentionChips.map((chip) => (
-            <Link
-              key={chip.key}
-              href={chip.href}
-              className={
-                chip.active
-                  ? "rounded-none border border-warning/60 bg-warning/20 px-2 py-0.5 text-xs font-medium tabular-nums"
-                  : "rounded-none border border-warning/30 px-2 py-0.5 text-xs tabular-nums hover:bg-warning/15"
-              }
-            >
-              {chip.label}
-              <span className="ml-1.5 font-semibold">{chip.count}</span>
-            </Link>
-          ))}
-        </HubAttentionStrip>
-      ) : null}
-
-      <HubMetricGrid columns={6}>
-        {ASSET_STATUSES.map((value) => (
-          <HubMetricTile
-            key={value}
-            density="compact"
-            href={buildListFilterUrl("/assets", {
-              ...listFilters,
-              status: value,
-            })}
-            label={labelAssetEnum(value)}
-            value={summary.statusCounts[value]}
-            active={status === value}
-            emphasize={
-              (value === "IN_REPAIR" || value === "LOST" || value === "STOLEN") &&
-              summary.statusCounts[value] > 0
-            }
-          />
-        ))}
+      <HubMetricGrid columns={4}>
+        <HubMetricTile
+          density="compact"
+          icon={Package}
+          href={buildListFilterUrl("/assets", tileQuery)}
+          label="Total assets"
+          value={summary.totalCount}
+          active={totalActive}
+        />
+        <HubMetricTile
+          density="compact"
+          icon={UserRound}
+          href={buildListFilterUrl("/assets", {
+            ...tileQuery,
+            status: "ASSIGNED",
+          })}
+          label="Assigned"
+          value={summary.statusCounts.ASSIGNED}
+          active={status === "ASSIGNED" && !attentionRequiredOnly}
+        />
+        <HubMetricTile
+          density="compact"
+          icon={Boxes}
+          href={buildListFilterUrl("/assets", {
+            ...tileQuery,
+            status: "AVAILABLE",
+          })}
+          label="Available"
+          value={summary.statusCounts.AVAILABLE}
+          active={status === "AVAILABLE" && !attentionRequiredOnly}
+          tone="success"
+        />
+        <HubMetricTile
+          density="compact"
+          icon={AlertTriangle}
+          href={buildListFilterUrl("/assets", {
+            ...tileQuery,
+            attention: "required",
+          })}
+          label="Attention required"
+          value={summary.attentionRequiredCount}
+          active={attentionRequiredOnly}
+          tone={summary.attentionRequiredCount > 0 ? "warning" : "default"}
+          hint="Expired warranty, 90-day window, or overdue loan"
+        />
       </HubMetricGrid>
 
-      <AssetRegisterBreakdown summary={summary} filters={listFilters} />
-
-      <AssetRegisterDirectory
-        data={data}
-        filters={{
-          query: params.query,
-          status: status ?? undefined,
-          assetType: assetType ?? undefined,
-          category: category ?? undefined,
-          warranty: params.warranty,
-          loan: params.loan,
-          page: params.page,
-        }}
+      <AssetRegisterWorkspace
+        main={
+          <AssetRegisterDirectory
+            data={data}
+            filters={{
+              query: params.query,
+              status: status ?? undefined,
+              assetType: assetType ?? undefined,
+              category: category ?? undefined,
+              warranty: params.warranty,
+              loan: params.loan,
+              attention: attentionRequiredOnly ? "required" : undefined,
+              page: params.page,
+            }}
+          />
+        }
+        aside={
+          <AssetRegisterAside
+            summary={summary}
+            attention={attention}
+            filters={listFilters}
+          />
+        }
       />
     </PageShell>
   );

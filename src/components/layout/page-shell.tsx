@@ -21,7 +21,7 @@ export function pageShellClassName(
   className?: string,
 ): string {
   return cn(
-    "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:gap-8 md:p-6 lg:p-8",
+    "mx-auto flex w-full min-w-0 max-w-full flex-1 flex-col gap-6 overflow-x-clip p-4 sm:gap-8 md:p-6 lg:p-8 [&>*]:min-w-0 [&>*]:max-w-full",
     sizeClass[size],
     className,
   );

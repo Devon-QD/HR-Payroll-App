@@ -84,6 +84,7 @@ export async function GET(request: NextRequest) {
     warrantyWithinDays: warranty.warrantyWithinDays,
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
     overdueLoansOnly: searchParams.get("loan") === "overdue",
+    attentionRequiredOnly: searchParams.get("attention") === "required",
   });
 
   const workbook = new ExcelJS.Workbook();

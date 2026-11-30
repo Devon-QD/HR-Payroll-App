@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Production image copies `.next/standalone` (see deploy Dockerfile).
+  output: "standalone",
   // LAN / alternate-host access in `next dev` (HMR + /_next/*).
   // Include 127.0.0.1 — browsers often use it instead of "localhost", and
   // Next blocks cross-origin dev assets unless listed here.

@@ -35,6 +35,7 @@ import {
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
+import { deletePayrollPeriodDependents } from "@/src/modules/payroll/lib/delete-payroll-period-dependents";
 import { planPeriodAfterPayRunDelete } from "@/src/modules/payroll/lib/pay-run-delete";
 import {
   collectPayRunNotificationRefs,
@@ -2929,8 +2930,8 @@ export async function deleteDraftPayRun(
       });
 
       if (periodPlan.action === "delete_period") {
-        await transaction.payslip.deleteMany({
-          where: { payrollPeriodId: periodPlan.periodId },
+        await deletePayrollPeriodDependents(transaction, {
+          id: periodPlan.periodId,
         });
         await transaction.payrollPeriod.delete({
           where: { id: periodPlan.periodId },

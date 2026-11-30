@@ -5,19 +5,25 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/src/modules/auth/components/login-form";
-import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
+import { getLoginBranding } from "@/src/modules/admin/data/get-application-chrome";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 
-export const metadata: Metadata = {
-  title: "Sign in",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const chrome = await getLoginBranding();
+  const name = chrome.organizationName.trim();
+  return {
+    title: {
+      absolute: name ? `Sign in · ${name}` : "Sign in",
+    },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   const [user, chrome, requestHeaders] = await Promise.all([
     getCurrentUser(),
-    getApplicationChrome(),
+    getLoginBranding(),
     headers(),
   ]);
 
@@ -30,18 +36,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col justify-center overflow-hidden bg-background px-4 py-16 text-foreground">
-      {/* Theme-aware canvas: soft brand wash that stays behind the card */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/15 via-muted/60 to-background dark:from-primary/25 dark:via-background dark:to-background"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,_color-mix(in_oklch,var(--primary)_22%,transparent)_0%,_transparent_70%)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,_color-mix(in_oklch,var(--primary)_28%,transparent)_0%,_transparent_70%)]"
-      />
-
-      <div className="relative z-10">
+    <div className="flex min-h-svh w-full items-center justify-center bg-background px-4 py-10 sm:px-6">
+      <div className="w-full max-w-[420px]">
         <Suspense fallback={null}>
           <LoginForm
             shortName={chrome.shortName}
@@ -49,10 +45,7 @@ export default async function LoginPage() {
           />
         </Suspense>
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">
-          {chrome.organizationName}
-          {chrome.organizationCode ? ` · ${chrome.organizationCode}` : ""}
-          {" · "}
+        <p className="mt-8 text-center text-xs text-neutral-800 dark:text-foreground">
           <Link href="/privacy" className="underline-offset-4 hover:underline">
             Privacy notice
           </Link>

@@ -21,6 +21,7 @@ import { resolveCorrespondenceAttachmentAbsolutePath } from "@/src/modules/hr/li
 import { resolveEmployeeFileAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-employee-file-attachment";
 import { deleteEmployeePayrollHistory } from "@/src/modules/payroll/lib/delete-employee-payroll-history";
 import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
+import { deletePayrollPeriodDependents } from "@/src/modules/payroll/lib/delete-payroll-period-dependents";
 import { resolveAchExportAbsolutePath } from "@/src/modules/payroll/services/ach-payment-batch";
 
 export type ClearDemoDataFormState = {
@@ -240,9 +241,7 @@ export async function clearPayRuns(
         const deletedPayRuns = await transaction.payRun.deleteMany({
           where: { organizationId },
         });
-        await transaction.payslip.deleteMany({
-          where: { payrollPeriod: { organizationId } },
-        });
+        await deletePayrollPeriodDependents(transaction, { organizationId });
         const deletedPeriods = await transaction.payrollPeriod.deleteMany({
           where: { organizationId },
         });
@@ -484,9 +483,7 @@ export async function clearEmployeesAndUsers(
         const deletedPayRuns = await transaction.payRun.deleteMany({
           where: { organizationId },
         });
-        await transaction.payslip.deleteMany({
-          where: { payrollPeriod: { organizationId } },
-        });
+        await deletePayrollPeriodDependents(transaction, { organizationId });
         const deletedPeriods = await transaction.payrollPeriod.deleteMany({
           where: { organizationId },
         });

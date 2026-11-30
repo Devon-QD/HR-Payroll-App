@@ -9,6 +9,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
 
 export type AssetRegisterFilters = {
@@ -25,6 +26,11 @@ export type AssetRegisterFilters = {
    * returnedAt null. Shared with hub metrics / Needs you / overdue job.
    */
   overdueLoansOnly?: boolean;
+  /**
+   * Distinct attention set: expired warranty, warranty within 90 days, or
+   * an overdue open loan. Matches the register "Attention required" tile.
+   */
+  attentionRequiredOnly?: boolean;
   /** 1-based page for the register list. Export should omit / use pageSize unbounded. */
   page?: number;
   pageSize?: number;
@@ -149,6 +155,10 @@ function buildWhere(
         lte: warrantyFilterCutoff(filters.warrantyWithinDays, today),
       },
     });
+  }
+
+  if (filters.attentionRequiredOnly) {
+    and.push(assetAttentionRequiredWhere());
   }
 
   if (filters.overdueLoansOnly) {
@@ -398,6 +408,7 @@ export type AssetKitMember = {
   modelName: string | null;
   serialNumber: string | null;
   status: AssetStatus;
+  condition: AssetCondition;
 };
 
 export type AssetDetail = {
@@ -422,6 +433,8 @@ export type AssetDetail = {
   supplierRef: string | null;
   notes: string | null;
   updatedAt: string;
+  /** Asset.createdAt — when the register row was created. */
+  createdAt: string;
   assignedEmployeeId: string | null;
   locationId: string | null;
   parentAssetId: string | null;
@@ -474,6 +487,7 @@ const kitMemberSelect = {
   modelName: true,
   serialNumber: true,
   status: true,
+  condition: true,
 } satisfies Prisma.AssetSelect;
 
 function mapAssetDetail(asset: {
@@ -498,6 +512,7 @@ function mapAssetDetail(asset: {
   supplierRef?: string | null;
   notes: string | null;
   updatedAt: Date;
+  createdAt: Date;
   assignedEmployeeId: string | null;
   locationId: string | null;
   parentAssetId: string | null;
@@ -541,6 +556,7 @@ function mapAssetDetail(asset: {
     supplierRef: asset.supplierRef ?? null,
     notes: asset.notes,
     updatedAt: asset.updatedAt.toISOString(),
+    createdAt: asset.createdAt.toISOString(),
     assignedEmployeeId: asset.assignedEmployeeId,
     locationId: asset.locationId,
     parentAssetId: asset.parentAssetId,
@@ -694,6 +710,7 @@ export const getMyAssignedAssetById = cache(
             modelName: asset.parentAsset.modelName,
             serialNumber: asset.parentAsset.serialNumber,
             status: asset.parentAsset.status,
+            condition: asset.parentAsset.condition,
           }
         : null;
 
@@ -705,6 +722,7 @@ export const getMyAssignedAssetById = cache(
       modelName: child.modelName,
       serialNumber: child.serialNumber,
       status: child.status,
+      condition: child.condition,
     }));
 
     return mapAssetDetail({
@@ -749,6 +767,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       supplierRef: true,
       notes: true,
       updatedAt: true,
+      createdAt: true,
       assignedEmployeeId: true,
       locationId: true,
       parentAssetId: true,
@@ -798,6 +817,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
     supplierName: asset.supplierName,
     supplierRef: asset.supplierRef,
     updatedAt: asset.updatedAt.toISOString(),
+    createdAt: asset.createdAt.toISOString(),
     parentAsset: null,
     childAssets: [],
     assignments: [],

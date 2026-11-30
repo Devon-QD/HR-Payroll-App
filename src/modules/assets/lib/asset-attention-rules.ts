@@ -41,6 +41,27 @@ export function warrantyAttention(
   return null;
 }
 
+export type WarrantyRegisterLabel =
+  | { kind: "active"; endsOn: string }
+  | { kind: "expired"; endsOn: string }
+  | { kind: "missing" };
+
+/**
+ * Register/detail warranty copy from warrantyEndsOn only.
+ * A blank date is "missing", never "expired".
+ */
+export function warrantyRegisterLabel(
+  warrantyEndsOn: string | null | undefined,
+  now: Date = new Date(),
+): WarrantyRegisterLabel {
+  if (!warrantyEndsOn?.trim()) return { kind: "missing" };
+  const endsOn = warrantyEndsOn.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(endsOn)) return { kind: "missing" };
+  const attention = warrantyAttention(warrantyEndsOn, now);
+  if (attention?.kind === "expired") return { kind: "expired", endsOn };
+  return { kind: "active", endsOn };
+}
+
 /** Open loan is overdue only when a return date was stored and is before today (UTC). */
 export function isOpenLoanOverdue(
   expectedReturnAt: string | null | undefined,

@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { HubPanel } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -45,7 +46,9 @@ import type {
 import {
   isOpenLoanOverdue,
   warrantyAttention,
+  warrantyRegisterLabel,
 } from "@/src/modules/assets/lib/asset-attention-rules";
+import { assetRecordGaps } from "@/src/modules/assets/lib/asset-record-gaps";
 import {
   resolveAssetDetailSection,
   type AssetDetailSection,
@@ -142,14 +145,24 @@ function Property({
 function PropertyGroup({
   title,
   children,
+  stackOnWide = false,
 }: {
   title: string;
   children: React.ReactNode;
+  /** One column when the section sits in the wide workspace. */
+  stackOnWide?: boolean;
 }) {
   return (
     <section className="space-y-4">
       <SectionHeading>{title}</SectionHeading>
-      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{children}</dl>
+      <dl
+        className={cn(
+          "grid gap-x-8 gap-y-4 sm:grid-cols-2",
+          stackOnWide && "xl:grid-cols-1",
+        )}
+      >
+        {children}
+      </dl>
     </section>
   );
 }
@@ -233,6 +246,32 @@ export function AssetDetailView({
     : null;
 
   const warranty = warrantyAttention(asset.warrantyEndsOn, new Date(nowMs));
+  const warrantyLabel = warrantyRegisterLabel(
+    asset.warrantyEndsOn,
+    new Date(nowMs),
+  );
+  const recordGaps = isSelfService
+    ? []
+    : assetRecordGaps({
+        assetTag: asset.assetTag,
+        locationId: asset.locationId,
+        status: asset.status,
+        assignedEmployeeId: asset.assignedEmployeeId,
+      });
+  const workspace = mode === "advanced" && !isSelfService;
+
+  const warrantyText =
+    warrantyLabel.kind === "missing"
+      ? "Not recorded"
+      : warrantyLabel.kind === "expired"
+        ? `Expired · ${formatDisplayDate(warrantyLabel.endsOn)}`
+        : `Active · ${formatDisplayDate(warrantyLabel.endsOn)}${
+            warranty?.kind === "expiring"
+              ? warranty.daysUntilEnd === 0
+                ? " · ends today"
+                : ` · ${warranty.daysUntilEnd} days left`
+              : ""
+          }`;
 
   const assigneeLabel = asset.assignedEmployee
     ? employeeDisplayName(asset.assignedEmployee)
@@ -324,6 +363,9 @@ export function AssetDetailView({
           labelAssetEnum(asset.assetType),
           labelAssetEnum(asset.category),
         ].join(" · ")}
+        badge={
+          <CopyValueButton value={asset.assetNumber} label="Copy number" />
+        }
         status={
           <span className="flex flex-wrap items-center gap-2">
             <Badge variant={assetStatusBadgeVariant(asset.status)}>
@@ -353,11 +395,15 @@ export function AssetDetailView({
             href={`/people/employees/${asset.assignedEmployee.id}/assets`}
             className="font-medium text-foreground underline-offset-2 hover:underline"
           >
-            {assigneeLabel}
+            {assigneeLabel} (#{asset.assignedEmployee.employeeNumber})
           </Link>
         ) : (
           <span className="font-medium text-foreground">
-            {assigneeLabel ?? "Unassigned"}
+            {assigneeLabel
+              ? asset.assignedEmployee
+                ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
+                : assigneeLabel
+              : "Unassigned"}
           </span>
         )}
       </p>
@@ -375,7 +421,10 @@ export function AssetDetailView({
 
       <nav
         aria-label="Asset sections"
-        className="flex flex-wrap items-center gap-1 border-b border-border/70 pb-3"
+        className={cn(
+          "flex flex-wrap items-center gap-1 border-b border-border/70 pb-3",
+          workspace && "xl:hidden",
+        )}
       >
         {visibleSections.map((item) => {
           const active = section === item.id;
@@ -404,8 +453,20 @@ export function AssetDetailView({
         })}
       </nav>
 
-      {section === "profile" ? (
-        <div className="space-y-8">
+      <div
+        className={cn(
+          "min-w-0",
+          workspace && "xl:grid xl:grid-cols-3 xl:items-start xl:gap-4",
+        )}
+      >
+      <div
+        className={cn(
+          "min-w-0 space-y-8",
+          workspace && "xl:border xl:border-border/70 xl:p-4",
+          section !== "profile" && "hidden",
+          section !== "profile" && workspace && "xl:block",
+        )}
+      >
           {openAssignment ? (
             <section className="space-y-2">
               <SectionHeading>Custody</SectionHeading>
@@ -448,23 +509,7 @@ export function AssetDetailView({
             />
           ) : null}
 
-          {warranty ? (
-            <p
-              className={
-                warranty.kind === "expired"
-                  ? "rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-                  : "rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning"
-              }
-            >
-              {warranty.kind === "expired"
-                ? `Warranty expired ${formatDisplayDate(warranty.endsOn)}.`
-                : warranty.daysUntilEnd === 0
-                  ? `Warranty ends today (${formatDisplayDate(warranty.endsOn)}).`
-                  : `Warranty ends ${formatDisplayDate(warranty.endsOn)} (${warranty.daysUntilEnd} days left).`}
-            </p>
-          ) : null}
-
-          <PropertyGroup title="Identification">
+          <PropertyGroup title="Identification" stackOnWide={workspace}>
             <Property
               label="Asset tag"
               value={asset.assetTag}
@@ -490,7 +535,7 @@ export function AssetDetailView({
             <Property label="Category" value={labelAssetEnum(asset.category)} />
           </PropertyGroup>
 
-          <PropertyGroup title="Procurement">
+          <PropertyGroup title="Procurement" stackOnWide={workspace}>
             <Property
               label="Purchase date"
               value={
@@ -503,12 +548,7 @@ export function AssetDetailView({
                 asset.receivedDate ? formatDisplayDate(asset.receivedDate) : null
               }
             />
-            {asset.warrantyEndsOn ? (
-              <Property
-                label="Warranty ends"
-                value={formatDisplayDate(asset.warrantyEndsOn)}
-              />
-            ) : null}
+            <Property label="Warranty" value={warrantyText} />
             {loanDue ? (
               <Property
                 label="Loan due"
@@ -544,7 +584,7 @@ export function AssetDetailView({
           </PropertyGroup>
 
           {asset.description || (!isSelfService && asset.notes) ? (
-            <PropertyGroup title="Notes">
+            <PropertyGroup title="Notes" stackOnWide={workspace}>
               <Property
                 label="Description"
                 value={asset.description}
@@ -559,11 +599,39 @@ export function AssetDetailView({
               )}
             </PropertyGroup>
           ) : null}
-        </div>
-      ) : null}
 
-      {section === "resources" ? (
-        <div className="space-y-10">
+          {recordGaps.length > 0 ? (
+            <HubPanel>
+              <SectionHeading>Not recorded</SectionHeading>
+              <p className="mt-2 text-sm font-medium">
+                {recordGaps.length} detail{recordGaps.length === 1 ? "" : "s"} not
+                recorded
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                {recordGaps.map((gap) => (
+                  <li key={gap.key}>{gap.label}</li>
+                ))}
+              </ul>
+              {canManage ? (
+                <Link
+                  href={`/assets/${asset.id}/edit`}
+                  className="mt-3 inline-flex text-sm font-medium underline-offset-2 hover:underline"
+                >
+                  Update record
+                </Link>
+              ) : null}
+            </HubPanel>
+          ) : null}
+      </div>
+
+      <div
+        className={cn(
+          "min-w-0 space-y-10",
+          workspace && "xl:border xl:border-border/70 xl:p-4",
+          section !== "resources" && "hidden",
+          section !== "resources" && workspace && "xl:block",
+        )}
+      >
           {isSelfService ? null : (
             <AssetDocumentsPanel
               assetId={asset.id}
@@ -579,16 +647,56 @@ export function AssetDetailView({
             canManage={canManage && !isSelfService}
             detailBasePath={detailBasePath}
           />
+      </div>
+
+      {!isSelfService ? (
+        <div
+          className={cn(
+            "min-w-0 space-y-6",
+            workspace && "xl:border xl:border-border/70 xl:p-4",
+            section !== "lifecycle" && "hidden",
+            section !== "lifecycle" && workspace && "xl:block",
+          )}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            <HubPanel>
+              <p className={UI_TYPOGRAPHY.metaLabel}>Current custody</p>
+              <p className="mt-1 text-sm font-medium">
+                {assigneeLabel
+                  ? asset.assignedEmployee
+                    ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
+                    : assigneeLabel
+                  : "Unassigned"}
+              </p>
+              {openAssignment ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
+                  {loanOverdue ? " · loan overdue" : ""}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  No open assignment.
+                </p>
+              )}
+            </HubPanel>
+            {daysHeld != null ? (
+              <HubPanel>
+                <p className={UI_TYPOGRAPHY.metaLabel}>Assignment duration</p>
+                <p className="mt-1 text-sm font-medium tabular-nums">
+                  {daysHeld} day{daysHeld === 1 ? "" : "s"}
+                </p>
+              </HubPanel>
+            ) : null}
+          </div>
+          <AssetMovementHistory
+            assetId={asset.id}
+            assignments={asset.assignments}
+            canManage={canManage}
+            registeredAt={asset.createdAt}
+          />
         </div>
       ) : null}
-
-      {section === "lifecycle" && !isSelfService ? (
-        <AssetMovementHistory
-          assetId={asset.id}
-          assignments={asset.assignments}
-          canManage={canManage}
-        />
-      ) : null}
+      </div>
 
       {canActOnCustody && options ? (
         <>

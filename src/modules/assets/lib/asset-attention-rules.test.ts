@@ -4,6 +4,7 @@ import {
   WARRANTY_EXPIRING_SOON_DAYS,
   isOpenLoanOverdue,
   warrantyAttention,
+  warrantyRegisterLabel,
 } from "./asset-attention-rules";
 
 const NOW = new Date("2026-11-29T15:00:00.000Z");
@@ -20,6 +21,20 @@ describe("asset attention rules", () => {
     expect(warrantyAttention("2026-11-29", NOW)?.kind).toBe("expiring");
     expect(warrantyAttention("2027-02-27", NOW)?.kind).toBe("expiring");
     expect(warrantyAttention("2027-02-28", NOW)).toBeNull();
+  });
+
+  it("labels a missing warranty as not recorded, never expired", () => {
+    expect(warrantyRegisterLabel(null, NOW)).toEqual({ kind: "missing" });
+    expect(warrantyRegisterLabel("", NOW)).toEqual({ kind: "missing" });
+    expect(warrantyRegisterLabel("not-a-date", NOW)).toEqual({ kind: "missing" });
+    expect(warrantyRegisterLabel("2026-11-28", NOW)).toEqual({
+      kind: "expired",
+      endsOn: "2026-11-28",
+    });
+    expect(warrantyRegisterLabel("2027-08-28", NOW)).toEqual({
+      kind: "active",
+      endsOn: "2027-08-28",
+    });
   });
 
   it("does not treat an open assignment as overdue without a return date", () => {
