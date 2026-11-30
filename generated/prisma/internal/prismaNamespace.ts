@@ -8383,6 +8383,7 @@ export const PositionScalarFieldEnum = {
   description: 'description',
   systemRoleCode: 'systemRoleCode',
   defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
+  chartGroup: 'chartGroup',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -8494,6 +8495,7 @@ export const EmployeeAssignmentScalarFieldEnum = {
   departmentId: 'departmentId',
   positionId: 'positionId',
   jobDescriptionId: 'jobDescriptionId',
+  reportsToPositionId: 'reportsToPositionId',
   assignmentType: 'assignmentType',
   startDate: 'startDate',
   endDate: 'endDate',
@@ -8633,6 +8635,9 @@ export const LeaveRequestScalarFieldEnum = {
   finalDecisionComment: 'finalDecisionComment',
   pipelineSnapshot: 'pipelineSnapshot',
   vacationSliceQuantity: 'vacationSliceQuantity',
+  physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
+  physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
+  physicalDocumentNote: 'physicalDocumentNote',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -10628,6 +10633,20 @@ export type EnumModuleHealthFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'ModuleHealth[]'
  */
 export type ListEnumModuleHealthFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModuleHealth[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PositionChartGroup'
+ */
+export type EnumPositionChartGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PositionChartGroup'>
+    
+
+
+/**
+ * Reference to a field of type 'PositionChartGroup[]'
+ */
+export type ListEnumPositionChartGroupFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PositionChartGroup[]'>
     
 
 

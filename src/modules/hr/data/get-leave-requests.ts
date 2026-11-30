@@ -4,6 +4,7 @@ import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
+import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import {
   assertLeaveRequestSameOrganization,
   isActorOwnLeaveRequest,
@@ -36,6 +37,8 @@ function serializeRequest(request: {
     name: string;
     category: string;
     colour: string | null;
+    requiresDocument?: boolean;
+    documentRequiredAfter?: { toString(): string } | null;
   };
   contract: {
     id: string;
@@ -97,7 +100,27 @@ function serializeRequest(request: {
     } | null;
   }[];
   receivedAt?: Date | null;
+  physicalDocumentReceivedAt?: Date | null;
+  physicalDocumentNote?: string | null;
+  physicalDocumentReceivedBy?: {
+    firstName: string;
+    lastName: string;
+  } | null;
+  _count?: {
+    attachments: number;
+  };
 }) {
+  const documentRequired = isLeaveDocumentRequired({
+    requiresDocument: request.leaveType.requiresDocument ?? false,
+    documentRequiredAfter:
+      request.leaveType.documentRequiredAfter?.toString() ?? null,
+    requestedQuantity: request.requestedQuantity.toString(),
+  });
+  const hasDigitalAttachment = (request._count?.attachments ?? 0) > 0;
+  const physicalDocumentReceived = Boolean(request.physicalDocumentReceivedAt);
+  const documentSatisfied =
+    !documentRequired || hasDigitalAttachment || physicalDocumentReceived;
+
   return {
     id: request.id,
     requestNumber: request.requestNumber,
@@ -116,6 +139,16 @@ function serializeRequest(request: {
     withdrawnAt: request.withdrawnAt?.toISOString() ?? null,
     finalDecisionComment: request.finalDecisionComment,
     createdAt: request.createdAt.toISOString(),
+    documentRequired,
+    documentSatisfied,
+    hasDigitalAttachment,
+    physicalDocumentReceived,
+    physicalDocumentReceivedAt:
+      request.physicalDocumentReceivedAt?.toISOString() ?? null,
+    physicalDocumentNote: request.physicalDocumentNote ?? null,
+    physicalDocumentReceivedByName: request.physicalDocumentReceivedBy
+      ? `${request.physicalDocumentReceivedBy.firstName} ${request.physicalDocumentReceivedBy.lastName}`
+      : null,
     leaveTypeCode: request.leaveType.code,
     leaveTypeName: request.leaveType.name,
     leaveTypeCategory: request.leaveType.category,
@@ -189,12 +222,27 @@ const requestSelect = {
   withdrawnAt: true,
   finalDecisionComment: true,
   createdAt: true,
+  physicalDocumentReceivedAt: true,
+  physicalDocumentNote: true,
+  physicalDocumentReceivedBy: {
+    select: {
+      firstName: true,
+      lastName: true,
+    },
+  },
+  _count: {
+    select: {
+      attachments: true,
+    },
+  },
   leaveType: {
     select: {
       code: true,
       name: true,
       category: true,
       colour: true,
+      requiresDocument: true,
+      documentRequiredAfter: true,
     },
   },
   contract: {
@@ -312,12 +360,27 @@ const listRequestSelect = {
   withdrawnAt: true,
   finalDecisionComment: true,
   createdAt: true,
+  physicalDocumentReceivedAt: true,
+  physicalDocumentNote: true,
+  physicalDocumentReceivedBy: {
+    select: {
+      firstName: true,
+      lastName: true,
+    },
+  },
+  _count: {
+    select: {
+      attachments: true,
+    },
+  },
   leaveType: {
     select: {
       code: true,
       name: true,
       category: true,
       colour: true,
+      requiresDocument: true,
+      documentRequiredAfter: true,
     },
   },
   contract: {
@@ -929,6 +992,14 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       isOwner && request.status === "APPROVED" && leaveStartUtc > todayUtc,
     /** Admin hard-delete (leave.manage) — restores balance when still consumed. */
     canDelete: canManageLeave,
+    /** HR / assigned workflow actor may record a physical supporting document. */
+    canRecordPhysicalDocument:
+      !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
+      (canManageLeave ||
+        request.approvalSteps.some((step) => step.approverUserId === user.id) ||
+        request.acknowledgements.some(
+          (item) => item.acknowledgerUserId === user.id,
+        )),
     isOwner,
   };
 }

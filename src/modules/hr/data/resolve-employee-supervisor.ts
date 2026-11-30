@@ -10,6 +10,8 @@ export type ResolvedEmployeeSupervisor = {
   assignmentId: string | null;
   employeePositionId: string;
   employeePositionTitle: string;
+  /** True when EmployeeAssignment.reportsToPositionId overrode the position default. */
+  usedAssignmentReportingOverride: boolean;
   supervisorPositionId: string;
   supervisorPositionTitle: string;
   supervisorEmployeeId: string | null;
@@ -74,6 +76,7 @@ function emptyResult(
     assignmentId,
     employeePositionId: "",
     employeePositionTitle: "",
+    usedAssignmentReportingOverride: false,
     supervisorPositionId: "",
     supervisorPositionTitle: "",
     supervisorEmployeeId: null,
@@ -92,8 +95,8 @@ function emptyResult(
 
 /**
  * Resolve the leave/managerial supervisor for an employee.
- * Prefer acting holders; ACTIVE + linked user only; escalate up reportsTo,
- * skipping GOVERNANCE seats.
+ * Prefer assignment reportsTo override, else position reportsTo; acting holders;
+ * ACTIVE + linked user only; escalate up reportsTo, skipping GOVERNANCE seats.
  */
 export async function resolveEmployeeSupervisor(
   employeeId: string,
@@ -117,6 +120,7 @@ export async function resolveEmployeeSupervisor(
         take: 1,
         select: {
           id: true,
+          reportsToPositionId: true,
           position: {
             select: {
               id: true,
@@ -140,10 +144,17 @@ export async function resolveEmployeeSupervisor(
     return emptyResult(employeeId, assignment?.id ?? null, "NO_POSITION");
   }
 
-  if (!employeePosition.reportsToPositionId) {
+  const usedAssignmentReportingOverride = Boolean(
+    assignment?.reportsToPositionId,
+  );
+  const immediateReportsToPositionId =
+    assignment?.reportsToPositionId ?? employeePosition.reportsToPositionId;
+
+  if (!immediateReportsToPositionId) {
     return emptyResult(employeeId, assignment?.id ?? null, "NO_REPORTING_LINE", {
       employeePositionId: employeePosition.id,
       employeePositionTitle: employeePosition.title,
+      usedAssignmentReportingOverride,
     });
   }
 
@@ -235,7 +246,7 @@ export async function resolveEmployeeSupervisor(
   }
 
   const resolved = resolveLeaveAuthorityAlongReportingLine({
-    startSeatId: employeePosition.reportsToPositionId,
+    startSeatId: immediateReportsToPositionId,
     seatsById,
   });
 
@@ -249,6 +260,7 @@ export async function resolveEmployeeSupervisor(
         {
           employeePositionId: employeePosition.id,
           employeePositionTitle: employeePosition.title,
+          usedAssignmentReportingOverride,
         },
       );
     }
@@ -256,6 +268,7 @@ export async function resolveEmployeeSupervisor(
     return emptyResult(employeeId, assignment?.id ?? null, "NO_USABLE_AUTHORITY", {
       employeePositionId: employeePosition.id,
       employeePositionTitle: employeePosition.title,
+      usedAssignmentReportingOverride,
       supervisorPositionId: last?.positionId ?? "",
       supervisorPositionTitle: last?.positionTitle ?? "",
       hopsEscalated: resolved.hopsEscalated,
@@ -268,6 +281,7 @@ export async function resolveEmployeeSupervisor(
     assignmentId: assignment?.id ?? null,
     employeePositionId: employeePosition.id,
     employeePositionTitle: employeePosition.title,
+    usedAssignmentReportingOverride,
     supervisorPositionId: resolved.seat.positionId,
     supervisorPositionTitle: resolved.seat.positionTitle,
     supervisorEmployeeId: resolved.holder.employeeId,
@@ -294,7 +308,9 @@ export function describeSupervisorResolutionIssue(
     case "NO_POSITION":
       return "You must be assigned to a position before leave can be submitted.";
     case "NO_REPORTING_LINE":
-      return `Your position (${supervisor.employeePositionTitle}) has no reporting line. Set who it reports to under Organization.`;
+      return supervisor.usedAssignmentReportingOverride
+        ? `Your assignment reporting override for ${supervisor.employeePositionTitle} has no usable reporting line. Set who this employee reports to under Organization.`
+        : `Your position (${supervisor.employeePositionTitle}) has no reporting line. Set who it reports to under Organization.`;
     case "SUPERVISOR_POSITION_VACANT":
       return `Your reporting line points to ${supervisor.supervisorPositionTitle}, but that position has no assigned employee.`;
     case "SUPERVISOR_USER_MISSING":

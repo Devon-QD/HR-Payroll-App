@@ -35,7 +35,10 @@ import { findOrCreatePositionJobDescriptionStub } from "@/src/modules/hr/lib/fin
 import { hydrateStubJobDescriptions } from "@/src/modules/hr/lib/hydrate-stub-job-descriptions";
 import { resolveCompleteJobDescription } from "@/src/modules/hr/lib/resolve-complete-job-description";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
-import { activateEmploymentContractInTransaction } from "@/src/modules/hr/services/activate-employment-contract";
+import {
+  activateEmploymentContractInTransaction,
+  applyContractAssignment,
+} from "@/src/modules/hr/services/activate-employment-contract";
 import {
   AssignEmployeeError,
   syncAssignedEmployeeAccessRoles,
@@ -460,6 +463,7 @@ export async function createEmploymentContract(
         take: 1,
         select: {
           id: true,
+          positionId: true,
           startDate: true,
           position: {
             select: {
@@ -1115,6 +1119,41 @@ export async function createEmploymentContract(
                 : undefined,
               transaction,
             );
+          }
+
+          // Live current contracts own the org seat — realign assignment cache
+          // when in-place edits change position (chart follows contract).
+          if (
+            isInPlaceEdit &&
+            finalStatus === "ACTIVE" &&
+            updated.isCurrent
+          ) {
+            const seatMoved = await applyContractAssignment(transaction, {
+              employeeId,
+              organizationId: employee.organizationId,
+              actorUserId: actor.actor.userId,
+              audit: metadata,
+              // Seat write may follow other employee updates in this request.
+              employeeUpdatedAt: null,
+              contract: {
+                positionId: updated.positionId,
+                departmentId: updated.departmentId,
+                jobDescriptionId: updated.jobDescriptionId,
+                changeType: updated.changeType,
+                startDate: updated.startDate,
+              },
+              employee: {
+                positionId: employee.positionId,
+                departmentId: employee.departmentId,
+                assignments: employee.assignments.map((assignment) => ({
+                  id: assignment.id,
+                  positionId: assignment.positionId,
+                })),
+              },
+            });
+            if (seatMoved) {
+              needsSync = true;
+            }
           }
 
           return {

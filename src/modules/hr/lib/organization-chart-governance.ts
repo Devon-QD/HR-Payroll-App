@@ -7,6 +7,7 @@ import {
   GOVERNANCE_CHART_UNIT_ID,
   GOVERNANCE_CHART_UNIT_TITLE,
   isGovernanceChartGroup,
+  isGovernanceChartUnitId,
 } from "@/src/modules/hr/lib/position-chart-group";
 
 function clonePosition(
@@ -15,6 +16,7 @@ function clonePosition(
   return {
     ...position,
     holders: [...position.holders],
+    overrideReports: [...(position.overrideReports ?? [])],
     directReports: position.directReports.map(clonePosition),
   };
 }
@@ -86,6 +88,7 @@ export function aggregateGovernanceChartUnits(input: {
     updatedAt: new Date(0).toISOString(),
     isChartUnit: true,
     holders: [],
+    overrideReports: [],
     directReports: governanceMembers.sort((a, b) =>
       a.title.localeCompare(b.title),
     ),
@@ -109,6 +112,7 @@ export function aggregateGovernanceChartUnits(input: {
     return {
       ...node,
       holders: [...node.holders],
+      overrideReports: [...(node.overrideReports ?? [])],
       directReports: rebuiltChildren,
     };
   }
@@ -121,7 +125,8 @@ export function aggregateGovernanceChartUnits(input: {
     }
   }
 
-  // Non-governance positions whose manager was governance: attach under Board.
+  // Non-governance positions whose manager was governance: attach under Board
+  // with their full ops subtree intact (governance seats stay stripped).
   for (const position of all) {
     if (governanceIds.has(position.id)) {
       continue;
@@ -134,16 +139,21 @@ export function aggregateGovernanceChartUnits(input: {
         collectAll(rootPositions).some((item) => item.id === position.id) ||
         boardUnit.directReports.some((item) => item.id === position.id);
       if (!already) {
-        const cloned = clonePosition(position);
-        cloned.directReports = [];
-        boardUnit.directReports.push(cloned);
+        const rebuilt = rebuild(position);
+        if (rebuilt) {
+          boardUnit.directReports.push(rebuilt);
+        }
       }
     }
   }
 
+  const idsAlreadyShown = new Set(
+    collectAll(rootPositions).map((position) => position.id),
+  );
+
   const unassignedPositions: OrganizationChartPosition[] = [];
   for (const position of input.unassignedPositions) {
-    if (governanceIds.has(position.id)) {
+    if (governanceIds.has(position.id) || idsAlreadyShown.has(position.id)) {
       continue;
     }
     const next = rebuild(position);
@@ -159,5 +169,67 @@ export function aggregateGovernanceChartUnits(input: {
     rootPositions,
     unassignedPositions,
     governanceMemberIds: [...governanceIds],
+  };
+}
+
+/**
+ * Board unit children are two classes: governance member seats vs ops
+ * attachments (e.g. GM) that were re-parented for display.
+ */
+export function partitionBoardUnitReports(
+  directReports: OrganizationChartPosition[],
+): {
+  governanceMembers: OrganizationChartPosition[];
+  opsAttachments: OrganizationChartPosition[];
+} {
+  const governanceMembers: OrganizationChartPosition[] = [];
+  const opsAttachments: OrganizationChartPosition[] = [];
+
+  for (const child of directReports) {
+    if (isGovernanceChartGroup(child.chartGroup) && !child.isChartUnit) {
+      governanceMembers.push(child);
+    } else {
+      opsAttachments.push(child);
+    }
+  }
+
+  return { governanceMembers, opsAttachments };
+}
+
+/**
+ * When `includeBoardMembers` is false, strip individual GOVERNANCE seats under
+ * the Board unit (ops reports stay). When true, leave the forest as aggregated.
+ */
+export function applyBoardMemberVisibility(
+  roots: OrganizationChartPosition[],
+  includeBoardMembers: boolean,
+): OrganizationChartPosition[] {
+  if (includeBoardMembers) {
+    return roots.map(clonePosition);
+  }
+
+  return roots.map(collapseGovernanceSeats);
+}
+
+function collapseGovernanceSeats(
+  position: OrganizationChartPosition,
+): OrganizationChartPosition {
+  const children = position.directReports.map(collapseGovernanceSeats);
+
+  if (isGovernanceChartUnitId(position.id) || position.isChartUnit) {
+    const { opsAttachments } = partitionBoardUnitReports(children);
+    return {
+      ...position,
+      holders: [...position.holders],
+      overrideReports: [...(position.overrideReports ?? [])],
+      directReports: opsAttachments,
+    };
+  }
+
+  return {
+    ...position,
+    holders: [...position.holders],
+    overrideReports: [...(position.overrideReports ?? [])],
+    directReports: children,
   };
 }

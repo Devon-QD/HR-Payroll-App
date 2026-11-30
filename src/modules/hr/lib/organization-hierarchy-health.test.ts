@@ -33,8 +33,10 @@ function position(input: {
               isActing: false,
               assignmentType: "PRIMARY",
               startDate: "2024-01-01",
+              reportsToPositionId: null,
             },
           ],
+    overrideReports: [],
     directReports: [],
   };
 }
@@ -53,6 +55,7 @@ describe("buildOrganizationHierarchyHealth", () => {
       organization: { id: "o", name: "Org" },
       rootPositions: [gm],
       unassignedPositions: [],
+      contractSeatMismatches: [],
       totals: {
         departments: 1,
         positions: 2,
@@ -88,6 +91,7 @@ describe("buildOrganizationHierarchyHealth", () => {
       organization: { id: "o", name: "Org" },
       rootPositions: [vacantMgr, orphan],
       unassignedPositions: [],
+      contractSeatMismatches: [],
       totals: {
         departments: 1,
         positions: 3,
@@ -100,5 +104,38 @@ describe("buildOrganizationHierarchyHealth", () => {
     expect(health.summary.vacantPositions).toBeGreaterThan(0);
     expect(health.summary.vacantSupervisor).toBeGreaterThan(0);
     expect(health.summary.missingReportsTo).toBeGreaterThan(0);
+  });
+
+  it("flags live-contract seat mismatches for HR", () => {
+    const ca = position({ id: "ca", title: "Clerical Assistant" });
+    const health = buildOrganizationHierarchyHealth({
+      organization: { id: "o", name: "Org" },
+      rootPositions: [ca],
+      unassignedPositions: [],
+      contractSeatMismatches: [
+        {
+          employeeId: "e1",
+          employeeName: "Jaden Baird",
+          employeeNumber: "14",
+          assignmentPositionId: "boa",
+          assignmentPositionTitle: "Business Operation Assistant",
+          contractPositionId: "ca",
+          contractPositionTitle: "Clerical Assistant",
+          effectiveTitle: "Clerical Assistant",
+        },
+      ],
+      totals: {
+        departments: 1,
+        positions: 1,
+        occupiedPositions: 1,
+        vacantPositions: 0,
+        actingAssignments: 0,
+      },
+    });
+
+    expect(health.summary.contractSeatMismatches).toBe(1);
+    expect(health.issues.some((issue) => issue.kind === "CONTRACT_SEAT_MISMATCH")).toBe(
+      true,
+    );
   });
 });

@@ -43,11 +43,15 @@ export function OrganizationHierarchyHealthPanel({
           {health.summary.vacantSupervisor
             ? ` · ${health.summary.vacantSupervisor} vacant supervisor`
             : ""}
+          {health.summary.contractSeatMismatches
+            ? ` · ${health.summary.contractSeatMismatches} contract seat mismatch`
+            : ""}
         </p>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         Gaps here block automated leave routing for supervisor / reporting-line
-        steps.
+        steps. Contract seat mismatches mean the chart follows the live contract
+        while the assignment cache still disagrees.
       </p>
 
       <ul className="mt-3 space-y-2">

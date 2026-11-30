@@ -6,6 +6,7 @@ import {
   assertPersonalLeaveSliceFits,
   planPersonalLeaveFromVacation,
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
+import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
 import { findContractVacationLeaveBalance } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
@@ -187,10 +188,13 @@ export async function validateContractLeaveRequest({
     );
   }
 
-  const documentRequired =
-    leaveType.requiresDocument &&
-    (!leaveType.documentRequiredAfter ||
-      calculation.requestedQuantity.gte(leaveType.documentRequiredAfter));
+  // Threshold uses calculated leave quantity (SICK sandwich included), not
+  // calendar span. documentRequiredAfter means strictly after N days (> N).
+  const documentRequired = isLeaveDocumentRequired({
+    requiresDocument: leaveType.requiresDocument,
+    documentRequiredAfter: leaveType.documentRequiredAfter?.toString() ?? null,
+    requestedQuantity: calculation.requestedQuantity.toString(),
+  });
 
   const balance = await prisma.employeeLeaveBalance.findFirst({
     where: leaveBalanceCycleKey({

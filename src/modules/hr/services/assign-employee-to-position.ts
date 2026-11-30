@@ -358,6 +358,11 @@ export async function assignEmployeeToPosition(
       return assignment.id;
     }
 
+    // Carry reporting overrides onto the new current assignment so leave /
+    // supervisor routing stays intact when only the seat position changes.
+    const preservedReportsToPositionId =
+      currentAssignment?.reportsToPositionId ?? null;
+
     if (currentAssignment) {
       const previousEndDate = new Date(input.startDate);
       previousEndDate.setUTCDate(previousEndDate.getUTCDate() - 1);
@@ -379,6 +384,7 @@ export async function assignEmployeeToPosition(
         departmentId: input.departmentId,
         positionId: input.positionId,
         jobDescriptionId,
+        reportsToPositionId: preservedReportsToPositionId,
         assignmentType: input.assignmentType,
         startDate: input.startDate,
         isCurrent: true,

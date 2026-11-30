@@ -63,12 +63,19 @@ async function resolveReportingLineManager(input: {
       select: {
         id: true,
         positionId: true,
-        position: { select: { id: true, title: true } },
+        position: {
+          select: { id: true, title: true, reportsToPositionId: true },
+        },
         assignments: {
           where: { isCurrent: true, positionId: { not: null } },
           orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
           take: 1,
-          select: { position: { select: { id: true, title: true } } },
+          select: {
+            reportsToPositionId: true,
+            position: {
+              select: { id: true, title: true, reportsToPositionId: true },
+            },
+          },
         },
       },
     }),
@@ -129,8 +136,9 @@ async function resolveReportingLineManager(input: {
     }),
   ]);
 
+  const currentAssignment = employee?.assignments[0] ?? null;
   const startPosition =
-    employee?.assignments[0]?.position ?? employee?.position ?? null;
+    currentAssignment?.position ?? employee?.position ?? null;
 
   if (!employee || !startPosition) {
     return {
@@ -185,11 +193,14 @@ async function resolveReportingLineManager(input: {
   }
 
   // Immediate (usable) supervisor first, then next usable seat above them.
-  const subjectSeat = [...seatsById.values()].find(
-    (seat) => seat.positionId === startPosition.id,
-  );
+  // Prefer per-assignment reportsTo override when set.
+  const subjectImmediateReportsTo =
+    currentAssignment?.reportsToPositionId ??
+    startPosition.reportsToPositionId ??
+    seatsById.get(startPosition.id)?.reportsToPositionId ??
+    null;
   const immediate = resolveLeaveAuthorityAlongReportingLine({
-    startSeatId: subjectSeat?.reportsToPositionId ?? null,
+    startSeatId: subjectImmediateReportsTo,
     seatsById,
   });
 

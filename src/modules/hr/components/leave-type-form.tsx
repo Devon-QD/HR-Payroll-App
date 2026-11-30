@@ -244,6 +244,11 @@ export function LeaveTypeForm({
               name="documentRequiredAfter"
               defaultValue={leaveType?.documentRequiredAfter ?? ""}
             />
+            <p className="text-xs text-muted-foreground">
+              Required when calculated leave days are greater than this value
+              (SICK sandwich weekends count). Example: 2 → docs needed for 3+
+              days.
+            </p>
           </div>
 
           <div className="space-y-2">

@@ -14,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldLabel } from "@/src/components/ui/field";
 import {
@@ -22,6 +21,7 @@ import {
   type EmployeeAssignmentFormState,
 } from "@/src/modules/hr/actions/create-employee-assignment";
 import { loadPositionAssignmentFormData } from "@/src/modules/hr/actions/load-position-assignment-form-data";
+import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
 
 const initialState: EmployeeAssignmentFormState = {
@@ -156,13 +156,12 @@ function AttachEmployeeForm({
 
         <div>
           <FieldLabel htmlFor={`${formId}-start`}>Effective date</FieldLabel>
-          <Input
+          <AssignmentStartDateField
             id={`${formId}-start`}
-            name="startDate"
-            type="date"
-            min={selectedEmployee?.hireDate}
-            className="mt-2"
-            required
+            employeeKey={employeeId}
+            minDate={selectedEmployee?.hireDate}
+            contractStartDate={selectedEmployee?.currentContractStartDate}
+            contractEndDate={selectedEmployee?.currentContractEndDate}
           />
         </div>
       </div>

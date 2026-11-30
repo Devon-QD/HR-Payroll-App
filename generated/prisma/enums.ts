@@ -566,6 +566,13 @@ export const WorkforceCategory = {
 export type WorkforceCategory = (typeof WorkforceCategory)[keyof typeof WorkforceCategory]
 
 
+export const PositionChartGroup = {
+  GOVERNANCE: 'GOVERNANCE'
+} as const
+
+export type PositionChartGroup = (typeof PositionChartGroup)[keyof typeof PositionChartGroup]
+
+
 export const PayRunPayeeGroup = {
   EMPLOYEE: 'EMPLOYEE',
   BOARD: 'BOARD',

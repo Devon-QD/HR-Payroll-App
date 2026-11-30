@@ -462,6 +462,7 @@ export const PositionScalarFieldEnum = {
   description: 'description',
   systemRoleCode: 'systemRoleCode',
   defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
+  chartGroup: 'chartGroup',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -573,6 +574,7 @@ export const EmployeeAssignmentScalarFieldEnum = {
   departmentId: 'departmentId',
   positionId: 'positionId',
   jobDescriptionId: 'jobDescriptionId',
+  reportsToPositionId: 'reportsToPositionId',
   assignmentType: 'assignmentType',
   startDate: 'startDate',
   endDate: 'endDate',
@@ -712,6 +714,9 @@ export const LeaveRequestScalarFieldEnum = {
   finalDecisionComment: 'finalDecisionComment',
   pipelineSnapshot: 'pipelineSnapshot',
   vacationSliceQuantity: 'vacationSliceQuantity',
+  physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
+  physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
+  physicalDocumentNote: 'physicalDocumentNote',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

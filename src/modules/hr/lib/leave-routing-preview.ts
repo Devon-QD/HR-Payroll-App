@@ -34,6 +34,15 @@ export type LeaveRoutingCategoryPreview = {
   issue: string | null;
 };
 
+export type LeaveRoutingHolderSupervisor = {
+  employeeId: string;
+  employeeName: string;
+  isActing: boolean;
+  usedAssignmentReportingOverride: boolean;
+  supervisorLabel: string;
+  ok: boolean;
+};
+
 export type LeaveRoutingPreview = {
   /** Position or employee the preview was resolved for (UI staleness checks). */
   subjectKey: string;
@@ -42,6 +51,8 @@ export type LeaveRoutingPreview = {
   profileName: string | null;
   appliesLabel: string;
   categories: LeaveRoutingCategoryPreview[];
+  /** When previewing a multi-holder seat: effective supervisor per employee. */
+  holderSupervisors?: LeaveRoutingHolderSupervisor[];
 };
 
 export function formatLeaveRoutingActor(input: {
@@ -113,6 +124,7 @@ export function buildLeaveRoutingPreview(input: {
   profileName: string | null;
   appliesLabel: string;
   categories: LeaveRoutingCategoryPreview[];
+  holderSupervisors?: LeaveRoutingHolderSupervisor[];
 }): LeaveRoutingPreview {
   return {
     subjectKey: input.subjectKey,
@@ -121,5 +133,6 @@ export function buildLeaveRoutingPreview(input: {
     profileName: input.profileName,
     appliesLabel: input.appliesLabel,
     categories: input.categories,
+    holderSupervisors: input.holderSupervisors,
   };
 }

@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import {
+  seatHoldersByLiveContract,
+  type ChartContractSeatMismatch,
+} from "@/src/modules/hr/lib/organization-chart-contract-seating";
+import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type OrganizationChartPosition = {
   id: string;
@@ -24,6 +29,40 @@ export type OrganizationChartPosition = {
     isActing: boolean;
     assignmentType: string;
     startDate: string;
+    /** Per-assignment reports-to override; null = use position default. */
+    reportsToPositionId: string | null;
+    /**
+     * Live-contract title for this person when it differs from the seat node
+     * title (rare — seating normally places them under the contract position).
+     */
+    effectivePositionTitle?: string | null;
+    /** Assignment seat disagrees with live contract position. */
+    contractSeatMismatch?: boolean;
+    /**
+     * When this person is chart-attached under a manager via override, the
+     * real seat position (for selection / actions).
+     */
+    seatPositionId?: string | null;
+    seatPositionTitle?: string | null;
+  }[];
+  /**
+   * People who report here via assignment override (display under this
+   * manager). Filled by applyAssignmentOverrideChartPlacement for chart view.
+   */
+  overrideReports: {
+    assignmentId: string;
+    employeeId: string;
+    employeeNumber: string;
+    employeeName: string;
+    preferredName: string | null;
+    isActing: boolean;
+    assignmentType: string;
+    startDate: string;
+    reportsToPositionId: string | null;
+    effectivePositionTitle?: string | null;
+    contractSeatMismatch?: boolean;
+    seatPositionId?: string | null;
+    seatPositionTitle?: string | null;
   }[];
   directReports: OrganizationChartPosition[];
 };
@@ -35,6 +74,8 @@ export type OrganizationChartData = {
   };
   rootPositions: OrganizationChartPosition[];
   unassignedPositions: OrganizationChartPosition[];
+  /** Employees whose live contract position disagrees with current assignment. */
+  contractSeatMismatches: ChartContractSeatMismatch[];
   totals: {
     departments: number;
     positions: number;
@@ -102,9 +143,11 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
                 ],
                 select: {
                   id: true,
+                  positionId: true,
                   assignmentType: true,
                   isActing: true,
                   startDate: true,
+                  reportsToPositionId: true,
                   employee: {
                     select: {
                       id: true,
@@ -127,6 +170,77 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
     return null;
   }
 
+  const assignmentSources = organization.departments.flatMap((department) =>
+    department.positions.flatMap((position) =>
+      position.assignments.map((assignment) => ({
+        assignmentId: assignment.id,
+        assignmentPositionId: assignment.positionId ?? position.id,
+        employeeId: assignment.employee.id,
+        employeeNumber: assignment.employee.employeeNumber,
+        employeeName: `${assignment.employee.firstName} ${assignment.employee.lastName}`,
+        preferredName: assignment.employee.preferredName,
+        isActing: assignment.isActing,
+        assignmentType: assignment.assignmentType,
+        startDate: assignment.startDate.toISOString().slice(0, 10),
+        reportsToPositionId: assignment.reportsToPositionId,
+      })),
+    ),
+  );
+
+  const employeeIds = [...new Set(assignmentSources.map((row) => row.employeeId))];
+
+  const liveContracts =
+    employeeIds.length === 0
+      ? []
+      : await prisma.employmentContract.findMany({
+          where: {
+            employeeId: { in: employeeIds },
+            ...liveEmploymentContractWhere,
+          },
+          select: {
+            employeeId: true,
+            positionId: true,
+            jobTitle: true,
+            position: {
+              select: {
+                title: true,
+              },
+            },
+            jobDescription: {
+              select: {
+                title: true,
+              },
+            },
+          },
+        });
+
+  const contractsByEmployeeId = new Map(
+    liveContracts.map((contract) => [
+      contract.employeeId,
+      {
+        employeeId: contract.employeeId,
+        positionId: contract.positionId,
+        jobTitle: contract.jobTitle,
+        jobDescriptionTitle: contract.jobDescription?.title ?? null,
+        positionTitle: contract.position?.title ?? null,
+      },
+    ]),
+  );
+
+  const positionTitleById = new Map(
+    organization.departments.flatMap((department) =>
+      department.positions.map(
+        (position) => [position.id, position.title] as const,
+      ),
+    ),
+  );
+
+  const { holdersByPositionId, mismatches } = seatHoldersByLiveContract({
+    assignments: assignmentSources,
+    contractsByEmployeeId,
+    positionTitleById,
+  });
+
   const flatPositions: FlatPosition[] = organization.departments.flatMap(
     (department) =>
       department.positions.map((position) => ({
@@ -141,16 +255,20 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
           position.chartGroup === "GOVERNANCE" ? ("GOVERNANCE" as const) : null,
         isActive: position.isActive,
         updatedAt: position.updatedAt.toISOString(),
-        holders: position.assignments.map((assignment) => ({
-          assignmentId: assignment.id,
-          employeeId: assignment.employee.id,
-          employeeNumber: assignment.employee.employeeNumber,
-          employeeName: `${assignment.employee.firstName} ${assignment.employee.lastName}`,
-          preferredName: assignment.employee.preferredName,
-          isActing: assignment.isActing,
-          assignmentType: assignment.assignmentType,
-          startDate: assignment.startDate.toISOString().slice(0, 10),
+        holders: (holdersByPositionId.get(position.id) ?? []).map((holder) => ({
+          assignmentId: holder.assignmentId,
+          employeeId: holder.employeeId,
+          employeeNumber: holder.employeeNumber,
+          employeeName: holder.employeeName,
+          preferredName: holder.preferredName,
+          isActing: holder.isActing,
+          assignmentType: holder.assignmentType,
+          startDate: holder.startDate,
+          reportsToPositionId: holder.reportsToPositionId,
+          effectivePositionTitle: holder.effectivePositionTitle,
+          contractSeatMismatch: holder.contractSeatMismatch,
         })),
+        overrideReports: [],
         directReports: [],
       })),
   );
@@ -200,6 +318,7 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
     },
     rootPositions,
     unassignedPositions,
+    contractSeatMismatches: mismatches,
     totals: {
       departments: organization.departments.length,
       positions: flatPositions.length,

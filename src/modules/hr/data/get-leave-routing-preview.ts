@@ -3,6 +3,10 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { getLeaveCategoryPipelines } from "@/src/modules/hr/data/get-leave-category-pipeline";
 import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import {
+  describeSupervisorResolutionIssue,
+  resolveEmployeeSupervisor,
+} from "@/src/modules/hr/data/resolve-employee-supervisor";
+import {
   LEAVE_CATEGORY_PIPELINE_KEYS,
   type LeaveCategoryPipelineKey,
 } from "@/src/modules/hr/lib/leave-category-pipeline";
@@ -10,6 +14,7 @@ import {
   buildLeaveRoutingCategoryPreview,
   buildLeaveRoutingPreview,
   formatLeaveRoutingActor,
+  type LeaveRoutingHolderSupervisor,
   type LeaveRoutingPreview,
   type LeaveRoutingPreviewStep,
 } from "@/src/modules/hr/lib/leave-routing-preview";
@@ -347,6 +352,82 @@ export async function getLeaveRoutingPreviewForEmployee(
   });
 }
 
+async function loadHolderSupervisorSummaries(
+  positionId: string,
+  organizationId: string,
+): Promise<LeaveRoutingHolderSupervisor[]> {
+  const position = await prisma.position.findFirst({
+    where: {
+      id: positionId,
+      department: { organizationId },
+    },
+    select: {
+      assignments: {
+        where: { isCurrent: true },
+        orderBy: [{ isActing: "desc" }, { startDate: "asc" }],
+        select: {
+          isActing: true,
+          employee: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              preferredName: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!position || position.assignments.length === 0) {
+    return [];
+  }
+
+  const summaries: LeaveRoutingHolderSupervisor[] = [];
+
+  for (const assignment of position.assignments) {
+    const employee = assignment.employee;
+    const employeeName =
+      employee.preferredName?.trim() ||
+      `${employee.firstName} ${employee.lastName}`;
+    const supervisor = await resolveEmployeeSupervisor(employee.id);
+
+    if (!supervisor || supervisor.resolutionIssue) {
+      summaries.push({
+        employeeId: employee.id,
+        employeeName,
+        isActing: assignment.isActing,
+        usedAssignmentReportingOverride:
+          supervisor?.usedAssignmentReportingOverride ?? false,
+        supervisorLabel: describeSupervisorResolutionIssue(supervisor),
+        ok: false,
+      });
+      continue;
+    }
+
+    const supervisorPerson =
+      supervisor.supervisorEmployeeName ??
+      supervisor.supervisorUserName ??
+      "Unresolved";
+    const overrideNote = supervisor.usedAssignmentReportingOverride
+      ? " (assignment override)"
+      : "";
+
+    summaries.push({
+      employeeId: employee.id,
+      employeeName,
+      isActing: assignment.isActing,
+      usedAssignmentReportingOverride:
+        supervisor.usedAssignmentReportingOverride,
+      supervisorLabel: `${supervisorPerson} · ${supervisor.supervisorPositionTitle}${overrideNote}`,
+      ok: Boolean(supervisor.supervisorUserId),
+    });
+  }
+
+  return summaries;
+}
+
 export async function getLeaveRoutingPreviewForPosition(
   positionId: string,
 ): Promise<LeaveRoutingPreview | null> {
@@ -376,13 +457,16 @@ export async function getLeaveRoutingPreviewForPosition(
     orgPipelines: context.orgPipelines,
   });
 
-  const categories = await buildCategoriesForSubject({
-    organizationId,
-    employeeId: context.employeeId,
-    employeeProfile: context.employeeProfile,
-    positionDefault: context.positionDefault,
-    orgPipelines: context.orgPipelines,
-  });
+  const [categories, holderSupervisors] = await Promise.all([
+    buildCategoriesForSubject({
+      organizationId,
+      employeeId: context.employeeId,
+      employeeProfile: context.employeeProfile,
+      positionDefault: context.positionDefault,
+      orgPipelines: context.orgPipelines,
+    }),
+    loadHolderSupervisorSummaries(positionId, organizationId),
+  ]);
 
   return buildLeaveRoutingPreview({
     subjectKey: `position:${positionId}`,
@@ -393,6 +477,8 @@ export async function getLeaveRoutingPreviewForPosition(
       profileName: vacationResolution.profileName,
     }),
     categories,
+    holderSupervisors:
+      holderSupervisors.length > 0 ? holderSupervisors : undefined,
   });
 }
 

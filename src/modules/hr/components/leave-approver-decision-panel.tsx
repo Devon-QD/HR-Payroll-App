@@ -39,6 +39,17 @@ export function LeaveApproverDecisionPanel({
   balance: LeaveApproverBalanceContext | null;
 }) {
   const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
+  const docsLine = request.documentRequired
+    ? request.documentSatisfied
+      ? [
+          "Docs satisfied",
+          request.hasDigitalAttachment ? "uploaded" : null,
+          request.physicalDocumentReceived ? "physical received" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "Supporting documentation still outstanding"
+    : null;
 
   return (
     <PageSection
@@ -59,6 +70,19 @@ export function LeaveApproverDecisionPanel({
           Open Who’s Out
         </Link>
       </div>
+
+      {docsLine ? (
+        <p
+          className={cn(
+            "text-xs",
+            request.documentRequired && !request.documentSatisfied
+              ? "font-medium text-foreground"
+              : "text-muted-foreground",
+          )}
+        >
+          {docsLine}
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>

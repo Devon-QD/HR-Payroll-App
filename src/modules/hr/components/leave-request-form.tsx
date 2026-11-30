@@ -38,6 +38,7 @@ import {
   buildChargeableLeaveDays,
   countWorkingDaysInclusive,
 } from "@/src/modules/hr/lib/leave-day-math";
+import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import {
   applyPersonalLeaveSliceToRemainings,
   availablePersonalLeave,
@@ -131,6 +132,9 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
   const [employeeComment, setEmployeeComment] = useState("");
+  const [physicalDocumentReceived, setPhysicalDocumentReceived] =
+    useState(false);
+  const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
   const [historicalRecord, setHistoricalRecord] = useState(false);
   const [overlapHints, setOverlapHints] = useState<
     Awaited<ReturnType<typeof fetchLeaveOverlapHints>>
@@ -265,10 +269,18 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
 
   const documentRequired = Boolean(
     !historicalRecord &&
-      selectedBalance?.requiresDocument &&
-      (selectedBalance.documentRequiredAfter == null ||
-        workingDays >= Number(selectedBalance.documentRequiredAfter)),
+      selectedBalance &&
+      isLeaveDocumentRequired({
+        requiresDocument: selectedBalance.requiresDocument,
+        documentRequiredAfter: selectedBalance.documentRequiredAfter,
+        requestedQuantity: workingDays,
+      }),
   );
+
+  const documentThresholdLabel =
+    selectedBalance?.documentRequiredAfter != null
+      ? Number(selectedBalance.documentRequiredAfter)
+      : null;
 
   const sandwichCallout = useMemo(() => {
     if (!isSick || !startDate || !endDate || endDate < startDate) {
@@ -870,7 +882,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
               </section>
             ) : null}
 
-            {/* Keep file input mounted so the chosen file survives later steps. */}
+            {/* Keep file input + physical attestation mounted across later steps. */}
             <div className={cn(step === "support" ? "space-y-4" : "sr-only")}>
               {step === "support" ? (
                 <h2 className="text-sm font-semibold tracking-wide uppercase">
@@ -878,11 +890,36 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 </h2>
               ) : null}
               <div className="grid gap-5">
+                {step === "support" && documentRequired ? (
+                  <div className="border border-border px-3 py-2.5 text-sm">
+                    <p className="font-medium">Supporting documentation required</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Sick leave of more than{" "}
+                      {documentThresholdLabel ?? 2} calculated working day
+                      {(documentThresholdLabel ?? 2) === 1 ? "" : "s"} requires
+                      proof. This request is{" "}
+                      <span className="font-medium text-foreground tabular-nums">
+                        {formatQuantity(workingDays)}
+                      </span>{" "}
+                      day{workingDays === 1 ? "" : "s"}
+                      {sandwichCallout
+                        ? " (includes sandwich weekend days)"
+                        : ""}
+                      . Upload a file, or confirm that a physical document has
+                      been presented.
+                    </p>
+                  </div>
+                ) : null}
+
                 <div>
                   {step === "support" ? (
                     <label htmlFor="attachment" className="text-sm font-medium">
                       Supporting document
-                      {documentRequired ? " (required)" : " (optional)"}
+                      {documentRequired
+                        ? physicalDocumentReceived
+                          ? " (optional if physical received)"
+                          : " (required — or mark physical below)"
+                        : " (optional)"}
                     </label>
                   ) : null}
                   <Input
@@ -891,7 +928,11 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                     type="file"
                     accept=".pdf,.doc,.docx,image/*"
                     className="mt-2"
-                    required={documentRequired && step === "support"}
+                    required={
+                      documentRequired &&
+                      !physicalDocumentReceived &&
+                      step === "support"
+                    }
                   />
                   {step === "support" ? (
                     <>
@@ -907,8 +948,61 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                   ) : null}
                 </div>
 
+                <input
+                  type="hidden"
+                  name="physicalDocumentReceived"
+                  value={physicalDocumentReceived ? "true" : "false"}
+                />
+                <input
+                  type="hidden"
+                  name="physicalDocumentNote"
+                  value={physicalDocumentNote}
+                />
+
                 {step === "support" ? (
                   <>
+                    <label className="flex items-start gap-3 border border-border p-3">
+                      <input
+                        type="checkbox"
+                        checked={physicalDocumentReceived}
+                        onChange={(event) =>
+                          setPhysicalDocumentReceived(event.target.checked)
+                        }
+                        className="mt-0.5 size-4"
+                      />
+                      <span>
+                        <span className="block text-sm font-medium">
+                          Physical supporting document received
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          Use when a paper or original document has been
+                          presented instead of (or in addition to) a digital
+                          upload. HR can also record this later on the request.
+                        </span>
+                      </span>
+                    </label>
+
+                    {physicalDocumentReceived ? (
+                      <div>
+                        <label
+                          htmlFor="physicalDocumentNoteVisible"
+                          className="text-sm font-medium"
+                        >
+                          Physical document note (optional)
+                        </label>
+                        <Textarea
+                          id="physicalDocumentNoteVisible"
+                          rows={2}
+                          className="mt-2"
+                          value={physicalDocumentNote}
+                          onChange={(event) =>
+                            setPhysicalDocumentNote(event.target.value)
+                          }
+                          placeholder="e.g. Medical certificate presented to HR desk"
+                        />
+                      </div>
+                    ) : null}
+
                     <div>
                       <label htmlFor="reason" className="text-sm font-medium">
                         Reason
@@ -1120,6 +1214,20 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                       </dd>
                     </div>
                   )}
+                  {selectedBalance?.requiresDocument ? (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">
+                        Supporting documentation
+                      </dt>
+                      <dd className="mt-1 font-medium">
+                        {documentRequired
+                          ? physicalDocumentReceived
+                            ? "Required — physical document marked received"
+                            : "Required — upload a file on the Supporting info step (or mark physical received)"
+                          : `Not required (≤ ${documentThresholdLabel ?? 2} calculated days)`}
+                      </dd>
+                    </div>
+                  ) : null}
                 </dl>
                 {/* Keep named fields present on final submit */}
                 <input type="hidden" name="startDate" value={startDate} />

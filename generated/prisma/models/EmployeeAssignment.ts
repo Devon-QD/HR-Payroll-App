@@ -30,6 +30,7 @@ export type EmployeeAssignmentMinAggregateOutputType = {
   departmentId: string | null
   positionId: string | null
   jobDescriptionId: string | null
+  reportsToPositionId: string | null
   assignmentType: $Enums.EmployeeAssignmentType | null
   startDate: Date | null
   endDate: Date | null
@@ -48,6 +49,7 @@ export type EmployeeAssignmentMaxAggregateOutputType = {
   departmentId: string | null
   positionId: string | null
   jobDescriptionId: string | null
+  reportsToPositionId: string | null
   assignmentType: $Enums.EmployeeAssignmentType | null
   startDate: Date | null
   endDate: Date | null
@@ -66,6 +68,7 @@ export type EmployeeAssignmentCountAggregateOutputType = {
   departmentId: number
   positionId: number
   jobDescriptionId: number
+  reportsToPositionId: number
   assignmentType: number
   startDate: number
   endDate: number
@@ -86,6 +89,7 @@ export type EmployeeAssignmentMinAggregateInputType = {
   departmentId?: true
   positionId?: true
   jobDescriptionId?: true
+  reportsToPositionId?: true
   assignmentType?: true
   startDate?: true
   endDate?: true
@@ -104,6 +108,7 @@ export type EmployeeAssignmentMaxAggregateInputType = {
   departmentId?: true
   positionId?: true
   jobDescriptionId?: true
+  reportsToPositionId?: true
   assignmentType?: true
   startDate?: true
   endDate?: true
@@ -122,6 +127,7 @@ export type EmployeeAssignmentCountAggregateInputType = {
   departmentId?: true
   positionId?: true
   jobDescriptionId?: true
+  reportsToPositionId?: true
   assignmentType?: true
   startDate?: true
   endDate?: true
@@ -213,6 +219,7 @@ export type EmployeeAssignmentGroupByOutputType = {
   departmentId: string
   positionId: string | null
   jobDescriptionId: string | null
+  reportsToPositionId: string | null
   assignmentType: $Enums.EmployeeAssignmentType
   startDate: Date
   endDate: Date | null
@@ -252,6 +259,7 @@ export type EmployeeAssignmentWhereInput = {
   departmentId?: Prisma.StringFilter<"EmployeeAssignment"> | string
   positionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   jobDescriptionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
+  reportsToPositionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFilter<"EmployeeAssignment"> | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFilter<"EmployeeAssignment"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
@@ -265,6 +273,7 @@ export type EmployeeAssignmentWhereInput = {
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  reportsToPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   jobDescription?: Prisma.XOR<Prisma.PositionJobDescriptionNullableScalarRelationFilter, Prisma.PositionJobDescriptionWhereInput> | null
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
 }
@@ -275,6 +284,7 @@ export type EmployeeAssignmentOrderByWithRelationInput = {
   departmentId?: Prisma.SortOrder
   positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   jobDescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reportsToPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignmentType?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -288,6 +298,7 @@ export type EmployeeAssignmentOrderByWithRelationInput = {
   employee?: Prisma.EmployeeOrderByWithRelationInput
   department?: Prisma.DepartmentOrderByWithRelationInput
   position?: Prisma.PositionOrderByWithRelationInput
+  reportsToPosition?: Prisma.PositionOrderByWithRelationInput
   jobDescription?: Prisma.PositionJobDescriptionOrderByWithRelationInput
   appraisals?: Prisma.PerformanceAppraisalOrderByRelationAggregateInput
 }
@@ -301,6 +312,7 @@ export type EmployeeAssignmentWhereUniqueInput = Prisma.AtLeast<{
   departmentId?: Prisma.StringFilter<"EmployeeAssignment"> | string
   positionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   jobDescriptionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
+  reportsToPositionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFilter<"EmployeeAssignment"> | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFilter<"EmployeeAssignment"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
@@ -314,6 +326,7 @@ export type EmployeeAssignmentWhereUniqueInput = Prisma.AtLeast<{
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  reportsToPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   jobDescription?: Prisma.XOR<Prisma.PositionJobDescriptionNullableScalarRelationFilter, Prisma.PositionJobDescriptionWhereInput> | null
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
 }, "id">
@@ -324,6 +337,7 @@ export type EmployeeAssignmentOrderByWithAggregationInput = {
   departmentId?: Prisma.SortOrder
   positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   jobDescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reportsToPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignmentType?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -348,6 +362,7 @@ export type EmployeeAssignmentScalarWhereWithAggregatesInput = {
   departmentId?: Prisma.StringWithAggregatesFilter<"EmployeeAssignment"> | string
   positionId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
   jobDescriptionId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
+  reportsToPositionId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeWithAggregatesFilter<"EmployeeAssignment"> | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeWithAggregatesFilter<"EmployeeAssignment"> | Date | string
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeAssignment"> | Date | string | null
@@ -375,6 +390,7 @@ export type EmployeeAssignmentCreateInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
   department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
   position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
 }
@@ -385,6 +401,7 @@ export type EmployeeAssignmentUncheckedCreateInput = {
   departmentId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -413,6 +430,7 @@ export type EmployeeAssignmentUpdateInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
   department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
   position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
 }
@@ -423,6 +441,7 @@ export type EmployeeAssignmentUncheckedUpdateInput = {
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442,6 +461,7 @@ export type EmployeeAssignmentCreateManyInput = {
   departmentId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -474,6 +494,7 @@ export type EmployeeAssignmentUncheckedUpdateManyInput = {
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -502,6 +523,7 @@ export type EmployeeAssignmentCountOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   jobDescriptionId?: Prisma.SortOrder
+  reportsToPositionId?: Prisma.SortOrder
   assignmentType?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -520,6 +542,7 @@ export type EmployeeAssignmentMaxOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   jobDescriptionId?: Prisma.SortOrder
+  reportsToPositionId?: Prisma.SortOrder
   assignmentType?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -538,6 +561,7 @@ export type EmployeeAssignmentMinOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   jobDescriptionId?: Prisma.SortOrder
+  reportsToPositionId?: Prisma.SortOrder
   assignmentType?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
@@ -604,10 +628,24 @@ export type EmployeeAssignmentCreateNestedManyWithoutPositionInput = {
   connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
 }
 
+export type EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput> | Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput[]
+  connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput[]
+  createMany?: Prisma.EmployeeAssignmentCreateManyReportsToPositionInputEnvelope
+  connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+}
+
 export type EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput = {
   create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutPositionInput> | Prisma.EmployeeAssignmentCreateWithoutPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutPositionInput[]
   connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutPositionInput[]
   createMany?: Prisma.EmployeeAssignmentCreateManyPositionInputEnvelope
+  connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+}
+
+export type EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput> | Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput[]
+  connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput[]
+  createMany?: Prisma.EmployeeAssignmentCreateManyReportsToPositionInputEnvelope
   connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
 }
 
@@ -625,6 +663,20 @@ export type EmployeeAssignmentUpdateManyWithoutPositionNestedInput = {
   deleteMany?: Prisma.EmployeeAssignmentScalarWhereInput | Prisma.EmployeeAssignmentScalarWhereInput[]
 }
 
+export type EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput> | Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput[]
+  connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput[]
+  upsert?: Prisma.EmployeeAssignmentUpsertWithWhereUniqueWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpsertWithWhereUniqueWithoutReportsToPositionInput[]
+  createMany?: Prisma.EmployeeAssignmentCreateManyReportsToPositionInputEnvelope
+  set?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  update?: Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutReportsToPositionInput[]
+  updateMany?: Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutReportsToPositionInput[]
+  deleteMany?: Prisma.EmployeeAssignmentScalarWhereInput | Prisma.EmployeeAssignmentScalarWhereInput[]
+}
+
 export type EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput = {
   create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutPositionInput> | Prisma.EmployeeAssignmentCreateWithoutPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutPositionInput[]
   connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutPositionInput[]
@@ -636,6 +688,20 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput = {
   connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
   update?: Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutPositionInput | Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutPositionInput[]
   updateMany?: Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutPositionInput | Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutPositionInput[]
+  deleteMany?: Prisma.EmployeeAssignmentScalarWhereInput | Prisma.EmployeeAssignmentScalarWhereInput[]
+}
+
+export type EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput> | Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput[] | Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput[]
+  connectOrCreate?: Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput | Prisma.EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput[]
+  upsert?: Prisma.EmployeeAssignmentUpsertWithWhereUniqueWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpsertWithWhereUniqueWithoutReportsToPositionInput[]
+  createMany?: Prisma.EmployeeAssignmentCreateManyReportsToPositionInputEnvelope
+  set?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  delete?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  connect?: Prisma.EmployeeAssignmentWhereUniqueInput | Prisma.EmployeeAssignmentWhereUniqueInput[]
+  update?: Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpdateWithWhereUniqueWithoutReportsToPositionInput[]
+  updateMany?: Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutReportsToPositionInput | Prisma.EmployeeAssignmentUpdateManyWithWhereWithoutReportsToPositionInput[]
   deleteMany?: Prisma.EmployeeAssignmentScalarWhereInput | Prisma.EmployeeAssignmentScalarWhereInput[]
 }
 
@@ -757,6 +823,7 @@ export type EmployeeAssignmentCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
   position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
 }
@@ -766,6 +833,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutDepartmentInput = {
   employeeId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -814,6 +882,7 @@ export type EmployeeAssignmentScalarWhereInput = {
   departmentId?: Prisma.StringFilter<"EmployeeAssignment"> | string
   positionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   jobDescriptionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
+  reportsToPositionId?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFilter<"EmployeeAssignment"> | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFilter<"EmployeeAssignment"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
@@ -840,6 +909,7 @@ export type EmployeeAssignmentCreateWithoutPositionInput = {
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
   department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
 }
@@ -849,6 +919,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutPositionInput = {
   employeeId: string
   departmentId: string
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -872,6 +943,54 @@ export type EmployeeAssignmentCreateManyPositionInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type EmployeeAssignmentCreateWithoutReportsToPositionInput = {
+  id?: string
+  assignmentType?: $Enums.EmployeeAssignmentType
+  startDate: Date | string
+  endDate?: Date | string | null
+  isCurrent?: boolean
+  isActing?: boolean
+  referenceNumber?: string | null
+  reason?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
+  department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
+  position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
+}
+
+export type EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput = {
+  id?: string
+  employeeId: string
+  departmentId: string
+  positionId?: string | null
+  jobDescriptionId?: string | null
+  assignmentType?: $Enums.EmployeeAssignmentType
+  startDate: Date | string
+  endDate?: Date | string | null
+  isCurrent?: boolean
+  isActing?: boolean
+  referenceNumber?: string | null
+  reason?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutAssignmentInput
+}
+
+export type EmployeeAssignmentCreateOrConnectWithoutReportsToPositionInput = {
+  where: Prisma.EmployeeAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput>
+}
+
+export type EmployeeAssignmentCreateManyReportsToPositionInputEnvelope = {
+  data: Prisma.EmployeeAssignmentCreateManyReportsToPositionInput | Prisma.EmployeeAssignmentCreateManyReportsToPositionInput[]
+  skipDuplicates?: boolean
+}
+
 export type EmployeeAssignmentUpsertWithWhereUniqueWithoutPositionInput = {
   where: Prisma.EmployeeAssignmentWhereUniqueInput
   update: Prisma.XOR<Prisma.EmployeeAssignmentUpdateWithoutPositionInput, Prisma.EmployeeAssignmentUncheckedUpdateWithoutPositionInput>
@@ -888,6 +1007,22 @@ export type EmployeeAssignmentUpdateManyWithWhereWithoutPositionInput = {
   data: Prisma.XOR<Prisma.EmployeeAssignmentUpdateManyMutationInput, Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionInput>
 }
 
+export type EmployeeAssignmentUpsertWithWhereUniqueWithoutReportsToPositionInput = {
+  where: Prisma.EmployeeAssignmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeAssignmentUpdateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedUpdateWithoutReportsToPositionInput>
+  create: Prisma.XOR<Prisma.EmployeeAssignmentCreateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput>
+}
+
+export type EmployeeAssignmentUpdateWithWhereUniqueWithoutReportsToPositionInput = {
+  where: Prisma.EmployeeAssignmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeAssignmentUpdateWithoutReportsToPositionInput, Prisma.EmployeeAssignmentUncheckedUpdateWithoutReportsToPositionInput>
+}
+
+export type EmployeeAssignmentUpdateManyWithWhereWithoutReportsToPositionInput = {
+  where: Prisma.EmployeeAssignmentScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeAssignmentUpdateManyMutationInput, Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionInput>
+}
+
 export type EmployeeAssignmentCreateWithoutEmployeeInput = {
   id?: string
   assignmentType?: $Enums.EmployeeAssignmentType
@@ -902,6 +1037,7 @@ export type EmployeeAssignmentCreateWithoutEmployeeInput = {
   updatedAt?: Date | string
   department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
   position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
 }
@@ -911,6 +1047,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutEmployeeInput = {
   departmentId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -965,6 +1102,7 @@ export type EmployeeAssignmentCreateWithoutJobDescriptionInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
   department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
   position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutAssignmentInput
 }
 
@@ -973,6 +1111,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutJobDescriptionInput = {
   employeeId: string
   departmentId: string
   positionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -1027,6 +1166,7 @@ export type EmployeeAssignmentCreateWithoutAppraisalsInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutAssignmentsInput
   department: Prisma.DepartmentCreateNestedOneWithoutEmployeeAssignmentsInput
   position?: Prisma.PositionCreateNestedOneWithoutAssignmentsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutAssignmentReportingOverridesInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAssignmentsInput
 }
 
@@ -1036,6 +1176,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutAppraisalsInput = {
   departmentId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -1079,6 +1220,7 @@ export type EmployeeAssignmentUpdateWithoutAppraisalsInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
   department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
   position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
 }
 
@@ -1088,6 +1230,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutAppraisalsInput = {
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1105,6 +1248,7 @@ export type EmployeeAssignmentCreateManyDepartmentInput = {
   employeeId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -1131,6 +1275,7 @@ export type EmployeeAssignmentUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
   position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
 }
@@ -1140,6 +1285,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutDepartmentInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1158,6 +1304,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1174,6 +1321,25 @@ export type EmployeeAssignmentCreateManyPositionInput = {
   id?: string
   employeeId: string
   departmentId: string
+  jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
+  assignmentType?: $Enums.EmployeeAssignmentType
+  startDate: Date | string
+  endDate?: Date | string | null
+  isCurrent?: boolean
+  isActing?: boolean
+  referenceNumber?: string | null
+  reason?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeAssignmentCreateManyReportsToPositionInput = {
+  id?: string
+  employeeId: string
+  departmentId: string
+  positionId?: string | null
   jobDescriptionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
@@ -1201,6 +1367,7 @@ export type EmployeeAssignmentUpdateWithoutPositionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
   department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
 }
@@ -1210,6 +1377,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutPositionInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1228,6 +1396,63 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutPositionInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeAssignmentUpdateWithoutReportsToPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
+  position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
+}
+
+export type EmployeeAssignmentUncheckedUpdateWithoutReportsToPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutAssignmentNestedInput
+}
+
+export type EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1245,6 +1470,7 @@ export type EmployeeAssignmentCreateManyEmployeeInput = {
   departmentId: string
   positionId?: string | null
   jobDescriptionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -1271,6 +1497,7 @@ export type EmployeeAssignmentUpdateWithoutEmployeeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
   position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAssignmentsNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
 }
@@ -1280,6 +1507,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutEmployeeInput = {
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1298,6 +1526,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeInput = {
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1315,6 +1544,7 @@ export type EmployeeAssignmentCreateManyJobDescriptionInput = {
   employeeId: string
   departmentId: string
   positionId?: string | null
+  reportsToPositionId?: string | null
   assignmentType?: $Enums.EmployeeAssignmentType
   startDate: Date | string
   endDate?: Date | string | null
@@ -1342,6 +1572,7 @@ export type EmployeeAssignmentUpdateWithoutJobDescriptionInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAssignmentsNestedInput
   department?: Prisma.DepartmentUpdateOneRequiredWithoutEmployeeAssignmentsNestedInput
   position?: Prisma.PositionUpdateOneWithoutAssignmentsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutAssignmentReportingOverridesNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutAssignmentNestedInput
 }
 
@@ -1350,6 +1581,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutJobDescriptionInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1368,6 +1600,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionInput = {
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignmentType?: Prisma.EnumEmployeeAssignmentTypeFieldUpdateOperationsInput | $Enums.EmployeeAssignmentType
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1417,6 +1650,7 @@ export type EmployeeAssignmentSelect<ExtArgs extends runtime.Types.Extensions.In
   departmentId?: boolean
   positionId?: boolean
   jobDescriptionId?: boolean
+  reportsToPositionId?: boolean
   assignmentType?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1430,6 +1664,7 @@ export type EmployeeAssignmentSelect<ExtArgs extends runtime.Types.Extensions.In
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
   appraisals?: boolean | Prisma.EmployeeAssignment$appraisalsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeAssignmentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1441,6 +1676,7 @@ export type EmployeeAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.
   departmentId?: boolean
   positionId?: boolean
   jobDescriptionId?: boolean
+  reportsToPositionId?: boolean
   assignmentType?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1454,6 +1690,7 @@ export type EmployeeAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
 }, ExtArgs["result"]["employeeAssignment"]>
 
@@ -1463,6 +1700,7 @@ export type EmployeeAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.
   departmentId?: boolean
   positionId?: boolean
   jobDescriptionId?: boolean
+  reportsToPositionId?: boolean
   assignmentType?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1476,6 +1714,7 @@ export type EmployeeAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
 }, ExtArgs["result"]["employeeAssignment"]>
 
@@ -1485,6 +1724,7 @@ export type EmployeeAssignmentSelectScalar = {
   departmentId?: boolean
   positionId?: boolean
   jobDescriptionId?: boolean
+  reportsToPositionId?: boolean
   assignmentType?: boolean
   startDate?: boolean
   endDate?: boolean
@@ -1497,11 +1737,12 @@ export type EmployeeAssignmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "departmentId" | "positionId" | "jobDescriptionId" | "assignmentType" | "startDate" | "endDate" | "isCurrent" | "isActing" | "referenceNumber" | "reason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeAssignment"]>
+export type EmployeeAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "departmentId" | "positionId" | "jobDescriptionId" | "reportsToPositionId" | "assignmentType" | "startDate" | "endDate" | "isCurrent" | "isActing" | "referenceNumber" | "reason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeAssignment"]>
 export type EmployeeAssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
   appraisals?: boolean | Prisma.EmployeeAssignment$appraisalsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeAssignmentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1510,12 +1751,14 @@ export type EmployeeAssignmentIncludeCreateManyAndReturn<ExtArgs extends runtime
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
 }
 export type EmployeeAssignmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   position?: boolean | Prisma.EmployeeAssignment$positionArgs<ExtArgs>
+  reportsToPosition?: boolean | Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>
   jobDescription?: boolean | Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>
 }
 
@@ -1525,6 +1768,7 @@ export type $EmployeeAssignmentPayload<ExtArgs extends runtime.Types.Extensions.
     employee: Prisma.$EmployeePayload<ExtArgs>
     department: Prisma.$DepartmentPayload<ExtArgs>
     position: Prisma.$PositionPayload<ExtArgs> | null
+    reportsToPosition: Prisma.$PositionPayload<ExtArgs> | null
     jobDescription: Prisma.$PositionJobDescriptionPayload<ExtArgs> | null
     appraisals: Prisma.$PerformanceAppraisalPayload<ExtArgs>[]
   }
@@ -1534,6 +1778,11 @@ export type $EmployeeAssignmentPayload<ExtArgs extends runtime.Types.Extensions.
     departmentId: string
     positionId: string | null
     jobDescriptionId: string | null
+    /**
+     * When set, leave/supervisor resolution starts here instead of Position.reportsToPositionId.
+     * Null = use the position’s default reporting line (same seat, different supervisors).
+     */
+    reportsToPositionId: string | null
     assignmentType: $Enums.EmployeeAssignmentType
     startDate: Date
     endDate: Date | null
@@ -1945,6 +2194,7 @@ export interface Prisma__EmployeeAssignmentClient<T, Null = never, ExtArgs exten
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   department<T extends Prisma.DepartmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DepartmentDefaultArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   position<T extends Prisma.EmployeeAssignment$positionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAssignment$positionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reportsToPosition<T extends Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAssignment$reportsToPositionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   jobDescription<T extends Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAssignment$jobDescriptionArgs<ExtArgs>>): Prisma.Prisma__PositionJobDescriptionClient<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   appraisals<T extends Prisma.EmployeeAssignment$appraisalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeAssignment$appraisalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PerformanceAppraisalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1981,6 +2231,7 @@ export interface EmployeeAssignmentFieldRefs {
   readonly departmentId: Prisma.FieldRef<"EmployeeAssignment", 'String'>
   readonly positionId: Prisma.FieldRef<"EmployeeAssignment", 'String'>
   readonly jobDescriptionId: Prisma.FieldRef<"EmployeeAssignment", 'String'>
+  readonly reportsToPositionId: Prisma.FieldRef<"EmployeeAssignment", 'String'>
   readonly assignmentType: Prisma.FieldRef<"EmployeeAssignment", 'EmployeeAssignmentType'>
   readonly startDate: Prisma.FieldRef<"EmployeeAssignment", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"EmployeeAssignment", 'DateTime'>
@@ -2395,6 +2646,25 @@ export type EmployeeAssignmentDeleteManyArgs<ExtArgs extends runtime.Types.Exten
  * EmployeeAssignment.position
  */
 export type EmployeeAssignment$positionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Position
+   */
+  select?: Prisma.PositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Position
+   */
+  omit?: Prisma.PositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionInclude<ExtArgs> | null
+  where?: Prisma.PositionWhereInput
+}
+
+/**
+ * EmployeeAssignment.reportsToPosition
+ */
+export type EmployeeAssignment$reportsToPositionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Position
    */

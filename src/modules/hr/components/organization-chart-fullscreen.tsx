@@ -1,20 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { Maximize2, Minimize2, Plus, UserPlus, X } from "lucide-react";
+import { Maximize2, Minimize2, Plus, Printer, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
-import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
 import type { OrganizationDiagramView } from "@/src/modules/hr/lib/organization-chart-view";
-
-type ManagerOption = {
-  id: string;
-  title: string;
-  code: string | null;
-  departmentName: string;
-  holderNames: string[];
-};
 
 type OrganizationChartFullscreenProps = {
   open: boolean;
@@ -23,30 +14,34 @@ type OrganizationChartFullscreenProps = {
   description: string;
   diagramView: OrganizationDiagramView;
   highlightedPositionId: string | null;
+  highlightedAssignmentId?: string | null;
   canManage: boolean;
-  selectedPosition: {
-    id: string;
-    title: string;
-    updatedAt: string;
-    reportsToPositionId: string | null;
-    departmentName: string;
-  } | null;
-  selectedChartPosition: OrganizationChartPosition | null;
-  availableManagers: ManagerOption[];
+  /** When true, Escape closes the actions dialog first (not fullscreen). */
+  positionActionsOpen?: boolean;
   onSelectPosition: (positionId: string) => void;
+  onSelectHolder?: (input: {
+    positionId: string;
+    assignmentId: string;
+  }) => void;
   onLinkReporting: (input: {
     positionId: string;
     reportsToPositionId: string;
   }) => void;
+  onLinkHolderReporting?: (input: {
+    assignmentId: string;
+    seatPositionId: string;
+    reportsToPositionId: string;
+  }) => void;
   onShowWholeOrganization: () => void;
-  onSaveReporting: (formData: FormData) => void | Promise<void>;
-  onAssignEmployee: () => void;
   onNewPosition: () => void;
-  reportingPending?: boolean;
+  onPrintChart?: () => void;
+  printIncludeBoardMembers?: boolean;
+  onPrintIncludeBoardMembersChange?: (include: boolean) => void;
 };
 
 /**
- * Full-viewport chart workspace for drag-linking and manual reports-to overrides.
+ * Full-viewport chart workspace for drag-linking reporting lines.
+ * Position edits open in OrganizationPositionActionsDialog (parent-owned).
  */
 export function OrganizationChartFullscreen({
   open,
@@ -55,17 +50,18 @@ export function OrganizationChartFullscreen({
   description,
   diagramView,
   highlightedPositionId,
+  highlightedAssignmentId = null,
   canManage,
-  selectedPosition,
-  selectedChartPosition,
-  availableManagers,
+  positionActionsOpen = false,
   onSelectPosition,
+  onSelectHolder,
   onLinkReporting,
+  onLinkHolderReporting,
   onShowWholeOrganization,
-  onSaveReporting,
-  onAssignEmployee,
   onNewPosition,
-  reportingPending = false,
+  onPrintChart,
+  printIncludeBoardMembers = true,
+  onPrintIncludeBoardMembersChange,
 }: OrganizationChartFullscreenProps) {
   useEffect(() => {
     if (!open) {
@@ -76,7 +72,7 @@ export function OrganizationChartFullscreen({
     document.body.style.overflow = "hidden";
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !positionActionsOpen) {
         onOpenChange(false);
       }
     }
@@ -86,7 +82,7 @@ export function OrganizationChartFullscreen({
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onOpenChange]);
+  }, [open, onOpenChange, positionActionsOpen]);
 
   if (!open) {
     return null;
@@ -99,15 +95,17 @@ export function OrganizationChartFullscreen({
       aria-label="Organization chart fullscreen"
       className="fixed inset-0 z-50 flex flex-col bg-background"
     >
-      <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3">
+      <header className="org-chart-print-hide flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold tracking-wide uppercase">
             {title}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Drag a card onto its manager to connect reporting lines, or use the
-            side panel to assign / override manually.
+            Drag a position card for the seat default. Drag a person onto a
+            manager for that employee’s reports-to (leave + chart placement).
+            Shared seats use per-person reporting when people report to
+            different managers.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -124,6 +122,30 @@ export function OrganizationChartFullscreen({
               <Plus />
               New position
             </Button>
+          ) : null}
+          {onPrintChart ? (
+            <>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  className="size-3.5 accent-foreground"
+                  checked={printIncludeBoardMembers}
+                  onChange={(event) =>
+                    onPrintIncludeBoardMembersChange?.(event.target.checked)
+                  }
+                />
+                Print Board seats as shown
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onPrintChart}
+              >
+                <Printer />
+                Print chart
+              </Button>
+            </>
           ) : null}
           <Button
             type="button"
@@ -146,126 +168,23 @@ export function OrganizationChartFullscreen({
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-h-0 overflow-hidden p-3">
+      <div className="org-chart-print-root min-h-0 flex-1 overflow-hidden p-3">
+        <div className="org-chart-print-fit space-y-2">
+          <p className="org-chart-print-only mb-2 hidden text-sm font-semibold tracking-wide uppercase">
+            {title}
+          </p>
           <OrganizationVisualChart
             roots={diagramView.roots}
             highlightedPositionId={highlightedPositionId}
+            highlightedAssignmentId={highlightedAssignmentId}
             canEditReporting={canManage}
             onSelectPosition={onSelectPosition}
+            onSelectHolder={onSelectHolder}
             onLinkReporting={onLinkReporting}
-            viewportClassName="h-full min-h-[70dvh] max-h-[calc(100dvh-7rem)]"
+            onLinkHolderReporting={onLinkHolderReporting}
+            viewportClassName="org-chart-print-viewport h-full min-h-[70dvh] max-h-[calc(100dvh-7rem)]"
           />
         </div>
-
-        <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto border-t border-border p-4 lg:border-t-0 lg:border-l">
-          <div>
-            <p className="text-sm font-semibold tracking-wide uppercase">
-              Selected position
-            </p>
-            {selectedPosition ? (
-              <div className="mt-2 space-y-1">
-                <p className="text-sm font-medium">{selectedPosition.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {selectedPosition.departmentName}
-                </p>
-                {selectedChartPosition ? (
-                  <p className="text-xs text-muted-foreground">
-                    {selectedChartPosition.holders.length === 0
-                      ? "Vacant"
-                      : selectedChartPosition.holders
-                          .map((holder) =>
-                            holder.isActing
-                              ? `${holder.employeeName} (acting)`
-                              : holder.employeeName,
-                          )
-                          .join(", ")}
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">
-                Click a position card to edit its reporting line or assign
-                someone.
-              </p>
-            )}
-          </div>
-
-          {selectedPosition && canManage ? (
-            <>
-              <form action={onSaveReporting} className="space-y-3">
-                <input
-                  type="hidden"
-                  name="positionId"
-                  value={selectedPosition.id}
-                />
-                <input
-                  type="hidden"
-                  name="updatedAt"
-                  value={selectedPosition.updatedAt}
-                />
-                <div>
-                  <label
-                    htmlFor="fullscreen-reports-to"
-                    className="text-xs font-medium text-muted-foreground"
-                  >
-                    Reports to (manual override)
-                  </label>
-                  <select
-                    id="fullscreen-reports-to"
-                    name="reportsToPositionId"
-                    defaultValue={selectedPosition.reportsToPositionId ?? ""}
-                    key={`${selectedPosition.id}-${selectedPosition.updatedAt}-${selectedPosition.reportsToPositionId ?? "root"}`}
-                    className="mt-2 flex h-10 w-full border border-input bg-transparent px-3 text-sm"
-                  >
-                    <option value="">No reporting position — top level</option>
-                    {availableManagers.map((manager) => (
-                      <option key={manager.id} value={manager.id}>
-                        {manager.title}
-                        {manager.code ? ` (${manager.code})` : ""}
-                        {" · "}
-                        {manager.departmentName}
-                        {manager.holderNames.length > 0
-                          ? ` · ${manager.holderNames.join(", ")}`
-                          : " · Vacant"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <Button type="submit" size="sm" disabled={reportingPending}>
-                  {reportingPending ? "Saving…" : "Save reporting line"}
-                </Button>
-              </form>
-
-              <div className="flex flex-col gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={onAssignEmployee}
-                >
-                  <UserPlus />
-                  Assign employee
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={onNewPosition}
-                >
-                  <Plus />
-                  Create missing position
-                </Button>
-              </div>
-            </>
-          ) : null}
-
-          {!canManage ? (
-            <p className="text-xs text-muted-foreground">
-              You can browse the chart. Reporting edits require people.manage.
-            </p>
-          ) : null}
-        </aside>
       </div>
     </div>
   );

@@ -11,7 +11,8 @@ export type HierarchyHealthIssueKind =
   | "MISSING_REPORTS_TO"
   | "BROKEN_REPORTS_TO"
   | "VACANT_SUPERVISOR"
-  | "VACANT_POSITION";
+  | "VACANT_POSITION"
+  | "CONTRACT_SEAT_MISMATCH";
 
 export type HierarchyHealthIssue = {
   kind: HierarchyHealthIssueKind;
@@ -29,6 +30,7 @@ export type OrganizationHierarchyHealth = {
     brokenReportsTo: number;
     vacantSupervisor: number;
     vacantPositions: number;
+    contractSeatMismatches: number;
   };
 };
 
@@ -105,6 +107,24 @@ export function buildOrganizationHierarchyHealth(
     }
   }
 
+  for (const mismatch of data.contractSeatMismatches ?? []) {
+    const contractSeat = byId.get(mismatch.contractPositionId);
+    issues.push({
+      kind: "CONTRACT_SEAT_MISMATCH",
+      positionId: mismatch.contractPositionId,
+      positionTitle:
+        mismatch.contractPositionTitle ??
+        mismatch.effectiveTitle ??
+        "Contract position",
+      departmentName: contractSeat?.departmentName ?? "—",
+      detail: `${mismatch.employeeName} (${mismatch.employeeNumber}) is seated on “${
+        mismatch.assignmentPositionTitle ?? "unassigned"
+      }” but the live contract is “${
+        mismatch.contractPositionTitle ?? mismatch.effectiveTitle ?? "unknown"
+      }”. Chart follows the contract.`,
+    });
+  }
+
   issues.sort((left, right) =>
     left.positionTitle.localeCompare(right.positionTitle),
   );
@@ -118,6 +138,9 @@ export function buildOrganizationHierarchyHealth(
       .length,
     vacantPositions: issues.filter((item) => item.kind === "VACANT_POSITION")
       .length,
+    contractSeatMismatches: issues.filter(
+      (item) => item.kind === "CONTRACT_SEAT_MISMATCH",
+    ).length,
   };
 
   return {

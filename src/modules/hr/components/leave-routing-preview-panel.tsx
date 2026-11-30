@@ -24,6 +24,35 @@ export function LeaveRoutingPreviewPanel({
         Resolved from the org chart (who) and leave category pipelines (what).
       </p>
 
+      {preview.holderSupervisors && preview.holderSupervisors.length > 0 ? (
+        <div className="mt-3 border border-border p-3">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Effective supervisor per employee
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {preview.holderSupervisors.map((holder) => (
+              <li key={holder.employeeId} className="text-sm">
+                <p
+                  className={cn(
+                    "font-medium",
+                    !holder.ok && "text-warning-foreground dark:text-warning",
+                  )}
+                >
+                  {holder.employeeName}
+                  {holder.isActing ? " (acting)" : ""}
+                  {holder.usedAssignmentReportingOverride
+                    ? " · override"
+                    : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  → {holder.supervisorLabel}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <ul className="mt-3 space-y-2">
         {preview.categories.map((category) => (
           <li key={category.category} className="text-sm">

@@ -76,7 +76,12 @@ async function closePriorTermBeforeNextStart(
   }
 }
 
-async function applyContractAssignment(
+/**
+ * Align the current assignment + Employee seat cache to the live contract
+ * position. Used on activate and on in-place edits of the current ACTIVE term
+ * so org-chart seating cannot drift from contract authority.
+ */
+export async function applyContractAssignment(
   transaction: Tx,
   input: {
     employeeId: string;
@@ -154,7 +159,8 @@ async function applyContractAssignment(
         assignmentType,
         startDate: input.contract.startDate,
         jobDescriptionId: input.contract.jobDescriptionId,
-        reason: "Assigned as part of employment contract activation.",
+        reason:
+          "Assigned to match the live employment contract position.",
         expectedEmployeeUpdatedAt: input.employeeUpdatedAt ?? null,
         actorUserId: input.actorUserId,
         audit: input.audit,

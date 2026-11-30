@@ -1177,6 +1177,85 @@
 }
 
 /*
+ * Organization chart print — only the active chart canvas (+ legend) prints.
+ * Legal landscape @page is injected at print time. Browser/OS headers &
+ * footers remain user-controlled in the print dialog.
+ */
+@media print {
+  body.printing-org-chart * {
+    visibility: hidden !important;
+  }
+
+  body.printing-org-chart .org-chart-print-root,
+  body.printing-org-chart .org-chart-print-root * {
+    visibility: visible !important;
+  }
+
+  body.printing-org-chart .org-chart-print-hide,
+  body.printing-org-chart .org-chart-print-hide * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.printing-org-chart .org-chart-print-only {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  body.printing-org-chart .org-chart-print-root {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 13.2in !important;
+    max-width: 13.2in !important;
+    height: 7.7in !important;
+    max-height: 7.7in !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body.printing-org-chart .org-chart-print-fit {
+    transform-origin: top left !important;
+    transform: scale(var(--org-chart-print-scale, 1)) !important;
+    width: max-content !important;
+    max-width: none !important;
+  }
+
+  body.printing-org-chart .org-chart-print-viewport {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  body.printing-org-chart .org-chart-print-canvas {
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.printing-org-chart .org-chart-print-legend {
+    margin-top: 0.75rem;
+    break-inside: avoid;
+  }
+
+  body.printing-org-chart [data-slot="dialog-portal"],
+  body.printing-org-chart [data-slot="dialog-overlay"],
+  body.printing-org-chart [data-slot="dialog-content"],
+  body.printing-org-chart [data-sonner-toaster] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+/*
  * Phone and tablet scale. Unlayered so min sizes win over compact utilities.
  * Desktop (lg+) keeps the denser control heights.
  */

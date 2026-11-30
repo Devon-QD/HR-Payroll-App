@@ -750,6 +750,7 @@ model User {
   leaveApprovalSteps       LeaveApprovalStep[] @relation("LeaveApprovalUser")
   leaveAcknowledgements    LeaveRequestAcknowledgement[] @relation("LeaveAcknowledgementUser")
   uploadedLeaveAttachments LeaveAttachment[]   @relation("LeaveAttachmentUploader")
+  physicalLeaveDocumentsReceived LeaveRequest[] @relation("LeavePhysicalDocumentReceiver")
 
   issuedCorrespondences              EmployeeCorrespondence[] @relation("CorrespondenceIssuer")
   acknowledgedCorrespondences        EmployeeCorrespondence[] @relation("CorrespondenceAcknowledger")
@@ -1152,6 +1153,8 @@ model Position {
   headedPositions          Position[]               @relation("PositionDepartmentHead")
   employees                Employee[]
   assignments              EmployeeAssignment[]
+  /// Current assignments that override their seat’s default reports-to to this position.
+  assignmentReportingOverrides EmployeeAssignment[] @relation("AssignmentReportingOverride")
   jobDescriptions          PositionJobDescription[]
   userRoleGrants           UserRole[]
   defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
@@ -1360,6 +1363,9 @@ model EmployeeAssignment {
   departmentId     String
   positionId       String?
   jobDescriptionId String?
+  /// When set, leave/supervisor resolution starts here instead of Position.reportsToPositionId.
+  /// Null = use the position’s default reporting line (same seat, different supervisors).
+  reportsToPositionId String?
   assignmentType   EmployeeAssignmentType @default(INITIAL_APPOINTMENT)
   startDate        DateTime
   endDate          DateTime?
@@ -1373,15 +1379,17 @@ model EmployeeAssignment {
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
 
-  employee       Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  department     Department              @relation(fields: [departmentId], references: [id])
-  position       Position?               @relation(fields: [positionId], references: [id])
-  jobDescription PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
-  appraisals     PerformanceAppraisal[]
+  employee            Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  department          Department              @relation(fields: [departmentId], references: [id])
+  position            Position?               @relation(fields: [positionId], references: [id])
+  reportsToPosition   Position?               @relation("AssignmentReportingOverride", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
+  jobDescription      PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
+  appraisals          PerformanceAppraisal[]
 
   @@index([departmentId])
   @@index([positionId])
   @@index([jobDescriptionId])
+  @@index([reportsToPositionId])
   @@index([employeeId, isCurrent])
   @@index([isCurrent, positionId])
   @@index([startDate])
@@ -1560,6 +1568,10 @@ model LeaveRequest {
   pipelineSnapshot      Json?
   /// Days of a PERSONAL request that also reserve vacation. Null = separate-balance behavior.
   vacationSliceQuantity Decimal?       @db.Decimal(9, 2)
+  /// When a physical (non-uploaded) supporting document was presented/received.
+  physicalDocumentReceivedAt       DateTime?
+  physicalDocumentReceivedByUserId String?
+  physicalDocumentNote             String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -1571,6 +1583,7 @@ model LeaveRequest {
   leaveBalance    EmployeeLeaveBalance? @relation(fields: [leaveBalanceId], references: [id], onDelete: SetNull)
   finalDecisionBy User?                 @relation("LeaveFinalDecisionUser", fields: [finalDecisionByUserId], references: [id], onDelete: SetNull)
   createdBy       User?                 @relation("LeaveRequestCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  physicalDocumentReceivedBy User?      @relation("LeavePhysicalDocumentReceiver", fields: [physicalDocumentReceivedByUserId], references: [id], onDelete: SetNull)
   days             LeaveRequestDay[]
   approvalSteps    LeaveApprovalStep[]
   acknowledgements LeaveRequestAcknowledgement[]
@@ -1588,6 +1601,7 @@ model LeaveRequest {
   @@index([startDate, endDate])
   @@index([finalDecisionByUserId])
   @@index([createdByUserId])
+  @@index([physicalDocumentReceivedByUserId])
   @@map("leave_requests")
   @@schema("hr")
 }
