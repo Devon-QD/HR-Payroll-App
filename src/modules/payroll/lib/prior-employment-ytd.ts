@@ -1,3 +1,5 @@
+import { roundToCents } from "@/src/modules/payroll/lib/money";
+
 /**
  * Prior-employer calendar-year YTD aggregation (Phase 3).
  * Totals are stored for mid-year joiners; cumulative PAYE applies them in Phase 4.
@@ -103,7 +105,7 @@ export function aggregateVerifiedPriorEmploymentYtd(
 }
 
 function round2(value: number): number {
-  return Math.round(value * 100) / 100;
+  return roundToCents(value);
 }
 
 export function priorEmploymentCalcNotes(input: {

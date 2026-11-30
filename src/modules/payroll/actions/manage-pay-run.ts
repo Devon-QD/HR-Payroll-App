@@ -91,6 +91,7 @@ import {
   parseDraftAdjustmentFieldName,
   periodSalaryOverrideDelta,
 } from "@/src/modules/payroll/lib/pay-run-draft-adjustments";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 
 export type PayRunFormState = {
   status: "idle" | "error" | "success";
@@ -118,7 +119,7 @@ function moneyValue(formData: FormData, key: string): number | null {
     return null;
   }
   const value = Number(raw);
-  return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
+  return Number.isFinite(value) ? roundToCents(value) : null;
 }
 
 function normalizeLineItemCode(
@@ -1584,7 +1585,7 @@ export async function saveBulkVariableEarnings(
     if (!slip) continue;
 
     const trimmed = rawValue.trim();
-    const contractBase = Math.round(Number(slip.baseSalary.toString()) * 100) / 100;
+    const contractBase = roundToCents(Number(slip.baseSalary.toString()));
 
     if (gridCode === "SALARY") {
       let desired: number | null = null;
@@ -1596,7 +1597,7 @@ export async function saveBulkVariableEarnings(
             message: `Invalid period salary for ${slip.employeeName}.`,
           };
         }
-        desired = Math.round(parsedAmount * 100) / 100;
+        desired = roundToCents(parsedAmount);
       }
 
       const amount = periodSalaryOverrideDelta(contractBase, desired);
@@ -1604,7 +1605,7 @@ export async function saveBulkVariableEarnings(
         slip.lineItems.find((line) => isDraftPeriodSalaryOverrideLine(line)) ??
         null;
       const existingAmount = existing
-        ? Math.round(Number(existing.amount.toString()) * 100) / 100
+        ? roundToCents(Number(existing.amount.toString()))
         : null;
 
       if (amount == null && !existing) continue;
@@ -1642,7 +1643,7 @@ export async function saveBulkVariableEarnings(
             message: `Invalid additional deduction for ${slip.employeeName}.`,
           };
         }
-        amount = Math.round(parsedAmount * 100) / 100;
+        amount = roundToCents(parsedAmount);
         if (amount === 0) amount = null;
       }
 
@@ -1650,7 +1651,7 @@ export async function saveBulkVariableEarnings(
         slip.lineItems.find((line) => isDraftAdditionalDeductionLine(line)) ??
         null;
       const existingAmount = existing
-        ? Math.round(Number(existing.amount.toString()) * 100) / 100
+        ? roundToCents(Number(existing.amount.toString()))
         : null;
 
       if (amount == null && !existing) continue;
@@ -1689,13 +1690,13 @@ export async function saveBulkVariableEarnings(
           message: `Invalid ${DRAFT_VARIABLE_EARNING_LABELS[gridCode].toLowerCase()} amount for ${slip.employeeName}.`,
         };
       }
-      amount = Math.round(parsedAmount * 100) / 100;
+      amount = roundToCents(parsedAmount);
       if (amount === 0) amount = null;
     }
 
     const existing = slip.lineItems.find((line) => line.code === gridCode);
     const existingAmount = existing
-      ? Math.round(Number(existing.amount.toString()) * 100) / 100
+      ? roundToCents(Number(existing.amount.toString()))
       : null;
 
     if (amount == null && !existing) continue;

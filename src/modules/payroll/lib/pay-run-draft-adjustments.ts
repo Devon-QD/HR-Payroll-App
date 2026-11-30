@@ -1,3 +1,5 @@
+import { roundToCents } from "@/src/modules/payroll/lib/money";
+
 /**
  * Pure helpers for the draft REGULAR pay-run Adjustments grid
  * (Salary / OT / Bonus / Commission / Additional deduction).
@@ -106,7 +108,7 @@ export function periodSalaryOverrideDelta(
   }
   const base = Number.isFinite(contractBaseSalary) ? contractBaseSalary : 0;
   const delta =
-    Math.round((desiredPeriodSalary - base) * 100) / 100;
+    roundToCents((desiredPeriodSalary - base));
   return delta === 0 ? null : delta;
 }
 
@@ -118,7 +120,7 @@ export function effectivePeriodSalary(
   const base = Number.isFinite(contractBaseSalary) ? contractBaseSalary : 0;
   const delta =
     overrideDelta != null && Number.isFinite(overrideDelta) ? overrideDelta : 0;
-  return Math.round((base + delta) * 100) / 100;
+  return roundToCents((base + delta));
 }
 
 export function draftAdjustmentFieldName(

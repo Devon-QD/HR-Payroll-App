@@ -1,3 +1,5 @@
+import { roundToCents } from "@/src/modules/payroll/lib/money";
+
 /**
  * Contract gratuity calculation — policy-driven (TT MoF/IRD defaults via GratuityPolicy).
  *
@@ -83,7 +85,7 @@ export function inclusiveContractMonths(
 }
 
 export function roundMoney(value: number): number {
-  return Math.round(value * 100) / 100;
+  return roundToCents(value);
 }
 
 /**

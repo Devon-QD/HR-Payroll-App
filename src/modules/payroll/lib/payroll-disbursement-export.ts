@@ -8,6 +8,7 @@ import {
   XLSX_LAYOUT,
   xlsxTableFont,
 } from "@/src/lib/xlsx-typography";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 
 /** Stable schema for bank-website / future ISO adapter consumers. */
 export const PAYROLL_DISBURSEMENT_SCHEMA_VERSION = 2 as const;
@@ -179,8 +180,8 @@ export function summarizePayrollDisbursementRows(
   return {
     employeeCount: employees.size,
     allocationCount: rows.length,
-    totalAllocationAmount: Math.round(totalAllocationAmount * 100) / 100,
-    totalNetPay: Math.round(totalNetPay * 100) / 100,
+    totalAllocationAmount: roundToCents(totalAllocationAmount),
+    totalNetPay: roundToCents(totalNetPay),
   };
 }
 

@@ -46,4 +46,14 @@ describe("payroll money (cents)", () => {
     expect(moneyDiffCents(100.01, 100.01)).toBe(0);
     expect(moneyDiffCents(100.01, 100)).toBe(1);
   });
+
+  it("rounds decimal halves away from zero despite float noise", () => {
+    expect(toCents(1.005)).toBe(101);
+    expect(toCents(2.675)).toBe(268);
+    expect(toCents(-0.125)).toBe(-13);
+    expect(toCents(-1.005)).toBe(-101);
+    expect(toCents(-0.004)).toBe(0);
+    expect(Object.is(toCents(-0.001), 0)).toBe(true);
+    expect(toCents(1234567.89)).toBe(123456789);
+  });
 });

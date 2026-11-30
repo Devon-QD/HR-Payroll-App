@@ -13,6 +13,7 @@ import {
   type RecurringComponentKind,
 } from "@/src/modules/payroll/lib/recurring-payroll-items";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 
 export type PayrollComponentFormState = {
   status: "idle" | "success" | "error";
@@ -58,7 +59,7 @@ function parseMoney(
     return null;
   }
 
-  return Math.round(amount * 100) / 100;
+  return roundToCents(amount);
 }
 
 function normalizeCode(value: string): string {
