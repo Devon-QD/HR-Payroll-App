@@ -29,9 +29,21 @@ export type AppConfig = typeof appConfig;
 
 /** e.g. "v0.8.0 · b92b7e0" — compare the commit with GitHub to spot stale builds. */
 export function buildLabel(): string {
-  return appConfig.buildCommit && appConfig.buildCommit !== "unknown"
-    ? `v${appConfig.version} · ${appConfig.buildCommit}`
-    : `v${appConfig.version}`;
+  return formatBuildLabel(appConfig.version, appConfig.buildCommit);
+}
+
+/**
+ * "v0.11.0 · ab11194" for a git build; just "v0.11.0" when the commit is
+ * unknown or is the release tag itself (Portainer builds have no .git, so
+ * the commit falls back to release.json's tag and would repeat the version).
+ */
+export function formatBuildLabel(version: string, commit: string | undefined | null): string {
+  const label = `v${version}`;
+  const c = commit?.trim();
+  if (!c || c === "unknown" || c === label || c === version || c.startsWith(`${label}-`)) {
+    return label;
+  }
+  return `${label} · ${c}`;
 }
 
 /** Longer description for tooltips and diagnostics. */
