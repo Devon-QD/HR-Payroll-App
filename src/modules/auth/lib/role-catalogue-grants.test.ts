@@ -231,7 +231,7 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
     for (const template of catalogueRoleTemplates) {
       expect(sql).toContain(`('${template.code}', '${template.name}'`);
     }
-    const catalogCodes = new Set(allPermissionCodes);
+    const catalogCodes = new Set<string>(allPermissionCodes);
     for (const match of sql.matchAll(/^\s+\('([a-z_.]+)', '[^']+', '[a-z]+'\)/gm)) {
       expect(catalogCodes.has(match[1]!)).toBe(true);
     }
