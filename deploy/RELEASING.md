@@ -1,0 +1,56 @@
+# Releasing to production
+
+**Golden rules**
+- Production only ever runs a **tagged commit on `deploy/ubuntu-portainer`**.
+- Every release goes through **staging first**.
+- Every release has **your explicit approval**.
+- **No release may overwrite or delete existing data.** Migrations are additive only. Any change to existing rows needs its own approval.
+
+## Branches
+
+| Branch | Purpose |
+|---|---|
+| `feature/*`, `fix/*` | Day-to-day work, one topic each |
+| `feature/tt-paye-phases` | Integration branch; feature branches merge here |
+| `release/<name>` | A release candidate, cut from integration (or from a feature branch for an urgent statutory fix) |
+| `deploy/ubuntu-portainer` | **What Portainer builds.** Fast-forwarded to an approved, tagged release. Never committed to directly. |
+
+**Hotfix:** cut `fix/<name>` from the current release tag, then staging → tag → deploy as below. Afterwards merge it back into the integration branch.
+
+## Release checklist
+
+1. **Prepare**
+   - Version bump in `package.json` and the root of `package-lock.json`.
+   - Release notes: what changed, migrations (must be additive), new environment variables, manual steps, rollback.
+2. **Verify in code**
+   - `npm test`, `npm run typecheck` and `npm run lint` pass.
+   - The migration list is reviewed for anything other than `CREATE` / `ADD COLUMN … DEFAULT` / `INSERT … WHERE NOT EXISTS`.
+3. **Verify on staging**
+   - Build the candidate image: `docker build -t turhc-connect-app:staging .`
+   - Refresh staging: `deploy/staging/refresh-staging.sh` (fresh anonymised copy; migrations run on start).
+   - `deploy/staging/run-e2e.sh`: all critical-path tests pass.
+   - For payroll or statutory changes: replay a recent period on the restored copy and compare with the posted payslips.
+4. **Back up** production: `~/.local/lib/hr-backup/hr-backup.sh` (the result appears in `~/backups/hr-payroll/last-status.json`).
+5. **Approve.** The product owner approves the release notes.
+6. **Tag and publish**
+   - `git tag -a vX.Y.Z -m "…"`
+   - Push the tag and fast-forward `deploy/ubuntu-portainer` to it: `git push origin <tag>^{commit}:deploy/ubuntu-portainer`
+7. **Deploy.** In Portainer, stack **hr-app** → **Pull and redeploy**.
+8. **Smoke test**
+   - `/api/health` shows the new version and commit.
+   - Sign in, open a pay run and the ACH preview, and check one payslip PDF.
+9. **Record.** Add an entry to the release log below.
+
+## Rollback
+
+- **Application only** (no migration in the release): redeploy the previous tag by fast-forwarding `deploy/ubuntu-portainer` back to it.
+  - This needs `--force-with-lease`, and only with your approval.
+  - Alternatively, set the Portainer stack to the previous image.
+- **The release ran migrations:** they are additive, so the previous version keeps working alongside them. Roll back the application as above.
+- **Restore from backup:** only with your approval, since it replaces data entered after the backup. Use the encrypted bundle and the steps in `deploy/backup/README.md`. Do a restore drill first.
+
+## Release log
+
+| Version | Date | Commit | Notes |
+|---|---|---|---|
+| v0.8.1 | 2026-12-01 | `bd2a2a8` | NIS 2026/2027 verified against NIBTT; guard for periods straddling a rate change; Class Z version in payslip snapshots; encrypted nightly backups. No migrations. Signed off by the administrator. |
