@@ -208,7 +208,7 @@ export default async function SystemEmailPage({
           <Server className="size-4 text-muted-foreground" />
           <h2
             id="smtp-heading"
-            className="text-sm font-semibold tracking-wide uppercase"
+            className="text-[0.9375rem] font-semibold text-heading"
           >
             SMTP status
           </h2>
@@ -277,7 +277,7 @@ export default async function SystemEmailPage({
           <Mail className="size-4 text-muted-foreground" />
           <h2
             id="tools-heading"
-            className="text-sm font-semibold tracking-wide uppercase"
+            className="text-[0.9375rem] font-semibold text-heading"
           >
             Tools
           </h2>
@@ -318,7 +318,7 @@ export default async function SystemEmailPage({
             <Mail className="size-4 text-muted-foreground" />
             <h2
               id="deliveries-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Recent deliveries
             </h2>

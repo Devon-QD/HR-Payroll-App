@@ -346,7 +346,7 @@ function ReadinessFixForwardPanel({
         <div className="flex items-start gap-2">
           <Wrench className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div>
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Fix forward
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -564,7 +564,7 @@ export function PayrollReadinessDirectory({
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="flex items-center gap-2">
             <Wallet className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               {groupLabel ? `${groupLabel} readiness` : "Readiness"}
             </h2>
             <span className="text-xs tabular-nums text-muted-foreground">

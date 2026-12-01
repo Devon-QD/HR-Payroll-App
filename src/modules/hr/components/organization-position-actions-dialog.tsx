@@ -147,7 +147,7 @@ export function OrganizationPositionActionsDialog({
                   name="reportsToPositionId"
                   defaultValue={selectedPosition.reportsToPositionId ?? ""}
                   key={`${selectedPosition.id}-${selectedPosition.updatedAt}-${selectedPosition.reportsToPositionId ?? "root"}`}
-                  className="mt-2 flex h-10 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 >
                   <option value="">No reporting position — top level</option>
                   {availableManagers.map((manager) => (
@@ -170,7 +170,7 @@ export function OrganizationPositionActionsDialog({
 
             {selectedChartPosition &&
             selectedChartPosition.holders.length > 0 ? (
-              <div className="space-y-3 border border-border p-3">
+              <div className="space-y-3 rounded-xl border border-border p-3">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Employee reporting
                 </p>
@@ -227,7 +227,7 @@ export function OrganizationPositionActionsDialog({
             ) : null}
 
             {showLeaveSummary ? (
-              <div className="border border-border p-3">
+              <div className="rounded-xl border border-border p-3">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Leave routing
                 </p>

@@ -16,14 +16,15 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
  * - warning: cautionary actions (rare on buttons)
  * - secondary / ghost / link: low-emphasis toolbar and icon actions
  *
- * Badges render as status words: no border, no fill, color only.
+ * Badges render as soft pills (tinted wash + coloured text). Semantic
+ * tones are identical in every organisation theme.
  * - success: Active / Approved / Completed / Posted / Issued
  * - warning: Pending / Submitted / Draft / Expiring soon / On leave
  *   (text uses warning-ink so amber stays readable on the canvas)
  * - info: In-progress states that are neither draft nor complete (pay run Approved)
  * - destructive: Rejected / Cancelled / Failed / Terminated / Overdue / Missing
  * - secondary: Inactive / Archived / Closed / neutral meta
- * - outline: Supplementary labels (category, kind, IDs) — foreground, still unboxed
+ * - outline: Supplementary labels (category, kind, IDs) — white pill, hairline border
  * - default: primary-colored words when no semantic match (rare)
  *
  * Typography — see `src/config/ui-typography.ts` and
@@ -33,7 +34,7 @@ type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
  *
  * Profile avatar (AppHeader) — bold role-tinted frost badge; see
  * `src/config/profile-badge.ts` + `components/ui/nx-profile-badge.css`.
- * Square icon/count chips — `components/ui/nx-icon-badge.css`.
+ * Rounded icon tiles / count pills — `components/ui/nx-icon-badge.css`.
  */
 export const UI_COLOR_CONVENTIONS = {
   button: {

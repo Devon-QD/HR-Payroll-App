@@ -58,7 +58,7 @@ export function LeaveWorkflowProfilesPanel({
           assign it on an employee Overview.
         </p>
       ) : (
-        <ul className="divide-y divide-border/60 border border-border/70">
+        <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
           {profiles.slice(0, 5).map((profile) => (
             <li key={profile.id}>
               <Link

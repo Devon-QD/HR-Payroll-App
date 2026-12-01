@@ -219,7 +219,7 @@ function ContractsKanbanCard({
     <li>
       <article
         className={cn(
-          "border border-border/60 bg-background px-3 py-2",
+          "rounded-xl border border-border/60 bg-background px-3 py-2",
           showWarning && stageKey === "ENDED" && "border-destructive/30",
           showWarning && stageKey === "EXPIRING" && "border-warning/40",
         )}
@@ -306,7 +306,7 @@ export function ContractsKanbanBoard({
           return (
             <section
               key={stage.key}
-              className="min-w-0 border border-border/70 bg-muted/10"
+              className="min-w-0 rounded-xl border border-border/70 bg-muted/10"
               aria-labelledby={`contracts-board-${stage.key}`}
             >
               <header className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2">

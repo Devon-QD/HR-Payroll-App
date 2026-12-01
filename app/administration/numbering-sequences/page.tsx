@@ -143,7 +143,7 @@ export default async function NumberingSequencesPage({
             <Hash className="size-4 text-muted-foreground" />
             <h2
               id="sequences-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Reference sequences
             </h2>

@@ -192,7 +192,7 @@ function InlineReportingForm({
           id="reportsToPositionId"
           name="reportsToPositionId"
           defaultValue={reportsToPositionId ?? ""}
-          className="mt-2 flex h-10 w-full border border-input bg-transparent px-3 text-sm"
+          className="mt-2 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
         >
           <option value="">No reporting position — top level</option>
           {availableManagers.map((manager) => (
@@ -216,7 +216,7 @@ function InlineReportingForm({
       {(state.status === "error" || state.status === "conflict") && (
         <div
           role="alert"
-          className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
         >
           {state.message}
         </div>
@@ -775,7 +775,7 @@ export function PeopleOrganizationWorkspace({
           `position:${selection.positionId}` ? (
           <LeaveRoutingPreviewPanel preview={leaveRoutingPreview} />
         ) : (
-          <div className="border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
             Select a position to preview leave routing (acting holders and
             escalation included).
           </div>
@@ -791,7 +791,7 @@ export function PeopleOrganizationWorkspace({
       >
         <div className="org-chart-print-hide flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               {diagramView.title}
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -880,10 +880,10 @@ export function PeopleOrganizationWorkspace({
 
         <div className="min-w-0 space-y-6">
           {selection.type === "org" && (
-            <section className="border border-border p-4">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold tracking-wide uppercase">
+                  <p className="text-[0.9375rem] font-semibold text-heading">
                     Reporting worklist
                   </p>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -944,7 +944,7 @@ export function PeopleOrganizationWorkspace({
                   No active operations positions to list yet.
                 </p>
               ) : (
-                <div className="mt-4 overflow-x-auto border border-border">
+                <div className="mt-4 overflow-x-auto rounded-xl border border-border">
                   <table className="w-full min-w-[36rem] text-left text-sm">
                     <thead className="border-b border-border bg-muted/40 text-xs tracking-wide text-muted-foreground uppercase">
                       <tr>
@@ -1031,10 +1031,10 @@ export function PeopleOrganizationWorkspace({
           )}
 
           {selectedDepartment && selection.type === "department" && (
-            <section className="border border-border p-4">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold tracking-wide uppercase">
+                  <p className="text-[0.9375rem] font-semibold text-heading">
                     Department
                   </p>
                   <div className="mt-3 flex items-center gap-2">
@@ -1098,7 +1098,7 @@ export function PeopleOrganizationWorkspace({
                       : ""}
                   </p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-border border border-border">
+                  <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
                     {selectedDepartment.positions.map((position) => {
                       const chartPosition = chartPositionById.get(position.id);
                       const vacant =
@@ -1164,10 +1164,10 @@ export function PeopleOrganizationWorkspace({
           )}
 
           {selectedPosition && selection.type === "position" && (
-            <section className="border border-border p-4">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold tracking-wide uppercase">
+                  <p className="text-[0.9375rem] font-semibold text-heading">
                     Position
                   </p>
                   <div className="mt-3 flex items-center gap-2">
@@ -1251,7 +1251,7 @@ export function PeopleOrganizationWorkspace({
                   : "."}
               </p>
 
-              <div className="mt-5 border border-border p-4">
+              <div className="mt-5 rounded-xl border border-border p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <Network className="size-4 text-muted-foreground" />
                   <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -1290,7 +1290,7 @@ export function PeopleOrganizationWorkspace({
 
               {selectedChartPosition &&
               selectedChartPosition.holders.length > 0 ? (
-                <div className="mt-5 border border-border p-4">
+                <div className="mt-5 rounded-xl border border-border p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <UserPlus className="size-4 text-muted-foreground" />
                     <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">

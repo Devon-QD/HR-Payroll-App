@@ -12,7 +12,7 @@ export function AskHrFileUpdate() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Ask HR to update
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

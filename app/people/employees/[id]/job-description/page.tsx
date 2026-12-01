@@ -99,7 +99,7 @@ export default async function EmployeeJobDescriptionPage({
                 Open contract
               </Link>
             </p>
-            <div className="border border-border/70 bg-muted/30">
+            <div className="rounded-xl border border-border/70 bg-muted/30">
               <JobDescriptionDocumentView document={document} />
             </div>
           </div>

@@ -151,7 +151,7 @@ export function ContractLeaveYearSummary({
             <div
               key={row.yearIndex}
               className={cn(
-                "space-y-3 border border-border p-3",
+                "space-y-3 rounded-xl border border-border p-3",
                 isCurrent && "border-success/40 bg-success/8",
               )}
             >

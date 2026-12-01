@@ -68,7 +68,7 @@ export function JobDescriptionImportForm() {
       </Button>
 
       {state.results.length > 0 ? (
-        <ul className="divide-y divide-border/70 border border-border/70">
+        <ul className="divide-y divide-border/70 rounded-xl border border-border/70">
           {state.results.map((row, index) => (
             <li key={`${row.fileName}-${index}`} className="px-3 py-2.5">
               <p className="text-sm font-medium">{row.fileName}</p>

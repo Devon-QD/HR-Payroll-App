@@ -83,7 +83,7 @@ export function EmployeeFileExtrasList({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ScrollText className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">
                 Qualifications
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -203,7 +203,7 @@ export function EmployeeFileExtrasList({
         <section>
           <div className="mb-2 flex items-center gap-2">
             <Award className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Other credentials
             </h2>
           </div>
@@ -255,7 +255,7 @@ export function EmployeeFileExtrasList({
         <section>
           <div className="mb-2 flex items-center gap-2">
             <GraduationCap className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Training
             </h2>
           </div>

@@ -124,7 +124,7 @@ export function NeedsYouStream({
     >
       {showToolbar ? (
         <div className="nx-dashboard-stream-toolbar">
-          <h2 className={cn(UI_TYPOGRAPHY.sectionHeading, "tracking-[0.08em]")}>
+          <h2 className={UI_TYPOGRAPHY.sectionHeading}>
             {heading}
           </h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

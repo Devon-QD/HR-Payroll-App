@@ -56,7 +56,7 @@ export default async function AccountSecurityPage({
       </div>
 
       {!user.mfaEnrolled && mfa?.required ? (
-        <div className="flex gap-3 border border-warning/40 bg-warning/10 p-4 text-sm">
+        <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="space-y-1">
             <p className="font-medium">
@@ -89,7 +89,7 @@ export default async function AccountSecurityPage({
         </div>
       ) : null}
 
-      <section className="space-y-4 border border-border p-5">
+      <section className="space-y-4 rounded-xl border border-border bg-card px-5 py-5 shadow-card">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <ShieldCheck className="size-4" aria-hidden />
           Authenticator app

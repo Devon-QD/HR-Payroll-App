@@ -87,7 +87,7 @@ export function AppearanceForm({
     <form action={formAction} className="space-y-6">
       <section
         aria-labelledby="org-theme-heading"
-        className="space-y-4 rounded-none border border-border bg-card p-5"
+        className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-card"
       >
         <div className="space-y-1">
           <h2 id="org-theme-heading" className="text-base font-semibold text-heading">
@@ -115,7 +115,7 @@ export function AppearanceForm({
                 <label
                   key={option.id}
                   className={cn(
-                    "group relative flex cursor-pointer flex-col gap-3 border bg-card p-3 transition-[border-color,box-shadow] duration-hover ease-motion",
+                    "group relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow] duration-hover ease-motion",
                     "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
                     active
                       ? "border-primary shadow-[0_0_0_1px_var(--primary)]"

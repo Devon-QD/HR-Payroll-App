@@ -172,7 +172,7 @@ export function PerformanceAppraisalRatingForm({
       </section>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Rating criteria
         </h2>
 
@@ -342,7 +342,7 @@ export function PerformanceAppraisalRatingForm({
       </section>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Overall comments
         </h2>
 

@@ -222,7 +222,7 @@ export default async function DomainSettingsPage({
             <Settings2 className="size-4 text-muted-foreground" />
             <h2
               id="settings-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Settings
             </h2>

@@ -126,7 +126,7 @@ export function OrganizationForm({
             <Building2Icon className="size-4 text-muted-foreground" />
             <h2
               id="identity-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Organization identity
             </h2>
@@ -210,7 +210,7 @@ export function OrganizationForm({
           <div className="mb-4 flex items-center gap-2">
             <h2
               id="brand-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Brand appearance
             </h2>
@@ -245,7 +245,7 @@ export function OrganizationForm({
             <Globe2Icon className="size-4 text-muted-foreground" />
             <h2
               id="contact-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Contact information
             </h2>
@@ -305,7 +305,7 @@ export function OrganizationForm({
         <section aria-labelledby="regional-heading">
           <h2
             id="regional-heading"
-            className="mb-4 text-sm font-semibold tracking-wide uppercase"
+            className="mb-4 text-[0.9375rem] font-semibold text-heading"
           >
             Regional defaults
           </h2>
@@ -317,7 +317,7 @@ export function OrganizationForm({
                 id="defaultTimeZone"
                 name="defaultTimeZone"
                 defaultValue={organization.defaultTimeZone}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="America/Port_of_Spain">
                   America/Port_of_Spain
@@ -338,7 +338,7 @@ export function OrganizationForm({
                 id="defaultCurrency"
                 name="defaultCurrency"
                 defaultValue={organization.defaultCurrency}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="TTD">TTD — Trinidad and Tobago Dollar</option>
                 <option value="USD">USD — United States Dollar</option>
@@ -357,7 +357,7 @@ export function OrganizationForm({
                 id="defaultLanguage"
                 name="defaultLanguage"
                 defaultValue={organization.defaultLanguage}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="en">English</option>
                 <option value="en-TT">English — Trinidad and Tobago</option>
@@ -375,7 +375,7 @@ export function OrganizationForm({
                 id="dateFormat"
                 name="dateFormat"
                 defaultValue={organization.dateFormat}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="dd/MM/yyyy">DD/MM/YYYY</option>
                 <option value="MM/dd/yyyy">MM/DD/YYYY</option>
@@ -392,7 +392,7 @@ export function OrganizationForm({
                 id="firstDayOfWeek"
                 name="firstDayOfWeek"
                 defaultValue={String(organization.firstDayOfWeek)}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="0">Sunday</option>
                 <option value="1">Monday</option>
@@ -412,7 +412,7 @@ export function OrganizationForm({
         <section aria-labelledby="status-heading">
           <h2
             id="status-heading"
-            className="mb-4 text-sm font-semibold tracking-wide uppercase"
+            className="mb-4 text-[0.9375rem] font-semibold text-heading"
           >
             Operational status
           </h2>
@@ -424,7 +424,7 @@ export function OrganizationForm({
                 id="status"
                 name="status"
                 defaultValue={organization.status}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="ACTIVE">Active</option>
@@ -471,7 +471,7 @@ export function OrganizationForm({
 
       <section
         aria-labelledby="reporting-lines-callout-heading"
-        className="border border-border p-4"
+        className="rounded-xl border border-border p-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -479,7 +479,7 @@ export function OrganizationForm({
               <Network className="size-4 text-muted-foreground" />
               <h2
                 id="reporting-lines-callout-heading"
-                className="text-sm font-semibold tracking-wide uppercase"
+                className="text-[0.9375rem] font-semibold text-heading"
               >
                 Reporting lines
               </h2>

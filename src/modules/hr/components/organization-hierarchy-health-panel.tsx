@@ -17,8 +17,8 @@ export function OrganizationHierarchyHealthPanel({
 }: OrganizationHierarchyHealthPanelProps) {
   if (health.issueCount === 0) {
     return (
-      <div className={cn("border border-border p-4", className)}>
-        <p className="text-sm font-semibold tracking-wide uppercase">
+      <div className={cn("rounded-xl border border-border p-4", className)}>
+        <p className="text-[0.9375rem] font-semibold text-heading">
           Hierarchy health
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -31,9 +31,9 @@ export function OrganizationHierarchyHealthPanel({
   const shown = health.issues.slice(0, 8);
 
   return (
-    <div className={cn("border border-border p-4", className)}>
+    <div className={cn("rounded-xl border border-border p-4", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-semibold tracking-wide uppercase">
+        <p className="text-[0.9375rem] font-semibold text-heading">
           Hierarchy health
         </p>
         <p className="text-xs text-muted-foreground">

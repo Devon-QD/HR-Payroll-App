@@ -1,8 +1,4 @@
-/* Buttons — solid fills, square edges, a hairline shadow (no frosted glow). */
-
-.nx-btn {
-  border-radius: 0;
-}
+/* Buttons — soft 9px corners, solid fills, a hairline resting shadow. */
 
 .nx-btn:not(.nx-profile-badge):not(.nx-btn--link):not(.nx-btn--ghost):not(.nx-btn--bare) {
   box-shadow: var(--elevation-btn-float);
@@ -17,10 +13,20 @@
   box-shadow: none;
 }
 
-.nx-btn.bg-primary:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--primary) 88%, #000);
-}
-
 .nx-btn.bg-destructive:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--destructive) 88%, #000);
+}
+
+.nx-btn.bg-success:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--success) 88%, #000);
+}
+
+.nx-btn:active:not(:disabled):not([aria-haspopup]) {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-btn:active:not(:disabled):not([aria-haspopup]) {
+    transform: none;
+  }
 }

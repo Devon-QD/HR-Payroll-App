@@ -164,7 +164,7 @@ export default async function RolePage({ params }: RolePageProps) {
         <section>
           <div className="mb-4 flex items-center gap-2">
             <KeyRound className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Permissions
             </h2>
           </div>
@@ -175,7 +175,7 @@ export default async function RolePage({ params }: RolePageProps) {
             <div className="space-y-8">
               {groupedPermissions.map((group) => (
                 <section key={group.key}>
-                  <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase">
+                  <h3 className="mb-3 text-[0.9375rem] font-semibold text-heading">
                     {group.label}
                   </h3>
 
@@ -183,7 +183,7 @@ export default async function RolePage({ params }: RolePageProps) {
                     {group.permissions.map((permission) => (
                       <article
                         key={permission.id}
-                        className="border border-border p-4"
+                        className="rounded-xl border border-border p-4"
                       >
                         <p className="text-sm font-medium">{permission.name}</p>
                         <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -206,7 +206,7 @@ export default async function RolePage({ params }: RolePageProps) {
         <section>
           <div className="mb-4 flex items-center gap-2">
             <UsersRound className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Assigned users
             </h2>
           </div>

@@ -72,7 +72,7 @@ export function QualificationUpdateRequestForm({
     <section className="space-y-3">
       {embedded ? null : (
         <>
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Complete your file
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -165,7 +165,7 @@ export function EmployeeFileUpdateRequestsList({
   return (
     <section>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           {heading}
         </h2>
         <p className="text-xs text-muted-foreground">{requests.length}</p>

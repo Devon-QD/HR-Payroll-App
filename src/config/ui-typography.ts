@@ -1,24 +1,24 @@
 /**
  * Workforce Hub typography conventions.
  *
- * Body: Manrope (500+) · Headings: Plus Jakarta Sans (600+)
- * Base ~16px; labels/nav lean semibold for readability.
+ * Inter throughout. Page titles 24px semibold, section titles 15px,
+ * body 14px, muted secondary text, tabular figures for money.
  * Page identity row: compact `[code] [name] / [section]` — never stack a
  * second bold page title under that row.
  */
 export const UI_TYPOGRAPHY = {
   /** Compact identity / page title — prefer code+section row when available. */
   pageTitle:
-    "font-heading text-lg font-semibold tracking-tight wrap-break-word text-foreground sm:text-xl",
+    "font-heading text-xl font-semibold tracking-[-0.01em] wrap-break-word text-heading sm:text-2xl",
   /** Identity-row h1 — slightly denser than standalone page titles. */
   identityTitle:
-    "font-heading text-[1.0625rem] font-semibold tracking-tight text-foreground sm:text-lg",
-  pageDescription: "max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground",
+    "font-heading text-lg font-semibold tracking-[-0.01em] text-heading sm:text-xl",
+  pageDescription: "max-w-2xl text-sm leading-relaxed text-muted-foreground",
   entityTitle:
-    "font-heading text-xl font-semibold tracking-tight text-foreground",
-  sectionHeading:
-    "text-[0.8125rem] font-semibold tracking-[0.06em] uppercase text-foreground",
-  fieldLabel: "text-[0.9375rem] font-semibold tracking-tight text-foreground",
+    "font-heading text-xl font-semibold tracking-[-0.01em] text-heading",
+  /** Section / card title — 15px semibold in the heading ink (mock-up h3). */
+  sectionHeading: "text-[0.9375rem] font-semibold text-heading",
+  fieldLabel: "text-[0.8125rem] font-semibold text-heading",
   fieldHint: "text-sm leading-snug text-muted-foreground",
   fieldError: "text-sm leading-snug text-destructive",
   metaLabel: "text-sm font-medium text-muted-foreground",
@@ -26,9 +26,9 @@ export const UI_TYPOGRAPHY = {
     "font-heading text-3xl font-bold tracking-tight text-foreground",
   /** KPI / money figures on detail pages. */
   moneyValue:
-    "text-xl font-semibold tabular-nums tracking-tight text-foreground",
+    "text-xl font-semibold tabular-nums tracking-tight text-heading",
   moneyHero:
-    "font-heading text-2xl font-semibold tabular-nums tracking-tight text-foreground",
+    "font-heading text-2xl font-semibold tabular-nums tracking-tight text-heading",
 } as const;
 
 /**
@@ -37,8 +37,8 @@ export const UI_TYPOGRAPHY = {
  * Elevation (shadow vs flat panels) — see `src/config/ui-elevation.ts`.
  */
 export const UI_SURFACE = {
-  appHeader:
-    "border-b border-border/60 bg-card/70 supports-backdrop-filter:bg-card/60 backdrop-blur-xl",
+  /** Solid white header bar over the tinted canvas (mock-up). */
+  appHeader: "border-b border-border bg-card",
   /**
    * Main content canvas behind PageShell — flat canvas (no blue wash).
    * Applied on the AppShell content region (not the sidebar).
@@ -55,7 +55,7 @@ export const UI_SURFACE = {
    * Keeps run/employee identity visible while scrolling long pages.
    */
   stickyEntityContext:
-    "sticky top-14 z-10 -mx-4 border-b border-border/50 bg-card px-4 py-2.5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
+    "sticky top-14 z-10 -mx-4 border-b border-border bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-4 py-2.5 backdrop-blur-md md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
   /** Soft list / inbox frames (no outer border-y). */
   listFrame: "divide-y divide-border/70",
   /** Compact directory rows (desktop-friendly density). */
@@ -63,7 +63,7 @@ export const UI_SURFACE = {
   /** Horizontal scroll for data tables on small screens. */
   tableScroll: "min-w-0 max-w-full overflow-x-auto",
   /** Empty / placeholder states. */
-  emptyState: "py-12 text-center text-sm text-muted-foreground",
+  emptyState: "rounded-xl border border-dashed border-border-strong bg-card py-12 text-center text-sm text-muted-foreground",
   /** Search + filter bars. */
   filterBar: "pb-1",
   /** Stat / summary tiles under a section heading. */
@@ -71,7 +71,7 @@ export const UI_SURFACE = {
   /** Detail / form field grids. */
   formGrid: "grid gap-5 md:grid-cols-2",
   /** Soft alert / notice strips (keep semantic borders). */
-  notice: "border-y py-3 text-sm",
+  notice: "rounded-lg border px-3.5 py-3 text-sm",
 } as const;
 
 /**
@@ -92,12 +92,12 @@ export const UI_MOTION = {
    * Tabs, chips, and in-page nav pills — transition + soft scale in one token.
    */
   control:
-    "transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 ease-out hover:scale-[1.02] active:scale-[0.985] motion-reduce:transition-none motion-reduce:transform-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
+    "transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-hover ease-motion motion-reduce:transition-none",
   /**
    * Idle vs active tab/pill surfaces (pair with `control`).
    */
-  tabIdle: "text-muted-foreground hover:bg-muted hover:text-foreground",
-  tabActive: "bg-primary/10 text-primary",
+  tabIdle: "text-muted-foreground hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] hover:text-heading",
+  tabActive: "bg-tint text-primary",
   /** Subtle icon nudge inside a hovered control. */
   iconNudge:
     "[&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-out hover:[&_svg]:scale-105 motion-reduce:hover:[&_svg]:scale-100",

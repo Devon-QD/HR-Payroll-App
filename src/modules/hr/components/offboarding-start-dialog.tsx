@@ -173,7 +173,7 @@ function OffboardingStartForm({
         {state.status === "error" && state.message ? (
           <div
             role="alert"
-            className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
           >
             {state.message}
           </div>
@@ -189,7 +189,7 @@ function OffboardingStartForm({
               name="reasonCode"
               value={reasonCode}
               onChange={(event) => setReasonCode(event.target.value)}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               {OFFBOARDING_REASONS.map((reason) => (
@@ -236,7 +236,7 @@ function OffboardingStartForm({
           </p>
         ) : (
           <>
-            <ul className="max-h-48 overflow-y-auto border border-border/70 px-3">
+            <ul className="max-h-48 overflow-y-auto rounded-xl border border-border/70 px-3">
               {assets.map((asset) => (
                 <AssignedAssetRow
                   key={asset.id}

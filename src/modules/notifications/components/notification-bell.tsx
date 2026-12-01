@@ -90,7 +90,7 @@ export function NotificationBell() {
               return (
                 <DropdownMenuItem
                   key={notification.id}
-                  className="cursor-pointer rounded-none p-0 focus:bg-muted/70 data-highlighted:bg-muted/70"
+                  className="cursor-pointer rounded-lg p-0 focus:bg-tint data-highlighted:bg-tint"
                   closeOnClick={Boolean(href)}
                   nativeButton={!href}
                   render={
@@ -115,7 +115,7 @@ export function NotificationBell() {
         </div>
         <DropdownMenuSeparator className="my-0" />
         <DropdownMenuItem
-          className="cursor-pointer justify-center rounded-none px-2 py-2.5 text-xs font-medium text-muted-foreground focus:bg-transparent focus:text-foreground data-highlighted:bg-transparent"
+          className="cursor-pointer justify-center rounded-lg px-2 py-2.5 text-xs font-medium text-muted-foreground focus:bg-transparent focus:text-foreground data-highlighted:bg-transparent"
           nativeButton={false}
           render={
             <Link

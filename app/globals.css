@@ -24,11 +24,11 @@
   --palette-heading: #172b4d;
 
   --background: var(--palette-canvas);
-  --foreground: #1b2635;
+  --foreground: #2b3445;
   --card: #ffffff;
-  --card-foreground: #1b2635;
+  --card-foreground: #2b3445;
   --popover: #ffffff;
-  --popover-foreground: #1b2635;
+  --popover-foreground: #2b3445;
   --primary: var(--palette-primary);
   --primary-hover: var(--palette-primary-hover);
   --tint: var(--palette-tint);
@@ -37,22 +37,33 @@
   --primary-foreground: #ffffff;
   --secondary: #1b2635;
   --secondary-foreground: #ffffff;
-  --muted: #e5e7eb;
-  --muted-foreground: #475569;
+  /* Neutral wash for chips, skeletons, hover rows (mock-up --neutral-bg). */
+  --muted: #eef1f5;
+  --muted-foreground: #5d6779;
   --accent: #ffc21a;
   --accent-foreground: #1b2635;
-  --destructive: #b91c1c;
+  /*
+   * Semantic status colours — identical in every organisation theme so a
+   * green "Approved" or red "Overdue" never changes meaning with the palette.
+   * Each has a soft wash (*-bg) for chips, callouts and table highlights.
+   */
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #166534;
+  --destructive-bg: #fdecea;
+  --success: #1e7f4f;
   --success-foreground: #ffffff;
+  --success-bg: #e6f4ec;
   --warning: #f59e0b;
   --warning-foreground: #1b2635;
+  --warning-bg: #fff4e0;
   /* Amber ink for status words on canvas (the wash yellow fails contrast). */
-  --warning-ink: #b45309;
-  --info: #2563eb;
+  --warning-ink: #a15c07;
+  --info: #1f5fbf;
   --info-foreground: #ffffff;
-  --border: #d1d5db;
-  --input: #d1d5db;
+  --info-bg: #e8f0fd;
+  --border: #e3e8f0;
+  --border-strong: #cbd3df;
+  --input: #cbd3df;
   --ring: var(--palette-primary);
   --canvas: var(--palette-canvas);
   --chart-1: var(--brand);
@@ -60,16 +71,25 @@
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
   --chart-5: #7c3aed;
-  --radius: 0;
+  /*
+   * Shape. --radius drives Tailwind's rounded-sm … rounded-4xl scale
+   * (sm 6px · md 8px · lg 10px · xl 14px · 2xl 18px). Controls (buttons,
+   * inputs, menu items) use rounded-lg; cards and panels rounded-xl;
+   * dialogs rounded-2xl; pills rounded-full.
+   */
+  --radius: 0.625rem;
+  --radius-control: 0.5625rem;
+  --radius-card: 0.875rem;
+  --radius-pill: 999px;
 
   /* Sidebar tinted with the organisation palette (mock-up). */
   --sidebar: color-mix(in srgb, var(--palette-tint) 70%, #ffffff);
-  --sidebar-foreground: #27272a;
+  --sidebar-foreground: #2b3445;
   --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: color-mix(in srgb, var(--palette-primary) 8%, transparent);
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #e4e4e7;
+  --sidebar-accent-foreground: var(--palette-heading);
+  --sidebar-border: #e3e8f0;
   --sidebar-ring: var(--palette-primary);
 
   /* Status / health */
@@ -105,12 +125,19 @@
   --frost-border: rgba(255, 255, 255, 0.6);
   --scrim: rgba(16, 24, 40, 0.22);
 
-  /* Soft grey elevation — no colored glow */
-  --elevation-float:
-    0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
-  --elevation-float-hover:
-    0 2px 4px rgba(24, 24, 27, 0.1), 0 14px 32px rgba(24, 24, 27, 0.14);
-  --elevation-btn-float: 0 1px 2px rgba(15, 23, 42, 0.08);
+  /*
+   * Elevation — three restrained steps of soft grey, never a coloured glow.
+   * 1 resting card · 2 hover lift / menus · 3 dialogs and drawers.
+   */
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.1), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --shadow-3: 0 24px 48px rgba(16, 24, 40, 0.18);
+  --elevation-float: var(--shadow-1);
+  --elevation-float-hover: var(--shadow-2);
+  --elevation-overlay: var(--shadow-3);
+  --elevation-btn-float: 0 1px 2px rgba(16, 24, 40, 0.05);
+  /* Soft focus ring in the theme colour (buttons, inputs, nav). */
+  --focus-ring: color-mix(in srgb, var(--palette-primary) 28%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,6 +205,24 @@ html:has([data-print-document]) {
   --chart-1: #0d9488;
   --sidebar: #ffffff;
   --sidebar-accent: #f4f4f5;
+  /* Square, flat, original neutrals — print output must not change. */
+  --radius: 0;
+  --foreground: #1b2635;
+  --card-foreground: #1b2635;
+  --popover-foreground: #1b2635;
+  --muted: #e5e7eb;
+  --muted-foreground: #475569;
+  --destructive: #b91c1c;
+  --success: #166534;
+  --warning-ink: #b45309;
+  --info: #2563eb;
+  --border: #d1d5db;
+  --input: #d1d5db;
+  --elevation-float:
+    0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
+  --elevation-float-hover:
+    0 2px 4px rgba(24, 24, 27, 0.1), 0 14px 32px rgba(24, 24, 27, 0.14);
+  --elevation-btn-float: 0 1px 2px rgba(15, 23, 42, 0.08);
   --font-sans: var(--font-legacy-sans);
   --font-heading: var(--font-legacy-heading);
 }
@@ -210,6 +255,11 @@ html:has([data-print-document]) body {
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-success-bg: var(--success-bg);
+  --color-warning-bg: var(--warning-bg);
+  --color-info-bg: var(--info-bg);
+  --color-border-strong: var(--border-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -260,6 +310,9 @@ html:has([data-print-document]) body {
   --duration-drawer: var(--motion-drawer);
   --duration-nav: var(--motion-nav);
   --ease-motion: var(--motion-ease);
+  --shadow-card: var(--shadow-1);
+  --shadow-lift: var(--shadow-2);
+  --shadow-overlay: var(--shadow-3);
 }
 
 @layer base {
@@ -300,9 +353,11 @@ html:has([data-print-document]) body {
   input[type="date"]:not([data-slot]),
   input[type="datetime-local"]:not([data-slot]),
   input[type="time"]:not([data-slot]) {
-    border-radius: 0;
+    border-radius: var(--radius-control);
     border: 1px solid var(--input);
-    background: transparent;
+    background: var(--card);
+    transition: border-color var(--motion-hover) var(--motion-ease),
+      box-shadow var(--motion-hover) var(--motion-ease);
     min-height: 2.25rem;
     padding: 0.25rem 0.625rem;
     font-size: 0.9375rem;
@@ -315,7 +370,7 @@ html:has([data-print-document]) body {
   input[type="datetime-local"]:not([data-slot]):focus-visible,
   input[type="time"]:not([data-slot]):focus-visible {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   /* File pickers: style the browser's "Choose File" control like an
      outline button so uploads match the rest of the app. */
@@ -327,8 +382,8 @@ html:has([data-print-document]) body {
   }
   input[type="file"]::file-selector-button {
     margin-right: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
     background: var(--card);
     color: var(--foreground);
     padding: 0.4rem 0.85rem;
@@ -347,7 +402,7 @@ html:has([data-print-document]) body {
   }
 
   input[type="checkbox"]:not([data-slot]) {
-    border-radius: 0;
+    border-radius: 4px;
     accent-color: var(--primary);
     width: 1rem;
     height: 1rem;
@@ -431,11 +486,8 @@ html:has([data-print-document]) body {
       color-mix(in srgb, var(--card) 92%, transparent) 38%,
       color-mix(in srgb, var(--muted) 28%, var(--card)) 100%
     );
-  box-shadow:
-    var(--elevation-float),
-    inset 0 1px 0 color-mix(in srgb, white 55%, transparent);
-  backdrop-filter: blur(18px) saturate(1.12);
-  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
   padding: 1.55rem 1.3rem 1.85rem;
 }
 
@@ -452,7 +504,7 @@ html:has([data-print-document]) body {
   inset: -22% auto auto -12%;
   width: min(32rem, 78vw);
   height: min(32rem, 78vw);
-  border-radius: 0;
+  border-radius: 50%;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--primary) 18%, transparent),
@@ -517,7 +569,7 @@ html:has([data-print-document]) body {
   width: 0.55rem;
   height: 0.55rem;
   flex-shrink: 0;
-  border-radius: 0;
+  border-radius: 50%;
 }
 
 .nx-attention-dot--clear {
@@ -552,12 +604,14 @@ html:has([data-print-document]) body {
   align-items: flex-start;
   gap: 0.35rem;
   margin-inline: -0.35rem;
-  padding: 0.85rem 0.35rem;
+  padding: 0.85rem 0.5rem;
+  border-radius: var(--radius-control);
   outline: none;
+  transition: background-color var(--motion-hover) var(--motion-ease);
 }
 
 .nx-dashboard-stream-link:hover {
-  background: color-mix(in srgb, var(--muted) 42%, transparent);
+  background: color-mix(in srgb, var(--tint) 55%, transparent);
 }
 
 .nx-dashboard-stream-link:focus-visible {
@@ -614,21 +668,12 @@ html:has([data-print-document]) body {
   padding-top: 0.95rem;
 }
 
-/* Action inbox — square frost panel for Needs you on /notifications */
+/* Action inbox — solid card for Needs you on /notifications (frost is for
+   overlays only). */
 .nx-attention-inbox-panel {
-  border-radius: 0;
-  background:
-    linear-gradient(
-      152deg,
-      color-mix(in srgb, var(--primary) 7%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 94%, transparent) 42%,
-      color-mix(in srgb, var(--muted) 22%, var(--card)) 100%
-    );
-  box-shadow:
-    var(--elevation-float),
-    inset 0 1px 0 color-mix(in srgb, white 50%, transparent);
-  backdrop-filter: blur(14px) saturate(1.1);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
 }
 
 /* Content canvas — soft canvas, no blue wash */
@@ -637,15 +682,15 @@ html:has([data-print-document]) body {
 }
 
 @utility ui-section-heading {
-  @apply text-[0.8125rem] font-semibold tracking-[0.06em] uppercase text-foreground;
+  @apply text-[0.9375rem] font-semibold text-heading;
 }
 
 @utility ui-entity-title {
-  @apply font-heading text-xl font-semibold tracking-tight text-foreground;
+  @apply font-heading text-xl font-semibold tracking-[-0.01em] text-heading;
 }
 
 @utility ui-field-label {
-  @apply text-[0.9375rem] font-semibold tracking-tight;
+  @apply text-[0.8125rem] font-semibold text-heading;
 }
 
 @utility ui-field-hint {
@@ -1050,7 +1095,7 @@ html:has([data-print-document]) body {
   left: 0;
   width: 0.95rem;
   height: 140%;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
   box-shadow: 0 0 10px color-mix(in srgb, var(--foreground) 12%, transparent);
   animation: nx-employment-today-halo 3.2s ease-in-out infinite;
@@ -1388,5 +1433,110 @@ input[type="week"] {
   input[type="time"]:not([data-slot]),
   [data-slot="textarea"] {
     font-size: 1rem;
+  }
+}
+
+/*
+ * App surfaces (Phase B visual refresh). Base layer + :where() so any
+ * utility on the element still wins; scoped to the app shell so print
+ * documents keep their own table styling.
+ */
+@layer base {
+  /* Tables: soft header row on the canvas tint, gentle row hover. */
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"], [data-slot="sheet-content"])
+    :where(table) {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"], [data-slot="sheet-content"])
+    :where(thead th) {
+    background-color: var(--canvas);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"], [data-slot="sheet-content"])
+    :where(tbody tr) {
+    transition: background-color var(--motion-hover) var(--motion-ease);
+  }
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"], [data-slot="sheet-content"])
+    :where(tbody tr:hover) {
+    background-color: color-mix(in srgb, var(--tint) 55%, transparent);
+  }
+  :where([data-slot="sidebar-inset"]) :where(tbody td) {
+    border-bottom: 1px solid var(--border);
+  }
+  :where([data-slot="sidebar-inset"]) :where(tbody tr:last-child td) {
+    border-bottom-width: 0;
+  }
+  /* Money and figures line up. */
+  :where([data-slot="sidebar-inset"]) :where(td.text-right, th.text-right) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Native selects get a chevron-friendly soft control look. */
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"]) :where(select) {
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  :where([data-slot="sidebar-inset"], [data-slot="dialog-content"]) :where(select:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: none;
+  }
+}
+
+@layer base {
+  /* Any white bordered card in the app gets the resting elevation. */
+  :where([data-slot="sidebar-inset"]) :where(.bg-card.border.rounded-xl, .bg-card.border.rounded-2xl) {
+    box-shadow: var(--shadow-1);
+  }
+}
+
+/*
+ * Titled page sections render as white cards on the canvas (mock-up), so
+ * pages that predate the card templates still read as cards. Skips sections
+ * that already style themselves (bg/border/rounded), grids/flex rows of
+ * cards, and anything already inside a card or overlay.
+ */
+@layer components {
+  [data-slot="page-shell"]
+    section:where(:has(> h2, > h3, > header, > div:first-child h2, > div:first-child h3)):not(
+      [class*="bg-"],
+      [class*="border"],
+      [class*="rounded"],
+      [class*="grid"],
+      [class*="flex"],
+      [class*="sr-only"],
+      .bg-card section,
+      section section,
+      [data-slot="dialog-content"] section
+    ) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-1);
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+@layer components {
+  /* Bare table scrollers on the canvas become a white card frame. */
+  [data-slot="sidebar-inset"]
+    :is(.overflow-x-auto, .overflow-auto):has(> table):not(
+      [class*="border"],
+      [class*="bg-"],
+      .bg-card *,
+      [data-slot="page-shell"] section[class] *,
+      [data-slot="dialog-content"] *
+    ) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-1);
   }
 }

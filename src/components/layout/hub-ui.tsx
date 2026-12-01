@@ -27,7 +27,7 @@ export function HubAttentionStrip({
   return (
     <div
       className={cn(
-        "rounded-none border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground",
+        "rounded-xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning-ink",
         className,
       )}
     >
@@ -79,7 +79,7 @@ export function HubMetricTile({
     resolvedTone === "success"
       ? "text-success"
       : resolvedTone === "warning"
-        ? "text-warning-foreground"
+        ? "text-warning-ink"
         : resolvedTone === "danger"
           ? "text-destructive"
           : null;
@@ -142,14 +142,14 @@ export function HubMetricTile({
   );
 
   const className = cn(
-    "flex h-full min-w-0 flex-col rounded-none",
-    compact ? "min-h-24 p-3" : "min-h-28 p-4",
+    "flex h-full min-w-0 flex-col",
+    compact ? "min-h-24 px-4 py-3" : "min-h-28 px-[1.125rem] py-4",
     UI_ELEVATION.surface,
     href
       ? cn(
           UI_MOTION.interactive,
-          "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          active ? "bg-muted/40" : "hover:bg-muted/20",
+          "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] motion-safe:hover:-translate-y-0.5",
+          active ? "border-primary/40 bg-tint/50" : null,
         )
       : null,
   );
@@ -182,7 +182,7 @@ export function HubSectionNav({
     <nav
       aria-label="On this page"
       className={cn(
-        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border/50 bg-background/90 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-background/75 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
+        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-4 py-2 backdrop-blur-md md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
         className,
       )}
     >
@@ -192,7 +192,7 @@ export function HubSectionNav({
             <a
               href={item.href}
               className={cn(
-                "inline-flex min-h-10 items-center rounded-none px-2.5 py-2 text-sm font-medium xl:min-h-0 xl:py-1.5 xl:text-xs",
+                "inline-flex min-h-10 items-center rounded-lg px-2.5 py-2 text-sm font-medium xl:min-h-0 xl:py-1.5 xl:text-xs",
                 UI_MOTION.control,
                 UI_MOTION.tabIdle,
               )}
@@ -269,7 +269,7 @@ export function HubPanel({
 } & Omit<ComponentPropsWithoutRef<"section">, "children" | "className">) {
   return (
     <section
-      className={cn("rounded-none p-4", UI_ELEVATION.surface, className)}
+      className={cn("px-5 py-[1.125rem]", UI_ELEVATION.surface, "hover:shadow-card", className)}
       {...props}
     >
       {children}
@@ -353,11 +353,11 @@ export function HubShortcutLink({
     <Link
       href={href}
       className={cn(
-        "group flex items-start gap-3 rounded-none p-3.5",
+        "group flex items-start gap-3 p-3.5",
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
-        "hover:bg-muted/20",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "motion-safe:hover:-translate-y-0.5",
+        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
       )}
     >
       <span className="nx-icon-badge size-9" data-tone="default">
@@ -411,11 +411,11 @@ export function DirectoryListCard({
     <Link
       href={href}
       className={cn(
-        "flex items-start gap-3 rounded-none p-4",
+        "flex items-start gap-3 p-4",
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
-        "hover:bg-muted/20",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "hover:bg-tint/30",
+        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
         "min-h-14 touch-manipulation",
       )}
     >

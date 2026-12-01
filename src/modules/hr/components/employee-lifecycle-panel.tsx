@@ -286,7 +286,7 @@ export function EmployeeLifecyclePanel({
       className="scroll-mt-24 space-y-4 border-y border-border py-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Hire / exit lifecycle
         </h2>
         <Button

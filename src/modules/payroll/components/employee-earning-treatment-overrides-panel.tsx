@@ -178,7 +178,7 @@ export function EmployeeEarningTreatmentOverridesPanel({
           No earning treatment overrides.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>

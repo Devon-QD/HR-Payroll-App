@@ -337,7 +337,7 @@ export default async function EmploymentContractPage({
       />
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Contract information
         </h2>
 
@@ -353,7 +353,7 @@ export default async function EmploymentContractPage({
           />
           {access.canManage ? (
             // Facts read first; editing sits in a clearly labelled box.
-            <details className="border bg-muted/20 px-4 py-3 md:col-span-2">
+            <details className="rounded-xl border bg-muted/20 px-4 py-3 md:col-span-2">
               <summary className="cursor-pointer text-sm font-medium">
                 Change job description
               </summary>
@@ -440,7 +440,7 @@ export default async function EmploymentContractPage({
       ) : null}
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Compensation Summary
         </h2>
 
@@ -473,7 +473,7 @@ export default async function EmploymentContractPage({
       </section>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Allowances
         </h2>
 
@@ -541,7 +541,7 @@ export default async function EmploymentContractPage({
       </section>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Gratuity
         </h2>
 

@@ -178,7 +178,7 @@ export function NotificationInboxRow({
           <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <Badge
               variant="outline"
-              className="h-5 rounded-none px-1.5 font-normal"
+              className="h-5 px-2 font-normal"
             >
               {formatModuleSourceLabel(notification.moduleKey)}
             </Badge>

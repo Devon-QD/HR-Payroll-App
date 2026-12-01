@@ -57,7 +57,7 @@ export function LoginForm({
         {state.status === "error" && state.message ? (
           <div
             role="alert"
-            className="rounded-none border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-center text-sm font-medium text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-center text-sm font-medium text-destructive"
           >
             {state.message}
           </div>

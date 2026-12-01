@@ -50,7 +50,7 @@ export function OrganizationStructureTree({
   return (
     <nav
       aria-label="Organization structure"
-      className="flex flex-col border border-border"
+      className="flex flex-col rounded-xl border border-border"
     >
       <button
         type="button"

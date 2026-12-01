@@ -139,7 +139,7 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
             <Server className="size-4 text-muted-foreground" />
             <h2
               id="provider-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Provider
             </h2>
@@ -194,7 +194,7 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
             <PlugZap className="size-4 text-muted-foreground" />
             <h2
               id="connection-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Connection
             </h2>
@@ -297,7 +297,7 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
             <CheckCircle2 className="size-4 text-muted-foreground" />
             <h2
               id="sender-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Sender
             </h2>

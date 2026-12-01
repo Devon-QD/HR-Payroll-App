@@ -178,7 +178,7 @@ export function EmployeeDirectoryLiveSearch({
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Users className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">
                 Matching people
               </h2>
             </div>

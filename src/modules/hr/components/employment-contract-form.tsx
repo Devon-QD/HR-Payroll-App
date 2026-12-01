@@ -968,7 +968,7 @@ export function EmploymentContractForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <FileSignature className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Contract details
           </h2>
         </div>
@@ -999,7 +999,7 @@ export function EmploymentContractForm({
                 sourceContract?.contractType ??
                 (nonEmployeePayee ? suggestedContractType : "FIXED_TERM")
               }
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               <option value="PERMANENT">Permanent</option>
@@ -1029,7 +1029,7 @@ export function EmploymentContractForm({
                 id="changeType"
                 name="changeType"
                 defaultValue="INITIAL"
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 <option value="INITIAL">Initial contract</option>
@@ -1094,7 +1094,7 @@ export function EmploymentContractForm({
                   );
                 }
               }}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               <option value="">
@@ -1153,7 +1153,7 @@ export function EmploymentContractForm({
                   setManualJobTitle(nextPosition?.title ?? "");
                 }
               }}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
               disabled={!departmentId || positionsForDepartment.length === 0}
             >
@@ -1213,7 +1213,7 @@ export function EmploymentContractForm({
               id="jobDescriptionSelect"
               value={jobDescriptionId}
               onChange={(event) => applyJobDescriptionId(event.target.value)}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               disabled={!positionId}
             >
               <option value="">
@@ -1360,7 +1360,7 @@ export function EmploymentContractForm({
             </label>
             <select
               id="contractPeriod"
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               value={contractPeriod}
               onChange={(event) =>
                 handleContractPeriodChange(event.target.value)
@@ -1629,7 +1629,7 @@ export function EmploymentContractForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <FileSignature className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Terms & compensation
           </h2>
         </div>
@@ -1682,7 +1682,7 @@ export function EmploymentContractForm({
             </label>
             <select
               id="probationPreset"
-              className="mt-2 flex h-9 w-full max-w-md border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm"
               value={probationPreset}
               onChange={(event) =>
                 handleProbationPresetChange(event.target.value)

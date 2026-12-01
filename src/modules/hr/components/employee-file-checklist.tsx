@@ -296,7 +296,7 @@ export function EmployeeFileChecklist({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             {heading}
           </h2>
           {checklist.pack?.name ? (

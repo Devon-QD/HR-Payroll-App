@@ -100,14 +100,14 @@ export function WorkspaceEntityTabs({
             More
             <ChevronDown className="size-3.5 opacity-70" aria-hidden />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-44 rounded-none">
+          <DropdownMenuContent align="start" className="min-w-44">
             {visibleMore.map((item) => (
               <DropdownMenuItem
                 key={item.id}
                 nativeButton={false}
                 render={<Link href={item.href} />}
                 className={cn(
-                  "rounded-none",
+                  "rounded-lg",
                   item.current && "bg-muted font-medium",
                 )}
               >

@@ -32,7 +32,7 @@ export default async function SetPasswordPage({
             isInvite={link.purpose === UserAuthTokenPurpose.INVITE}
           />
         ) : (
-          <div className="flex flex-col gap-4 border bg-card px-6 py-7 shadow-sm sm:px-8">
+          <div className="flex flex-col gap-4 rounded-xl border bg-card px-6 py-7 shadow-sm sm:px-8">
             <h1 className="font-heading text-lg font-semibold">
               This link has expired
             </h1>

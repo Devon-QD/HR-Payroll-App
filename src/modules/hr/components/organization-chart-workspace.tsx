@@ -127,7 +127,7 @@ export function OrganizationChartWorkspace({
           <div className="flex items-center gap-2">
             <Network className="size-4 text-muted-foreground" />
             <div>
-              <h2 className="text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">
                 {diagramView.title}
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -161,11 +161,11 @@ export function OrganizationChartWorkspace({
             `position:${selection.positionId}` ? (
             <LeaveRoutingPreviewPanel preview={leaveRoutingPreview} />
           ) : selection.type === "position" ? (
-            <div className="border border-dashed border-border p-4 text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
               Resolving leave routing for this position…
             </div>
           ) : (
-            <div className="border border-dashed border-border p-4 text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
               Select a position to preview leave routing (supervisor → HR from
               the org chart and category pipelines).
             </div>
@@ -173,8 +173,8 @@ export function OrganizationChartWorkspace({
         </div>
 
         {diagramView.ancestors.length > 0 && (
-          <div className="border border-dashed border-border p-4">
-            <p className="text-sm font-semibold tracking-wide uppercase">
+          <div className="rounded-xl border border-dashed border-border p-4">
+            <p className="text-[0.9375rem] font-semibold text-heading">
               Reports up to
             </p>
 
@@ -187,7 +187,7 @@ export function OrganizationChartWorkspace({
 
                   <button
                     type="button"
-                    className="border border-border px-3 py-2 text-left text-sm hover:bg-muted/30"
+                    className="rounded-xl border border-border px-3 py-2 text-left text-sm hover:bg-muted/30"
                     onClick={() =>
                       updateSelection({
                         type: "position",

@@ -57,9 +57,9 @@ function SidebarCollapseControl() {
       title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       className={cn(
-        "nx-sidebar-collapse hidden size-10 shrink-0 items-center justify-center rounded-none border border-transparent md:inline-flex",
+        "nx-sidebar-collapse hidden size-9 shrink-0 items-center justify-center rounded-lg border border-transparent md:inline-flex",
         "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
-        "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring",
+        "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
         "transition-colors duration-150",
       )}
     >
@@ -82,7 +82,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
-      <SidebarHeader className="border-b border-sidebar-border">
+      <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <div className="flex items-start gap-1 px-1 py-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center">
@@ -149,9 +149,9 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border p-0">
+      <SidebarFooter className="p-0">
         <p
-          className="nx-sidebar-footer px-3 py-3 text-center text-xs text-muted-foreground tabular-nums group-data-[collapsible=icon]:px-1"
+          className="nx-sidebar-footer px-4 py-3 text-left text-[11px] text-muted-foreground tabular-nums group-data-[collapsible=icon]:px-1"
           title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
         >
           <span className="group-data-[collapsible=icon]:hidden">

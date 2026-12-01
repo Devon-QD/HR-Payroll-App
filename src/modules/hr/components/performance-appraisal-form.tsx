@@ -91,7 +91,7 @@ export function PerformanceAppraisalForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <ClipboardCheck className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Appraisal details
           </h2>
         </div>
@@ -131,7 +131,7 @@ export function PerformanceAppraisalForm({
               name="assignmentId"
               value={assignmentId}
               onChange={(event) => setAssignmentId(event.target.value)}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               <option value="">Select an assignment</option>
@@ -236,7 +236,7 @@ export function PerformanceAppraisalForm({
               id="ratingScale"
               name="ratingScale"
               defaultValue="ONE_TO_FIVE"
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               <option value="ONE_TO_FIVE">1 to 5</option>
@@ -254,7 +254,7 @@ export function PerformanceAppraisalForm({
               id="supervisorUserId"
               name="supervisorUserId"
               defaultValue=""
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
             >
               <option value="">Assign later</option>
 

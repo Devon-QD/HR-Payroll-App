@@ -45,7 +45,7 @@ function FormAlert({ state }: { state: PasswordLinkFormState }) {
   return (
     <div
       role="alert"
-      className="border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive"
+      className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive"
     >
       {state.message}
     </div>

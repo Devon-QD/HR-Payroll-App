@@ -23,10 +23,10 @@ export function PositionLeaveWorkflowPanel({
 
   return (
     <section className="space-y-4">
-      <div className="border border-border p-4">
+      <div className="rounded-xl border border-border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold tracking-wide uppercase">
+            <p className="text-[0.9375rem] font-semibold text-heading">
               Leave workflow
             </p>
             <p className="mt-1 text-sm font-medium">{assignment.appliesLabel}</p>

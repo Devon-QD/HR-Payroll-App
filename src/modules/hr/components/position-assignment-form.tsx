@@ -105,7 +105,7 @@ export function PositionAssignmentForm({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <BriefcaseBusiness className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Assignment details
             </h2>
           </div>
@@ -129,7 +129,7 @@ export function PositionAssignmentForm({
                 id="employeeSelect"
                 value={employeeId}
                 onChange={(event) => setEmployeeId(event.target.value)}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 {data.employees.map((employee) => (
@@ -161,7 +161,7 @@ export function PositionAssignmentForm({
                 id="assignmentType"
                 name="assignmentType"
                 defaultValue="TRANSFER"
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 <option value="INITIAL_APPOINTMENT">Initial appointment</option>

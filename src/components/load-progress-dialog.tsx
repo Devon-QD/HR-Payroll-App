@@ -83,7 +83,7 @@ export function LoadProgressDialog({
     >
       <DialogContent
         showCloseButton={false}
-        className="panel-float z-[80] rounded-none sm:max-w-sm"
+        className="panel-float z-[80] sm:max-w-sm"
       >
         <DialogHeader>
           <DialogTitle>{status || "Working…"}</DialogTitle>
@@ -91,11 +91,10 @@ export function LoadProgressDialog({
         </DialogHeader>
         <ProgressFill value={pct} layout="inline" label={label} />
         {canCancel ? (
-          <DialogFooter className="rounded-none">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              className="rounded-none"
               onClick={onCancel}
             >
               Cancel

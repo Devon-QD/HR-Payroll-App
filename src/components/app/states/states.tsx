@@ -52,15 +52,17 @@ function StateFrame({
         "text-center text-sm text-muted-foreground",
         variant === "panel"
           ? "space-y-3 py-12"
-          : "rounded-none border border-dashed border-border/80 px-4 py-8",
+          : "rounded-xl border border-dashed border-border-strong bg-card/60 px-4 py-8",
         className,
       )}
     >
       {Icon ? (
-        <Icon
-          className={cn("mx-auto size-8 text-muted-foreground", iconClassName)}
-          aria-hidden
-        />
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-muted">
+          <Icon
+            className={cn("size-6 text-muted-foreground", iconClassName)}
+            aria-hidden
+          />
+        </span>
       ) : null}
       {title ? (
         <p className="font-heading text-base font-semibold text-heading">

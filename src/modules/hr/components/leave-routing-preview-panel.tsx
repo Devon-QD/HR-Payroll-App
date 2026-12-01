@@ -13,9 +13,9 @@ export function LeaveRoutingPreviewPanel({
   className,
 }: LeaveRoutingPreviewPanelProps) {
   return (
-    <div className={cn("border border-border p-4", className)}>
+    <div className={cn("rounded-xl border border-border p-4", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-semibold tracking-wide uppercase">{title}</p>
+        <p className="text-[0.9375rem] font-semibold text-heading">{title}</p>
         <p className="text-xs text-muted-foreground">
           Source: {preview.appliesLabel}
         </p>
@@ -25,7 +25,7 @@ export function LeaveRoutingPreviewPanel({
       </p>
 
       {preview.holderSupervisors && preview.holderSupervisors.length > 0 ? (
-        <div className="mt-3 border border-border p-3">
+        <div className="mt-3 rounded-xl border border-border p-3">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             Effective supervisor per employee
           </p>

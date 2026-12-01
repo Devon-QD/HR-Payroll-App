@@ -56,7 +56,7 @@ export default async function AllowanceCategoriesPage() {
       <section>
         <div className="mb-4 flex items-center gap-2">
           <WalletCards className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Categories
           </h2>
         </div>

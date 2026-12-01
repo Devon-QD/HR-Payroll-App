@@ -115,7 +115,7 @@ export function JobDescriptionAttachForm({
                 setManualJobTitle(currentJobTitle ?? "");
               }
             }}
-            className="flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+            className="flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
           >
             <option value="">No job description attached</option>
             <option value={MANUAL_JOB_DESCRIPTION_VALUE}>

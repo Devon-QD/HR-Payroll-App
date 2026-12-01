@@ -190,7 +190,7 @@ export function LeaveCalendarBoard({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={buildCalendarHref({ ...filterBase, anchor: prevAnchor })}
-            className="border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
+            className="rounded-lg border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
           >
             Previous
           </Link>
@@ -199,13 +199,13 @@ export function LeaveCalendarBoard({
               ...filterBase,
               anchor: todayIso,
             })}
-            className="border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
+            className="rounded-lg border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
           >
             Today
           </Link>
           <Link
             href={buildCalendarHref({ ...filterBase, anchor: nextAnchor })}
-            className="border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
+            className="rounded-lg border border-border px-2.5 py-1.5 text-sm hover:bg-muted/30"
           >
             Next
           </Link>
@@ -219,7 +219,7 @@ export function LeaveCalendarBoard({
               "px-2.5 py-1.5 text-sm",
               view === "month"
                 ? "bg-foreground text-background"
-                : "border border-border hover:bg-muted/30",
+                : "rounded-xl border border-border hover:bg-muted/30",
             )}
           >
             Month
@@ -230,7 +230,7 @@ export function LeaveCalendarBoard({
               "px-2.5 py-1.5 text-sm",
               view === "week"
                 ? "bg-foreground text-background"
-                : "border border-border hover:bg-muted/30",
+                : "rounded-xl border border-border hover:bg-muted/30",
             )}
           >
             Week
@@ -251,7 +251,7 @@ export function LeaveCalendarBoard({
                 "px-2.5 py-1.5 text-xs",
                 scope === "all"
                   ? "bg-muted font-medium"
-                  : "border border-border/70 hover:bg-muted/20",
+                  : "rounded-xl border border-border/70 hover:bg-muted/20",
               )}
             >
               All org
@@ -267,7 +267,7 @@ export function LeaveCalendarBoard({
                   "px-2.5 py-1.5 text-xs",
                   scope === "department" && departmentId === myDepartmentId
                     ? "bg-muted font-medium"
-                    : "border border-border/70 hover:bg-muted/20",
+                    : "rounded-xl border border-border/70 hover:bg-muted/20",
                 )}
               >
                 My department
@@ -283,7 +283,7 @@ export function LeaveCalendarBoard({
                 "px-2.5 py-1.5 text-xs",
                 scope === "team"
                   ? "bg-muted font-medium"
-                  : "border border-border/70 hover:bg-muted/20",
+                  : "rounded-xl border border-border/70 hover:bg-muted/20",
               )}
             >
               My team
@@ -305,7 +305,7 @@ export function LeaveCalendarBoard({
               id="departmentId"
               name="departmentId"
               defaultValue={scope === "department" ? (departmentId ?? "") : ""}
-              className="h-8 border border-input bg-transparent px-2 text-xs"
+              className="h-8 rounded-lg border border-input bg-card px-2 text-xs"
             >
               <option value="">All departments…</option>
               {departments.map((department) => (
@@ -316,7 +316,7 @@ export function LeaveCalendarBoard({
             </select>
             <button
               type="submit"
-              className="border border-border px-2 py-1 text-xs hover:bg-muted/30"
+              className="rounded-lg border border-border px-2 py-1 text-xs hover:bg-muted/30"
             >
               Filter
             </button>
@@ -337,7 +337,7 @@ export function LeaveCalendarBoard({
       ) : entries.length === 0 ? (
         <HubEmptyState message="No leave in this window." />
       ) : (
-        <div className="overflow-x-auto border border-border/70">
+        <div className="overflow-x-auto rounded-xl border border-border/70">
           <div className="grid min-w-[44rem] grid-cols-7 border-b border-border/60 bg-muted/20">
             {WEEKDAY_LABELS.map((label) => (
               <div

@@ -63,7 +63,7 @@ export function AssignFromPoolForm({
   return (
     <form action={formAction} className="grid gap-3 rounded-lg border border-border/70 p-4">
       <div>
-        <h3 className="text-sm font-semibold tracking-wide uppercase">
+        <h3 className="text-[0.9375rem] font-semibold text-heading">
           Assign from available pool
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">

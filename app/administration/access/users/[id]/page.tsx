@@ -164,7 +164,7 @@ export default async function UserAccountPage({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <Mail className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Account information
             </h2>
           </div>
@@ -188,7 +188,7 @@ export default async function UserAccountPage({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <ShieldCheck className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Security information
             </h2>
           </div>
@@ -225,7 +225,7 @@ export default async function UserAccountPage({
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <KeyRound className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">
                 Role assignments
               </h2>
             </div>

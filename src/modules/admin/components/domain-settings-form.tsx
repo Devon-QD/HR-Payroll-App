@@ -262,7 +262,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
             ([moduleKey, moduleSettings]) => (
               <section key={moduleKey}>
                 <div className="mb-3 flex items-baseline justify-between gap-3">
-                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  <h2 className="text-[0.9375rem] font-semibold text-heading">
                     {moduleKey.replaceAll("_", " ")}
                   </h2>
 
@@ -340,7 +340,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
                             id={`status:${setting.id}`}
                             name={`status:${setting.id}`}
                             defaultValue={setting.status}
-                            className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                            className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                           >
                             <option value="DRAFT">Draft</option>
                             <option value="ACTIVE">Active</option>

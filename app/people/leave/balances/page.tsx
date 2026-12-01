@@ -182,7 +182,7 @@ function LeaveBreakdownPanel({
       className="space-y-3 rounded-lg border border-border bg-muted/15 px-4 py-4"
     >
       <div>
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Leave breakdown
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -280,7 +280,7 @@ function EmployeeMatchList({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <UserRound className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Matching employees
           </h2>
         </div>
@@ -497,7 +497,7 @@ function LeaveBalancesDetail({
           <div className="flex items-center gap-2">
             <Clock3 className="size-4 text-muted-foreground" />
 
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Current contract year detail
             </h2>
           </div>
