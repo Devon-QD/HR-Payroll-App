@@ -9,10 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
-import {
-  OverflowMenu,
-  type OverflowMenuItem,
-} from "@/src/components/overflow-menu";
+import { type OverflowMenuItem } from "@/src/components/overflow-menu";
+import { DataTable } from "@/src/components/app/collection";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { UI_MOTION, UI_SURFACE } from "@/src/config/ui-typography";
@@ -265,45 +263,61 @@ export function PayRunsDirectory({
           />
         </div>
 
-        {runs.length === 0 ? (
-          <HubEmptyState message={emptyMessage} />
-        ) : (
-          <div className={UI_SURFACE.listFrame}>
-            {runs.map((run) => {
-              const posted = isPayRunPosted(run.status);
-              const closed = isPayRunClosed(run.status);
-              const runHref = `/payroll/runs/${run.id}`;
-              const groupLabel =
-                run.payeeGroupLabel ??
-                payRunPayeeGroupLabel(run.payeeGroup) ??
-                "Employees";
-              const kind = runKindLabel(run.runKind);
-
-              return (
-                <div
-                  key={run.id}
-                  className={cn(
-                    "grid gap-3 py-5 lg:grid-cols-[1fr_8rem_8rem_8rem_2.75rem] lg:items-center",
-                    closed && "opacity-70",
-                  )}
-                >
-                  <div>
-                    <Link
-                      href={runHref}
+        <DataTable
+          caption="Pay runs"
+          rows={runs}
+          getRowId={(run) => run.id}
+          rowHref={(run) => `/payroll/runs/${run.id}`}
+          rowLabel={(run) => `Open ${run.runNumber}`}
+          rowClassName={(run) =>
+            isPayRunClosed(run.status) ? "opacity-70" : undefined
+          }
+          rowActions={(run) =>
+            payRunRowOverflowItems(run, canManage).map((item) => ({
+              key: item.key,
+              label: item.label,
+              href: item.href ?? `/payroll/runs/${run.id}`,
+              separated: item.separatorBefore,
+            }))
+          }
+          url={{
+            basePath: "/payroll/runs",
+            params: {
+              status: filters.status ?? undefined,
+              payeeGroup: filters.payeeGroup ?? undefined,
+            },
+          }}
+          empty={<HubEmptyState message={emptyMessage} />}
+          columns={[
+            {
+              id: "run",
+              header: "Run",
+              cell: (run) => {
+                const groupLabel =
+                  run.payeeGroupLabel ??
+                  payRunPayeeGroupLabel(run.payeeGroup) ??
+                  "Employees";
+                const kind = runKindLabel(run.runKind);
+                return (
+                  <>
+                    <span
                       className={cn(
-                        "inline-flex min-h-10 flex-col justify-center font-medium hover:underline",
-                        closed && "text-foreground/80",
+                        "font-medium",
+                        isPayRunClosed(run.status) && "text-foreground/80",
                       )}
                     >
-                      <span>{run.runNumber}</span>
-                    <p className="mt-1 text-sm font-normal text-muted-foreground">
+                      {run.runNumber}
+                    </span>
+                    <p className="mt-1 text-sm text-muted-foreground">
                       <span>{run.period.name}</span>
                       <span aria-hidden="true"> · </span>
                       <span className={statusMetaClass(run.status)}>
                         {payRunStatusLabel(run.status)}
                       </span>
                       <span aria-hidden="true"> · </span>
-                      <span>{groupLabel === "Board members" ? "Board" : groupLabel}</span>
+                      <span>
+                        {groupLabel === "Board members" ? "Board" : groupLabel}
+                      </span>
                       {kind ? (
                         <>
                           <span aria-hidden="true"> · </span>
@@ -311,45 +325,46 @@ export function PayRunsDirectory({
                         </>
                       ) : null}
                     </p>
-                    </Link>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Gross</p>
-                    <MoneyAmount
-                      value={run.totalGross}
-                      currency={run.currency}
-                      size="sm"
-                      className="mt-0.5"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Net</p>
-                    <MoneyAmount
-                      value={run.totalNet}
-                      currency={run.currency}
-                      size="sm"
-                      className="mt-0.5"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">
+                  </>
+                );
+              },
+            },
+            {
+              id: "gross",
+              header: "Gross",
+              align: "end",
+              cell: (run) => (
+                <MoneyAmount value={run.totalGross} currency={run.currency} size="sm" />
+              ),
+            },
+            {
+              id: "net",
+              header: "Net",
+              align: "end",
+              cell: (run) => (
+                <MoneyAmount value={run.totalNet} currency={run.currency} size="sm" />
+              ),
+            },
+            {
+              id: "date",
+              header: "Posted / created",
+              nowrap: true,
+              cell: (run) => {
+                const posted = isPayRunPosted(run.status);
+                return (
+                  <>
+                    <span className="text-xs text-muted-foreground">
                       {posted ? "Posted" : "Created"}
-                    </p>
+                    </span>
                     <p className="text-sm font-medium">
                       {formatDate(posted ? run.postedAt : run.createdAt)}
                     </p>
-                  </div>
-                  <div className="flex justify-end">
-                    <OverflowMenu
-                      label={`Actions for ${run.runNumber}`}
-                      items={payRunRowOverflowItems(run, canManage)}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  </>
+                );
+              },
+            },
+          ]}
+        />
       </section>
     </>
   );

@@ -16,6 +16,9 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{
   view?: string;
+  sort?: string;
+  order?: string;
+  page?: string;
 }>;
 
 export default async function LeavePage({
@@ -67,6 +70,7 @@ export default async function LeavePage({
     <LeaveWorkspace
       data={data}
       view={view}
+      listParams={{ sort: params.sort, order: params.order, page: params.page }}
       vacationForfeitureWarning={vacationForfeitureWarning}
       vacationForfeitureQueue={vacationForfeitureQueue}
     />

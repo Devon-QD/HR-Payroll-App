@@ -25,6 +25,19 @@ import {
   PEOPLE_SHELL_SIZE,
 } from "@/src/modules/hr/lib/people-shell";
 import { formatDisplayDate } from "@/src/lib/format";
+import {
+  DataTable,
+  DensityToggle,
+  Pagination,
+  type DataTableColumn,
+} from "@/src/components/app/collection";
+import {
+  paginateRows,
+  parsePageParam,
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 
 function label(value: string): string {
   return value
@@ -44,6 +57,125 @@ function formatQuantity(value: string): string {
   }).format(Number(value));
 }
 
+type LeaveRequestRow = LeaveWorkspaceData["allRequests"][number];
+
+const ALL_REQUESTS_PAGE_SIZE = 50;
+
+const REQUEST_SORT_ACCESSORS: Record<
+  string,
+  (request: LeaveRequestRow) => string | number
+> = {
+  employee: (request) => request.employeeName,
+  type: (request) => request.leaveTypeName,
+  status: (request) => request.status,
+  start: (request) => request.startDate,
+  days: (request) => Number(request.requestedQuantity),
+};
+
+function requestLabelOf(request: LeaveRequestRow): string {
+  return request.requestNumber
+    ? `${request.requestNumber} · ${request.leaveTypeName}`
+    : `${request.employeeName} · ${request.leaveTypeName}`;
+}
+
+function requestColumns({
+  showEmployee,
+  canDelete,
+  sortable,
+}: {
+  showEmployee: boolean;
+  canDelete: boolean;
+  sortable: boolean;
+}): DataTableColumn<LeaveRequestRow>[] {
+  const columns: DataTableColumn<LeaveRequestRow>[] = [
+    {
+      id: "request",
+      header: "Request",
+      sortKey: sortable ? "type" : undefined,
+      cell: (request) => (
+        <>
+          <p className="font-medium">{request.leaveTypeName}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {request.requestNumber ?? "Leave request"}
+          </p>
+        </>
+      ),
+    },
+  ];
+  if (showEmployee) {
+    columns.push({
+      id: "employee",
+      header: "Employee",
+      sortKey: sortable ? "employee" : undefined,
+      card: "subtitle",
+      cell: (request) => request.employeeName,
+    });
+  }
+  columns.push(
+    {
+      id: "status",
+      header: "Status",
+      sortKey: sortable ? "status" : undefined,
+      card: "badges",
+      cell: (request) => (
+        <Badge variant={leaveStatusBadgeVariant(request.status)}>
+          {label(request.status)}
+        </Badge>
+      ),
+    },
+    {
+      id: "dates",
+      header: "Dates",
+      sortKey: sortable ? "start" : undefined,
+      defaultOrder: "desc",
+      nowrap: true,
+      cell: (request) => (
+        <>
+          {formatDate(request.startDate)} – {formatDate(request.endDate)}
+        </>
+      ),
+    },
+    {
+      id: "days",
+      header: "Days",
+      sortKey: sortable ? "days" : undefined,
+      defaultOrder: "desc",
+      align: "end",
+      cellClassName: "tabular-nums font-medium",
+      cell: (request) => formatQuantity(request.requestedQuantity),
+    },
+  );
+  if (canDelete) {
+    columns.push({
+      id: "actions",
+      header: <span className="sr-only">Actions</span>,
+      label: "Actions",
+      interactive: true,
+      align: "end",
+      card: "hidden",
+      cell: (request) => (
+        <div className="flex justify-end">
+          <LeaveRequestDeleteAction
+            leaveRequestId={request.id}
+            requestLabel={requestLabelOf(request)}
+            redirectOnSuccess={false}
+            menuLabel={`Actions for ${requestLabelOf(request)}`}
+            testId={`leave-request-row-${request.id}`}
+            leadingItems={[
+              {
+                key: "open",
+                label: "Open request",
+                href: `/people/leave/${request.id}`,
+              },
+            ]}
+          />
+        </div>
+      ),
+    });
+  }
+  return columns;
+}
+
 function RequestList({
   title,
   description,
@@ -52,6 +184,8 @@ function RequestList({
   showEmployee = false,
   anchorId,
   canDelete = false,
+  listUrl,
+  paged = false,
 }: {
   title: string;
   description?: string;
@@ -60,107 +194,62 @@ function RequestList({
   showEmployee?: boolean;
   anchorId?: string;
   canDelete?: boolean;
+  /** Current `/people/leave` URL state (sort / page / `?from=`). */
+  listUrl: ListUrlState;
+  /** Sortable headers + in-page paging (the long "all requests" list). */
+  paged?: boolean;
 }) {
-  return (
-    <section id={anchorId}>
-      <div className="mb-4">
-        <div className="flex items-center gap-2">
-          <ClipboardList className="size-4 text-muted-foreground" />
-          <SectionHeading>{title}</SectionHeading>
-        </div>
+  const sortField =
+    paged && typeof listUrl.params.sort === "string" &&
+    listUrl.params.sort in REQUEST_SORT_ACCESSORS
+      ? listUrl.params.sort
+      : undefined;
+  const sortOrder = parseSortOrder(listUrl.params.order, "asc");
+  const sorted = sortField
+    ? sortRows(requests, REQUEST_SORT_ACCESSORS[sortField], sortOrder)
+    : [...requests];
+  const pageData = paged
+    ? paginateRows(sorted, parsePageParam(listUrl.params.page), ALL_REQUESTS_PAGE_SIZE)
+    : { rows: sorted, page: 1, totalPages: 1, total: sorted.length };
 
-        {description ? (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        ) : null}
+  return (
+    <section id={anchorId} className="space-y-3">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <ClipboardList className="size-4 text-muted-foreground" />
+            <SectionHeading>{title}</SectionHeading>
+          </div>
+
+          {description ? (
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+        {paged && requests.length > 0 ? <DensityToggle /> : null}
       </div>
 
-      {requests.length === 0 ? (
-        <HubEmptyState message={emptyMessage} />
-      ) : (
-        <div className="divide-y divide-border/70">
-          {requests.map((request) => {
-            const detailHref = `/people/leave/${request.id}`;
-            const requestLabel = request.requestNumber
-              ? `${request.requestNumber} · ${request.leaveTypeName}`
-              : `${request.employeeName} · ${request.leaveTypeName}`;
+      <DataTable
+        caption={title}
+        rows={pageData.rows}
+        getRowId={(request) => request.id}
+        rowHref={(request) => `/people/leave/${request.id}`}
+        rowLabel={(request) => `Open ${requestLabelOf(request)}`}
+        url={listUrl}
+        sort={paged ? { field: sortField, order: sortOrder } : undefined}
+        columns={requestColumns({ showEmployee, canDelete, sortable: paged })}
+        empty={<HubEmptyState message={emptyMessage} />}
+      />
 
-            const body = (
-              <>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{request.leaveTypeName}</p>
-                    <Badge variant={leaveStatusBadgeVariant(request.status)}>
-                      {label(request.status)}
-                    </Badge>
-                  </div>
-
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {request.requestNumber ?? "Leave request"}
-                    {showEmployee ? ` · ${request.employeeName}` : ""}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">Dates</p>
-                  <p className="mt-1 text-sm font-medium">
-                    {formatDate(request.startDate)} –{" "}
-                    {formatDate(request.endDate)}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">Days</p>
-                  <p className="mt-1 text-sm font-medium tabular-nums">
-                    {formatQuantity(request.requestedQuantity)}
-                  </p>
-                </div>
-              </>
-            );
-
-            if (!canDelete) {
-              return (
-                <Link
-                  key={request.id}
-                  href={detailHref}
-                  className="grid gap-4 py-5 hover:bg-muted/20 lg:grid-cols-[1fr_11rem_6rem]"
-                >
-                  {body}
-                </Link>
-              );
-            }
-
-            return (
-              <div
-                key={request.id}
-                className="grid gap-4 py-5 hover:bg-muted/20 lg:grid-cols-[1fr_11rem_6rem_auto]"
-              >
-                <Link
-                  href={detailHref}
-                  className="contents"
-                >
-                  {body}
-                </Link>
-                <div className="flex items-start justify-end">
-                  <LeaveRequestDeleteAction
-                    leaveRequestId={request.id}
-                    requestLabel={requestLabel}
-                    redirectOnSuccess={false}
-                    menuLabel={`Actions for ${requestLabel}`}
-                    testId={`leave-request-row-${request.id}`}
-                    leadingItems={[
-                      {
-                        key: "open",
-                        label: "Open request",
-                        href: detailHref,
-                      },
-                    ]}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {paged && pageData.totalPages > 1 ? (
+        <Pagination
+          url={listUrl}
+          page={pageData.page}
+          totalPages={pageData.totalPages}
+          total={pageData.total}
+          pageSize={ALL_REQUESTS_PAGE_SIZE}
+          itemLabel="request"
+        />
+      ) : null}
     </section>
   );
 }
@@ -220,38 +309,46 @@ function CurrentlyOnLeaveRoster({
           No one is currently on leave.
         </p>
       ) : (
-        <div className="divide-y divide-border/70">
-          {entries.map((entry) => (
-            <Link
-              key={entry.id}
-              href={`/people/leave/${entry.id}`}
-              className="grid gap-4 border-l-[3px] py-5 pl-3 hover:bg-muted/20 lg:grid-cols-[1fr_12rem_14rem]"
-              style={{ borderLeftColor: entry.leaveTypeColour }}
-            >
-              <div>
-                <p className="font-medium">{entry.employeeName}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {entry.employeeNumber}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-muted-foreground">Leave type</p>
-                <p className="mt-1 text-sm font-medium">
-                  {entry.leaveTypeName}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-muted-foreground">Dates</p>
-                <p className="mt-1 text-sm font-medium">
-                  {formatDate(entry.startDate)} –{" "}
-                  {formatDate(entry.endDate)}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <DataTable
+          caption="Currently on leave"
+          rows={entries}
+          getRowId={(entry) => entry.id}
+          rowHref={(entry) => `/people/leave/${entry.id}`}
+          rowLabel={(entry) => `Open ${entry.employeeName} · ${entry.leaveTypeName}`}
+          url={{ basePath: "/people/leave", params: { view: "on-leave" } }}
+          columns={[
+            {
+              id: "employee",
+              header: "Employee",
+              cell: (entry) => (
+                <div
+                  className="border-l-[3px] pl-3"
+                  style={{ borderLeftColor: entry.leaveTypeColour }}
+                >
+                  <p className="font-medium">{entry.employeeName}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {entry.employeeNumber}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              id: "type",
+              header: "Leave type",
+              cell: (entry) => entry.leaveTypeName,
+            },
+            {
+              id: "dates",
+              header: "Dates",
+              nowrap: true,
+              cell: (entry) => (
+                <>
+                  {formatDate(entry.startDate)} – {formatDate(entry.endDate)}
+                </>
+              ),
+            },
+          ]}
+        />
       )}
     </section>
   );
@@ -262,9 +359,12 @@ export function LeaveWorkspace({
   view = "default",
   vacationForfeitureWarning = null,
   vacationForfeitureQueue = [],
+  listParams = {},
 }: {
   data: LeaveWorkspaceData;
   view?: "default" | "on-leave";
+  /** Sort / page params for the "all requests" table. */
+  listParams?: { sort?: string; order?: string; page?: string };
   vacationForfeitureWarning?: VacationForfeitureWarning | null;
   vacationForfeitureQueue?: VacationForfeitureQueueItem[];
 }) {
@@ -292,6 +392,14 @@ export function LeaveWorkspace({
     : "Awaiting my approval";
   const showAttentionStat = data.canApprove || data.canManageLeave;
   const statColumns = showAttentionStat ? 4 : 3;
+  const listUrl: ListUrlState = {
+    basePath: "/people/leave",
+    params: {
+      sort: listParams.sort,
+      order: listParams.order,
+      page: listParams.page,
+    },
+  };
 
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
@@ -486,6 +594,7 @@ export function LeaveWorkspace({
                   requests={data.pendingHrConfirmations}
                   showEmployee
                   canDelete={data.canManageLeave}
+                  listUrl={listUrl}
                 />
               ) : null}
 
@@ -498,6 +607,7 @@ export function LeaveWorkspace({
                   requests={data.pendingManagerApprovals}
                   showEmployee
                   canDelete={data.canManageLeave}
+                  listUrl={listUrl}
                 />
               ) : null}
 
@@ -510,6 +620,7 @@ export function LeaveWorkspace({
                   requests={data.pendingMyApprovals}
                   showEmployee
                   canDelete={data.canManageLeave}
+                  listUrl={listUrl}
                 />
               ) : null}
             </>
@@ -526,6 +637,7 @@ export function LeaveWorkspace({
                   requests={data.pendingMyAcknowledgements}
                   showEmployee
                   canDelete={data.canManageLeave}
+                  listUrl={listUrl}
                 />
               ) : null}
 
@@ -538,6 +650,7 @@ export function LeaveWorkspace({
                   requests={data.pendingMyApprovals}
                   showEmployee
                   canDelete={data.canManageLeave}
+                  listUrl={listUrl}
                 />
               ) : null}
             </>
@@ -552,6 +665,7 @@ export function LeaveWorkspace({
               requests={data.pendingMyAcknowledgements}
               showEmployee
               canDelete={data.canManageLeave}
+              listUrl={listUrl}
             />
           ) : null}
 
@@ -579,6 +693,8 @@ export function LeaveWorkspace({
             requests={data.allRequests}
             showEmployee
             canDelete={data.canManageLeave}
+            listUrl={listUrl}
+            paged
           />
         </>
       )}

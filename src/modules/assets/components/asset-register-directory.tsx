@@ -7,14 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
 import { useAssetWorkspaceMode } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
-  DirectoryDesktopOnly,
-  DirectoryListCard,
-  DirectoryMobileList,
-  HubEmptyState,
-} from "@/src/components/layout/hub-ui";
-import { buildListFilterUrl } from "@/src/lib/list-filter-url";
-import { UI_SURFACE } from "@/src/config/ui-typography";
+  DataTable,
+  DensityToggle,
+  Pagination,
+  type DataTableColumn,
+} from "@/src/components/app/collection";
+import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
 import type {
   AssetRegisterData,
@@ -160,22 +160,118 @@ function AssigneeCell({
   return <span className="text-muted-foreground">Unassigned</span>;
 }
 
-function mobileAssigneeLabel(row: AssetRegisterRow): string {
-  const open = row.openAssignment;
-  const employee = open?.employee ?? (open ? null : row.assignedEmployee);
-  const location =
-    open?.location ??
-    (!employee && (Boolean(open) || row.status === "ASSIGNED")
-      ? row.location
-      : null);
+function StatusBadges({
+  row,
+  showEssReceiptBadges,
+}: {
+  row: AssetRegisterRow;
+  showEssReceiptBadges: boolean;
+}) {
+  const loanOverdue = isOpenLoanOverdue(row.openAssignment?.expectedReturnAt);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Badge variant={assetStatusBadgeVariant(row.status)}>
+        {labelAssetEnum(row.status)}
+      </Badge>
+      {showEssReceiptBadges ? (
+        row.openAssignment?.receiptAcknowledgedAt ? (
+          <Badge variant="secondary">Receipt ok</Badge>
+        ) : (
+          <Badge variant="outline">Ack receipt</Badge>
+        )
+      ) : null}
+      {loanOverdue ? <Badge variant="destructive">Loan overdue</Badge> : null}
+    </div>
+  );
+}
 
-  if (employee) {
-    return employeeDisplayName(employee);
+function registerColumns({
+  advanced,
+  showLocation,
+  linkAssignees,
+  showEssReceiptBadges,
+}: {
+  advanced: boolean;
+  showLocation: boolean;
+  linkAssignees: boolean;
+  showEssReceiptBadges: boolean;
+}): DataTableColumn<AssetRegisterRow>[] {
+  const columns: DataTableColumn<AssetRegisterRow>[] = [
+    {
+      id: "asset",
+      header: "Asset",
+      cell: (row) => (
+        <>
+          <span className="block font-semibold">{productLabel(row)}</span>
+          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+            {row.assetNumber}
+            {` · ${labelAssetEnum(row.assetType)}`}
+            {advanced && row.serialNumber ? ` · ${row.serialNumber}` : ""}
+            {row.childCount > 0 ? ` · +${row.childCount} paired` : ""}
+            {row.parentAsset ? ` · under ${row.parentAsset.assetNumber}` : ""}
+          </p>
+        </>
+      ),
+    },
+  ];
+  if (advanced) {
+    columns.push({
+      id: "category",
+      header: "Category",
+      cell: (row) => labelAssetEnum(row.category),
+    });
   }
-  if (location?.name) {
-    return location.name;
+  columns.push({
+    id: "custodian",
+    header: "Custodian",
+    interactive: linkAssignees,
+    cell: (row) => <AssigneeCell row={row} linkAssignees={linkAssignees} />,
+  });
+  if (showLocation) {
+    columns.push({
+      id: "location",
+      header: "Location",
+      cell: (row) =>
+        storedLocationName(row) ?? <span className="text-muted-foreground">—</span>,
+    });
   }
-  return "Unassigned";
+  columns.push(
+    {
+      id: "condition",
+      header: "Condition",
+      cell: (row) => (
+        <span className={conditionClass(row.condition)}>
+          {labelAssetEnum(row.condition)}
+        </span>
+      ),
+    },
+    {
+      id: "warranty",
+      header: "Warranty",
+      cell: (row) => {
+        const warranty = warrantyPresentation(row.warrantyEndsOn);
+        return (
+          <>
+            <span className={warranty.className}>{warranty.label}</span>
+            {warranty.detail ? (
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                {warranty.detail}
+              </span>
+            ) : null}
+          </>
+        );
+      },
+    },
+    {
+      id: "status",
+      header: "Status",
+      card: "badges",
+      cell: (row) => (
+        <StatusBadges row={row} showEssReceiptBadges={showEssReceiptBadges} />
+      ),
+    },
+  );
+  return columns;
 }
 
 export function AssetRegisterDirectory({
@@ -267,14 +363,10 @@ export function AssetRegisterDirectory({
       : null,
   ].filter(Boolean) as Array<{ key: string; value?: string; label: string }>;
 
-  const prevHref =
-    data.page > 1
-      ? buildListFilterUrl(basePath, filterValues, { page: data.page - 1 })
-      : null;
-  const nextHref =
-    data.page < data.totalPages
-      ? buildListFilterUrl(basePath, filterValues, { page: data.page + 1 })
-      : null;
+  const listUrl: ListUrlState = {
+    basePath,
+    params: { ...filterValues, page: filters.page },
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -340,205 +432,44 @@ export function AssetRegisterDirectory({
         />
       ) : null}
 
-      {data.rows.length === 0 ? (
-        <HubEmptyState message="No assets match these filters." />
-      ) : (
-        <>
-          <h2 className="text-sm font-semibold">
-            Asset register ({data.totalCount})
-          </h2>
-          <DirectoryMobileList>
-            {data.rows.map((row) => {
-              const warranty = warrantyPresentation(row.warrantyEndsOn);
-              const loanOverdue = isOpenLoanOverdue(
-                row.openAssignment?.expectedReturnAt,
-              );
-              const name = productLabel(row);
-              const assignee = mobileAssigneeLabel(row);
-              const location = storedLocationName(row);
-
-              return (
-                <DirectoryListCard
-                  key={row.id}
-                  href={`${detailBasePath}/${row.id}`}
-                  title={name}
-                  subtitle={[
-                    row.assetNumber,
-                    labelAssetEnum(row.assetType),
-                    row.childCount > 0 ? `+${row.childCount} paired` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  meta={[
-                    assignee,
-                    location,
-                    labelAssetEnum(row.condition),
-                    `Warranty: ${warranty.label}${warranty.detail ? ` (${warranty.detail})` : ""}`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  badges={
-                    <>
-                      <Badge variant={assetStatusBadgeVariant(row.status)}>
-                        {labelAssetEnum(row.status)}
-                      </Badge>
-                      {showEssReceiptBadges ? (
-                        row.openAssignment?.receiptAcknowledgedAt ? (
-                          <Badge variant="secondary">Receipt ok</Badge>
-                        ) : (
-                          <Badge variant="outline">Ack receipt</Badge>
-                        )
-                      ) : null}
-                      {loanOverdue ? (
-                        <Badge variant="destructive">Loan overdue</Badge>
-                      ) : null}
-                    </>
-                  }
-                />
-              );
-            })}
-          </DirectoryMobileList>
-
-          <DirectoryDesktopOnly>
-            <div className={UI_SURFACE.tableScroll}>
-              <table className="w-full min-w-[720px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border/80 text-xs tracking-wide text-muted-foreground uppercase">
-                    <th className="px-2 py-2 font-medium">Asset</th>
-                    {advanced ? (
-                      <th className="px-2 py-2 font-medium">Category</th>
-                    ) : null}
-                    <th className="px-2 py-2 font-medium">Custodian</th>
-                    {data.rows.some((row) => storedLocationName(row)) ? (
-                      <th className="px-2 py-2 font-medium">Location</th>
-                    ) : null}
-                    <th className="px-2 py-2 font-medium">Condition</th>
-                    <th className="px-2 py-2 font-medium">Warranty</th>
-                    <th className="px-2 py-2 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {data.rows.map((row) => {
-                    const warranty = warrantyPresentation(row.warrantyEndsOn);
-                    const loanOverdue = isOpenLoanOverdue(
-                      row.openAssignment?.expectedReturnAt,
-                    );
-                    const name = productLabel(row);
-                    const location = storedLocationName(row);
-                    const showLocation = data.rows.some((item) =>
-                      storedLocationName(item),
-                    );
-                    return (
-                      <tr key={row.id} className="hover:bg-muted/20">
-                        <td className="px-2 py-3">
-                          <Link
-                            href={`${detailBasePath}/${row.id}`}
-                            className="block font-semibold underline-offset-2 hover:underline"
-                          >
-                            {name}
-                          </Link>
-                          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                            {row.assetNumber}
-                            {` · ${labelAssetEnum(row.assetType)}`}
-                            {advanced && row.serialNumber
-                              ? ` · ${row.serialNumber}`
-                              : ""}
-                            {row.childCount > 0
-                              ? ` · +${row.childCount} paired`
-                              : ""}
-                            {row.parentAsset
-                              ? ` · under ${row.parentAsset.assetNumber}`
-                              : ""}
-                          </p>
-                        </td>
-                        {advanced ? (
-                          <td className="px-2 py-3">
-                            {labelAssetEnum(row.category)}
-                          </td>
-                        ) : null}
-                        <td className="px-2 py-3">
-                          <AssigneeCell row={row} linkAssignees={linkAssignees} />
-                        </td>
-                        {showLocation ? (
-                          <td className="px-2 py-3">
-                            {location ?? (
-                              <span className="text-muted-foreground">—</span>
-                            )}
-                          </td>
-                        ) : null}
-                        <td className={`px-2 py-3 ${conditionClass(row.condition)}`}>
-                          {labelAssetEnum(row.condition)}
-                        </td>
-                        <td className="px-2 py-3">
-                          <span className={warranty.className}>{warranty.label}</span>
-                          {warranty.detail ? (
-                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                              {warranty.detail}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="px-2 py-3">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant={assetStatusBadgeVariant(row.status)}>
-                              {labelAssetEnum(row.status)}
-                            </Badge>
-                            {showEssReceiptBadges ? (
-                              row.openAssignment?.receiptAcknowledgedAt ? (
-                                <Badge variant="secondary">Receipt ok</Badge>
-                              ) : (
-                                <Badge variant="outline">Ack receipt</Badge>
-                              )
-                            ) : null}
-                            {loanOverdue ? (
-                              <Badge variant="destructive">Loan overdue</Badge>
-                            ) : null}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </DirectoryDesktopOnly>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>
-              {data.totalCount} asset{data.totalCount === 1 ? "" : "s"}
-              {data.totalPages > 1
-                ? ` · Page ${data.page} of ${data.totalPages}`
-                : ""}
-            </p>
-            {data.totalPages > 1 ? (
-              <div className="flex gap-2">
-                {prevHref ? (
-                  <ButtonLink href={prevHref}>Previous</ButtonLink>
-                ) : null}
-                {nextHref ? (
-                  <ButtonLink href={nextHref}>Next</ButtonLink>
-                ) : null}
-              </div>
-            ) : null}
+      <section className="space-y-3">
+        {data.rows.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold">
+              Asset register ({data.totalCount})
+            </h2>
+            <DensityToggle />
           </div>
-        </>
-      )}
-    </div>
-  );
-}
+        ) : null}
 
-function ButtonLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted/40"
-    >
-      {children}
-    </Link>
+        <DataTable
+          caption="Asset register"
+          rows={data.rows}
+          getRowId={(row) => row.id}
+          rowHref={(row) => `${detailBasePath}/${row.id}`}
+          rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
+          url={listUrl}
+          minWidthClassName="md:min-w-[720px]"
+          empty={<HubEmptyState message="No assets match these filters." />}
+          columns={registerColumns({
+            advanced,
+            showLocation: data.rows.some((row) => storedLocationName(row)),
+            linkAssignees,
+            showEssReceiptBadges,
+          })}
+        />
+
+        {data.rows.length > 0 ? (
+          <Pagination
+            url={listUrl}
+            page={data.page}
+            totalPages={data.totalPages}
+            total={data.totalCount}
+            pageSize={data.pageSize}
+            itemLabel="asset"
+          />
+        ) : null}
+      </section>
+    </div>
   );
 }

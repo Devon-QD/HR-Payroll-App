@@ -6,15 +6,19 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
-  DirectoryDesktopOnly,
-  DirectoryListCard,
-  DirectoryMobileList,
   HubAttentionStrip,
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
+import { DataTable, Pagination } from "@/src/components/app/collection";
+import {
+  paginateRows,
+  parsePageParam,
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
 import { ContractsKanbanBoard } from "@/src/modules/hr/components/contracts-kanban-board";
 import { ExpiredContractsCleanupList } from "@/src/modules/hr/components/expired-contracts-cleanup-list";
 import { formatMoney, formatDisplayDate } from "@/src/lib/format";
@@ -44,7 +48,23 @@ type CategoryFilter = "EMPLOYEE" | "BOARD";
 type ViewFilter = "active" | "expired";
 type LayoutFilter = "list" | "board";
 
+const CONTRACTS_PAGE_SIZE = 50;
+
+const CONTRACT_SORT_ACCESSORS: Record<
+  string,
+  (contract: ContractMonitoringRecord) => string | number | null
+> = {
+  employee: (contract) => contract.employeeName,
+  contract: (contract) => contract.contractNumber,
+  endDate: (contract) => contract.endDate,
+  gratuity: (contract) =>
+    contract.estimatedNetGratuity ? Number(contract.estimatedNetGratuity) : null,
+};
+
 type SearchParams = Promise<{
+  sort?: string;
+  order?: string;
+  page?: string;
   expiring?: string;
   within?: string;
   status?: string;
@@ -510,6 +530,33 @@ export default async function ContractsPage({
         })
       : filteredContracts;
 
+  const sortField =
+    params.sort && params.sort in CONTRACT_SORT_ACCESSORS
+      ? params.sort
+      : undefined;
+  const sortOrder = parseSortOrder(params.order);
+  const contractsPage = paginateRows(
+    sortField
+      ? sortRows(filteredContracts, CONTRACT_SORT_ACCESSORS[sortField], sortOrder)
+      : filteredContracts,
+    parsePageParam(params.page),
+    CONTRACTS_PAGE_SIZE,
+  );
+  const listUrl: ListUrlState = {
+    basePath: "/contracts",
+    params: {
+      category: categoryFilter ?? undefined,
+      view: viewFilter === "expired" ? "expired" : undefined,
+      expiring: expiringFilter ?? undefined,
+      within: withinDays ? String(withinDays) : undefined,
+      status: statusFilter ?? undefined,
+      layout: layoutFilter === "board" ? "board" : undefined,
+      sort: sortField,
+      order: sortField ? sortOrder : undefined,
+      page: params.page,
+    },
+  };
+
   const watch90Count =
     summary.expiringWithin30Days +
     summary.expiringWithin60Days +
@@ -878,119 +925,113 @@ export default async function ContractsPage({
               layout: layoutFilter === "board" ? "board" : null,
             })}
           />
-        ) : filteredContracts.length === 0 ? (
-          <HubEmptyState
-            message={
-              hasListFilter || categoryFilter
-                ? "No contracts match this filter."
-                : "No active contracts are available for monitoring."
-            }
-          />
         ) : (
-          <>
-            <DirectoryMobileList>
-              {filteredContracts.map((contract) => {
-                const href = `/people/employees/${contract.employeeId}/contracts/${contract.id}`;
-
-                return (
-                  <DirectoryListCard
-                    key={contract.id}
-                    href={href}
-                    title={contract.employeeName}
-                    subtitle={`${contract.employeeNumber} · ${contract.positionTitle}`}
-                    meta={[
-                      contract.contractNumber ?? "No contract number",
-                      contract.endDate
-                        ? `Ends ${formatDisplayDate(contract.endDate)}`
-                        : "No end date",
-                      contract.estimatedNetGratuity
-                        ? formatMoney(contract.estimatedNetGratuity, {
-                            currency: contract.currency,
-                          })
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    badges={<NearingEndBadges contract={contract} />}
-                  />
-                );
-              })}
-            </DirectoryMobileList>
-
-            <DirectoryDesktopOnly>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[920px] text-left text-sm">
-                  <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-3 font-medium">Employee</th>
-                      <th className="px-3 py-3 font-medium">Contract</th>
-                      <th className="px-3 py-3 font-medium">End date</th>
-                      <th className="px-3 py-3 font-medium">Nearing end</th>
-                      <th className="px-3 py-3 font-medium">Net gratuity</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {filteredContracts.map((contract) => {
-                      const href = `/people/employees/${contract.employeeId}/contracts/${contract.id}`;
-
-                      return (
-                        <EmployeeDirectoryRow
-                          key={contract.id}
-                          href={href}
-                          label={`View ${contract.employeeName}`}
-                        >
-                          <td className="px-3 py-4">
-                            <span className="font-medium group-hover:underline">
-                              {contract.employeeName}
-                            </span>
-                            <p className="mt-1 font-mono text-xs text-muted-foreground">
-                              {contract.employeeNumber}
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {contract.positionTitle}
-                            </p>
-                          </td>
-                          <td className="px-3 py-4">
-                            <p className="font-medium">
-                              {contract.contractNumber ?? "No contract number"}
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {label(contract.contractType)}
-                            </p>
-                          </td>
-                          <td className="px-3 py-4">
-                            <p>
-                              {contract.endDate
-                                ? formatDisplayDate(contract.endDate)
-                                : "No end date"}
-                            </p>
-                            {contract.probationEndDate ? (
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                Probation{" "}
-                                {formatDisplayDate(contract.probationEndDate)}
-                              </p>
-                            ) : null}
-                          </td>
-                          <td className="px-3 py-4">
-                            <NearingEndBadges contract={contract} />
-                          </td>
-                          <td className="px-3 py-4 tabular-nums">
-                            {contract.estimatedNetGratuity
-                              ? formatMoney(contract.estimatedNetGratuity, {
-                                  currency: contract.currency,
-                                })
-                              : (
-                                <span className="text-muted-foreground">—</span>
-                              )}
-                          </td>
-                        </EmployeeDirectoryRow>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </DirectoryDesktopOnly>
-          </>
+          <div className="space-y-3">
+            <DataTable
+              caption="Contracts"
+              rows={contractsPage.rows}
+              getRowId={(contract) => contract.id}
+              rowHref={(contract) =>
+                `/people/employees/${contract.employeeId}/contracts/${contract.id}`
+              }
+              rowLabel={(contract) => `View ${contract.employeeName}`}
+              url={listUrl}
+              sort={{ field: sortField, order: sortOrder }}
+              minWidthClassName="md:min-w-[760px]"
+              empty={
+                <HubEmptyState
+                  message={
+                    hasListFilter || categoryFilter
+                      ? "No contracts match this filter."
+                      : "No active contracts are available for monitoring."
+                  }
+                />
+              }
+              columns={[
+                {
+                  id: "employee",
+                  header: "Employee",
+                  sortKey: "employee",
+                  cell: (contract) => (
+                    <>
+                      <span className="font-medium">{contract.employeeName}</span>
+                      <p className="mt-1 font-mono text-xs text-muted-foreground">
+                        {contract.employeeNumber}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {contract.positionTitle}
+                      </p>
+                    </>
+                  ),
+                },
+                {
+                  id: "contract",
+                  header: "Contract",
+                  sortKey: "contract",
+                  cell: (contract) => (
+                    <>
+                      <p className="font-medium">
+                        {contract.contractNumber ?? "No contract number"}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {label(contract.contractType)}
+                      </p>
+                    </>
+                  ),
+                },
+                {
+                  id: "endDate",
+                  header: "End date",
+                  sortKey: "endDate",
+                  cell: (contract) => (
+                    <>
+                      <p>
+                        {contract.endDate
+                          ? formatDisplayDate(contract.endDate)
+                          : "No end date"}
+                      </p>
+                      {contract.probationEndDate ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Probation {formatDisplayDate(contract.probationEndDate)}
+                        </p>
+                      ) : null}
+                    </>
+                  ),
+                },
+                {
+                  id: "nearing",
+                  header: "Nearing end",
+                  card: "badges",
+                  cell: (contract) => <NearingEndBadges contract={contract} />,
+                },
+                {
+                  id: "gratuity",
+                  header: "Net gratuity",
+                  sortKey: "gratuity",
+                  defaultOrder: "desc",
+                  cellClassName: "tabular-nums",
+                  cell: (contract) =>
+                    contract.estimatedNetGratuity ? (
+                      formatMoney(contract.estimatedNetGratuity, {
+                        currency: contract.currency,
+                      })
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    ),
+                },
+              ]}
+            />
+            {contractsPage.totalPages > 1 ? (
+              <Pagination
+                url={listUrl}
+                page={contractsPage.page}
+                totalPages={contractsPage.totalPages}
+                total={contractsPage.total}
+                pageSize={CONTRACTS_PAGE_SIZE}
+                itemLabel="contract"
+              />
+            ) : null}
+          </div>
         )}
       </section>
     </PageShell>

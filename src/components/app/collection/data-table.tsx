@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
@@ -84,6 +84,13 @@ export type DataTableProps<T> = {
   rowLabel?: (row: T) => string;
   rowActions?: (row: T) => RowAction[];
   rowClassName?: (row: T) => string | undefined;
+  /**
+   * Row activation without a route (e.g. open a detail modal). Only usable
+   * when the table is rendered from a client component; prefer `rowHref`.
+   */
+  onRowClick?: (row: T) => void;
+  /** Which rows `onRowClick` applies to (default all). */
+  rowClickable?: (row: T) => boolean;
   /** List URL state: enables sortable headers and `?from=` on row links. */
   url?: ListUrlState;
   sort?: SortState;
@@ -176,11 +183,15 @@ function CardView<T>({
   rowLabel,
   rowActions,
   selection,
+  onRowClick,
+  rowClickable,
 }: {
   columns: DataTableColumn<T>[];
   rows: readonly T[];
   getRowId: (row: T) => string;
   linkFor: (row: T) => string | null;
+  onRowClick?: (row: T) => void;
+  rowClickable?: (row: T) => boolean;
   rowLabel?: (row: T) => string;
   rowActions?: (row: T) => RowAction[];
   selection?: DataTableSelection;
@@ -199,6 +210,7 @@ function CardView<T>({
         const href = linkFor(row);
         const actions = rowActions?.(row) ?? [];
         const label = rowLabel?.(row) ?? "Open record";
+        const clickable = !href && onRowClick && (rowClickable?.(row) ?? true);
         return (
           <li
             key={id}
@@ -209,6 +221,13 @@ function CardView<T>({
                 href={href}
                 className="absolute inset-0 z-[1] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 aria-label={label}
+              />
+            ) : clickable ? (
+              <button
+                type="button"
+                className="absolute inset-0 z-[1] cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label={label}
+                onClick={() => onRowClick(row)}
               />
             ) : null}
             <div className="flex items-start gap-3">
@@ -291,6 +310,8 @@ export function DataTable<T>({
   rowLabel,
   rowActions,
   rowClassName,
+  onRowClick,
+  rowClickable,
   url,
   sort,
   carryFrom = true,
@@ -353,6 +374,8 @@ export function DataTable<T>({
           rowLabel={rowLabel}
           rowActions={rowActions}
           selection={selection}
+          onRowClick={onRowClick}
+          rowClickable={rowClickable}
         />
       ) : null}
 
@@ -427,14 +450,32 @@ export function DataTable<T>({
               const href = linkFor(row);
               const label = rowLabel?.(row) ?? "Open record";
               const actions = rowActions?.(row) ?? [];
+              const clickable =
+                !href && onRowClick && (rowClickable?.(row) ?? true);
               return (
                 <tr
                   key={id}
                   className={cn(
                     "group/row align-top transition-colors duration-hover",
-                    href && "hover:bg-muted/20 focus-within:bg-muted/20",
+                    (href || clickable) &&
+                      "hover:bg-muted/20 focus-within:bg-muted/20",
+                    clickable &&
+                      "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     rowClassName?.(row),
                   )}
+                  {...(clickable
+                    ? {
+                        tabIndex: 0,
+                        "aria-label": label,
+                        onClick: () => onRowClick(row),
+                        onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onRowClick(row);
+                          }
+                        },
+                      }
+                    : {})}
                 >
                   {selection ? (
                     <td className={cn(CELL_PADDING, "relative w-10")}>
