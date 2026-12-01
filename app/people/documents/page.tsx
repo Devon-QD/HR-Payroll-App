@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AlertTriangle, ChevronRight, FolderOpen } from "lucide-react";
+import { AlertTriangle, FolderOpen } from "lucide-react";
 
 import type { VariantProps } from "class-variance-authority";
 
@@ -12,7 +12,7 @@ import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { ArchiveExpiredRetentionButton } from "@/src/modules/hr/components/archive-expired-retention-button";
-import { EmployeeDirectoryRow } from "@/src/modules/hr/components/employee-directory-row";
+import { DataTable } from "@/src/components/app/collection";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import {
   countPastRetentionCorrespondence,
@@ -307,97 +307,104 @@ export default async function PeopleDocumentsSearchPage({
           </h2>
         </div>
 
-        {result.items.length === 0 ? (
-          <HubEmptyState message="No matching letters." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm md:min-w-[960px]">
-              <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-3 font-medium">Employee</th>
-                  <th className="px-3 py-3 font-medium">Category</th>
-                  <th className="px-3 py-3 font-medium">Title</th>
-                  <th className="px-3 py-3 font-medium">Status</th>
-                  <th className="hidden px-3 py-3 font-medium md:table-cell">
-                    Issued
-                  </th>
-                  <th className="hidden px-3 py-3 font-medium lg:table-cell">
-                    Effective
-                  </th>
-                  <th className="hidden px-3 py-3 font-medium lg:table-cell">
-                    Acknowledgement
-                  </th>
-                  <th className="px-3 py-3 font-medium">
-                    <span className="sr-only">View</span>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-border">
-                {result.items.map((item) => (
-                  <EmployeeDirectoryRow
-                    key={item.id}
-                    href={item.detailHref}
-                    label={`View ${item.title} for ${item.employeeName}`}
-                  >
-                    <td className="px-3 py-3 align-top">
-                      <span className="font-medium group-hover:underline">
-                        {item.employeeName}
-                      </span>
-                      <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                        {item.employeeNumber}
-                      </p>
-                    </td>
-
-                    <td className="px-3 py-3 align-top">
-                      <span>{label(item.category)}</span>
-                      {item.subType ? (
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {item.subType}
-                        </p>
-                      ) : null}
-                    </td>
-
-                    <td className="px-3 py-3 align-top">{item.title}</td>
-
-                    <td className="px-3 py-3 align-top">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge
-                          variant={correspondenceStatusBadgeVariant(item.status)}
-                        >
-                          {label(item.status)}
-                        </Badge>
-                        {item.isAckOverdue ? (
-                          <Badge variant="destructive">Overdue</Badge>
-                        ) : null}
-                      </div>
-                    </td>
-
-                    <td className="hidden px-3 py-3 align-top md:table-cell">
-                      {item.issueDate ? formatDate(item.issueDate) : "—"}
-                    </td>
-
-                    <td className="hidden px-3 py-3 align-top lg:table-cell">
-                      {formatDate(item.effectiveDate)}
-                    </td>
-
-                    <td className="hidden px-3 py-3 align-top text-xs text-muted-foreground lg:table-cell">
-                      {item.requiresAcknowledgement
-                        ? item.status === "ACKNOWLEDGED"
-                          ? "Acknowledged"
-                          : "Required"
-                        : "—"}
-                    </td>
-
-                    <td className="px-3 py-3 text-right align-top">
-                      <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-                    </td>
-                  </EmployeeDirectoryRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          caption="Matching letters"
+          rows={result.items}
+          getRowId={(item) => item.id}
+          rowHref={(item) => item.detailHref}
+          rowLabel={(item) => `View ${item.title} for ${item.employeeName}`}
+          url={{
+            basePath: "/people/documents",
+            params: {
+              query: params.query,
+              category: params.category,
+              status: params.status,
+              subType: params.subType,
+              overdueAck: params.overdueAck,
+              expiringRetention: params.expiringRetention,
+              pastRetention: params.pastRetention,
+              issueFrom: params.issueFrom,
+              issueTo: params.issueTo,
+            },
+          }}
+          minWidthClassName="md:min-w-[960px]"
+          empty={<HubEmptyState message="No matching letters." />}
+          columns={[
+            {
+              id: "employee",
+              header: "Employee",
+              cell: (item) => (
+                <>
+                  <span className="font-medium">{item.employeeName}</span>
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                    {item.employeeNumber}
+                  </p>
+                </>
+              ),
+            },
+            {
+              id: "category",
+              header: "Category",
+              cell: (item) => (
+                <>
+                  <span>{label(item.category)}</span>
+                  {item.subType ? (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {item.subType}
+                    </p>
+                  ) : null}
+                </>
+              ),
+            },
+            {
+              id: "title",
+              header: "Title",
+              card: "subtitle",
+              cell: (item) => item.title,
+            },
+            {
+              id: "status",
+              header: "Status",
+              card: "badges",
+              cell: (item) => (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant={correspondenceStatusBadgeVariant(item.status)}>
+                    {label(item.status)}
+                  </Badge>
+                  {item.isAckOverdue ? (
+                    <Badge variant="destructive">Overdue</Badge>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
+              id: "issued",
+              header: "Issued",
+              hideBelow: "md",
+              nowrap: true,
+              cell: (item) => (item.issueDate ? formatDate(item.issueDate) : "—"),
+            },
+            {
+              id: "effective",
+              header: "Effective",
+              hideBelow: "lg",
+              nowrap: true,
+              cell: (item) => formatDate(item.effectiveDate),
+            },
+            {
+              id: "ack",
+              header: "Acknowledgement",
+              hideBelow: "lg",
+              cellClassName: "text-xs text-muted-foreground",
+              cell: (item) =>
+                item.requiresAcknowledgement
+                  ? item.status === "ACKNOWLEDGED"
+                    ? "Acknowledged"
+                    : "Required"
+                  : "—",
+            },
+          ]}
+        />
       </section>
     </PageShell>
   );
