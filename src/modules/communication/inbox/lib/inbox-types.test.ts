@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyInboxState,
   countInbox,
+  dedupeInboxItems,
   type InboxItem,
   parseInboxTab,
   parseInboxType,
@@ -68,5 +69,25 @@ describe("inbox state", () => {
     expect(parseInboxType("announcement")).toBe("announcement");
     expect(parseInboxType("__proto__")).toBeNull();
     expect(parseInboxType(undefined)).toBeNull();
+  });
+});
+
+describe("inbox de-duplication", () => {
+  it("keeps one row per key, preferring 'assigned to you' over the HR pool, and counts unread once", () => {
+    const pool = item({ key: "leave:r1:2", ref: { leaveRequestId: "r1", reason: "pool" }, badge: { label: "HR pool", tone: "secondary" } });
+    const assigned = item({ key: "leave:r1:2", ref: { leaveRequestId: "r1", reason: "assigned" } });
+    const other = item({ key: "leave:r2:1", ref: { leaveRequestId: "r2", reason: "pool" } });
+    const deduped = dedupeInboxItems([pool, other, assigned]);
+    expect(deduped.map((i) => i.key)).toEqual(["leave:r1:2", "leave:r2:1"]);
+    expect(deduped[0]!.ref.reason).toBe("assigned");
+    expect(deduped[0]!.badge).toBeNull();
+    const counts = countInbox(applyInboxState(deduped, new Map()));
+    expect(counts).toEqual({ todo: 2, waiting: 0, done: 0, unread: 2 });
+  });
+
+  it("prefers To do over Waiting / Done for the same key", () => {
+    const done = item({ key: "announcement:a1", type: "announcement", tab: "done" });
+    const todo = item({ key: "announcement:a1", type: "announcement", tab: "todo" });
+    expect(dedupeInboxItems([done, todo])).toEqual([todo]);
   });
 });

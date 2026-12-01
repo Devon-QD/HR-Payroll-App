@@ -10,6 +10,7 @@ import { listAnnouncementsForReader } from "@/src/modules/communication/announce
 import {
   applyInboxState,
   countInbox,
+  dedupeInboxItems,
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
@@ -61,7 +62,7 @@ async function leaveToDo(): Promise<InboxItem[]> {
             : null,
     unread: true,
     canMarkDone: false,
-    ref: { leaveRequestId: row.leaveRequestId, sequence: String(row.sequence) },
+    ref: { leaveRequestId: row.leaveRequestId, sequence: String(row.sequence), reason: row.reason ?? "" },
   }));
 }
 
@@ -421,7 +422,10 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
   }
   // A request the viewer must act on now is not also "decided by you".
   const todoLeave = new Set(raw.filter((i) => i.type === "leave" && i.tab === "todo").map((i) => i.ref.leaveRequestId));
-  const deduped = raw.filter((i) => !(i.key.startsWith("leave-decided:") && todoLeave.has(i.ref.leaveRequestId)));
+  // One row per key (e.g. a step both assigned to you and in your HR pool).
+  const deduped = dedupeInboxItems(
+    raw.filter((i) => !(i.key.startsWith("leave-decided:") && todoLeave.has(i.ref.leaveRequestId))),
+  );
 
   const states = await prisma.inboxItemState.findMany({
     where: { userId: user.id, itemKey: { in: deduped.map((i) => i.key) } },

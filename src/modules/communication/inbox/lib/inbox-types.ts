@@ -77,6 +77,31 @@ export function sortInboxItems(items: InboxItem[], tab: InboxTab): InboxItem[] {
   });
 }
 
+/** Why an item is with the viewer: lower = more specific. */
+const REASON_RANK: Record<string, number> = { assigned: 0, delegated: 1, pool: 2 };
+const TAB_RANK: Record<InboxTab, number> = { todo: 0, waiting: 1, done: 2 };
+
+/**
+ * One row per item key. If two sources (or two routes into the same
+ * source, e.g. assigned to you AND in your HR pool) produce the same key,
+ * keep the most specific: To do over the other tabs, then "assigned to
+ * you" over "delegated" over "HR pool". First-seen order is kept.
+ */
+export function dedupeInboxItems(items: InboxItem[]): InboxItem[] {
+  const rank = (i: InboxItem) => TAB_RANK[i.tab] * 10 + (REASON_RANK[i.ref.reason ?? ""] ?? 3);
+  const best = new Map<string, InboxItem>();
+  for (const item of items) {
+    const current = best.get(item.key);
+    if (!current || rank(item) < rank(current)) best.set(item.key, item);
+  }
+  const seen = new Set<string>();
+  return items.flatMap((item) => {
+    if (seen.has(item.key)) return [];
+    seen.add(item.key);
+    return [best.get(item.key)!];
+  });
+}
+
 export function countInbox(items: InboxItem[]): InboxCounts {
   return {
     todo: items.filter((i) => i.tab === "todo").length,
