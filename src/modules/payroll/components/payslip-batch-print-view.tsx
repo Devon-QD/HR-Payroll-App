@@ -189,7 +189,7 @@ export function PayslipBatchPrintView({
         </div>
         {skippedNotes.length > 0 ? (
           <div className="mx-auto mt-2 w-full max-w-[8.5in]">
-            <p className="text-xs text-warning-foreground dark:text-warning">
+            <p className="text-xs text-warning-foreground">
               {skippedNotes.length} employee
               {skippedNotes.length === 1 ? "" : "s"} skipped — see notes below
               print toolbar.

@@ -54,7 +54,7 @@ export function PageBreadcrumbs({
             "hover:shadow-[0_2px_4px_rgba(24,24,27,0.08),0_8px_18px_rgba(24,24,27,0.1)]",
             "active:scale-[0.97]",
             "focus-visible:ring-ring outline-none focus-visible:ring-2",
-            "dark:hover:text-zinc-300 dark:hover:border-zinc-500/50",
+            "",
           )}
         >
           <ArrowLeft className="size-3.5" aria-hidden />
@@ -82,7 +82,7 @@ export function PageBreadcrumbs({
                     className={cn(
                       "text-muted-foreground rounded-none px-1 py-0.5",
                       "transition-colors duration-[180ms] ease-out",
-                      "hover:text-primary dark:hover:text-zinc-200",
+                      "hover:text-primary",
                     )}
                   >
                     {crumb.label}

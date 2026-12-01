@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 
 import { appConfig } from "@/src/config/app.config";
 import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
+import { DEFAULT_ORG_THEME, type OrgTheme } from "@/src/lib/theme/palettes";
 import type { ApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 
 const ApplicationChromeContext = createContext<ApplicationChrome>({
@@ -14,18 +15,31 @@ const ApplicationChromeContext = createContext<ApplicationChrome>({
   brandAccent: DEFAULT_BRAND_ACCENT,
 });
 
+const OrgThemeContext = createContext<OrgTheme>(DEFAULT_ORG_THEME);
+
+/**
+ * Organisation chrome + colour theme. The theme itself is applied on the
+ * server (`<html data-theme>` in the root layout, custom tokens via
+ * `OrgBranding`); this context only lets client UI read it.
+ */
 export function ApplicationChromeProvider({
   children,
   chrome,
+  theme = DEFAULT_ORG_THEME,
 }: {
   children: ReactNode;
   chrome: ApplicationChrome;
+  theme?: OrgTheme;
 }) {
   return (
     <ApplicationChromeContext.Provider value={chrome}>
-      {children}
+      <OrgThemeContext.Provider value={theme}>{children}</OrgThemeContext.Provider>
     </ApplicationChromeContext.Provider>
   );
+}
+
+export function useOrgTheme(): OrgTheme {
+  return useContext(OrgThemeContext);
 }
 
 export function useApplicationChrome(): ApplicationChrome {

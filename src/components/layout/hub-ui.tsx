@@ -26,7 +26,7 @@ export function HubAttentionStrip({
   return (
     <div
       className={cn(
-        "rounded-none border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground dark:text-warning",
+        "rounded-none border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-foreground",
         className,
       )}
     >
@@ -78,7 +78,7 @@ export function HubMetricTile({
     resolvedTone === "success"
       ? "text-success"
       : resolvedTone === "warning"
-        ? "text-warning-foreground dark:text-warning"
+        ? "text-warning-foreground"
         : resolvedTone === "danger"
           ? "text-destructive"
           : null;

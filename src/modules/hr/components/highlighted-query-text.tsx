@@ -7,7 +7,7 @@ import {
 import { workforceCategoryBadgeLabel } from "@/src/modules/hr/lib/workforce-category";
 
 const MARK_CLASS =
-  "rounded-sm bg-warning px-0.5 text-warning-foreground dark:text-warning";
+  "rounded-sm bg-warning px-0.5 text-warning-foreground";
 
 export function HighlightedQueryText({
   text,

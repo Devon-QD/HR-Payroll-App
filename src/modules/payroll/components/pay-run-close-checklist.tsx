@@ -82,7 +82,7 @@ export function PayRunCloseStatusRail({
                   step.state === "complete" &&
                     "border-success/50 bg-success/15 text-success",
                   step.state === "current" &&
-                    "border-warning/60 bg-warning/15 text-warning-foreground dark:text-warning",
+                    "border-warning/60 bg-warning/15 text-warning-foreground",
                   step.state === "upcoming" &&
                     "border-border/80 bg-muted/40 text-muted-foreground",
                 )}
@@ -222,7 +222,7 @@ export function PayRunChangeDigestPanel({
   return (
     <section className="mt-10">
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <AlertTriangle className="size-4 text-warning-foreground dark:text-warning" />
+        <AlertTriangle className="size-4 text-warning-foreground" />
         <SectionHeading>Change &amp; exception digest</SectionHeading>
         {digest.netVarianceCount > 0 ? (
           <Badge variant="warning">

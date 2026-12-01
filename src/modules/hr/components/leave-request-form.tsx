@@ -472,7 +472,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
         <StepRail steps={steps} current={step} />
 
         {!data.supervisor.canApprove && !historicalRecord ? (
-          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground dark:text-warning">
+          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground">
             <p className="font-medium">Approver not ready</p>
             <p className="mt-1 text-sm opacity-90">
               {data.supervisor.issueMessage}
@@ -1130,7 +1130,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                       </p>
                     </div>
                   ) : (
-                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground dark:text-warning">
+                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground">
                       <p className="font-medium">Route not ready</p>
                       <p className="mt-1 text-xs opacity-90">
                         {routePreview.message}

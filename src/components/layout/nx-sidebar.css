@@ -95,11 +95,6 @@
   display: none;
 }
 
-.dark .nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: color-mix(in srgb, var(--primary) 22%, transparent);
-  color: #fafafa;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nx-sidebar [data-slot="sidebar-menu-button"],
   .nx-sidebar [data-slot="sidebar-menu-button"] svg {

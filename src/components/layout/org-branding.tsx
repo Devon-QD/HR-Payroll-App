@@ -1,22 +1,35 @@
-import { brandAccentCssVars } from "@/src/lib/theme/brand-accent";
+import { legacyPrintAccentVars } from "@/src/lib/theme/brand-accent";
+import { customPaletteTokens, type OrgTheme } from "@/src/lib/theme/palettes";
 
-type Props = { accentHex: string };
+type Props = { theme: OrgTheme };
 
-function block(vars: Record<string, string>) {
+function block(vars: Readonly<Record<string, string>>) {
   return Object.entries(vars)
     .map(([k, v]) => `${k}: ${v};`)
     .join("\n  ");
 }
 
-/** Injects per-org brand accent CSS variables (light + dark). */
-export function OrgBranding({ accentHex }: Props) {
-  const brand = brandAccentCssVars(accentHex);
-  const css = `
-html:not(.dark) {
-  ${block(brand.light)}
-}
-html.dark {
-  ${block(brand.dark)}
-}`;
-  return <style dangerouslySetInnerHTML={{ __html: css }} />;
+/**
+ * Server-rendered theme overrides that can't live in globals.css:
+ * - the "custom" palette (an existing brand accent that fits no preset)
+ * - print documents keep the stored (or default) brand accent, as before
+ *
+ * Preset palettes need nothing here; `<html data-theme>` selects them.
+ */
+export function OrgBranding({ theme }: Props) {
+  const rules: string[] = [];
+
+  if (theme.palette === "custom" && theme.customHex) {
+    rules.push(
+      `html[data-theme="custom"]:not(:has([data-print-document])) {\n  ${block(customPaletteTokens(theme.customHex))}\n}`,
+    );
+  }
+
+  // Always emitted (default accent when none is stored), exactly as the old
+  // light-mode accent block did, so print output does not change.
+  rules.push(
+    `html:has([data-print-document]) {\n  ${block(legacyPrintAccentVars(theme.customHex))}\n}`,
+  );
+
+  return <style dangerouslySetInnerHTML={{ __html: rules.join("\n") }} />;
 }

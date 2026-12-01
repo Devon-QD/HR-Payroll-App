@@ -189,10 +189,10 @@ export function parseWorkforceCategory(
  */
 export const BOARD_MEMBER_UI = {
   button:
-    "border-teal-600/30 bg-teal-600 text-white shadow-sm hover:bg-teal-600/90 focus-visible:border-teal-600/40 focus-visible:ring-teal-600/25 dark:border-teal-500/40 dark:bg-teal-500 dark:hover:bg-teal-500/90",
+    "border-teal-600/30 bg-teal-600 text-white shadow-sm hover:bg-teal-600/90 focus-visible:border-teal-600/40 focus-visible:ring-teal-600/25",
   badge:
-    "border-teal-500/40 bg-teal-500/15 text-teal-800 dark:border-teal-400/40 dark:bg-teal-400/15 dark:text-teal-200",
+    "border-teal-500/40 bg-teal-500/15 text-teal-800",
   headerBand:
-    "rounded-xl border border-teal-500/25 bg-gradient-to-r from-teal-500/35 via-teal-500/14 to-transparent px-4 py-3 sm:px-5 dark:from-teal-400/30 dark:via-teal-400/12",
-  icon: "text-teal-700 dark:text-teal-300",
+    "rounded-xl border border-teal-500/25 bg-gradient-to-r from-teal-500/35 via-teal-500/14 to-transparent px-4 py-3 sm:px-5",
+  icon: "text-teal-700",
 } as const;

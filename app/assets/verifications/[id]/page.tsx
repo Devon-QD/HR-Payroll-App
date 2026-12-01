@@ -114,7 +114,7 @@ export default async function VerificationCampaignDetailPage({
                     </span>
                   ) : null}
                   {line.isUnexpected ? (
-                    <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="ml-2 text-xs text-warning-ink">
                       unexpected
                     </span>
                   ) : null}

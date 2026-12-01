@@ -987,7 +987,7 @@ export function PeopleOrganizationWorkspace({
                               type="button"
                               className={
                                 row.vacant
-                                  ? "text-left text-warning-foreground dark:text-warning hover:underline"
+                                  ? "text-left text-warning-foreground hover:underline"
                                   : "text-left text-muted-foreground hover:underline"
                               }
                               onClick={() =>
@@ -1008,7 +1008,7 @@ export function PeopleOrganizationWorkspace({
                               type="button"
                               className={
                                 row.missingReportsTo
-                                  ? "text-left font-medium text-warning-foreground dark:text-warning hover:underline"
+                                  ? "text-left font-medium text-warning-foreground hover:underline"
                                   : "text-left hover:underline"
                               }
                               onClick={() =>
@@ -1145,7 +1145,7 @@ export function PeopleOrganizationWorkspace({
                             <span
                               className={
                                 missingReportsTo
-                                  ? "text-sm font-medium text-warning-foreground dark:text-warning"
+                                  ? "text-sm font-medium text-warning-foreground"
                                   : "text-sm text-muted-foreground"
                               }
                             >

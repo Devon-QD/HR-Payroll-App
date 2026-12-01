@@ -341,7 +341,7 @@ export default async function MyLeavePage({
                         className={cn(
                           "text-xl font-semibold tabular-nums",
                           highlightVac &&
-                            "text-warning-foreground dark:text-warning",
+                            "text-warning-foreground",
                         )}
                       >
                         {formatQuantity(availableDisplay)}

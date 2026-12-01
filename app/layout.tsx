@@ -1,21 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Geist_Mono, Manrope, Plus_Jakarta_Sans } from "next/font/google";
-import { ThemeProvider, getTheme } from "@wrksz/themes/next";
+import { Geist_Mono, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 
 import { cn } from "@/lib/utils";
 import { OrgBranding } from "@/src/components/layout/org-branding";
 import { appConfig } from "@/src/config/app.config";
 import { AppProviders } from "@/src/core/providers/app-providers";
+import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
 
 import "./globals.css";
 
 // Variable fonts — omit `weight` (arrays break Turbopack: "exactly one entry").
-const manrope = Manrope({
+// Inter is the UI typeface (owner decision Q10) for body and headings.
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
+});
+
+// Manrope + Plus Jakarta stay only for print documents, which must look
+// exactly as before (see `html:has([data-print-document])` in globals.css).
+// Not preloaded: most pages never use them.
+const manrope = Manrope({
+  variable: "--font-legacy-sans",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -25,9 +36,10 @@ const geistMono = Geist_Mono({
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-heading",
+  variable: "--font-legacy-heading",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -54,61 +66,46 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const [{ user, capabilities, chrome }, themePreference] = await Promise.all([
+  const [{ user, capabilities, chrome }, orgTheme] = await Promise.all([
     getSessionContext(),
-    getTheme({ defaultTheme: "system" }),
+    getOrgTheme(),
   ]);
 
-  // Cookie-backed light/dark can be applied on the server to avoid FOUC.
-  // "system" stays unresolved here; the blocking theme script handles it.
-  const themeClass =
-    themePreference === "light" || themePreference === "dark"
-      ? themePreference
-      : undefined;
-
+  // Light only. The organisation palette is rendered on the server as
+  // `data-theme`, so the first paint already has the right colours.
   return (
     <html
       lang="en"
-      suppressHydrationWarning
+      data-theme={orgTheme.palette}
       className={cn(
+        inter.variable,
         manrope.variable,
         geistMono.variable,
         plusJakarta.variable,
         "h-full antialiased",
-        themeClass,
       )}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-          // Hybrid: cookie for SSR/zero-flash + localStorage fallback for
-          // preferences set before cookie storage was enabled.
-          storage="hybrid"
-          storageKey="theme"
+        <OrgBranding theme={orgTheme} />
+        <AppProviders
+          user={user}
+          chrome={chrome}
+          theme={orgTheme}
+          capabilities={
+            capabilities
+              ? {
+                  permissions: capabilities.permissions,
+                  roleCodes: capabilities.roleCodes,
+                  employeeId: capabilities.employeeId,
+                  isSystemAdmin: capabilities.isSystemAdmin,
+                  isHrAdmin: capabilities.isHrAdmin,
+                  isEmployeeOnly: capabilities.isEmployeeOnly,
+                }
+              : null
+          }
         >
-          <OrgBranding accentHex={chrome.brandAccent} />
-          <AppProviders
-            user={user}
-            chrome={chrome}
-            capabilities={
-              capabilities
-                ? {
-                    permissions: capabilities.permissions,
-                    roleCodes: capabilities.roleCodes,
-                    employeeId: capabilities.employeeId,
-                    isSystemAdmin: capabilities.isSystemAdmin,
-                    isHrAdmin: capabilities.isHrAdmin,
-                    isEmployeeOnly: capabilities.isEmployeeOnly,
-                  }
-                : null
-            }
-          >
-            {children}
-          </AppProviders>
-        </ThemeProvider>
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

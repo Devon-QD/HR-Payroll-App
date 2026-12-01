@@ -245,7 +245,7 @@ function LeaveBreakdownPanel({
                   <dd
                     className={cn(
                       "font-semibold tabular-nums",
-                      highlight && "text-warning-foreground dark:text-warning",
+                      highlight && "text-warning-foreground",
                     )}
                   >
                     {formatQuantity(balance.displayAvailable)}
@@ -392,7 +392,7 @@ function LeaveBalancesDetail({
                 "mt-0.5 size-4 shrink-0",
                 forfeitureWarning?.isUrgent
                   ? "text-destructive"
-                  : "text-warning-foreground dark:text-warning",
+                  : "text-warning-foreground",
               )}
             />
             <div className="space-y-2 text-sm">
@@ -633,7 +633,7 @@ function LeaveBalancesDetail({
                         className={cn(
                           "px-3 py-4 text-right font-semibold tabular-nums",
                           isCurrentCycle && "text-success",
-                          highlightForfeiture && "text-warning-foreground dark:text-warning",
+                          highlightForfeiture && "text-warning-foreground",
                         )}
                       >
                         {formatQuantity(balance.displayAvailable)}

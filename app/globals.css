@@ -2,23 +2,38 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Match html.dark itself and descendants (Tailwind v4 class dark mode). */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Light mode only (owner decision, Dec 2026). The `dark` variant is kept but
+ * can never match, so `dark:` utilities and `@variant dark` blocks in
+ * third-party CSS stay inert instead of following the OS colour scheme.
+ * `src/lib/theme/token-lint.test.ts` blocks new `dark:` classes.
+ */
+@custom-variant dark (&:where(.light-only-dark-mode-removed));
 
 /*
- * Design tokens — see docs/design-tokens.md
- * Light: professional teal-green accent · Dark: neutral zinc (never blue-ish)
- * Radii = 0 (square everything). Frost/elevation mirrored from PM-TU chrome.
+ * Design tokens. Organisation palette (set on <html data-theme>, chosen in
+ * Settings → Appearance) feeds the semantic tokens below; components use the
+ * semantic tokens only. Palette values mirror src/lib/theme/palettes.ts.
  */
 :root {
-  --background: #f3f4f6;
+  /* Palette — Trust Blue (default) */
+  --palette-primary: #3563d9;
+  --palette-primary-hover: #284fba;
+  --palette-tint: #eaf0ff;
+  --palette-canvas: #f6f8fc;
+  --palette-heading: #172b4d;
+
+  --background: var(--palette-canvas);
   --foreground: #1b2635;
   --card: #ffffff;
   --card-foreground: #1b2635;
   --popover: #ffffff;
   --popover-foreground: #1b2635;
-  --primary: #0f766e;
-  --brand: #0d9488;
+  --primary: var(--palette-primary);
+  --primary-hover: var(--palette-primary-hover);
+  --tint: var(--palette-tint);
+  --heading: var(--palette-heading);
+  --brand: color-mix(in srgb, var(--palette-primary) 82%, #ffffff);
   --primary-foreground: #ffffff;
   --secondary: #1b2635;
   --secondary-foreground: #ffffff;
@@ -38,24 +53,24 @@
   --info-foreground: #ffffff;
   --border: #d1d5db;
   --input: #d1d5db;
-  --ring: #0f766e;
-  --canvas: #f3f4f6;
-  --chart-1: #0d9488;
+  --ring: var(--palette-primary);
+  --canvas: var(--palette-canvas);
+  --chart-1: var(--brand);
   --chart-2: #2563eb;
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
   --chart-5: #7c3aed;
   --radius: 0;
 
-  /* Quiet, flush sidebar; brand colour appears on the mark + active item. */
-  --sidebar: #ffffff;
+  /* Sidebar tinted with the organisation palette (mock-up). */
+  --sidebar: color-mix(in srgb, var(--palette-tint) 70%, #ffffff);
   --sidebar-foreground: #27272a;
-  --sidebar-primary: #0f766e;
+  --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f4f5;
+  --sidebar-accent: color-mix(in srgb, var(--palette-primary) 8%, transparent);
   --sidebar-accent-foreground: #18181b;
   --sidebar-border: #e4e4e7;
-  --sidebar-ring: #0f766e;
+  --sidebar-ring: var(--palette-primary);
 
   /* Status / health */
   --status-not-started: #94a3b8;
@@ -70,8 +85,25 @@
   --health-at-risk: #9a3412;
   --health-delayed: #b91c1c;
 
-  --motion-duration: 180ms;
-  --motion-ease: ease-out;
+  /*
+   * Motion tokens (DISCOVERY-REPORT §13.5). Ease-out, no bounce; animate
+   * opacity / transform only. Reduced motion collapses every one to 0ms.
+   */
+  --motion-hover: 140ms;
+  --motion-menu: 180ms;
+  --motion-modal-in: 220ms;
+  --motion-modal-out: 180ms;
+  --motion-drawer: 250ms;
+  --motion-nav: 180ms;
+  --motion-sidebar: 220ms;
+  --motion-toast: 200ms;
+  --motion-duration: var(--motion-nav);
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Frost — overlays, drawers and sticky bars only. */
+  --frost: rgba(255, 255, 255, 0.72);
+  --frost-border: rgba(255, 255, 255, 0.6);
+  --scrim: rgba(16, 24, 40, 0.22);
 
   /* Soft grey elevation — no colored glow */
   --elevation-float:
@@ -79,6 +111,79 @@
   --elevation-float-hover:
     0 2px 4px rgba(24, 24, 27, 0.1), 0 14px 32px rgba(24, 24, 27, 0.14);
   --elevation-btn-float: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-hover: 0ms;
+    --motion-menu: 0ms;
+    --motion-modal-in: 0ms;
+    --motion-modal-out: 0ms;
+    --motion-drawer: 0ms;
+    --motion-nav: 0ms;
+    --motion-sidebar: 0ms;
+    --motion-toast: 0ms;
+  }
+}
+
+/* Organisation palettes (light only). Trust Blue is the :root default. */
+[data-theme="emerald"] {
+  --palette-primary: #28785b;
+  --palette-primary-hover: #206047;
+  --palette-tint: #e8f4ee;
+  --palette-canvas: #f6f9f7;
+  --palette-heading: #19382f;
+}
+[data-theme="indigo"] {
+  --palette-primary: #6554c0;
+  --palette-primary-hover: #5141a5;
+  --palette-tint: #f0edfc;
+  --palette-canvas: #f8f7fc;
+  --palette-heading: #292541;
+}
+[data-theme="teal"] {
+  --palette-primary: #087c89;
+  --palette-primary-hover: #06636e;
+  --palette-tint: #e3f4f5;
+  --palette-canvas: #f4f9fa;
+  --palette-heading: #193a43;
+}
+[data-theme="slate"] {
+  --palette-primary: #475569;
+  --palette-primary-hover: #334155;
+  --palette-tint: #e9edf2;
+  --palette-canvas: #f6f8fa;
+  --palette-heading: #1e293b;
+}
+[data-theme="terracotta"] {
+  --palette-primary: #a6533a;
+  --palette-primary-hover: #87422e;
+  --palette-tint: #f8ede6;
+  --palette-canvas: #fcf9f6;
+  --palette-heading: #432c25;
+}
+
+/*
+ * Print documents (35 routes, see is-print-document-route.ts) keep the
+ * pre-theme look: original teal tokens and Manrope / Plus Jakarta. The app
+ * marks them with [data-print-document]; organisation themes never apply.
+ */
+html:has([data-print-document]) {
+  --palette-primary: #0f766e;
+  --palette-primary-hover: #0b5d57;
+  --palette-tint: #ffffff;
+  --palette-canvas: #f3f4f6;
+  --palette-heading: #1b2635;
+  --brand: #0d9488;
+  --chart-1: #0d9488;
+  --sidebar: #ffffff;
+  --sidebar-accent: #f4f4f5;
+  --font-sans: var(--font-legacy-sans);
+  --font-heading: var(--font-legacy-heading);
+}
+html:has([data-print-document]) body {
+  font-weight: 500;
+  font-feature-settings: "tnum" 1;
 }
 
 @theme inline {
@@ -120,6 +225,9 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-tint: var(--tint);
+  --color-heading: var(--heading);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -145,59 +253,13 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --duration-motion: var(--motion-duration);
+  --duration-hover: var(--motion-hover);
+  --duration-menu: var(--motion-menu);
+  --duration-modal-in: var(--motion-modal-in);
+  --duration-modal-out: var(--motion-modal-out);
+  --duration-drawer: var(--motion-drawer);
+  --duration-nav: var(--motion-nav);
   --ease-motion: var(--motion-ease);
-}
-
-.dark {
-  /* Neutral zinc — no steel-navy / blue cast; primary stays green */
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --popover: #18181b;
-  --popover-foreground: #fafafa;
-  --primary: #0f766e;
-  --brand: #14b8a6;
-  --primary-foreground: #ffffff;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #b9b9c2;
-  --accent: #ffc21a;
-  --accent-foreground: #18181b;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --success: #16a34a;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #18181b;
-  --warning-ink: #fbbf24;
-  --info: #3b82f6;
-  --info-foreground: #ffffff;
-  --border: #48484f;
-  --input: #52525b;
-  --ring: #0f766e;
-  --canvas: #09090b;
-  --chart-1: #14b8a6;
-  --chart-2: #3b82f6;
-  --chart-3: #22c55e;
-  --chart-4: #ffc21a;
-  --chart-5: #a78bfa;
-
-  --sidebar: #18181b;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #71717a;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #27272a;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #3f3f46;
-  --sidebar-ring: #71717a;
-
-  --elevation-float:
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
-  --elevation-float-hover:
-    0 2px 6px rgba(0, 0, 0, 0.4), 0 16px 36px rgba(0, 0, 0, 0.55);
-  --elevation-btn-float: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 @layer base {
@@ -214,9 +276,10 @@
   }
   body {
     @apply bg-canvas text-foreground antialiased;
-    font-feature-settings: "tnum" 1;
+    /* Inter: tabular figures everywhere (money, dates); cv11 = single-storey a. */
+    font-feature-settings: "tnum" 1, "cv11" 1;
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.55;
     letter-spacing: 0.005em;
     max-width: 100%;
@@ -320,7 +383,7 @@
 
   .soft-hover {
     transition-property: transform, box-shadow, background-color, border-color;
-    transition-duration: var(--motion-duration);
+    transition-duration: var(--motion-hover);
     transition-timing-function: var(--motion-ease);
   }
 
@@ -426,38 +489,6 @@
   opacity: 0.55;
 }
 
-.dark .nx-dashboard-hero {
-  border-color: color-mix(in srgb, var(--border) 85%, transparent);
-  background:
-    linear-gradient(
-      152deg,
-      color-mix(in srgb, var(--primary) 14%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 94%, transparent) 44%,
-      color-mix(in srgb, var(--muted) 45%, var(--card)) 100%
-    );
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 14px 36px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 color-mix(in srgb, white 6%, transparent);
-}
-
-.dark .nx-dashboard-hero::before {
-  opacity: 0.48;
-}
-
-.dark .nx-dashboard-hero::after {
-  opacity: 0.35;
-}
-
-.dark .nx-dashboard-hero-sheen {
-  opacity: 0.12;
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, white 8%, transparent) 0%,
-    transparent 48%
-  );
-}
-
 .nx-dashboard-brand {
   font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(1.85rem, 1.25rem + 2.2vw, 2.55rem);
@@ -542,10 +573,6 @@
   background: transparent;
 }
 
-.dark .nx-dashboard-stream-link:hover {
-  background: color-mix(in srgb, var(--muted) 55%, transparent);
-}
-
 .nx-dashboard-stream-dismiss {
   color: var(--muted-foreground);
 }
@@ -602,20 +629,6 @@
     inset 0 1px 0 color-mix(in srgb, white 50%, transparent);
   backdrop-filter: blur(14px) saturate(1.1);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
-}
-
-.dark .nx-attention-inbox-panel {
-  background:
-    linear-gradient(
-      152deg,
-      color-mix(in srgb, var(--primary) 12%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 94%, transparent) 48%,
-      color-mix(in srgb, var(--muted) 40%, var(--card)) 100%
-    );
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.24),
-    0 10px 28px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 color-mix(in srgb, white 6%, transparent);
 }
 
 /* Content canvas — soft canvas, no blue wash */
@@ -788,14 +801,6 @@
   --nx-span-leave-other: #d97706;
 }
 
-.dark {
-  --nx-span-tenure: color-mix(in srgb, #2dd4bf 52%, transparent);
-  --nx-span-probation: color-mix(in srgb, #fbbf24 42%, transparent);
-  --nx-span-ending-soon: color-mix(in srgb, #fb923c 44%, transparent);
-  --nx-span-renewal: #38bdf8;
-  --nx-span-lifecycle: #94a3b8;
-}
-
 /* Today meeting-point: calm expand/fade breath (halo + core). Only loop. */
 @keyframes nx-employment-today-halo {
   0%,
@@ -863,10 +868,6 @@
   -webkit-backdrop-filter: blur(14px) saturate(1.08);
 }
 
-.dark .nx-employment-span__canvas {
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent);
-}
-
 .nx-employment-span__label-row {
   position: relative;
   min-height: 2.25rem;
@@ -929,10 +930,6 @@
   left: 0;
   width: 1px;
   background: color-mix(in srgb, var(--foreground) 16%, transparent);
-}
-
-.dark .nx-employment-span__year-line {
-  background: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
 .nx-employment-span__year-label {
@@ -1392,15 +1389,4 @@ input[type="week"] {
   [data-slot="textarea"] {
     font-size: 1rem;
   }
-}
-
-/*
- * Dark mode: brand-coloured text (links, active labels) is a dark teal by
- * default, which is hard to read on near-black. Lift it toward white.
- */
-.dark .text-primary {
-  color: color-mix(in srgb, var(--primary) 55%, #ffffff);
-}
-.dark .text-success {
-  color: #4ade80;
 }

@@ -3,17 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "@wrksz/themes/client";
 import {
   CalendarPlus,
   KeyRound,
   LogOut,
   MonitorSmartphone,
-  Moon,
   PackagePlus,
   Plus,
   Search,
-  Sun,
   UserPlus,
   Wallet,
 } from "lucide-react";
@@ -85,7 +82,6 @@ export function AppHeader() {
       ? { href: "/assets/new", label: "New asset", icon: PackagePlus }
       : null,
   ].filter((action) => action !== null);
-  const { theme, setTheme } = useTheme();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -93,7 +89,6 @@ export function AppHeader() {
     ? `${user.firstName} ${user.lastName}`
     : "Signed out";
   const email = user?.email ?? "";
-  const isDark = theme === "dark";
   const profileRole = resolveProfileBadgeRole(capabilities?.roleCodes);
 
   return (
@@ -231,19 +226,6 @@ export function AppHeader() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-            >
-              {isDark ? (
-                <Sun className="size-4" aria-hidden />
-              ) : (
-                <Moon className="size-4" aria-hidden />
-              )}
-              Theme
-              <span className="text-muted-foreground ml-auto text-xs">
-                {isDark ? "Dark" : "Light"}
-              </span>
-            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
                 setMenuOpen(false);

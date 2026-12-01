@@ -1,19 +1,18 @@
 import { normalizeHex } from "@/src/lib/color/hsv";
 
-/** Default frost teal — matches globals.css --primary. */
+/**
+ * Legacy organisation brand accent (`ui.brand_accent` DomainSetting).
+ *
+ * Kept read-only since the organisation colour themes landed
+ * (`src/lib/theme/palettes.ts`): the stored value is mapped to the nearest
+ * palette, or offered as the "custom" theme, and it still colours print
+ * documents exactly as before. Nothing writes this setting any more.
+ */
+
+/** Original frost teal — the print-document default when no accent is stored. */
 export const DEFAULT_BRAND_ACCENT = "#0f766e";
 
 export const BRAND_ACCENT_SETTING_CODE = "ui.brand_accent";
-
-/** Green-family presets that fit the frost system (plus a few close cousins). */
-export const BRAND_ACCENT_PRESETS = [
-  { label: "Teal", hex: "#0f766e" },
-  { label: "Emerald", hex: "#047857" },
-  { label: "Forest", hex: "#166534" },
-  { label: "Cyan", hex: "#0e7490" },
-  { label: "Slate teal", hex: "#115e59" },
-  { label: "Olive", hex: "#3f6212" },
-] as const;
 
 export function resolveBrandAccentHex(
   stored: string | null | undefined,
@@ -34,35 +33,19 @@ function mixHex(hex: string, pct: number, toward: "#000000" | "#ffffff") {
 }
 
 /**
- * CSS custom properties for org brand accent.
- * Light: primary + frosted sidebar follow the pick.
- * Dark: chrome stays neutral; accent applied sparingly to primary/ring/brand.
+ * Tokens print documents used before themes existed (the old light-mode
+ * accent block), so a stored accent keeps colouring print exactly as before.
  */
-export function brandAccentCssVars(stored: string | null | undefined) {
+export function legacyPrintAccentVars(stored: string | null | undefined) {
   const hex = resolveBrandAccentHex(stored);
-  const deep = mixHex(hex, 0.22, "#000000");
   const soft = mixHex(hex, 0.18, "#ffffff");
-
   return {
-    light: {
-      "--primary": hex,
-      "--brand": soft,
-      "--ring": hex,
-      "--sidebar-primary": hex,
-      "--sidebar-ring": hex,
-      "--chart-1": soft,
-      "--org-sidebar-gradient-top": hex,
-      "--org-sidebar-gradient-bottom": deep,
-      "--org-sidebar-active-fg": deep,
-      "--org-sidebar-glow": hex,
-    },
-    dark: {
-      "--primary": hex,
-      "--brand": soft,
-      "--ring": soft,
-      "--chart-1": soft,
-      "--org-sidebar-glow": hex,
-    },
+    "--palette-primary": hex,
+    "--brand": soft,
+    "--ring": hex,
+    "--sidebar-primary": hex,
+    "--sidebar-ring": hex,
+    "--chart-1": soft,
   } as const;
 }
 

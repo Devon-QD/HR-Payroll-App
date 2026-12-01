@@ -18,6 +18,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   renew: "Renew",
   banks: "Banks & routing",
   receive: "Bulk receive",
+  appearance: "Appearance",
   appraisals: "Appraisals",
   assignments: "Assignments",
   assets: "Assets",

@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuditClientMetadataBinder } from "@/src/components/audit/audit-client-metadata-binder";
 import { AppShell } from "@/src/components/layout/app-shell";
 import { ApplicationChromeProvider } from "@/src/core/providers/application-chrome-provider";
+import type { OrgTheme } from "@/src/lib/theme/palettes";
 import type { ApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import type { CurrentUser } from "@/src/modules/auth/data/get-current-user";
 import {
@@ -33,21 +34,35 @@ export function AppProviders({
   user,
   capabilities,
   chrome,
+  theme,
 }: {
   children: ReactNode;
   user: CurrentUser | null;
   capabilities: AuthCapabilities | null;
   chrome: ApplicationChrome;
+  theme: OrgTheme;
 }) {
   const pathname = usePathname();
+  const printDocument = isPrintDocumentRoute(pathname);
   const shellLess = isShellLessRoute(pathname);
 
   return (
     <AuthProvider user={user} capabilities={capabilities}>
-      <ApplicationChromeProvider chrome={chrome}>
+      <ApplicationChromeProvider chrome={chrome} theme={theme}>
         <NotificationProvider>
           <AuditClientMetadataBinder />
-          {shellLess ? children : <AppShell>{children}</AppShell>}
+          {printDocument ? (
+            // Marker for `html:has([data-print-document])`: print documents
+            // keep the pre-theme tokens and fonts. `display: contents` keeps
+            // the layout exactly as before.
+            <div data-print-document className="contents">
+              {children}
+            </div>
+          ) : shellLess ? (
+            children
+          ) : (
+            <AppShell>{children}</AppShell>
+          )}
           <Toaster position="top-right" richColors closeButton />
         </NotificationProvider>
       </ApplicationChromeProvider>

@@ -196,7 +196,7 @@ export function AchPreviewView({
       ) : null}
 
       {data.forceLegacyTransactionCode ? (
-        <p className="mb-4 text-sm text-warning-foreground dark:text-warning">
+        <p className="mb-4 text-sm text-warning-foreground">
           Legacy transaction-code override is active — all rows will use the
           configured legacy code.
         </p>

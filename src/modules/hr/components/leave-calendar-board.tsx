@@ -88,7 +88,7 @@ function DayCell({
           {dayNumber}
         </span>
         {overlap ? (
-          <span className="text-xs text-warning-foreground dark:text-warning">
+          <span className="text-xs text-warning-foreground">
             {overlap}
           </span>
         ) : null}

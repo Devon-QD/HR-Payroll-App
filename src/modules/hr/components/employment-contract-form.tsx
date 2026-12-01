@@ -939,7 +939,7 @@ export function EmploymentContractForm({
       )}
 
       {isAmendment && sourceWasCollected ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
           The employee already collected the previous version of this contract.
           This amendment creates a new version after collection.
         </div>

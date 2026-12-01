@@ -18,11 +18,11 @@ import { cn } from "@/lib/utils";
 const initialState: PasswordLinkFormState = { status: "idle", message: "" };
 
 const fieldClassName =
-  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base dark:bg-white";
+  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base";
 
 const cardClassName = cn(
   UI_ELEVATION.authCard,
-  "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8 dark:bg-card dark:text-card-foreground",
+  "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
 );
 
 function BackToSignIn() {

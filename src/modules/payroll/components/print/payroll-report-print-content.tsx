@@ -26,9 +26,9 @@ function money(amount: number, currency: string) {
 }
 
 const employerCellClass =
-  "border-l border-info bg-info/10 text-info-foreground dark:text-info print:border-neutral-400 print:bg-neutral-100 print:text-neutral-900";
+  "border-l border-info bg-info/10 text-info-foreground print:border-neutral-400 print:bg-neutral-100 print:text-neutral-900";
 const nisTotalCellClass =
-  "bg-info font-medium text-info-foreground dark:text-info print:bg-neutral-200 print:text-neutral-900";
+  "bg-info font-medium text-info-foreground print:bg-neutral-200 print:text-neutral-900";
 
 export function MonthlyPayrollReportPrintContent({
   data,
