@@ -64,3 +64,12 @@ URL logic lives in `src/lib/collection-url.ts` (pure, unit-tested): `sortHref`, 
 | Leave calendar, org chart | Specialised workbench / canvas layouts (§12.4) |
 | Me: leave, contracts, documents, appraisals, gratuity; notifications; documents expiring/missing/templates; team documents; job descriptions; structure | Card/hub lists with per-item actions; low row counts — next pass |
 | Print routes | Must not change |
+
+## Verification
+
+- `npm test` (vitest): 253 files / 1542 tests pass, including the new `src/lib/collection-url.test.ts`
+  (sort / page / `from` URL handling, chips) and `src/components/app/collection/data-table.test.ts`
+  (rendered sort links, `?from=` row links, empty state, cards, pagination links).
+- Typecheck clean; `eslint .` 0 errors (no new warnings in changed files).
+- Before/after screenshots of 12 lists at 1440 px and 390 px were taken from a throwaway local run
+  (base `eefd72e` vs this branch, same synthetic database; nothing deployed, staging untouched).
