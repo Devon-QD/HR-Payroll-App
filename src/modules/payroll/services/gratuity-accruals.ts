@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
@@ -95,7 +95,7 @@ export async function postMonthlyGratuityAccruals(input?: {
     const policy = await getGratuityPolicyAsOf(contract.endDate ?? asOf);
     const policyInput = policy
       ? toGratuityPolicyInput(policy)
-      : defaultTtGratuityPolicyInput();
+      : (await getGratuityFallbackPolicyInput());
 
     const amounts = computeSettlementAmounts(
       {

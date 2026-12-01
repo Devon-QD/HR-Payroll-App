@@ -29,7 +29,11 @@ import { AchExportSettingsToggle } from "@/src/modules/payroll/components/ach-ex
 import { getCurrentNisClasses, getNisClassVersions } from "@/src/modules/payroll/data/get-nis-classes";
 import { getCurrentPayeTaxConfig } from "@/src/modules/payroll/data/get-paye-tax-config";
 import { getCurrentHealthSurchargeConfig } from "@/src/modules/payroll/data/get-health-surcharge-config";
-import { getCurrentGratuityPolicy } from "@/src/modules/payroll/data/get-gratuity-policy";
+import {
+  getCurrentGratuityPolicy,
+  getGratuityConfigWarnings,
+} from "@/src/modules/payroll/data/get-gratuity-policy";
+import { GratuityConfigWarnings } from "@/src/modules/payroll/components/gratuity-config-warnings";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import {
   computeHealthSurcharge,
@@ -58,7 +62,15 @@ export default async function PayrollSettingsPage() {
   const capabilities = await requirePayrollViewAccess();
   const canManage = capabilities.can("payroll.manage");
 
-  const [nisVersions, currentNisClasses, payeConfig, healthConfig, gratuityPolicy, achExportEnabled] =
+  const [
+    nisVersions,
+    currentNisClasses,
+    payeConfig,
+    healthConfig,
+    gratuityPolicy,
+    achExportEnabled,
+    gratuityWarnings,
+  ] =
     await Promise.all([
       getNisClassVersions(),
       getCurrentNisClasses(),
@@ -68,6 +80,7 @@ export default async function PayrollSettingsPage() {
       isPayrollBankingFeatureEnabled(
         PAYROLL_BANKING_FEATURE_FLAGS.ACH_EXPORT_ENABLED,
       ),
+      getGratuityConfigWarnings(),
     ]);
 
   const currentNisVersion =
@@ -334,6 +347,8 @@ export default async function PayrollSettingsPage() {
           estimates, approval, and pay-run scheduling.
         </p>
 
+        <GratuityConfigWarnings warnings={gratuityWarnings} />
+
         {gratuityPolicy ? (
           <div className="grid gap-4 md:grid-cols-3">
             <div>
@@ -356,7 +371,7 @@ export default async function PayrollSettingsPage() {
             </div>
           </div>
         ) : (
-          <HubEmptyState message="No gratuity policy yet — TT defaults apply until configured." />
+          <HubEmptyState message="No gratuity policy yet — the gratuity fallback policy setting applies until one is configured." />
         )}
       </section>
 

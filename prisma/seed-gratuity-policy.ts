@@ -8,6 +8,8 @@ export async function seedGratuityPolicies(
   prisma: PrismaClient,
   organizationId: string,
 ): Promise<void> {
+  await seedGratuityFallbackPolicySetting(prisma, organizationId);
+
   const existing = await prisma.gratuityPolicy.findFirst({
     where: { organizationId },
     select: { id: true },
@@ -58,4 +60,44 @@ export async function seedGratuityPolicies(
   });
 
   console.log("Seeded TT 2026 gratuity policy.");
+}
+
+/**
+ * Explicit fallback used when no dated policy covers a contract end date.
+ * Insert-only: an existing setting (possibly hand-edited) is never changed.
+ */
+async function seedGratuityFallbackPolicySetting(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<void> {
+  const settingCode = "payroll.gratuity_fallback_policy";
+  const existing = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode } },
+    select: { id: true },
+  });
+  if (existing) return;
+
+  await prisma.domainSetting.create({
+    data: {
+      organizationId,
+      settingCode,
+      moduleKey: "payroll",
+      name: "Gratuity fallback policy",
+      description:
+        "Used only when no dated gratuity policy covers a contract end date.",
+      dataType: "JSON",
+      value: {
+        formulaKind: "PCT_OF_TERM_EARNINGS",
+        defaultRatePercent: 20,
+        taxMode: "TIERED",
+        flatTaxRatePercent: null,
+        applyPersonalAllowance: false,
+        minServiceMonths: null,
+        taxBands: [
+          { upToAmount: 1000000, ratePercent: 25 },
+          { upToAmount: null, ratePercent: 30 },
+        ],
+      },
+    },
+  });
 }

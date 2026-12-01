@@ -445,7 +445,7 @@ export function GratuityPolicyDirectory({
 
       {policies.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          No gratuity policies yet. TT defaults apply until you save one.
+          No gratuity policies yet. The gratuity fallback policy setting applies until you save one.
         </p>
       ) : (
         <div className="divide-y divide-border/70">

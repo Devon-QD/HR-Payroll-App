@@ -13,7 +13,7 @@ import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-desc
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getCurrentGratuityPolicy,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
@@ -72,7 +72,7 @@ export default async function EditEmploymentContractPage({
 
   const gratuityPolicy = gratuityPolicyRecord
     ? toGratuityPolicyInput(gratuityPolicyRecord)
-    : defaultTtGratuityPolicyInput();
+    : (await getGratuityFallbackPolicyInput());
 
   return (
     <EmploymentContractForm

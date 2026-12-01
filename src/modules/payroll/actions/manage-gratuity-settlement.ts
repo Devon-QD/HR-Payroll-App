@@ -7,7 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
@@ -153,7 +153,7 @@ export async function recalculateGratuitySettlement(
   const policy = await getGratuityPolicyAsOf(policyAsOf);
   const policyInput = policy
     ? toGratuityPolicyInput(policy)
-    : defaultTtGratuityPolicyInput();
+    : (await getGratuityFallbackPolicyInput());
 
   const endForActual = contract.endDate ?? asOf;
   const useActualBasis =

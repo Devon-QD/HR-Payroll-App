@@ -1,10 +1,18 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
-import {
-  type GratuityFormulaKind,
-  type GratuityPolicyInput,
-  type GratuityTaxMode,
-  TT_DEFAULT_GRATUITY_TAX_BANDS,
+import type {
+  GratuityFormulaKind,
+  GratuityPolicyInput,
+  GratuityTaxMode,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
+import {
+  GRATUITY_FALLBACK_POLICY_SETTING_CODE,
+  gratuityConfigWarnings,
+  parseGratuityFallbackPolicy,
+  type GratuityConfigWarning,
+  type GratuityFallbackPolicy,
+} from "@/src/modules/payroll/lib/gratuity-fallback-policy";
 import {
   statutoryScheduleCoversAsOf,
   toStatutoryAsOfDate,
@@ -212,15 +220,36 @@ export async function getGratuityPolicy(
   return mapPolicy(config, isCurrent);
 }
 
-/** Fallback when no org policy row exists yet (matches MoF/IRD guidance). */
-export function defaultTtGratuityPolicyInput(): GratuityPolicyInput {
-  return {
-    formulaKind: "PCT_OF_TERM_EARNINGS",
-    defaultRatePercent: 20,
-    taxMode: "TIERED",
-    flatTaxRatePercent: null,
-    applyPersonalAllowance: false,
-    minServiceMonths: null,
-    taxBands: TT_DEFAULT_GRATUITY_TAX_BANDS,
-  };
+/**
+ * Explicit fallback policy (DomainSetting `payroll.gratuity_fallback_policy`)
+ * used when no dated GratuityPolicy covers the as-of date. Like the dated
+ * policy lookups above it is not organisation-scoped (single-organisation
+ * deployment); the oldest organisation's active setting wins.
+ */
+export const getGratuityFallbackPolicy = cache(
+  async (): Promise<GratuityFallbackPolicy> => {
+    const row = await prisma.domainSetting.findFirst({
+      where: {
+        settingCode: GRATUITY_FALLBACK_POLICY_SETTING_CODE,
+        status: "ACTIVE",
+      },
+      orderBy: { createdAt: "asc" },
+      select: { value: true },
+    });
+    return parseGratuityFallbackPolicy(row?.value ?? null);
+  },
+);
+
+/** Calculation input for the fallback policy (see getGratuityFallbackPolicy). */
+export async function getGratuityFallbackPolicyInput(): Promise<GratuityPolicyInput> {
+  return (await getGratuityFallbackPolicy()).input;
+}
+
+/** Warnings for settings/readiness screens (tiered policy without bands etc.). */
+export async function getGratuityConfigWarnings(): Promise<GratuityConfigWarning[]> {
+  const [fallback, policies] = await Promise.all([
+    getGratuityFallbackPolicy(),
+    getGratuityPolicies(),
+  ]);
+  return gratuityConfigWarnings({ fallback, policies });
 }
