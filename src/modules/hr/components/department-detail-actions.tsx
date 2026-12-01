@@ -7,6 +7,10 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  confirmCopy,
+  useConfirm,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   OverflowMenu,
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
@@ -41,6 +45,7 @@ export function DepartmentDetailActions({
     deleteDepartment,
     initialState,
   );
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -54,10 +59,14 @@ export function DepartmentDetailActions({
       label: pending ? "Deleting…" : "Delete department",
       destructive: true,
       disabled: pending,
-      onSelect: () => {
-        const confirmed = window.confirm(
-          `Permanently delete department “${departmentName}”?\n\nEmployees currently in this department will be left unassigned (contracts are kept). Positions under the department will be removed. Prefer deactivating departments that should stay in history. This cannot be undone.`,
-        );
+      onSelect: async () => {
+        const confirmed = await confirm({
+          ...confirmCopy(
+            `Permanently delete department “${departmentName}”?\n\nEmployees currently in this department will be left unassigned (contracts are kept). Positions under the department will be removed. Prefer deactivating departments that should stay in history. This cannot be undone.`,
+          ),
+          confirmLabel: "Delete department",
+          tone: "destructive",
+        });
         if (!confirmed) {
           return;
         }
@@ -81,6 +90,7 @@ export function DepartmentDetailActions({
         testId="department-detail-actions"
         items={items}
       />
+      {confirmDialog}
     </PageActionsEnd>
   );
 }

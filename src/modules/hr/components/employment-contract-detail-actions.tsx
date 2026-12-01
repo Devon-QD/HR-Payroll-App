@@ -4,6 +4,10 @@ import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import {
+  confirmCopy,
+  useConfirm,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   OverflowMenu,
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
@@ -62,6 +66,7 @@ export function EmploymentContractDetailActions({
     deleteEmploymentContract,
     deleteInitial,
   );
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     if (collectState.status === "error") {
@@ -85,12 +90,16 @@ export function EmploymentContractDetailActions({
     collectFormRef.current?.requestSubmit();
   }
 
-  function confirmAndDelete() {
-    const confirmed = window.confirm(
-      cleanupEligible
-        ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
-        : "Permanently delete this employment contract?\n\nDelete only if it was created in error. Prefer Amend for corrections after the contract has been used. This cannot be undone.",
-    );
+  async function confirmAndDelete() {
+    const confirmed = await confirm({
+      ...confirmCopy(
+        cleanupEligible
+          ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
+          : "Permanently delete this employment contract?\n\nDelete only if it was created in error. Prefer Amend for corrections after the contract has been used. This cannot be undone.",
+      ),
+      confirmLabel: "Delete contract",
+      tone: "destructive",
+    });
     if (!confirmed) {
       return;
     }
@@ -172,6 +181,7 @@ export function EmploymentContractDetailActions({
         testId="contract-detail-actions"
         items={items}
       />
+      {confirmDialog}
     </>
   );
 }

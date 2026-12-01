@@ -6,6 +6,10 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  confirmCopy,
+  useConfirmSubmit,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   deleteEmploymentContract,
   type DeleteEmploymentContractState,
 } from "@/src/modules/hr/actions/delete-employment-contract";
@@ -32,6 +36,8 @@ export function DeleteEmploymentContractButton({
     initialState,
   );
 
+  const confirmSubmit = useConfirmSubmit();
+
   useEffect(() => {
     if (state.status === "error") {
       toast.error(state.message);
@@ -41,17 +47,15 @@ export function DeleteEmploymentContractButton({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
-        const confirmed = window.confirm(
+      onSubmit={confirmSubmit.handler({
+        ...confirmCopy(
           cleanupEligible
             ? "Permanently delete this expired contract?\n\nLater expired amendments/renewals in the same chain are deleted too. A current live contract is kept (only the history link is cleared). Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone."
             : "Permanently delete this employment contract?\n\nDelete only if it was created in error. Prefer Amend for corrections after the contract has been used. This cannot be undone.",
-        );
-
-        if (!confirmed) {
-          event.preventDefault();
-        }
-      }}
+        ),
+        confirmLabel: "Delete contract",
+        tone: "destructive",
+      })}
     >
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="contractId" value={contractId} />
@@ -63,6 +67,7 @@ export function DeleteEmploymentContractButton({
         <Trash2 />
         {pending ? "Deleting…" : cleanupEligible ? "Delete expired" : "Delete"}
       </Button>
+      {confirmSubmit.dialog}
     </form>
   );
 }

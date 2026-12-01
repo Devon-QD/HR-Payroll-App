@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/src/components/app/states/states";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -249,15 +250,12 @@ export function HubEmptyState({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-none border border-dashed border-border/80 px-4 py-8 text-center",
-        className,
-      )}
-    >
-      <p className="text-sm text-muted-foreground">{message}</p>
-      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
-    </div>
+    <EmptyState
+      variant="dashed"
+      description={message}
+      action={action}
+      className={className}
+    />
   );
 }
 

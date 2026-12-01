@@ -51,39 +51,11 @@ export function TableScroll({ children, className }: TableScrollProps) {
   )
 }
 
-type EmptyStateProps = {
-  title?: string
-  description?: string
-  action?: ReactNode
-  children?: ReactNode
-  className?: string
-}
-
-/** Centered empty / placeholder block with optional next-step action. */
-export function EmptyState({
-  title,
-  description,
-  action,
-  children,
-  className,
-}: EmptyStateProps) {
-  return (
-    <div className={cn(UI_SURFACE.emptyState, "space-y-3", className)}>
-      {title ? (
-        <p className="font-heading text-base font-semibold text-foreground">
-          {title}
-        </p>
-      ) : null}
-      {description ? <p className="mx-auto max-w-md">{description}</p> : null}
-      {children}
-      {action ? (
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          {action}
-        </div>
-      ) : null}
-    </div>
-  )
-}
+/**
+ * Centered empty / placeholder block with optional next-step action.
+ * Kept as an alias of the shared state component.
+ */
+export { EmptyState } from "@/src/components/app/states/states"
 
 type StatsRowProps = {
   children: ReactNode

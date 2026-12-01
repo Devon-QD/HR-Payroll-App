@@ -4,6 +4,7 @@ import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import {
   OverflowMenu,
   type OverflowMenuItem,
@@ -39,6 +40,7 @@ export function RoleActions({
   assignmentCount,
 }: RoleActionsProps) {
   const router = useRouter();
+  const [confirm, confirmDialog] = useConfirm();
   const [deleteState, deleteAction, deletePending] = useActionState(
     deleteRole,
     idleDelete,
@@ -105,7 +107,7 @@ export function RoleActions({
       disabled: pending,
       destructive: true,
       separatorBefore: true,
-      onSelect: () => {
+      onSelect: async () => {
         if (assignmentCount > 0) {
           toast.error(
             `Revoke ${assignmentCount} active assignment${assignmentCount === 1 ? "" : "s"} before deleting.`,
@@ -113,9 +115,12 @@ export function RoleActions({
           return;
         }
 
-        const confirmed = window.confirm(
-          `Delete custom role “${roleName}”? This cannot be undone.`,
-        );
+        const confirmed = await confirm({
+          title: `Delete custom role “${roleName}”?`,
+          description: "This cannot be undone.",
+          confirmLabel: "Delete role",
+          tone: "destructive",
+        });
         if (!confirmed) {
           return;
         }
@@ -129,5 +134,10 @@ export function RoleActions({
     });
   }
 
-  return <OverflowMenu label="Role actions" items={items} />;
+  return (
+    <>
+      <OverflowMenu label="Role actions" items={items} />
+      {confirmDialog}
+    </>
+  );
 }

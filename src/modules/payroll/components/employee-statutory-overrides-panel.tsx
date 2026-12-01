@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -382,6 +383,7 @@ function DeleteOverrideForm({
     deleteStatutoryOverride,
     decideInitial,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   useEffect(() => {
     if (state.status === "success" && state.message) {
@@ -401,16 +403,22 @@ function DeleteOverrideForm({
     <form
       action={formAction}
       className="mt-2"
-      onSubmit={(event) => {
-        const ok = window.confirm(
-          isApplied
-            ? `Delete the ${status.replaceAll("_", " ").toLowerCase()} override for ${periodEnd}? Open pay runs will recalculate without these amounts.`
-            : `Delete the override request for ${periodEnd}? This cannot be undone.`,
-        );
-        if (!ok) {
-          event.preventDefault();
-        }
-      }}
+      onSubmit={confirmSubmit.handler(
+        isApplied
+          ? {
+              title: `Delete the ${status.replaceAll("_", " ").toLowerCase()} override for ${periodEnd}?`,
+              description:
+                "Open pay runs will recalculate without these amounts.",
+              confirmLabel: "Delete override",
+              tone: "destructive",
+            }
+          : {
+              title: `Delete the override request for ${periodEnd}?`,
+              description: "This cannot be undone.",
+              confirmLabel: "Delete request",
+              tone: "destructive",
+            },
+      )}
     >
       <input type="hidden" name="overrideId" value={overrideId} />
       <Button
@@ -423,6 +431,7 @@ function DeleteOverrideForm({
         <Trash2 className="size-4" />
         {pending ? "Deleting…" : "Delete"}
       </Button>
+      {confirmSubmit.dialog}
     </form>
   );
 }

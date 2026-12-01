@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import {
   HubMetricGrid,
@@ -45,6 +46,7 @@ export function AchPreviewView({
     updateAchBankValidationStatus,
     idle,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   const isRegenerate = Boolean(
     data.latestBatch?.status === "INVALIDATED" || data.latestBatch?.fileName,
@@ -134,22 +136,23 @@ export function AchPreviewView({
             Disburse flow
           </Button>
           {canGenerate && data.settingsEnabled ? (
-            <form action={genAction}>
+            <form
+              action={genAction}
+              onSubmit={confirmSubmit.handler(() =>
+                isRegenerate
+                  ? {
+                      title: "Regenerate the ACH file?",
+                      description:
+                        "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank.",
+                      confirmLabel: "Regenerate",
+                    }
+                  : null,
+              )}
+            >
               <input type="hidden" name="payRunId" value={data.payRunId} />
               <Button
                 type="submit"
                 disabled={genPending || v.blockingErrors.length > 0}
-                onClick={(event) => {
-                  if (!isRegenerate) {
-                    return;
-                  }
-                  const confirmed = window.confirm(
-                    "Regenerating creates a new ACH file and advances opaque trace numbers. The previous file should not be submitted to the bank. Continue?",
-                  );
-                  if (!confirmed) {
-                    event.preventDefault();
-                  }
-                }}
               >
                 <Landmark />
                 {genPending
@@ -158,6 +161,7 @@ export function AchPreviewView({
                     ? "Regenerate ACH file"
                     : "Generate ACH file"}
               </Button>
+              {confirmSubmit.dialog}
             </form>
           ) : null}
           <OverflowMenu label="ACH actions" items={overflowItems} />
