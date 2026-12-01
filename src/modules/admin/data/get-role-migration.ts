@@ -155,7 +155,10 @@ export async function getRoleMigrationData(input: {
         linkedPositionCount: positions.filter(
           (position) => position.systemRoleCode === role.code,
         ).length,
-        autoGrantedByPositionSync: role.code === "LEAVE_APPROVER",
+        // Position sync now grants SUPERVISOR and drops LEAVE_APPROVER once it
+        // is retired, so it no longer blocks retirement. Holders without
+        // SUPERVISOR yet still count as dependants.
+        autoGrantedByPositionSync: false,
       });
       const toNames = (ids: string[]) =>
         ids.map((id) => nameByUser.get(id) ?? id);

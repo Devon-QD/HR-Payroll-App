@@ -32,13 +32,16 @@ describe("proposeCatalogueRoles — the 6 current non-employee assignments", () 
     expect(codes).not.toContain("FINANCE_MANAGER");
   });
 
-  it("leaves custom roles such as SYSTEM_ADMINISTRATOR_CUSTOM untouched", () => {
-    const proposal = proposeCatalogueRoles([
-      "EMPLOYEE",
-      "SYSTEM_ADMINISTRATOR_CUSTOM",
-    ]);
+  it("leaves other custom roles untouched", () => {
+    const proposal = proposeCatalogueRoles(["EMPLOYEE", "ORG_CUSTOM_ROLE"]);
     expect(proposal.add).toEqual([]);
-    expect(proposal.untouched).toEqual(["SYSTEM_ADMINISTRATOR_CUSTOM"]);
+    expect(proposal.untouched).toEqual(["ORG_CUSTOM_ROLE"]);
+  });
+
+  it("maps the hand-made System Administrator (custom) to Administrator (owner decision)", () => {
+    expect(
+      proposeCatalogueRoles(["SYSTEM_ADMINISTRATOR_CUSTOM"]).add.map((i) => i.code),
+    ).toEqual(["ADMINISTRATOR"]);
   });
 
   it("splits the combo role into HR Officer + Payroll / Accounts Officer", () => {
@@ -153,14 +156,24 @@ describe("legacyRoleRetirementImpact", () => {
     ).toBe(false);
   });
 
-  it("refuses non-legacy roles (custom roles are never retired here)", () => {
+  it("refuses non-legacy roles", () => {
+    expect(
+      legacyRoleRetirementImpact({
+        legacyCode: "ORG_CUSTOM_ROLE",
+        assignments: [],
+        linkedPositionCount: 0,
+      }).canRetire,
+    ).toBe(false);
+  });
+
+  it("lets the unused System Administrator (custom) be retired", () => {
     expect(
       legacyRoleRetirementImpact({
         legacyCode: "SYSTEM_ADMINISTRATOR_CUSTOM",
         assignments: [],
         linkedPositionCount: 0,
       }).canRetire,
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 

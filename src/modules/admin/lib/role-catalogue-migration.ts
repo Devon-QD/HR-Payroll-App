@@ -5,8 +5,9 @@
  * The migration is additive: approving a proposal ADDS new template roles
  * beside the user's current ones. Legacy roles are retired separately (role
  * `isActive = false`, never deleted), and only when no active user depends on
- * that legacy role alone. Roles that are not legacy templates — including the
- * hand-made SYSTEM_ADMINISTRATOR_CUSTOM — are never proposed for change.
+ * that legacy role alone. Roles that are not legacy templates are never
+ * proposed for change. The hand-made SYSTEM_ADMINISTRATOR_CUSTOM is retirable
+ * by owner decision (1 Dec 2026).
  */
 
 import {
@@ -61,6 +62,10 @@ export const LEGACY_ROLE_MAPPING: Readonly<Record<string, LegacyRoleMapping>> =
     HR_PAYROLL_ADMINISTRATOR: {
       replacements: ["HR_OFFICER", "PAYROLL_ACCOUNTS_OFFICER"],
       note: "Combination role retired: HR Officer + Payroll / Accounts Officer.",
+    },
+    SYSTEM_ADMINISTRATOR_CUSTOM: {
+      replacements: ["ADMINISTRATOR"],
+      note: "Hand-made copy of System Administrator. Retire it once nobody depends on it alone (owner decision 1 Dec 2026).",
     },
     SYSTEM_ADMINISTRATOR: {
       replacements: ["ADMINISTRATOR"],
