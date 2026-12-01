@@ -1,0 +1,508 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import {
+  EmptyState,
+  LoadingState,
+} from "@/src/components/app/states/states";
+import {
+  ariaSortFor,
+  currentListHref,
+  pathOf,
+  sortHref,
+  withFromParam,
+  type ListUrlState,
+  type SortOrder,
+  type SortState,
+} from "@/src/lib/collection-url";
+
+import { DensityFrame } from "./density";
+import { CollectionContextRecorder } from "./list-context";
+import { RowActionsMenu, type RowAction } from "./row-actions-menu";
+import {
+  RowSelectCheckbox,
+  SelectAllCheckbox,
+  SelectionBar,
+  SelectionProvider,
+} from "./selection";
+
+/**
+ * Shared data table (DISCOVERY-REPORT §13.2). Server-renderable: sorting and
+ * paging are plain links bound to URL params, rows open their record through
+ * a real `<Link>` carrying `?from=<list URL>`, and only small islands
+ * (density, row menu, selection, scroll/record context) run on the client.
+ *
+ * Below `md` the rows render as cards built from the same column definitions.
+ */
+
+export type ColumnBreakpoint = "sm" | "md" | "lg" | "xl";
+
+export type CardSlot = "title" | "subtitle" | "badges" | "field" | "hidden";
+
+export type DataTableColumn<T> = {
+  id: string;
+  header: ReactNode;
+  /** Plain-text name used for card labels (defaults to `header` if a string). */
+  label?: string;
+  cell: (row: T) => ReactNode;
+  /** URL sort value for this column; omit for unsortable columns. */
+  sortKey?: string;
+  /** Direction on first click (dates and amounts usually start `desc`). */
+  defaultOrder?: SortOrder;
+  align?: "start" | "center" | "end";
+  /** Hide the table column below this width (still shown on cards). */
+  hideBelow?: ColumnBreakpoint;
+  /** Cell holds its own links/buttons: lift it above the row link. */
+  interactive?: boolean;
+  /** Where this column goes in card mode (default `field`, first column `title`). */
+  card?: CardSlot;
+  /** Monospace + tabular figures (codes, numbers). */
+  mono?: boolean;
+  nowrap?: boolean;
+  headerClassName?: string;
+  cellClassName?: string;
+};
+
+export type DataTableSelection = {
+  /** Form field name for the selected row ids. */
+  name: string;
+  /** `form` attribute when the bulk form lives elsewhere on the page. */
+  formId?: string;
+  /** Bulk actions shown while rows are selected. */
+  actions?: ReactNode;
+};
+
+export type DataTableProps<T> = {
+  columns: DataTableColumn<T>[];
+  rows: readonly T[];
+  getRowId: (row: T) => string;
+  /** Record page for the row; the whole row becomes a link to it. */
+  rowHref?: (row: T) => string | null | undefined;
+  /** Accessible name of the row link, e.g. "View Jane Smith". */
+  rowLabel?: (row: T) => string;
+  rowActions?: (row: T) => RowAction[];
+  rowClassName?: (row: T) => string | undefined;
+  /** List URL state: enables sortable headers and `?from=` on row links. */
+  url?: ListUrlState;
+  sort?: SortState;
+  /** Don't add `?from=` to row links (e.g. links that leave the module). */
+  carryFrom?: boolean;
+  selection?: DataTableSelection;
+  loading?: boolean;
+  /** Shown instead of the table when there are no rows. */
+  empty?: ReactNode;
+  /** Screen-reader caption. */
+  caption?: string;
+  /** Card layout below `md` (default) or never. */
+  cards?: boolean;
+  /** Sticky column headers on wide screens (default on). */
+  stickyHeader?: boolean;
+  /** Extra `<tfoot>` rows (totals). */
+  footer?: ReactNode;
+  /** Minimum table width class when columns must not squeeze. */
+  minWidthClassName?: string;
+  className?: string;
+};
+
+const HIDE_BELOW: Record<ColumnBreakpoint, string> = {
+  sm: "hidden sm:table-cell",
+  md: "hidden md:table-cell",
+  lg: "hidden lg:table-cell",
+  xl: "hidden xl:table-cell",
+};
+
+const ALIGN: Record<NonNullable<DataTableColumn<unknown>["align"]>, string> = {
+  start: "text-left",
+  center: "text-center",
+  end: "text-right",
+};
+
+const CELL_PADDING =
+  "px-3 py-3 group-data-[density=compact]/dt:py-1.5 first:pl-2 last:pr-2";
+
+function columnLabel<T>(column: DataTableColumn<T>): string {
+  if (column.label) return column.label;
+  return typeof column.header === "string" ? column.header : column.id;
+}
+
+function SortHeader<T>({
+  column,
+  url,
+  sort,
+}: {
+  column: DataTableColumn<T>;
+  url: ListUrlState;
+  sort: SortState;
+}) {
+  const field = column.sortKey!;
+  const active = sort.field === field;
+  const name = columnLabel(column);
+  return (
+    <Link
+      href={sortHref(url, sort, field, column.defaultOrder)}
+      scroll={false}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        column.align === "end" && "flex-row-reverse",
+        active ? "text-foreground" : "text-muted-foreground",
+      )}
+    >
+      <span>{column.header}</span>
+      {active ? (
+        sort.order === "asc" ? (
+          <ArrowUp className="size-3.5" aria-hidden />
+        ) : (
+          <ArrowDown className="size-3.5" aria-hidden />
+        )
+      ) : (
+        <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
+      )}
+      <span className="sr-only">
+        {active
+          ? `Sorted ${sort.order === "asc" ? "ascending" : "descending"}. Activate to sort ${sort.order === "asc" ? "descending" : "ascending"}.`
+          : `Sort by ${name}`}
+      </span>
+    </Link>
+  );
+}
+
+function CardView<T>({
+  columns,
+  rows,
+  getRowId,
+  linkFor,
+  rowLabel,
+  rowActions,
+  selection,
+}: {
+  columns: DataTableColumn<T>[];
+  rows: readonly T[];
+  getRowId: (row: T) => string;
+  linkFor: (row: T) => string | null;
+  rowLabel?: (row: T) => string;
+  rowActions?: (row: T) => RowAction[];
+  selection?: DataTableSelection;
+}) {
+  const slotOf = (column: DataTableColumn<T>, index: number): CardSlot =>
+    column.card ?? (index === 0 ? "title" : "field");
+  const titleColumns = columns.filter((c, i) => slotOf(c, i) === "title");
+  const subtitleColumns = columns.filter((c, i) => slotOf(c, i) === "subtitle");
+  const badgeColumns = columns.filter((c, i) => slotOf(c, i) === "badges");
+  const fieldColumns = columns.filter((c, i) => slotOf(c, i) === "field");
+
+  return (
+    <ul className="flex flex-col gap-3 md:hidden" role="list">
+      {rows.map((row) => {
+        const id = getRowId(row);
+        const href = linkFor(row);
+        const actions = rowActions?.(row) ?? [];
+        const label = rowLabel?.(row) ?? "Open record";
+        return (
+          <li
+            key={id}
+            className="relative border border-border bg-card p-4 transition-colors duration-hover hover:bg-muted/20 focus-within:bg-muted/20 group-data-[density=compact]/dt:p-3"
+          >
+            {href ? (
+              <Link
+                href={href}
+                className="absolute inset-0 z-[1] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label={label}
+              />
+            ) : null}
+            <div className="flex items-start gap-3">
+              {selection ? (
+                <div className="relative z-[2] pt-0.5">
+                  <RowSelectCheckbox id={id} label={`Select ${label}`} />
+                </div>
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  {titleColumns.map((column) => (
+                    <span
+                      key={column.id}
+                      className={cn(column.interactive && "relative z-[2]")}
+                    >
+                      {column.cell(row)}
+                    </span>
+                  ))}
+                  {badgeColumns.map((column) => (
+                    <span
+                      key={column.id}
+                      className={cn(column.interactive && "relative z-[2]")}
+                    >
+                      {column.cell(row)}
+                    </span>
+                  ))}
+                </div>
+                {subtitleColumns.length > 0 ? (
+                  <div className="mt-1 flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
+                    {subtitleColumns.map((column, index) => (
+                      <span
+                        key={column.id}
+                        className={cn(column.interactive && "relative z-[2]")}
+                      >
+                        {index > 0 ? "· " : null}
+                        {column.cell(row)}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {fieldColumns.length > 0 ? (
+                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                    {fieldColumns.map((column) => (
+                      <div key={column.id} className="contents">
+                        <dt className="text-muted-foreground">
+                          {columnLabel(column)}
+                        </dt>
+                        <dd
+                          className={cn(
+                            "min-w-0 wrap-break-word",
+                            column.mono && "font-mono tabular-nums",
+                            column.interactive && "relative z-[2]",
+                          )}
+                        >
+                          {column.cell(row)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </div>
+              {actions.length > 0 ? (
+                <div className="relative z-[2] -mt-1 -mr-1 shrink-0">
+                  <RowActionsMenu actions={actions} label={`Actions for ${label}`} />
+                </div>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function DataTable<T>({
+  columns,
+  rows,
+  getRowId,
+  rowHref,
+  rowLabel,
+  rowActions,
+  rowClassName,
+  url,
+  sort,
+  carryFrom = true,
+  selection,
+  loading,
+  empty,
+  caption,
+  cards = true,
+  stickyHeader = true,
+  footer,
+  minWidthClassName,
+  className,
+}: DataTableProps<T>) {
+  if (loading) {
+    return <LoadingState variant="rows" rows={6} className={className} />;
+  }
+
+  if (rows.length === 0) {
+    return (
+      <div className={className}>
+        {empty ?? (
+          <EmptyState
+            variant="dashed"
+            description="Nothing matches. Adjust the search or filters."
+          />
+        )}
+      </div>
+    );
+  }
+
+  const listHref = url ? currentListHref(url) : null;
+  const linkFor = (row: T): string | null => {
+    const href = rowHref?.(row);
+    if (!href) return null;
+    return carryFrom && listHref ? withFromParam(href, listHref) : href;
+  };
+  const recordPaths = rowHref
+    ? rows
+        .map((row) => rowHref(row))
+        .filter((href): href is string => Boolean(href))
+        .map(pathOf)
+    : [];
+  const sortState: SortState = sort ?? { field: undefined, order: "asc" };
+  const hasActions = Boolean(rowActions);
+  const ids = selection ? rows.map(getRowId) : [];
+
+  const table = (
+    <DensityFrame
+      className={className}
+      data-collection-list={listHref ?? undefined}
+    >
+      {selection ? <SelectionBar actions={selection.actions} /> : null}
+
+      {cards ? (
+        <CardView
+          columns={columns}
+          rows={rows}
+          getRowId={getRowId}
+          linkFor={linkFor}
+          rowLabel={rowLabel}
+          rowActions={rowActions}
+          selection={selection}
+        />
+      ) : null}
+
+      <div
+        className={cn(
+          cards && "hidden md:block",
+          "overflow-x-auto",
+          stickyHeader && "xl:overflow-x-visible",
+        )}
+      >
+        <table
+          className={cn("w-full text-left text-sm", minWidthClassName)}
+        >
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
+          <thead className="text-xs uppercase text-muted-foreground">
+            <tr>
+              {selection ? (
+                <th
+                  scope="col"
+                  className={cn(
+                    CELL_PADDING,
+                    "w-10 border-b border-border bg-(--canvas)",
+                    stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
+                  )}
+                >
+                  <SelectAllCheckbox />
+                </th>
+              ) : null}
+              {columns.map((column) => (
+                <th
+                  key={column.id}
+                  scope="col"
+                  aria-sort={
+                    column.sortKey && url
+                      ? ariaSortFor(sortState, column.sortKey)
+                      : undefined
+                  }
+                  className={cn(
+                    CELL_PADDING,
+                    "border-b border-border bg-(--canvas) font-medium",
+                    stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
+                    ALIGN[column.align ?? "start"],
+                    column.hideBelow && HIDE_BELOW[column.hideBelow],
+                    column.nowrap && "whitespace-nowrap",
+                    column.headerClassName,
+                  )}
+                >
+                  {column.sortKey && url ? (
+                    <SortHeader column={column} url={url} sort={sortState} />
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              ))}
+              {hasActions ? (
+                <th
+                  scope="col"
+                  className={cn(
+                    CELL_PADDING,
+                    "w-10 border-b border-border bg-(--canvas)",
+                    stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
+                  )}
+                >
+                  <span className="sr-only">Actions</span>
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((row) => {
+              const id = getRowId(row);
+              const href = linkFor(row);
+              const label = rowLabel?.(row) ?? "Open record";
+              const actions = rowActions?.(row) ?? [];
+              return (
+                <tr
+                  key={id}
+                  className={cn(
+                    "group/row align-top transition-colors duration-hover",
+                    href && "hover:bg-muted/20 focus-within:bg-muted/20",
+                    rowClassName?.(row),
+                  )}
+                >
+                  {selection ? (
+                    <td className={cn(CELL_PADDING, "relative w-10")}>
+                      <RowSelectCheckbox id={id} label={`Select ${label}`} />
+                    </td>
+                  ) : null}
+                  {columns.map((column, index) => (
+                    <td
+                      key={column.id}
+                      className={cn(
+                        CELL_PADDING,
+                        "relative",
+                        ALIGN[column.align ?? "start"],
+                        column.hideBelow && HIDE_BELOW[column.hideBelow],
+                        column.mono && "font-mono text-xs tabular-nums",
+                        column.nowrap && "whitespace-nowrap",
+                        column.cellClassName,
+                      )}
+                    >
+                      {href ? (
+                        <Link
+                          href={href}
+                          className="absolute inset-0 z-[1] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                          aria-label={index === 0 ? label : undefined}
+                          aria-hidden={index === 0 ? undefined : true}
+                          tabIndex={index === 0 ? 0 : -1}
+                        />
+                      ) : null}
+                      <div
+                        className={cn(
+                          "relative",
+                          column.interactive && "z-[2]",
+                          index === 0 && href && "group-hover/row:underline",
+                        )}
+                      >
+                        {column.cell(row)}
+                      </div>
+                    </td>
+                  ))}
+                  {hasActions ? (
+                    <td className={cn(CELL_PADDING, "relative w-10 text-right")}>
+                      <div className="relative z-[2] -my-1">
+                        <RowActionsMenu
+                          actions={actions}
+                          label={`Actions for ${label}`}
+                        />
+                      </div>
+                    </td>
+                  ) : null}
+                </tr>
+              );
+            })}
+          </tbody>
+          {footer ? <tfoot className="border-t border-border">{footer}</tfoot> : null}
+        </table>
+      </div>
+
+      {listHref && recordPaths.length > 0 ? (
+        <CollectionContextRecorder listHref={listHref} recordPaths={recordPaths} />
+      ) : null}
+    </DensityFrame>
+  );
+
+  return selection ? (
+    <SelectionProvider ids={ids} name={selection.name} formId={selection.formId}>
+      {table}
+    </SelectionProvider>
+  ) : (
+    table
+  );
+}

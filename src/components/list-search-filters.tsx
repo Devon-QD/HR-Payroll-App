@@ -10,11 +10,13 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import type * as React from "react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FilterChips } from "@/src/components/app/collection/filter-chips";
 import {
   buildListFilterUrl,
   countActiveFilters,
@@ -59,6 +61,8 @@ type ListSearchFiltersProps = {
   fields: ListFilterField[];
   values: FilterParams;
   chips?: ActiveFilterChip[];
+  /** Extra controls at the end of the search row (views, density…). */
+  trailing?: React.ReactNode;
 };
 
 function FilterCheckbox({
@@ -97,6 +101,7 @@ export function ListSearchFilters({
   fields,
   values,
   chips = [],
+  trailing,
 }: ListSearchFiltersProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -234,6 +239,7 @@ export function ListSearchFilters({
                 Clear
               </Button>
             )}
+            {trailing}
           </div>
         </div>
 
@@ -294,26 +300,8 @@ export function ListSearchFilters({
       </form>
 
       {visibleChips.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">Active filters</span>
-          {visibleChips.map((chip) => (
-            <Badge
-              key={`${chip.key}-${chip.value ?? "all"}`}
-              variant="outline"
-              className="gap-1 pr-1"
-            >
-              {chip.label}
-              <Link
-                href={buildListFilterUrl(basePath, values, {
-                  omitKeys: [chip.key],
-                })}
-                className="inline-flex size-10 items-center justify-center rounded-full hover:bg-muted xl:size-6"
-                aria-label={`Remove ${chip.label} filter`}
-              >
-                <X className="size-3" />
-              </Link>
-            </Badge>
-          ))}
+        <div className="mt-3">
+          <FilterChips basePath={basePath} values={values} chips={visibleChips} />
         </div>
       )}
     </section>
