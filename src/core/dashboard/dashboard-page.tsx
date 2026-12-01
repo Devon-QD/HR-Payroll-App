@@ -302,7 +302,7 @@ export async function DashboardPage() {
         <section
           aria-label="Key numbers"
           className={cn(
-            "grid grid-cols-1 gap-4 min-[420px]:grid-cols-2",
+            "grid grid-cols-2 gap-3 sm:gap-4",
             tiles.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3",
           )}
         >

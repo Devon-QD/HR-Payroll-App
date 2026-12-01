@@ -76,9 +76,7 @@ export function HubMetricTile({
 
   const resolvedTone = numericHot ? "warning" : tone;
   const valueToneClass =
-    resolvedTone === "success"
-      ? "text-success"
-      : resolvedTone === "warning"
+    resolvedTone === "warning"
         ? "text-warning-ink"
         : resolvedTone === "danger"
           ? "text-destructive"
@@ -89,7 +87,7 @@ export function HubMetricTile({
 
   const body = (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col items-start gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-3">
         {Icon ? (
           <span
             className={cn(
@@ -109,7 +107,7 @@ export function HubMetricTile({
         <p
           className={cn(
             compact ? "mt-2.5" : "mt-3",
-            "max-w-full min-w-0 wrap-break-word",
+            "max-w-full min-w-0 wrap-break-word max-[479px]:mt-auto max-[479px]:pt-3",
             longText
               ? "text-base font-semibold leading-snug text-foreground"
               : cn(
