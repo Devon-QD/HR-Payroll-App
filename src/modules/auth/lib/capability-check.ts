@@ -66,3 +66,50 @@ export function canPerformAdminMutation(
 
   return writePermissions.some((permission) => granted.includes(permission));
 }
+
+/**
+ * Action vocabulary (role catalogue §2.4): marks a grant set whose
+ * `payroll.manage` is preparer-only. The Payroll / Accounts Officer template
+ * carries it; legacy payroll roles do not, so their behaviour is unchanged.
+ */
+export const PAYROLL_PREPARER_ONLY_MARKER = "payroll.pay_runs.prepare";
+
+export type PayrollApprovalCode =
+  | "payroll.pay_runs.approve"
+  | "payroll.payment_batches.approve"
+  | "payroll.statutory_override.approve"
+  | "payroll.tax_adjustments.approve";
+
+/**
+ * May this grant set approve the given payroll item?
+ *
+ * - An explicit approval grant (Finance Manager, system administrators).
+ * - Legacy: `payroll.manage` implied approval before the catalogue split, and
+ *   still does for grant sets without the preparer-only marker (existing
+ *   PAYROLL_OFFICER / HR_PAYROLL_ADMINISTRATOR / custom roles).
+ *
+ * The per-record maker-checker (the preparer cannot approve their own pay
+ * run or batch) is enforced separately at approval time.
+ */
+export function canApprovePayroll(
+  granted: readonly string[],
+  approval: PayrollApprovalCode,
+): boolean {
+  if (granted.includes(approval)) {
+    return true;
+  }
+
+  return (
+    granted.includes("payroll.manage") &&
+    !granted.includes(PAYROLL_PREPARER_ONLY_MARKER)
+  );
+}
+
+/**
+ * Export / print the audit trail. `audit.export` is the explicit grant
+ * (Administrator templates; an Auditor only when separately granted).
+ * `administration.manage` keeps existing administrators' behaviour.
+ */
+export function canExportAuditTrail(granted: readonly string[]): boolean {
+  return hasAnyCapability(granted, ["audit.export", "administration.manage"]);
+}

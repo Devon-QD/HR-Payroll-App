@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -382,6 +383,13 @@ export async function decideStatutoryOverride(
   );
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+  if (!canApprovePayroll(actor.actor.permissions, "payroll.statutory_override.approve")) {
+    return {
+      status: "error",
+      message:
+        "You can request statutory overrides but not decide them. Ask a finance manager.",
+    };
   }
 
   const overrideId = textValue(formData, "overrideId");

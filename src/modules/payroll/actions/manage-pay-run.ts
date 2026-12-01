@@ -15,6 +15,7 @@ import {
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import {
@@ -2040,10 +2041,20 @@ export async function approveDraftPayRun(
   _previousState: PayRunFormState,
   formData: FormData,
 ): Promise<PayRunFormState> {
-  const actor = await requireActor("payroll.manage");
+  const actor = await requireActor("payroll.pay_runs.approve", "payroll.manage");
 
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+
+  // Role catalogue §2.4: preparers (Payroll / Accounts Officer) do not
+  // approve; the Finance Manager does.
+  if (!canApprovePayroll(actor.actor.permissions, "payroll.pay_runs.approve")) {
+    return {
+      status: "error",
+      message:
+        "You prepare pay runs but cannot approve them. Ask a finance manager to approve.",
+    };
   }
 
   // Step-up: approving a pay run needs MFA within the last 15 minutes.

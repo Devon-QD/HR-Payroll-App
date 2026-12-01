@@ -1,3 +1,4 @@
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -95,9 +96,10 @@ export default async function EmployeeTaxYearPage({
     capabilities.can("payroll.setup") ||
     capabilities.can("payroll.manage") ||
     capabilities.can("payroll.statutory_override.request");
-  const canDecide =
-    capabilities.can("payroll.manage") ||
-    capabilities.can("payroll.statutory_override.approve");
+  const canDecide = canApprovePayroll(
+    capabilities.permissions,
+    "payroll.statutory_override.approve",
+  );
   const canSaveProjection =
     capabilities.can("payroll.tax_projection.preview") ||
     capabilities.can("payroll.tax_projection.view") ||
@@ -113,9 +115,10 @@ export default async function EmployeeTaxYearPage({
     capabilities.can("payroll.tax_adjustments.create") ||
     capabilities.can("payroll.setup") ||
     capabilities.can("payroll.manage");
-  const canDecideAdjustment =
-    capabilities.can("payroll.tax_adjustments.approve") ||
-    capabilities.can("payroll.manage");
+  const canDecideAdjustment = canApprovePayroll(
+    capabilities.permissions,
+    "payroll.tax_adjustments.approve",
+  );
   const canManageTreatment =
     capabilities.can("payroll.tax_treatment.override") ||
     capabilities.can("payroll.setup") ||

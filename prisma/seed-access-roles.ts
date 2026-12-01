@@ -1,9 +1,14 @@
 import "dotenv/config"
+import { createHash } from "node:crypto"
 import { PrismaPg } from "@prisma/adapter-pg"
 
 import { PrismaClient } from "../generated/prisma/client"
 
-import { permissions, roleTemplates, type RoleTemplate } from "./access-catalog"
+import {
+  allRoleTemplates,
+  permissions,
+  type RoleTemplate,
+} from "./access-catalog"
 
 /**
  * Synchronizes permission catalog and role templates.
@@ -12,8 +17,13 @@ import { permissions, roleTemplates, type RoleTemplate } from "./access-catalog"
  *   npm run seed:access
  *
  * Then assign roles in Administration → Access (or via position
- * systemRoleCode). Existing HR_ADMINISTRATOR grants that previously
- * included payroll are revoked on re-seed.
+ * systemRoleCode).
+ *
+ * ADDITIVE ONLY (owner rule: never overwrite existing data). Existing roles
+ * keep their name, description and isActive (a retired legacy role is never
+ * reactivated) and no grant is ever removed. A template's grants are written
+ * when its role row is first created; role-catalogue (§2.4) templates also
+ * receive any missing catalogue grants on later runs.
  */
 
 const connectionString = process.env.DATABASE_URL
@@ -29,21 +39,35 @@ const prisma = new PrismaClient({
 
 const organizationId = "org-q-nxus-main"
 
-async function upsertRole(template: RoleTemplate) {
-  return prisma.role.upsert({
+/** Same deterministic id as migration 20261201160000_role_catalogue_templates. */
+function catalogueRoleId(code: string): string {
+  return `role_${createHash("md5")
+    .update(`${organizationId}:${code}`)
+    .digest("hex")
+    .slice(0, 24)}`
+}
+
+/** Create the role when missing; never update an existing row. */
+async function ensureRole(
+  template: RoleTemplate,
+): Promise<{ id: string; created: boolean }> {
+  const existing = await prisma.role.findUnique({
     where: {
       organizationId_code: {
         organizationId,
         code: template.code,
       },
     },
-    update: {
-      name: template.name,
-      description: template.description,
-      isSystem: true,
-      isActive: true,
-    },
-    create: {
+    select: { id: true },
+  })
+
+  if (existing) {
+    return { id: existing.id, created: false }
+  }
+
+  const created = await prisma.role.create({
+    data: {
+      ...(template.legacy ? {} : { id: catalogueRoleId(template.code) }),
       organizationId,
       code: template.code,
       name: template.name,
@@ -51,11 +75,14 @@ async function upsertRole(template: RoleTemplate) {
       isSystem: true,
       isActive: true,
     },
+    select: { id: true },
   })
+
+  return { id: created.id, created: true }
 }
 
-/** Grant listed permissions and remove any extras for this role. */
-async function syncRolePermissions(
+/** Insert-only: grant listed permissions; never remove existing grants. */
+async function grantRolePermissions(
   roleId: string,
   codes: readonly string[],
 ) {
@@ -66,8 +93,6 @@ async function syncRolePermissions(
     },
     select: { id: true, code: true },
   })
-
-  const desiredIds = new Set(desired.map((permission) => permission.id))
 
   for (const permission of desired) {
     await prisma.rolePermission.upsert({
@@ -84,24 +109,6 @@ async function syncRolePermissions(
       },
     })
   }
-
-  const existing = await prisma.rolePermission.findMany({
-    where: { roleId },
-    select: { permissionId: true },
-  })
-
-  const staleIds = existing
-    .map((entry) => entry.permissionId)
-    .filter((permissionId) => !desiredIds.has(permissionId))
-
-  if (staleIds.length > 0) {
-    await prisma.rolePermission.deleteMany({
-      where: {
-        roleId,
-        permissionId: { in: staleIds },
-      },
-    })
-  }
 }
 
 async function main() {
@@ -110,11 +117,8 @@ async function main() {
       where: {
         code: permission.code,
       },
-      update: {
-        name: permission.name,
-        moduleKey: permission.moduleKey,
-        isActive: true,
-      },
+      // Existing permission rows keep their current values.
+      update: {},
       create: {
         code: permission.code,
         name: permission.name,
@@ -124,9 +128,12 @@ async function main() {
     })
   }
 
-  for (const template of roleTemplates) {
-    const role = await upsertRole(template)
-    await syncRolePermissions(role.id, template.permissionCodes)
+  for (const template of allRoleTemplates) {
+    const role = await ensureRole(template)
+    // Legacy templates' grants are frozen once the role exists.
+    if (role.created || !template.legacy) {
+      await grantRolePermissions(role.id, template.permissionCodes)
+    }
   }
 
   const adminRole = await prisma.role.upsert({
@@ -136,12 +143,8 @@ async function main() {
         code: "SYSTEM_ADMINISTRATOR",
       },
     },
-    update: {
-      name: "System Administrator",
-      description: "Full platform administration access.",
-      isSystem: true,
-      isActive: true,
-    },
+    // Existing row kept as-is.
+    update: {},
     create: {
       organizationId,
       code: "SYSTEM_ADMINISTRATOR",
@@ -182,7 +185,7 @@ async function main() {
 
   console.log(
     "Access roles and permissions synchronized.",
-    `Templates: ${roleTemplates.map((role) => role.code).join(", ")}, SYSTEM_ADMINISTRATOR.`,
+    `Templates: ${allRoleTemplates.map((role) => role.code).join(", ")}, SYSTEM_ADMINISTRATOR.`,
   )
 }
 

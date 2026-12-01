@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -193,6 +194,13 @@ export async function decideTaxYearAdjustment(
   );
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+  if (!canApprovePayroll(actor.actor.permissions, "payroll.tax_adjustments.approve")) {
+    return {
+      status: "error",
+      message:
+        "You can request tax adjustments but not decide them. Ask a finance manager.",
+    };
   }
 
   const adjustmentId = textValue(formData, "adjustmentId");

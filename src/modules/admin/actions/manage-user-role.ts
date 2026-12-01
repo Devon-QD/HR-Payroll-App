@@ -10,7 +10,13 @@ import {
 } from "@/src/modules/admin/lib/protected-administrator";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
-import { roleChangeDeniedReason } from "@/src/modules/admin/lib/role-change-policy";
+import {
+  roleChangeDeniedReason,
+  SUPER_ADMINISTRATOR_ROLE_CODE,
+} from "@/src/modules/admin/lib/role-change-policy";
+import { countActiveSuperAdministrators } from "@/src/modules/admin/lib/privilege-ceiling";
+import { detectSeparationOfDutiesConflict } from "@/src/modules/admin/lib/role-catalogue-migration";
+import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 
@@ -150,11 +156,16 @@ export async function assignUserRole(
         where: { roleId: role.id, permission: { isActive: true } },
         select: { permission: { select: { code: true } } },
       });
+      const activeSuperAdministratorCount =
+        role.code === SUPER_ADMINISTRATOR_ROLE_CODE
+          ? await countActiveSuperAdministrators(user.organizationId, transaction)
+          : undefined;
       const denied = roleChangeDeniedReason({
         actor: actor.actor,
         targetUserId: user.id,
         roleCode: role.code,
         rolePermissionCodes: rolePermissions.map((row) => row.permission.code),
+        activeSuperAdministratorCount,
       });
 
       if (denied) {
@@ -195,10 +206,19 @@ export async function assignUserRole(
         },
       });
 
+      const superBootstrap =
+        role.code === SUPER_ADMINISTRATOR_ROLE_CODE &&
+        !actor.actor.roleCodes.includes(SUPER_ADMINISTRATOR_ROLE_CODE);
+
       await recordAuditEvent(transaction, {
         userId: actor.actor.userId,
         moduleKey: "identity",
-        action: "ASSIGN_ROLE",
+        action:
+          role.code !== SUPER_ADMINISTRATOR_ROLE_CODE
+            ? "ASSIGN_ROLE"
+            : superBootstrap
+              ? "ASSIGN_SUPER_ADMINISTRATOR_BOOTSTRAP"
+              : "ASSIGN_SUPER_ADMINISTRATOR",
         entityType: "UserRole",
         entityId: assignment.id,
         description: `Assigned role ${role.name} to ${user.firstName} ${user.lastName}.`,
@@ -211,14 +231,27 @@ export async function assignUserRole(
           effectiveUntil: assignment.effectiveUntil,
           reason: assignment.reason,
           source: assignment.source,
+          ...(role.code === SUPER_ADMINISTRATOR_ROLE_CODE
+            ? { superAdministratorBootstrap: superBootstrap, stepUpVerified: true }
+            : {}),
         },
         ipAddress,
         userAgent,
         clientHostName,
       });
 
+      // Separation of duties (warning only; maker-checker still applies).
+      const heldNow = await transaction.userRole.findMany({
+        where: { userId, ...effectiveUserRoleWhere(), role: { isActive: true } },
+        select: { role: { select: { code: true } } },
+      });
+      const sodConflict = detectSeparationOfDutiesConflict(
+        heldNow.map((row) => row.role.code),
+      );
+
       return {
         outcome: "assigned" as const,
+        sodWarning: sodConflict?.message ?? null,
       };
     });
 
@@ -257,7 +290,9 @@ export async function assignUserRole(
 
     return {
       status: "success",
-      message: "Role assigned successfully.",
+      message: result.sodWarning
+        ? `Role assigned. Warning — ${result.sodWarning}`
+        : "Role assigned successfully.",
     };
   } catch (error: unknown) {
     console.error("Unable to assign role:", error);
@@ -352,6 +387,9 @@ export async function revokeUserRole(
         rolePermissionCodes: revokePermissions.map(
           (row) => row.permission.code,
         ),
+        // Revoking never qualifies as bootstrap: only a super administrator
+        // may remove the role.
+        activeSuperAdministratorCount: Number.POSITIVE_INFINITY,
       });
 
       if (revokeDenied) {

@@ -28,6 +28,8 @@ import type {
 type AuditTrailProps = {
   data: AuditTrailData;
   currentFilters: AuditFilters;
+  /** Export / print links — needs audit.export (or administration.manage). */
+  canExport?: boolean;
 };
 
 function buildFilterChips(filters: AuditFilters): ActiveFilterChip[] {
@@ -101,7 +103,11 @@ function buildAuditPrintHref(filters: AuditFilters): string {
   });
 }
 
-export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
+export function AuditTrail({
+  data,
+  currentFilters,
+  canExport = false,
+}: AuditTrailProps) {
   const filterValues = {
     query: currentFilters.query,
     moduleKey: currentFilters.moduleKey,
@@ -116,7 +122,7 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
         title="Audit Trail"
         description="Review immutable records of administrative and system activity across the platform."
         actions={
-          data.total > 0 ? (
+          canExport && data.total > 0 ? (
             <PageActionsEnd>
               <ReportPrintLink href={buildAuditPrintHref(currentFilters)} />
               <ReportExportLinks href={buildAuditExportHref(currentFilters)} />

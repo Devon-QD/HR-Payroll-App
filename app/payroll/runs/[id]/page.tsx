@@ -5,6 +5,7 @@ import { PayRunDetailView } from "@/src/modules/payroll/components/pay-run-detai
 import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-payroll-payments";
 import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
 import { isPeriodRemittanceLedgerComplete } from "@/src/modules/payroll/data/get-statutory-remittance-ledger";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -41,6 +42,10 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     <PayRunDetailView
       run={run}
       canManage={capabilities.can("payroll.manage")}
+      canApproveRun={canApprovePayroll(
+        capabilities.permissions,
+        "payroll.pay_runs.approve",
+      )}
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
     />
