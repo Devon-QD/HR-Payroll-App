@@ -23,6 +23,8 @@ import {
   PAYROLL_BANKING_FEATURE_FLAGS,
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
 import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
+import { bankSetupChanged } from "@/src/modules/payroll/lib/bank-setup-change";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   MANUAL_ACCOUNT_PLACEHOLDER,
   normalizeAchAccountType,
@@ -526,6 +528,53 @@ export async function savePayrollProfile(
       status: "error",
       message: "Employee not found.",
     };
+  }
+
+  // Step-up: changing where pay goes needs MFA within the last 15 minutes.
+  const currentBankAccounts = await prisma.employeeBankAccount.findMany({
+    where: { employeeId: employee.id, isActive: true },
+    select: {
+      financialInstitutionId: true,
+      bankName: true,
+      routingNumber: true,
+      accountNumberLastFour: true,
+      accountHolderName: true,
+      accountType: true,
+      settlementMethod: true,
+      isPrimary: true,
+      sortOrder: true,
+      allocations: {
+        where: { isActive: true },
+        take: 1,
+        select: { fixedAmount: true, percentage: true },
+      },
+    },
+  });
+
+  if (
+    bankSetupChanged({
+      existing: currentBankAccounts.map((account) => ({
+        ...account,
+        fixedAmount:
+          account.allocations[0]?.fixedAmount != null
+            ? Number(account.allocations[0].fixedAmount)
+            : null,
+        percentage:
+          account.allocations[0]?.percentage != null
+            ? Number(account.allocations[0].percentage)
+            : null,
+      })),
+      submitted: writesBankSetup ? accountsForWrite : null,
+    })
+  ) {
+    const stepUp = await requireRecentMfa();
+    if (!stepUp.ok) {
+      return {
+        status: "error",
+        message: stepUp.message,
+        fieldErrors: { bankAccounts: stepUp.message },
+      };
+    }
   }
 
   const statutory = resolveEmployeeStatutoryWriteFromPayroll({

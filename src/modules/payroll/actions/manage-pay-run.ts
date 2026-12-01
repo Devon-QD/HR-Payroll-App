@@ -14,6 +14,7 @@ import {
 } from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import {
@@ -2043,6 +2044,12 @@ export async function approveDraftPayRun(
 
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+
+  // Step-up: approving a pay run needs MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const payRunId = textValue(formData, "payRunId");

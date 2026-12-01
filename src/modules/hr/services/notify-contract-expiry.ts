@@ -4,6 +4,7 @@ import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-posi
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -46,6 +47,8 @@ export async function notifyContractExpiryReminders(): Promise<ContractExpiryRem
         lte: windowEnd,
       },
       status: "ACTIVE",
+      // Board appointments are not HR-managed contracts.
+      employee: hrManagedEmployeeWhere,
     },
     select: {
       id: true,

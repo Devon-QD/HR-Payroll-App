@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { resolveRoleCode } from "@/src/modules/admin/lib/role-code";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 
 export type RoleFormState = {
@@ -39,6 +40,12 @@ export async function saveRole(
       status: "error",
       message: actor.message,
     };
+  }
+
+  // Step-up: role / permission changes need MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const id = textValue(formData, "id");
@@ -411,6 +418,12 @@ export async function deleteRole(
     };
   }
 
+  // Step-up: role / permission changes need MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
+  }
+
   const id = textValue(formData, "id");
 
   if (!id) {
@@ -561,6 +574,12 @@ export async function duplicateRoleAsCustom(
       status: "error",
       message: actor.message,
     };
+  }
+
+  // Step-up: role / permission changes need MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const sourceId = textValue(formData, "sourceId");

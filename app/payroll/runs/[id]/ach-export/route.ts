@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { stepUpRedirectForDownload } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   isPayrollBankingFeatureEnabled,
   PAYROLL_BANKING_FEATURE_FLAGS,
@@ -64,6 +65,12 @@ export async function GET(request: Request, { params }: RouteContext) {
     capabilities.can("payroll.bank_accounts.view_sensitive");
   if (!canDownload) {
     return new Response("Not found", { status: 404 });
+  }
+
+  // Step-up: this file contains full bank account numbers.
+  const stepUp = await stepUpRedirectForDownload(request);
+  if (stepUp) {
+    return stepUp;
   }
 
   const previewOnly = url.searchParams.get("preview") === "1";

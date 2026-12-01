@@ -36,18 +36,15 @@ export function AuthProvider({
   user: CurrentUser | null;
   capabilities: AuthCapabilities | null;
 }) {
-  const isSystemAdmin = capabilities?.isSystemAdmin ?? false;
+  // Mirrors the server: explicit grants only, no administrator bypass.
   const permissionSet = new Set(capabilities?.permissions ?? []);
 
   function can(permission: string) {
-    return isSystemAdmin || permissionSet.has(permission);
+    return permissionSet.has(permission);
   }
 
   function canAny(...permissions: string[]) {
-    return (
-      isSystemAdmin ||
-      permissions.some((permission) => permissionSet.has(permission))
-    );
+    return permissions.some((permission) => permissionSet.has(permission));
   }
 
   return (

@@ -1,6 +1,11 @@
 /**
- * Pure capability evaluation (mirrors getUserCapabilities.can / canAny
- * without the SYSTEM_ADMINISTRATOR bypass when testing role grants).
+ * Pure capability evaluation (mirrors getUserCapabilities.can / canAny).
+ *
+ * There is deliberately no administrator short-circuit: SYSTEM_ADMINISTRATOR
+ * receives its access through explicit RolePermission grants (see
+ * `prisma/seed-access-roles.ts`), so every check reads the same grant list
+ * for every role. Workflow approvals additionally require assignment or an
+ * audited override (see `src/modules/hr/lib/workflow-step-authority.ts`).
  */
 
 export const PAYROLL_VIEW_CAPABILITIES = [
@@ -20,24 +25,14 @@ export const PAYROLL_SETUP_CAPABILITIES = [
 export function hasCapability(
   granted: readonly string[],
   required: string,
-  options?: { isSystemAdmin?: boolean },
 ): boolean {
-  if (options?.isSystemAdmin) {
-    return true;
-  }
-
   return granted.includes(required);
 }
 
 export function hasAnyCapability(
   granted: readonly string[],
   required: readonly string[],
-  options?: { isSystemAdmin?: boolean },
 ): boolean {
-  if (options?.isSystemAdmin) {
-    return true;
-  }
-
   if (required.length === 0) {
     return true;
   }
@@ -46,39 +41,25 @@ export function hasAnyCapability(
 }
 
 /** Read payroll directories / payslips (not own /me payslip). */
-export function canViewPayroll(
-  granted: readonly string[],
-  options?: { isSystemAdmin?: boolean },
-): boolean {
-  return hasAnyCapability(granted, PAYROLL_VIEW_CAPABILITIES, options);
+export function canViewPayroll(granted: readonly string[]): boolean {
+  return hasAnyCapability(granted, PAYROLL_VIEW_CAPABILITIES);
 }
 
 /** Edit employee payroll profiles / readiness setup. */
-export function canSetupPayroll(
-  granted: readonly string[],
-  options?: { isSystemAdmin?: boolean },
-): boolean {
-  return hasAnyCapability(granted, PAYROLL_SETUP_CAPABILITIES, options);
+export function canSetupPayroll(granted: readonly string[]): boolean {
+  return hasAnyCapability(granted, PAYROLL_SETUP_CAPABILITIES);
 }
 
 /** Create / recalculate / post / delete pay runs and statutory settings. */
-export function canManagePayrollRuns(
-  granted: readonly string[],
-  options?: { isSystemAdmin?: boolean },
-): boolean {
-  return hasCapability(granted, "payroll.manage", options);
+export function canManagePayrollRuns(granted: readonly string[]): boolean {
+  return hasCapability(granted, "payroll.manage");
 }
 
 /** Admin mutations must not succeed on view-only grants. */
 export function canPerformAdminMutation(
   granted: readonly string[],
   writePermissions: readonly string[],
-  options?: { isSystemAdmin?: boolean },
 ): boolean {
-  if (options?.isSystemAdmin) {
-    return true;
-  }
-
   if (granted.includes("administration.manage")) {
     return true;
   }

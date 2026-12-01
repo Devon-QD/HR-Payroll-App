@@ -178,6 +178,11 @@ export type AcknowledgementProgressItem = {
 
 /**
  * Whether the next acknowledgement is allowed for `actorUserId`.
+ *
+ * The actor's own assigned step always wins. Only when they have none may a
+ * `leave.manage` holder target the first pending step — the caller must then
+ * classify that as a pool step or an audited override
+ * (`resolveStepActorAuthority`); it is never a silent bypass.
  */
 export function canAcknowledgeLeaveRequest(input: {
   acknowledgements: AcknowledgementProgressItem[];
@@ -193,9 +198,21 @@ export function canAcknowledgeLeaveRequest(input: {
     return { ok: false, reason: "All acknowledgements are already complete." };
   }
 
-  if (input.canManageLeave) {
-    return { ok: true, targetSequence: pending[0]!.sequenceNumber };
+  const own = canAcknowledgeOwnStep({ ...input, pending });
+
+  if (own.ok || !input.canManageLeave) {
+    return own;
   }
+
+  return { ok: true, targetSequence: pending[0]!.sequenceNumber };
+}
+
+function canAcknowledgeOwnStep(input: {
+  pending: AcknowledgementProgressItem[];
+  actorUserId: string;
+  ackOrder: "ANY" | "SEQUENTIAL";
+}): { ok: true; targetSequence: number } | { ok: false; reason: string } {
+  const { pending } = input;
 
   if (input.ackOrder === "SEQUENTIAL") {
     const next = pending[0]!;

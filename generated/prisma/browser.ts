@@ -40,6 +40,19 @@ export type User = Prisma.UserModel
  */
 export type UserSession = Prisma.UserSessionModel
 /**
+ * Model UserMfaFactor
+ * Authenticator-app (TOTP) factor. The shared secret is AES-256-GCM
+ * encrypted with MFA_ENCRYPTION_KEY. At most one PENDING/ACTIVE row per user
+ * (partial unique index in the migration); revoked rows are kept for audit.
+ */
+export type UserMfaFactor = Prisma.UserMfaFactorModel
+/**
+ * Model UserMfaRecoveryCode
+ * One-time recovery codes (10 per issue). Only an HMAC-SHA-256 digest is
+ * stored; a code is spent by setting `usedAt` exactly once.
+ */
+export type UserMfaRecoveryCode = Prisma.UserMfaRecoveryCodeModel
+/**
  * Model UserAuthToken
  * Single-use invite / password-reset link. Only the SHA-256 hash is stored.
  */

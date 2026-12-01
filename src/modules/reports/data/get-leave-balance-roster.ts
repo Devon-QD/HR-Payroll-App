@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type LeaveBalanceRosterRow = {
   employeeId: string;
@@ -30,6 +31,8 @@ export async function getLeaveBalanceRosterReport(): Promise<LeaveBalanceRosterR
       employee: {
         isArchived: false,
         employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
+        // Board members are payroll-only: existing leave rows are ignored.
+        ...hrManagedEmployeeWhere,
       },
       contract: { isCurrent: true },
     },

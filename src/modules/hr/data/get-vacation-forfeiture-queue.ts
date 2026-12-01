@@ -5,6 +5,7 @@ import {
   VACATION_LEAVE_TYPE_CODE,
   type VacationForfeitureAlert,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type VacationForfeitureQueueItem = VacationForfeitureAlert & {
   employeeId: string;
@@ -56,6 +57,7 @@ export async function getVacationForfeitureQueue(
         employee: {
           organizationId,
           isArchived: false,
+          ...hrManagedEmployeeWhere,
         },
       },
     },

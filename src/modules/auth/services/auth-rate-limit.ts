@@ -10,6 +10,8 @@ export const LOGIN_IP_RULE: RateLimitRule = { limit: 30, windowSeconds: 15 * 60 
 export const LOGIN_EMAIL_RULE: RateLimitRule = { limit: 10, windowSeconds: 15 * 60 };
 export const RESET_IP_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 * 60 };
 export const RESET_EMAIL_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 * 60 };
+/** Second-factor guesses per user (sign-in step and step-up share it). */
+export const MFA_USER_RULE: RateLimitRule = { limit: 8, windowSeconds: 15 * 60 };
 
 /** True when any key has already used its allowance in the current window. */
 export async function isRateLimited(

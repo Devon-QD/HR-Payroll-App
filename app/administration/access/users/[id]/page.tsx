@@ -18,6 +18,7 @@ import {
 } from "@/src/config/ui-colors";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { AssignUserRoleForm } from "@/src/modules/admin/components/assign-user-role-form";
+import { ResetUserMfaForm } from "@/src/modules/admin/components/reset-user-mfa-form";
 import {
   getAssignableRoles,
   getUserAccess,
@@ -75,6 +76,10 @@ export default async function UserAccountPage({
 
   const { id } = await params;
   const user = await getUserAccess(id);
+  const canResetMfa =
+    actor.ok &&
+    actor.actor.canAny("administration.manage", "identity.user.update") &&
+    actor.actor.userId !== id;
 
   if (!user) {
     notFound();
@@ -200,7 +205,20 @@ export default async function UserAccountPage({
               value={user.mustChangePassword ? "Yes" : "No"}
             />
             <Detail labelText="Last updated" value={dateTime(user.updatedAt)} />
+            <Detail
+              labelText="Two-step verification"
+              value={
+                user.mfaEnabledAt
+                  ? `On since ${dateTime(user.mfaEnabledAt)}`
+                  : "Not set up"
+              }
+            />
           </div>
+          {user.mfaEnabledAt && canResetMfa ? (
+            <div className="mt-4">
+              <ResetUserMfaForm userId={user.id} />
+            </div>
+          ) : null}
         </section>
 
         <section>

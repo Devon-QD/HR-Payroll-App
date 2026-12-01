@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   approveAchPaymentBatch,
   cancelAchPaymentBatch,
@@ -143,6 +144,12 @@ export async function approvePayRunPaymentBatch(
   );
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+
+  // Step-up: ACH batch approval needs MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const batchId = textValue(formData, "batchId");

@@ -13,6 +13,7 @@ function actor(overrides: Partial<UserCapabilities> = {}): UserCapabilities {
     isSystemAdmin: false,
     isHrAdmin: false,
     isEmployeeOnly: false,
+    mfa: null,
     can: (p) => permissions.includes(p),
     canAny: (...ps) => ps.some((p) => permissions.includes(p)),
     ...overrides,

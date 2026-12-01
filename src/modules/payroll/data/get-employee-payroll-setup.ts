@@ -50,6 +50,11 @@ import {
   type EmployeePriorEmploymentYtds,
 } from "@/src/modules/payroll/data/get-employee-prior-employment";
 import { getSetupBankingFlags } from "@/src/modules/payroll/data/get-payroll-banking-features";
+import { getWorkforceStatutoryDefaults } from "@/src/modules/payroll/data/get-workforce-statutory-defaults";
+import {
+  statutoryDefaultsForCategory,
+  type StatutoryDefaults,
+} from "@/src/modules/payroll/lib/workforce-statutory-defaults";
 
 type EmployeeTaxProfileRow = Prisma.EmployeeTaxProfileGetPayload<object>;
 
@@ -186,6 +191,10 @@ export async function getEmployeePayrollSetups(
         taxProfileRow: taxProfileByEmployee.get(employee.id) ?? null,
         priorEmploymentBundle: priorEmploymentByEmployee.get(employee.id)!,
         openingYtdRow: openingYtdByEmployee.get(employee.id) ?? null,
+        categoryStatutoryDefaults: statutoryDefaultsForCategory(
+          await getWorkforceStatutoryDefaults(employee.organizationId),
+          employee.workforceCategory,
+        ),
         resolvePreviewStatutoryBundle: (periodEnd) => {
           const key = periodEnd.toISOString();
           let bundle = statutoryBundleByPeriodEnd.get(key);
@@ -222,6 +231,7 @@ const bankAccountHistorySelect = {
 const employeePayrollSetupSelect = {
   id: true,
   organizationId: true,
+  workforceCategory: true,
   employeeNumber: true,
   firstName: true,
   lastName: true,
@@ -369,6 +379,8 @@ async function buildEmployeePayrollSetup(
     taxProfileRow: EmployeeTaxProfileRow | null;
     priorEmploymentBundle: EmployeePriorEmploymentYtds;
     openingYtdRow: EmployeeOpeningYtdRecord | null;
+    /** Workforce-category statutory default (e.g. BOARD → PAYE only). */
+    categoryStatutoryDefaults: StatutoryDefaults | null;
     resolvePreviewStatutoryBundle: (
       periodEnd: Date,
     ) => ReturnType<typeof resolveStatutoryConfigBundle>;
@@ -383,6 +395,7 @@ async function buildEmployeePayrollSetup(
     taxProfileRow,
     priorEmploymentBundle,
     openingYtdRow,
+    categoryStatutoryDefaults,
   } = context;
   const contract = employee.contracts[0] ?? null;
   const profile = employee.payrollProfile;
@@ -561,6 +574,10 @@ async function buildEmployeePayrollSetup(
     })),
     exemptFromNis: profile?.exemptFromNis ?? false,
     exemptFromPaye: profile?.exemptFromPaye ?? false,
+    exemptFromHealthSurcharge: profile?.exemptFromHealthSurcharge ?? false,
+    workforceCategory: employee.workforceCategory,
+    categoryStatutoryDefaults,
+    hasProfile: profile != null,
   });
 
   let statutoryPreview: StatutoryPreview | null = null;
@@ -713,6 +730,9 @@ async function buildEmployeePayrollSetup(
           updatedAt: profile.updatedAt.toISOString(),
         }
       : null,
+    /** Pre-fill for a NEW profile only (workforce-category default). */
+    newProfileStatutoryDefaults: profile ? null : categoryStatutoryDefaults,
+    workforceCategory: employee.workforceCategory,
     statutoryNumbers: {
       nisNumber: effectiveNis,
       birNumber: effectiveBir,

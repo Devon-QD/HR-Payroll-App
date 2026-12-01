@@ -17,18 +17,23 @@ export type SessionRevokeReason =
   | "password_reset"
   | "account_status_changed"
   | "roles_changed"
-  | "admin_revoked";
+  | "admin_revoked"
+  | "mfa_enrolled"
+  | "mfa_reset";
 
 export async function createUserSession(input: {
   userId: string;
   ipAddress?: string | null;
   userAgent?: string | null;
+  /** Set when the sign-in included a successful second-factor check. */
+  mfaVerifiedAt?: Date | null;
 }): Promise<{ sessionId: string; expiresAt: number }> {
   const expiresAt = sessionExpiryFromNow();
   const session = await prisma.userSession.create({
     data: {
       userId: input.userId,
       expiresAt: new Date(expiresAt * 1000),
+      mfaVerifiedAt: input.mfaVerifiedAt ?? null,
       ipAddress: input.ipAddress?.slice(0, 64) ?? null,
       userAgent: input.userAgent?.slice(0, 512) ?? null,
     },

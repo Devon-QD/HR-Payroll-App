@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { OverrideReasonField } from "@/src/modules/hr/components/override-reason-field";
 import {
   decideLeaveRequest,
   type LeaveDecisionFormState,
@@ -20,12 +21,16 @@ const initialState: LeaveDecisionFormState = {
 export function LeaveDecisionForm({
   leaveRequestId,
   mode = "manager",
+  requiresOverride = false,
 }: {
   leaveRequestId: string;
   mode?: "manager" | "hr";
+  /** Deciding another approver's step: a reason is required and audited. */
+  requiresOverride?: boolean;
 }) {
   const router = useRouter();
   const [comment, setComment] = useState("");
+  const [overrideReason, setOverrideReason] = useState("");
   const [state, formAction, pending] = useActionState(
     decideLeaveRequest,
     initialState,
@@ -57,6 +62,14 @@ export function LeaveDecisionForm({
         </p>
       ) : null}
 
+      {requiresOverride ? (
+        <OverrideReasonField
+          id="decisionOverrideReason"
+          value={overrideReason}
+          onChange={setOverrideReason}
+        />
+      ) : null}
+
       <div>
         <label htmlFor="decisionComment" className="text-sm font-medium">
           Decision comment
@@ -77,6 +90,9 @@ export function LeaveDecisionForm({
           <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
           <input type="hidden" name="decision" value="APPROVE" />
           <input type="hidden" name="decisionComment" value={comment} />
+          {requiresOverride ? (
+            <input type="hidden" name="overrideReason" value={overrideReason} />
+          ) : null}
           <Button type="submit" disabled={pending} variant="success">
             <Check />
             {pending ? "Saving…" : approveLabel}
@@ -87,6 +103,9 @@ export function LeaveDecisionForm({
           <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
           <input type="hidden" name="decision" value="REJECT" />
           <input type="hidden" name="decisionComment" value={comment} />
+          {requiresOverride ? (
+            <input type="hidden" name="overrideReason" value={overrideReason} />
+          ) : null}
           <Button type="submit" variant="destructive" disabled={pending}>
             <X />
             Reject

@@ -50,6 +50,7 @@ export type UserMinAggregateOutputType = {
   lastLoginAt: Date | null
   failedLoginAttempts: number | null
   lockedUntil: Date | null
+  mfaGraceStartedAt: Date | null
   version: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -71,6 +72,7 @@ export type UserMaxAggregateOutputType = {
   lastLoginAt: Date | null
   failedLoginAttempts: number | null
   lockedUntil: Date | null
+  mfaGraceStartedAt: Date | null
   version: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -92,6 +94,7 @@ export type UserCountAggregateOutputType = {
   lastLoginAt: number
   failedLoginAttempts: number
   lockedUntil: number
+  mfaGraceStartedAt: number
   version: number
   createdAt: number
   updatedAt: number
@@ -125,6 +128,7 @@ export type UserMinAggregateInputType = {
   lastLoginAt?: true
   failedLoginAttempts?: true
   lockedUntil?: true
+  mfaGraceStartedAt?: true
   version?: true
   createdAt?: true
   updatedAt?: true
@@ -146,6 +150,7 @@ export type UserMaxAggregateInputType = {
   lastLoginAt?: true
   failedLoginAttempts?: true
   lockedUntil?: true
+  mfaGraceStartedAt?: true
   version?: true
   createdAt?: true
   updatedAt?: true
@@ -167,6 +172,7 @@ export type UserCountAggregateInputType = {
   lastLoginAt?: true
   failedLoginAttempts?: true
   lockedUntil?: true
+  mfaGraceStartedAt?: true
   version?: true
   createdAt?: true
   updatedAt?: true
@@ -275,6 +281,7 @@ export type UserGroupByOutputType = {
   lastLoginAt: Date | null
   failedLoginAttempts: number
   lockedUntil: Date | null
+  mfaGraceStartedAt: Date | null
   version: number
   createdAt: Date
   updatedAt: Date
@@ -319,6 +326,7 @@ export type UserWhereInput = {
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaGraceStartedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   version?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -409,6 +417,9 @@ export type UserWhereInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryListRelationFilter
   sessions?: Prisma.UserSessionListRelationFilter
+  mfaFactors?: Prisma.UserMfaFactorListRelationFilter
+  resetMfaFactors?: Prisma.UserMfaFactorListRelationFilter
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeListRelationFilter
   authTokens?: Prisma.UserAuthTokenListRelationFilter
   issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
 }
@@ -427,6 +438,7 @@ export type UserOrderByWithRelationInput = {
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaGraceStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -517,6 +529,9 @@ export type UserOrderByWithRelationInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryOrderByRelationAggregateInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryOrderByRelationAggregateInput
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
+  mfaFactors?: Prisma.UserMfaFactorOrderByRelationAggregateInput
+  resetMfaFactors?: Prisma.UserMfaFactorOrderByRelationAggregateInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeOrderByRelationAggregateInput
   authTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
   issuedAuthTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
 }
@@ -539,6 +554,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaGraceStartedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   version?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -628,6 +644,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryListRelationFilter
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryListRelationFilter
   sessions?: Prisma.UserSessionListRelationFilter
+  mfaFactors?: Prisma.UserMfaFactorListRelationFilter
+  resetMfaFactors?: Prisma.UserMfaFactorListRelationFilter
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeListRelationFilter
   authTokens?: Prisma.UserAuthTokenListRelationFilter
   issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
 }, "id" | "email" | "employeeId">
@@ -646,6 +665,7 @@ export type UserOrderByWithAggregationInput = {
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaGraceStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -675,6 +695,7 @@ export type UserScalarWhereWithAggregatesInput = {
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   failedLoginAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  mfaGraceStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   version?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -695,6 +716,7 @@ export type UserCreateInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -784,6 +806,9 @@ export type UserCreateInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -802,6 +827,7 @@ export type UserUncheckedCreateInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -890,6 +916,9 @@ export type UserUncheckedCreateInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -907,6 +936,7 @@ export type UserUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -996,6 +1026,9 @@ export type UserUpdateInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -1014,6 +1047,7 @@ export type UserUncheckedUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1102,6 +1136,9 @@ export type UserUncheckedUpdateInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -1120,6 +1157,7 @@ export type UserCreateManyInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1140,6 +1178,7 @@ export type UserUpdateManyMutationInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1160,6 +1199,7 @@ export type UserUncheckedUpdateManyInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1191,6 +1231,7 @@ export type UserCountOrderByAggregateInput = {
   lastLoginAt?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
+  mfaGraceStartedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1217,6 +1258,7 @@ export type UserMaxOrderByAggregateInput = {
   lastLoginAt?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
+  mfaGraceStartedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1238,6 +1280,7 @@ export type UserMinOrderByAggregateInput = {
   lastLoginAt?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
+  mfaGraceStartedAt?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1318,6 +1361,50 @@ export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSessionsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutMfaFactorsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaFactorsInput, Prisma.UserUncheckedCreateWithoutMfaFactorsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaFactorsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutResetMfaFactorsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResetMfaFactorsInput, Prisma.UserUncheckedCreateWithoutResetMfaFactorsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResetMfaFactorsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMfaFactorsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaFactorsInput, Prisma.UserUncheckedCreateWithoutMfaFactorsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaFactorsInput
+  upsert?: Prisma.UserUpsertWithoutMfaFactorsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMfaFactorsInput, Prisma.UserUpdateWithoutMfaFactorsInput>, Prisma.UserUncheckedUpdateWithoutMfaFactorsInput>
+}
+
+export type UserUpdateOneWithoutResetMfaFactorsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResetMfaFactorsInput, Prisma.UserUncheckedCreateWithoutResetMfaFactorsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResetMfaFactorsInput
+  upsert?: Prisma.UserUpsertWithoutResetMfaFactorsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutResetMfaFactorsInput, Prisma.UserUpdateWithoutResetMfaFactorsInput>, Prisma.UserUncheckedUpdateWithoutResetMfaFactorsInput>
+}
+
+export type UserCreateNestedOneWithoutMfaRecoveryCodesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryCodesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaRecoveryCodesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMfaRecoveryCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryCodesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaRecoveryCodesInput
+  upsert?: Prisma.UserUpsertWithoutMfaRecoveryCodesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMfaRecoveryCodesInput, Prisma.UserUpdateWithoutMfaRecoveryCodesInput>, Prisma.UserUncheckedUpdateWithoutMfaRecoveryCodesInput>
 }
 
 export type UserCreateNestedOneWithoutAuthTokensInput = {
@@ -2695,6 +2782,7 @@ export type UserCreateWithoutOrganizationInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2783,6 +2871,9 @@ export type UserCreateWithoutOrganizationInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -2800,6 +2891,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2888,6 +2980,9 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -2935,6 +3030,7 @@ export type UserScalarWhereInput = {
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaGraceStartedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   version?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -2955,6 +3051,7 @@ export type UserCreateWithoutSessionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3043,6 +3140,9 @@ export type UserCreateWithoutSessionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -3061,6 +3161,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3148,6 +3249,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -3181,6 +3285,7 @@ export type UserUpdateWithoutSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3269,6 +3374,9 @@ export type UserUpdateWithoutSessionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -3287,6 +3395,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3374,11 +3483,14 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
-export type UserCreateWithoutAuthTokensInput = {
+export type UserCreateWithoutMfaFactorsInput = {
   id?: string
   email: string
   firstName: string
@@ -3391,6 +3503,7 @@ export type UserCreateWithoutAuthTokensInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3480,10 +3593,13 @@ export type UserCreateWithoutAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserUncheckedCreateWithoutAuthTokensInput = {
+export type UserUncheckedCreateWithoutMfaFactorsInput = {
   id?: string
   organizationId: string
   email: string
@@ -3497,6 +3613,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3585,6 +3702,1365 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutMfaFactorsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaFactorsInput, Prisma.UserUncheckedCreateWithoutMfaFactorsInput>
+}
+
+export type UserCreateWithoutResetMfaFactorsInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutResetMfaFactorsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutResetMfaFactorsInput, Prisma.UserUncheckedCreateWithoutResetMfaFactorsInput>
+}
+
+export type UserUpsertWithoutMfaFactorsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMfaFactorsInput, Prisma.UserUncheckedUpdateWithoutMfaFactorsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaFactorsInput, Prisma.UserUncheckedCreateWithoutMfaFactorsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMfaFactorsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMfaFactorsInput, Prisma.UserUncheckedUpdateWithoutMfaFactorsInput>
+}
+
+export type UserUpdateWithoutMfaFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMfaFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUpsertWithoutResetMfaFactorsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutResetMfaFactorsInput, Prisma.UserUncheckedUpdateWithoutResetMfaFactorsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutResetMfaFactorsInput, Prisma.UserUncheckedCreateWithoutResetMfaFactorsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutResetMfaFactorsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutResetMfaFactorsInput, Prisma.UserUncheckedUpdateWithoutResetMfaFactorsInput>
+}
+
+export type UserUpdateWithoutResetMfaFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutMfaRecoveryCodesInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryCodesInput>
+}
+
+export type UserUpsertWithoutMfaRecoveryCodesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedUpdateWithoutMfaRecoveryCodesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryCodesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMfaRecoveryCodesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMfaRecoveryCodesInput, Prisma.UserUncheckedUpdateWithoutMfaRecoveryCodesInput>
+}
+
+export type UserUpdateWithoutMfaRecoveryCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutAuthTokensInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutAuthTokensInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -3606,6 +5082,7 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3695,6 +5172,9 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
 }
 
@@ -3712,6 +5192,7 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3800,6 +5281,9 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3832,6 +5316,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3921,6 +5406,9 @@ export type UserUpdateWithoutAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -3938,6 +5426,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4026,6 +5515,9 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -4053,6 +5545,7 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4142,6 +5635,9 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
 }
 
@@ -4159,6 +5655,7 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4247,6 +5744,9 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4263,6 +5763,7 @@ export type UserCreateWithoutRolesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4351,6 +5852,9 @@ export type UserCreateWithoutRolesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -4369,6 +5873,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4456,6 +5961,9 @@ export type UserUncheckedCreateWithoutRolesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -4489,6 +5997,7 @@ export type UserUpdateWithoutRolesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4577,6 +6086,9 @@ export type UserUpdateWithoutRolesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -4595,6 +6107,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4682,6 +6195,9 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -4699,6 +6215,7 @@ export type UserCreateWithoutEmployeeInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4787,6 +6304,9 @@ export type UserCreateWithoutEmployeeInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -4805,6 +6325,7 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4892,6 +6413,9 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -4925,6 +6449,7 @@ export type UserUpdateWithoutEmployeeInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5013,6 +6538,9 @@ export type UserUpdateWithoutEmployeeInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -5031,6 +6559,7 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5118,6 +6647,9 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -5135,6 +6667,7 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5223,6 +6756,9 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -5241,6 +6777,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5328,6 +6865,9 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -5361,6 +6901,7 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5449,6 +6990,9 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -5467,6 +7011,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5554,6 +7099,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -5571,6 +7119,7 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5659,6 +7208,9 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -5677,6 +7229,7 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5764,6 +7317,9 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -5786,6 +7342,7 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5874,6 +7431,9 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -5892,6 +7452,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5979,6 +7540,9 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -6001,6 +7565,7 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6089,6 +7654,9 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -6107,6 +7675,7 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6194,6 +7763,9 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -6227,6 +7799,7 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6315,6 +7888,9 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -6333,6 +7909,7 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6420,6 +7997,9 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -6448,6 +8028,7 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6536,6 +8117,9 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -6554,6 +8138,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6641,6 +8226,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -6669,6 +8257,7 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6757,6 +8346,9 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -6775,6 +8367,7 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6862,6 +8455,9 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -6879,6 +8475,7 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6967,6 +8564,9 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -6985,6 +8585,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7072,6 +8673,9 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -7105,6 +8709,7 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7193,6 +8798,9 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -7211,6 +8819,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7298,6 +8907,9 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -7315,6 +8927,7 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7403,6 +9016,9 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -7421,6 +9037,7 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7508,6 +9125,9 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -7541,6 +9161,7 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7629,6 +9250,9 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -7647,6 +9271,7 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7734,6 +9359,9 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -7751,6 +9379,7 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7839,6 +9468,9 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -7857,6 +9489,7 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7944,6 +9577,9 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -7977,6 +9613,7 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8065,6 +9702,9 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -8083,6 +9723,7 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8170,6 +9811,9 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -8187,6 +9831,7 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8275,6 +9920,9 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -8293,6 +9941,7 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8380,6 +10029,9 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -8402,6 +10054,7 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8490,6 +10143,9 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -8508,6 +10164,7 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8595,6 +10252,9 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -8628,6 +10288,7 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8716,6 +10377,9 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -8734,6 +10398,7 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8821,6 +10486,9 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -8849,6 +10517,7 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8937,6 +10606,9 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -8955,6 +10627,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9042,6 +10715,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -9059,6 +10735,7 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9147,6 +10824,9 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -9165,6 +10845,7 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9252,6 +10933,9 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -9285,6 +10969,7 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9373,6 +11058,9 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -9391,6 +11079,7 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9478,6 +11167,9 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -9495,6 +11187,7 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9583,6 +11276,9 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -9601,6 +11297,7 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9688,6 +11385,9 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -9710,6 +11410,7 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9798,6 +11499,9 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -9816,6 +11520,7 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9903,6 +11608,9 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -9936,6 +11644,7 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10024,6 +11733,9 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -10042,6 +11754,7 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10129,6 +11842,9 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -10157,6 +11873,7 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10245,6 +11962,9 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -10263,6 +11983,7 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10350,6 +12071,9 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -10367,6 +12091,7 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10455,6 +12180,9 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -10473,6 +12201,7 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10560,6 +12289,9 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -10593,6 +12325,7 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10681,6 +12414,9 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -10699,6 +12435,7 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10786,6 +12523,9 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -10803,6 +12543,7 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10891,6 +12632,9 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -10909,6 +12653,7 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10996,6 +12741,9 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -11029,6 +12777,7 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11117,6 +12866,9 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -11135,6 +12887,7 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11222,6 +12975,9 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -11239,6 +12995,7 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11327,6 +13084,9 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -11345,6 +13105,7 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11432,6 +13193,9 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -11465,6 +13229,7 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11553,6 +13318,9 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -11571,6 +13339,7 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11658,6 +13427,9 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -11675,6 +13447,7 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11763,6 +13536,9 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -11781,6 +13557,7 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11868,6 +13645,9 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -11901,6 +13681,7 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11989,6 +13770,9 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -12007,6 +13791,7 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12094,6 +13879,9 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -12111,6 +13899,7 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12199,6 +13988,9 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -12217,6 +14009,7 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12304,6 +14097,9 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -12337,6 +14133,7 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12425,6 +14222,9 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -12443,6 +14243,7 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12530,6 +14331,9 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -12547,6 +14351,7 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12635,6 +14440,9 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -12653,6 +14461,7 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12740,6 +14549,9 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -12773,6 +14585,7 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12861,6 +14674,9 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -12879,6 +14695,7 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12966,6 +14783,9 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -12983,6 +14803,7 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13071,6 +14892,9 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -13089,6 +14913,7 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13176,6 +15001,9 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -13198,6 +15026,7 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13286,6 +15115,9 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -13304,6 +15136,7 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13391,6 +15224,9 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -13424,6 +15260,7 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13512,6 +15349,9 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -13530,6 +15370,7 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13617,6 +15458,9 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -13645,6 +15489,7 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13733,6 +15578,9 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -13751,6 +15599,7 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13838,6 +15687,9 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -13855,6 +15707,7 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13943,6 +15796,9 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -13961,6 +15817,7 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14048,6 +15905,9 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -14070,6 +15930,7 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14158,6 +16019,9 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -14176,6 +16040,7 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14263,6 +16128,9 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -14296,6 +16164,7 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14384,6 +16253,9 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -14402,6 +16274,7 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14489,6 +16362,9 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -14517,6 +16393,7 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14605,6 +16482,9 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -14623,6 +16503,7 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14710,6 +16591,9 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -14727,6 +16611,7 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14815,6 +16700,9 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -14833,6 +16721,7 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14920,6 +16809,9 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -14942,6 +16834,7 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15030,6 +16923,9 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -15048,6 +16944,7 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15135,6 +17032,9 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -15168,6 +17068,7 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15256,6 +17157,9 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -15274,6 +17178,7 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15361,6 +17266,9 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -15389,6 +17297,7 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15477,6 +17386,9 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -15495,6 +17407,7 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15582,6 +17495,9 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -15599,6 +17515,7 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15687,6 +17604,9 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -15705,6 +17625,7 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15792,6 +17713,9 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -15814,6 +17738,7 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15902,6 +17827,9 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -15920,6 +17848,7 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16007,6 +17936,9 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -16040,6 +17972,7 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16128,6 +18061,9 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -16146,6 +18082,7 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16233,6 +18170,9 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -16261,6 +18201,7 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16349,6 +18290,9 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -16367,6 +18311,7 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16454,6 +18399,9 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -16471,6 +18419,7 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16559,6 +18508,9 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -16577,6 +18529,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16664,6 +18617,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -16686,6 +18642,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16774,6 +18731,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -16792,6 +18752,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16879,6 +18840,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -16912,6 +18876,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17000,6 +18965,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -17018,6 +18986,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17105,6 +19074,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -17133,6 +19105,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17221,6 +19194,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -17239,6 +19215,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17326,6 +19303,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -17343,6 +19323,7 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17431,6 +19412,9 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -17449,6 +19433,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17536,6 +19521,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -17558,6 +19546,7 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17646,6 +19635,9 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -17664,6 +19656,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17751,6 +19744,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -17773,6 +19769,7 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17861,6 +19858,9 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -17879,6 +19879,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17966,6 +19967,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -17999,6 +20003,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18087,6 +20092,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -18105,6 +20113,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18192,6 +20201,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -18220,6 +20232,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18308,6 +20321,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -18326,6 +20342,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18413,6 +20430,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -18441,6 +20461,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18529,6 +20550,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -18547,6 +20571,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18634,6 +20659,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -18651,6 +20679,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18739,6 +20768,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -18757,6 +20789,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18844,6 +20877,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -18866,6 +20902,7 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18954,6 +20991,9 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -18972,6 +21012,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -19059,6 +21100,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -19081,6 +21125,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -19169,6 +21214,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -19187,6 +21235,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -19274,6 +21323,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -19307,6 +21359,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19395,6 +21448,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -19413,6 +21469,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19500,6 +21557,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -19528,6 +21588,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19616,6 +21677,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -19634,6 +21698,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19721,6 +21786,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -19749,6 +21817,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19837,6 +21906,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -19855,6 +21927,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19942,6 +22015,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -19959,6 +22035,7 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20047,6 +22124,9 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -20065,6 +22145,7 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20152,6 +22233,9 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -20185,6 +22269,7 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20273,6 +22358,9 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -20291,6 +22379,7 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20378,6 +22467,9 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -20395,6 +22487,7 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20483,6 +22576,9 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -20501,6 +22597,7 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20588,6 +22685,9 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -20610,6 +22710,7 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20698,6 +22799,9 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -20716,6 +22820,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -20803,6 +22908,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -20836,6 +22944,7 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20924,6 +23033,9 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -20942,6 +23054,7 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21029,6 +23142,9 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -21057,6 +23173,7 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21145,6 +23262,9 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -21163,6 +23283,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21250,6 +23371,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -21267,6 +23391,7 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -21355,6 +23480,9 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -21373,6 +23501,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -21460,6 +23589,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -21482,6 +23614,7 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -21570,6 +23703,9 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -21588,6 +23724,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -21675,6 +23812,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -21708,6 +23848,7 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21796,6 +23937,9 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -21814,6 +23958,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -21901,6 +24046,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -21929,6 +24077,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22017,6 +24166,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -22035,6 +24187,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22122,6 +24275,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -22139,6 +24295,7 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -22227,6 +24384,9 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -22245,6 +24405,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -22332,6 +24493,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -22354,6 +24518,7 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -22442,6 +24607,9 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -22460,6 +24628,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -22547,6 +24716,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -22580,6 +24752,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22668,6 +24841,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -22686,6 +24862,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22773,6 +24950,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -22801,6 +24981,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22889,6 +25070,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -22907,6 +25091,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -22994,6 +25179,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -23011,6 +25199,7 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -23099,6 +25288,9 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -23117,6 +25309,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -23204,6 +25397,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -23226,6 +25422,7 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -23314,6 +25511,9 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -23332,6 +25532,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -23419,6 +25620,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -23452,6 +25656,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23540,6 +25745,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -23558,6 +25766,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23645,6 +25854,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -23673,6 +25885,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23761,6 +25974,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -23779,6 +25995,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -23866,6 +26083,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -23883,6 +26103,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -23971,6 +26192,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -23989,6 +26213,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -24076,6 +26301,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -24098,6 +26326,7 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -24186,6 +26415,9 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -24204,6 +26436,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -24291,6 +26524,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -24324,6 +26560,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24412,6 +26649,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -24430,6 +26670,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24517,6 +26758,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -24545,6 +26789,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24633,6 +26878,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -24651,6 +26899,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -24738,6 +26987,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -24755,6 +27007,7 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -24843,6 +27096,9 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -24861,6 +27117,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -24948,6 +27205,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -24981,6 +27241,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25069,6 +27330,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -25087,6 +27351,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25174,6 +27439,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -25191,6 +27459,7 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -25279,6 +27548,9 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -25297,6 +27569,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -25384,6 +27657,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -25406,6 +27682,7 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -25494,6 +27771,9 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -25512,6 +27792,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -25599,6 +27880,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -25632,6 +27916,7 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25720,6 +28005,9 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -25738,6 +28026,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25825,6 +28114,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -25853,6 +28145,7 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -25941,6 +28234,9 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -25959,6 +28255,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26046,6 +28343,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -26063,6 +28363,7 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26151,6 +28452,9 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -26169,6 +28473,7 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26256,6 +28561,9 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -26289,6 +28597,7 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26377,6 +28686,9 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -26395,6 +28707,7 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -26482,6 +28795,9 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -26499,6 +28815,7 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26587,6 +28904,9 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -26605,6 +28925,7 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26692,6 +29013,9 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -26714,6 +29038,7 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26802,6 +29127,9 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -26820,6 +29148,7 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -26907,6 +29236,9 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -26929,6 +29261,7 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -27017,6 +29350,9 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -27035,6 +29371,7 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -27122,6 +29459,9 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -27144,6 +29484,7 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -27232,6 +29573,9 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -27250,6 +29594,7 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -27337,6 +29682,9 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -27370,6 +29718,7 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27458,6 +29807,9 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -27476,6 +29828,7 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27563,6 +29916,9 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -27591,6 +29947,7 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27679,6 +30036,9 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -27697,6 +30057,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27784,6 +30145,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -27812,6 +30176,7 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -27900,6 +30265,9 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -27918,6 +30286,7 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28005,6 +30374,9 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -28033,6 +30405,7 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28121,6 +30494,9 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -28139,6 +30515,7 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28226,6 +30603,9 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -28243,6 +30623,7 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -28331,6 +30712,9 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -28349,6 +30733,7 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -28436,6 +30821,9 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -28458,6 +30846,7 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -28546,6 +30935,9 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -28564,6 +30956,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -28651,6 +31044,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -28684,6 +31080,7 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28772,6 +31169,9 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -28790,6 +31190,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28877,6 +31278,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -28905,6 +31309,7 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -28993,6 +31398,9 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -29011,6 +31419,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29098,6 +31507,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -29115,6 +31527,7 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29203,6 +31616,9 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -29221,6 +31637,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29308,6 +31725,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -29341,6 +31761,7 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29429,6 +31850,9 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -29447,6 +31871,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -29534,6 +31959,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -29551,6 +31979,7 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29639,6 +32068,9 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -29657,6 +32089,7 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29744,6 +32177,9 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -29766,6 +32202,7 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29854,6 +32291,9 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -29872,6 +32312,7 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -29959,6 +32400,9 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -29981,6 +32425,7 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -30069,6 +32514,9 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -30087,6 +32535,7 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -30174,6 +32623,9 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -30207,6 +32659,7 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30295,6 +32748,9 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -30313,6 +32769,7 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30400,6 +32857,9 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -30428,6 +32888,7 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30516,6 +32977,9 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -30534,6 +32998,7 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30621,6 +33086,9 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -30649,6 +33117,7 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30737,6 +33206,9 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -30755,6 +33227,7 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -30842,6 +33315,9 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -30859,6 +33335,7 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -30947,6 +33424,9 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -30965,6 +33445,7 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -31052,6 +33533,9 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -31085,6 +33569,7 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -31173,6 +33658,9 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -31191,6 +33679,7 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -31278,6 +33767,9 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -31295,6 +33787,7 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -31383,6 +33876,9 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -31401,6 +33897,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -31488,6 +33985,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -31521,6 +34021,7 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -31609,6 +34110,9 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -31627,6 +34131,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -31714,6 +34219,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -31731,6 +34239,7 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -31819,6 +34328,9 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -31837,6 +34349,7 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -31924,6 +34437,9 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -31946,6 +34462,7 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -32034,6 +34551,9 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -32052,6 +34572,7 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -32139,6 +34660,9 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -32172,6 +34696,7 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -32260,6 +34785,9 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -32278,6 +34806,7 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -32365,6 +34894,9 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -32393,6 +34925,7 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -32481,6 +35014,9 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -32499,6 +35035,7 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -32586,6 +35123,9 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -32603,6 +35143,7 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -32691,6 +35232,9 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -32709,6 +35253,7 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -32796,6 +35341,9 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -32818,6 +35366,7 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -32906,6 +35455,9 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -32924,6 +35476,7 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -33011,6 +35564,9 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -33033,6 +35589,7 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -33121,6 +35678,9 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -33139,6 +35699,7 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -33226,6 +35787,9 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -33259,6 +35823,7 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33347,6 +35912,9 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -33365,6 +35933,7 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33452,6 +36021,9 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -33480,6 +36052,7 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33568,6 +36141,9 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -33586,6 +36162,7 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33673,6 +36250,9 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -33701,6 +36281,7 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33789,6 +36370,9 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -33807,6 +36391,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -33894,6 +36479,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -33911,6 +36499,7 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -33999,6 +36588,9 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -34017,6 +36609,7 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -34104,6 +36697,9 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -34126,6 +36722,7 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -34214,6 +36811,9 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -34232,6 +36832,7 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -34319,6 +36920,9 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -34352,6 +36956,7 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -34440,6 +37045,9 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -34458,6 +37066,7 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -34545,6 +37154,9 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -34573,6 +37185,7 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -34661,6 +37274,9 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -34679,6 +37295,7 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -34766,6 +37383,9 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -34783,6 +37403,7 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -34871,6 +37492,9 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -34889,6 +37513,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -34976,6 +37601,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -35009,6 +37637,7 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -35097,6 +37726,9 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -35115,6 +37747,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -35202,6 +37835,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -35219,6 +37855,7 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -35307,6 +37944,9 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -35325,6 +37965,7 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -35412,6 +38053,9 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -35445,6 +38089,7 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -35533,6 +38178,9 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -35551,6 +38199,7 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -35638,6 +38287,9 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -35655,6 +38307,7 @@ export type UserCreateWithoutNotificationsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -35743,6 +38396,9 @@ export type UserCreateWithoutNotificationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -35761,6 +38417,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -35848,6 +38505,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -35881,6 +38541,7 @@ export type UserUpdateWithoutNotificationsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -35969,6 +38630,9 @@ export type UserUpdateWithoutNotificationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -35987,6 +38651,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -36074,6 +38739,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -36091,6 +38759,7 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -36179,6 +38848,9 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -36197,6 +38869,7 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -36284,6 +38957,9 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -36317,6 +38993,7 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -36405,6 +39082,9 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -36423,6 +39103,7 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -36510,6 +39191,9 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -36527,6 +39211,7 @@ export type UserCreateWithoutAuditEventsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -36615,6 +39300,9 @@ export type UserCreateWithoutAuditEventsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -36633,6 +39321,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -36720,6 +39409,9 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -36753,6 +39445,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -36841,6 +39534,9 @@ export type UserUpdateWithoutAuditEventsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -36859,6 +39555,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -36946,6 +39643,9 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -36963,6 +39663,7 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -37051,6 +39752,9 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -37069,6 +39773,7 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -37156,6 +39861,9 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -37178,6 +39886,7 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -37266,6 +39975,9 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -37284,6 +39996,7 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -37371,6 +40084,9 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -37404,6 +40120,7 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -37492,6 +40209,9 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -37510,6 +40230,7 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -37597,6 +40318,9 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -37625,6 +40349,7 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -37713,6 +40438,9 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -37731,6 +40459,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -37818,6 +40547,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -37835,6 +40567,7 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -37923,6 +40656,9 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -37941,6 +40677,7 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -38028,6 +40765,9 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -38061,6 +40801,7 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -38149,6 +40890,9 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -38167,6 +40911,7 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -38254,6 +40999,9 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -38271,6 +41019,7 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -38359,6 +41108,9 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -38377,6 +41129,7 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -38464,6 +41217,9 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -38497,6 +41253,7 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -38585,6 +41342,9 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -38603,6 +41363,7 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -38690,6 +41451,9 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -38707,6 +41471,7 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -38795,6 +41560,9 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -38813,6 +41581,7 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -38900,6 +41669,9 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -38922,6 +41694,7 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39010,6 +41783,9 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -39028,6 +41804,7 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39115,6 +41892,9 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -39148,6 +41928,7 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -39236,6 +42017,9 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -39254,6 +42038,7 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -39341,6 +42126,9 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -39369,6 +42157,7 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -39457,6 +42246,9 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -39475,6 +42267,7 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -39562,6 +42355,9 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -39579,6 +42375,7 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39667,6 +42464,9 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -39685,6 +42485,7 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39772,6 +42573,9 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -39794,6 +42598,7 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39882,6 +42687,9 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
 }
@@ -39900,6 +42708,7 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -39987,6 +42796,9 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -40020,6 +42832,7 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40108,6 +42921,9 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -40126,6 +42942,7 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40213,6 +43030,9 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -40241,6 +43061,7 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40329,6 +43150,9 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -40347,6 +43171,7 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40434,6 +43259,9 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -40451,6 +43279,7 @@ export type UserCreateManyOrganizationInput = {
   lastLoginAt?: Date | string | null
   failedLoginAttempts?: number
   lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -40471,6 +43300,7 @@ export type UserUpdateWithoutOrganizationInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40559,6 +43389,9 @@ export type UserUpdateWithoutOrganizationInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
 }
@@ -40576,6 +43409,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40664,6 +43498,9 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
   recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -40681,6 +43518,7 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -40777,6 +43615,9 @@ export type UserCountOutputType = {
   paidFiledStatutoryRemittanceLedgerEntries: number
   recipientUserEmailDeliverys: number
   sessions: number
+  mfaFactors: number
+  resetMfaFactors: number
+  mfaRecoveryCodes: number
   authTokens: number
   issuedAuthTokens: number
 }
@@ -40865,6 +43706,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | UserCountOutputTypeCountPaidFiledStatutoryRemittanceLedgerEntriesArgs
   recipientUserEmailDeliverys?: boolean | UserCountOutputTypeCountRecipientUserEmailDeliverysArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  mfaFactors?: boolean | UserCountOutputTypeCountMfaFactorsArgs
+  resetMfaFactors?: boolean | UserCountOutputTypeCountResetMfaFactorsArgs
+  mfaRecoveryCodes?: boolean | UserCountOutputTypeCountMfaRecoveryCodesArgs
   authTokens?: boolean | UserCountOutputTypeCountAuthTokensArgs
   issuedAuthTokens?: boolean | UserCountOutputTypeCountIssuedAuthTokensArgs
 }
@@ -41463,6 +44307,27 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountMfaFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserMfaFactorWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountResetMfaFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserMfaFactorWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMfaRecoveryCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserMfaRecoveryCodeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserAuthTokenWhereInput
 }
@@ -41489,6 +44354,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lastLoginAt?: boolean
   failedLoginAttempts?: boolean
   lockedUntil?: boolean
+  mfaGraceStartedAt?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -41579,6 +44445,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   recipientUserEmailDeliverys?: boolean | Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  mfaFactors?: boolean | Prisma.User$mfaFactorsArgs<ExtArgs>
+  resetMfaFactors?: boolean | Prisma.User$resetMfaFactorsArgs<ExtArgs>
+  mfaRecoveryCodes?: boolean | Prisma.User$mfaRecoveryCodesArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -41598,6 +44467,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastLoginAt?: boolean
   failedLoginAttempts?: boolean
   lockedUntil?: boolean
+  mfaGraceStartedAt?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -41621,6 +44491,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastLoginAt?: boolean
   failedLoginAttempts?: boolean
   lockedUntil?: boolean
+  mfaGraceStartedAt?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -41644,6 +44515,7 @@ export type UserSelectScalar = {
   lastLoginAt?: boolean
   failedLoginAttempts?: boolean
   lockedUntil?: boolean
+  mfaGraceStartedAt?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -41651,7 +44523,7 @@ export type UserSelectScalar = {
   employeeId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "firstName" | "lastName" | "passwordHash" | "mustChangePassword" | "status" | "isActive" | "emailVerifiedAt" | "lastLoginAt" | "failedLoginAttempts" | "lockedUntil" | "version" | "createdAt" | "updatedAt" | "archivedAt" | "employeeId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "firstName" | "lastName" | "passwordHash" | "mustChangePassword" | "status" | "isActive" | "emailVerifiedAt" | "lastLoginAt" | "failedLoginAttempts" | "lockedUntil" | "mfaGraceStartedAt" | "version" | "createdAt" | "updatedAt" | "archivedAt" | "employeeId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
@@ -41738,6 +44610,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   paidFiledStatutoryRemittanceLedgerEntries?: boolean | Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>
   recipientUserEmailDeliverys?: boolean | Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  mfaFactors?: boolean | Prisma.User$mfaFactorsArgs<ExtArgs>
+  resetMfaFactors?: boolean | Prisma.User$resetMfaFactorsArgs<ExtArgs>
+  mfaRecoveryCodes?: boolean | Prisma.User$mfaRecoveryCodesArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -41839,6 +44714,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     paidFiledStatutoryRemittanceLedgerEntries: Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>[]
     recipientUserEmailDeliverys: Prisma.$EmailDeliveryPayload<ExtArgs>[]
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
+    mfaFactors: Prisma.$UserMfaFactorPayload<ExtArgs>[]
+    resetMfaFactors: Prisma.$UserMfaFactorPayload<ExtArgs>[]
+    mfaRecoveryCodes: Prisma.$UserMfaRecoveryCodePayload<ExtArgs>[]
     authTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
     issuedAuthTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
   }
@@ -41856,6 +44734,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lastLoginAt: Date | null
     failedLoginAttempts: number
     lockedUntil: Date | null
+    /**
+     * First sign-in at which a role requiring MFA prompted enrolment; the
+     * enrolment grace period runs from here. Null = not prompted yet.
+     */
+    mfaGraceStartedAt: Date | null
     version: number
     createdAt: Date
     updatedAt: Date
@@ -42340,6 +45223,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   paidFiledStatutoryRemittanceLedgerEntries<T extends Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paidFiledStatutoryRemittanceLedgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StatutoryRemittanceLedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipientUserEmailDeliverys<T extends Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recipientUserEmailDeliverysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaFactors<T extends Prisma.User$mfaFactorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mfaFactorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserMfaFactorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resetMfaFactors<T extends Prisma.User$resetMfaFactorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$resetMfaFactorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserMfaFactorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaRecoveryCodes<T extends Prisma.User$mfaRecoveryCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mfaRecoveryCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserMfaRecoveryCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authTokens<T extends Prisma.User$authTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   issuedAuthTokens<T extends Prisma.User$issuedAuthTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$issuedAuthTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -42384,6 +45270,7 @@ export interface UserFieldRefs {
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly failedLoginAttempts: Prisma.FieldRef<"User", 'Int'>
   readonly lockedUntil: Prisma.FieldRef<"User", 'DateTime'>
+  readonly mfaGraceStartedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly version: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -44798,6 +47685,78 @@ export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.UserSessionScalarFieldEnum | Prisma.UserSessionScalarFieldEnum[]
+}
+
+/**
+ * User.mfaFactors
+ */
+export type User$mfaFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserMfaFactor
+   */
+  select?: Prisma.UserMfaFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserMfaFactor
+   */
+  omit?: Prisma.UserMfaFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserMfaFactorInclude<ExtArgs> | null
+  where?: Prisma.UserMfaFactorWhereInput
+  orderBy?: Prisma.UserMfaFactorOrderByWithRelationInput | Prisma.UserMfaFactorOrderByWithRelationInput[]
+  cursor?: Prisma.UserMfaFactorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserMfaFactorScalarFieldEnum | Prisma.UserMfaFactorScalarFieldEnum[]
+}
+
+/**
+ * User.resetMfaFactors
+ */
+export type User$resetMfaFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserMfaFactor
+   */
+  select?: Prisma.UserMfaFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserMfaFactor
+   */
+  omit?: Prisma.UserMfaFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserMfaFactorInclude<ExtArgs> | null
+  where?: Prisma.UserMfaFactorWhereInput
+  orderBy?: Prisma.UserMfaFactorOrderByWithRelationInput | Prisma.UserMfaFactorOrderByWithRelationInput[]
+  cursor?: Prisma.UserMfaFactorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserMfaFactorScalarFieldEnum | Prisma.UserMfaFactorScalarFieldEnum[]
+}
+
+/**
+ * User.mfaRecoveryCodes
+ */
+export type User$mfaRecoveryCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserMfaRecoveryCode
+   */
+  select?: Prisma.UserMfaRecoveryCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserMfaRecoveryCode
+   */
+  omit?: Prisma.UserMfaRecoveryCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserMfaRecoveryCodeInclude<ExtArgs> | null
+  where?: Prisma.UserMfaRecoveryCodeWhereInput
+  orderBy?: Prisma.UserMfaRecoveryCodeOrderByWithRelationInput | Prisma.UserMfaRecoveryCodeOrderByWithRelationInput[]
+  cursor?: Prisma.UserMfaRecoveryCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserMfaRecoveryCodeScalarFieldEnum | Prisma.UserMfaRecoveryCodeScalarFieldEnum[]
 }
 
 /**

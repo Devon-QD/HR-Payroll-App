@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCapability } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   commitPaymentInstructionImport,
   loadPaymentInstructionImportContext,
@@ -102,6 +103,14 @@ export async function commitPaymentInstructionImportAction(
     return { status: "error", message: "Run preview before committing." };
   }
 
+  // Step-up: importing bank destinations changes where pay goes.
+  if (!dryRun) {
+    const stepUp = await requireRecentMfa();
+    if (!stepUp.ok) {
+      return { status: "error", message: stepUp.message };
+    }
+  }
+
   let preview: Parameters<typeof commitPaymentInstructionImport>[0]["preview"];
   try {
     preview = JSON.parse(previewJson);
@@ -164,6 +173,11 @@ export async function deactivatePaymentInstructionAction(formData: FormData) {
   const accountId = String(formData.get("accountId") ?? "");
   const employeeId = String(formData.get("employeeId") ?? "");
   const changeReason = String(formData.get("changeReason") ?? "") || null;
+  // Step-up: removing a pay destination is a bank-detail change.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error" as const, message: stepUp.message };
+  }
   const audit = await getAuditRequestMetadata();
   const result = await deactivateEmployeeBankAccount({
     accountId,

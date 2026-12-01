@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { summedPersonalEntitlementFromYearRows } from "@/src/modules/hr/lib/contract-leave-years";
 import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual";
+import { isHrManagedWorkforce } from "@/src/modules/hr/lib/hr-managed-workforce";
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
 import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-personal-leave-type";
 
@@ -56,6 +57,7 @@ export async function createContractLeaveBalances(
           organizationId: true,
           employmentType: true,
           hireDate: true,
+          workforceCategory: true,
         },
       },
     },
@@ -63,6 +65,16 @@ export async function createContractLeaveBalances(
 
   if (!contract) {
     throw new Error("The employment contract could not be found.");
+  }
+
+  // Board members are payroll-only: no leave balances are created.
+  if (!isHrManagedWorkforce(contract.employee.workforceCategory)) {
+    return {
+      contractId: contract.id,
+      employeeId: contract.employeeId,
+      created: 0,
+      updated: 0,
+    };
   }
 
   if (!contract.endDate) {

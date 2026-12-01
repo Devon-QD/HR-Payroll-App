@@ -16,6 +16,8 @@ import type {
   PayrollReadinessData,
   PayrollReadinessRow,
 } from "@/src/modules/payroll/lib/payroll-readiness-types";
+import { getWorkforceStatutoryDefaults } from "@/src/modules/payroll/data/get-workforce-statutory-defaults";
+import { statutoryDefaultsForCategory } from "@/src/modules/payroll/lib/workforce-statutory-defaults";
 
 export type { PayrollReadinessData, PayrollReadinessRow };
 
@@ -51,6 +53,8 @@ export async function getPayrollReadiness(options?: {
   ) {
     return EMPTY_READINESS;
   }
+
+  const statutoryDefaults = await getWorkforceStatutoryDefaults(organizationId);
 
   const activePayeeWhere = {
     organizationId,
@@ -130,6 +134,7 @@ export async function getPayrollReadiness(options?: {
             paymentMethod: true,
             exemptFromNis: true,
             exemptFromPaye: true,
+            exemptFromHealthSurcharge: true,
           },
         },
         contracts: {
@@ -237,6 +242,13 @@ export async function getPayrollReadiness(options?: {
       bankAccounts,
       exemptFromNis: profile?.exemptFromNis ?? false,
       exemptFromPaye: profile?.exemptFromPaye ?? false,
+      exemptFromHealthSurcharge: profile?.exemptFromHealthSurcharge ?? false,
+      workforceCategory: employee.workforceCategory,
+      categoryStatutoryDefaults: statutoryDefaultsForCategory(
+        statutoryDefaults,
+        employee.workforceCategory,
+      ),
+      hasProfile: profile != null,
     });
 
     const blockingIssues = profile

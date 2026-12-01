@@ -36,6 +36,7 @@ export type UserSessionMinAggregateOutputType = {
   revokeReason: string | null
   ipAddress: string | null
   userAgent: string | null
+  mfaVerifiedAt: Date | null
 }
 
 export type UserSessionMaxAggregateOutputType = {
@@ -48,6 +49,7 @@ export type UserSessionMaxAggregateOutputType = {
   revokeReason: string | null
   ipAddress: string | null
   userAgent: string | null
+  mfaVerifiedAt: Date | null
 }
 
 export type UserSessionCountAggregateOutputType = {
@@ -60,6 +62,7 @@ export type UserSessionCountAggregateOutputType = {
   revokeReason: number
   ipAddress: number
   userAgent: number
+  mfaVerifiedAt: number
   _all: number
 }
 
@@ -74,6 +77,7 @@ export type UserSessionMinAggregateInputType = {
   revokeReason?: true
   ipAddress?: true
   userAgent?: true
+  mfaVerifiedAt?: true
 }
 
 export type UserSessionMaxAggregateInputType = {
@@ -86,6 +90,7 @@ export type UserSessionMaxAggregateInputType = {
   revokeReason?: true
   ipAddress?: true
   userAgent?: true
+  mfaVerifiedAt?: true
 }
 
 export type UserSessionCountAggregateInputType = {
@@ -98,6 +103,7 @@ export type UserSessionCountAggregateInputType = {
   revokeReason?: true
   ipAddress?: true
   userAgent?: true
+  mfaVerifiedAt?: true
   _all?: true
 }
 
@@ -183,6 +189,7 @@ export type UserSessionGroupByOutputType = {
   revokeReason: string | null
   ipAddress: string | null
   userAgent: string | null
+  mfaVerifiedAt: Date | null
   _count: UserSessionCountAggregateOutputType | null
   _min: UserSessionMinAggregateOutputType | null
   _max: UserSessionMaxAggregateOutputType | null
@@ -216,6 +223,7 @@ export type UserSessionWhereInput = {
   revokeReason?: Prisma.StringNullableFilter<"UserSession"> | string | null
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  mfaVerifiedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -229,6 +237,7 @@ export type UserSessionOrderByWithRelationInput = {
   revokeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -245,6 +254,7 @@ export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
   revokeReason?: Prisma.StringNullableFilter<"UserSession"> | string | null
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  mfaVerifiedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
@@ -258,6 +268,7 @@ export type UserSessionOrderByWithAggregationInput = {
   revokeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserSessionCountOrderByAggregateInput
   _max?: Prisma.UserSessionMaxOrderByAggregateInput
   _min?: Prisma.UserSessionMinOrderByAggregateInput
@@ -276,6 +287,7 @@ export type UserSessionScalarWhereWithAggregatesInput = {
   revokeReason?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
+  mfaVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSession"> | Date | string | null
 }
 
 export type UserSessionCreateInput = {
@@ -287,6 +299,7 @@ export type UserSessionCreateInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutSessionsInput
 }
 
@@ -300,6 +313,7 @@ export type UserSessionUncheckedCreateInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
 }
 
 export type UserSessionUpdateInput = {
@@ -311,6 +325,7 @@ export type UserSessionUpdateInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
 }
 
@@ -324,6 +339,7 @@ export type UserSessionUncheckedUpdateInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSessionCreateManyInput = {
@@ -336,6 +352,7 @@ export type UserSessionCreateManyInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
 }
 
 export type UserSessionUpdateManyMutationInput = {
@@ -347,6 +364,7 @@ export type UserSessionUpdateManyMutationInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSessionUncheckedUpdateManyInput = {
@@ -359,6 +377,7 @@ export type UserSessionUncheckedUpdateManyInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSessionListRelationFilter = {
@@ -381,6 +400,7 @@ export type UserSessionCountOrderByAggregateInput = {
   revokeReason?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfaVerifiedAt?: Prisma.SortOrder
 }
 
 export type UserSessionMaxOrderByAggregateInput = {
@@ -393,6 +413,7 @@ export type UserSessionMaxOrderByAggregateInput = {
   revokeReason?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfaVerifiedAt?: Prisma.SortOrder
 }
 
 export type UserSessionMinOrderByAggregateInput = {
@@ -405,6 +426,7 @@ export type UserSessionMinOrderByAggregateInput = {
   revokeReason?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mfaVerifiedAt?: Prisma.SortOrder
 }
 
 export type UserSessionCreateNestedManyWithoutUserInput = {
@@ -458,6 +480,7 @@ export type UserSessionCreateWithoutUserInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
 }
 
 export type UserSessionUncheckedCreateWithoutUserInput = {
@@ -469,6 +492,7 @@ export type UserSessionUncheckedCreateWithoutUserInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
 }
 
 export type UserSessionCreateOrConnectWithoutUserInput = {
@@ -510,6 +534,7 @@ export type UserSessionScalarWhereInput = {
   revokeReason?: Prisma.StringNullableFilter<"UserSession"> | string | null
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  mfaVerifiedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
 }
 
 export type UserSessionCreateManyUserInput = {
@@ -521,6 +546,7 @@ export type UserSessionCreateManyUserInput = {
   revokeReason?: string | null
   ipAddress?: string | null
   userAgent?: string | null
+  mfaVerifiedAt?: Date | string | null
 }
 
 export type UserSessionUpdateWithoutUserInput = {
@@ -532,6 +558,7 @@ export type UserSessionUpdateWithoutUserInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSessionUncheckedUpdateWithoutUserInput = {
@@ -543,6 +570,7 @@ export type UserSessionUncheckedUpdateWithoutUserInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserSessionUncheckedUpdateManyWithoutUserInput = {
@@ -554,6 +582,7 @@ export type UserSessionUncheckedUpdateManyWithoutUserInput = {
   revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -568,6 +597,7 @@ export type UserSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   revokeReason?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfaVerifiedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSession"]>
 
@@ -581,6 +611,7 @@ export type UserSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   revokeReason?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfaVerifiedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSession"]>
 
@@ -594,6 +625,7 @@ export type UserSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   revokeReason?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfaVerifiedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSession"]>
 
@@ -607,9 +639,10 @@ export type UserSessionSelectScalar = {
   revokeReason?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mfaVerifiedAt?: boolean
 }
 
-export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "createdAt" | "lastSeenAt" | "expiresAt" | "revokedAt" | "revokeReason" | "ipAddress" | "userAgent", ExtArgs["result"]["userSession"]>
+export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "createdAt" | "lastSeenAt" | "expiresAt" | "revokedAt" | "revokeReason" | "ipAddress" | "userAgent" | "mfaVerifiedAt", ExtArgs["result"]["userSession"]>
 export type UserSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -635,6 +668,11 @@ export type $UserSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     revokeReason: string | null
     ipAddress: string | null
     userAgent: string | null
+    /**
+     * Last successful second-factor check in this session (sign-in or
+     * step-up). Sensitive actions require it within the last 15 minutes.
+     */
+    mfaVerifiedAt: Date | null
   }, ExtArgs["result"]["userSession"]>
   composites: {}
 }
@@ -1068,6 +1106,7 @@ export interface UserSessionFieldRefs {
   readonly revokeReason: Prisma.FieldRef<"UserSession", 'String'>
   readonly ipAddress: Prisma.FieldRef<"UserSession", 'String'>
   readonly userAgent: Prisma.FieldRef<"UserSession", 'String'>
+  readonly mfaVerifiedAt: Prisma.FieldRef<"UserSession", 'DateTime'>
 }
     
 
