@@ -56,7 +56,7 @@ export default async function AccountSecurityPage({
       </div>
 
       {!user.mfaEnrolled && mfa?.required ? (
-        <div className="flex gap-3 border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+        <div className="flex gap-3 border border-warning/40 bg-warning/10 p-4 text-sm">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="space-y-1">
             <p className="font-medium">

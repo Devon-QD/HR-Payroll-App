@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Claude Code local state and session worktrees (separate checkouts).
+    ".claude/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

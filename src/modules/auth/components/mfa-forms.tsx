@@ -112,7 +112,7 @@ export function LoginMfaForm() {
 
 function RecoveryCodesList({ codes }: { codes: string[] }) {
   return (
-    <div className="space-y-3 border border-amber-500/40 bg-amber-500/10 p-4">
+    <div className="space-y-3 border border-warning/40 bg-warning/10 p-4">
       <p className="text-sm font-semibold">Save your recovery codes now</p>
       <p className="text-xs text-muted-foreground">
         Each code works once if you lose your phone. They will not be shown
@@ -153,7 +153,7 @@ export function MfaEnrolmentPanel({ continueHref }: { continueHref: string }) {
   if (confirmState.status === "success" && confirmState.recoveryCodes) {
     return (
       <div className="space-y-4">
-        <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+        <p className="flex items-center gap-2 text-sm font-medium text-success">
           <ShieldCheck className="size-4" aria-hidden />
           Two-step verification is on. You were signed out on other devices.
         </p>

@@ -20,8 +20,8 @@ export function OverrideReasonField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="space-y-1.5 border border-amber-500/40 bg-amber-500/10 p-3">
-      <p className="flex items-start gap-1.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+    <div className="space-y-1.5 border border-warning/40 bg-warning/10 p-3">
+      <p className="flex items-start gap-1.5 text-xs font-medium text-warning-foreground">
         <ShieldAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         This step is assigned to someone else. Acting on it is an override and
         is recorded in the audit log with your reason.
