@@ -39,6 +39,12 @@ import {
 } from "@/src/modules/hr/lib/leave-request-organization";
 import { canFinalApproverAct } from "@/src/modules/hr/lib/leave-reporting-line";
 import {
+  poolCapabilityForStep,
+  resolveStepActorAuthority,
+  validateOverrideReason,
+  type StepActorAuthority,
+} from "@/src/modules/hr/lib/workflow-step-authority";
+import {
   applyVacationSliceBalanceMovement,
   readPersistedVacationSliceQuantity,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
@@ -66,7 +72,11 @@ function nullableText(formData: FormData, key: string): string | null {
 /**
  * Decision semantics:
  * - Assigned pending approver may decide their step.
- * - `leave.manage` may override any pending step (HR).
+ * - Unassigned (capability-pool) steps may be decided by holders of the pool
+ *   capability (HR confirmation via `leave.manage`).
+ * - Deciding someone else's step is an explicit override: `leave.manage`
+ *   plus a mandatory `overrideReason`, recorded as its own OVERRIDE
+ *   AuditEvent. There is no silent admin / HR bypass.
  * - `leave.approve` alone may NOT override others' steps.
  * - Behaviour depends on org leave.workflow settings (manager→HR,
  *   direct manager, ack-then-final, etc.).
@@ -78,6 +88,7 @@ export async function decideLeaveRequest(
   const leaveRequestId = textValue(formData, "leaveRequestId");
   const decision = textValue(formData, "decision");
   const decisionComment = nullableText(formData, "decisionComment");
+  const overrideReason = nullableText(formData, "overrideReason");
 
   if (!leaveRequestId) {
     return {
@@ -232,11 +243,28 @@ export async function decideLeaveRequest(
     };
   }
 
-  // Assigned approver first; HR leave.manage may override unassigned
-  // or another user's pending step. leave.approve alone cannot override.
-  const stepToDecide =
-    assignedStep ??
-    (canManageLeave ? (request.approvalSteps[0] ?? null) : null);
+  // Assigned approver first; otherwise the first pending step if the actor
+  // is in its capability pool, or holds the override capability (audited,
+  // reason required). leave.approve alone cannot override.
+  let stepToDecide = assignedStep;
+  let authority: StepActorAuthority = assignedStep ? "assigned" : "none";
+
+  if (!stepToDecide) {
+    const candidate = request.approvalSteps[0] ?? null;
+
+    if (candidate) {
+      authority = resolveStepActorAuthority({
+        assigneeUserId: candidate.approverUserId,
+        actorUserId: user.id,
+        actorPermissions: capabilities?.permissions ?? [],
+        poolCapabilityCode: poolCapabilityForStep({
+          stepNumber: candidate.stepNumber,
+          pipelineSteps: pipelineSnapshot?.steps ?? null,
+        }),
+      });
+      stepToDecide = authority === "none" ? null : candidate;
+    }
+  }
 
   if (!stepToDecide) {
     return {
@@ -244,6 +272,22 @@ export async function decideLeaveRequest(
       message: "You are not the assigned approver for this leave request.",
     };
   }
+
+  const isOverride = authority === "override";
+
+  if (isOverride) {
+    const reasonError = validateOverrideReason(overrideReason);
+
+    if (reasonError) {
+      return { status: "error", message: reasonError };
+    }
+  }
+
+  const overrideAudit = {
+    override: isOverride,
+    pool: authority === "pool",
+    ...(isOverride ? { overrideReason } : {}),
+  };
 
   const outcome: LeaveDecisionOutcome | LeaveCategoryPipelineDecisionOutcome =
     pipelineSnapshot?.kind === "APPROVE"
@@ -306,6 +350,32 @@ export async function decideLeaveRequest(
         );
       }
 
+      if (isOverride) {
+        await transaction.auditEvent.create({
+          data: {
+            userId: user.id,
+            organizationId: request.organizationId,
+            moduleKey: "hr",
+            action: "OVERRIDE",
+            entityType: "LeaveRequest",
+            entityId: request.id,
+            description: `Overrode approval step ${stepToDecide.stepNumber} of leave request${leaveRequestAuditSuffix(request.requestNumber)} for ${request.employee.employeeNumber} (${decision === "APPROVE" ? "approve" : "reject"}).`,
+            oldValues: {
+              stepNumber: stepToDecide.stepNumber,
+              assignedApproverUserId: stepToDecide.approverUserId,
+            },
+            newValues: {
+              decision,
+              overrideReason,
+              decidedByUserId: user.id,
+            },
+            ipAddress: metadata.ipAddress,
+            userAgent: metadata.userAgent,
+            clientHostName: metadata.clientHostName,
+          },
+        });
+      }
+
       if (outcome.kind === "advance_to_next") {
         const resolved = await resolveLeaveCategoryPipelineStepAssignee({
           employeeId: request.employeeId,
@@ -362,7 +432,7 @@ export async function decideLeaveRequest(
               decisionComment,
               status: LeaveRequestStatus.PENDING_APPROVAL,
               nextStepNumber: outcome.nextStepNumber,
-              override: !assignedStep,
+              ...overrideAudit,
             },
             ipAddress: metadata.ipAddress,
             userAgent: metadata.userAgent,
@@ -423,7 +493,7 @@ export async function decideLeaveRequest(
               decision,
               decisionComment,
               status: LeaveRequestStatus.MANAGER_APPROVED,
-              override: !assignedStep,
+              ...overrideAudit,
             },
             ipAddress: metadata.ipAddress,
             userAgent: metadata.userAgent,
@@ -494,7 +564,7 @@ export async function decideLeaveRequest(
               decisionComment,
               status: LeaveRequestStatus.PENDING_APPROVAL,
               finalApproverUserId: finalApprover.userId,
-              override: !assignedStep,
+              ...overrideAudit,
             },
             ipAddress: metadata.ipAddress,
             userAgent: metadata.userAgent,
@@ -640,7 +710,7 @@ export async function decideLeaveRequest(
             decision,
             decisionComment,
             status: finalizedStatus,
-            override: !assignedStep,
+            ...overrideAudit,
             hrConfirmation: stepToDecide.stepNumber > 1,
           },
           ipAddress: metadata.ipAddress,

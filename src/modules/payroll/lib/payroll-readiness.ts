@@ -21,6 +21,10 @@ import {
   normalizeAchAccountType,
 } from "@/src/modules/payroll/lib/ach-employee-fields";
 import { toCents } from "@/src/modules/payroll/lib/money";
+import {
+  statutoryDefaultMismatchWarnings,
+  type StatutoryDefaults,
+} from "@/src/modules/payroll/lib/workforce-statutory-defaults";
 
 export type PayrollBankAccountInput = {
   bankName: string;
@@ -54,6 +58,13 @@ export type PayrollReadinessInput = {
   exemptFromNis?: boolean;
   /** When true, BIR number is not required for readiness. */
   exemptFromPaye?: boolean;
+  exemptFromHealthSurcharge?: boolean;
+  /** Payee workforce category (EMPLOYEE / BOARD / …). */
+  workforceCategory?: string | null;
+  /** Organisation default for this category (see workforce-statutory-defaults). */
+  categoryStatutoryDefaults?: StatutoryDefaults | null;
+  /** Mismatch warnings apply only to an existing profile. */
+  hasProfile?: boolean;
 };
 
 export type PayrollReadinessResult = {
@@ -186,6 +197,22 @@ export function evaluatePayrollReadiness(
       }
     }
   }
+
+  // e.g. a board member (PAYE only by default) whose profile is still liable
+  // for NIS / Health Surcharge. Warning only; profiles are never auto-changed.
+  softWarnings.push(
+    ...statutoryDefaultMismatchWarnings({
+      workforceCategory: input.workforceCategory,
+      defaults: input.categoryStatutoryDefaults ?? null,
+      profile: input.hasProfile
+        ? {
+            exemptFromNis: input.exemptFromNis ?? false,
+            exemptFromHealthSurcharge: input.exemptFromHealthSurcharge ?? false,
+            exemptFromPaye: input.exemptFromPaye ?? false,
+          }
+        : null,
+    }),
+  );
 
   return {
     isReady: blockingIssues.length === 0,

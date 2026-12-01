@@ -17,6 +17,7 @@ import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 25;
 
@@ -308,7 +309,11 @@ export async function searchEmployeesForLeaveBalances(
   }
 
   const employees = await prisma.employee.findMany({
-    where: employeeSearchWhere(organization.id, trimmed),
+    // Board members are payroll-only: not listed on the leave balances screen.
+    where: {
+      ...employeeSearchWhere(organization.id, trimmed),
+      ...hrManagedEmployeeWhere,
+    },
     orderBy: [
       {
         lastName: "asc",
@@ -344,6 +349,7 @@ export async function getLeaveBalanceEmployee(
     where: {
       id: employeeId,
       isArchived: false,
+      ...hrManagedEmployeeWhere,
     },
     select: {
       id: true,

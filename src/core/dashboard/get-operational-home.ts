@@ -13,6 +13,7 @@ import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/g
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -190,8 +191,10 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     assetsFeatureEnabled &&
     capabilities.canAny("assets.view", "assets.manage");
 
+  // Board members are payroll-only and excluded from HR counts and queues.
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
+    employee: hrManagedEmployeeWhere,
     ...(capabilities.can("leave.manage")
       ? {
           status: {
@@ -220,13 +223,10 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       not: null,
       lte: in90Days,
     },
-    ...(organizationId
-      ? {
-          employee: {
-            organizationId,
-          },
-        }
-      : {}),
+    employee: {
+      ...hrManagedEmployeeWhere,
+      ...(organizationId ? { organizationId } : {}),
+    },
   };
 
   const probationWarningEnd = addUtcDays(today, PROBATION_WARNING_DAYS);
@@ -234,7 +234,10 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     isCurrent: true,
     status: "ACTIVE",
     probationEndDate: { gte: today },
-    ...(organizationId ? { employee: { organizationId } } : {}),
+    employee: {
+      ...hrManagedEmployeeWhere,
+      ...(organizationId ? { organizationId } : {}),
+    },
   };
 
   let pendingLeaveForMe: PendingLeaveRow[] = [];
@@ -364,6 +367,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         by: ["employeeId"],
         where: {
           organizationId,
+          employee: hrManagedEmployeeWhere,
           status: "APPROVED",
           startDate: { lte: today },
           endDate: { gte: today },

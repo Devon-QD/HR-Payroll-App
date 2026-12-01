@@ -26,6 +26,11 @@ import {
 } from "@/src/modules/hr/lib/leave-reporting-line";
 import { leaveRequestAuditSuffix } from "@/src/modules/hr/lib/leave-request-audit-label";
 import {
+  poolCapabilityForStep,
+  resolveStepActorAuthority,
+  validateOverrideReason,
+} from "@/src/modules/hr/lib/workflow-step-authority";
+import {
   assertLeaveRequestSameOrganization,
   isActorOwnLeaveRequest,
   OWN_LEAVE_ACKNOWLEDGE_DENIED_MESSAGE,
@@ -61,6 +66,7 @@ export async function acknowledgeLeaveRequest(
 ): Promise<LeaveAcknowledgeFormState> {
   const leaveRequestId = textValue(formData, "leaveRequestId");
   const comment = nullableText(formData, "comment");
+  const overrideReason = nullableText(formData, "overrideReason");
 
   if (!leaveRequestId) {
     return {
@@ -185,15 +191,33 @@ export async function acknowledgeLeaveRequest(
     };
   }
 
-  if (
-    !canManageLeave &&
-    target.acknowledgerUserId &&
-    target.acknowledgerUserId !== user.id
-  ) {
+  // Own step, capability pool, or an explicit audited override — never a
+  // silent leave.manage bypass of someone else's acknowledgement.
+  const authority = resolveStepActorAuthority({
+    assigneeUserId: target.acknowledgerUserId,
+    actorUserId: user.id,
+    actorPermissions: capabilities?.permissions ?? [],
+    poolCapabilityCode: poolCapabilityForStep({
+      stepNumber: target.sequenceNumber,
+      pipelineSteps: isCategoryAckPipeline ? (pipelineSnapshot?.steps ?? null) : null,
+    }),
+  });
+
+  if (authority === "none") {
     return {
       status: "error",
       message: "You are not assigned to acknowledge this leave request.",
     };
+  }
+
+  const isOverride = authority === "override";
+
+  if (isOverride) {
+    const reasonError = validateOverrideReason(overrideReason);
+
+    if (reasonError) {
+      return { status: "error", message: reasonError };
+    }
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -212,17 +236,42 @@ export async function acknowledgeLeaveRequest(
             status: LeaveAcknowledgementStatus.ACKNOWLEDGED,
             acknowledgedAt: now,
             comment,
-            ...(canManageLeave && !target.acknowledgerUserId
+            ...(target.acknowledgerUserId !== user.id
               ? { acknowledgerUserId: user.id }
-              : canManageLeave && target.acknowledgerUserId !== user.id
-                ? { acknowledgerUserId: user.id }
-                : {}),
+              : {}),
           },
         },
       );
 
       if (ackResult.count !== 1) {
         throw new Error("This acknowledgement was already recorded.");
+      }
+
+      if (isOverride) {
+        await transaction.auditEvent.create({
+          data: {
+            userId: user.id,
+            organizationId: request.organizationId,
+            moduleKey: "hr",
+            action: "OVERRIDE",
+            entityType: "LeaveRequest",
+            entityId: request.id,
+            description: `Overrode acknowledgement step ${target.sequenceNumber} of leave request${leaveRequestAuditSuffix(request.requestNumber)} for ${request.employee.employeeNumber}.`,
+            oldValues: {
+              acknowledgementId: target.id,
+              sequenceNumber: target.sequenceNumber,
+              override: isOverride,
+              assignedAcknowledgerUserId: target.acknowledgerUserId,
+            },
+            newValues: {
+              overrideReason,
+              acknowledgedByUserId: user.id,
+            },
+            ipAddress: metadata.ipAddress,
+            userAgent: metadata.userAgent,
+            clientHostName: metadata.clientHostName,
+          },
+        });
       }
 
       const remaining = await transaction.leaveRequestAcknowledgement.findMany({
@@ -348,6 +397,7 @@ export async function acknowledgeLeaveRequest(
             newValues: {
               acknowledgementId: target.id,
               sequenceNumber: target.sequenceNumber,
+              override: isOverride,
               status: LeaveRequestStatus.RECEIVED,
             },
             ipAddress: metadata.ipAddress,
@@ -418,6 +468,7 @@ export async function acknowledgeLeaveRequest(
             newValues: {
               acknowledgementId: target.id,
               sequenceNumber: target.sequenceNumber,
+              override: isOverride,
               status: LeaveRequestStatus.PENDING_APPROVAL,
               finalApproverUserId: finalApprover.userId,
             },

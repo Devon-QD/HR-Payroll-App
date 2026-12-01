@@ -15,6 +15,12 @@ const currentUserSelect = {
   isActive: true,
   status: true,
   mustChangePassword: true,
+  mfaGraceStartedAt: true,
+  _count: {
+    select: {
+      mfaFactors: { where: { status: "ACTIVE" as const } },
+    },
+  },
   employee: {
     select: {
       id: true,
@@ -58,6 +64,7 @@ export const getCurrentUser = cache(async () => {
       expiresAt: true,
       revokedAt: true,
       lastSeenAt: true,
+      mfaVerifiedAt: true,
       user: { select: currentUserSelect },
     },
   });
@@ -81,7 +88,15 @@ export const getCurrentUser = cache(async () => {
 
   touchUserSession(token.sessionId, session.lastSeenAt);
 
-  return user;
+  const { _count: counts, ...rest } = user;
+
+  return {
+    ...rest,
+    /** Authenticator app confirmed for this account. */
+    mfaEnrolled: counts.mfaFactors > 0,
+    /** Last second-factor check in this browser session (sign-in or step-up). */
+    sessionMfaVerifiedAt: session.mfaVerifiedAt,
+  };
 });
 
 /** Current session id (for "this device" in session lists / sign-out-others). */

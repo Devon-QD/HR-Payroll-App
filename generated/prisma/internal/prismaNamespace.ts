@@ -388,6 +388,8 @@ export const ModelName = {
   OrganizationHoliday: 'OrganizationHoliday',
   User: 'User',
   UserSession: 'UserSession',
+  UserMfaFactor: 'UserMfaFactor',
+  UserMfaRecoveryCode: 'UserMfaRecoveryCode',
   UserAuthToken: 'UserAuthToken',
   AuthRateLimit: 'AuthRateLimit',
   Role: 'Role',
@@ -504,7 +506,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -801,6 +803,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserSessionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserMfaFactor: {
+      payload: Prisma.$UserMfaFactorPayload<ExtArgs>
+      fields: Prisma.UserMfaFactorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserMfaFactorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserMfaFactorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        findFirst: {
+          args: Prisma.UserMfaFactorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserMfaFactorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        findMany: {
+          args: Prisma.UserMfaFactorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>[]
+        }
+        create: {
+          args: Prisma.UserMfaFactorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        createMany: {
+          args: Prisma.UserMfaFactorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserMfaFactorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>[]
+        }
+        delete: {
+          args: Prisma.UserMfaFactorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        update: {
+          args: Prisma.UserMfaFactorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserMfaFactorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserMfaFactorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserMfaFactorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserMfaFactorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaFactorPayload>
+        }
+        aggregate: {
+          args: Prisma.UserMfaFactorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserMfaFactor>
+        }
+        groupBy: {
+          args: Prisma.UserMfaFactorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaFactorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserMfaFactorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserMfaRecoveryCode: {
+      payload: Prisma.$UserMfaRecoveryCodePayload<ExtArgs>
+      fields: Prisma.UserMfaRecoveryCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserMfaRecoveryCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserMfaRecoveryCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        findFirst: {
+          args: Prisma.UserMfaRecoveryCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserMfaRecoveryCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        findMany: {
+          args: Prisma.UserMfaRecoveryCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>[]
+        }
+        create: {
+          args: Prisma.UserMfaRecoveryCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        createMany: {
+          args: Prisma.UserMfaRecoveryCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserMfaRecoveryCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>[]
+        }
+        delete: {
+          args: Prisma.UserMfaRecoveryCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        update: {
+          args: Prisma.UserMfaRecoveryCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.UserMfaRecoveryCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserMfaRecoveryCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserMfaRecoveryCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.UserMfaRecoveryCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaRecoveryCodePayload>
+        }
+        aggregate: {
+          args: Prisma.UserMfaRecoveryCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserMfaRecoveryCode>
+        }
+        groupBy: {
+          args: Prisma.UserMfaRecoveryCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaRecoveryCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserMfaRecoveryCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaRecoveryCodeCountAggregateOutputType> | number
         }
       }
     }
@@ -8370,6 +8520,7 @@ export const UserScalarFieldEnum = {
   lastLoginAt: 'lastLoginAt',
   failedLoginAttempts: 'failedLoginAttempts',
   lockedUntil: 'lockedUntil',
+  mfaGraceStartedAt: 'mfaGraceStartedAt',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -8389,10 +8540,42 @@ export const UserSessionScalarFieldEnum = {
   revokedAt: 'revokedAt',
   revokeReason: 'revokeReason',
   ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
+  userAgent: 'userAgent',
+  mfaVerifiedAt: 'mfaVerifiedAt'
 } as const
 
 export type UserSessionScalarFieldEnum = (typeof UserSessionScalarFieldEnum)[keyof typeof UserSessionScalarFieldEnum]
+
+
+export const UserMfaFactorScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  status: 'status',
+  secretCiphertext: 'secretCiphertext',
+  lastUsedStep: 'lastUsedStep',
+  lastUsedAt: 'lastUsedAt',
+  confirmedAt: 'confirmedAt',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  revokedByUserId: 'revokedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserMfaFactorScalarFieldEnum = (typeof UserMfaFactorScalarFieldEnum)[keyof typeof UserMfaFactorScalarFieldEnum]
+
+
+export const UserMfaRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  usedAt: 'usedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaRecoveryCodeScalarFieldEnum = (typeof UserMfaRecoveryCodeScalarFieldEnum)[keyof typeof UserMfaRecoveryCodeScalarFieldEnum]
 
 
 export const UserAuthTokenScalarFieldEnum = {
@@ -10790,6 +10973,48 @@ export type ListEnumUserAccountStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'UserMfaFactorType'
+ */
+export type EnumUserMfaFactorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserMfaFactorType'>
+    
+
+
+/**
+ * Reference to a field of type 'UserMfaFactorType[]'
+ */
+export type ListEnumUserMfaFactorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserMfaFactorType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'UserMfaFactorStatus'
+ */
+export type EnumUserMfaFactorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserMfaFactorStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'UserMfaFactorStatus[]'
+ */
+export type ListEnumUserMfaFactorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserMfaFactorStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+/**
  * Reference to a field of type 'UserAuthTokenPurpose'
  */
 export type EnumUserAuthTokenPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserAuthTokenPurpose'>
@@ -10870,20 +11095,6 @@ export type EnumSettingDataTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'SettingDataType[]'
  */
 export type ListEnumSettingDataTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettingDataType[]'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt'
- */
-export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt[]'
- */
-export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -12400,6 +12611,8 @@ export type GlobalOmitConfig = {
   organizationHoliday?: Prisma.OrganizationHolidayOmit
   user?: Prisma.UserOmit
   userSession?: Prisma.UserSessionOmit
+  userMfaFactor?: Prisma.UserMfaFactorOmit
+  userMfaRecoveryCode?: Prisma.UserMfaRecoveryCodeOmit
   userAuthToken?: Prisma.UserAuthTokenOmit
   authRateLimit?: Prisma.AuthRateLimitOmit
   role?: Prisma.RoleOmit

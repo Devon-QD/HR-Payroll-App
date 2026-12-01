@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { OverrideReasonField } from "@/src/modules/hr/components/override-reason-field";
 import {
   acknowledgeLeaveRequest,
   type LeaveAcknowledgeFormState,
@@ -19,11 +20,15 @@ const initialState: LeaveAcknowledgeFormState = {
 
 export function LeaveAcknowledgeForm({
   leaveRequestId,
+  requiresOverride = false,
 }: {
   leaveRequestId: string;
+  /** Acknowledging someone else's step: a reason is required and audited. */
+  requiresOverride?: boolean;
 }) {
   const router = useRouter();
   const [comment, setComment] = useState("");
+  const [overrideReason, setOverrideReason] = useState("");
   const [state, formAction, pending] = useActionState(
     acknowledgeLeaveRequest,
     initialState,
@@ -51,6 +56,14 @@ export function LeaveAcknowledgeForm({
         reporting line has acknowledged.
       </p>
 
+      {requiresOverride ? (
+        <OverrideReasonField
+          id="ackOverrideReason"
+          value={overrideReason}
+          onChange={setOverrideReason}
+        />
+      ) : null}
+
       <div>
         <label htmlFor="ackComment" className="text-sm font-medium">
           Comment (optional)
@@ -69,6 +82,9 @@ export function LeaveAcknowledgeForm({
       <form action={formAction}>
         <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
         <input type="hidden" name="comment" value={comment} />
+        {requiresOverride ? (
+          <input type="hidden" name="overrideReason" value={overrideReason} />
+        ) : null}
         <Button type="submit" disabled={pending} variant="secondary">
           <Check />
           Acknowledge

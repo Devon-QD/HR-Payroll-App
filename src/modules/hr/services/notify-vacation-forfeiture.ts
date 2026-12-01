@@ -15,6 +15,7 @@ import {
   VACATION_FORFEITURE_NOTIFICATION_TITLE,
   VACATION_LEAVE_TYPE_CODE,
 } from "@/src/modules/hr/lib/vacation-forfeiture";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -152,6 +153,8 @@ export async function notifyVacationForfeitureReminders(
         },
         employee: {
           organizationId: organization.id,
+          // Board members have no vacation leave to forfeit.
+          ...hrManagedEmployeeWhere,
         },
       },
     },

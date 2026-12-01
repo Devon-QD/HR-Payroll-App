@@ -37,6 +37,8 @@ export type UserAccessRecord = {
   mustChangePassword: boolean;
   version: number;
   updatedAt: Date;
+  /** Two-step verification (authenticator app) is on for this account. */
+  mfaEnabledAt: Date | null;
   assignments: UserRoleAssignment[];
 };
 
@@ -86,6 +88,11 @@ export async function getUserAccess(
       mustChangePassword: true,
       version: true,
       updatedAt: true,
+      mfaFactors: {
+        where: { status: "ACTIVE" },
+        take: 1,
+        select: { confirmedAt: true, createdAt: true },
+      },
       employee: {
         select: {
           id: true,
@@ -136,6 +143,9 @@ export async function getUserAccess(
     status: user.status,
     isActive: user.isActive,
     employeeId: user.employeeId,
+    mfaEnabledAt: user.mfaFactors[0]
+      ? (user.mfaFactors[0].confirmedAt ?? user.mfaFactors[0].createdAt)
+      : null,
     employee: user.employee
       ? {
           id: user.employee.id,

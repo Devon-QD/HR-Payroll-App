@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -38,6 +39,8 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
         not: null,
         lte: windowEnd,
       },
+      // Board members have no probation.
+      employee: hrManagedEmployeeWhere,
     },
     select: {
       id: true,

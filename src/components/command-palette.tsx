@@ -19,6 +19,7 @@ import {
   Wallet,
   Wrench,
   type LucideIcon,
+  ShieldCheck,
 } from "lucide-react";
 
 import "@/components/ui/nx-icon-badge.css";
@@ -130,6 +131,15 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     group: "Actions",
     anyOf: ["people.profile.view_own"],
     icon: UserRound,
+  },
+  {
+    id: "account-security",
+    label: "Security & two-step verification",
+    href: "/account/security",
+    group: "Actions",
+    keywords: "mfa 2fa authenticator totp recovery codes verify",
+    anyOf: [],
+    icon: ShieldCheck,
   },
   {
     id: "my-payslips",

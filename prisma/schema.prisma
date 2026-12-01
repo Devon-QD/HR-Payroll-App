@@ -732,6 +732,9 @@ model User {
   lastLoginAt         DateTime?
   failedLoginAttempts Int               @default(0)
   lockedUntil         DateTime?
+  /// First sign-in at which a role requiring MFA prompted enrolment; the
+  /// enrolment grace period runs from here. Null = not prompted yet.
+  mfaGraceStartedAt   DateTime?
   version             Int               @default(1)
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
@@ -829,6 +832,9 @@ model User {
   paidFiledStatutoryRemittanceLedgerEntries        StatutoryRemittanceLedgerEntry[]   @relation("StatutoryRemittanceLedgerPaidFiledBy")
   recipientUserEmailDeliverys                      EmailDelivery[]                    @relation("EmailDeliveryRecipientUser")
   sessions                                         UserSession[]
+  mfaFactors                                       UserMfaFactor[]                    @relation("UserMfaFactorOwner")
+  resetMfaFactors                                  UserMfaFactor[]                    @relation("UserMfaFactorResetBy")
+  mfaRecoveryCodes                                 UserMfaRecoveryCode[]
   authTokens                                       UserAuthToken[]                    @relation("UserAuthTokenOwner")
   issuedAuthTokens                                 UserAuthToken[]                    @relation("UserAuthTokenIssuer")
 
@@ -857,12 +863,75 @@ model UserSession {
   revokeReason String?
   ipAddress    String?
   userAgent    String?
+  /// Last successful second-factor check in this session (sign-in or
+  /// step-up). Sensitive actions require it within the last 15 minutes.
+  mfaVerifiedAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, revokedAt, expiresAt])
   @@index([expiresAt])
   @@map("user_sessions")
+  @@schema("core")
+}
+
+enum UserMfaFactorType {
+  TOTP
+
+  @@schema("core")
+}
+
+enum UserMfaFactorStatus {
+  /// Secret issued, waiting for the first valid code.
+  PENDING
+  ACTIVE
+  /// Replaced, disabled by the user, or reset by an administrator.
+  REVOKED
+
+  @@schema("core")
+}
+
+/// Authenticator-app (TOTP) factor. The shared secret is AES-256-GCM
+/// encrypted with MFA_ENCRYPTION_KEY. At most one PENDING/ACTIVE row per user
+/// (partial unique index in the migration); revoked rows are kept for audit.
+model UserMfaFactor {
+  id               String              @id @default(cuid())
+  userId           String
+  type             UserMfaFactorType   @default(TOTP)
+  status           UserMfaFactorStatus @default(PENDING)
+  secretCiphertext String
+  /// Highest accepted TOTP time-step; codes at or below it are replays.
+  lastUsedStep     BigInt?
+  lastUsedAt       DateTime?
+  confirmedAt      DateTime?
+  revokedAt        DateTime?
+  revokeReason     String?
+  revokedByUserId  String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  user      User  @relation("UserMfaFactorOwner", fields: [userId], references: [id], onDelete: Cascade)
+  revokedBy User? @relation("UserMfaFactorResetBy", fields: [revokedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@map("user_mfa_factors")
+  @@schema("core")
+}
+
+/// One-time recovery codes (10 per issue). Only an HMAC-SHA-256 digest is
+/// stored; a code is spent by setting `usedAt` exactly once.
+model UserMfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String    @unique
+  usedAt    DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, revokedAt])
+  @@map("user_mfa_recovery_codes")
   @@schema("core")
 }
 

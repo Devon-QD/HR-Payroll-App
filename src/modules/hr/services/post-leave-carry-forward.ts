@@ -9,6 +9,7 @@ import {
   LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
   planCarryForward,
 } from "@/src/modules/hr/lib/leave-accrual";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type LeaveCarryForwardPostResult = {
   considered: number;
@@ -55,9 +56,13 @@ export async function postLeaveCarryForwards(input?: {
   const endedBalances = await prisma.employeeLeaveBalance.findMany({
     where: {
       cycleEnd: { lt: asOfDay },
-      ...(input?.organizationId
-        ? { employee: { organizationId: input.organizationId } }
-        : {}),
+      // Board members are payroll-only: no carry-forward (rows ignored).
+      employee: {
+        ...hrManagedEmployeeWhere,
+        ...(input?.organizationId
+          ? { organizationId: input.organizationId }
+          : {}),
+      },
       leaveType: { isActive: true, requiresBalance: true },
     },
     select: {
@@ -282,9 +287,13 @@ export async function postLeaveCarryForwards(input?: {
       carriedForward: { gt: 0 },
       cycleStart: { lte: asOfDay },
       cycleEnd: { gte: asOfDay },
-      ...(input?.organizationId
-        ? { employee: { organizationId: input.organizationId } }
-        : {}),
+      // Board members are payroll-only: no carry-forward (rows ignored).
+      employee: {
+        ...hrManagedEmployeeWhere,
+        ...(input?.organizationId
+          ? { organizationId: input.organizationId }
+          : {}),
+      },
       leaveType: {
         isActive: true,
         carryForwardAllowed: true,

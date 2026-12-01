@@ -5,6 +5,13 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import {
+  isMfaRequiredFor,
+  isPrivilegedPermission,
+  mfaGraceEndsAt,
+  resolveMfaEnrolmentStatus,
+  type MfaEnrolmentStatus,
+} from "@/src/modules/auth/lib/mfa-policy";
+import {
   aggregatePermissionsFromRoles,
   collectRoleCodes,
   isEmployeeOnlyAccess,
@@ -20,6 +27,18 @@ export type UserCapabilities = {
   isSystemAdmin: boolean;
   isHrAdmin: boolean;
   isEmployeeOnly: boolean;
+  /**
+   * Two-step verification for the signed-in session. `null` when the
+   * capabilities belong to another user (no session context).
+   */
+  mfa: {
+    required: boolean;
+    enrolled: boolean;
+    status: MfaEnrolmentStatus;
+    graceEndsAt: Date | null;
+    /** True when privileged permissions are withheld until MFA is set up. */
+    privilegedAccessWithheld: boolean;
+  } | null;
   can: (permission: string) => boolean;
   canAny: (...permissions: string[]) => boolean;
 };
@@ -82,9 +101,46 @@ async function loadUserCapabilities(
   }));
 
   const roleCodes = collectRoleCodes(grants);
-  const permissions = aggregatePermissionsFromRoles(grants);
+  const grantedPermissions = aggregatePermissionsFromRoles(grants);
 
-  const isSystemAdmin = isSystemAdministrator(roleCodes);
+  // MFA enforcement (fail closed): a user whose roles require MFA keeps only
+  // non-privileged permissions when the enrolment grace period has lapsed,
+  // or when an enrolled account's session never passed a second factor.
+  let mfa: UserCapabilities["mfa"] = null;
+  let permissions = grantedPermissions;
+
+  if (sessionUser && current.id === sessionUser.id) {
+    const required = isMfaRequiredFor({
+      roleCodes,
+      permissions: grantedPermissions,
+    });
+    const status = resolveMfaEnrolmentStatus({
+      required,
+      enrolled: sessionUser.mfaEnrolled,
+      graceStartedAt: sessionUser.mfaGraceStartedAt,
+    });
+    const withheld =
+      required &&
+      (status === "blocked" ||
+        (sessionUser.mfaEnrolled && !sessionUser.sessionMfaVerifiedAt));
+
+    if (withheld) {
+      permissions = grantedPermissions.filter(
+        (code) => !isPrivilegedPermission(code),
+      );
+    }
+
+    mfa = {
+      required,
+      enrolled: sessionUser.mfaEnrolled,
+      status,
+      graceEndsAt: mfaGraceEndsAt(sessionUser.mfaGraceStartedAt),
+      privilegedAccessWithheld: withheld,
+    };
+  }
+
+  const isSystemAdmin =
+    isSystemAdministrator(roleCodes) && !mfa?.privilegedAccessWithheld;
   const isHrAdmin = isHrAdministrator(roleCodes);
 
   return {
@@ -95,14 +151,13 @@ async function loadUserCapabilities(
     isSystemAdmin,
     isHrAdmin,
     isEmployeeOnly: isEmployeeOnlyAccess(roleCodes, permissions),
+    mfa,
+    // No role short-circuit: SYSTEM_ADMINISTRATOR holds explicit grants.
     can(permission: string) {
-      return isSystemAdmin || permissions.includes(permission);
+      return permissions.includes(permission);
     },
     canAny(...required: string[]) {
-      return (
-        isSystemAdmin ||
-        required.some((permission) => permissions.includes(permission))
-      );
+      return required.some((permission) => permissions.includes(permission));
     },
   };
 }

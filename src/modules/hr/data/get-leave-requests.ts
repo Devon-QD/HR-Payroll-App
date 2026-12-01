@@ -3,6 +3,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import {
+  poolCapabilityForStep,
+  resolveStepActorAuthority,
+  type StepActorAuthority,
+} from "@/src/modules/hr/lib/workflow-step-authority";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import {
@@ -463,8 +470,10 @@ function currentContractBalanceWhere(
           employeeId,
         }
       : {
+          // Board members are payroll-only: their leave rows are ignored.
           employee: {
             organizationId,
+            ...hrManagedEmployeeWhere,
           },
         }),
   } as const;
@@ -481,6 +490,7 @@ function leaveRequestScopeWhere(
       }
     : {
         organizationId,
+        employee: hrManagedEmployeeWhere,
       };
 }
 
@@ -532,6 +542,7 @@ export async function getLeaveWorkspace(options?: {
 
   const myApprovalsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
+    employee: hrManagedEmployeeWhere,
     status: {
       in: ["SUBMITTED", "PENDING_APPROVAL"],
     },
@@ -545,6 +556,7 @@ export async function getLeaveWorkspace(options?: {
 
   const myAcknowledgementsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
+    employee: hrManagedEmployeeWhere,
     status: "AWAITING_ACKNOWLEDGEMENT",
     acknowledgements: {
       some: {
@@ -556,6 +568,7 @@ export async function getLeaveWorkspace(options?: {
 
   const managerApprovalsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
+    employee: hrManagedEmployeeWhere,
     status: {
       in: ["SUBMITTED", "PENDING_APPROVAL", "AWAITING_ACKNOWLEDGEMENT"],
     },
@@ -579,6 +592,7 @@ export async function getLeaveWorkspace(options?: {
 
   const hrConfirmationsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
+    employee: hrManagedEmployeeWhere,
     status: "MANAGER_APPROVED",
     approvalSteps: {
       some: {
@@ -589,6 +603,7 @@ export async function getLeaveWorkspace(options?: {
 
   const currentlyOnLeaveWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
+    employee: hrManagedEmployeeWhere,
     status: "APPROVED",
     startDate: {
       lte: today,
@@ -619,6 +634,7 @@ export async function getLeaveWorkspace(options?: {
     prisma.leaveRequest.findMany({
       where: {
         organizationId,
+        employee: hrManagedEmployeeWhere,
       },
       orderBy: [
         {
@@ -881,6 +897,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       organizationId: true,
       employeeId: true,
       createdByUserId: true,
+      pipelineSnapshot: true,
       attachments: {
         orderBy: {
           uploadedAt: "asc",
@@ -929,11 +946,27 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     return null;
   }
 
-  const pendingStep = request.approvalSteps.find(
-    (step) =>
-      step.status === "PENDING" &&
-      (step.approverUserId === user.id || canManageLeave),
+  const actorPermissions = capabilities?.permissions ?? [];
+  const pipelineSteps =
+    parseLeaveCategoryPipelineSnapshot(request.pipelineSnapshot)?.steps ?? null;
+  const pendingSteps = request.approvalSteps.filter(
+    (step) => step.status === "PENDING",
   );
+  // Own step first; otherwise the first pending step (pool or override).
+  const pendingStep =
+    pendingSteps.find((step) => step.approverUserId === user.id) ??
+    pendingSteps[0];
+  const decideAuthority: StepActorAuthority = pendingStep
+    ? resolveStepActorAuthority({
+        assigneeUserId: pendingStep.approverUserId,
+        actorUserId: user.id,
+        actorPermissions,
+        poolCapabilityCode: poolCapabilityForStep({
+          stepNumber: pendingStep.stepNumber,
+          pipelineSteps,
+        }),
+      })
+    : "none";
 
   const today = new Date();
   const todayUtc = new Date(
@@ -956,11 +989,23 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     request.status === "PENDING_APPROVAL" ||
     request.status === "MANAGER_APPROVED";
 
-  const pendingAck = request.acknowledgements.find(
-    (item) =>
-      item.status === "PENDING" &&
-      (item.acknowledgerUserId === user.id || canManageLeave),
+  const pendingAcks = request.acknowledgements.filter(
+    (item) => item.status === "PENDING",
   );
+  const pendingAck =
+    pendingAcks.find((item) => item.acknowledgerUserId === user.id) ??
+    pendingAcks[0];
+  const acknowledgeAuthority: StepActorAuthority = pendingAck
+    ? resolveStepActorAuthority({
+        assigneeUserId: pendingAck.acknowledgerUserId,
+        actorUserId: user.id,
+        actorPermissions,
+        poolCapabilityCode: poolCapabilityForStep({
+          stepNumber: pendingAck.sequenceNumber,
+          pipelineSteps,
+        }),
+      })
+    : "none";
 
   return {
     ...serializeRequest(request),
@@ -981,12 +1026,15 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       Boolean(pendingStep) &&
       awaitingApprovalDecision &&
       !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
-      (pendingStep?.approverUserId === user.id || canManageLeave),
+      decideAuthority !== "none",
+    /** Acting on someone else's step: reason required, audited as OVERRIDE. */
+    decisionRequiresOverride: decideAuthority === "override",
     canAcknowledge:
       request.status === "AWAITING_ACKNOWLEDGEMENT" &&
       Boolean(pendingAck) &&
       !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
-      (pendingAck?.acknowledgerUserId === user.id || canManageLeave),
+      acknowledgeAuthority !== "none",
+    acknowledgeRequiresOverride: acknowledgeAuthority === "override",
     canWithdraw: isOwner && awaitingDecision,
     canCancel:
       isOwner && request.status === "APPROVED" && leaveStartUtc > todayUtc,

@@ -35,6 +35,17 @@ import {
   readSessionUserId,
   setSessionCookie,
 } from "@/src/modules/auth/lib/session-cookie";
+import {
+  clearMfaChallengeCookie,
+  readMfaChallenge,
+  setMfaChallengeCookie,
+} from "@/src/modules/auth/lib/mfa-challenge-cookie";
+import { isMfaRequiredFor } from "@/src/modules/auth/lib/mfa-policy";
+import {
+  getActiveMfaFactor,
+  startMfaGraceIfUnset,
+  verifySecondFactor,
+} from "@/src/modules/auth/services/user-mfa";
 
 export type LoginFormState = {
   status: "idle" | "error";
@@ -56,7 +67,7 @@ async function recordAuthAuditEvent(input: {
   formData?: FormData;
   userId?: string | null;
   organizationId?: string | null;
-  action: "LOGIN" | "LOGIN_FAILED" | "LOGOUT";
+  action: "LOGIN" | "LOGIN_FAILED" | "LOGOUT" | "LOGIN_MFA_CHALLENGE";
   description: string;
   email?: string | null;
   outcome?: string | null;
@@ -281,18 +292,116 @@ export async function login(
     data: {
       failedLoginAttempts: 0,
       lockedUntil: null,
+    },
+  });
+  await clearRateLimit(emailKey);
+
+  // Enrolled accounts: no session yet — the password only earns a 5-minute
+  // second-factor challenge.
+  if (await getActiveMfaFactor(user.id)) {
+    await setMfaChallengeCookie({ userId: user.id, next: nextPath });
+    await recordAuthAuditEvent({
+      formData,
+      userId: user.id,
+      organizationId: user.organizationId,
+      action: "LOGIN_MFA_CHALLENGE",
+      description: `Password accepted for ${email}; awaiting second factor.`,
+      email,
+      outcome: "mfa_challenge",
+    });
+    redirect("/login/mfa");
+  }
+
+  return completeSignIn({
+    formData,
+    user,
+    nextPath,
+    ipAddress: metadata.ipAddress,
+    userAgent: metadata.userAgent,
+    mfaVerifiedAt: null,
+    mfaEnrolled: false,
+    method: "password",
+  });
+}
+
+async function loadEffectiveGrants(userId: string) {
+  const assignments = await prisma.userRole.findMany({
+    where: {
+      userId,
+      ...effectiveUserRoleWhere(),
+      role: {
+        isActive: true,
+      },
+    },
+    select: {
+      role: {
+        select: {
+          code: true,
+          permissions: {
+            select: {
+              permission: {
+                select: {
+                  code: true,
+                  isActive: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const grants = assignments.map((item) => ({
+    roleCode: item.role.code,
+    permissionCodes: item.role.permissions
+      .filter((entry) => entry.permission.isActive)
+      .map((entry) => entry.permission.code),
+  }));
+
+  return {
+    roleCodes: collectRoleCodes(grants),
+    permissions: aggregatePermissionsFromRoles(grants),
+  };
+}
+
+/**
+ * Shared tail of a successful sign-in (password-only, or password + second
+ * factor): create the session, set the cookie, audit, pick the landing page.
+ * Always ends in `redirect`.
+ */
+async function completeSignIn(input: {
+  formData: FormData;
+  user: {
+    id: string;
+    email: string;
+    organizationId: string;
+    mustChangePassword: boolean;
+  };
+  nextPath: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  mfaVerifiedAt: Date | null;
+  mfaEnrolled: boolean;
+  method: "password" | "totp" | "recovery_code";
+}): Promise<never> {
+  const { user } = input;
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
       lastLoginAt: new Date(),
       status: UserAccountStatus.ACTIVE,
     },
   });
-  await clearRateLimit(emailKey);
 
   // Each sign-in is its own session row — signing in on another device or
   // browser never signs the user out elsewhere.
   const session = await createUserSession({
     userId: user.id,
-    ipAddress: metadata.ipAddress,
-    userAgent: metadata.userAgent,
+    ipAddress: input.ipAddress,
+    userAgent: input.userAgent,
+    mfaVerifiedAt: input.mfaVerifiedAt,
   });
 
   await setSessionCookie({
@@ -303,61 +412,34 @@ export async function login(
   });
 
   await recordAuthAuditEvent({
-    formData,
+    formData: input.formData,
     userId: user.id,
     organizationId: user.organizationId,
     action: "LOGIN",
-    description: `Signed in as ${email}.`,
-    email,
-    outcome: "success",
+    description:
+      input.method === "password"
+        ? `Signed in as ${user.email}.`
+        : `Signed in as ${user.email} with two-step verification (${input.method === "totp" ? "authenticator code" : "recovery code"}).`,
+    email: user.email,
+    outcome: input.method === "password" ? "success" : `success_${input.method}`,
   });
 
-  let safeNext = nextPath;
+  const grants = await loadEffectiveGrants(user.id);
+  let safeNext = input.nextPath;
 
   // Default landing for self-service-only employees is /me, not the ops dashboard.
-  if (safeNext === "/") {
-    const assignments = await prisma.userRole.findMany({
-      where: {
-        userId: user.id,
-        ...effectiveUserRoleWhere(),
-        role: {
-          isActive: true,
-        },
-      },
-      select: {
-        role: {
-          select: {
-            code: true,
-            permissions: {
-              select: {
-                permission: {
-                  select: {
-                    code: true,
-                    isActive: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
+  if (
+    safeNext === "/" &&
+    isEmployeeOnlyAccess(grants.roleCodes, grants.permissions)
+  ) {
+    safeNext = "/me";
+  }
 
-    const grants = assignments.map((item) => ({
-      roleCode: item.role.code,
-      permissionCodes: item.role.permissions
-        .filter((entry) => entry.permission.isActive)
-        .map((entry) => entry.permission.code),
-    }));
-
-    if (
-      isEmployeeOnlyAccess(
-        collectRoleCodes(grants),
-        aggregatePermissionsFromRoles(grants),
-      )
-    ) {
-      safeNext = "/me";
-    }
+  // Roles that require MFA but no authenticator yet: prompt at every
+  // sign-in; the grace clock starts at the first prompt.
+  if (!input.mfaEnrolled && isMfaRequiredFor(grants)) {
+    await startMfaGraceIfUnset(user.id);
+    safeNext = `/account/security?prompt=1&next=${encodeURIComponent(safeNext)}`;
   }
 
   if (user.mustChangePassword) {
@@ -365,6 +447,97 @@ export async function login(
   }
 
   redirect(safeNext);
+}
+
+export type LoginMfaFormState = {
+  status: "idle" | "error";
+  message: string;
+  /** The challenge expired — the form should send the user back to sign in. */
+  expired?: boolean;
+};
+
+/**
+ * Second sign-in step: authenticator code or recovery code. Authority is the
+ * signed, 5-minute challenge cookie set after a correct password.
+ */
+export async function verifyLoginMfa(
+  _previousState: LoginMfaFormState,
+  formData: FormData,
+): Promise<LoginMfaFormState> {
+  const challenge = await readMfaChallenge();
+
+  if (!challenge) {
+    return {
+      status: "error",
+      expired: true,
+      message: "Your sign-in timed out. Enter your email and password again.",
+    };
+  }
+
+  const code = textValue(formData, "code");
+
+  if (!code) {
+    return {
+      status: "error",
+      message: "Enter the code from your authenticator app.",
+    };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: challenge.userId },
+    select: {
+      id: true,
+      email: true,
+      organizationId: true,
+      isActive: true,
+      status: true,
+      lockedUntil: true,
+      mustChangePassword: true,
+    },
+  });
+
+  if (
+    !user ||
+    !isSignInAllowed(user) ||
+    (user.lockedUntil && user.lockedUntil.getTime() > Date.now())
+  ) {
+    await clearMfaChallengeCookie();
+    return {
+      status: "error",
+      expired: true,
+      message:
+        "This account is not allowed to sign in. Contact your administrator.",
+    };
+  }
+
+  const result = await verifySecondFactor({ userId: user.id, code });
+
+  if (!result.ok) {
+    await recordAuthAuditEvent({
+      formData,
+      userId: user.id,
+      organizationId: user.organizationId,
+      action: "LOGIN_FAILED",
+      description: `Failed second factor for ${user.email} (${result.reason}).`,
+      email: user.email,
+      outcome: `mfa_${result.reason}`,
+    });
+    return { status: "error", message: result.message };
+  }
+
+  await clearMfaChallengeCookie();
+  const metadata = await getAuditRequestMetadata(formData);
+
+  return completeSignIn({
+    formData,
+    user,
+    nextPath: safeRedirectPath(challenge.next),
+    ipAddress: metadata.ipAddress,
+    userAgent: metadata.userAgent,
+    mfaVerifiedAt: new Date(),
+    mfaEnrolled: true,
+    method: result.method,
+  });
 }
 
 /** Signs out this browser only; the user's other devices stay signed in. */

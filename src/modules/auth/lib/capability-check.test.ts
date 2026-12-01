@@ -32,12 +32,13 @@ describe("capability checks", () => {
     ).toBe(false);
   });
 
-  it("system admin bypasses capability checks", () => {
-    expect(
-      hasCapability([], "administration.manage", {
-        isSystemAdmin: true,
-      }),
-    ).toBe(true);
+  it("has no implicit administrator bypass", () => {
+    // Admins get access only through explicit RolePermission grants.
+    expect(hasCapability([], "administration.manage")).toBe(false);
+    expect(hasAnyCapability([], ["payroll.manage", "leave.manage"])).toBe(
+      false,
+    );
+    expect(canPerformAdminMutation([], ["identity.user.update"])).toBe(false);
   });
 
   it("blocks admin mutations when only administration.view is granted", () => {

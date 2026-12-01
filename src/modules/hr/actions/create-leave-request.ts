@@ -30,6 +30,10 @@ import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/app
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  BOARD_NOT_HR_MANAGED_MESSAGE,
+  isHrManagedWorkforce,
+} from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type LeaveRequestFormState = {
   status: "idle" | "error";
@@ -133,8 +137,18 @@ export async function createLeaveRequest(
       employeeNumber: true,
       firstName: true,
       lastName: true,
+      workforceCategory: true,
     },
   });
+
+  if (targetEmployee && !isHrManagedWorkforce(targetEmployee.workforceCategory)) {
+    return {
+      status: "error",
+      message: BOARD_NOT_HR_MANAGED_MESSAGE,
+      fieldErrors:
+        mode === "onBehalf" ? { employeeId: BOARD_NOT_HR_MANAGED_MESSAGE } : undefined,
+    };
+  }
 
   if (!targetEmployee) {
     return {

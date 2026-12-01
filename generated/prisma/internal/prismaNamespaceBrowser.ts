@@ -55,6 +55,8 @@ export const ModelName = {
   OrganizationHoliday: 'OrganizationHoliday',
   User: 'User',
   UserSession: 'UserSession',
+  UserMfaFactor: 'UserMfaFactor',
+  UserMfaRecoveryCode: 'UserMfaRecoveryCode',
   UserAuthToken: 'UserAuthToken',
   AuthRateLimit: 'AuthRateLimit',
   Role: 'Role',
@@ -227,6 +229,7 @@ export const UserScalarFieldEnum = {
   lastLoginAt: 'lastLoginAt',
   failedLoginAttempts: 'failedLoginAttempts',
   lockedUntil: 'lockedUntil',
+  mfaGraceStartedAt: 'mfaGraceStartedAt',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -246,10 +249,42 @@ export const UserSessionScalarFieldEnum = {
   revokedAt: 'revokedAt',
   revokeReason: 'revokeReason',
   ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
+  userAgent: 'userAgent',
+  mfaVerifiedAt: 'mfaVerifiedAt'
 } as const
 
 export type UserSessionScalarFieldEnum = (typeof UserSessionScalarFieldEnum)[keyof typeof UserSessionScalarFieldEnum]
+
+
+export const UserMfaFactorScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  status: 'status',
+  secretCiphertext: 'secretCiphertext',
+  lastUsedStep: 'lastUsedStep',
+  lastUsedAt: 'lastUsedAt',
+  confirmedAt: 'confirmedAt',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  revokedByUserId: 'revokedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserMfaFactorScalarFieldEnum = (typeof UserMfaFactorScalarFieldEnum)[keyof typeof UserMfaFactorScalarFieldEnum]
+
+
+export const UserMfaRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  usedAt: 'usedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaRecoveryCodeScalarFieldEnum = (typeof UserMfaRecoveryCodeScalarFieldEnum)[keyof typeof UserMfaRecoveryCodeScalarFieldEnum]
 
 
 export const UserAuthTokenScalarFieldEnum = {

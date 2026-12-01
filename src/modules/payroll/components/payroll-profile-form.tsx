@@ -679,7 +679,11 @@ export function PayrollProfileForm({
                     type="checkbox"
                     name="exemptFromNis"
                     className="mt-0.5 shrink-0"
-                    defaultChecked={setup.profile?.exemptFromNis ?? false}
+                    defaultChecked={
+                      setup.profile?.exemptFromNis ??
+                      setup.newProfileStatutoryDefaults?.exemptFromNis ??
+                      false
+                    }
                   />
                   <span className="min-w-0">
                     <span className="font-medium">Exempt from NIS</span>
@@ -695,7 +699,10 @@ export function PayrollProfileForm({
                     name="exemptFromHealthSurcharge"
                     className="mt-0.5 shrink-0"
                     defaultChecked={
-                      setup.profile?.exemptFromHealthSurcharge ?? false
+                      setup.profile?.exemptFromHealthSurcharge ??
+                      setup.newProfileStatutoryDefaults
+                        ?.exemptFromHealthSurcharge ??
+                      false
                     }
                   />
                   <span className="min-w-0">
@@ -712,7 +719,11 @@ export function PayrollProfileForm({
                     type="checkbox"
                     name="exemptFromPaye"
                     className="mt-0.5 shrink-0"
-                    defaultChecked={setup.profile?.exemptFromPaye ?? false}
+                    defaultChecked={
+                      setup.profile?.exemptFromPaye ??
+                      setup.newProfileStatutoryDefaults?.exemptFromPaye ??
+                      false
+                    }
                   />
                   <span className="min-w-0">
                     <span className="font-medium">Exempt from PAYE</span>

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { stepUpRedirectForDownload } from "@/src/modules/auth/data/require-recent-mfa";
 import { loadPayRunDisbursementExport } from "@/src/modules/payroll/data/load-pay-run-disbursement-export";
 import { buildPayrollDisbursementXlsx } from "@/src/modules/payroll/lib/payroll-disbursement-export";
 
@@ -10,13 +11,19 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export async function GET(_request: Request, { params }: RouteContext) {
+export async function GET(request: Request, { params }: RouteContext) {
   const capabilities = await getUserCapabilities();
   const canExportSensitive =
     capabilities?.can("payroll.manage") ||
     capabilities?.can("payroll.bank_accounts.view_sensitive");
   if (!capabilities || !canExportSensitive) {
     return new Response("Not found", { status: 404 });
+  }
+
+  // Step-up: this file contains full bank account numbers.
+  const stepUp = await stepUpRedirectForDownload(request);
+  if (stepUp) {
+    return stepUp;
   }
 
   const { id } = await params;

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type RebuildLeaveBalancesResult = {
   contractsConsidered: number;
@@ -22,8 +23,10 @@ export async function rebuildCurrentContractLeaveBalances(options: {
     where: {
       isCurrent: true,
       endDate: { not: null },
+      // Board members are payroll-only: never rebuild their leave balances.
       employee: {
         organizationId: options.organizationId,
+        ...hrManagedEmployeeWhere,
       },
     },
     select: {

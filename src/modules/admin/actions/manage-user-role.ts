@@ -9,6 +9,7 @@ import {
   isDefaultAdministratorUser,
 } from "@/src/modules/admin/lib/protected-administrator";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { roleChangeDeniedReason } from "@/src/modules/admin/lib/role-change-policy";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
@@ -53,6 +54,12 @@ export async function assignUserRole(
       status: "error",
       message: actor.message,
     };
+  }
+
+  // Step-up: role / permission changes need MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const userId = textValue(formData, "userId");
@@ -278,6 +285,12 @@ export async function revokeUserRole(
       status: "error",
       message: actor.message,
     };
+  }
+
+  // Step-up: role / permission changes need MFA within the last 15 minutes.
+  const stepUp = await requireRecentMfa();
+  if (!stepUp.ok) {
+    return { status: "error", message: stepUp.message };
   }
 
   const assignmentId = textValue(formData, "assignmentId");

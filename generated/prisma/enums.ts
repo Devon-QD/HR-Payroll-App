@@ -641,6 +641,22 @@ export const UserAuthTokenPurpose = {
 export type UserAuthTokenPurpose = (typeof UserAuthTokenPurpose)[keyof typeof UserAuthTokenPurpose]
 
 
+export const UserMfaFactorType = {
+  TOTP: 'TOTP'
+} as const
+
+export type UserMfaFactorType = (typeof UserMfaFactorType)[keyof typeof UserMfaFactorType]
+
+
+export const UserMfaFactorStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED'
+} as const
+
+export type UserMfaFactorStatus = (typeof UserMfaFactorStatus)[keyof typeof UserMfaFactorStatus]
+
+
 export const PayFrequency = {
   MONTHLY: 'MONTHLY',
   FORTNIGHTLY: 'FORTNIGHTLY',

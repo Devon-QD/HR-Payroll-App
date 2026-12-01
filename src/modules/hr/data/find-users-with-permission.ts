@@ -10,7 +10,8 @@ export type PermissionUser = {
 
 /**
  * Active users in an organization who hold a permission via an currently
- * effective role, or who are SYSTEM_ADMINISTRATOR (implicit full access).
+ * effective role. System administrators are included only through their
+ * explicit RolePermission grants (there is no implicit full access).
  */
 export async function findUsersWithPermission(
   organizationId: string,
@@ -20,7 +21,7 @@ export async function findUsersWithPermission(
 }
 
 /**
- * Active users who hold any of the given permissions (or SYSTEM_ADMINISTRATOR).
+ * Active users who hold any of the given permissions.
  */
 export async function findUsersWithAnyPermission(
   organizationId: string,
@@ -40,19 +41,14 @@ export async function findUsersWithAnyPermission(
           ...effectiveUserRoleWhere(),
           role: {
             isActive: true,
-            OR: [
-              { code: "SYSTEM_ADMINISTRATOR" },
-              {
-                permissions: {
-                  some: {
-                    permission: {
-                      code: { in: codes },
-                      isActive: true,
-                    },
-                  },
+            permissions: {
+              some: {
+                permission: {
+                  code: { in: codes },
+                  isActive: true,
                 },
               },
-            ],
+            },
           },
         },
       },

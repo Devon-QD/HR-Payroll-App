@@ -577,12 +577,16 @@ export function LeaveRequestDetailView({
                       : "Action required"}
                 </p>
                 {request.canAcknowledge ? (
-                  <LeaveAcknowledgeForm leaveRequestId={request.id} />
+                  <LeaveAcknowledgeForm
+                    leaveRequestId={request.id}
+                    requiresOverride={request.acknowledgeRequiresOverride}
+                  />
                 ) : null}
                 {request.canDecide ? (
                   <LeaveDecisionForm
                     leaveRequestId={request.id}
                     mode={request.decisionMode}
+                    requiresOverride={request.decisionRequiresOverride}
                   />
                 ) : null}
               </div>

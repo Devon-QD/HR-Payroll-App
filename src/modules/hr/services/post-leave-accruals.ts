@@ -14,6 +14,7 @@ import {
   resolveAccrualQuantity,
   type AutomatedAccrualMethod,
 } from "@/src/modules/hr/lib/leave-accrual";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type LeaveAccrualPostResult = {
   considered: number;
@@ -47,9 +48,13 @@ export async function postLeaveAccruals(input?: {
           in: ["ACTIVE", "APPROVED", "AWAITING_SIGNATURE"],
         },
       },
-      ...(input?.organizationId
-        ? { employee: { organizationId: input.organizationId } }
-        : {}),
+      // Board members are payroll-only: no accrual (existing rows ignored).
+      employee: {
+        ...hrManagedEmployeeWhere,
+        ...(input?.organizationId
+          ? { organizationId: input.organizationId }
+          : {}),
+      },
       leaveType: {
         isActive: true,
         requiresBalance: true,

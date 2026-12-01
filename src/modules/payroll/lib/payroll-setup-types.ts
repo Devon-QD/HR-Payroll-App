@@ -211,6 +211,16 @@ export type EmployeePayrollSetup = {
     nisOverrideEffectiveTo: string | null;
     updatedAt: string;
   } | null;
+  /**
+   * Workforce-category statutory default used to pre-fill a NEW profile
+   * (null once a profile exists — existing profiles are never auto-changed).
+   */
+  newProfileStatutoryDefaults: {
+    exemptFromNis: boolean;
+    exemptFromHealthSurcharge: boolean;
+    exemptFromPaye: boolean;
+  } | null;
+  workforceCategory: string;
   /** Effective NIS/BIR for form defaults (Employee SoT). */
   statutoryNumbers: {
     nisNumber: string | null;
