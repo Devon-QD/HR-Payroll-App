@@ -9,18 +9,18 @@ import {
 
 describe("formatDisplayDate", () => {
   it("formats ISO date-only as year month day", () => {
-    expect(formatDisplayDate("2025-01-20")).toBe("2025 Jan 20");
-    expect(formatDisplayDate("2026-07-05")).toBe("2026 Jul 5");
+    expect(formatDisplayDate("2025-01-20")).toBe("20 Jan 2025");
+    expect(formatDisplayDate("2026-07-05")).toBe("5 Jul 2026");
   });
 
   it("formats Date values in UTC", () => {
     expect(formatDisplayDate(new Date("2025-12-01T00:00:00.000Z"))).toBe(
-      "2025 Dec 1",
+      "1 Dec 2025",
     );
   });
 
   it("formats ISO datetimes from the date portion", () => {
-    expect(formatDisplayDate("2025-01-20T15:30:00.000Z")).toBe("2025 Jan 20");
+    expect(formatDisplayDate("2025-01-20T15:30:00.000Z")).toBe("20 Jan 2025");
   });
 
   it("returns fallback for empty or invalid values", () => {
@@ -31,9 +31,15 @@ describe("formatDisplayDate", () => {
 });
 
 describe("formatDisplayDateTime", () => {
-  it("includes UTC clock time", () => {
+  it("shows the time on the Trinidad clock, not UTC", () => {
     expect(formatDisplayDateTime("2025-01-20T15:05:00.000Z")).toBe(
-      "2025 Jan 20, 15:05",
+      "20 Jan 2025, 11:05",
+    );
+  });
+
+  it("rolls the date back across midnight UTC", () => {
+    expect(formatDisplayDateTime("2025-01-21T02:30:00.000Z")).toBe(
+      "20 Jan 2025, 22:30",
     );
   });
 });

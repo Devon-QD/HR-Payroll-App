@@ -30,7 +30,7 @@ describe("buildSickLeaveReceivedNotification", () => {
     expect(copy.message).toContain("not a vacation approval");
     expect(copy.message).toContain("3 chargeable day(s)");
     expect(copy.message).toContain("Remaining balance: 7 day(s)");
-    expect(copy.message).toContain("2026 Jan 1 – 2026 Dec 31");
+    expect(copy.message).toContain("1 Jan 2026 – 31 Dec 2026");
     expect(copy.message).not.toMatch(/approved/i);
     expect(copy.emailSubject).toContain("Sick leave recorded");
   });
@@ -59,7 +59,7 @@ describe("buildVacationApprovedNotification", () => {
     expect(copy.message).toContain("was approved");
     expect(copy.message).toContain("5 day(s)");
     expect(copy.message).toContain("Remaining balance: 9.5 day(s)");
-    expect(copy.message).toContain("2025 Jul 1 – 2026 Jun 30");
+    expect(copy.message).toContain("1 Jul 2025 – 30 Jun 2026");
     expect(copy.emailSubject).toMatch(/^Approved ·/);
   });
 });

@@ -1,3 +1,5 @@
+import { APP_TIME_ZONE } from "@/src/lib/today";
+
 export function formatRelativeTime(isoDate: string, now = new Date()): string {
   const date = new Date(isoDate);
   const diffMs = date.getTime() - now.getTime();
@@ -96,7 +98,7 @@ function parseDisplayDateParts(
 }
 
 /**
- * Display dates as `2025 Jan 20` (year, short month, day).
+ * Display dates as `20 Jan 2025` (day, short month, year — local convention).
  * Accepts ISO date strings (`2025-01-20`), ISO datetimes, or Date values.
  * Form inputs and stored values should keep ISO; use this only for UI display.
  */
@@ -115,11 +117,35 @@ export function formatDisplayDate(
     return fallback || (typeof value === "string" ? value : fallback);
   }
 
-  return `${parts.year} ${MONTH_SHORT[parts.month - 1]} ${parts.day}`;
+  return `${parts.day} ${MONTH_SHORT[parts.month - 1]} ${parts.year}`;
+}
+
+const zonedFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: APP_TIME_ZONE,
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function zonedDateTimeParts(date: Date) {
+  const lookup = Object.fromEntries(
+    zonedFormatter.formatToParts(date).map((part) => [part.type, part.value]),
+  );
+  return {
+    year: Number(lookup.year),
+    month: Number(lookup.month),
+    day: Number(lookup.day),
+    hour: String(lookup.hour).padStart(2, "0"),
+    minute: String(lookup.minute).padStart(2, "0"),
+  };
 }
 
 /**
- * Display date-times as `2025 Jan 20, 14:32` (UTC clock time from the value).
+ * Display date-times as `20 Jan 2025, 14:32` on the business clock
+ * (APP_TIME_ZONE, default America/Port_of_Spain).
  */
 export function formatDisplayDateTime(
   value: string | Date | null | undefined,
@@ -144,15 +170,9 @@ export function formatDisplayDateTime(
     return fallback || (typeof value === "string" ? value : fallback);
   }
 
-  const datePart = formatDisplayDate(date, { fallback });
-  if (!datePart) {
-    return fallback;
-  }
-
-  const hours = String(date.getUTCHours()).padStart(2, "0");
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-
-  return `${datePart}, ${hours}:${minutes}`;
+  // Timestamps are shown on the business clock (Trinidad), not UTC.
+  const parts = zonedDateTimeParts(date);
+  return `${parts.day} ${MONTH_SHORT[parts.month - 1]} ${parts.year}, ${parts.hour}:${parts.minute}`;
 }
 
 export type FormatMoneyOptions = {
