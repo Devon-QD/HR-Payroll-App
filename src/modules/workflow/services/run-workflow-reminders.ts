@@ -15,7 +15,7 @@ import { prisma } from "@/lib/prisma";
 import { notifyLeaveStepAssignees } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
 import { planReminderActions } from "@/src/modules/workflow/lib/escalation-planner";
-import { resolveEscalationTarget } from "@/src/modules/workflow/lib/route-resolver";
+import { resolveEscalationTarget, seatOfUser } from "@/src/modules/workflow/lib/route-resolver";
 import {
   LEAVE_SUBJECT_TYPE,
   LEAVE_WORKFLOW_KEY,
@@ -151,7 +151,11 @@ export async function runWorkflowReminders(now = new Date()): Promise<WorkflowRe
         workflowKey: LEAVE_WORKFLOW_KEY,
         asOf: now,
       });
-      const target = directory ? resolveEscalationTarget(task.assigneePositionId, directory) : null;
+      // A delegated step escalates from the original approver's seat.
+      const fromSeat =
+        task.assigneePositionId ??
+        (directory ? seatOfUser(task.originalAssigneeUserId, directory) : null);
+      const target = directory ? resolveEscalationTarget(fromSeat, directory) : null;
       if (!target || (target.assignee && target.assignee.userId === task.assigneeUserId)) {
         result.skipped += 1;
         continue;

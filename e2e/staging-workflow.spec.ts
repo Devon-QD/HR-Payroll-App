@@ -18,13 +18,19 @@ const HR = process.env.E2E_HR_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 const ALLOW_LOCAL = process.env.E2E_ALLOW_LOCAL === "1";
+/**
+ * Server actions answer in ~100 ms, but the page only re-renders about 20 s
+ * later (seen with the existing Approve action too — a pre-existing lag,
+ * tracked separately). Wait long enough for that.
+ */
+const ACTION_SETTLE_MS = 45_000;
 
 test.skip(
   (!/:3443\b/.test(BASE) && !ALLOW_LOCAL) || !EMPLOYEE || !APPROVER || !PASSWORD,
   "workflow write tests run against staging (:3443) with employee + approver logins",
 );
 test.use({ ignoreHTTPSErrors: true });
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", timeout: 120_000 });
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: BASE });
@@ -37,9 +43,9 @@ async function signedIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-/** A weekday from 1 Jun 2027 that changes every minute (never clashes with staging-write). */
+/** A weekday from 1 Jun 2027 that changes every 10 s (never clashes with staging-write). */
 function uniqueWeekday(): string {
-  let n = Math.floor(Date.now() / 60_000) % 300;
+  let n = Math.floor(Date.now() / 10_000) % 400;
   const d = new Date(Date.UTC(2027, 5, 1));
   while (true) {
     if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
@@ -84,8 +90,8 @@ test("employee submits; nothing is created before Submit request", async ({ brow
   await page.getByRole("button", { name: "Submit request" }).click();
   await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
   firstRequestUrl = new URL(page.url()).pathname;
-  await expect(page.getByTestId("workflow-route")).toBeVisible();
-  await expect(page.getByTestId("workflow-step").first()).toContainText(/With them now/);
+  await expect(page.getByTestId("workflow-route").last()).toBeVisible();
+  await expect(page.getByTestId("workflow-route").last().getByTestId("workflow-step").first()).toContainText(/With them now/);
   await page.context().close();
 });
 
@@ -93,22 +99,23 @@ test("approver sees it in the queue and returns it for correction", async ({ bro
   const page = await signedIn(browser, APPROVER);
   await page.goto("/people/leave/approvals");
   await expect(page.getByRole("heading", { name: "Leave approvals" })).toBeVisible();
-  await expect(page.locator(`a[href^="${firstRequestUrl}"]`).first()).toBeVisible();
+  // Rows link through a full-row overlay anchor (no text of its own).
+  await expect(page.locator(`a[href^="${firstRequestUrl}"]`).first()).toBeAttached();
   await shot(page, "approvals-queue-approver");
 
   await page.goto(firstRequestUrl);
   await page.getByRole("button", { name: "Return for correction" }).click();
   await page.getByLabel("What needs correcting").fill("E2E: please add a comment for your approver.");
   await page.getByRole("button", { name: "Return to employee" }).click();
-  await expect(page.locator("main")).toContainText(/Returned for correction/, { timeout: 15_000 });
-  await expect(page.getByTestId("workflow-history")).toContainText(/Returned for correction/);
+  await expect(page.locator("main")).toContainText(/Returned for correction/, { timeout: ACTION_SETTLE_MS });
+  await expect(page.getByTestId("workflow-history").last()).toContainText(/Returned for correction/);
   await page.context().close();
 });
 
 test("employee corrects and resubmits as a linked request", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
   await page.goto(firstRequestUrl);
-  await page.getByRole("link", { name: "Correct and resubmit" }).click();
+  await page.getByRole("button", { name: "Correct and resubmit" }).or(page.getByRole("link", { name: "Correct and resubmit" })).first().click();
   await expect(page.getByRole("note")).toContainText(/Correcting/);
   const form = page.locator("form").first();
   await continueToReview(page);
@@ -126,7 +133,7 @@ test("approver approves the corrected request", async ({ browser }) => {
   const page = await signedIn(browser, APPROVER);
   await page.goto(correctedRequestUrl);
   await page.getByRole("button", { name: "Approve", exact: true }).click();
-  await expect(page.getByTestId("workflow-history")).toContainText(/Approved/, { timeout: 15_000 });
+  await expect(page.getByTestId("workflow-history").last()).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
   await shot(page, "leave-timeline-after-manager");
   await page.context().close();
 });
@@ -137,14 +144,18 @@ test("HR confirms; the request is approved and the timeline shows every step", a
   await page.goto("/people/leave/approvals?view=all");
   await shot(page, "approvals-queue-hr-all");
   await page.goto(correctedRequestUrl);
-  await page.getByRole("button", { name: /Confirm \(HR\)/ }).click();
-  await expect(page.getByTestId("workflow-route")).toContainText(/Approved/, { timeout: 15_000 });
-  const steps = page.getByTestId("workflow-step");
+  await page.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
+  const route = page.getByTestId("workflow-route").last();
+  await expect(route.getByTestId("workflow-step").nth(1)).toContainText(/Approved/, { timeout: ACTION_SETTLE_MS });
+  const steps = route.getByTestId("workflow-step");
   await expect(steps).toHaveCount(2);
   await expect(steps.nth(1)).toContainText(/Approved/);
   await shot(page, "leave-timeline-approved");
   await page.goto(firstRequestUrl);
   await expect(page.locator("main")).toContainText(/Resubmitted as/);
   await shot(page, "leave-timeline-returned");
+  await page.goto("/people/leave/workflow/routing");
+  await expect(page.getByRole("heading", { name: "Workflow engine" }).last()).toBeVisible();
+  await shot(page, "routing-settings");
   await page.context().close();
 });

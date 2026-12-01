@@ -491,6 +491,15 @@ export function resolveRoute(
   return { ok: true, steps: resolved };
 }
 
+/** The seat a user currently holds (first match), for escalating delegated steps. */
+export function seatOfUser(userId: string | null, directory: RoutingDirectory): string | null {
+  if (!userId) return null;
+  for (const seat of directory.seatsById.values()) {
+    if (seat.candidates.some((c) => c.userId === userId)) return seat.positionId;
+  }
+  return null;
+}
+
 /**
  * Escalation target for a pending step: the next available authority above
  * the current assignee's seat; else the HR pool.

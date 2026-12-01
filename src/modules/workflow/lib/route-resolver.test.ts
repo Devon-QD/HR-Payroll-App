@@ -363,3 +363,13 @@ describe("resolveEscalationTarget", () => {
     expect(target?.assignee).toBeNull();
   });
 });
+
+describe("seatOfUser", () => {
+  it("finds the seat a user holds, for escalating a delegated step", async () => {
+    const { seatOfUser } = await import("@/src/modules/workflow/lib/route-resolver");
+    const dir = directory();
+    expect(seatOfUser("u-mgr", dir)).toBe("mgr");
+    expect(seatOfUser("u-nobody", dir)).toBeNull();
+    expect(resolveEscalationTarget(seatOfUser("u-sup", dir), dir)?.assignee?.userId).toBe("u-mgr");
+  });
+});

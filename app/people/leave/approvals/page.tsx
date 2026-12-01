@@ -37,14 +37,12 @@ function waiting(hours: number): string {
 }
 
 function reasonLabel(row: ApprovalsQueueRow): string | null {
-  switch (row.reason) {
-    case "delegated":
-      return row.delegatedFromName ? `For ${row.delegatedFromName}` : "Delegated";
-    case "pool":
-      return "HR pool";
-    default:
-      return null;
-  }
+  // Delegated at routing time (step names the delegate) or acting now as a
+  // delegate / alternate for the approver.
+  if (row.delegatedFromName) return `For ${row.delegatedFromName}`;
+  if (row.reason === "delegated") return "Delegated";
+  if (row.reason === "pool") return "HR pool";
+  return null;
 }
 
 export default async function LeaveApprovalsPage({

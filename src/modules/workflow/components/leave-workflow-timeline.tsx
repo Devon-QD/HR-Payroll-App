@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { PageSection } from "@/src/components/layout/page-section";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
+import { formatDisplayDateTime } from "@/src/lib/format";
 import type {
   LeaveTimelineStep,
   LeaveWorkflowTimeline,
@@ -47,13 +48,8 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString("en-TT", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  // Business clock (APP_TIME_ZONE), same as the rest of the leave record.
+  return formatDisplayDateTime(value);
 }
 
 /** Marker tone per step status (semantic tokens only). */

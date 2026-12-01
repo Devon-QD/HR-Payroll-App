@@ -522,9 +522,9 @@ export async function syncLeaveWorkflow(
         } else if (terminal) {
           if (task.status === "WAITING" || task.status === "PENDING") {
             status =
-              request.status === "APPROVED" || request.status === "RECEIVED" || request.status === "REJECTED"
-                ? "SKIPPED"
-                : "CANCELLED";
+              request.status === "CANCELLED" || request.status === "WITHDRAWN"
+                ? "CANCELLED"
+                : "SKIPPED";
           }
         } else if (task.status === "PENDING" && task.sequence !== 1) {
           status = "WAITING";
