@@ -55,4 +55,5 @@
 | Version | Date | Commit | Notes |
 |---|---|---|---|
 | v0.8.1 | 2026-12-01 | `bd2a2a8` | NIS 2026/2027 verified against NIBTT; guard for periods straddling a rate change; Class Z version in payslip snapshots; encrypted nightly backups. No migrations. Signed off by the administrator. **Deployed 2026-12-01 ~16:20 UTC** (stack hr-app). Note: a first redeploy at 15:30 left the database stopped because of a leftover container from the old `turhc-connect` project; database restarted, old container removed, redeployed cleanly. |
-| v0.9.0 (candidate) | 2026-12-01 | `release/v0.9.0` | UI foundations, MFA, no admin bypass, board payroll-only, backups to USB, staging. 3 additive migrations. **Not deployed:** waiting for v0.8.1 and approval. See docs/releases/v0.9.0.md. |
+| v0.9.0 (candidate) | 2026-12-01 | `release/v0.9.0` | UI foundations, MFA, no admin bypass, board payroll-only, backups to USB, staging. 3 additive migrations. **Not deployed:** waiting for v0.8.1 and approval. See docs/releases/v0.9.0.md. Superseded by v0.10.0. |
+| v0.10.0 (candidate) | 2026-12-01 | `release/v0.10.0` | Includes v0.9.0, plus the modern look (visual rounds 1–2, sidebar account card), shared list pages, the role catalogue (approval-gated) and payroll settings instead of fixed values. 5 additive migrations. See docs/releases/v0.10.0.md. |
