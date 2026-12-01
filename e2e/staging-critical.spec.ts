@@ -40,7 +40,7 @@ test.describe("administrator", () => {
   test("pay runs, a run's payments and the ACH preview", async ({ page }) => {
     await signIn(page, ADMIN);
     await page.goto("/payroll/runs");
-    const run = page.locator('a[href^="/payroll/runs/c"]').first();
+    const run = page.locator('a[href^="/payroll/runs/c"]').filter({ visible: true }).first();
     await expect(run).toBeVisible();
     const href = await run.getAttribute("href");
     const runPath = href!.match(/^\/payroll\/runs\/[^/?#]+/)![0];
