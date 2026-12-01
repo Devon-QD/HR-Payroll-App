@@ -1,4 +1,12 @@
 import { cn } from "@/lib/utils";
+import { DensityFrame } from "@/src/components/app/collection/density";
+
+/**
+ * Report result grid. Shares the DataTable look (header row, density,
+ * dividers) while keeping the children API the report screens use; the
+ * column-definition version arrives with the Report template (Phase B L7).
+ * Print views use `report-print-table.tsx` and are unaffected.
+ */
 
 type ReportTableProps = {
   headers: string[];
@@ -8,20 +16,24 @@ type ReportTableProps = {
 
 export function ReportTable({ headers, children, className }: ReportTableProps) {
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    <DensityFrame className={cn("overflow-x-auto", className)}>
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-border/70 text-xs text-muted-foreground">
+        <thead className="text-xs uppercase text-muted-foreground">
+          <tr className="border-b border-border">
             {headers.map((header) => (
-              <th key={header} className="py-2 pr-4 font-medium">
+              <th
+                key={header}
+                scope="col"
+                className="py-3 pr-4 font-medium group-data-[density=compact]/dt:py-1.5"
+              >
                 {header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/50">{children}</tbody>
+        <tbody className="divide-y divide-border">{children}</tbody>
       </table>
-    </div>
+    </DensityFrame>
   );
 }
 
@@ -30,7 +42,11 @@ export function ReportTableRow({
 }: {
   children: React.ReactNode;
 }) {
-  return <tr className="align-top">{children}</tr>;
+  return (
+    <tr className="align-top transition-colors duration-hover hover:bg-muted/20">
+      {children}
+    </tr>
+  );
 }
 
 export function ReportTableCell({
@@ -40,5 +56,14 @@ export function ReportTableCell({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <td className={cn("py-2.5 pr-4", className)}>{children}</td>;
+  return (
+    <td
+      className={cn(
+        "py-2.5 pr-4 group-data-[density=compact]/dt:py-1",
+        className,
+      )}
+    >
+      {children}
+    </td>
+  );
 }

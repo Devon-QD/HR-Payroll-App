@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/src/components/app/collection";
+import { CollectionTemplate } from "@/src/components/app/collection/collection-template";
+import { EmptyState } from "@/src/components/app/states/states";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
+import {
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 import { listVerificationCampaigns } from "@/src/modules/assets/data/get-verifications";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
@@ -15,66 +22,127 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AssetVerificationsPage() {
-  const capabilities = await requireAssetsViewAccess();
+type Campaign = Awaited<ReturnType<typeof listVerificationCampaigns>>[number];
+
+const SORT_ACCESSORS: Record<string, (row: Campaign) => string | number> = {
+  name: (row) => row.name,
+  status: (row) => row.status,
+  observed: (row) => row.observedCount,
+  variance: (row) => row.varianceCount,
+};
+
+export default async function AssetVerificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sort?: string; order?: string }>;
+}) {
+  const [capabilities, params] = await Promise.all([
+    requireAssetsViewAccess(),
+    searchParams,
+  ]);
   const campaigns = await listVerificationCampaigns();
   const canManage = capabilities.can("assets.manage");
 
-  return (
-    <PageShell size="lg">
-      <PageHeader
-        title="Verification campaigns"
-        description="Physical cycle counts — observations are stored; register updates require reconcile."
-        actions={
-          canManage ? (
-            <PageActionsEnd>
-              <Button
-                nativeButton={false}
-                render={<Link href="/assets/verifications/new" />}
-              >
-                New campaign
-              </Button>
-            </PageActionsEnd>
-          ) : null
-        }
-      />
+  const sortField =
+    params.sort && params.sort in SORT_ACCESSORS ? params.sort : undefined;
+  const sortOrder = parseSortOrder(params.order);
+  const rows = sortField
+    ? sortRows(campaigns, SORT_ACCESSORS[sortField], sortOrder)
+    : campaigns;
+  const listUrl: ListUrlState = {
+    basePath: "/assets/verifications",
+    params: { sort: sortField, order: sortField ? sortOrder : undefined },
+  };
 
-      {campaigns.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          No verification campaigns yet.
-          {canManage ? " Create a draft, start a snapshot, then scan tags." : ""}
-        </p>
-      ) : (
-        <ul className="mt-6 divide-y divide-border/70 border-y border-border/70">
-          {campaigns.map((campaign) => (
-            <li key={campaign.id}>
-              <Link
-                href={`/assets/verifications/${campaign.id}`}
-                className="flex flex-wrap items-baseline justify-between gap-2 px-1 py-3 hover:bg-muted/40"
-              >
-                <div>
-                  <p className="font-medium">{campaign.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {labelAssetEnum(campaign.status)}
-                    {campaign.scopeAssetType
-                      ? ` · ${labelAssetEnum(campaign.scopeAssetType)}`
-                      : ""}
-                    {campaign.scopeCategory
-                      ? ` · ${labelAssetEnum(campaign.scopeCategory)}`
-                      : ""}
-                  </p>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {campaign.observedCount}/{campaign.expectedCount} observed
-                  {campaign.varianceCount > 0
-                    ? ` · ${campaign.varianceCount} variance`
-                    : ""}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </PageShell>
+  return (
+    <CollectionTemplate
+      header={
+        <PageHeader
+          title="Verification campaigns"
+          description="Physical cycle counts — observations are stored; register updates require reconcile."
+          actions={
+            canManage ? (
+              <PageActionsEnd>
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/assets/verifications/new" />}
+                >
+                  New campaign
+                </Button>
+              </PageActionsEnd>
+            ) : null
+          }
+        />
+      }
+    >
+      <DataTable
+        caption="Verification campaigns"
+        rows={rows}
+        getRowId={(campaign) => campaign.id}
+        rowHref={(campaign) => `/assets/verifications/${campaign.id}`}
+        rowLabel={(campaign) => `Open ${campaign.name}`}
+        url={listUrl}
+        sort={{ field: sortField, order: sortOrder }}
+        empty={
+          <EmptyState
+            variant="dashed"
+            description={`No verification campaigns yet.${
+              canManage
+                ? " Create a draft, start a snapshot, then scan tags."
+                : ""
+            }`}
+          />
+        }
+        columns={[
+          {
+            id: "name",
+            header: "Campaign",
+            sortKey: "name",
+            cell: (campaign) => <span className="font-medium">{campaign.name}</span>,
+          },
+          {
+            id: "status",
+            header: "Status",
+            sortKey: "status",
+            card: "subtitle",
+            cell: (campaign) => labelAssetEnum(campaign.status),
+          },
+          {
+            id: "scope",
+            header: "Scope",
+            hideBelow: "lg",
+            cell: (campaign) =>
+              [campaign.scopeAssetType, campaign.scopeCategory]
+                .flatMap((value) => (value ? [labelAssetEnum(value)] : []))
+                .join(" · ") || (
+                <span className="text-muted-foreground">All assets</span>
+              ),
+          },
+          {
+            id: "observed",
+            header: "Observed",
+            sortKey: "observed",
+            align: "end",
+            cellClassName: "tabular-nums",
+            cell: (campaign) =>
+              `${campaign.observedCount}/${campaign.expectedCount}`,
+          },
+          {
+            id: "variance",
+            header: "Variance",
+            sortKey: "variance",
+            defaultOrder: "desc",
+            align: "end",
+            cellClassName: "tabular-nums",
+            cell: (campaign) =>
+              campaign.varianceCount > 0 ? (
+                campaign.varianceCount
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              ),
+          },
+        ]}
+      />
+    </CollectionTemplate>
   );
 }

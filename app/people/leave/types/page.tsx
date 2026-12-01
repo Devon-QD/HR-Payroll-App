@@ -9,6 +9,12 @@ import {
   HubMetricGrid,
   HubMetricTile,
 } from "@/src/components/layout/hub-ui";
+import { DataTable } from "@/src/components/app/collection";
+import {
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { getLeaveTypes } from "@/src/modules/hr/data/get-leave-types";
@@ -28,10 +34,35 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LeaveTypesPage() {
-  await requireLeaveManageAccess();
+type LeaveTypeRow = Awaited<ReturnType<typeof getLeaveTypes>>[number];
+
+const SORT_ACCESSORS: Record<string, (row: LeaveTypeRow) => string | number> = {
+  name: (row) => row.name,
+  notice: (row) => row.minimumNoticeDays,
+  balances: (row) => row.employeeBalanceCount,
+};
+
+export default async function LeaveTypesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sort?: string; order?: string }>;
+}) {
+  const [, params] = await Promise.all([
+    requireLeaveManageAccess(),
+    searchParams,
+  ]);
 
   const leaveTypes = await getLeaveTypes();
+  const sortField =
+    params.sort && params.sort in SORT_ACCESSORS ? params.sort : undefined;
+  const sortOrder = parseSortOrder(params.order);
+  const sorted = sortField
+    ? sortRows(leaveTypes, SORT_ACCESSORS[sortField], sortOrder)
+    : leaveTypes;
+  const listUrl: ListUrlState = {
+    basePath: "/people/leave/types",
+    params: { sort: sortField, order: sortField ? sortOrder : undefined },
+  };
 
   return (
     <SettingsSectionChrome
@@ -75,50 +106,44 @@ export default async function LeaveTypesPage() {
           </h2>
         </div>
 
-        {leaveTypes.length === 0 ? (
-          <HubEmptyState message="No leave types have been configured." />
-        ) : (
-          <div className="divide-y divide-border/70">
-            {leaveTypes.map((leaveType) => (
-              <Link
-                key={leaveType.id}
-                href={`/people/leave/types/${leaveType.id}`}
-                className="grid gap-6 py-6 hover:bg-muted/20 lg:grid-cols-[1fr_10rem_10rem_10rem]"
-              >
-                <div>
+        <DataTable
+          caption="Configured leave types"
+          rows={sorted}
+          getRowId={(leaveType) => leaveType.id}
+          rowHref={(leaveType) => `/people/leave/types/${leaveType.id}`}
+          rowLabel={(leaveType) => `Open ${leaveType.name}`}
+          url={listUrl}
+          sort={{ field: sortField, order: sortOrder }}
+          empty={<HubEmptyState message="No leave types have been configured." />}
+          columns={[
+            {
+              id: "name",
+              header: "Leave type",
+              sortKey: "name",
+              cell: (leaveType) => (
+                <>
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium">{leaveType.name}</p>
-
                     <Badge variant="outline">{leaveType.code}</Badge>
-
                     <Badge variant="outline">
                       {categoryLabel(leaveType.category)}
                     </Badge>
-
-                    <Badge
-                      variant={activeStateBadgeVariant(leaveType.isActive)}
-                    >
+                    <Badge variant={activeStateBadgeVariant(leaveType.isActive)}>
                       {leaveType.isActive ? "Active" : "Inactive"}
                     </Badge>
-
                     <Badge variant="secondary">
                       {leaveType.isPaid ? "Paid" : "Unpaid"}
                     </Badge>
                   </div>
-
                   <p className="mt-2 text-sm text-muted-foreground">
                     {leaveType.description ?? "No description provided."}
                   </p>
-
-                  <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
+                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <ShieldCheck className="size-4" />
-                      {leaveType.entitlementRuleCount}
-                      {" "}
-                      entitlement rule
+                      {leaveType.entitlementRuleCount} entitlement rule
                       {leaveType.entitlementRuleCount === 1 ? "" : "s"}
                     </span>
-
                     <span className="flex items-center gap-1.5">
                       <FileCheck2 className="size-4" />
                       {leaveType.requiresDocument
@@ -130,39 +155,38 @@ export default async function LeaveTypesPage() {
                         : "No document required"}
                     </span>
                   </div>
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">Notice</p>
-                  <p className="mt-1 text-sm font-medium">
-                    {leaveType.minimumNoticeDays} day
-                    {leaveType.minimumNoticeDays === 1 ? "" : "s"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">Carry forward</p>
-                  <p className="mt-1 text-sm font-medium">
-                    {leaveType.carryForwardAllowed
-                      ? leaveType.carryForwardLimit
-                        ? `Up to ${leaveType.carryForwardLimit}`
-                        : "Allowed"
-                      : "Not allowed"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    Employee balances
-                  </p>
-                  <p className="mt-1 text-sm font-medium">
-                    {leaveType.employeeBalanceCount}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+                </>
+              ),
+            },
+            {
+              id: "notice",
+              header: "Notice",
+              sortKey: "notice",
+              nowrap: true,
+              cell: (leaveType) =>
+                `${leaveType.minimumNoticeDays} day${leaveType.minimumNoticeDays === 1 ? "" : "s"}`,
+            },
+            {
+              id: "carry",
+              header: "Carry forward",
+              cell: (leaveType) =>
+                leaveType.carryForwardAllowed
+                  ? leaveType.carryForwardLimit
+                    ? `Up to ${leaveType.carryForwardLimit}`
+                    : "Allowed"
+                  : "Not allowed",
+            },
+            {
+              id: "balances",
+              header: "Employee balances",
+              sortKey: "balances",
+              defaultOrder: "desc",
+              align: "end",
+              cellClassName: "tabular-nums",
+              cell: (leaveType) => leaveType.employeeBalanceCount,
+            },
+          ]}
+        />
       </section>
     </SettingsSectionChrome>
   );

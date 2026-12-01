@@ -16,6 +16,8 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   tab?: string;
   filter?: string;
+  sort?: string;
+  order?: string;
 }>;
 
 function parseTab(value: string | undefined): AccessDirectoryTab {
@@ -45,6 +47,7 @@ export default async function AccessPage({
       roles={data.roles}
       tab={tab}
       userFilter={userFilter}
+      sort={{ field: params.sort, order: params.order }}
     />
   );
 }

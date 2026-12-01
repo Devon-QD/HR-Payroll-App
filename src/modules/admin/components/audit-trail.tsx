@@ -1,12 +1,6 @@
-import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FileClock,
-  ShieldCheck,
-} from "lucide-react";
+import { FileClock, ShieldCheck } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/src/components/app/collection/pagination";
 import {
   ListSearchFilters,
   type ActiveFilterChip,
@@ -23,7 +17,6 @@ import {
   formatAuditEntityType,
   formatAuditModule,
 } from "@/src/lib/audit-display";
-import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import { ReportExportLinks, ReportPrintLink } from "@/src/modules/reports/components/report-layout";
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import { AuditEventsTable } from "./audit-events-table";
@@ -235,57 +228,16 @@ export function AuditTrail({ data, currentFilters }: AuditTrailProps) {
         )}
       </section>
 
-      <footer className="flex items-center justify-between border-t border-border pt-5">
-        <p className="text-xs text-muted-foreground">
-          Showing page {data.page} of {data.totalPages}
-        </p>
-
-        <div className="flex gap-2">
-          <Button
-            nativeButton={false}
-            variant="outline"
-            disabled={data.page <= 1}
-            render={
-              data.page > 1 ? (
-                <Link
-                  href={buildListFilterUrl(
-                    "/administration/audit",
-                    filterValues,
-                    { page: data.page - 1 },
-                  )}
-                />
-              ) : (
-                <span />
-              )
-            }
-          >
-            <ChevronLeft />
-            Previous
-          </Button>
-
-          <Button
-            nativeButton={false}
-            variant="outline"
-            disabled={data.page >= data.totalPages}
-            render={
-              data.page < data.totalPages ? (
-                <Link
-                  href={buildListFilterUrl(
-                    "/administration/audit",
-                    filterValues,
-                    { page: data.page + 1 },
-                  )}
-                />
-              ) : (
-                <span />
-              )
-            }
-          >
-            Next
-            <ChevronRight />
-          </Button>
-        </div>
-      </footer>
+      <Pagination
+        url={{
+          basePath: "/administration/audit",
+          params: { ...filterValues, page: String(data.page) },
+        }}
+        page={data.page}
+        totalPages={data.totalPages}
+        total={data.total}
+        itemLabel="event"
+      />
     </SettingsSectionChrome>
   );
 }

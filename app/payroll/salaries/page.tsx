@@ -13,6 +13,8 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   query?: string;
   payeeGroup?: string;
+  sort?: string;
+  order?: string;
 }>;
 
 export default async function PayrollSalariesPage({
@@ -34,6 +36,7 @@ export default async function PayrollSalariesPage({
       data={data}
       filters={filters}
       canManage={capabilities.canAny("payroll.setup", "payroll.manage")}
+      sort={{ field: params.sort, order: params.order }}
     />
   );
 }

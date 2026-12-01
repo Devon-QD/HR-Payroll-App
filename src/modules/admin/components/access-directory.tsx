@@ -7,12 +7,15 @@ import { cn } from "@/lib/utils";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
-  DirectoryDesktopOnly,
-  DirectoryListCard,
-  DirectoryMobileList,
   HubAttentionStrip,
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
+import { DataTable } from "@/src/components/app/collection";
+import {
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 import {
   activeStateBadgeVariant,
   recordStatusBadgeVariant,
@@ -31,6 +34,8 @@ type AccessDirectoryProps = {
   roles: AccessRoleListItem[];
   tab: AccessDirectoryTab;
   userFilter: AccessUserFilter | null;
+  /** Column sort from the URL (rows are sorted in memory). */
+  sort?: { field?: string; order?: string };
 };
 
 function accessHref(params: {
@@ -123,11 +128,28 @@ function UserStatusBadge({ user }: { user: AccessUserListItem }) {
   );
 }
 
+const USER_SORT: Record<string, (user: AccessUserListItem) => string | null> = {
+  name: (user) => `${user.firstName} ${user.lastName}`,
+  email: (user) => user.email,
+  status: (user) => user.status,
+  lastLogin: (user) =>
+    user.lastLoginAt ? new Date(user.lastLoginAt).toISOString() : null,
+};
+
+const ROLE_SORT: Record<string, (role: AccessRoleListItem) => string | number> = {
+  name: (role) => role.name,
+  type: (role) => (role.isSystem ? "System" : "Custom"),
+  permissions: (role) => role.permissionCount,
+  users: (role) => role.userCount,
+  status: (role) => (role.isActive ? "Active" : "Inactive"),
+};
+
 export function AccessDirectory({
   users,
   roles,
   tab,
   userFilter,
+  sort,
 }: AccessDirectoryProps) {
   const usersWithoutRoles = users.filter((user) => user.roleCount === 0);
   const inactiveUsers = users.filter((user) => !isUserActive(user));
@@ -173,6 +195,27 @@ export function AccessDirectory({
   }>;
 
   const showUsers = tab === "users";
+  const sortOrder = parseSortOrder(sort?.order);
+  const userSortField =
+    showUsers && sort?.field && sort.field in USER_SORT ? sort.field : undefined;
+  const roleSortField =
+    !showUsers && sort?.field && sort.field in ROLE_SORT ? sort.field : undefined;
+  const sortedUsers = userSortField
+    ? sortRows(filteredUsers, USER_SORT[userSortField], sortOrder)
+    : filteredUsers;
+  const sortedRoles = roleSortField
+    ? sortRows(roles, ROLE_SORT[roleSortField], sortOrder)
+    : roles;
+  const activeSort = userSortField ?? roleSortField;
+  const listUrl: ListUrlState = {
+    basePath: "/administration/access",
+    params: {
+      tab: tab === "users" ? undefined : tab,
+      filter: showUsers ? (userFilter ?? undefined) : undefined,
+      sort: activeSort,
+      order: activeSort ? sortOrder : undefined,
+    },
+  };
 
   return (
     <SettingsSectionChrome
@@ -295,102 +338,67 @@ export function AccessDirectory({
             </div>
           </div>
 
-          {filteredUsers.length === 0 ? (
-            <HubEmptyState
-              message={
-                userFilter
-                  ? "No accounts match this filter."
-                  : "No user accounts configured."
-              }
-            />
-          ) : (
-            <>
-              <DirectoryMobileList>
-                {filteredUsers.map((user) => {
-                  const href = `/administration/access/users/${user.id}`;
-                  const roleLabel =
-                    user.roles.length === 0
-                      ? "No roles"
-                      : user.roles
-                          .slice(0, 2)
-                          .map((role) => role.name)
-                          .join(", ") +
-                        (user.roles.length > 2
-                          ? ` +${user.roles.length - 2}`
-                          : "");
-
-                  return (
-                    <DirectoryListCard
-                      key={user.id}
-                      href={href}
-                      title={`${user.firstName} ${user.lastName}`}
-                      subtitle={user.email}
-                      meta={[
-                        roleLabel,
-                        user.lastLoginAt
-                          ? `Last login ${formatDisplayDateTime(user.lastLoginAt)}`
-                          : "Never logged in",
-                      ].join(" · ")}
-                      badges={<UserStatusBadge user={user} />}
-                    />
-                  );
-                })}
-              </DirectoryMobileList>
-
-              <DirectoryDesktopOnly>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-sm">
-                    <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-3 font-medium">User</th>
-                        <th className="px-3 py-3 font-medium">Email</th>
-                        <th className="px-3 py-3 font-medium">Roles</th>
-                        <th className="px-3 py-3 font-medium">Status</th>
-                        <th className="px-3 py-3 font-medium">Last login</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {filteredUsers.map((user) => {
-                        const href = `/administration/access/users/${user.id}`;
-
-                        return (
-                          <tr key={user.id} className="hover:bg-muted/30">
-                            <td className="px-3 py-3">
-                              <Link
-                                href={href}
-                                className="font-medium text-primary hover:underline"
-                              >
-                                {user.firstName} {user.lastName}
-                              </Link>
-                            </td>
-                            <td className="px-3 py-3">
-                              <Link
-                                href={href}
-                                className="hover:underline"
-                              >
-                                {user.email}
-                              </Link>
-                            </td>
-                            <td className="px-3 py-3">
-                              <UserRoleBadges user={user} />
-                            </td>
-                            <td className="px-3 py-3">
-                              <UserStatusBadge user={user} />
-                            </td>
-                            <td className="px-3 py-3 text-xs text-muted-foreground">
-                              {user.lastLoginAt
-                                ? formatDisplayDateTime(user.lastLoginAt)
-                                : "Never"}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </DirectoryDesktopOnly>
-            </>
-          )}
+          <DataTable
+            caption="Users"
+            rows={sortedUsers}
+            getRowId={(user) => user.id}
+            rowHref={(user) => `/administration/access/users/${user.id}`}
+            rowLabel={(user) => `Open ${user.firstName} ${user.lastName}`}
+            url={listUrl}
+            sort={{ field: userSortField, order: sortOrder }}
+            minWidthClassName="md:min-w-[720px]"
+            empty={
+              <HubEmptyState
+                message={
+                  userFilter
+                    ? "No accounts match this filter."
+                    : "No user accounts configured."
+                }
+              />
+            }
+            columns={[
+              {
+                id: "user",
+                header: "User",
+                sortKey: "name",
+                cell: (user) => (
+                  <span className="font-medium text-primary">
+                    {user.firstName} {user.lastName}
+                  </span>
+                ),
+              },
+              {
+                id: "email",
+                header: "Email",
+                sortKey: "email",
+                card: "subtitle",
+                cell: (user) => user.email,
+              },
+              {
+                id: "roles",
+                header: "Roles",
+                cell: (user) => <UserRoleBadges user={user} />,
+              },
+              {
+                id: "status",
+                header: "Status",
+                sortKey: "status",
+                card: "badges",
+                cell: (user) => <UserStatusBadge user={user} />,
+              },
+              {
+                id: "lastLogin",
+                header: "Last login",
+                sortKey: "lastLogin",
+                defaultOrder: "desc",
+                cellClassName: "text-xs text-muted-foreground",
+                cell: (user) =>
+                  user.lastLoginAt
+                    ? formatDisplayDateTime(user.lastLoginAt)
+                    : "Never",
+              },
+            ]}
+          />
         </section>
       ) : (
         <section aria-labelledby="roles-heading">
@@ -409,90 +417,70 @@ export function AccessDirectory({
             </div>
           </div>
 
-          {roles.length === 0 ? (
-            <HubEmptyState message="No roles configured." />
-          ) : (
-            <>
-              <DirectoryMobileList>
-                {roles.map((role) => {
-                  const href = `/administration/access/roles/${role.id}`;
-
-                  return (
-                    <DirectoryListCard
-                      key={role.id}
-                      href={href}
-                      title={role.name}
-                      subtitle={role.code}
-                      meta={`${role.permissionCount} permission${role.permissionCount === 1 ? "" : "s"} · ${role.userCount} user${role.userCount === 1 ? "" : "s"}`}
-                      badges={
-                        <span className="inline-flex flex-wrap items-center gap-1">
-                          <Badge variant="outline">
-                            {role.isSystem ? "System" : "Custom"}
-                          </Badge>
-                          <Badge
-                            variant={activeStateBadgeVariant(role.isActive)}
-                          >
-                            {role.isActive ? "Active" : "Inactive"}
-                          </Badge>
-                        </span>
-                      }
-                    />
-                  );
-                })}
-              </DirectoryMobileList>
-
-              <DirectoryDesktopOnly>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-sm">
-                    <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-3 font-medium">Role</th>
-                        <th className="px-3 py-3 font-medium">Type</th>
-                        <th className="px-3 py-3 font-medium">Permissions</th>
-                        <th className="px-3 py-3 font-medium">Users</th>
-                        <th className="px-3 py-3 font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {roles.map((role) => (
-                        <tr key={role.id} className="hover:bg-muted/30">
-                          <td className="px-3 py-3">
-                            <Link
-                              href={`/administration/access/roles/${role.id}`}
-                              className="font-medium text-primary hover:underline"
-                            >
-                              {role.name}
-                            </Link>
-                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                              {role.code}
-                            </p>
-                          </td>
-                          <td className="px-3 py-3">
-                            <Badge variant="outline">
-                              {role.isSystem ? "System" : "Custom"}
-                            </Badge>
-                          </td>
-                          <td className="px-3 py-3 tabular-nums">
-                            {role.permissionCount}
-                          </td>
-                          <td className="px-3 py-3 tabular-nums">
-                            {role.userCount}
-                          </td>
-                          <td className="px-3 py-3">
-                            <Badge
-                              variant={activeStateBadgeVariant(role.isActive)}
-                            >
-                              {role.isActive ? "Active" : "Inactive"}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </DirectoryDesktopOnly>
-            </>
-          )}
+          <DataTable
+            caption="Roles"
+            rows={sortedRoles}
+            getRowId={(role) => role.id}
+            rowHref={(role) => `/administration/access/roles/${role.id}`}
+            rowLabel={(role) => `Open role ${role.name}`}
+            url={listUrl}
+            sort={{ field: roleSortField, order: sortOrder }}
+            minWidthClassName="md:min-w-[720px]"
+            empty={<HubEmptyState message="No roles configured." />}
+            columns={[
+              {
+                id: "role",
+                header: "Role",
+                sortKey: "name",
+                cell: (role) => (
+                  <>
+                    <span className="font-medium text-primary">{role.name}</span>
+                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                      {role.code}
+                    </p>
+                  </>
+                ),
+              },
+              {
+                id: "type",
+                header: "Type",
+                sortKey: "type",
+                card: "badges",
+                cell: (role) => (
+                  <Badge variant="outline">
+                    {role.isSystem ? "System" : "Custom"}
+                  </Badge>
+                ),
+              },
+              {
+                id: "permissions",
+                header: "Permissions",
+                sortKey: "permissions",
+                defaultOrder: "desc",
+                cellClassName: "tabular-nums",
+                cell: (role) => role.permissionCount,
+              },
+              {
+                id: "users",
+                header: "Users",
+                sortKey: "users",
+                defaultOrder: "desc",
+                cellClassName: "tabular-nums",
+                cell: (role) => role.userCount,
+              },
+              {
+                id: "status",
+                header: "Status",
+                sortKey: "status",
+                card: "badges",
+                cell: (role) => (
+                  <Badge variant={activeStateBadgeVariant(role.isActive)}>
+                    {role.isActive ? "Active" : "Inactive"}
+                  </Badge>
+                ),
+              },
+            ]}
+          />
         </section>
       )}
     </SettingsSectionChrome>

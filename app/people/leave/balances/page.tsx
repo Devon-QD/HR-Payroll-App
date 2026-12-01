@@ -1,3 +1,4 @@
+import { DataTable } from "@/src/components/app/collection";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -290,36 +291,55 @@ function EmployeeMatchList({
         </span>
       </div>
 
-      <div className="divide-y divide-border/70">
-        {matches.map((employee) => (
-          <Link
-            key={employee.id}
-            href={buildLeaveBalancesUrl({
-              employeeId: employee.id,
-              focus: focusForfeiture ? "forfeiture" : null,
-            })}
-            className="flex flex-col gap-2 px-3 py-4 hover:bg-muted/20 focus-visible:bg-muted/20 focus-visible:outline-none sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div>
-              <p className="font-medium">{employee.name}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {employee.employeeNumber}
-                {employee.workEmail ? ` · ${employee.workEmail}` : ""}
-                {employee.departmentName
-                  ? ` · ${employee.departmentName}`
-                  : ""}
-              </p>
-              {employee.leaveSummary ? (
-                <div className="mt-2">
-                  <LeaveSummaryChips summary={employee.leaveSummary} />
-                </div>
-              ) : null}
-            </div>
-
-            <p className="text-sm font-medium text-primary">Open breakdown</p>
-          </Link>
-        ))}
-      </div>
+      <DataTable
+        caption="Matching employees"
+        rows={matches}
+        getRowId={(employee) => employee.id}
+        rowHref={(employee) =>
+          buildLeaveBalancesUrl({
+            employeeId: employee.id,
+            focus: focusForfeiture ? "forfeiture" : null,
+          })
+        }
+        rowLabel={(employee) => `Open leave breakdown for ${employee.name}`}
+        carryFrom={false}
+        columns={[
+          {
+            id: "employee",
+            header: "Employee",
+            cell: (employee) => (
+              <>
+                <p className="font-medium">{employee.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {employee.employeeNumber}
+                  {employee.workEmail ? ` · ${employee.workEmail}` : ""}
+                  {employee.departmentName
+                    ? ` · ${employee.departmentName}`
+                    : ""}
+                </p>
+                {employee.leaveSummary ? (
+                  <div className="mt-2">
+                    <LeaveSummaryChips summary={employee.leaveSummary} />
+                  </div>
+                ) : null}
+              </>
+            ),
+          },
+          {
+            id: "open",
+            header: <span className="sr-only">Open</span>,
+            label: "Open",
+            align: "end",
+            card: "hidden",
+            nowrap: true,
+            cell: () => (
+              <span className="text-sm font-medium text-primary">
+                Open breakdown
+              </span>
+            ),
+          },
+        ]}
+      />
 
       {matches.length >= LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT ? (
         <p className="mt-3 text-xs text-muted-foreground">
@@ -357,6 +377,12 @@ function LeaveBalancesDetail({
     entitlementEditor,
     yearUsage,
   );
+  const isForfeitureHighlight = (
+    balance: (typeof displayBalances)[number],
+  ): boolean =>
+    focusForfeiture &&
+    balance.leaveTypeCode === "VAC" &&
+    Number(balance.displayAvailable) > 0;
   const totalAvailable = displayBalances.reduce(
     (total, balance) => total + Number(balance.displayAvailable),
     0,
@@ -525,125 +551,119 @@ function LeaveBalancesDetail({
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="px-3 py-3 font-medium">Contract period</th>
-                  <th className="px-3 py-3 font-medium">Leave type</th>
-                  <th className="px-3 py-3 text-right font-medium">
-                    Year entitlement
-                  </th>
-                  <th className="px-3 py-3 text-right font-medium">Approved</th>
-                  <th className="px-3 py-3 text-right font-medium">Taken</th>
-                  <th className="px-3 py-3 text-right font-medium">
-                    Available this year
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {displayBalances.map((balance) => {
-                  const isCurrentCycle = balance.isCurrentCycle;
-                  const isVacation = balance.leaveTypeCode === "VAC";
-                  const highlightForfeiture =
-                    focusForfeiture &&
-                    isVacation &&
-                    Number(balance.displayAvailable) > 0;
-
-                  return (
-                    <tr
-                      key={balance.id}
-                      className={cn(
-                        "border-b border-border last:border-b-0",
-                        isCurrentCycle && "bg-success/8",
-                        highlightForfeiture && "bg-warning/10",
-                      )}
-                    >
-                      <td className="px-3 py-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p
-                            className={cn(
-                              "font-medium",
-                              isCurrentCycle && "text-success",
-                            )}
-                          >
-                            {formatDate(balance.cycleStart)}
-                            {" — "}
-                            {formatDate(balance.cycleEnd)}
-                          </p>
-
-                          <Badge variant={activeStateBadgeVariant(true)}>
-                            Current contract
-                          </Badge>
-
-                          {balance.yearScoped && balance.yearIndex != null ? (
-                            <Badge
-                              variant="outline"
-                              className="border-success/30 text-success"
-                            >
-                              Year {balance.yearIndex}
-                            </Badge>
-                          ) : isCurrentCycle ? (
-                            <Badge
-                              variant="outline"
-                              className="border-success/30 text-success"
-                            >
-                              Current period
-                            </Badge>
-                          ) : null}
-                        </div>
-
-                        {balance.contractNumber ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {balance.contractNumber}
-                          </p>
-                        ) : null}
-                        {balance.rolledOverFromPriorYears ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            +{formatQuantity(balance.rolledOverFromPriorYears)}{" "}
-                            rolled over
-                          </p>
-                        ) : null}
-                      </td>
-
-                      <td className="px-3 py-4">
-                        <div className="flex items-center gap-2">
-                          <span>{balance.leaveTypeName}</span>
-
-                          <Badge variant="outline">
-                            {balance.leaveTypeCode}
-                          </Badge>
-                        </div>
-                      </td>
-
-                      <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.displayEntitlement)}
-                      </td>
-
-                      <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.displayReserved)}
-                      </td>
-
-                      <td className="px-3 py-4 text-right tabular-nums">
-                        {formatQuantity(balance.displayTaken)}
-                      </td>
-
-                      <td
+          <DataTable
+            caption="Current contract year leave balances"
+            rows={displayBalances}
+            getRowId={(balance) => balance.id}
+            stickyHeader={false}
+            minWidthClassName="md:min-w-[960px]"
+            rowClassName={(balance) =>
+              cn(
+                balance.isCurrentCycle && "bg-success/8",
+                isForfeitureHighlight(balance) && "bg-warning/10",
+              )
+            }
+            columns={[
+              {
+                id: "period",
+                header: "Contract period",
+                cell: (balance) => (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p
                         className={cn(
-                          "px-3 py-4 text-right font-semibold tabular-nums",
-                          isCurrentCycle && "text-success",
-                          highlightForfeiture && "text-warning-foreground",
+                          "font-medium",
+                          balance.isCurrentCycle && "text-success",
                         )}
                       >
-                        {formatQuantity(balance.displayAvailable)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        {formatDate(balance.cycleStart)}
+                        {" — "}
+                        {formatDate(balance.cycleEnd)}
+                      </p>
+                      <Badge variant={activeStateBadgeVariant(true)}>
+                        Current contract
+                      </Badge>
+                      {balance.yearScoped && balance.yearIndex != null ? (
+                        <Badge
+                          variant="outline"
+                          className="border-success/30 text-success"
+                        >
+                          Year {balance.yearIndex}
+                        </Badge>
+                      ) : balance.isCurrentCycle ? (
+                        <Badge
+                          variant="outline"
+                          className="border-success/30 text-success"
+                        >
+                          Current period
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {balance.contractNumber ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {balance.contractNumber}
+                      </p>
+                    ) : null}
+                    {balance.rolledOverFromPriorYears ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        +{formatQuantity(balance.rolledOverFromPriorYears)}{" "}
+                        rolled over
+                      </p>
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                id: "type",
+                header: "Leave type",
+                card: "subtitle",
+                cell: (balance) => (
+                  <div className="flex items-center gap-2">
+                    <span>{balance.leaveTypeName}</span>
+                    <Badge variant="outline">{balance.leaveTypeCode}</Badge>
+                  </div>
+                ),
+              },
+              {
+                id: "entitlement",
+                header: "Year entitlement",
+                align: "end",
+                cellClassName: "tabular-nums",
+                cell: (balance) => formatQuantity(balance.displayEntitlement),
+              },
+              {
+                id: "approved",
+                header: "Approved",
+                align: "end",
+                cellClassName: "tabular-nums",
+                cell: (balance) => formatQuantity(balance.displayReserved),
+              },
+              {
+                id: "taken",
+                header: "Taken",
+                align: "end",
+                cellClassName: "tabular-nums",
+                cell: (balance) => formatQuantity(balance.displayTaken),
+              },
+              {
+                id: "available",
+                header: "Available this year",
+                align: "end",
+                cellClassName: "font-semibold tabular-nums",
+                cell: (balance) => (
+                  <span
+                    className={cn(
+                      balance.isCurrentCycle && "text-success",
+                      isForfeitureHighlight(balance) &&
+                        "text-warning-foreground",
+                    )}
+                  >
+                    {formatQuantity(balance.displayAvailable)}
+                  </span>
+                ),
+              },
+            ]}
+          />
         )}
       </section>
 

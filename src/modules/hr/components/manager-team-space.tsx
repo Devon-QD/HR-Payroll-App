@@ -9,6 +9,7 @@ import {
   OverflowMenu,
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
+import { DataTable } from "@/src/components/app/collection";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
 import type { ManagerTeamSpaceData } from "@/src/modules/hr/data/get-manager-team-space";
@@ -186,93 +187,87 @@ export function ManagerTeamSpace({
           </SectionHeading>
           <Badge variant="outline">{reports.length}</Badge>
         </div>
-        {reports.length === 0 ? (
-          <HubEmptyState message="No direct reports found." />
-        ) : (
-          <div className="divide-y divide-border/70">
-            {reports.map((report) => {
-              const rowItems: OverflowMenuItem[] = [];
-              if (report.profileHref) {
-                rowItems.push({
-                  key: "profile",
-                  label: "Open profile",
-                  href: report.profileHref,
-                });
-              }
-              rowItems.push({
-                key: "documents",
-                label: "Team documents",
-                href: report.documentsHref,
-              });
-              if (canApproveLeave && report.pendingLeaveCount > 0) {
-                rowItems.push({
-                  key: "leave",
-                  label: "Leave queue",
-                  href: "/people/leave",
-                });
-              }
-
-              return (
-                <article
-                  key={report.employeeId}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    {report.profileHref ? (
-                      <Link
-                        href={report.profileHref}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {report.displayName}
-                      </Link>
-                    ) : (
-                      <Link
-                        href={report.documentsHref}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {report.displayName}
-                      </Link>
-                    )}
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {[
-                        report.employeeNumber,
-                        report.positionTitle,
-                        report.departmentName,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">
-                      {label(report.employmentStatus)}
+        <DataTable
+          caption="Direct reports"
+          rows={reports}
+          getRowId={(report) => report.employeeId}
+          rowHref={(report) => report.profileHref ?? report.documentsHref}
+          rowLabel={(report) => `Open ${report.displayName}`}
+          url={{ basePath: "/me/team", params: {} }}
+          empty={<HubEmptyState message="No direct reports found." />}
+          rowActions={(report) => [
+            ...(report.profileHref
+              ? [{ key: "profile", label: "Open profile", href: report.profileHref }]
+              : []),
+            {
+              key: "documents",
+              label: "Team documents",
+              href: report.documentsHref,
+            },
+            ...(canApproveLeave && report.pendingLeaveCount > 0
+              ? [{ key: "leave", label: "Leave queue", href: "/people/leave" }]
+              : []),
+          ]}
+          columns={[
+            {
+              id: "name",
+              header: "Name",
+              cell: (report) => (
+                <>
+                  <span className="font-medium">{report.displayName}</span>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {[
+                      report.employeeNumber,
+                      report.positionTitle,
+                      report.departmentName,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </>
+              ),
+            },
+            {
+              id: "status",
+              header: "Status",
+              card: "badges",
+              cell: (report) => (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline">{label(report.employmentStatus)}</Badge>
+                  {report.probationLabel &&
+                  (report.probationPhase === "active" ||
+                    report.probationPhase === "upcoming") ? (
+                    <Badge variant="warning">{report.probationLabel}</Badge>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
+              id: "activity",
+              header: "Open items",
+              card: "badges",
+              cell: (report) => (
+                <div className="flex flex-wrap items-center gap-2">
+                  {report.pendingLeaveCount > 0 ? (
+                    <Badge variant="warning">
+                      {report.pendingLeaveCount} leave
                     </Badge>
-                    {report.probationLabel &&
-                    (report.probationPhase === "active" ||
-                      report.probationPhase === "upcoming") ? (
-                      <Badge variant="warning">{report.probationLabel}</Badge>
-                    ) : null}
-                    {report.pendingLeaveCount > 0 ? (
-                      <Badge variant="warning">
-                        {report.pendingLeaveCount} leave
-                      </Badge>
-                    ) : null}
-                    {report.managerVisibleLetterCount > 0 ? (
-                      <Badge variant="secondary">
-                        {report.managerVisibleLetterCount} letter
-                        {report.managerVisibleLetterCount === 1 ? "" : "s"}
-                      </Badge>
-                    ) : null}
-                    <OverflowMenu
-                      label={`Actions for ${report.displayName}`}
-                      items={rowItems}
-                    />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                  ) : null}
+                  {report.managerVisibleLetterCount > 0 ? (
+                    <Badge variant="secondary">
+                      {report.managerVisibleLetterCount} letter
+                      {report.managerVisibleLetterCount === 1 ? "" : "s"}
+                    </Badge>
+                  ) : null}
+                  {report.pendingLeaveCount === 0 &&
+                  report.managerVisibleLetterCount === 0 ? (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  ) : null}
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
     </div>
   );

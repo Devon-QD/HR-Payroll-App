@@ -4,33 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Search, Users, X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DirectoryDesktopOnly,
-  DirectoryListCard,
-  DirectoryMobileList,
-  HubEmptyState,
-} from "@/src/components/layout/hub-ui";
-import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
-import { formatDisplayDate } from "@/src/lib/format";
+import { DataTable } from "@/src/components/app/collection";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import type { EmployeeDirectoryItem } from "@/src/modules/hr/data/get-employees";
 import { directoryHighlightTokens } from "@/src/modules/hr/lib/directory-search-highlight";
 import { DIRECTORY_SEARCH_MIN_LENGTH } from "@/src/modules/hr/lib/workforce-category";
-import {
-  HighlightedCategoryBadge,
-  HighlightedQueryText,
-} from "./highlighted-query-text";
-import { EmployeeDirectoryRow } from "./employee-directory-row";
+import { directoryColumns } from "./employee-directory-columns";
 
 const SEARCH_DEBOUNCE_MS = 200;
-
-function label(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 function displayNameFor(employee: EmployeeDirectoryItem): string {
   return [employee.preferredName ?? employee.firstName, employee.lastName].join(
@@ -197,177 +179,15 @@ export function EmployeeDirectoryLiveSearch({
 
           {employees.length > 0 ? (
             <>
-              <DirectoryMobileList>
-                {employees.map((employee) => {
-                  const displayName = displayNameFor(employee);
-                  const href = `/people/employees/${employee.id}`;
-                  const numberLabel =
-                    employee.workforceCategory === "BOARD"
-                      ? null
-                      : employee.employeeNumber;
-                  const departmentLabel =
-                    employee.department?.name ?? "Unassigned";
-
-                  return (
-                    <DirectoryListCard
-                      key={employee.id}
-                      href={href}
-                      title={
-                        <HighlightedQueryText
-                          text={displayName}
-                          tokens={highlightTokens}
-                        />
-                      }
-                      subtitle={
-                        <>
-                          <HighlightedQueryText
-                            text={departmentLabel}
-                            tokens={highlightTokens}
-                          />
-                          {numberLabel ? (
-                            <>
-                              {" · "}
-                              <HighlightedQueryText
-                                text={numberLabel}
-                                tokens={highlightTokens}
-                              />
-                            </>
-                          ) : null}
-                        </>
-                      }
-                      meta={
-                        employee.workEmail ? (
-                          <HighlightedQueryText
-                            text={employee.workEmail}
-                            tokens={highlightTokens}
-                          />
-                        ) : undefined
-                      }
-                      badges={
-                        <>
-                          <HighlightedCategoryBadge
-                            category={employee.workforceCategory}
-                            tokens={highlightTokens}
-                          />
-                          <Badge
-                            variant={employmentStatusBadgeVariant(
-                              employee.employmentStatus,
-                            )}
-                          >
-                            {label(employee.employmentStatus)}
-                          </Badge>
-                        </>
-                      }
-                    />
-                  );
-                })}
-              </DirectoryMobileList>
-
-              <DirectoryDesktopOnly>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm xl:min-w-[900px]">
-                    <thead className="border-b border-border text-xs uppercase text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-3 font-medium">Name</th>
-                        <th className="hidden px-3 py-3 font-medium sm:table-cell">
-                          Number
-                        </th>
-                        <th className="px-3 py-3 font-medium">Department</th>
-                        <th className="hidden px-3 py-3 font-medium xl:table-cell">
-                          Position
-                        </th>
-                        <th className="hidden px-3 py-3 font-medium lg:table-cell">
-                          Type
-                        </th>
-                        <th className="px-3 py-3 font-medium">Status</th>
-                        <th className="hidden px-3 py-3 font-medium lg:table-cell">
-                          Hire date
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {employees.map((employee) => {
-                        const displayName = displayNameFor(employee);
-                        const href = `/people/employees/${employee.id}`;
-
-                        return (
-                          <EmployeeDirectoryRow
-                            key={employee.id}
-                            href={href}
-                            label={`View ${displayName}`}
-                          >
-                            <td className="px-3 py-4">
-                              <span className="font-medium group-hover:underline">
-                                <HighlightedQueryText
-                                  text={displayName}
-                                  tokens={highlightTokens}
-                                />
-                              </span>
-                              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                <HighlightedCategoryBadge
-                                  category={employee.workforceCategory}
-                                  tokens={highlightTokens}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                  {employee.workEmail ? (
-                                    <HighlightedQueryText
-                                      text={employee.workEmail}
-                                      tokens={highlightTokens}
-                                    />
-                                  ) : (
-                                    "No work email"
-                                  )}
-                                </p>
-                              </div>
-                            </td>
-                            <td className="hidden px-3 py-4 font-mono text-xs sm:table-cell">
-                              {employee.workforceCategory === "BOARD" ? (
-                                "—"
-                              ) : (
-                                <HighlightedQueryText
-                                  text={employee.employeeNumber}
-                                  tokens={highlightTokens}
-                                />
-                              )}
-                            </td>
-                            <td className="px-3 py-4">
-                              <HighlightedQueryText
-                                text={
-                                  employee.department?.name ?? "Unassigned"
-                                }
-                                tokens={highlightTokens}
-                              />
-                            </td>
-                            <td className="hidden px-3 py-4 xl:table-cell">
-                              <HighlightedQueryText
-                                text={
-                                  employee.position?.title ?? "Unassigned"
-                                }
-                                tokens={highlightTokens}
-                              />
-                            </td>
-                            <td className="hidden px-3 py-4 lg:table-cell">
-                              {label(employee.employmentType)}
-                            </td>
-                            <td className="px-3 py-4">
-                              <Badge
-                                variant={employmentStatusBadgeVariant(
-                                  employee.employmentStatus,
-                                )}
-                              >
-                                {label(employee.employmentStatus)}
-                              </Badge>
-                            </td>
-                            <td className="hidden px-3 py-4 lg:table-cell">
-                              {formatDisplayDate(employee.hireDate)}
-                            </td>
-                          </EmployeeDirectoryRow>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </DirectoryDesktopOnly>
+              <DataTable
+                caption="People matching your search"
+                rows={employees}
+                getRowId={(employee) => employee.id}
+                rowHref={(employee) => `/people/employees/${employee.id}`}
+                rowLabel={(employee) => `View ${displayNameFor(employee)}`}
+                url={{ basePath: "/people", params: { query: trimmed } }}
+                columns={directoryColumns(highlightTokens, { sortable: false })}
+              />
             </>
           ) : null}
         </section>

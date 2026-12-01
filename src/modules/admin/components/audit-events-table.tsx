@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DataTable } from "@/src/components/app/collection";
 import {
   buildAuditChangeRows,
   formatAuditAction,
@@ -218,138 +219,124 @@ export function AuditEventsTable({
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = events.find((event) => event.id === selectedId) ?? null;
+  const rows = events.map((event) => {
+    const humanDescription = humanizeAuditDescription(event.description, {
+      entityId: event.entityId,
+      entityLabel: event.entityLabel,
+      referenceLabels,
+    });
+    const hasPayload = event.oldValues !== null || event.newValues !== null;
+    const hasWorkstation = Boolean(
+      formatWorkstationLabel({
+        clientHostName: event.clientHostName,
+        userAgent: event.userAgent,
+      }),
+    );
+    return {
+      event,
+      headline:
+        humanDescription || formatAuditHeadline(event.action, event.entityType),
+      entitySummary: event.entityLabel
+        ? `${formatAuditEntityType(event.entityType)} · ${event.entityLabel}`
+        : formatAuditEntityType(event.entityType),
+      ipAddress: formatAuditIpAddress(event.ipAddress),
+      hasDetails: hasPayload || hasWorkstation,
+      changeCount: hasPayload
+        ? buildAuditChangeRows(event.oldValues, event.newValues, {
+            referenceLabels,
+          }).filter((row) => row.changed).length
+        : 0,
+    };
+  });
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[56rem] text-left text-sm">
-          <thead className="border-b border-border text-xs text-muted-foreground">
-            <tr>
-              <th className="px-3 py-3 font-medium">Time</th>
-              <th className="px-3 py-3 font-medium">Actor</th>
-              <th className="px-3 py-3 font-medium">Action / entity</th>
-              <th className="px-3 py-3 font-medium">Description</th>
-              <th className="px-3 py-3 font-medium">IP</th>
-              <th className="px-3 py-3 text-right font-medium">Details</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {events.map((event) => {
-              const ipAddress = formatAuditIpAddress(event.ipAddress);
-              const humanDescription = humanizeAuditDescription(
-                event.description,
-                {
-                  entityId: event.entityId,
-                  entityLabel: event.entityLabel,
-                  referenceLabels,
-                },
-              );
-              const headline =
-                humanDescription ||
-                formatAuditHeadline(event.action, event.entityType);
-              const actorName = formatActorName(event.user);
-              const actorTitle = event.user?.email ?? undefined;
-              const entitySummary = event.entityLabel
-                ? `${formatAuditEntityType(event.entityType)} · ${event.entityLabel}`
-                : formatAuditEntityType(event.entityType);
-              const hasPayload =
-                event.oldValues !== null || event.newValues !== null;
-              const hasWorkstation = Boolean(
-                formatWorkstationLabel({
-                  clientHostName: event.clientHostName,
-                  userAgent: event.userAgent,
-                }),
-              );
-              const hasDetails = hasPayload || hasWorkstation;
-              const changeCount = hasPayload
-                ? buildAuditChangeRows(event.oldValues, event.newValues, {
-                    referenceLabels,
-                  }).filter((row) => row.changed).length
-                : 0;
-
-              return (
-                <tr
-                  key={event.id}
-                  className={
-                    hasDetails
-                      ? "cursor-pointer hover:bg-muted/30"
-                      : "hover:bg-muted/30"
-                  }
-                  onClick={
-                    hasDetails ? () => setSelectedId(event.id) : undefined
-                  }
-                  onKeyDown={
-                    hasDetails
-                      ? (keyboardEvent) => {
-                          if (
-                            keyboardEvent.key === "Enter" ||
-                            keyboardEvent.key === " "
-                          ) {
-                            keyboardEvent.preventDefault();
-                            setSelectedId(event.id);
-                          }
-                        }
-                      : undefined
-                  }
-                  tabIndex={hasDetails ? 0 : undefined}
-                  aria-label={
-                    hasDetails ? `View details: ${headline}` : undefined
-                  }
+      <DataTable
+        caption="Audit events"
+        rows={rows}
+        getRowId={(row) => row.event.id}
+        rowLabel={(row) => `View details: ${row.headline}`}
+        onRowClick={(row) => setSelectedId(row.event.id)}
+        rowClickable={(row) => row.hasDetails}
+        minWidthClassName="md:min-w-[56rem]"
+        columns={[
+          {
+            id: "time",
+            header: "Time",
+            nowrap: true,
+            card: "subtitle",
+            cellClassName: "text-xs tabular-nums text-muted-foreground",
+            cell: (row) => formatAuditDateTime(row.event.createdAt),
+          },
+          {
+            id: "actor",
+            header: "Actor",
+            card: "title",
+            cellClassName: "max-w-[10rem] truncate font-medium",
+            cell: (row) => (
+              <span title={row.event.user?.email ?? undefined}>
+                {formatActorName(row.event.user)}
+              </span>
+            ),
+          },
+          {
+            id: "action",
+            header: "Action / entity",
+            cell: (row) => (
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Badge variant="outline" className="shrink-0">
+                  {formatAuditAction(row.event.action)}
+                </Badge>
+                <span
+                  className="min-w-0 truncate text-xs text-muted-foreground"
+                  title={row.entitySummary}
                 >
-                  <td className="whitespace-nowrap px-3 py-2.5 text-xs tabular-nums text-muted-foreground">
-                    {formatAuditDateTime(event.createdAt)}
-                  </td>
-                  <td
-                    className="max-w-[10rem] truncate px-3 py-2.5 font-medium"
-                    title={actorTitle}
-                  >
-                    {actorName}
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <Badge variant="outline" className="shrink-0">
-                        {formatAuditAction(event.action)}
-                      </Badge>
-                      <span
-                        className="min-w-0 truncate text-xs text-muted-foreground"
-                        title={entitySummary}
-                      >
-                        {entitySummary}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="max-w-md truncate px-3 py-2.5" title={headline}>
-                    {headline}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                    {ipAddress ?? "—"}
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    {hasDetails ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 text-xs"
-                        onClick={(clickEvent) => {
-                          clickEvent.stopPropagation();
-                          setSelectedId(event.id);
-                        }}
-                      >
-                        {changeCount > 0
-                          ? `View (${changeCount})`
-                          : "View"}
-                      </Button>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  {row.entitySummary}
+                </span>
+              </div>
+            ),
+          },
+          {
+            id: "description",
+            header: "Description",
+            cellClassName: "max-w-md truncate",
+            cell: (row) => <span title={row.headline}>{row.headline}</span>,
+          },
+          {
+            id: "ip",
+            header: "IP",
+            mono: true,
+            nowrap: true,
+            hideBelow: "lg",
+            cellClassName: "text-muted-foreground",
+            cell: (row) => row.ipAddress ?? "—",
+          },
+          {
+            id: "details",
+            header: "Details",
+            align: "end",
+            interactive: true,
+            card: "hidden",
+            cell: (row) =>
+              row.hasDetails ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={(clickEvent) => {
+                    clickEvent.stopPropagation();
+                    setSelectedId(row.event.id);
+                  }}
+                >
+                  {row.changeCount > 0 ? `View (${row.changeCount})` : "View"}
+                </Button>
+              ) : (
+                <span className="text-xs text-muted-foreground">—</span>
+              ),
+          },
+        ]}
+      />
 
       <AuditEventDetailModal
         event={selected}

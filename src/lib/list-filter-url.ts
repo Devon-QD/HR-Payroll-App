@@ -82,3 +82,68 @@ export function countActiveFilters(
     return value ? count + 1 : count;
   }, 0);
 }
+
+/**
+ * Params with one value removed. For a multi-value filter only that value
+ * goes (`status=A&status=B` minus `B` → `status=A`); single values clear the
+ * key. Used by filter chips so removing one chip keeps the others.
+ */
+export function removeFilterValue(
+  values: FilterParams,
+  key: string,
+  value?: string,
+): FilterParams {
+  const next: FilterParams = { ...values };
+  const current = values[key];
+
+  if (value === undefined || !Array.isArray(current)) {
+    delete next[key];
+    return next;
+  }
+
+  const remaining = current.filter((item) => item && item !== value);
+  if (remaining.length === 0) {
+    delete next[key];
+  } else {
+    next[key] = remaining;
+  }
+  return next;
+}
+
+export type FilterChipSource = {
+  name: string;
+  label: string;
+  options?: { value: string; label: string }[];
+};
+
+export type DerivedFilterChip = {
+  key: string;
+  value?: string;
+  label: string;
+};
+
+/**
+ * Active-filter chips derived from filter field definitions, so screens
+ * don't hand-write a chip per filter. Search, page, sort, order and `show`
+ * never become chips.
+ */
+export function deriveFilterChips(
+  fields: FilterChipSource[],
+  values: FilterParams,
+): DerivedFilterChip[] {
+  const chips: DerivedFilterChip[] = [];
+  for (const field of fields) {
+    const selected = normalizeFilterValues(values[field.name]);
+    const isMulti = Array.isArray(values[field.name]);
+    for (const item of selected) {
+      const optionLabel =
+        field.options?.find((option) => option.value === item)?.label ?? item;
+      chips.push({
+        key: field.name,
+        value: isMulti ? item : undefined,
+        label: `${field.label}: ${optionLabel}`,
+      });
+    }
+  }
+  return chips;
+}

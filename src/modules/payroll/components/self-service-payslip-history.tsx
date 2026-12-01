@@ -1,11 +1,13 @@
-import Link from "next/link";
-import { ChevronRight, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { cn } from "@/lib/utils";
-import { UI_MOTION, UI_SURFACE } from "@/src/config/ui-typography";
+import {
+  DataTable,
+  type DataTableColumn,
+} from "@/src/components/app/collection";
+import type { ListUrlState } from "@/src/lib/collection-url";
 import type { SelfServicePayslipHistoryItem } from "@/src/modules/payroll/data/get-stored-payslip";
 
 function runKindLabel(kind: "REGULAR" | "CORRECTION" | "OFF_CYCLE"): string {
@@ -16,36 +18,33 @@ function runKindLabel(kind: "REGULAR" | "CORRECTION" | "OFF_CYCLE"): string {
       : "Regular";
 }
 
-function AmountCell({
-  label,
-  value,
-  currency,
-}: {
-  label: string;
-  value: number;
-  currency: string;
-}) {
-  return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <div className="mt-1.5">
-        <MoneyAmount value={value} currency={currency} size="card" />
-      </div>
-    </div>
-  );
-}
+const AMOUNT_COLUMNS: [
+  string,
+  string,
+  (item: SelfServicePayslipHistoryItem) => number,
+][] = [
+  ["gross", "Gross", (item) => item.grossPay],
+  ["paye", "PAYE", (item) => item.paye],
+  ["nis", "NIS", (item) => item.nis],
+  ["health", "Health surcharge", (item) => item.healthSurcharge],
+  ["net", "Net", (item) => item.netPay],
+];
 
 export function SelfServicePayslipHistory({
   items,
   heading = "Payslips",
   emptyMessage = "No posted payslips yet.",
   className,
+  listPath = "/me/payslips",
 }: {
   items: SelfServicePayslipHistoryItem[];
+  /** List route for `?from=` and previous / next payslip. */
+  listPath?: string;
   heading?: string;
   emptyMessage?: string;
   className?: string;
 }) {
+  const listUrl: ListUrlState = { basePath: listPath, params: {} };
   return (
     <section className={className}>
       <div className="mb-4 flex items-center gap-2">
@@ -53,72 +52,46 @@ export function SelfServicePayslipHistory({
         <SectionHeading>{heading}</SectionHeading>
       </div>
 
-      {items.length === 0 ? (
-        <p className="py-6 text-sm text-muted-foreground">{emptyMessage}</p>
-      ) : (
-        <ul className={UI_SURFACE.listFrame}>
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={item.viewHref}
-                className={cn(
-                  UI_SURFACE.listRow,
-                  "grid gap-3 md:grid-cols-[minmax(10rem,1.2fr)_repeat(5,minmax(6rem,1fr))_auto] md:items-center",
-                  UI_MOTION.interactive,
-                  "rounded-md outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/50",
-                )}
-                aria-label={`${item.periodName} payslip`}
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{item.periodName}</p>
-                    {item.runKind !== "REGULAR" ? (
-                      <Badge variant="outline">
-                        {runKindLabel(item.runKind)}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {item.runNumber}
-                  </p>
+      <DataTable
+        caption={heading}
+        rows={items}
+        getRowId={(item) => item.id}
+        rowHref={(item) => item.viewHref}
+        rowLabel={(item) => `${item.periodName} payslip`}
+        url={listUrl}
+        empty={<p className="py-6 text-sm text-muted-foreground">{emptyMessage}</p>}
+        columns={[
+          {
+            id: "period",
+            header: "Period",
+            cell: (item) => (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium">{item.periodName}</p>
+                  {item.runKind !== "REGULAR" ? (
+                    <Badge variant="outline">{runKindLabel(item.runKind)}</Badge>
+                  ) : null}
                 </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:contents">
-                  <AmountCell
-                    label="Gross"
-                    value={item.grossPay}
-                    currency={item.currency}
-                  />
-                  <AmountCell
-                    label="PAYE"
-                    value={item.paye}
-                    currency={item.currency}
-                  />
-                  <AmountCell
-                    label="NIS"
-                    value={item.nis}
-                    currency={item.currency}
-                  />
-                  <AmountCell
-                    label="Health surcharge"
-                    value={item.healthSurcharge}
-                    currency={item.currency}
-                  />
-                  <AmountCell
-                    label="Net"
-                    value={item.netPay}
-                    currency={item.currency}
-                  />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {item.runNumber}
+                </p>
+              </>
+            ),
+          },
+          ...AMOUNT_COLUMNS.map(
+            ([id, header, pick]): DataTableColumn<SelfServicePayslipHistoryItem> => ({
+              id,
+              header,
+              align: "end",
+              cell: (item) => (
+                <div className="md:flex md:justify-end">
+                  <MoneyAmount value={pick(item)} currency={item.currency} size="sm" align="end" />
                 </div>
-
-                <div className="flex items-center justify-end text-muted-foreground">
-                  <ChevronRight className="size-4" aria-hidden />
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+              ),
+            }),
+          ),
+        ]}
+      />
     </section>
   );
 }

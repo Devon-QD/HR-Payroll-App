@@ -37,6 +37,9 @@ import {
   withCrumbAccess,
 } from "@/src/components/layout/resolve-breadcrumb";
 import { openCommandPalette } from "@/src/components/command-palette";
+import { useListReturnContext } from "@/src/components/app/collection/list-context";
+import { RecordPager } from "@/src/components/app/collection/record-pager";
+import { applyListReturnToCrumbs } from "@/src/lib/collection-url";
 import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
 import { UI_SURFACE } from "@/src/config/ui-typography";
 import { ChangePasswordDialog } from "@/src/modules/auth/components/change-password-dialog";
@@ -53,9 +56,13 @@ export function AppHeader() {
   const pathname = usePathname();
   const labelOverrides = useBreadcrumbLabelOverrides();
   const { user, capabilities, can, canAny } = useAuth();
-  const crumbs = withCrumbAccess(
-    resolveHeaderCrumbs(resolveBreadcrumb(pathname, { labelOverrides })),
-    canAny,
+  const listReturn = useListReturnContext();
+  const crumbs = applyListReturnToCrumbs(
+    withCrumbAccess(
+      resolveHeaderCrumbs(resolveBreadcrumb(pathname, { labelOverrides })),
+      canAny,
+    ),
+    listReturn?.from,
   );
   const showBreadcrumbs = crumbs.length > 0;
 
@@ -96,6 +103,7 @@ export function AppHeader() {
       />
 
       {showBreadcrumbs ? <HeaderBreadcrumbs crumbs={crumbs} /> : null}
+      <RecordPager context={listReturn} />
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <Button

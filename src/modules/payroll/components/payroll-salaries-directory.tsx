@@ -10,6 +10,13 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { DataTable, SavedViews } from "@/src/components/app/collection";
+import {
+  listHref,
+  parseSortOrder,
+  sortRows,
+  type ListUrlState,
+} from "@/src/lib/collection-url";
 import { BOARD_MEMBER_UI } from "@/src/modules/hr/lib/workforce-category";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
@@ -89,14 +96,53 @@ function summarizeListedSalaries(rows: PayrollSalaryRow[]) {
     .sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
+function MoneyCell({
+  value,
+  currency,
+  note,
+}: {
+  value: number | null;
+  currency: string;
+  note?: string;
+}) {
+  return (
+    <>
+      <div className="md:flex md:justify-end">
+        {value != null ? (
+          <MoneyAmount value={value} currency={currency} size="sm" align="end" />
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        )}
+      </div>
+      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+    </>
+  );
+}
+
+const SALARY_SORT_ACCESSORS: Record<
+  string,
+  (row: PayrollSalaryRow) => string | number | null
+> = {
+  name: (row) => row.displayName,
+  department: (row) => row.departmentName,
+  frequency: (row) => row.payFrequency,
+  base: (row) => row.baseSalary,
+  allowances: (row) => row.monthlyAllowances,
+  gross: (row) => row.grossPay,
+  taxable: (row) => row.monthlyTaxableEarnings,
+};
+
 export function PayrollSalariesDirectory({
   data,
   filters,
   canManage,
+  sort,
 }: {
   data: PayrollSalariesData;
   filters: PayrollSalariesFilters;
   canManage: boolean;
+  /** Column sort from the URL (rows are sorted in memory). */
+  sort?: { field?: string; order?: string };
 }) {
   const filterValues = {
     query: filters.query,
@@ -108,6 +154,23 @@ export function PayrollSalariesDirectory({
     filters.query?.trim() || filters.payeeGroup,
   );
   const selectedGroupLabel = payRunPayeeGroupLabel(filters.payeeGroup);
+  const periodNote = data.coveragePeriodLabel
+    ? `est. ${data.coveragePeriodLabel}`
+    : "/ month";
+  const sortField =
+    sort?.field && sort.field in SALARY_SORT_ACCESSORS ? sort.field : undefined;
+  const sortOrder = parseSortOrder(sort?.order);
+  const sortedRows = sortField
+    ? sortRows(data.rows, SALARY_SORT_ACCESSORS[sortField], sortOrder)
+    : data.rows;
+  const listUrl: ListUrlState = {
+    basePath: "/payroll/salaries",
+    params: {
+      ...filterValues,
+      sort: sortField,
+      order: sortField ? sortOrder : undefined,
+    },
+  };
 
   const chips: ActiveFilterChip[] = [];
   if (filters.payeeGroup && selectedGroupLabel) {
@@ -127,6 +190,13 @@ export function PayrollSalariesDirectory({
         searchValue={filters.query ?? ""}
         values={filterValues}
         chips={chips}
+        trailing={
+          <SavedViews
+            listId="payroll-salaries"
+            basePath="/payroll/salaries"
+            currentHref={listHref(listUrl)}
+          />
+        }
         fields={[
           {
             type: "checkbox",
@@ -277,99 +347,97 @@ export function PayrollSalariesDirectory({
               </div>
             ) : null}
 
-            <div className="divide-y divide-border/70">
-              <div className="hidden gap-4 border-b border-border/70 pb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase xl:grid xl:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]">
-                <span>Person</span>
-                <span>Department / role</span>
-                <span>Pay frequency</span>
-                <span className="text-right">Base pay</span>
-                <span className="text-right">Allowances</span>
-                <span className="text-right">Gross pay</span>
-                <span className="text-right">Taxable pay</span>
-                <span className="sr-only">Actions</span>
-              </div>
-
-              {data.rows.map((row) => {
-                const setupHref = `/payroll/employees/${row.employeeId}`;
-                const payslipHref = `${setupHref}/payslip?from=salaries`;
-                const currency = row.currency ?? "TTD";
-                const isBoard = row.workforceCategory === "BOARD";
-
-                return (
-                  <div
-                    key={row.employeeId}
-                    className="grid gap-4 py-5 xl:grid-cols-[minmax(12rem,1.4fr)_9rem_8rem_7rem_7rem_7rem_7rem_auto]"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium">{row.displayName}</p>
-                        {isBoard ? (
-                          <Badge
-                            variant="outline"
-                            className={BOARD_MEMBER_UI.badge}
-                          >
-                            Board
-                          </Badge>
-                        ) : (
-                          <>
-                            <Badge variant="outline">
-                              {row.employeeNumber}
+            <DataTable
+              caption="Pay roster"
+              rows={sortedRows}
+              getRowId={(row) => row.employeeId}
+              url={listUrl}
+              sort={{ field: sortField, order: sortOrder }}
+              minWidthClassName="md:min-w-[1000px]"
+              stickyHeader={false}
+              columns={[
+                {
+                  id: "person",
+                  header: "Person",
+                  sortKey: "name",
+                  cell: (row) => {
+                    const isBoard = row.workforceCategory === "BOARD";
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium">{row.displayName}</p>
+                          {isBoard ? (
+                            <Badge variant="outline" className={BOARD_MEMBER_UI.badge}>
+                              Board
                             </Badge>
-                            {row.workforceCategoryLabel ? (
-                              <Badge variant="outline">
-                                {row.workforceCategoryLabel}
-                              </Badge>
-                            ) : null}
-                          </>
-                        )}
-                        {row.isReady ? (
-                          <Badge variant="success">
-                            <CircleCheck />
-                            Ready
-                          </Badge>
-                        ) : (
-                          <Badge variant="warning">
-                            <CircleAlert />
-                            Not ready
-                          </Badge>
-                        )}
-                      </div>
-                      {!row.hasCurrentContract ? (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          No current active contract
+                          ) : (
+                            <>
+                              <Badge variant="outline">{row.employeeNumber}</Badge>
+                              {row.workforceCategoryLabel ? (
+                                <Badge variant="outline">
+                                  {row.workforceCategoryLabel}
+                                </Badge>
+                              ) : null}
+                            </>
+                          )}
+                          {row.isReady ? (
+                            <Badge variant="success">
+                              <CircleCheck />
+                              Ready
+                            </Badge>
+                          ) : (
+                            <Badge variant="warning">
+                              <CircleAlert />
+                              Not ready
+                            </Badge>
+                          )}
+                        </div>
+                        {!row.hasCurrentContract ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            No current active contract
+                          </p>
+                        ) : null}
+                        {row.coverageNote ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {data.coveragePeriodLabel
+                              ? `${data.coveragePeriodLabel}: `
+                              : ""}
+                            {row.coverageNote}
+                          </p>
+                        ) : null}
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "department",
+                  header: "Department / role",
+                  sortKey: "department",
+                  cell: (row) => {
+                    const isBoard = row.workforceCategory === "BOARD";
+                    return (
+                      <>
+                        <p className="text-sm font-medium">
+                          {isBoard
+                            ? (row.positionTitle ?? "Board member")
+                            : (row.departmentName ?? "Unassigned")}
                         </p>
-                      ) : null}
-                      {row.coverageNote ? (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {data.coveragePeriodLabel
-                            ? `${data.coveragePeriodLabel}: `
-                            : ""}
-                          {row.coverageNote}
+                        <p className="text-xs text-muted-foreground">
+                          {isBoard
+                            ? (row.departmentName ?? "No department")
+                            : (row.positionTitle ?? "No position")}
                         </p>
-                      ) : null}
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Department / role
-                      </p>
-                      <p className="mt-1 text-sm font-medium xl:mt-0">
-                        {isBoard
-                          ? (row.positionTitle ?? "Board member")
-                          : (row.departmentName ?? "Unassigned")}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {isBoard
-                          ? (row.departmentName ?? "No department")
-                          : (row.positionTitle ?? "No position")}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Pay frequency
-                      </p>
-                      <p className="mt-1 text-sm font-medium xl:mt-0">
+                      </>
+                    );
+                  },
+                },
+                {
+                  id: "frequency",
+                  header: "Pay frequency",
+                  sortKey: "frequency",
+                  cell: (row) => (
+                    <>
+                      <p className="text-sm font-medium">
                         {row.payFrequency ? label(row.payFrequency) : "Not set"}
                       </p>
                       {row.currency ? (
@@ -377,121 +445,92 @@ export function PayrollSalariesDirectory({
                           {row.currency}
                         </p>
                       ) : null}
-                    </div>
-
-                    <div className="xl:text-right">
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Base pay
-                      </p>
-                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
-                        {row.baseSalary != null ? (
-                          <MoneyAmount
-                            value={row.baseSalary}
-                            currency={currency}
-                            size="sm"
-                            align="end"
-                          />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
+                    </>
+                  ),
+                },
+                {
+                  id: "base",
+                  header: "Base pay",
+                  sortKey: "base",
+                  defaultOrder: "desc",
+                  align: "end",
+                  cell: (row) => (
+                    <MoneyCell value={row.baseSalary} currency={row.currency ?? "TTD"} />
+                  ),
+                },
+                {
+                  id: "allowances",
+                  header: "Allowances",
+                  sortKey: "allowances",
+                  defaultOrder: "desc",
+                  align: "end",
+                  cell: (row) => (
+                    <MoneyCell
+                      value={row.monthlyAllowances}
+                      currency={row.currency ?? "TTD"}
+                      note={periodNote}
+                    />
+                  ),
+                },
+                {
+                  id: "gross",
+                  header: "Gross pay",
+                  sortKey: "gross",
+                  defaultOrder: "desc",
+                  align: "end",
+                  cell: (row) => (
+                    <MoneyCell
+                      value={row.grossPay}
+                      currency={row.currency ?? "TTD"}
+                      note={periodNote}
+                    />
+                  ),
+                },
+                {
+                  id: "taxable",
+                  header: "Taxable pay",
+                  sortKey: "taxable",
+                  defaultOrder: "desc",
+                  align: "end",
+                  cell: (row) => (
+                    <MoneyCell
+                      value={row.monthlyTaxableEarnings}
+                      currency={row.currency ?? "TTD"}
+                      note={periodNote}
+                    />
+                  ),
+                },
+                {
+                  id: "actions",
+                  header: <span className="sr-only">Actions</span>,
+                  label: "Actions",
+                  interactive: true,
+                  align: "end",
+                  card: "hidden",
+                  cell: (row) => {
+                    const setupHref = `/payroll/employees/${row.employeeId}`;
+                    return (
+                      <div className="flex items-center justify-end">
+                        <OverflowMenu
+                          label={`Actions for ${row.displayName}`}
+                          testId={`salary-row-${row.employeeId}`}
+                          items={[
+                            {
+                              key: "payslip",
+                              label: "View payslip",
+                              href: `${setupHref}/payslip?from=salaries`,
+                            },
+                            ...(canManage
+                              ? [{ key: "setup", label: "Setup", href: setupHref }]
+                              : []),
+                          ]}
+                        />
                       </div>
-                    </div>
-
-                    <div className="xl:text-right">
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Allowances
-                      </p>
-                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
-                        {row.monthlyAllowances != null ? (
-                          <MoneyAmount
-                            value={row.monthlyAllowances}
-                            currency={currency}
-                            size="sm"
-                            align="end"
-                          />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {data.coveragePeriodLabel
-                          ? `est. ${data.coveragePeriodLabel}`
-                          : "/ month"}
-                      </p>
-                    </div>
-
-                    <div className="xl:text-right">
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Gross pay
-                      </p>
-                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
-                        {row.grossPay != null ? (
-                          <MoneyAmount
-                            value={row.grossPay}
-                            currency={currency}
-                            size="sm"
-                            align="end"
-                          />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {data.coveragePeriodLabel
-                          ? `est. ${data.coveragePeriodLabel}`
-                          : "/ month"}
-                      </p>
-                    </div>
-
-                    <div className="xl:text-right">
-                      <p className="text-xs text-muted-foreground xl:hidden">
-                        Taxable pay
-                      </p>
-                      <div className="mt-1 xl:mt-0 xl:flex xl:justify-end">
-                        {row.monthlyTaxableEarnings != null ? (
-                          <MoneyAmount
-                            value={row.monthlyTaxableEarnings}
-                            currency={currency}
-                            size="sm"
-                            align="end"
-                          />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {data.coveragePeriodLabel
-                          ? `est. ${data.coveragePeriodLabel}`
-                          : "/ month"}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-end">
-                      <OverflowMenu
-                        label={`Actions for ${row.displayName}`}
-                        testId={`salary-row-${row.employeeId}`}
-                        items={[
-                          {
-                            key: "payslip",
-                            label: "View payslip",
-                            href: payslipHref,
-                          },
-                          ...(canManage
-                            ? [
-                                {
-                                  key: "setup",
-                                  label: "Setup",
-                                  href: setupHref,
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  },
+                },
+              ]}
+            />
           </>
         )}
       </section>
