@@ -21,6 +21,7 @@
 
 1. **Prepare**
    - Version bump in `package.json` and the root of `package-lock.json`.
+   - Write `release.json` at the repo root: `{"tag": "vX.Y.Z"}`. Portainer builds have no `.git`, so the app shows this tag as its build identifier.
    - Release notes: what changed, migrations (must be additive), new environment variables, manual steps, rollback.
 2. **Verify in code**
    - `npm test`, `npm run typecheck` and `npm run lint` pass.

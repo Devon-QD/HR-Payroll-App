@@ -69,7 +69,21 @@ function resolveBuildCommit(): string {
       .toString()
       .trim();
   } catch {
-    return "unknown";
+    return readReleaseTag() ?? "unknown";
+  }
+}
+
+/**
+ * Portainer Git stacks build from a checkout without `.git`, so the commit
+ * can't be read. Each release commit carries `release.json` ({"tag": "vX.Y.Z"});
+ * a tag identifies exactly one commit, so it stands in for the hash.
+ */
+function readReleaseTag(): string | null {
+  try {
+    const release = JSON.parse(readFileSync("./release.json", "utf8")) as { tag?: string };
+    return release.tag?.trim() || null;
+  } catch {
+    return null;
   }
 }
 
