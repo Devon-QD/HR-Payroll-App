@@ -6,12 +6,34 @@ Two scripts protect the production stack (`turhc-connect-postgres`, `turhc-conne
 |---|---|---|
 | `hr-backup.sh` | Takes a `pg_dump` (custom format), archives uploads through a read-only mount, and saves the app's environment, a manifest of checksums and reference row counts. It encrypts the bundle (GPG AES-256), checks it decrypts, then applies retention. | `0 6 * * *` = 02:00 Trinidad |
 | `hr-restore-drill.sh` | Restores the newest bundle into throwaway `hr-drill-*` containers on an internal network with no outbound access. It compares row and file counts, checks bank numbers decrypt with the backed-up key, and starts the app with email and jobs off to check health and migrations. Then it removes everything and writes a report. | `0 7 1 * *` = monthly, 1st at 03:00 Trinidad |
+| `hr-backup-check.sh` | Morning check: alerts the administrators if no backup is newer than 26 h, or if the last attempt failed | `0 12 * * *` = 08:00 Trinidad |
 
 Cron runs the installed copies in `~/.local/lib/hr-backup/`. After changing the scripts here, reinstall them:
 
 ```bash
-install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-restore-drill.sh ~/.local/lib/hr-backup/
+install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-restore-drill.sh deploy/backup/hr-backup-check.sh ~/.local/lib/hr-backup/
+install -m 600 deploy/backup/hr-backup-lib.sh ~/.local/lib/hr-backup/
 ```
+
+## Off-server copies: USB (required) and NAS (optional)
+
+After the local backup is verified, it is copied to:
+
+- **USB drive.** Label the drive **`HRBACKUP`**; ext4 is preferred, exFAT also works.
+  - Each night the script finds the drive by label, mounts it with `udisksctl` (no sudo), copies the bundle into `HRBACKUP/hr-payroll/{daily,weekly,monthly}`, checks its checksum, applies the same retention, then unmounts it so it is safe to unplug.
+  - If the drive is missing, the backup still completes locally and the administrators get an in-app alert: "Backup USB drive not connected" (once a day).
+  - Because the bundles are encrypted, a lost drive does not expose data. The passphrase is **not** stored on the drive.
+  - If `udisksctl` isn't allowed to mount from cron (common on headless servers), mount the drive permanently once (needs sudo, done by an administrator), then set `USB_BACKUP_PATH="/mnt/hr-usb"` in `backup.env`:
+    ```bash
+    sudo mkdir -p /mnt/hr-usb && echo 'LABEL=HRBACKUP /mnt/hr-usb auto nofail,noatime,uid=1000,gid=1000 0 2' | sudo tee -a /etc/fstab && sudo mount -a
+    ```
+- **NAS (optional).** Set `NAS_TARGET` to a mounted folder (copied and verified like the USB) or an rsync target such as `user@nas:/volume1/hr-backups`.
+
+## Alerts
+
+- Problems are posted as in-app notifications to every active System / Super Administrator: backup failed, USB missing, USB or NAS copy failed, no recent backup.
+- Each alert is sent at most once per day per issue. The scripts only **add** notification rows; they never change or delete data.
+- Email delivery of these alerts will follow once production SMTP is configured.
 
 ## Files
 

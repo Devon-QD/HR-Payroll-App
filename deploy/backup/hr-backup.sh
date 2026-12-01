@@ -35,22 +35,32 @@ PASSPHRASE_FILE="${PASSPHRASE_FILE:-$HOME/.config/hr-backup/passphrase}"
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"
 KEEP_MONTHLY="${KEEP_MONTHLY:-12}"
-OFFSITE_TARGET="${OFFSITE_TARGET:-}"
+# Off-server copies (both optional):
+#   USB  — a drive labelled $USB_BACKUP_LABEL (default HRBACKUP), mounted on
+#          demand with udisksctl (no sudo) or already mounted at $USB_BACKUP_PATH.
+#   NAS  — $NAS_TARGET: a mounted folder or an rsync target (user@host:/path).
+USB_BACKUP_LABEL="${USB_BACKUP_LABEL:-HRBACKUP}"
+USB_BACKUP_PATH="${USB_BACKUP_PATH:-}"
+USB_REQUIRED="${USB_REQUIRED:-true}"
+NAS_TARGET="${NAS_TARGET:-${OFFSITE_TARGET:-}}"
+# shellcheck source=hr-backup-lib.sh
+. "$(dirname "$(readlink -f "$0")")/hr-backup-lib.sh"
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 NAME="hr-payroll-${STAMP}.tar.gpg"
 STARTED_EPOCH="$(date -u +%s)"
 STATUS_FILE="$BACKUP_ROOT/last-status.json"
 WORK=""
-OFFSITE_STATE="not-configured"
+USB_STATE="not-attempted"
+NAS_STATE="not-configured"
 
 log() { echo "[$(date -u +%FT%TZ)] $*"; logger -t hr-backup -- "$*" 2>/dev/null || true; }
 
 write_status() {
   local result="$1" detail="$2" size="${3:-0}"
   local duration=$(( $(date -u +%s) - STARTED_EPOCH ))
-  printf '{"result":"%s","stamp":"%s","file":"%s","bytes":%s,"durationSeconds":%s,"offsite":"%s","detail":"%s"}\n' \
-    "$result" "$STAMP" "$NAME" "$size" "$duration" "$OFFSITE_STATE" "$detail" > "$STATUS_FILE.tmp"
+  printf '{"result":"%s","stamp":"%s","file":"%s","bytes":%s,"durationSeconds":%s,"usb":"%s","nas":"%s","detail":"%s"}\n' \
+    "$result" "$STAMP" "$NAME" "$size" "$duration" "$USB_STATE" "$NAS_STATE" "$detail" > "$STATUS_FILE.tmp"
   mv "$STATUS_FILE.tmp" "$STATUS_FILE"
 }
 
@@ -58,6 +68,9 @@ on_error() {
   local line="$1"
   log "FAILED at line $line"
   write_status "failed" "error at line $line" 0 || true
+  notify_admins ERROR "Backup failed" \
+    "The nightly HR and payroll backup failed (step at line $line). No new backup was made. Check $BACKUP_ROOT/backup.log on the server." \
+    "$(date -u +%F)-failed"
 }
 trap 'on_error $LINENO' ERR
 trap '[ -n "$WORK" ] && rm -rf "$WORK"' EXIT
@@ -141,20 +154,89 @@ prune "$BACKUP_ROOT/daily" "$KEEP_DAILY"
 prune "$BACKUP_ROOT/weekly" "$KEEP_WEEKLY"
 prune "$BACKUP_ROOT/monthly" "$KEEP_MONTHLY"
 
-# 8. Off-server copy (mirrors the three folders; never deletes remotely).
-if [ -n "$OFFSITE_TARGET" ]; then
-  if rsync -a --include='*/' --include='hr-payroll-*.tar.gpg*' --exclude='*' \
-       "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly" "$OFFSITE_TARGET/"; then
-    OFFSITE_STATE="ok"
+# 8. Off-server copies. Each copy is verified by checksum; copies never delete
+#    anything except this script's own bundles beyond retention.
+copy_to_dir() {
+  local root="$1/hr-payroll"
+  mkdir -p "$root/daily" "$root/weekly" "$root/monthly" || return 1
+  local need=$(( SIZE * 2 ))
+  local avail; avail=$(( $(df -P -B1 "$1" | awk 'NR==2{print $4}') ))
+  [ "$avail" -gt "$need" ] || { log "not enough space on $1"; return 1; }
+  cp -f "$OUT" "$OUT.sha256" "$root/daily/" || return 1
+  (cd "$root/daily" && sha256sum -c --quiet "$NAME.sha256") || return 1
+  if [ -e "$BACKUP_ROOT/weekly/$NAME" ]; then cp -f "$OUT" "$OUT.sha256" "$root/weekly/"; fi
+  if [ -e "$BACKUP_ROOT/monthly/$NAME" ]; then cp -f "$OUT" "$OUT.sha256" "$root/monthly/"; fi
+  prune "$root/daily" "$KEEP_DAILY"; prune "$root/weekly" "$KEEP_WEEKLY"; prune "$root/monthly" "$KEEP_MONTHLY"
+  sync
+}
+
+USB_MOUNTED_BY_US=""
+USB_MP=""
+find_usb() {
+  if [ -n "$USB_BACKUP_PATH" ]; then
+    mountpoint -q "$USB_BACKUP_PATH" && { USB_MP="$USB_BACKUP_PATH"; return 0; }
+    return 1
+  fi
+  local dev="/dev/disk/by-label/$USB_BACKUP_LABEL"
+  [ -e "$dev" ] || return 1
+  local mp; mp="$(findmnt -n -o TARGET --source "$(readlink -f "$dev")" | head -1)"
+  if [ -z "$mp" ]; then
+    mp="$(udisksctl mount -b "$dev" --no-user-interaction 2>/dev/null | sed -n 's/^Mounted .* at \(.*\)$/\1/p' | sed 's/\.$//')"
+    [ -n "$mp" ] || return 2
+    USB_MOUNTED_BY_US="$dev"
+  fi
+  USB_MP="$mp"
+}
+
+if find_usb; then rc=0; else rc=$?; fi
+if [ $rc -eq 0 ] && [ -n "$USB_MP" ]; then
+  if copy_to_dir "$USB_MP"; then USB_STATE="ok"; else USB_STATE="failed"; fi
+  if [ -n "$USB_MOUNTED_BY_US" ]; then udisksctl unmount -b "$USB_MOUNTED_BY_US" --no-user-interaction >/dev/null 2>&1 || true; fi
+elif [ $rc -eq 2 ]; then
+  USB_STATE="mount-failed"
+else
+  USB_STATE="missing"
+fi
+
+if [ -n "$NAS_TARGET" ]; then
+  if [[ "$NAS_TARGET" == *:* ]]; then
+    if rsync -a --include='*/' --include='hr-payroll-*.tar.gpg*' --exclude='*' \
+         "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly" "$NAS_TARGET/"; then
+      NAS_STATE="ok"; else NAS_STATE="failed"; fi
+  elif mountpoint -q "$NAS_TARGET" || [ -d "$NAS_TARGET" ]; then
+    if copy_to_dir "$NAS_TARGET"; then NAS_STATE="ok"; else NAS_STATE="failed"; fi
   else
-    OFFSITE_STATE="failed"
+    NAS_STATE="unreachable"
   fi
 fi
 
-if [ "$OFFSITE_STATE" = "failed" ]; then
-  write_status "partial" "local backup ok; off-server copy failed" "$SIZE"
-  log "backup $STAMP done locally ($SIZE bytes) but OFF-SERVER COPY FAILED"
-  exit 2
-fi
-write_status "ok" "local backup verified" "$SIZE"
-log "backup $STAMP ok ($SIZE bytes, offsite=$OFFSITE_STATE)"
+TODAY="$(date -u +%F)"
+DETAIL="local backup verified; usb=$USB_STATE; nas=$NAS_STATE"
+RESULT="ok"
+case "$USB_STATE" in
+  ok) ;;
+  missing)
+    if [ "$USB_REQUIRED" = "true" ]; then
+      RESULT="partial"
+      notify_admins WARNING "Backup USB drive not connected" \
+        "Last night's HR and payroll backup was saved on the server, but the USB backup drive (label $USB_BACKUP_LABEL) was not connected, so no off-server copy was made. Plug the drive in; the next nightly backup copies to it automatically." \
+        "$TODAY-usb-missing"
+    fi ;;
+  *)
+    RESULT="partial"
+    notify_admins ERROR "Backup copy to USB failed" \
+      "The backup was saved on the server, but copying it to the USB drive failed ($USB_STATE). Check the drive has free space and is not write-protected." \
+      "$TODAY-usb-$USB_STATE" ;;
+esac
+case "$NAS_STATE" in
+  ok|not-configured) ;;
+  *)
+    RESULT="partial"
+    notify_admins ERROR "Backup copy to NAS failed" \
+      "The backup was saved on the server, but copying it to the NAS failed ($NAS_STATE)." \
+      "$TODAY-nas-$NAS_STATE" ;;
+esac
+
+write_status "$RESULT" "$DETAIL" "$SIZE"
+log "backup $STAMP $RESULT ($SIZE bytes; usb=$USB_STATE; nas=$NAS_STATE)"
+[ "$RESULT" = "ok" ] || exit 2
