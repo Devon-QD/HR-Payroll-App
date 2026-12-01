@@ -217,7 +217,12 @@ html:has([data-print-document]) {
   --warning-ink: #b45309;
   --info: #2563eb;
   --border: #d1d5db;
+  --border-strong: #d1d5db;
   --input: #d1d5db;
+  --success-bg: color-mix(in srgb, #166534 12%, transparent);
+  --warning-bg: color-mix(in srgb, #f59e0b 15%, transparent);
+  --destructive-bg: color-mix(in srgb, #b91c1c 10%, transparent);
+  --info-bg: color-mix(in srgb, #2563eb 10%, transparent);
   --elevation-float:
     0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
   --elevation-float-hover:
@@ -1539,4 +1544,47 @@ input[type="week"] {
     background: var(--card);
     box-shadow: var(--shadow-1);
   }
+}
+
+/*
+ * Print documents keep the pre-refresh button metrics (toolbar Print /
+ * Close) so print routes stay pixel-identical.
+ */
+html:has([data-print-document]) [data-slot="button"] {
+  font-size: 0.9375rem;
+}
+@media (min-width: 1280px) {
+  html:has([data-print-document]) [data-slot="button"][data-size="default"] {
+    height: 2rem;
+    padding-inline: 0.625rem;
+  }
+  html:has([data-print-document]) [data-slot="button"][data-size="sm"] {
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+  }
+  html:has([data-print-document]) [data-slot="button"][data-size="lg"] {
+    height: 2.25rem;
+    padding-inline: 0.625rem;
+  }
+  html:has([data-print-document]) [data-slot="button"][data-size="icon"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  html:has([data-print-document]) [data-slot="button"][data-size="icon-sm"] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  html:has([data-print-document]) [data-slot="button"][data-size="icon-lg"] {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+html:has([data-print-document]) [data-slot="button"][data-size="sm"] {
+  font-size: 0.8rem;
+}
+html:has([data-print-document]) [data-slot="button"].bg-card {
+  background-color: var(--background);
+}
+html:has([data-print-document]) [data-slot="button"].bg-card:hover {
+  background-color: var(--muted);
 }
