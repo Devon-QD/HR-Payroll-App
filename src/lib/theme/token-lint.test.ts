@@ -90,6 +90,13 @@ describe("token lint", () => {
     expect(hits).toEqual([]);
   });
 
+  it("has no .dark selectors in stylesheets", () => {
+    const hits = [...scan(/(^|[\s,>+~(])\.dark\b/gm).entries()]
+      .filter(([file]) => file.endsWith(".css"))
+      .map(([file]) => file);
+    expect(hits).toEqual([]);
+  });
+
   it("raw Tailwind palette classes stay within the allowance", () => {
     const hits = scan(PALETTE_CLASS);
     const problems: string[] = [];

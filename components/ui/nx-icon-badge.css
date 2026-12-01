@@ -25,19 +25,6 @@
   box-shadow: var(--elevation-btn-float);
 }
 
-.dark .nx-icon-badge {
-  background-color: color-mix(
-    in srgb,
-    var(--nx-icon-badge-hue) 38%,
-    transparent
-  );
-  border-color: color-mix(
-    in srgb,
-    var(--nx-icon-badge-hue) 48%,
-    white 10%
-  );
-}
-
 .nx-icon-badge[data-tone="success"] {
   --nx-icon-badge-hue: var(--success);
   --nx-icon-badge-ink: var(--success);
@@ -46,10 +33,6 @@
 .nx-icon-badge[data-tone="warning"] {
   --nx-icon-badge-hue: var(--warning);
   --nx-icon-badge-ink: var(--warning-foreground);
-}
-
-.dark .nx-icon-badge[data-tone="warning"] {
-  --nx-icon-badge-ink: var(--warning);
 }
 
 .nx-icon-badge[data-tone="danger"] {
@@ -68,10 +51,6 @@
   background-color: color-mix(in srgb, var(--muted) 55%, transparent);
   border-color: color-mix(in srgb, var(--border) 70%, transparent);
   box-shadow: none;
-}
-
-.dark .nx-icon-badge[data-tone="neutral"] {
-  background-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
 .nx-icon-badge[data-tone="default"],
@@ -104,15 +83,6 @@
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
   box-shadow: var(--elevation-btn-float);
-}
-
-.dark .nx-count-badge {
-  background-color: color-mix(
-    in srgb,
-    var(--destructive) 78%,
-    transparent
-  );
-  border-color: color-mix(in srgb, var(--destructive) 60%, white 12%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
