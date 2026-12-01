@@ -7,8 +7,9 @@
  */
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { resolveAuthCookiePrefix } from "./cookie-prefix";
 
-export const MFA_CHALLENGE_COOKIE_NAME = "qnxus_mfa_challenge";
+export const MFA_CHALLENGE_COOKIE_NAME = `${resolveAuthCookiePrefix()}_mfa_challenge`;
 export const MFA_CHALLENGE_MAX_AGE_SECONDS = 5 * 60;
 
 export type MfaChallengePayload = {

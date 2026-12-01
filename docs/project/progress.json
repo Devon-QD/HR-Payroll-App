@@ -1,0 +1,176 @@
+{
+  "_about": "Progress against TURHC-Connect-Overhaul.xml. Keys are exact task names from source/wbs.py; for names used more than once, the key is 'Parent > Task'. pct = percent complete (0-100). status 'cancelled' marks the task inactive in MS Project. Regenerate with: python3 -I source/build_mspdi.py (reads this file).",
+  "updated": "2026-12-01",
+  "tasks": {
+    "Kick-off: confirm goals, scope and success measures": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Master spec v1.0 approved; owner decisions recorded in docs/hr-rebuild/DISCOVERY-REPORT.md §0.2."
+    },
+    "Decide visual direction (trust blue vs brand colour, frost level, motion)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Light mode only; organisation selects one of 6 palettes, Trust Blue default; frost on overlays only; motion tokens set. Mock-ups in docs/hr-rebuild/mockups/."
+    },
+    "Decide messaging scope (HR inbox, announcements, comments; staff DMs optional)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "All six modules approved incl. staff DMs (participants-only, released last)."
+    },
+    "Confirm NIS 2027 table (voluntary vs employed-person classes)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Employed-person + Class Z schedules from 4 Jan 2027 verified against official NIBTT PDFs (32/32 rows). Live in production as v0.8.1 (1 Dec 2026)."
+    },
+    "Prioritise new-feature backlog with HR and payroll": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Roadmap drafted (docs/hr-rebuild/IMPLEMENTATION-ROADMAP.md); HR/Accounts priority order still open (Q17)."
+    },
+    "Set up staging stack in Portainer (separate DB copy)": {
+      "pct": 90,
+      "start": "2026-12-01",
+      "note": "Staging live at https://10.1.1.40:3443 (compose project hr-staging, internal network, no internet), refreshed from encrypted backups with verified anonymisation. Remaining: import into Portainer UI as a managed stack (optional)."
+    },
+    "Automate nightly DB backups and test a restore": {
+      "pct": 95,
+      "start": "2026-12-01",
+      "note": "Nightly encrypted backup + monthly restore drill + morning stale-backup check; USB copy (label HRBACKUP) and optional NAS; admin alerts in-app. Remaining: plug in and label the USB drive, first USB copy."
+    },
+    "Branching and release process (feature branch → staging → deploy branch)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "note": "deploy/RELEASING.md; v0.8.1 tagged, deployed and verified 1 Dec 2026; staging E2E gate and screenshot baseline in place.",
+      "finish": "2026-12-01"
+    },
+    "Page inventory: all 228 routes grouped by module": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "docs/hr-rebuild/DISCOVERY-REPORT.md §3 and §12.1."
+    },
+    "Breadcrumb rules (section › record › tab) for every page type": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "DISCOVERY-REPORT §13.3: header-only, record names, permission-aware, responsive."
+    },
+    "Motion guidelines (durations, easing, enter/exit, hover lift, reduce-motion)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Tokens defined in mock-ups and DISCOVERY-REPORT §13.5."
+    },
+    "Dark mode token set": {
+      "pct": 0,
+      "status": "cancelled",
+      "note": "Owner decision 1 Dec 2026: light mode only."
+    },
+    "Design tokens > Primary palette and brand colour handling": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Six organisation themes, Trust Blue default; existing brand colour kept as 'custom'. In v0.9.0 candidate."
+    },
+    "Design tokens > Semantic colours (success, warning, danger, info)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Status tokens shared by all themes; token lint test blocks raw palette classes."
+    },
+    "Design tokens > Type scale and font pairing": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Inter with tabular figures."
+    },
+    "Design tokens > Frosted-glass surfaces (blur, opacity, fallbacks)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Frost on drawers/overlays only (spec)."
+    },
+    "High-fidelity mock-ups for approval > Dashboard": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "docs/hr-rebuild/mockups (round 1)."
+    },
+    "High-fidelity mock-ups for approval > List page (People directory)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Mock-up round 1."
+    },
+    "High-fidelity mock-ups for approval > Record page (employee profile)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Mock-up round 1."
+    },
+    "High-fidelity mock-ups for approval > Form page": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Mock-up round 1 (leave form in drawer, wizard)."
+    },
+    "High-fidelity mock-ups for approval > Modal and slide-over drawer": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Mock-up round 1."
+    },
+    "High-fidelity mock-ups for approval > Mobile layouts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Mock-up round 1."
+    },
+    "Top bar > Breadcrumbs on every page": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Header-only breadcrumbs with record names, permission-aware, responsive. v0.9.0 candidate."
+    },
+    "Modal > Animated enter/exit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared Modal (v0.9.0 candidate)."
+    },
+    "Modal > Focus trap and Esc to close": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared Modal."
+    },
+    "Slide-over drawer > Right drawer for quick view/edit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared Drawer."
+    },
+    "Slide-over drawer > Animated enter/exit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared Drawer."
+    },
+    "Confirm dialog (replaces browser confirm) > Destructive variant": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "ConfirmDialog replaced all 12 window.confirm uses."
+    },
+    "Two-factor sign-in (TOTP) for admin and payroll": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "note": "TOTP + recovery codes, step-up for sensitive actions. Live in production with v0.10.0 (1 Dec 2026); key confirmed in the app.",
+      "finish": "2026-12-01"
+    }
+  }
+}

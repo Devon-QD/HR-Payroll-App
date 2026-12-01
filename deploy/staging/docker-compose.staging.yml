@@ -44,6 +44,9 @@ services:
       DATABASE_SSL_ALLOW_INSECURE: "true"
       DATABASE_POOL_MAX: "4"
       AUTH_COOKIE_SECURE: "true"
+      # Own cookie names: browsers share cookies across ports, so staging (:3443)
+      # must not reuse production's (:3002) or sign-in breaks on one of them.
+      AUTH_COOKIE_PREFIX: qnxus_staging
       SMTP_ENABLED: "false"
       ENABLE_BACKGROUND_JOBS: "false"
       ALLOW_DEMO_DATA_RESET: "false"
