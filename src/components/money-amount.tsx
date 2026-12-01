@@ -99,7 +99,7 @@ export function MoneyAmount({
         <span
           className={cn(
             "shrink-0 font-medium tracking-wide text-muted-foreground",
-            stacked ? "text-[10px] uppercase" : "text-[0.72em]",
+            stacked ? "text-xs uppercase" : "text-[0.72em]",
           )}
         >
           {parts.currency}

@@ -127,7 +127,7 @@ export function AchSettingsForm({
           80–94). This is a configurable stand-in —{" "}
           <strong>not</strong> a verified FCB/EasyPay algorithm. Never derive
           the payment date from the trace; the date belongs only in{" "}
-          <code className="text-[11px]">SALARY YYYYMMDD</code> (positions
+          <code className="text-xs">SALARY YYYYMMDD</code> (positions
           40–54).
         </p>
       </div>
@@ -163,7 +163,7 @@ export function AchSettingsForm({
         />
         <p className="text-xs text-muted-foreground">
           Salary reference becomes{" "}
-          <code className="text-[11px]">SALARY YYYYMMDD</code> on the ACH file.
+          <code className="text-xs">SALARY YYYYMMDD</code> on the ACH file.
         </p>
       </div>
 

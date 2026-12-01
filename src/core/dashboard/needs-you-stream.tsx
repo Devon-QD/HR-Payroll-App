@@ -218,18 +218,24 @@ export function NeedsYouStream({
                     onClick={() => dismissOne(action.id)}
                   >
                     <StreamBody action={action} />
-                    <Badge
-                      variant={
-                        action.urgency === "high"
-                          ? "warning"
-                          : action.urgency === "medium"
-                            ? "outline"
-                            : "secondary"
-                      }
-                      className="mt-0.5 shrink-0"
-                    >
-                      {action.urgency}
-                    </Badge>
+                    {action.urgency === "high" ? (
+                      <Badge variant="warning" className="mt-0.5 shrink-0">
+                        Urgent
+                      </Badge>
+                    ) : (
+                      <span
+                        className={cn(
+                          "mt-2 size-2 shrink-0 rounded-full",
+                          action.urgency === "medium"
+                            ? "bg-amber-400"
+                            : "bg-muted-foreground/40",
+                        )}
+                        aria-label={
+                          action.urgency === "medium" ? "Due soon" : "Low priority"
+                        }
+                        title={action.urgency === "medium" ? "Due soon" : "Low priority"}
+                      />
+                    )}
                   </Link>
                   <Button
                     type="button"

@@ -137,7 +137,7 @@ export function BankExportProfileEditor({
                   Addenda and Entry Description are required by the bank form.
                   Discretionary Data defaults to the payroll period name when
                   blank. Salary file download uses{" "}
-                  <code className="text-[11px]">FCB_ACH_SALARY_YYYYMMDD.txt</code>{" "}
+                  <code className="text-xs">FCB_ACH_SALARY_YYYYMMDD.txt</code>{" "}
                   (legacy NACHA type-6, no headers). Company ACH ID is optional.
                 </p>
               </div>
@@ -331,7 +331,7 @@ export function BankExportProfileEditor({
               </label>
               <p className="text-xs text-muted-foreground">
                 Does not block{" "}
-                <code className="text-[11px]">FCB_ACH_SALARY_*.txt</code>{" "}
+                <code className="text-xs">FCB_ACH_SALARY_*.txt</code>{" "}
                 (legacy NACHA no-header V1). Use Payroll → ACH settings to
                 enable/disable salary file export.
               </p>

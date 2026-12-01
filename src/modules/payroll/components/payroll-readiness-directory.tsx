@@ -246,6 +246,18 @@ function AttentionChip({
 }
 
 function ReadinessStatusBadge({ row }: { row: PayrollReadinessRow }) {
+  // Warnings don't block payment, but a plain green tick next to
+  // "BIR number missing" reads as "nothing to do". Say both.
+  if (row.isReady && row.softWarnings.length > 0) {
+    return (
+      <Badge variant="warning" title="Can be paid. Fix the warnings when you can.">
+        <CircleAlert />
+        Ready · {row.softWarnings.length}{" "}
+        {row.softWarnings.length === 1 ? "warning" : "warnings"}
+      </Badge>
+    );
+  }
+
   if (row.isReady) {
     return (
       <Badge variant="success">
@@ -256,9 +268,9 @@ function ReadinessStatusBadge({ row }: { row: PayrollReadinessRow }) {
   }
 
   return (
-    <Badge variant="warning">
+    <Badge variant="destructive" title="Excluded from pay runs until fixed.">
       <CircleAlert />
-      Not ready
+      Blocked
     </Badge>
   );
 }

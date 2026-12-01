@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpHint } from "@/src/components/ui/help-hint";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
@@ -796,10 +797,10 @@ export function PeopleOrganizationWorkspace({
             <p className="text-xs text-muted-foreground">
               {diagramView.description}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <HelpHint label="Printing" className="mt-1">
               Print uses legal landscape and scales to fit one page. Browser
               URL/date footers are controlled in the print dialog.
-            </p>
+            </HelpHint>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {selection.type !== "org" ? (

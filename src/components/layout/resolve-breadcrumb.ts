@@ -501,3 +501,19 @@ export function simplifyAppBreadcrumbs(
     current: index === trimmed.length - 1,
   }));
 }
+
+/**
+ * Crumbs for the app top bar. Full trail where it adds context; on section
+ * hubs (whose page title already names the tab) just the section, so the top
+ * bar always says where you are instead of sitting empty.
+ */
+export function resolveHeaderCrumbs(
+  crumbs: BreadcrumbCrumb[],
+): BreadcrumbCrumb[] {
+  if (shouldShowAppBreadcrumbs(crumbs)) {
+    return simplifyAppBreadcrumbs(crumbs);
+  }
+
+  const section = crumbs.find((crumb) => crumb.href !== "/");
+  return section ? [{ ...section, current: true }] : [];
+}

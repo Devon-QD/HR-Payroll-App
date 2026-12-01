@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardList, Plus, Users } from "lucide-react";
+import { CircleCheck, ClipboardList, Plus, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -477,25 +477,29 @@ export function LeaveWorkspace({
                 </section>
               ) : null}
 
-              <RequestList
-                anchorId="hr-queue"
-                title="Needs HR confirmation"
-                description="Manager-approved leave that needs HR acknowledgement before it is final."
-                emptyMessage="No leave requests are waiting for HR confirmation."
-                requests={data.pendingHrConfirmations}
-                showEmployee
-                canDelete={data.canManageLeave}
-              />
+              {data.pendingHrConfirmations.length > 0 ? (
+                <RequestList
+                  anchorId="hr-queue"
+                  title="Needs HR confirmation"
+                  description="Manager-approved leave that needs HR acknowledgement before it is final."
+                  emptyMessage="No leave requests are waiting for HR confirmation."
+                  requests={data.pendingHrConfirmations}
+                  showEmployee
+                  canDelete={data.canManageLeave}
+                />
+              ) : null}
 
-              <RequestList
-                anchorId="manager-queue"
-                title="Awaiting manager approval"
-                description="Submitted leave still with the employee’s manager (from reporting lines)."
-                emptyMessage="No leave requests are waiting for a manager decision."
-                requests={data.pendingManagerApprovals}
-                showEmployee
-                canDelete={data.canManageLeave}
-              />
+              {data.pendingManagerApprovals.length > 0 ? (
+                <RequestList
+                  anchorId="manager-queue"
+                  title="Awaiting manager approval"
+                  description="Submitted leave still with the employee’s manager (from reporting lines)."
+                  emptyMessage="No leave requests are waiting for a manager decision."
+                  requests={data.pendingManagerApprovals}
+                  showEmployee
+                  canDelete={data.canManageLeave}
+                />
+              ) : null}
 
               {showAssignedWhileHr ? (
                 <RequestList
@@ -525,15 +529,17 @@ export function LeaveWorkspace({
                 />
               ) : null}
 
-              <RequestList
-                anchorId="approvals"
-                title="Awaiting my approval"
-                description="Leave requests from your team that need your decision."
-                emptyMessage="No leave requests are waiting for your approval."
-                requests={data.pendingMyApprovals}
-                showEmployee
-                canDelete={data.canManageLeave}
-              />
+              {data.pendingMyApprovals.length > 0 ? (
+                <RequestList
+                  anchorId="approvals"
+                  title="Awaiting my approval"
+                  description="Leave requests from your team that need your decision."
+                  emptyMessage="No leave requests are waiting for your approval."
+                  requests={data.pendingMyApprovals}
+                  showEmployee
+                  canDelete={data.canManageLeave}
+                />
+              ) : null}
             </>
           ) : null}
 
@@ -547,6 +553,23 @@ export function LeaveWorkspace({
               showEmployee
               canDelete={data.canManageLeave}
             />
+          ) : null}
+
+          {(showHrQueues || showManagerQueue) &&
+          data.pendingHrConfirmations.length === 0 &&
+          data.pendingManagerApprovals.length === 0 &&
+          data.pendingMyApprovals.length === 0 &&
+          data.pendingMyAcknowledgements.length === 0 ? (
+            // One calm line instead of a stack of empty boxes.
+            <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+              <CircleCheck className="size-5 text-health-on-track" aria-hidden />
+              <span>
+                <span className="font-semibold">All caught up.</span>{" "}
+                <span className="text-muted-foreground">
+                  No leave is waiting for approval or confirmation.
+                </span>
+              </span>
+            </div>
           ) : null}
 
           <RequestList

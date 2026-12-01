@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpHint } from "@/src/components/ui/help-hint";
 import {
   memo,
   useCallback,
@@ -499,7 +500,7 @@ const ChartPositionNode = memo(function ChartPositionNode({
             <span className="truncate text-sm font-medium leading-tight">
               Board
             </span>
-            <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
+            <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-xs">
               {boardMemberCount}
             </Badge>
           </span>
@@ -526,7 +527,7 @@ const ChartPositionNode = memo(function ChartPositionNode({
                     className="size-3 shrink-0 text-muted-foreground"
                     aria-hidden
                   />
-                  <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="h-4 px-1.5 text-xs">
                     {holderCount}
                   </Badge>
                   <span className="truncate">people</span>
@@ -536,7 +537,7 @@ const ChartPositionNode = memo(function ChartPositionNode({
               )}
             </span>
 
-            <span className="mt-auto truncate text-[10px] leading-tight text-muted-foreground">
+            <span className="mt-auto truncate text-xs leading-tight text-muted-foreground">
               {node.position.departmentName}
             </span>
           </span>
@@ -669,7 +670,7 @@ const ChartHolderNode = memo(function ChartHolderNode({
         <span className="truncate text-sm font-medium leading-tight">
           {name}
         </span>
-        <span className="mt-0.5 truncate text-[10px] leading-tight text-muted-foreground">
+        <span className="mt-0.5 truncate text-xs leading-tight text-muted-foreground">
           {subtitle}
         </span>
       </span>
@@ -1033,11 +1034,11 @@ export function OrganizationVisualChart({
               {boardMinimized ? "Expand Board" : "Minimize Board"}
             </Button>
           ) : null}
-          <p className="text-xs text-muted-foreground">
+          <HelpHint>
             Minimize Board hides board seats only — GM and staff stay visible.
             Other chevrons collapse full reporting subtrees. Print uses the
             current view.
-          </p>
+          </HelpHint>
         </div>
       ) : null}
 
@@ -1149,17 +1150,17 @@ export function OrganizationVisualChart({
       </div>
 
       {canEditReporting ? (
-        <p className="org-chart-print-hide text-xs text-muted-foreground">
+        <HelpHint label="Editing reporting lines" className="org-chart-print-hide">
           Drag a position card onto a manager for the position default. Drag a
           person node (expand multi-holder seats, or override attachments) onto
           a manager to set that employee’s reports-to for leave and chart
           placement. Click a card for position actions.
-        </p>
+        </HelpHint>
       ) : null}
 
       {chart.legend.length > 0 && (
         <div className="org-chart-print-legend space-y-2">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Color by role band (Manager / Senior / BOA); other roles each have a
             unique color by title. Board / governance stays distinct. Print
             shows the currently expanded chart.

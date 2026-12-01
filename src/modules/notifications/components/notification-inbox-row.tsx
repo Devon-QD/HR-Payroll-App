@@ -162,7 +162,7 @@ export function NotificationInboxRow({
               ) : null}
               <time
                 dateTime={notification.createdAt}
-                className="hidden w-[4.75rem] text-right text-[11px] tabular-nums text-muted-foreground sm:block"
+                className="hidden w-[4.75rem] text-right text-xs tabular-nums text-muted-foreground sm:block"
               >
                 {formatRelativeTime(notification.createdAt)}
               </time>
@@ -175,7 +175,7 @@ export function NotificationInboxRow({
             </span>
           ) : null}
 
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <Badge
               variant="outline"
               className="h-5 rounded-none px-1.5 font-normal"

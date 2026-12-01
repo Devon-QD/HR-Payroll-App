@@ -2044,7 +2044,8 @@ export function PayRunDetailView({
                   ) : null}
                   {run.releaseSummary.pendingCount > 0 ? (
                     <Badge variant="warning">
-                      {run.releaseSummary.pendingCount} pending
+                      {run.releaseSummary.pendingCount} email
+                      {run.releaseSummary.pendingCount === 1 ? "" : "s"} queued
                     </Badge>
                   ) : null}
                   {run.releaseSummary.failedCount > 0 ? (
@@ -2075,7 +2076,7 @@ export function PayRunDetailView({
                       {paymentSummary.batchCount} batch
                       {paymentSummary.batchCount === 1 ? "" : "es"}
                       {paymentSummary.latestBatchStatus
-                        ? ` · ${paymentSummary.latestBatchStatus}`
+                        ? ` · ${humanizeStatus(paymentSummary.latestBatchStatus)}`
                         : ""}
                     </Badge>
                   ) : (
@@ -2271,4 +2272,10 @@ export function PayRunDetailView({
       ) : null}
     </>
   );
+}
+
+/** "INVALIDATED" → "Invalidated", "READY_TO_RELEASE" → "Ready to release". */
+function humanizeStatus(value: string): string {
+  const text = value.replace(/_/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

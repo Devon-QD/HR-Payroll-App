@@ -47,15 +47,15 @@
   --chart-5: #7c3aed;
   --radius: 0;
 
-  /* Frosted green glass sidebar (solid fallback; translucency via .nx-sidebar) */
-  --sidebar: #0d6861;
-  --sidebar-foreground: #ffffff;
+  /* Quiet, flush sidebar; brand colour appears on the mark + active item. */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #27272a;
   --sidebar-primary: #0f766e;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(4, 47, 46, 0.36);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.16);
-  --sidebar-ring: #99f6e4;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #0f766e;
 
   /* Status / health */
   --status-not-started: #94a3b8;
@@ -78,11 +78,7 @@
     0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
   --elevation-float-hover:
     0 2px 4px rgba(24, 24, 27, 0.1), 0 14px 32px rgba(24, 24, 27, 0.14);
-  --elevation-btn-float:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.16),
-    0 8px 22px -4px color-mix(in srgb, var(--org-sidebar-glow, #0f766e) 42%, transparent),
-    0 12px 42px -8px rgba(24, 24, 27, 0.3),
-    0 28px 52px -10px rgba(24, 24, 27, 0.32);
+  --elevation-btn-float: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 @theme inline {
@@ -201,10 +197,7 @@
     0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
   --elevation-float-hover:
     0 2px 6px rgba(0, 0, 0, 0.4), 0 16px 36px rgba(0, 0, 0, 0.55);
-  --elevation-btn-float:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 24px -4px rgba(0, 0, 0, 0.38),
-    0 12px 46px -8px rgba(0, 0, 0, 0.58);
+  --elevation-btn-float: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 @layer base {

@@ -1224,7 +1224,7 @@ export function PayrollProfileForm({
                                 : undefined
                             }
                           />
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {hasBaseSalary
                               ? "Auto: salary − secondary amounts"
                               : "Remainder of pay (no salary to calculate)"}
@@ -1306,13 +1306,13 @@ export function PayrollProfileForm({
                           {hasBaseSalary &&
                           row.splitMode === "fixed" &&
                           Number(row.amount) > baseSalary + Number.EPSILON ? (
-                            <p className="text-[11px] text-destructive">
+                            <p className="text-xs text-destructive">
                               Amount exceeds base salary
                             </p>
                           ) : null}
                           {bankingFlags.percentageAllocationEnabled &&
                           !bankingFlags.postNetSplitEnabled ? (
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               % splits apply when POST_NET_SPLIT_ENABLED is on.
                             </p>
                           ) : null}

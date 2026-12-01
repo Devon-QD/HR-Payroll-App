@@ -42,7 +42,7 @@ export function AchExportSettingsToggle({
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           When on, posted pay runs can download a First Citizens{" "}
-          <code className="text-[11px]">FCB_ACH_SALARY_*.txt</code> ACH file
+          <code className="text-xs">FCB_ACH_SALARY_*.txt</code> ACH file
           (legacy NACHA type-6, no headers).
         </p>
       </div>

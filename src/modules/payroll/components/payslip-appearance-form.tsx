@@ -115,7 +115,7 @@ export function PayslipAppearanceForm({
         ) : settings.watermarkMode === "default" ? (
           <p className="mt-2 text-xs text-muted-foreground">
             Using packaged default at{" "}
-            <code className="text-[11px]">{DEFAULT_PAYSLIP_WATERMARK_SRC}</code>
+            <code className="text-xs">{DEFAULT_PAYSLIP_WATERMARK_SRC}</code>
           </p>
         ) : null}
       </section>

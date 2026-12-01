@@ -88,7 +88,7 @@ function DayCell({
           {dayNumber}
         </span>
         {overlap ? (
-          <span className="text-[10px] text-warning-foreground dark:text-warning">
+          <span className="text-xs text-warning-foreground dark:text-warning">
             {overlap}
           </span>
         ) : null}
@@ -98,7 +98,7 @@ function DayCell({
           <li key={`${day}-${entry.id}`}>
             <Link
               href={`/people/leave/${entry.id}`}
-              className="block truncate rounded-sm px-1 py-0.5 text-[11px] leading-tight hover:bg-background"
+              className="block truncate rounded-sm px-1 py-0.5 text-xs leading-tight hover:bg-background"
               style={{
                 borderLeft: `3px solid ${entry.leaveTypeColour}`,
               }}
@@ -115,7 +115,7 @@ function DayCell({
           </li>
         ))}
         {overflow > 0 ? (
-          <li className="px-1 text-[10px] text-muted-foreground">
+          <li className="px-1 text-xs text-muted-foreground">
             +{overflow} more
           </li>
         ) : null}
@@ -342,7 +342,7 @@ export function LeaveCalendarBoard({
             {WEEKDAY_LABELS.map((label) => (
               <div
                 key={label}
-                className="border-r border-border/60 px-2 py-2 text-center text-[11px] font-medium text-muted-foreground last:border-r-0"
+                className="border-r border-border/60 px-2 py-2 text-center text-xs font-medium text-muted-foreground last:border-r-0"
               >
                 {label}
               </div>

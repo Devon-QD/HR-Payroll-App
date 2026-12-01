@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpHint } from "@/src/components/ui/help-hint";
 import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import { cn } from "@/lib/utils";
 
@@ -48,11 +49,11 @@ export function OrganizationHierarchyHealthPanel({
             : ""}
         </p>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <HelpHint label="Why this matters" className="mt-1">
         Gaps here block automated leave routing for supervisor / reporting-line
         steps. Contract seat mismatches mean the chart follows the live contract
         while the assignment cache still disagrees.
-      </p>
+      </HelpHint>
 
       <ul className="mt-3 space-y-2">
         {shown.map((issue) => (

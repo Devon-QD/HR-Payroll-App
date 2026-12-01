@@ -1,6 +1,14 @@
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { formatDisplayDate } from "@/src/lib/format";
 
+/** "today", "tomorrow", "in 12 days", "3 days ago". */
+function inDays(days: number): string {
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days === -1) return "yesterday";
+  return days > 0 ? `in ${days} days` : `${Math.abs(days)} days ago`;
+}
+
 export type NeedsYouAction = {
   id: string;
   title: string;
@@ -56,11 +64,11 @@ export async function getNeedsYouActions(
   for (const contract of dashboard.contractsExpiring.slice(0, 8)) {
     actions.push({
       id: `contract-${contract.id}`,
-      title: `Contract ending · ${contract.employeeName}`,
+      title: `${contract.employeeName}'s contract ends ${inDays(contract.daysUntilExpiry)}`,
       reason:
         contract.daysUntilExpiry < 0
           ? `Ended ${formatDisplayDate(contract.endDate)} — review renewal or close (does not auto-terminate employment)`
-          : `Ends ${formatDisplayDate(contract.endDate)} · ${contract.daysUntilExpiry}d · ${contract.positionTitle}`,
+          : `${contract.positionTitle} · ends ${formatDisplayDate(contract.endDate)} — renew, amend or close`,
       href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
       urgency: contract.daysUntilExpiry <= 30 ? "high" : "medium",
       category: "contracts",
@@ -73,8 +81,8 @@ export async function getNeedsYouActions(
     probationSoonCount += 1;
     actions.push({
       id: `probation-${probation.id}`,
-      title: `Probation ending · ${probation.employeeName}`,
-      reason: `Ends ${formatDisplayDate(probation.probationEndDate)} · ${probation.daysUntilEnd}d`,
+      title: `${probation.employeeName}'s probation ends ${inDays(probation.daysUntilEnd)}`,
+      reason: `${probation.positionTitle} · ends ${formatDisplayDate(probation.probationEndDate)} — confirm or extend`,
       href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
       urgency: probation.daysUntilEnd <= 7 ? "high" : "medium",
       category: "probation",

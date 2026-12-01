@@ -4,15 +4,20 @@ import { cn } from "@/lib/utils";
 
 type PageShellProps = {
   children: ReactNode;
-  /** `md` for detail/forms (max-w-5xl), `lg` for directories/workspaces (max-w-6xl), `xl` for wide monitoring. */
+  /** `md` for detail/forms (max-w-6xl), `lg` for directories/workspaces (max-w-7xl), `xl` for wide monitoring. */
   size?: "md" | "lg" | "xl";
   className?: string;
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
 
+/**
+ * Every page starts at the same left edge (next to the sidebar) and only the
+ * maximum width varies, so titles don't jump between pages and wide screens
+ * aren't left mostly empty.
+ */
 const sizeClass = {
-  md: "max-w-5xl",
-  lg: "max-w-6xl",
-  xl: "max-w-7xl",
+  md: "max-w-6xl",
+  lg: "max-w-7xl",
+  xl: "max-w-[96rem]",
 } as const;
 
 /** Same container classes as `PageShell`, for pages whose root must be a `<form>`. */
@@ -21,7 +26,7 @@ export function pageShellClassName(
   className?: string,
 ): string {
   return cn(
-    "mx-auto flex w-full min-w-0 max-w-full flex-1 flex-col gap-6 overflow-x-clip p-4 sm:gap-8 md:p-6 lg:p-8 [&>*]:min-w-0 [&>*]:max-w-full",
+    "flex w-full min-w-0 max-w-full flex-1 flex-col gap-6 overflow-x-clip p-4 sm:gap-8 md:p-6 lg:px-8 lg:pt-6 lg:pb-10 [&>*]:min-w-0 [&>*]:max-w-full",
     sizeClass[size],
     className,
   );

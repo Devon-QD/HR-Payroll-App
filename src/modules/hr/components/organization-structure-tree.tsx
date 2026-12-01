@@ -126,13 +126,13 @@ export function OrganizationStructureTree({
 
                       <span className="mt-1 flex flex-wrap items-center gap-1">
                         {department.code && (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {department.code}
                           </Badge>
                         )}
 
                         {!department.isActive && (
-                          <Badge variant="secondary" className="text-[10px]">
+                          <Badge variant="secondary" className="text-xs">
                             Inactive
                           </Badge>
                         )}

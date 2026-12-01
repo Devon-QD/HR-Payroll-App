@@ -186,7 +186,7 @@ function AuditEventDetailModal({
                   <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
                     Previous
                   </p>
-                  <pre className="max-h-80 overflow-auto rounded-md bg-muted/40 p-3 text-[11px] leading-relaxed">
+                  <pre className="max-h-80 overflow-auto rounded-md bg-muted/40 p-3 text-xs leading-relaxed">
                     {JSON.stringify(event.oldValues ?? null, null, 2)}
                   </pre>
                 </div>
@@ -194,7 +194,7 @@ function AuditEventDetailModal({
                   <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
                     New
                   </p>
-                  <pre className="max-h-80 overflow-auto rounded-md bg-muted/40 p-3 text-[11px] leading-relaxed">
+                  <pre className="max-h-80 overflow-auto rounded-md bg-muted/40 p-3 text-xs leading-relaxed">
                     {JSON.stringify(event.newValues ?? null, null, 2)}
                   </pre>
                 </div>

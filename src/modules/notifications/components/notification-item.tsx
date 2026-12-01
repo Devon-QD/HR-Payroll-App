@@ -64,7 +64,7 @@ export function NotificationItem({
         <Badge variant="outline" className="h-5 rounded-md font-normal">
           {formatModuleSourceLabel(notification.moduleSource)}
         </Badge>
-        <span className="w-16 truncate text-right text-[11px] text-muted-foreground">
+        <span className="w-16 truncate text-right text-xs text-muted-foreground">
           {formatRelativeTime(notification.createdAt)}
         </span>
       </div>

@@ -42,7 +42,9 @@ export default async function PeoplePage({
     workforceCategory: params.workforceCategory,
     departmentId: params.departmentId,
     page: params.page ? Number(params.page) : 1,
-    show: params.show === "all" ? "all" : undefined,
+    // List everyone by default (with paging + filters); the typeahead-only
+    // view hid the directory until you typed 3 letters.
+    show: params.show === "search" ? undefined : "all",
     sort: params.sort,
     order: params.order,
   };

@@ -217,7 +217,7 @@ export function ContractLeaveYearGrid({
                       {row.yearIndex}
                     </span>
                     {isCurrent ? (
-                      <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-success">
+                      <p className="mt-1 text-xs font-medium uppercase tracking-wide text-success">
                         Current
                       </p>
                     ) : null}

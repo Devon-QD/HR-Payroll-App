@@ -84,7 +84,7 @@ function Fact({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {labelText}
       </p>
       <div className="mt-1 text-sm font-medium leading-snug">{value}</div>
@@ -628,7 +628,7 @@ export function LeaveRequestDetailView({
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center border text-[11px] font-semibold tabular-nums",
+                      "flex size-6 shrink-0 items-center justify-center border text-xs font-semibold tabular-nums",
                       pipelineStepTone(item.status),
                     )}
                   >
@@ -697,7 +697,7 @@ export function LeaveRequestDetailView({
           <div className="grid gap-3 sm:grid-cols-2">
             {request.reason ? (
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Reason
                 </p>
                 <p className="mt-1 text-sm whitespace-pre-wrap">
@@ -707,7 +707,7 @@ export function LeaveRequestDetailView({
             ) : null}
             {request.employeeComment ? (
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Comment for approver
                 </p>
                 <p className="mt-1 text-sm whitespace-pre-wrap">
@@ -766,7 +766,7 @@ export function LeaveRequestDetailView({
 
             {request.physicalDocumentReceived ? (
               <div className="border border-border/70 px-3 py-2.5">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Physical document
                 </p>
                 <p className="mt-1 text-sm font-medium">

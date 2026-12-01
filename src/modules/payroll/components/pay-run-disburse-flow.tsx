@@ -101,7 +101,7 @@ export function PayRunDisburseFlowRail({
                   {step.label}
                 </span>
                 {step.state === "current" && step.hint ? (
-                  <span className="mt-0.5 block max-w-[10rem] truncate text-[0.6875rem] text-muted-foreground">
+                  <span className="mt-0.5 block max-w-[10rem] truncate text-xs text-muted-foreground">
                     {step.hint}
                   </span>
                 ) : null}

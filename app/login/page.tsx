@@ -52,7 +52,7 @@ export default async function LoginPage() {
           </Link>
         </p>
         <p
-          className="mt-2 text-center font-mono text-[11px] text-muted-foreground"
+          className="mt-2 text-center font-mono text-xs text-muted-foreground"
           title={buildDescription()}
           data-testid="build-label"
         >

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Check,
   Circle,
   ExternalLink,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   HubAttentionStrip,
   HubPanel,
@@ -48,21 +50,19 @@ export function PayRunCloseStatusRail({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionHeading>Close checklist</SectionHeading>
         {next ? (
-          <p className="text-xs text-muted-foreground">
-            Next:{" "}
-            {next.href ? (
-              <Link
-                href={next.href}
-                className="font-medium text-foreground underline underline-offset-2"
-              >
-                {next.label}
-              </Link>
-            ) : (
-              <span className="font-medium text-foreground">{next.label}</span>
-            )}
-          </p>
+          next.href ? (
+            // The next step is the main thing to do here — make it a button.
+            <Button size="sm" nativeButton={false} render={<Link href={next.href} />}>
+              Next: {next.label}
+              <ArrowRight aria-hidden />
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Next: <span className="font-medium text-foreground">{next.label}</span>
+            </p>
+          )
         ) : (
-          <p className="text-xs text-muted-foreground">Run close complete</p>
+          <p className="text-sm font-medium text-health-on-track">Run close complete</p>
         )}
       </div>
       <ol
@@ -110,7 +110,7 @@ export function PayRunCloseStatusRail({
                   {step.label}
                 </span>
                 {step.state === "current" && step.hint ? (
-                  <span className="mt-0.5 block max-w-[9.5rem] truncate text-[0.6875rem] text-muted-foreground">
+                  <span className="mt-0.5 block max-w-[9.5rem] truncate text-xs text-muted-foreground">
                     {step.hint}
                   </span>
                 ) : null}

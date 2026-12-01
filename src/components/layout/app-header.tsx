@@ -4,7 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@wrksz/themes/client";
-import { KeyRound, LogOut, MonitorSmartphone, Moon, Sun } from "lucide-react";
+import {
+  CalendarPlus,
+  KeyRound,
+  LogOut,
+  MonitorSmartphone,
+  Moon,
+  PackagePlus,
+  Plus,
+  Search,
+  Sun,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -31,9 +43,9 @@ import "@/components/ui/nx-profile-badge.css";
 import { useBreadcrumbLabelOverrides } from "@/src/components/layout/breadcrumb-label-overrides";
 import {
   resolveBreadcrumb,
-  shouldShowAppBreadcrumbs,
-  simplifyAppBreadcrumbs,
+  resolveHeaderCrumbs,
 } from "@/src/components/layout/resolve-breadcrumb";
+import { openCommandPalette } from "@/src/components/command-palette";
 import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
 import { UI_SURFACE } from "@/src/config/ui-typography";
 import { ChangePasswordDialog } from "@/src/modules/auth/components/change-password-dialog";
@@ -49,10 +61,27 @@ function initials(firstName: string, lastName: string): string {
 export function AppHeader() {
   const pathname = usePathname();
   const labelOverrides = useBreadcrumbLabelOverrides();
-  const allCrumbs = resolveBreadcrumb(pathname, { labelOverrides });
-  const showBreadcrumbs = shouldShowAppBreadcrumbs(allCrumbs);
-  const crumbs = showBreadcrumbs ? simplifyAppBreadcrumbs(allCrumbs) : [];
-  const { user, capabilities } = useAuth();
+  const crumbs = resolveHeaderCrumbs(
+    resolveBreadcrumb(pathname, { labelOverrides }),
+  );
+  const showBreadcrumbs = crumbs.length > 0;
+  const { user, capabilities, can, canAny } = useAuth();
+
+  // Quick-create shortcuts, each shown only to people allowed to use it.
+  const createActions = [
+    can("people.manage")
+      ? { href: "/people/employees/new", label: "Add person", icon: UserPlus }
+      : null,
+    user?.employeeId || canAny("leave.manage", "people.manage")
+      ? { href: "/people/leave/new", label: "Request leave", icon: CalendarPlus }
+      : null,
+    can("payroll.manage")
+      ? { href: "/payroll/runs/new", label: "New pay period", icon: Wallet }
+      : null,
+    can("assets.manage")
+      ? { href: "/assets/new", label: "New asset", icon: PackagePlus }
+      : null,
+  ].filter((action) => action !== null);
   const { theme, setTheme } = useTheme();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -107,7 +136,61 @@ export function AppHeader() {
         </Breadcrumb>
       ) : null}
 
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="hidden h-9 w-72 justify-start gap-2 text-sm font-normal text-muted-foreground lg:inline-flex"
+          onClick={openCommandPalette}
+          aria-label="Search (Ctrl+K)"
+        >
+          <Search className="size-4" aria-hidden />
+          <span className="truncate">Search…</span>
+          <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs">
+            Ctrl K
+          </kbd>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-10 lg:hidden"
+          onClick={openCommandPalette}
+          aria-label="Search"
+        >
+          <Search className="size-5" aria-hidden />
+        </Button>
+        {createActions.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-9 gap-1.5"
+                  aria-label="Create new"
+                />
+              }
+            >
+              <Plus className="size-4" aria-hidden />
+              <span className="hidden sm:inline">New</span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {createActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <DropdownMenuItem
+                    key={action.href}
+                    render={<Link href={action.href} />}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {action.label}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
         <NotificationBell />
 
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>

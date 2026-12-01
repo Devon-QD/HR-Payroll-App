@@ -319,10 +319,10 @@ function SpanMarkerLabel({ marker }: { marker: EmploymentSpanMarker }) {
       )}
       style={{ left: `${marker.pct}%` }}
     >
-      <p className="text-[11px] font-semibold leading-tight text-foreground">
+      <p className="text-xs font-semibold leading-tight text-foreground">
         {marker.label}
       </p>
-      <p className="text-[10px] leading-tight text-muted-foreground tabular-nums">
+      <p className="text-xs leading-tight text-muted-foreground tabular-nums">
         {marker.dateLabel}
       </p>
     </div>

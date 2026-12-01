@@ -36,6 +36,15 @@ import "./nx-sidebar.css";
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
+/** Up to two letters for the brand mark, e.g. "TURHC" → "TU", "Acme Ltd" → "AL". */
+function brandInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+  return (words[0] ?? "?").slice(0, 2).toUpperCase();
+}
+
 function SidebarCollapseControl() {
   const { toggleSidebar, state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -72,7 +81,7 @@ export function AppSidebar() {
     appConfig.displayName;
 
   return (
-    <Sidebar collapsible="icon" variant="floating">
+    <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -80,22 +89,22 @@ export function AppSidebar() {
               <SidebarMenuButton
                 size="lg"
                 render={<Link href="/" />}
-                className="min-w-0 flex-1 data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-start data-[slot=sidebar-menu-button]:py-2.5"
+                className="min-w-0 flex-1 gap-2.5 hover:bg-transparent data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-center data-[slot=sidebar-menu-button]:py-2"
                 tooltip={brandName}
               >
-                <div className="flex min-w-0 flex-col gap-1 group-data-[collapsible=icon]:items-center">
-                  <span className="truncate font-heading text-[1.0625rem] font-bold tracking-tight sm:text-lg">
+                <span className="nx-sidebar-mark" aria-hidden>
+                  {brandInitials(brandName)}
+                </span>
+                <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+                  <span className="truncate font-heading text-base font-bold tracking-tight">
                     {brandName}
                   </span>
-                  <span
-                    className="nx-sidebar-version group-data-[collapsible=icon]:hidden"
-                    title={buildDescription()}
-                  >
+                  <span className="nx-sidebar-version" title={buildDescription()}>
                     {buildLabel()}
                   </span>
                 </div>
               </SidebarMenuButton>
-              <div className="pt-2.5 group-data-[collapsible=icon]:pt-0">
+              <div className="pt-1.5 group-data-[collapsible=icon]:pt-0">
                 <SidebarCollapseControl />
               </div>
             </div>
@@ -142,7 +151,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border p-0">
         <p
-          className="nx-sidebar-footer text-sidebar-foreground/65 px-3 py-3 text-center text-[11px] tabular-nums group-data-[collapsible=icon]:px-1"
+          className="nx-sidebar-footer px-3 py-3 text-center text-xs text-muted-foreground tabular-nums group-data-[collapsible=icon]:px-1"
           title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
         >
           <span className="group-data-[collapsible=icon]:hidden">

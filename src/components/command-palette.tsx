@@ -267,6 +267,13 @@ function statusLabel(status: string): string {
   return status.replaceAll("_", " ").toLowerCase();
 }
 
+/** Dispatch on `window` to open the command palette from anywhere. */
+export const OPEN_COMMAND_PALETTE_EVENT = "nx:open-command-palette";
+
+export function openCommandPalette(): void {
+  window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT));
+}
+
 export function CommandPalette() {
   const router = useRouter();
   const { user, capabilities, canAny } = useAuth();
@@ -294,8 +301,17 @@ export function CommandPalette() {
       }
     }
 
+    // The header search button opens the palette without a keyboard shortcut.
+    function onOpenRequest() {
+      setOpen(true);
+    }
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenRequest);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenRequest);
+    };
   }, []);
 
   useEffect(() => {

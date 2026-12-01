@@ -70,7 +70,7 @@ export function EmployeeTimelinePanel({
         </p>
       ) : (
         <div className="mt-5">
-          <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             Recent activity
           </p>
           <ol className="divide-y divide-border/60 border-y border-border/60">
@@ -82,7 +82,7 @@ export function EmployeeTimelinePanel({
                 <span className="w-28 shrink-0 text-xs text-muted-foreground tabular-nums">
                   {event.atLabel}
                 </span>
-                <span className="w-20 shrink-0 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                <span className="w-20 shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   {KIND_LABEL[event.kind]}
                 </span>
                 <div className="min-w-0 flex-1">

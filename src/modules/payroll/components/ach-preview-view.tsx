@@ -337,7 +337,7 @@ export function AchPreviewView({
         <SectionHeading>ACH payment preview</SectionHeading>
         <p className="mt-1 text-xs text-muted-foreground">
           Payment date is only in Individual Identification (
-          <code className="text-[11px]">SALARY YYYYMMDD</code>, positions
+          <code className="text-xs">SALARY YYYYMMDD</code>, positions
           40–54). Trace Number (positions 80–94) is an opaque 15-digit string —
           digits that look like a period inside it are coincidental.
         </p>
@@ -442,7 +442,7 @@ export function AchPreviewView({
                   </td>
                   <td className="py-2 pr-3">
                     <div>{row.employeeName}</div>
-                    <div className="font-mono text-[11px] text-muted-foreground">
+                    <div className="font-mono text-xs text-muted-foreground">
                       {row.accountNumberMasked} · {row.accountType ?? "—"}
                     </div>
                   </td>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   resolveBreadcrumb,
+  resolveHeaderCrumbs,
   shouldShowAppBreadcrumbs,
   simplifyAppBreadcrumbs,
 } from "@/src/components/layout/resolve-breadcrumb";
@@ -314,5 +315,17 @@ describe("employee route breadcrumbs", () => {
       "Employee file",
       "Document",
     ]);
+  });
+});
+
+describe("resolveHeaderCrumbs", () => {
+  it("shows the section on hub pages instead of an empty top bar", () => {
+    const crumbs = resolveHeaderCrumbs(resolveBreadcrumb("/payroll/runs"));
+    expect(crumbs.map((crumb) => crumb.label)).toEqual(["Payroll"]);
+    expect(crumbs[0]?.current).toBe(true);
+  });
+
+  it("shows nothing on the dashboard", () => {
+    expect(resolveHeaderCrumbs(resolveBreadcrumb("/"))).toEqual([]);
   });
 });

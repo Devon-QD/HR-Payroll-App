@@ -42,16 +42,14 @@ export function brandAccentCssVars(stored: string | null | undefined) {
   const hex = resolveBrandAccentHex(stored);
   const deep = mixHex(hex, 0.22, "#000000");
   const soft = mixHex(hex, 0.18, "#ffffff");
-  const ringSoft = mixHex(hex, 0.45, "#ffffff");
 
   return {
     light: {
       "--primary": hex,
       "--brand": soft,
       "--ring": hex,
-      "--sidebar": deep,
       "--sidebar-primary": hex,
-      "--sidebar-ring": ringSoft,
+      "--sidebar-ring": hex,
       "--chart-1": soft,
       "--org-sidebar-gradient-top": hex,
       "--org-sidebar-gradient-bottom": deep,

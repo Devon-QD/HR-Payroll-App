@@ -65,7 +65,7 @@ function MetaBlock({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <div className="mt-0.5 text-sm font-medium text-foreground">{value}</div>

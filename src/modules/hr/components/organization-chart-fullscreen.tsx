@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpHint } from "@/src/components/ui/help-hint";
 import { useEffect } from "react";
 import { Maximize2, Minimize2, Plus, Printer, X } from "lucide-react";
 
@@ -101,12 +102,12 @@ export function OrganizationChartFullscreen({
             {title}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <HelpHint label="Editing reporting lines" className="mt-1">
             Drag a position card for the seat default. Drag a person onto a
             manager for that employee’s reports-to (leave + chart placement).
             Shared seats use per-person reporting when people report to
             different managers.
-          </p>
+          </HelpHint>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button

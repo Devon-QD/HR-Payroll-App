@@ -64,7 +64,7 @@ export function IncomingNotificationToast({
           <Badge variant="outline" className="h-5 font-normal">
             {formatModuleSourceLabel(notification.moduleSource)}
           </Badge>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Click to open
           </span>
         </div>

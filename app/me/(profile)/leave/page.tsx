@@ -137,7 +137,7 @@ function BalanceStat({
         {value}
       </dd>
       {hint ? (
-        <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -403,7 +403,7 @@ export default async function MyLeavePage({
                           unused from earlier years of this contract
                         </span>
                       </p>
-                      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                      <p className="mt-1 text-xs leading-snug text-muted-foreground">
                         Shown separately from this year’s entitlement — already
                         included in available this year.
                       </p>
