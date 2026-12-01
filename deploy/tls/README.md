@@ -1,6 +1,8 @@
 # Production HTTPS cut-over
 
-This change is on branch `feature/production-https` and is **not live**. Merging it into `deploy/ubuntu-portainer` and redeploying switches everyone to HTTPS at the same moment, so it is done as a planned cut-over.
+This change ships as **v0.11.1** (HTTPS only; no other changes). Publishing it to `deploy/ubuntu-portainer` and redeploying switches everyone to HTTPS at the same moment, so it is done as a planned cut-over.
+
+Rehearsed on 1 Dec 2026: the production certificate verified against the office CA, HTTP and `:3002` redirect to `https://10.1.1.40/…` (path kept), pages load through the proxy, and TLS 1.1 is refused. Staging has run the same proxy with Secure cookies since v0.9.0.
 
 ## What changes
 
@@ -29,10 +31,10 @@ The app container no longer publishes a port; only the edge proxy is reachable. 
    - `APP_BASE_URL=https://10.1.1.40`
    - `AUTH_COOKIE_SECURE=true`
    - Leave `ENABLE_HSTS=false` for the first week. Turn it on once everything works over HTTPS.
-3. Merge `feature/production-https` into the deploy branch (Claude does this on your go-ahead), then **Pull and redeploy** the stack.
+3. Claude backs up, tags v0.11.1 and publishes it to the deploy branch (on your go-ahead); you **Pull and redeploy** the stack.
 4. Open `https://10.1.1.40`. Everyone signs in once more, because old cookies were for HTTP.
 5. Check that `http://10.1.1.40:3002` redirects, sign-in works, a payslip PDF downloads, and the ACH preview loads.
 
 ## Rollback
 
-Set `APP_BASE_URL=http://10.1.1.40:3002` and `AUTH_COOKIE_SECURE=false`, then redeploy the previous tag (`v0.8.1`). No data is affected.
+Set `APP_BASE_URL=http://10.1.1.40:3002` and `AUTH_COOKIE_SECURE=false`, then redeploy the previous tag (`v0.11.0`). No data is affected.

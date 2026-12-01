@@ -1,5 +1,5 @@
 # TURHC Connect (Q-NXUS) — Portainer Git-repo production stack
-# Target host: Ubuntu 10.1.1.40 — app at http://10.1.1.40:3002
+# Target host: Ubuntu 10.1.1.40 — app at https://10.1.1.40 (HTTPS edge proxy; http and :3002 redirect)
 #
 # Isolates from Project Management (pm-tu-* on :3001). Do not rename
 # containers/networks/volumes to pm-tu-* or share those resources.
