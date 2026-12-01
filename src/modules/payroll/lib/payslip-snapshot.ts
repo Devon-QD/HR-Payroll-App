@@ -29,6 +29,9 @@ export type PayslipStatutorySnapshot = {
   nisVersionLabel: string | null;
   nisEffectiveFrom: string | null;
   nisClassCount: number;
+  /** Class Z schedule used (optional: absent on payslips calculated before it was recorded). */
+  nisClassZVersionLabel?: string | null;
+  nisClassZEffectiveFrom?: string | null;
   /** Prior-employer YTD pin (Phase 3; applied in Phase 4 cumulative). */
   priorEmployment?: {
     taxableIncomeYtd: number;

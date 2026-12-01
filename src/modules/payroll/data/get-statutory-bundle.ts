@@ -71,5 +71,7 @@ export function toPayslipStatutorySnapshot(
     nisVersionLabel: bundle.nisClasses[0]?.versionLabel ?? null,
     nisEffectiveFrom: bundle.nisClasses[0]?.effectiveFrom ?? null,
     nisClassCount: bundle.nisClasses.length,
+    nisClassZVersionLabel: bundle.classZRates[0]?.versionLabel ?? null,
+    nisClassZEffectiveFrom: bundle.classZRates[0]?.effectiveFrom ?? null,
   };
 }

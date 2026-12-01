@@ -155,6 +155,6 @@ describe("official 2027 NIS employed schedule (19.2%)", () => {
     expect(result.classCode).toBe("I");
     expect(result.employeeWeekly).toBe(17.3);
     expect(result.employerWeekly).toBe(34.6);
-    expect(result.employeeWeekly + result.employerWeekly).toBe(51.9);
+    expect(result.employeeWeekly + result.employerWeekly).toBeCloseTo(51.9, 2);
   });
 });

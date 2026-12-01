@@ -155,3 +155,24 @@ export async function getActiveNisClassesAsOf(
 ): Promise<NisEarningsClassRecord[]> {
   return getNisClassesAsOf(asOf);
 }
+
+/**
+ * Effective dates (YYYY-MM-DD) of every active NIS employed or Class Z
+ * schedule. Used to block pay periods that would straddle a rate change.
+ */
+export async function getNisScheduleEffectiveDates(): Promise<string[]> {
+  const [classes, classZ] = await Promise.all([
+    prisma.nisEarningsClass.findMany({
+      where: { isActive: true },
+      distinct: ["effectiveFrom"],
+      select: { effectiveFrom: true },
+    }),
+    prisma.nisClassZRate.findMany({
+      where: { isActive: true },
+      distinct: ["effectiveFrom"],
+      select: { effectiveFrom: true },
+    }),
+  ]);
+
+  return [...new Set([...classes, ...classZ].map((row) => toDateString(row.effectiveFrom)))].sort();
+}
