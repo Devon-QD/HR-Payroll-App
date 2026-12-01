@@ -1644,11 +1644,14 @@ function hasBankFileSignal(input: {
 export function PayRunDetailView({
   run,
   canManage,
+  canApproveRun = canManage,
   paymentSummary = null,
   remittanceComplete = false,
 }: {
   run: PayRunDetail;
   canManage: boolean;
+  /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
+  canApproveRun?: boolean;
   paymentSummary?: {
     prepared: boolean;
     paymentCount: number;
@@ -1681,7 +1684,7 @@ export function PayRunDetailView({
   const canDelete = canManage && canDeletePayRun(run.status);
   const canClose = canManage && canClosePayRun(run.status);
   const canRecalculate = canManage && canRecalculatePayRun(run.status);
-  const canApprove = canManage && canApprovePayRun(run.status);
+  const canApprove = canApproveRun && canApprovePayRun(run.status);
   const canPost = canManage && canPostPayRun(run.status);
   const canReconcile = canManage && canReconcilePayRun(run.status);
   const recalculateIsPrimary = canRecalculate && !canApprove && !canPost;
@@ -1854,7 +1857,7 @@ export function PayRunDetailView({
               ) : null}
             </>
           ) : null}
-          {canManage && !isPosted ? (
+          {(canManage || canApprove) && !isPosted ? (
             <>
               {canApprove ? (
                 <ApprovePayRunButton

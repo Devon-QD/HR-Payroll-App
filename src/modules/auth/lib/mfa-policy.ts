@@ -26,6 +26,12 @@ export const MFA_REQUIRED_ROLE_CODES = [
   "ACCOUNTS_OFFICER",
   "FINANCE_MANAGER",
   "AUDITOR",
+  // Role catalogue §2.4 templates (§2.3: admin, HR, payroll / accounts).
+  "SUPER_ADMINISTRATOR",
+  "ADMINISTRATOR",
+  "HR_OFFICER",
+  "INTAKE_CLERK",
+  "PAYROLL_ACCOUNTS_OFFICER",
 ] as const;
 
 const MFA_REQUIRED_ROLE_SET = new Set<string>(MFA_REQUIRED_ROLE_CODES);

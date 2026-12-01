@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import {
   approveAchPaymentBatch,
   cancelAchPaymentBatch,
@@ -144,6 +145,15 @@ export async function approvePayRunPaymentBatch(
   );
   if (!actor.ok) {
     return { status: "error", message: actor.message };
+  }
+  if (
+    !canApprovePayroll(actor.actor.permissions, "payroll.payment_batches.approve")
+  ) {
+    return {
+      status: "error",
+      message:
+        "You prepare payment batches but cannot approve them. Ask a finance manager to approve.",
+    };
   }
 
   // Step-up: ACH batch approval needs MFA within the last 15 minutes.

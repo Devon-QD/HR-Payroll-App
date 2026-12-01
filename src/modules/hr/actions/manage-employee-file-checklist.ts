@@ -49,8 +49,19 @@ function revalidateChecklistPaths(employeeId: string) {
   refresh();
 }
 
-async function requireManageEmployee(employeeId: string) {
-  const actor = await requireActor("people.manage");
+/**
+ * `allowIntakeSubmit`: also accept `people.intake.submit` (Intake Clerk,
+ * role catalogue §2.4) — only for non-destructive submissions such as a new
+ * document version. Waiving, signing off, restoring and deleting stay
+ * `people.manage` only (intake cannot finalise or delete).
+ */
+async function requireManageEmployee(
+  employeeId: string,
+  options: { allowIntakeSubmit?: boolean } = {},
+) {
+  const actor = options.allowIntakeSubmit
+    ? await requireActor("people.manage", "people.intake.submit")
+    : await requireActor("people.manage");
 
   if (!actor.ok) {
     return { ok: false as const, message: actor.message };
@@ -224,7 +235,9 @@ export async function uploadChecklistCredentialDocument(
     return { status: "error", message: "Choose a file to upload." };
   }
 
-  const access = await requireManageEmployee(employeeId);
+  const access = await requireManageEmployee(employeeId, {
+    allowIntakeSubmit: true,
+  });
   if (!access.ok) {
     return { status: "error", message: access.message };
   }

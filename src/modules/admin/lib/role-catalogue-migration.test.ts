@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  detectSeparationOfDutiesConflict,
+  legacyRoleRetirementImpact,
+  LEGACY_ROLE_MAPPING,
+  parseAssignmentSelections,
+  proposeCatalogueRoles,
+} from "@/src/modules/admin/lib/role-catalogue-migration";
+import { catalogueRoleCodes, legacyRoleCodes } from "@/prisma/access-catalog";
+
+describe("proposeCatalogueRoles — the 6 current non-employee assignments", () => {
+  // Production today (aggregate): SYSTEM_ADMINISTRATOR ×3, HR_ADMINISTRATOR,
+  // LEAVE_APPROVER, PAYROLL_OFFICER (each user also holds EMPLOYEE).
+  it.each([
+    ["SYSTEM_ADMINISTRATOR", ["ADMINISTRATOR"]],
+    ["HR_ADMINISTRATOR", ["HR_OFFICER", "ASSET_OFFICER"]],
+    ["LEAVE_APPROVER", ["SUPERVISOR"]],
+    ["PAYROLL_OFFICER", ["PAYROLL_ACCOUNTS_OFFICER"]],
+  ])("%s → %j", (legacy, expected) => {
+    const proposal = proposeCatalogueRoles(["EMPLOYEE", legacy]);
+    expect(proposal.add.map((item) => item.code).sort()).toEqual(
+      [...expected].sort(),
+    );
+    expect(proposal.untouched).toEqual([]);
+  });
+
+  it("never proposes Super Administrator or Finance Manager automatically", () => {
+    const everyLegacy = proposeCatalogueRoles(Object.keys(LEGACY_ROLE_MAPPING));
+    const codes = everyLegacy.add.map((item) => item.code);
+    expect(codes).not.toContain("SUPER_ADMINISTRATOR");
+    expect(codes).not.toContain("FINANCE_MANAGER");
+  });
+
+  it("leaves custom roles such as SYSTEM_ADMINISTRATOR_CUSTOM untouched", () => {
+    const proposal = proposeCatalogueRoles([
+      "EMPLOYEE",
+      "SYSTEM_ADMINISTRATOR_CUSTOM",
+    ]);
+    expect(proposal.add).toEqual([]);
+    expect(proposal.untouched).toEqual(["SYSTEM_ADMINISTRATOR_CUSTOM"]);
+  });
+
+  it("splits the combo role into HR Officer + Payroll / Accounts Officer", () => {
+    expect(
+      proposeCatalogueRoles(["HR_PAYROLL_ADMINISTRATOR"]).add.map((i) => i.code),
+    ).toEqual(["HR_OFFICER", "PAYROLL_ACCOUNTS_OFFICER"]);
+  });
+
+  it("merges sources and skips roles already held", () => {
+    const proposal = proposeCatalogueRoles([
+      "HR_ADMINISTRATOR",
+      "HR_LEAVE_OFFICER",
+      "ASSET_OFFICER",
+    ]);
+    expect(proposal.add).toEqual([
+      { code: "HR_OFFICER", because: ["HR_ADMINISTRATOR", "HR_LEAVE_OFFICER"] },
+    ]);
+    expect(proposal.alreadyHeld).toEqual(["ASSET_OFFICER"]);
+  });
+
+  it("maps every legacy template, only onto catalogue roles", () => {
+    for (const code of legacyRoleCodes) {
+      expect(LEGACY_ROLE_MAPPING[code], code).toBeDefined();
+    }
+    for (const mapping of Object.values(LEGACY_ROLE_MAPPING)) {
+      for (const code of mapping.replacements) {
+        expect(catalogueRoleCodes).toContain(code);
+      }
+    }
+  });
+});
+
+describe("detectSeparationOfDutiesConflict", () => {
+  it("warns when one person prepares and approves payroll", () => {
+    expect(
+      detectSeparationOfDutiesConflict(["PAYROLL_ACCOUNTS_OFFICER", "FINANCE_MANAGER"]),
+    ).toMatchObject({
+      preparerRoles: ["PAYROLL_ACCOUNTS_OFFICER"],
+      approverRoles: ["FINANCE_MANAGER"],
+    });
+    expect(
+      detectSeparationOfDutiesConflict(["PAYROLL_OFFICER", "FINANCE_MANAGER"]),
+    ).not.toBeNull();
+  });
+
+  it("is quiet for either role alone", () => {
+    expect(detectSeparationOfDutiesConflict(["PAYROLL_ACCOUNTS_OFFICER"])).toBeNull();
+    expect(detectSeparationOfDutiesConflict(["FINANCE_MANAGER", "AUDITOR"])).toBeNull();
+  });
+});
+
+describe("legacyRoleRetirementImpact", () => {
+  const a = (userId: string, roleCode: string, source = "MANUAL") => ({
+    userId,
+    userIsActive: true,
+    roleCode,
+    source,
+  });
+
+  it("blocks while a user depends on the legacy role alone", () => {
+    const impact = legacyRoleRetirementImpact({
+      legacyCode: "PAYROLL_OFFICER",
+      assignments: [a("u1", "PAYROLL_OFFICER"), a("u2", "PAYROLL_OFFICER"), a("u2", "PAYROLL_ACCOUNTS_OFFICER")],
+      linkedPositionCount: 0,
+    });
+    expect(impact.holders).toEqual(["u1", "u2"]);
+    expect(impact.dependentUsers).toEqual(["u1"]);
+    expect(impact.canRetire).toBe(false);
+  });
+
+  it("allows retiring once every holder has a replacement", () => {
+    const impact = legacyRoleRetirementImpact({
+      legacyCode: "HR_ADMINISTRATOR",
+      assignments: [a("u1", "HR_ADMINISTRATOR"), a("u1", "HR_OFFICER")],
+      linkedPositionCount: 0,
+    });
+    expect(impact.canRetire).toBe(true);
+    expect(impact.blockers).toEqual([]);
+  });
+
+  it("ignores inactive users", () => {
+    const impact = legacyRoleRetirementImpact({
+      legacyCode: "HR_CLERK",
+      assignments: [{ ...a("gone", "HR_CLERK"), userIsActive: false }],
+      linkedPositionCount: 0,
+    });
+    expect(impact.canRetire).toBe(true);
+  });
+
+  it("blocks position links, position auto-grants and SYSTEM_ADMINISTRATOR", () => {
+    expect(
+      legacyRoleRetirementImpact({
+        legacyCode: "PAYROLL_CLERK",
+        assignments: [],
+        linkedPositionCount: 2,
+      }).canRetire,
+    ).toBe(false);
+    expect(
+      legacyRoleRetirementImpact({
+        legacyCode: "LEAVE_APPROVER",
+        assignments: [],
+        linkedPositionCount: 0,
+        autoGrantedByPositionSync: true,
+      }).canRetire,
+    ).toBe(false);
+    expect(
+      legacyRoleRetirementImpact({
+        legacyCode: "SYSTEM_ADMINISTRATOR",
+        assignments: [],
+        linkedPositionCount: 0,
+      }).canRetire,
+    ).toBe(false);
+  });
+
+  it("refuses non-legacy roles (custom roles are never retired here)", () => {
+    expect(
+      legacyRoleRetirementImpact({
+        legacyCode: "SYSTEM_ADMINISTRATOR_CUSTOM",
+        assignments: [],
+        linkedPositionCount: 0,
+      }).canRetire,
+    ).toBe(false);
+  });
+});
+
+describe("parseAssignmentSelections", () => {
+  it("keeps only well-formed catalogue selections, deduplicated", () => {
+    expect(
+      parseAssignmentSelections([
+        "u1::HR_OFFICER",
+        "u1::HR_OFFICER",
+        "u1::SYSTEM_ADMINISTRATOR",
+        "u2::SYSTEM_ADMINISTRATOR_CUSTOM",
+        "bad",
+        "u3::AUDITOR::x",
+        "u3::AUDITOR",
+      ]),
+    ).toEqual([
+      { userId: "u1", roleCode: "HR_OFFICER" },
+      { userId: "u3", roleCode: "AUDITOR" },
+    ]);
+  });
+});

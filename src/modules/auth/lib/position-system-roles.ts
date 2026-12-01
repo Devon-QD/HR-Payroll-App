@@ -9,6 +9,8 @@
 /** Codes that must never be granted via Position.systemRoleCode / role sync. */
 export const POSITION_ROLE_BLOCKLIST = [
   "SYSTEM_ADMINISTRATOR",
+  "ADMINISTRATOR",
+  "SUPER_ADMINISTRATOR",
 ] as const;
 
 export type PositionRoleBlocklistCode =
@@ -29,6 +31,16 @@ export const POSITION_SYSTEM_ROLE_OPTIONS = [
     value: "HR_PAYROLL_ADMINISTRATOR",
     label: "HR & Payroll Administrator",
   },
+  // Role catalogue §2.4 (administrator templates are blocklisted above).
+  { value: "SUPERVISOR", label: "Supervisor / Team Lead" },
+  { value: "DEPARTMENT_MANAGER", label: "Manager / Department Head" },
+  { value: "HR_OFFICER", label: "HR Officer" },
+  { value: "INTAKE_CLERK", label: "Intake Clerk" },
+  { value: "PAYROLL_ACCOUNTS_OFFICER", label: "Payroll / Accounts Officer" },
+  { value: "FINANCE_MANAGER", label: "Finance Manager" },
+  { value: "EXECUTIVE", label: "Executive" },
+  { value: "ASSET_OFFICER", label: "Asset Officer" },
+  { value: "AUDITOR", label: "Auditor" },
 ] as const;
 
 export type PositionSystemRoleCode =

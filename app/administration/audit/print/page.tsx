@@ -8,6 +8,7 @@ import type { AuditFilters } from "@/src/modules/admin/data/get-audit-events";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { ReportPrintPage } from "@/src/modules/reports/lib/report-print-page";
 import { notFound, redirect } from "next/navigation";
+import { canExportAuditTrail } from "@/src/modules/auth/lib/capability-check";
 
 export const metadata: Metadata = {
   title: "Print audit trail",
@@ -35,7 +36,10 @@ export default async function AuditTrailPrintPage({
     redirect("/login");
   }
 
-  if (!capabilities.can("administration.view")) {
+  if (
+    !capabilities.can("administration.view") ||
+    !canExportAuditTrail(capabilities.permissions)
+  ) {
     notFound();
   }
 

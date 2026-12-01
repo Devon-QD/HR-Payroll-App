@@ -4,12 +4,16 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getAuditEventsForExport } from "@/src/modules/reports/data/get-audit-events-export";
 import { respondWithReportExport } from "@/src/modules/reports/lib/export-response";
 import { buildAuditEventsExportTable } from "@/src/modules/reports/lib/report-export-builders";
+import { canExportAuditTrail } from "@/src/modules/auth/lib/capability-check";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const capabilities = await getUserCapabilities();
-  if (!capabilities?.can("administration.view")) {
+  if (
+    !capabilities?.can("administration.view") ||
+    !canExportAuditTrail(capabilities.permissions)
+  ) {
     return new Response("Not found", { status: 404 });
   }
 

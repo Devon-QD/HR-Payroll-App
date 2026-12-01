@@ -21,6 +21,19 @@ export const STAFF_ROLE_CODES = [
   "PAYROLL_CLERK",
   "PAYROLL_OFFICER",
   "LEAVE_APPROVER",
+  "BANK_EXPORT_OFFICER",
+  // Role catalogue §2.4
+  "SUPERVISOR",
+  "DEPARTMENT_MANAGER",
+  "HR_OFFICER",
+  "INTAKE_CLERK",
+  "PAYROLL_ACCOUNTS_OFFICER",
+  "FINANCE_MANAGER",
+  "EXECUTIVE",
+  "ASSET_OFFICER",
+  "AUDITOR",
+  "ADMINISTRATOR",
+  "SUPER_ADMINISTRATOR",
 ] as const;
 
 const STAFF_ROLE_SET = new Set<string>(STAFF_ROLE_CODES);
@@ -48,14 +61,28 @@ export function collectRoleCodes(
   return [...new Set(grants.map((grant) => grant.roleCode))].sort();
 }
 
+/**
+ * Platform-level administrators: SYSTEM_ADMINISTRATOR and the §2.4
+ * SUPER_ADMINISTRATOR. The §2.4 ADMINISTRATOR template is deliberately not
+ * included — it manages users and roles but cannot take over system / super
+ * administrator accounts (see role-change-policy / privilege-ceiling).
+ */
+export const PLATFORM_ADMINISTRATOR_ROLE_CODES = [
+  "SYSTEM_ADMINISTRATOR",
+  "SUPER_ADMINISTRATOR",
+] as const;
+
 export function isSystemAdministrator(roleCodes: readonly string[]): boolean {
-  return roleCodes.includes("SYSTEM_ADMINISTRATOR");
+  return PLATFORM_ADMINISTRATOR_ROLE_CODES.some((code) =>
+    roleCodes.includes(code),
+  );
 }
 
 export function isHrAdministrator(roleCodes: readonly string[]): boolean {
   return (
     roleCodes.includes("HR_ADMINISTRATOR") ||
-    roleCodes.includes("HR_PAYROLL_ADMINISTRATOR")
+    roleCodes.includes("HR_PAYROLL_ADMINISTRATOR") ||
+    roleCodes.includes("HR_OFFICER")
   );
 }
 

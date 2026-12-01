@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AchPaymentBatchDetailView } from "@/src/modules/payroll/components/pay-run-payments";
 import { getAchPaymentBatchDetail } from "@/src/modules/payroll/data/get-payroll-payments";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -33,8 +34,10 @@ export default async function PayRunPaymentBatchPage({ params }: PageProps) {
   const canManage = capabilities.can("payroll.manage");
   const canPrepare =
     capabilities.can("payroll.payment_batches.prepare") || canManage;
-  const canApprove =
-    capabilities.can("payroll.payment_batches.approve") || canManage;
+  const canApprove = canApprovePayroll(
+    capabilities.permissions,
+    "payroll.payment_batches.approve",
+  );
   const canExport =
     capabilities.can("payroll.payment_batches.export") || canManage;
 

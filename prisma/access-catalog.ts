@@ -337,6 +337,33 @@ export const permissions = [
     name: "View audit events",
     moduleKey: "audit",
   },
+  // --- Role catalogue §2.4 action vocabulary (prepare / approve / submit /
+  // export). Added by migration 20261201160000_role_catalogue_templates.
+  {
+    code: "payroll.pay_runs.prepare",
+    name: "Prepare pay runs (preparer: payroll.manage no longer implies approval)",
+    moduleKey: "payroll",
+  },
+  {
+    code: "payroll.pay_runs.approve",
+    name: "Approve pay runs (checker)",
+    moduleKey: "payroll",
+  },
+  {
+    code: "people.intake.submit",
+    name: "Submit employee documents for HR review (cannot finalise or delete)",
+    moduleKey: "people",
+  },
+  {
+    code: "assets.intake.submit",
+    name: "Submit asset intake for review (cannot finalise or delete)",
+    moduleKey: "assets",
+  },
+  {
+    code: "audit.export",
+    name: "Export the audit trail",
+    moduleKey: "audit",
+  },
 ] as const
 
 export const selfServicePermissionCodes = [
@@ -350,6 +377,12 @@ export type RoleTemplate = {
   name: string
   description: string
   permissionCodes: readonly string[]
+  /**
+   * Pre-§2.4 template, kept so existing assignments keep working. Its grants
+   * are frozen (the seed and migrations never add to or remove from them);
+   * retire it from Administration → Users & roles → Role migration.
+   */
+  legacy?: true
 }
 
 export const roleTemplates: RoleTemplate[] = [
@@ -362,6 +395,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "LEAVE_APPROVER",
+    legacy: true,
     name: "Leave Approver",
     description:
       "Approve leave for direct reports (reporting-officer path). Often assigned via position systemRoleCode.",
@@ -369,6 +403,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "HR_CLERK",
+    legacy: true,
     name: "HR Clerk",
     description:
       "Create and edit people and contracts. Cannot approve leave or manage leave configuration.",
@@ -385,6 +420,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "HR_LEAVE_OFFICER",
+    legacy: true,
     name: "HR Leave Officer",
     description:
       "Leave configuration, HR leave confirmation, and leave approvals. Does not manage people records.",
@@ -397,6 +433,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "HR_ADMINISTRATOR",
+    legacy: true,
     name: "HR Administrator",
     description:
       "Full HR: people, leave, contracts, and structure. Does not include the payroll module.",
@@ -416,6 +453,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "PAYROLL_CLERK",
+    legacy: true,
     name: "Payroll Clerk",
     description:
       "View payroll and edit employee payroll profiles / readiness. Cannot post pay runs or change statutory settings.",
@@ -441,6 +479,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "PAYROLL_OFFICER",
+    legacy: true,
     name: "Payroll Officer",
     description:
       "Full payroll operations: profiles, statutory settings, pay runs, and posting. No full HR people admin.",
@@ -487,6 +526,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "BANK_EXPORT_OFFICER",
+    legacy: true,
     name: "Bank Export Officer",
     description:
       "Export approved payroll bank payment batches and view masked payment readiness. Cannot approve batches they prepare (maker-checker).",
@@ -505,6 +545,7 @@ export const roleTemplates: RoleTemplate[] = [
   },
   {
     code: "HR_PAYROLL_ADMINISTRATOR",
+    legacy: true,
     name: "HR & Payroll Administrator",
     description:
       "Combined HR Administrator and Payroll Officer access.",
@@ -556,4 +597,255 @@ export const roleTemplates: RoleTemplate[] = [
       "payroll.ach.configure",
     ],
   },
+]
+
+/**
+ * Role catalogue §2.4 (owner decision 1 Dec 2026). New role rows beside the
+ * legacy templates above; EMPLOYEE is reused. Scope (self / team /
+ * department / organisation) comes from the reporting hierarchy, not from
+ * separate roles. Approval rights for payroll sit with FINANCE_MANAGER only:
+ * PAYROLL_ACCOUNTS_OFFICER holds `payroll.pay_runs.prepare`, which stops
+ * `payroll.manage` from implying approval (see canApprovePayroll).
+ */
+
+const payrollReadCodes = [
+  "payroll.view",
+  "payroll.employee_year.view",
+  "payroll.tax_profile.view",
+  "payroll.tax_projection.view",
+  "payroll.bank_accounts.view",
+  "payroll.ach.view",
+] as const
+
+/** Approvals that belong to the finance manager, never the preparer. */
+export const payrollApprovalCodes = [
+  "payroll.pay_runs.approve",
+  "payroll.payment_batches.approve",
+  "payroll.statutory_override.approve",
+  "payroll.tax_adjustments.approve",
+] as const
+
+export const catalogueRoleTemplates: RoleTemplate[] = [
+  {
+    code: "SUPERVISOR",
+    name: "Supervisor / Team Lead",
+    description:
+      "Direct reports: approvals assigned to them and team availability. No pay or confidential HR data.",
+    permissionCodes: [...selfServicePermissionCodes, "leave.approve"],
+  },
+  {
+    code: "DEPARTMENT_MANAGER",
+    name: "Manager / Department Head",
+    description:
+      "Their department(s): approvals, probation reviews and headcount. No pay data by default.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "leave.approve",
+    ],
+  },
+  {
+    code: "HR_OFFICER",
+    name: "HR Officer",
+    description:
+      "Employee records, contracts, leave oversight, onboarding and offboarding. Replaces HR Administrator and HR Leave Officer; asset management moved to Asset Officer.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "people.manage",
+      "people.intake.submit",
+      "leave.approve",
+      "leave.manage",
+      "contracts.view",
+      "contracts.manage",
+      "reports.view",
+      "documents.view",
+      "assets.view",
+    ],
+  },
+  {
+    code: "INTAKE_CLERK",
+    name: "Intake Clerk",
+    description:
+      "Submits employee documents and asset intake for review. Cannot finalise, waive or delete, and has no payroll access.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "people.intake.submit",
+      "documents.view",
+      "assets.view",
+      "assets.intake.submit",
+    ],
+  },
+  {
+    code: "PAYROLL_ACCOUNTS_OFFICER",
+    name: "Payroll / Accounts Officer",
+    description:
+      "Prepares pay runs, statutory settings, bank details, payment batches and ACH files. Cannot approve pay runs, payment batches, statutory overrides or tax adjustments (Finance Manager approves).",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "payroll.view",
+      "payroll.setup",
+      "payroll.manage",
+      "payroll.pay_runs.prepare",
+      "payroll.tax_profile.view",
+      "payroll.tax_profile.manage",
+      "payroll.prior_employment.manage",
+      "payroll.prior_employment.verify",
+      "payroll.statutory_override.request",
+      "payroll.employee_year.view",
+      "payroll.tax_projection.view",
+      "payroll.tax_projection.preview",
+      "payroll.tax_projection.approve",
+      "payroll.tax_projection.apply",
+      "payroll.tax_adjustments.create",
+      "payroll.tax_treatment.override",
+      "payroll.bank_accounts.view",
+      "payroll.bank_accounts.view_sensitive",
+      "payroll.bank_accounts.create",
+      "payroll.bank_accounts.update",
+      "payroll.bank_accounts.verify",
+      "payroll.bank_accounts.disable",
+      "payroll.allocations.manage",
+      "payroll.financial_institutions.manage",
+      "payroll.bank_export_profiles.manage",
+      "payroll.payment_returns.manage",
+      "payroll.payment_instructions.import",
+      "payroll.payment_batches.prepare",
+      "payroll.payment_batches.export",
+      "payroll.ach.view",
+      "payroll.ach.generate",
+      "payroll.ach.download",
+      "payroll.ach.regenerate",
+      "payroll.ach.configure",
+    ],
+  },
+  {
+    code: "FINANCE_MANAGER",
+    name: "Finance Manager",
+    description:
+      "Approves pay runs, payment (ACH) batches, statutory overrides and tax adjustments; views all payroll. Cannot prepare what they approve.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      ...payrollReadCodes,
+      ...payrollApprovalCodes,
+      "reports.view",
+    ],
+  },
+  {
+    code: "EXECUTIVE",
+    name: "Executive",
+    description:
+      "Aggregate dashboards and reports. No raw sensitive records.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "reports.view",
+    ],
+  },
+  {
+    code: "ASSET_OFFICER",
+    name: "Asset Officer",
+    description:
+      "Asset register, intake approval, assignments, returns, verification and disposal.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "assets.view",
+      "assets.manage",
+      "assets.intake.submit",
+      "documents.view",
+    ],
+  },
+  {
+    code: "AUDITOR",
+    name: "Auditor",
+    description:
+      "Read-only across permitted records and the audit trail. Export only if separately granted (audit.export).",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "contracts.view",
+      "documents.view",
+      "assets.view",
+      ...payrollReadCodes,
+      "administration.view",
+      "identity.user.view",
+      "identity.role.view",
+      "identity.permission.view",
+      "audit.view",
+    ],
+  },
+  {
+    code: "ADMINISTRATOR",
+    name: "Administrator",
+    description:
+      "Organisation configuration, users and roles, settings. No payroll access and no approval bypass.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "administration.view",
+      "administration.manage",
+      "administration.manage_organization",
+      "administration.manage_business_unit",
+      "administration.manage_location",
+      "administration.manage_reference_data",
+      "administration.manage_feature",
+      "administration.manage_domain_setting",
+      "administration.manage_sequence",
+      "identity.user.view",
+      "identity.user.create",
+      "identity.user.update",
+      "identity.user.suspend",
+      "identity.role.view",
+      "identity.role.manage",
+      "identity.permission.view",
+      "audit.view",
+      "audit.export",
+    ],
+  },
+  {
+    code: "SUPER_ADMINISTRATOR",
+    name: "Super Administrator",
+    description:
+      "Platform level: tenants, backups, emergency access. Assigned only by a super administrator (or first-time bootstrap by a system administrator); heavily audited; MFA mandatory.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      "administration.view",
+      "administration.manage",
+      "administration.manage_organization",
+      "administration.manage_business_unit",
+      "administration.manage_location",
+      "administration.manage_reference_data",
+      "administration.manage_feature",
+      "administration.manage_domain_setting",
+      "administration.manage_sequence",
+      "identity.user.view",
+      "identity.user.create",
+      "identity.user.update",
+      "identity.user.suspend",
+      "identity.role.view",
+      "identity.role.manage",
+      "identity.permission.view",
+      "audit.view",
+      "audit.export",
+    ],
+  },
+]
+
+export const catalogueRoleCodes = catalogueRoleTemplates.map(
+  (template) => template.code,
+)
+
+export const legacyRoleCodes = roleTemplates
+  .filter((template) => template.legacy)
+  .map((template) => template.code)
+
+/** Every template the seed creates (legacy + catalogue). */
+export const allRoleTemplates: RoleTemplate[] = [
+  ...roleTemplates,
+  ...catalogueRoleTemplates,
 ]

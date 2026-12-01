@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { roleChangeDeniedReason } from "@/src/modules/admin/lib/role-change-policy";
+import {
+  roleChangeDeniedReason,
+  superAdministratorChangeDeniedReason,
+} from "@/src/modules/admin/lib/role-change-policy";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 function actor(overrides: Partial<UserCapabilities> = {}): UserCapabilities {
@@ -74,5 +77,67 @@ describe("roleChangeDeniedReason", () => {
         rolePermissionCodes: ["people.manage"],
       }),
     ).toBeNull();
+  });
+});
+
+describe("Super Administrator assignment (role catalogue §2.4)", () => {
+  const systemAdmin = actor({
+    isSystemAdmin: true,
+    roleCodes: ["SYSTEM_ADMINISTRATOR"],
+  });
+  const superAdmin = actor({
+    isSystemAdmin: true,
+    roleCodes: ["SUPER_ADMINISTRATOR"],
+  });
+  const administrator = actor({
+    roleCodes: ["ADMINISTRATOR"],
+    permissions: ["identity.role.manage", "identity.user.update"],
+  });
+  const grant = (a: UserCapabilities, count?: number, target = "other") =>
+    roleChangeDeniedReason({
+      actor: a,
+      targetUserId: target,
+      roleCode: "SUPER_ADMINISTRATOR",
+      rolePermissionCodes: [],
+      activeSuperAdministratorCount: count,
+    });
+
+  it("lets a system administrator bootstrap the first one only", () => {
+    expect(grant(systemAdmin, 0)).toBeNull();
+    expect(grant(systemAdmin, 1)).toMatch(/super administrator/i);
+  });
+
+  it("fails closed when the active count is unknown", () => {
+    expect(grant(systemAdmin, undefined)).toMatch(/super administrator/i);
+  });
+
+  it("lets a super administrator assign another, but not change their own", () => {
+    expect(grant(superAdmin, 1)).toBeNull();
+    expect(grant(superAdmin, 1, "actor")).toMatch(/own/);
+  });
+
+  it("refuses administrators and anyone whose MFA withholds privileges", () => {
+    expect(grant(administrator, 0)).toMatch(/super administrator/i);
+    expect(
+      superAdministratorChangeDeniedReason({
+        // isSystemAdmin is false while MFA withholds privileged access.
+        actor: actor({ isSystemAdmin: false, roleCodes: ["SYSTEM_ADMINISTRATOR"] }),
+        targetUserId: "other",
+        activeSuperAdministratorCount: 0,
+      }),
+    ).toMatch(/super administrator/i);
+  });
+
+  it("administrators manage others' roles but not their own or System Administrator", () => {
+    const base = { rolePermissionCodes: ["payroll.manage"] };
+    expect(
+      roleChangeDeniedReason({ ...base, actor: administrator, targetUserId: "other", roleCode: "FINANCE_MANAGER" }),
+    ).toBeNull();
+    expect(
+      roleChangeDeniedReason({ ...base, actor: administrator, targetUserId: "actor", roleCode: "FINANCE_MANAGER" }),
+    ).toMatch(/own roles/);
+    expect(
+      roleChangeDeniedReason({ ...base, actor: administrator, targetUserId: "other", roleCode: "SYSTEM_ADMINISTRATOR" }),
+    ).toMatch(/System Administrator/);
   });
 });

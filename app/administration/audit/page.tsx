@@ -5,6 +5,8 @@ import {
   getAuditEvents,
   type AuditFilters,
 } from "@/src/modules/admin/data/get-audit-events";
+import { canExportAuditTrail } from "@/src/modules/auth/lib/capability-check";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Audit Trail",
@@ -39,7 +41,16 @@ export default async function AuditPage({
     page: params.page ? Number(params.page) : 1,
   };
 
-  const data = await getAuditEvents(filters);
+  const [data, capabilities] = await Promise.all([
+    getAuditEvents(filters),
+    getUserCapabilities(),
+  ]);
 
-  return <AuditTrail data={data} currentFilters={filters} />;
+  return (
+    <AuditTrail
+      data={data}
+      currentFilters={filters}
+      canExport={canExportAuditTrail(capabilities?.permissions ?? [])}
+    />
+  );
 }

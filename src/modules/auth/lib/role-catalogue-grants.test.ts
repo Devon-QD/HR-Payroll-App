@@ -1,0 +1,256 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  catalogueRoleTemplates,
+  payrollApprovalCodes,
+  permissions,
+  roleTemplates,
+} from "@/prisma/access-catalog";
+import {
+  canApprovePayroll,
+  canExportAuditTrail,
+  PAYROLL_PREPARER_ONLY_MARKER,
+} from "@/src/modules/auth/lib/capability-check";
+import { isMfaRequiredFor } from "@/src/modules/auth/lib/mfa-policy";
+
+const REPO_ROOT = path.resolve(__dirname, "../../../..");
+const grants = (code: string): string[] => {
+  const template = [...roleTemplates, ...catalogueRoleTemplates].find(
+    (item) => item.code === code,
+  );
+  if (!template) throw new Error(`no template ${code}`);
+  return [...template.permissionCodes];
+};
+const allPermissionCodes = permissions.map((permission) => permission.code);
+
+describe("role catalogue §2.4 templates", () => {
+  it("defines the 11 new templates (EMPLOYEE reused) with unique codes", () => {
+    expect(catalogueRoleTemplates.map((t) => t.code)).toEqual([
+      "SUPERVISOR",
+      "DEPARTMENT_MANAGER",
+      "HR_OFFICER",
+      "INTAKE_CLERK",
+      "PAYROLL_ACCOUNTS_OFFICER",
+      "FINANCE_MANAGER",
+      "EXECUTIVE",
+      "ASSET_OFFICER",
+      "AUDITOR",
+      "ADMINISTRATOR",
+      "SUPER_ADMINISTRATOR",
+    ]);
+    const legacy = new Set(roleTemplates.map((t) => t.code));
+    for (const template of catalogueRoleTemplates) {
+      expect(legacy.has(template.code), template.code).toBe(false);
+      expect(new Set(template.permissionCodes).size).toBe(
+        template.permissionCodes.length,
+      );
+    }
+  });
+
+  it("legacy template grants are frozen (same as release v0.9.0)", () => {
+    const digest = createHash("sha256")
+      .update(
+        JSON.stringify(
+          roleTemplates.map((t) => [t.code, t.name, t.description, t.permissionCodes]),
+        ),
+      )
+      .digest("hex");
+    expect(digest).toBe(LEGACY_TEMPLATE_DIGEST);
+  });
+
+  it("Payroll / Accounts Officer prepares but cannot approve", () => {
+    const codes = grants("PAYROLL_ACCOUNTS_OFFICER");
+    expect(codes).toContain(PAYROLL_PREPARER_ONLY_MARKER);
+    expect(codes).toContain("payroll.payment_batches.prepare");
+    expect(codes).toContain("payroll.ach.generate");
+    for (const approval of payrollApprovalCodes) {
+      expect(codes).not.toContain(approval);
+      expect(canApprovePayroll(codes, approval), approval).toBe(false);
+    }
+  });
+
+  it("Finance Manager approves, views payroll, and cannot prepare", () => {
+    const codes = grants("FINANCE_MANAGER");
+    for (const approval of payrollApprovalCodes) {
+      expect(canApprovePayroll(codes, approval), approval).toBe(true);
+    }
+    expect(codes).toContain("payroll.view");
+    for (const forbidden of [
+      "payroll.manage",
+      "payroll.setup",
+      PAYROLL_PREPARER_ONLY_MARKER,
+      "payroll.payment_batches.prepare",
+      "payroll.ach.generate",
+      "payroll.bank_accounts.view_sensitive",
+    ]) {
+      expect(codes).not.toContain(forbidden);
+    }
+  });
+
+  it("Auditor is read-only, sees the audit trail, cannot export by default", () => {
+    const codes = grants("AUDITOR");
+    expect(codes).toContain("audit.view");
+    expect(canExportAuditTrail(codes)).toBe(false);
+    expect(canExportAuditTrail([...codes, "audit.export"])).toBe(true);
+    const writeLike =
+      /\.(manage|create|update|suspend|approve|prepare|generate|download|regenerate|configure|import|export|setup|submit|verify|disable|apply|override|request|preview)|manage_/;
+    expect(
+      codes.filter(
+        (code) => writeLike.test(code) && code !== "leave.request",
+      ),
+    ).toEqual([]);
+    expect(codes).not.toContain("payroll.bank_accounts.view_sensitive");
+  });
+
+  it("Intake Clerk can submit but not finalise, delete or see payroll", () => {
+    const codes = grants("INTAKE_CLERK");
+    expect(codes).toContain("people.intake.submit");
+    expect(codes).toContain("assets.intake.submit");
+    for (const forbidden of ["people.manage", "contracts.manage", "assets.manage", "leave.manage"]) {
+      expect(codes).not.toContain(forbidden);
+    }
+    expect(codes.some((code) => code.startsWith("payroll."))).toBe(false);
+  });
+
+  it("Asset Officer holds assets.*; HR Officer no longer manages assets", () => {
+    expect(grants("ASSET_OFFICER")).toEqual(
+      expect.arrayContaining(["assets.view", "assets.manage", "assets.intake.submit"]),
+    );
+    expect(grants("HR_OFFICER")).not.toContain("assets.manage");
+    expect(grants("HR_OFFICER")).toEqual(
+      expect.arrayContaining(["people.manage", "leave.manage", "contracts.manage"]),
+    );
+  });
+
+  it("HR Officer covers everything HR Administrator and HR Leave Officer had except assets.manage", () => {
+    const hr = new Set(grants("HR_OFFICER"));
+    for (const code of [...grants("HR_ADMINISTRATOR"), ...grants("HR_LEAVE_OFFICER")]) {
+      if (code === "assets.manage") continue;
+      expect(hr.has(code), code).toBe(true);
+    }
+  });
+
+  it("Payroll / Accounts Officer covers the legacy payroll roles minus approvals", () => {
+    const officer = new Set(grants("PAYROLL_ACCOUNTS_OFFICER"));
+    const approvals = new Set<string>(payrollApprovalCodes);
+    for (const legacy of ["PAYROLL_CLERK", "PAYROLL_OFFICER", "BANK_EXPORT_OFFICER"]) {
+      for (const code of grants(legacy)) {
+        if (approvals.has(code)) continue;
+        expect(officer.has(code), `${legacy}: ${code}`).toBe(true);
+      }
+    }
+  });
+
+  it("Supervisor matches Leave Approver; managers and executives get no pay data", () => {
+    expect(grants("SUPERVISOR").sort()).toEqual(grants("LEAVE_APPROVER").sort());
+    for (const code of ["SUPERVISOR", "DEPARTMENT_MANAGER", "EXECUTIVE"]) {
+      expect(grants(code).some((p) => p.startsWith("payroll.")), code).toBe(false);
+    }
+  });
+
+  it("Administrator and Super Administrator have no payroll access or approvals", () => {
+    for (const code of ["ADMINISTRATOR", "SUPER_ADMINISTRATOR"]) {
+      const codes = grants(code);
+      expect(codes.some((p) => p.startsWith("payroll.")), code).toBe(false);
+      expect(codes).toContain("identity.role.manage");
+      expect(codes).toContain("audit.export");
+    }
+  });
+
+  it("MFA is required for admin, HR, payroll, finance, auditor and intake templates", () => {
+    for (const code of [
+      "SUPER_ADMINISTRATOR",
+      "ADMINISTRATOR",
+      "HR_OFFICER",
+      "INTAKE_CLERK",
+      "PAYROLL_ACCOUNTS_OFFICER",
+      "FINANCE_MANAGER",
+      "AUDITOR",
+    ]) {
+      expect(isMfaRequiredFor({ roleCodes: [code], permissions: [] }), code).toBe(true);
+    }
+    expect(isMfaRequiredFor({ roleCodes: ["SUPERVISOR"], permissions: grants("SUPERVISOR") })).toBe(false);
+  });
+});
+
+describe("canApprovePayroll keeps existing roles' behaviour", () => {
+  it.each(["PAYROLL_OFFICER", "HR_PAYROLL_ADMINISTRATOR"])(
+    "legacy %s still approves through payroll.manage",
+    (code) => {
+      for (const approval of payrollApprovalCodes) {
+        expect(canApprovePayroll(grants(code), approval)).toBe(true);
+      }
+    },
+  );
+
+  it("SYSTEM_ADMINISTRATOR (every permission) still approves", () => {
+    for (const approval of payrollApprovalCodes) {
+      expect(canApprovePayroll(allPermissionCodes, approval)).toBe(true);
+    }
+  });
+
+  it("a custom role with payroll.manage (no preparer marker) still approves", () => {
+    expect(canApprovePayroll(["payroll.manage"], "payroll.pay_runs.approve")).toBe(true);
+  });
+
+  it("PAYROLL_CLERK still cannot approve pay runs", () => {
+    expect(canApprovePayroll(grants("PAYROLL_CLERK"), "payroll.pay_runs.approve")).toBe(false);
+  });
+
+  it("legacy administrators keep audit export", () => {
+    expect(canExportAuditTrail(["administration.view", "administration.manage"])).toBe(true);
+  });
+});
+
+describe("migration 20261201160000_role_catalogue_templates", () => {
+  const sql = readFileSync(
+    path.join(
+      REPO_ROOT,
+      "prisma/migrations/20261201160000_role_catalogue_templates/migration.sql",
+    ),
+    "utf8",
+  );
+  const pairs = (block: RegExp) => {
+    const body = sql.match(block)?.[1] ?? "";
+    return [...body.matchAll(/\('([^']+)', '([^']+)'\)/g)].map((m) => `${m[1]}|${m[2]}`);
+  };
+
+  it("grants exactly the catalogue template permissions", () => {
+    const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/).sort();
+    const fromCatalog = catalogueRoleTemplates
+      .flatMap((t) => t.permissionCodes.map((code) => `${t.code}|${code}`))
+      .sort();
+    expect(fromSql).toEqual(fromCatalog);
+  });
+
+  it("creates every catalogue role and every new permission", () => {
+    for (const template of catalogueRoleTemplates) {
+      expect(sql).toContain(`('${template.code}', '${template.name}'`);
+    }
+    const catalogCodes = new Set(allPermissionCodes);
+    for (const match of sql.matchAll(/^\s+\('([a-z_.]+)', '[^']+', '[a-z]+'\)/gm)) {
+      expect(catalogCodes.has(match[1]!)).toBe(true);
+    }
+  });
+
+  it("is insert-only", () => {
+    const statements = sql
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("--"))
+      .join("\n");
+    expect(statements).not.toMatch(
+      /(^|;)\s*(UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|INSERT INTO "core"."user_roles")\b/m,
+    );
+    expect(statements).not.toContain("DO UPDATE");
+    expect(statements.match(/ON CONFLICT/g)?.length).toBe(4);
+  });
+});
+
+// sha256 of the legacy roleTemplates (code, name, description, grants) as
+// shipped in release/v0.9.0. A change here means a legacy role's grants were
+// edited — not allowed under the no-overwrite rule.
+const LEGACY_TEMPLATE_DIGEST = "34cd671a2addba4bdf60e69a2b22b877fb014bec8cfb131dbceb11cd4eb655d6";

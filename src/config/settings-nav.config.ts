@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowRightLeft,
   Banknote,
   Building2,
   CalendarDays,
@@ -51,6 +52,8 @@ export type SettingsItem = {
   anyOf: readonly string[];
   /** Only shown to SYSTEM_ADMINISTRATOR accounts. */
   systemAdminOnly?: boolean;
+  /** Additionally required (every one), e.g. a write permission. */
+  allOf?: readonly string[];
 };
 
 export type SettingsGroup = {
@@ -319,6 +322,15 @@ export const settingsGroups: readonly SettingsGroup[] = [
         icon: KeyRound,
         anyOf: ADMINISTRATION_VIEW,
       },
+      {
+        label: "Role migration",
+        description:
+          "Review and approve new catalogue roles; retire legacy roles.",
+        href: "/administration/access/role-migration",
+        icon: ArrowRightLeft,
+        anyOf: ADMINISTRATION_VIEW,
+        allOf: ["identity.role.manage"],
+      },
     ],
   },
   {
@@ -378,7 +390,8 @@ export function filterSettingsGroups(viewer: {
       items: group.items.filter(
         (item) =>
           (!item.systemAdminOnly || viewer.isSystemAdmin) &&
-          viewer.canAny(...item.anyOf),
+          viewer.canAny(...item.anyOf) &&
+          (item.allOf ?? []).every((permission) => viewer.canAny(permission)),
       ),
     }))
     .filter((group) => group.items.length > 0);
