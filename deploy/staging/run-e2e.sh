@@ -8,6 +8,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 CREDS="$HOME/.config/hr-staging/credentials.txt"
 url="$(sed -n 's/^url=//p' "$CREDS")"
+case "$url" in https://10.1.1.40:3443*) ;; *) echo "refusing: not the staging URL ($url)"; exit 1 ;; esac
 password="$(sed -n 's/^password=//p' "$CREDS")"
 admin="$(sed -n 's/^admin_login=//p' "$CREDS")"
 employee="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
@@ -23,6 +24,6 @@ docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
   -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
   mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-baseline.spec.ts \
+  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-baseline.spec.ts \
     --output /out/test-results --reporter=list
 echo "results and screenshots: $OUT"

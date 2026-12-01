@@ -1,0 +1,68 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Write-path checks against STAGING ONLY (anonymised, disposable data; the
+ * next refresh-staging.sh wipes anything created here). Never point this at
+ * production. run-e2e.sh passes credentials and refuses non-staging URLs.
+ */
+const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+
+test.skip(!/:3443\b/.test(BASE) || !EMPLOYEE || !PASSWORD, "write tests run against staging (:3443) only");
+test.use({ ignoreHTTPSErrors: true });
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+/** A weekday in Mar–Nov 2027 that differs per run, so requests never overlap. */
+function uniqueWeekday(): string {
+  const start = Date.UTC(2027, 2, 1);
+  const offset = Math.floor(Date.now() / 60_000) % 270;
+  const d = new Date(start + offset * 86_400_000);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+test("employee submits a one-day personal leave request through the wizard", async ({ page }) => {
+  const day = uniqueWeekday();
+  await signIn(page, EMPLOYEE);
+  await page.goto("/me/leave/new");
+  const form = page.locator("form").first();
+
+  await form.getByRole("button", { name: /Personal Leave/ }).click();
+  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByLabel("Start date").fill(day);
+  await form.getByLabel("End date").fill(day);
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(form.getByText("Chargeable days")).toBeVisible();
+  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByLabel("Comment for approver").fill("E2E staging check");
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(form.getByRole("heading", { name: /authorization route/i })).toBeVisible();
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible();
+  await expect(form.getByText(/overlap/i)).toHaveCount(0);
+
+  const submit = page.getByRole("button", { name: "Submit request" });
+  if (await submit.isVisible().catch(() => false)) await submit.click({ timeout: 10_000 }).catch(() => {});
+  await page.waitForURL((url) => !url.pathname.endsWith("/leave/new"), { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /LR-\d{8}-\d{4}/ }).first()).toBeVisible();
+
+  await page.goto("/me/leave");
+  await expect(page.getByText(day).or(page.getByText(new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))).first()).toBeVisible();
+});
+
+test("HR sees pending leave in the leave workspace", async ({ page }) => {
+  test.skip(!ADMIN, "Set E2E_ADMIN_EMAIL");
+  await signIn(page, ADMIN);
+  const response = await page.goto("/people/leave");
+  expect(response?.status()).toBeLessThan(400);
+  await expect(page.locator("body")).toContainText(/LR-\d{8}-\d{4}/);
+});
