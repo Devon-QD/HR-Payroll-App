@@ -12,6 +12,8 @@ import { getNisClassesForVersion } from "@/src/modules/payroll/data/get-nis-clas
 import {
   TT_NIS_2026_CLASSES,
   TT_NIS_2026_EFFECTIVE_FROM,
+  TT_NIS_2027_CLASSES,
+  TT_NIS_2027_EFFECTIVE_FROM,
 } from "@/src/modules/payroll/lib/nis-seed-data";
 import {
   recalculateAfterTaxChange,
@@ -369,36 +371,58 @@ export async function seedDefaultNisClasses(): Promise<{
     };
   }
 
-  const existing = await getNisClassesForVersion(TT_NIS_2026_EFFECTIVE_FROM);
-
-  if (existing.length > 0) {
-    return {
-      ok: true,
-      message: "2026 NIS classes are already configured.",
-    };
-  }
+  const existing2026 = await getNisClassesForVersion(TT_NIS_2026_EFFECTIVE_FROM);
+  const existing2027 = await getNisClassesForVersion(TT_NIS_2027_EFFECTIVE_FROM);
+  const loaded: string[] = [];
 
   try {
-    await prisma.nisEarningsClass.createMany({
-      data: TT_NIS_2026_CLASSES.map((row) => ({
-        organizationId,
-        classCode: row.classCode,
-        monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
-        monthlyMax:
-          row.monthlyMax == null
-            ? null
-            : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
-        employeeWeeklyAmount: new Prisma.Decimal(
-          row.employeeWeeklyAmount.toFixed(2),
-        ),
-        employerWeeklyAmount: new Prisma.Decimal(
-          row.employerWeeklyAmount.toFixed(2),
-        ),
-        effectiveFrom: new Date(`${TT_NIS_2026_EFFECTIVE_FROM}T00:00:00.000Z`),
-        versionLabel: "2026",
-        isActive: true,
-      })),
-    });
+    if (existing2026.length === 0) {
+      await prisma.nisEarningsClass.createMany({
+        data: TT_NIS_2026_CLASSES.map((row) => ({
+          organizationId,
+          classCode: row.classCode,
+          monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
+          monthlyMax:
+            row.monthlyMax == null
+              ? null
+              : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
+          employeeWeeklyAmount: new Prisma.Decimal(
+            row.employeeWeeklyAmount.toFixed(2),
+          ),
+          employerWeeklyAmount: new Prisma.Decimal(
+            row.employerWeeklyAmount.toFixed(2),
+          ),
+          effectiveFrom: new Date(`${TT_NIS_2026_EFFECTIVE_FROM}T00:00:00.000Z`),
+          versionLabel: "2026",
+          isActive: true,
+        })),
+      });
+      loaded.push("2026");
+    }
+
+    if (existing2027.length === 0) {
+      await prisma.nisEarningsClass.createMany({
+        data: TT_NIS_2027_CLASSES.map((row) => ({
+          organizationId,
+          classCode: row.classCode,
+          monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
+          monthlyMax:
+            row.monthlyMax == null
+              ? null
+              : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
+          employeeWeeklyAmount: new Prisma.Decimal(
+            row.employeeWeeklyAmount.toFixed(2),
+          ),
+          employerWeeklyAmount: new Prisma.Decimal(
+            row.employerWeeklyAmount.toFixed(2),
+          ),
+          effectiveFrom: new Date(`${TT_NIS_2027_EFFECTIVE_FROM}T00:00:00.000Z`),
+          versionLabel: "2027",
+          isActive: true,
+        })),
+      });
+      loaded.push("2027");
+    }
   } catch (error) {
     console.error("Unable to seed NIS classes:", error);
 
@@ -410,8 +434,15 @@ export async function seedDefaultNisClasses(): Promise<{
 
   revalidateNisPaths();
 
+  if (loaded.length === 0) {
+    return {
+      ok: true,
+      message: "2026 and 2027 NIS classes are already configured.",
+    };
+  }
+
   return {
     ok: true,
-    message: "Loaded default 2026 NIS earnings classes.",
+    message: `Loaded default NIS earnings classes (${loaded.join(", ")}).`,
   };
 }

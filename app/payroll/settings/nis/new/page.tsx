@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { NisClassForm } from "@/src/modules/payroll/components/nis-classes-manager";
 import { getNisClassesForVersion } from "@/src/modules/payroll/data/get-nis-classes";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
-import { TT_NIS_2026_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
+import { TT_NIS_2027_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
 
 export const metadata: Metadata = {
   title: "New NIS Class Schedule",
@@ -20,7 +20,7 @@ type NewNisSchedulePageProps = {
 };
 
 function defaultClassesFromSeed() {
-  return TT_NIS_2026_CLASSES.map((row, index) => ({
+  return TT_NIS_2027_CLASSES.map((row, index) => ({
     id: `seed-${index}`,
     classCode: row.classCode,
     monthlyMin: row.monthlyMin.toFixed(2),
@@ -29,7 +29,7 @@ function defaultClassesFromSeed() {
     employerWeeklyAmount: row.employerWeeklyAmount.toFixed(2),
     effectiveFrom: "",
     effectiveTo: null,
-    versionLabel: null,
+    versionLabel: "2027",
     isActive: true,
   }));
 }

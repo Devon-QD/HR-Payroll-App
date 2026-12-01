@@ -6,8 +6,8 @@ import { NisClassZRateForm } from "@/src/modules/payroll/components/nis-class-z-
 import { getNisClassZRatesForVersion } from "@/src/modules/payroll/data/get-nis-class-z-rates";
 import { requirePayrollManageAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import {
-  TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM,
-  TT_NIS_CLASS_Z_2026_RATES,
+  TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
+  TT_NIS_CLASS_Z_2027_RATES,
 } from "@/src/modules/payroll/lib/nis-class-z-seed-data";
 
 export const metadata: Metadata = {
@@ -23,14 +23,14 @@ type NewClassZSchedulePageProps = {
 };
 
 function defaultRatesFromSeed() {
-  return TT_NIS_CLASS_Z_2026_RATES.map((row, index) => ({
+  return TT_NIS_CLASS_Z_2027_RATES.map((row, index) => ({
     id: `seed-${index}`,
     monthlyMin: row.monthlyMin.toFixed(2),
     monthlyMax: row.monthlyMax?.toFixed(2) ?? null,
     employerWeeklyAmount: row.employerWeeklyAmount.toFixed(2),
-    effectiveFrom: TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM,
+    effectiveFrom: TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
     effectiveTo: null,
-    versionLabel: "2026",
+    versionLabel: "2027",
     isActive: true,
     notes: null,
   }));

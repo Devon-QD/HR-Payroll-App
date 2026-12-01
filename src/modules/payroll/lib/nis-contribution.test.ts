@@ -5,7 +5,8 @@ import {
   NIS_WEEKS_PER_MONTH,
   resolveNisClass,
 } from "./nis-contribution";
-import { TT_NIS_2026_CLASSES } from "./nis-seed-data";
+import { TT_NIS_2026_CLASSES, TT_NIS_2027_CLASSES } from "./nis-seed-data";
+import { TT_NIS_CLASS_Z_2027_RATES } from "./nis-class-z-seed-data";
 
 describe("resolveNisClass", () => {
   it("returns null below the Class I floor", () => {
@@ -107,5 +108,53 @@ describe("computeNisContribution", () => {
     expect(result.employeeMonthly).toBe(
       Math.round(169.5 * NIS_WEEKS_PER_MONTH * 100) / 100,
     );
+  });
+});
+
+describe("official 2027 NIS employed schedule (19.2%)", () => {
+  it("keeps the same Class I–XVI monthly bands as 2026", () => {
+    expect(TT_NIS_2027_CLASSES).toHaveLength(16);
+    for (let index = 0; index < TT_NIS_2026_CLASSES.length; index += 1) {
+      expect(TT_NIS_2027_CLASSES[index]?.classCode).toBe(
+        TT_NIS_2026_CLASSES[index]?.classCode,
+      );
+      expect(TT_NIS_2027_CLASSES[index]?.monthlyMin).toBe(
+        TT_NIS_2026_CLASSES[index]?.monthlyMin,
+      );
+      expect(TT_NIS_2027_CLASSES[index]?.monthlyMax).toBe(
+        TT_NIS_2026_CLASSES[index]?.monthlyMax,
+      );
+    }
+  });
+
+  it("matches NIBTT Class I and Class XVI EE/ER weekly amounts", () => {
+    expect(TT_NIS_2027_CLASSES[0]).toMatchObject({
+      classCode: "I",
+      employeeWeeklyAmount: 17.3,
+      employerWeeklyAmount: 34.6,
+    });
+    expect(TT_NIS_2027_CLASSES[15]).toMatchObject({
+      classCode: "XVI",
+      employeeWeeklyAmount: 200.8,
+      employerWeeklyAmount: 401.6,
+    });
+  });
+
+  it("matches NIBTT Class Z weekly amounts for Class I and XVI bands", () => {
+    expect(TT_NIS_CLASS_Z_2027_RATES[0]?.employerWeeklyAmount).toBe(2.6);
+    expect(TT_NIS_CLASS_Z_2027_RATES[15]?.employerWeeklyAmount).toBe(30.13);
+  });
+
+  it("computes 2027 Class I total $51.90/wk for a mid-band salary", () => {
+    const result = computeNisContribution({
+      monthlySalary: 1000,
+      classes: TT_NIS_2027_CLASSES,
+      weeksInPeriod: 1,
+    });
+
+    expect(result.classCode).toBe("I");
+    expect(result.employeeWeekly).toBe(17.3);
+    expect(result.employerWeekly).toBe(34.6);
+    expect(result.employeeWeekly + result.employerWeekly).toBe(51.9);
   });
 });

@@ -172,4 +172,52 @@ describe("computeTaxYearPeriodPaye", () => {
     // 70k + 15k + 15k×4 remaining after Aug = 70+15+60 = 145k (not 15k×12=180k)
     expect(result.projectedAnnualTaxable).toBe(145_000);
   });
+
+  it("Jan 2027 fresh tax year ignores prior-year YTD (Class XVI ~18k)", () => {
+    // Regression: period tax year 2027 must not apply 2026 prior YTD / TD1.
+    const withoutPriorBleed = computeTaxYearPeriodPaye({
+      taxYear: 2027,
+      periodStart: new Date("2027-01-01T12:00:00.000Z"),
+      periodEnd: new Date("2027-01-31T12:00:00.000Z"),
+      employmentStartDate: new Date("2026-01-01T00:00:00.000Z"),
+      config: CONFIG_2026,
+      periodTaxableEarnings: 18_000,
+      currentEmployerTaxableYtdBefore: 0,
+      currentEmployerPayePaidYtdBefore: 0,
+      previousEmploymentStatus: "NO_PREVIOUS_EMPLOYMENT",
+      recognizePriorEmployment: false,
+      priorTaxableYtd: 0,
+      priorPayePaidYtd: 0,
+      otherApprovedDeductionsAnnual: 0,
+      periodNisEmployee: 847.5,
+      employeeNisWeekly: 169.5,
+    });
+
+    const with2026PriorBleed = computeTaxYearPeriodPaye({
+      taxYear: 2027,
+      periodStart: new Date("2027-01-01T12:00:00.000Z"),
+      periodEnd: new Date("2027-01-31T12:00:00.000Z"),
+      employmentStartDate: new Date("2026-01-01T00:00:00.000Z"),
+      config: CONFIG_2026,
+      periodTaxableEarnings: 18_000,
+      currentEmployerTaxableYtdBefore: 0,
+      currentEmployerPayePaidYtdBefore: 0,
+      previousEmploymentStatus: "PREVIOUS_EMPLOYMENT",
+      recognizePriorEmployment: true,
+      priorTaxableYtd: 69_000,
+      priorPayePaidYtd: 3_644.88,
+      otherApprovedDeductionsAnnual: 5_305,
+      periodNisEmployee: 847.5,
+      employeeNisWeekly: 169.5,
+    });
+
+    expect(withoutPriorBleed.explain.recognizedPriorTaxable).toBe(0);
+    expect(withoutPriorBleed.explain.recognizedPriorPaye).toBe(0);
+    // Fresh 2027 year: ~$2,477 with Class XVI NIS (live draft may vary slightly
+    // by Monday weeks / exact NIS). Prior-year bleed must raise PAYE materially.
+    expect(withoutPriorBleed.periodPaye).toBeCloseTo(2_476.69, 1);
+    expect(with2026PriorBleed.periodPaye).toBeGreaterThan(
+      withoutPriorBleed.periodPaye + 500,
+    );
+  });
 });

@@ -279,6 +279,8 @@ async function loadPayslipPreviewInputs(
       includeStatutoryPreview: false,
       includeFinancialInstitutions: false,
       includePriorDocuments: false,
+      // Must match period tax year — not “today” — so prior YTD / TD1 do not bleed.
+      taxYear,
     }),
     options?.statutoryBundle
       ? Promise.resolve(options.statutoryBundle)

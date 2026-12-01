@@ -12,6 +12,8 @@ import { getNisClassZRatesForVersion } from "@/src/modules/payroll/data/get-nis-
 import {
   TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM,
   TT_NIS_CLASS_Z_2026_RATES,
+  TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
+  TT_NIS_CLASS_Z_2027_RATES,
 } from "@/src/modules/payroll/lib/nis-class-z-seed-data";
 import { validateNisClassZRateSchedule } from "@/src/modules/payroll/lib/nis-class-z";
 import {
@@ -491,35 +493,60 @@ export async function seedDefaultNisClassZRates(): Promise<{
     return { ok: false, message: "No organization is configured." };
   }
 
-  const existing = await getNisClassZRatesForVersion(
+  const existing2026 = await getNisClassZRatesForVersion(
     TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM,
   );
-
-  if (existing.length > 0) {
-    return {
-      ok: true,
-      message: "2026 Class Z rates are already configured.",
-    };
-  }
+  const existing2027 = await getNisClassZRatesForVersion(
+    TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
+  );
+  const loaded: string[] = [];
 
   try {
-    await prisma.nisClassZRate.createMany({
-      data: TT_NIS_CLASS_Z_2026_RATES.map((row) => ({
-        organizationId,
-        monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
-        monthlyMax:
-          row.monthlyMax == null
-            ? null
-            : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
-        employerWeeklyAmount: new Prisma.Decimal(
-          row.employerWeeklyAmount.toFixed(2),
-        ),
-        effectiveFrom: new Date(`${TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM}T00:00:00.000Z`),
-        versionLabel: "2026",
-        notes: "Default Class Z schedule effective 5 January 2026",
-        isActive: true,
-      })),
-    });
+    if (existing2026.length === 0) {
+      await prisma.nisClassZRate.createMany({
+        data: TT_NIS_CLASS_Z_2026_RATES.map((row) => ({
+          organizationId,
+          monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
+          monthlyMax:
+            row.monthlyMax == null
+              ? null
+              : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
+          employerWeeklyAmount: new Prisma.Decimal(
+            row.employerWeeklyAmount.toFixed(2),
+          ),
+          effectiveFrom: new Date(
+            `${TT_NIS_CLASS_Z_2026_EFFECTIVE_FROM}T00:00:00.000Z`,
+          ),
+          versionLabel: "2026",
+          notes: "Default Class Z schedule effective 5 January 2026",
+          isActive: true,
+        })),
+      });
+      loaded.push("2026");
+    }
+
+    if (existing2027.length === 0) {
+      await prisma.nisClassZRate.createMany({
+        data: TT_NIS_CLASS_Z_2027_RATES.map((row) => ({
+          organizationId,
+          monthlyMin: new Prisma.Decimal(row.monthlyMin.toFixed(2)),
+          monthlyMax:
+            row.monthlyMax == null
+              ? null
+              : new Prisma.Decimal(row.monthlyMax.toFixed(2)),
+          employerWeeklyAmount: new Prisma.Decimal(
+            row.employerWeeklyAmount.toFixed(2),
+          ),
+          effectiveFrom: new Date(
+            `${TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM}T00:00:00.000Z`,
+          ),
+          versionLabel: "2027",
+          notes: "Official Class Z schedule effective 4 January 2027 (19.2%)",
+          isActive: true,
+        })),
+      });
+      loaded.push("2027");
+    }
   } catch (error) {
     console.error("Unable to seed Class Z rates:", error);
     return { ok: false, message: "Unable to seed default Class Z rates." };
@@ -527,8 +554,15 @@ export async function seedDefaultNisClassZRates(): Promise<{
 
   revalidateClassZPaths();
 
+  if (loaded.length === 0) {
+    return {
+      ok: true,
+      message: "2026 and 2027 Class Z rates are already configured.",
+    };
+  }
+
   return {
     ok: true,
-    message: "Loaded default 2026 Class Z employer rates.",
+    message: `Loaded default Class Z employer rates (${loaded.join(", ")}).`,
   };
 }

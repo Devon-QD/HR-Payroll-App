@@ -40,10 +40,7 @@ import {
   resolveEmployeeTaxPayeInputs,
   type EmployeeTaxProfilePayeFields,
 } from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
-import {
-  taxYearFromAsOfKey,
-  toStatutoryAsOfKey,
-} from "@/src/modules/payroll/lib/statutory-as-of";
+import { resolvePayrollSetupTaxYear } from "@/src/modules/payroll/lib/resolve-payroll-setup-tax-year";
 import {
   getEmployeeOpeningYtdBatch,
   type EmployeeOpeningYtdRecord,
@@ -64,6 +61,8 @@ export type {
   StatutoryPreview,
 };
 
+export { resolvePayrollSetupTaxYear };
+
 function allowanceFrequencyLabel(frequency: string): string {
   return frequency
     .replaceAll("_", " ")
@@ -75,6 +74,12 @@ export type EmployeePayrollSetupOptions = {
   includeStatutoryPreview?: boolean;
   includeFinancialInstitutions?: boolean;
   includePriorDocuments?: boolean;
+  /**
+   * Tax year for employee tax profile, prior-employment YTD, and opening YTD.
+   * Payroll period calculations must pass the period’s tax year (from periodEnd).
+   * Defaults to today’s calendar tax year for admin “current setup” views.
+   */
+  taxYear?: number;
 };
 
 export async function getEmployeePayrollSetup(
@@ -115,7 +120,9 @@ export async function getEmployeePayrollSetups(
   }
 
   const foundIds = employees.map((employee) => employee.id);
-  const taxYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
+  // Period-aware callers (payslip draft/preview) must pass taxYear; never fall
+  // back across years for prior YTD / TD1 when a row is missing for that year.
+  const taxYear = resolvePayrollSetupTaxYear(options?.taxYear);
 
   const [
     historyRows,
