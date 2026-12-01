@@ -66,6 +66,7 @@ export async function getReadyPayslipBatch(options?: {
   const [readiness, statutoryBundle, organization] = await Promise.all([
     getPayrollReadiness({
       includeFileCompleteness: false,
+      taxYearAsOf: false,
       ...(options?.workforceCategories
         ? { workforceCategories: options.workforceCategories }
         : {}),

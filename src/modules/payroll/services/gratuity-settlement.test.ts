@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { TT_DEFAULT_GRATUITY_TAX_BANDS } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
+
 import {
-  TT_DEFAULT_GRATUITY_TAX_BANDS,
   calculateContractGratuity,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 import {

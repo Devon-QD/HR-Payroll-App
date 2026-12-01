@@ -18,6 +18,16 @@ import type {
 } from "@/src/modules/payroll/lib/payroll-readiness-types";
 import { getWorkforceStatutoryDefaults } from "@/src/modules/payroll/data/get-workforce-statutory-defaults";
 import { statutoryDefaultsForCategory } from "@/src/modules/payroll/lib/workforce-statutory-defaults";
+import {
+  taxYearFromAsOfKey,
+  toStatutoryAsOfKey,
+} from "@/src/modules/payroll/lib/statutory-as-of";
+import {
+  payeConfigTaxYearWarning,
+  TAX_PROFILE_ON_FILE_STATUSES,
+  taxYearProfileWarnings,
+  type TaxYearProfileState,
+} from "@/src/modules/payroll/lib/tax-year-readiness";
 
 export type { PayrollReadinessData, PayrollReadinessRow };
 
@@ -26,7 +36,49 @@ const EMPTY_READINESS: PayrollReadinessData = {
   readyCount: 0,
   notReadyCount: 0,
   groupCounts: [],
+  taxYear: null,
+  taxYearWarnings: [],
 };
+
+function dateKey(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+/**
+ * Default as-of for tax-year checks on the readiness directory: the latest
+ * OPEN pay period end when it is after today (e.g. a January period created in
+ * December), otherwise today.
+ */
+async function defaultTaxYearAsOf(organizationId: string): Promise<string> {
+  const today = toStatutoryAsOfKey(new Date());
+  const latestOpen = await prisma.payrollPeriod.findFirst({
+    where: { organizationId, status: "OPEN" },
+    orderBy: { periodEnd: "desc" },
+    select: { periodEnd: true },
+  });
+  const openEnd = latestOpen ? dateKey(latestOpen.periodEnd) : null;
+  return openEnd && openEnd > today ? openEnd : today;
+}
+
+/** Period-level PAYE-config check for a tax year (informational). */
+export async function getPayeConfigTaxYearWarnings(
+  asOf: Date | string,
+): Promise<string[]> {
+  const asOfKey = toStatutoryAsOfKey(asOf);
+  const versions = await prisma.payeTaxConfig.findMany({
+    select: { effectiveFrom: true, effectiveTo: true, isActive: true },
+  });
+  const warning = payeConfigTaxYearWarning({
+    taxYear: taxYearFromAsOfKey(asOfKey),
+    asOf: asOfKey,
+    versions: versions.map((version) => ({
+      effectiveFrom: dateKey(version.effectiveFrom),
+      effectiveTo: version.effectiveTo ? dateKey(version.effectiveTo) : null,
+      isActive: version.isActive,
+    })),
+  });
+  return warning ? [warning] : [];
+}
 
 export async function getPayrollReadiness(options?: {
   /** Soft file-completeness warnings. Default true for directory; skip for batch/calc. */
@@ -35,6 +87,11 @@ export async function getPayrollReadiness(options?: {
   employeeIds?: string[];
   /** Limit to one or more workforce categories (pay-run payee groups). */
   workforceCategories?: string[];
+  /**
+   * Pay period end used for tax-year checks (tax profile / TD1, PAYE config).
+   * Defaults to the latest open period end or today; `false` skips them.
+   */
+  taxYearAsOf?: Date | string | false;
 }): Promise<PayrollReadinessData> {
   const includeFileCompleteness = options?.includeFileCompleteness !== false;
   const organizationId = await getSessionOrganizationId();
@@ -55,6 +112,14 @@ export async function getPayrollReadiness(options?: {
   }
 
   const statutoryDefaults = await getWorkforceStatutoryDefaults(organizationId);
+
+  const taxYearAsOf =
+    options?.taxYearAsOf === false
+      ? null
+      : options?.taxYearAsOf != null
+        ? toStatutoryAsOfKey(options.taxYearAsOf)
+        : await defaultTaxYearAsOf(organizationId);
+  const taxYear = taxYearAsOf ? taxYearFromAsOfKey(taxYearAsOf) : null;
 
   const activePayeeWhere = {
     organizationId,
@@ -146,6 +211,15 @@ export async function getPayrollReadiness(options?: {
           select: {
             baseSalary: true,
           },
+        },
+        // Tax-year checks skipped (taxYear null) → match nothing.
+        taxProfiles: {
+          where: {
+            taxYear: taxYear ?? -1,
+            taxProfileStatus: { in: [...TAX_PROFILE_ON_FILE_STATUSES] },
+          },
+          take: 1,
+          select: { td1Submitted: true },
         },
       },
     }),
@@ -256,6 +330,20 @@ export async function getPayrollReadiness(options?: {
       : ["Payroll profile not set up.", ...readiness.blockingIssues];
 
     const softWarnings: string[] = [...(readiness.softWarnings ?? [])];
+    if (taxYear != null) {
+      const taxProfile = employee.taxProfiles[0];
+      const profileState: TaxYearProfileState | null = taxProfile
+        ? { hasProfile: true, td1Submitted: taxProfile.td1Submitted }
+        : null;
+      softWarnings.push(
+        ...taxYearProfileWarnings({
+          taxYear,
+          workforceCategory: employee.workforceCategory,
+          exemptFromPaye: profile?.exemptFromPaye ?? false,
+          profile: profileState,
+        }),
+      );
+    }
     const file = completenessByEmployee.get(employee.id);
     if (file && !file.isComplete) {
       softWarnings.push(
@@ -286,5 +374,9 @@ export async function getPayrollReadiness(options?: {
     readyCount: rows.filter((row) => row.isReady).length,
     notReadyCount: rows.filter((row) => !row.isReady).length,
     groupCounts,
+    taxYear,
+    taxYearWarnings: taxYearAsOf
+      ? await getPayeConfigTaxYearWarnings(taxYearAsOf)
+      : [],
   };
 }

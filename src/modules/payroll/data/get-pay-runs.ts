@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { formatMoney } from "@/src/lib/format";
 import { evaluateNetPayVariance, type PayVarianceFlag } from "@/src/modules/payroll/lib/pay-variance";
 import {
@@ -187,6 +188,11 @@ export type PayRunDetail = {
    * prior-employment) rolled up from line items, snapshots, and warnings.
    */
   changeDigest: PayRunChangeDigest;
+  /**
+   * Informational tax-year warnings for the period (e.g. no PAYE configuration
+   * starting in this tax year — prior rates carry forward). Unposted runs only.
+   */
+  taxYearWarnings: string[];
 };
 
 function decimalLabel(value: { toString(): string }, currency: string) {
@@ -474,6 +480,9 @@ export async function getPayRunDetail(
     getPayrollReadiness({
       includeFileCompleteness: false,
       employeeIds: includedEmployeeIds,
+      // Tax-year checks only matter before posting; posted slips are final.
+      taxYearAsOf:
+        isPayRunPosted(run.status) ? false : run.payrollPeriod.periodEnd,
     }),
   ]);
 
@@ -837,6 +846,7 @@ export async function getPayRunDetail(
       : null,
     varianceFlags,
     changeDigest,
+    taxYearWarnings: readinessData.taxYearWarnings,
     approvedAt: run.approvedAt?.toISOString() ?? null,
     approvedByName: run.approvedById
       ? (userNameById.get(run.approvedById) ?? null)

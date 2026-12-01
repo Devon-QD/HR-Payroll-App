@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { TT_PAYE_2026_CONFIG } from "./statutory-test-values.fixture";
+
 import { TT_HEALTH_SURCHARGE_2026 } from "./health-surcharge";
 import { TT_NIS_2026_CLASSES } from "./nis-seed-data";
-import { TT_PAYE_2026_CONFIG } from "./paye-contribution";
 import {
   applyFixedBankAllocations,
   assemblePayslipPreview,

@@ -5,7 +5,7 @@ import {
   roundMoney,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
   type GratuityPolicyRecord,
@@ -101,7 +101,7 @@ async function resolvePolicyInput(asOf: Date) {
     policy,
     input: policy
       ? toGratuityPolicyInput(policy)
-      : defaultTtGratuityPolicyInput(),
+      : (await getGratuityFallbackPolicyInput()),
   };
 }
 

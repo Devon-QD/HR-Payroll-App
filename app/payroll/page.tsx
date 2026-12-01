@@ -4,6 +4,7 @@ import {
   PayrollReadinessDirectory,
   type PayrollReadinessView,
 } from "@/src/modules/payroll/components/payroll-readiness-directory";
+import { PageAlert } from "@/src/components/ui/page-alert";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { parsePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
@@ -43,15 +44,26 @@ export default async function PayrollPage({
   ]);
 
   return (
-    <PayrollReadinessDirectory
-      data={data}
-      payeeGroup={payeeGroup}
-      view={view}
-      canManage={capabilities.canAny("payroll.setup", "payroll.manage")}
-      canImportPaymentInstructions={capabilities.canAny(
-        "payroll.payment_instructions.import",
-        "payroll.manage",
-      )}
-    />
+    <>
+      {data.taxYearWarnings.length > 0 ? (
+        <PageAlert
+          severity="information"
+          title={`Tax year ${data.taxYear ?? ""} configuration`}
+          className="mb-4"
+        >
+          {data.taxYearWarnings.join(" ")}
+        </PageAlert>
+      ) : null}
+      <PayrollReadinessDirectory
+        data={data}
+        payeeGroup={payeeGroup}
+        view={view}
+        canManage={capabilities.canAny("payroll.setup", "payroll.manage")}
+        canImportPaymentInstructions={capabilities.canAny(
+          "payroll.payment_instructions.import",
+          "payroll.manage",
+        )}
+      />
+    </>
   );
 }

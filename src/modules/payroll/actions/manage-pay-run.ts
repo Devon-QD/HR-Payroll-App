@@ -279,6 +279,7 @@ async function collectReadyEmployeeSnapshots(
 > {
   const readiness = await getPayrollReadiness({
     includeFileCompleteness: false,
+    taxYearAsOf: false,
     ...(options?.payeeGroup
       ? { workforceCategories: [options.payeeGroup] }
       : {}),
@@ -677,7 +678,7 @@ export async function createSupplementalPayRun(
   }
 
   const uniqueEmployeeIds = [...new Set(employeeIds)];
-  const readiness = await getPayrollReadiness();
+  const readiness = await getPayrollReadiness({ taxYearAsOf: false });
   const readyById = new Map(
     readiness.rows.map((row) => [row.employeeId, row]),
   );
@@ -2325,7 +2326,7 @@ export async function postPayRun(
   }
 
   // Readiness gate at post time — refuse if any included employee is no longer ready.
-  const readiness = await getPayrollReadiness();
+  const readiness = await getPayrollReadiness({ taxYearAsOf: false });
   const readyById = new Map(
     readiness.rows.map((row) => [
       row.employeeId,

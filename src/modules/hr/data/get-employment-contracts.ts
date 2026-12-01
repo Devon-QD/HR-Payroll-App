@@ -6,7 +6,7 @@ import {
   roundMoney,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
@@ -930,7 +930,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       const policyRecord = await policyAsOfCached(contract.endDate);
       const policy = policyRecord
         ? toGratuityPolicyInput(policyRecord)
-        : defaultTtGratuityPolicyInput();
+        : (await getGratuityFallbackPolicyInput());
       const estimate = calculateContractGratuity({
         startDate: contract.startDate,
         endDate: contract.endDate,
@@ -1196,7 +1196,7 @@ export async function calculateContractCompensation(contract: {
     const policyRecord = await getGratuityPolicyAsOf(asOf);
     const policy = policyRecord
       ? toGratuityPolicyInput(policyRecord)
-      : defaultTtGratuityPolicyInput();
+      : (await getGratuityFallbackPolicyInput());
     const estimate = calculateContractGratuity({
       startDate: new Date(`${contract.startDate}T00:00:00.000Z`),
       endDate: asOf,

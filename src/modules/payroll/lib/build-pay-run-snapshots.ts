@@ -67,6 +67,51 @@ export type PayRunEmployeeSnapshot = {
   blockingIssues: string[];
 };
 
+type PayRunLineItemInput = {
+  lineType: "EARNING" | "DEDUCTION";
+  code: string;
+  label: string;
+  amount: { toString(): string } | number;
+  isTaxable: boolean;
+  notes?: string | null;
+};
+
+function payRunLineDetail(line: PayRunLineItemInput): string {
+  return [line.code.replaceAll("_", " ").toLowerCase(), line.notes ?? ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Pay-run line items → payslip preview variable earnings / deductions. */
+export function payRunLineItemsToVariableLines(
+  lineItems: PayRunLineItemInput[] | undefined,
+): {
+  variableEarnings:
+    | Array<{ label: string; amount: number; isTaxable: boolean; detail: string }>
+    | undefined;
+  variableDeductions:
+    | Array<{ label: string; amount: number; detail: string }>
+    | undefined;
+} {
+  return {
+    variableEarnings: lineItems
+      ?.filter((line) => line.lineType === "EARNING")
+      .map((line) => ({
+        label: line.label,
+        amount: Number(line.amount.toString()),
+        isTaxable: line.isTaxable,
+        detail: payRunLineDetail(line),
+      })),
+    variableDeductions: lineItems
+      ?.filter((line) => line.lineType === "DEDUCTION")
+      .map((line) => ({
+        label: line.label,
+        amount: Number(line.amount.toString()),
+        detail: payRunLineDetail(line),
+      })),
+  };
+}
+
 export async function buildEmployeePayRunSnapshot(
   employeeId: string,
   asOf: Date,
@@ -75,14 +120,7 @@ export async function buildEmployeePayRunSnapshot(
     periodEnd?: Date;
     /** When set, skips session-scoped org profile lookup (scripts / batch). */
     organizationName?: string | null;
-    lineItems?: Array<{
-      lineType: "EARNING" | "DEDUCTION";
-      code: string;
-      label: string;
-      amount: { toString(): string } | number;
-      isTaxable: boolean;
-      notes?: string | null;
-    }>;
+    lineItems?: PayRunLineItemInput[];
   },
 ): Promise<PayRunEmployeeSnapshot | null> {
   const organizationName =
@@ -94,31 +132,7 @@ export async function buildEmployeePayRunSnapshot(
     periodStart: options?.periodStart,
     periodEnd: options?.periodEnd,
     organizationName,
-    variableEarnings: options?.lineItems
-      ?.filter((line) => line.lineType === "EARNING")
-      .map((line) => ({
-        label: line.label,
-        amount: Number(line.amount.toString()),
-        isTaxable: line.isTaxable,
-        detail: [
-          line.code.replaceAll("_", " ").toLowerCase(),
-          line.notes ?? "",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-      })),
-    variableDeductions: options?.lineItems
-      ?.filter((line) => line.lineType === "DEDUCTION")
-      .map((line) => ({
-        label: line.label,
-        amount: Number(line.amount.toString()),
-        detail: [
-          line.code.replaceAll("_", " ").toLowerCase(),
-          line.notes ?? "",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-      })),
+    ...payRunLineItemsToVariableLines(options?.lineItems),
   });
 
   if (!result) {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
+
 import {
   clampMonthsElapsed,
   computeCumulativePayeContribution,
   monthsElapsedFromPeriodEnd,
   shouldUseCumulativePaye,
 } from "@/src/modules/payroll/lib/cumulative-paye";
-import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/paye-contribution";
 
 describe("computeCumulativePayeContribution", () => {
   it("charges full monthly PAYE in month 1 with no prior history", () => {

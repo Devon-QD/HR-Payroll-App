@@ -172,12 +172,6 @@ export function calculateGratuityTax({
   return roundMoney(tax);
 }
 
-/** Default TT IRD bands: 25% to 1,000,000; 30% above. */
-export const TT_DEFAULT_GRATUITY_TAX_BANDS: GratuityTaxBandInput[] = [
-  { upToAmount: 1_000_000, ratePercent: 25 },
-  { upToAmount: null, ratePercent: 30 },
-];
-
 export function calculateContractGratuity({
   startDate,
   endDate,

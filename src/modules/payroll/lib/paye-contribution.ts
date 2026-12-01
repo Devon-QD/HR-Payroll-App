@@ -187,14 +187,3 @@ export function computePayeContribution(input: {
     monthlyPaye,
   };
 }
-
-/** Seed defaults matching T&T individual rates (2026). */
-export const TT_PAYE_2026_CONFIG: PayeTaxConfigInput = {
-  personalAllowanceAnnual: 90_000,
-  nisDeductiblePortion: 0.7,
-  approvedDeductionCapAnnual: 60_000,
-  brackets: [
-    { upToAmount: 1_000_000, ratePercent: 25, sortOrder: 0 },
-    { upToAmount: null, ratePercent: 30, sortOrder: 1 },
-  ],
-};

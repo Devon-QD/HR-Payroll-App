@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
-  defaultTtGratuityPolicyInput,
+  getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
@@ -126,7 +126,7 @@ export default async function MyGratuityPage() {
           gratuityEligible: true,
           gratuityRate: contract.gratuityRate?.toString() ?? null,
         },
-        policy ? toGratuityPolicyInput(policy) : defaultTtGratuityPolicyInput(),
+        policy ? toGratuityPolicyInput(policy) : (await getGratuityFallbackPolicyInput()),
         { asOf },
       );
 

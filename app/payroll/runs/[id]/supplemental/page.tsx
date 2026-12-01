@@ -29,7 +29,7 @@ export default async function SupplementalPayRunPage({
     getPayRunDetail(id, {
       actorUserId: capabilities.userId,
     }),
-    getPayrollReadiness(),
+    getPayrollReadiness({ taxYearAsOf: false }),
   ]);
 
   if (!source || !isPayRunPosted(source.status)) {

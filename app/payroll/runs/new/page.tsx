@@ -19,6 +19,7 @@ export default async function NewPayPeriodPage() {
   await requirePayrollManageAccess();
   const readiness = await getPayrollReadiness({
     includeFileCompleteness: false,
+    taxYearAsOf: false,
   });
 
   const readyCounts = Object.fromEntries(

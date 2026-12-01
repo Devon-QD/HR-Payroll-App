@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { TT_PAYE_2026_CONFIG } from "./statutory-test-values.fixture";
+
 import {
   computePayeContribution,
   computeTaxOnChargeableIncome,
-  TT_PAYE_2026_CONFIG,
 } from "./paye-contribution";
 
 describe("computeTaxOnChargeableIncome", () => {
