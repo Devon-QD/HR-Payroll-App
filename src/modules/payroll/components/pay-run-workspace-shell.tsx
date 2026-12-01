@@ -10,23 +10,32 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleCheck } from "lucide-react";
+import { CalendarPlus, CalendarRange, CircleCheck, Lock } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
-import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { cn } from "@/lib/utils";
+import { MoneyAmount } from "@/src/components/money-amount";
+import {
+  RecordBand,
+  RecordBandChip,
+  RecordBandTabs,
+  type RecordChipTone,
+} from "@/src/components/record/record-band";
+import {
+  RailGroup,
+  RailLine,
+  RailStat,
+  RecordShell,
+  RecordSummaryRail,
+} from "@/src/components/record/record-shell";
 import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_MOTION, UI_SURFACE } from "@/src/config/ui-typography";
+import { formatDisplayDate } from "@/src/lib/format";
 import type { PayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
 import {
   payRunEntityTabs,
   type PayRunEntityTabId,
 } from "@/src/modules/payroll/lib/pay-run-entity-tabs";
-import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
   PAYROLL_SHELL_SIZE,
@@ -87,6 +96,62 @@ function workspaceMeta(chrome: PayRunWorkspaceChrome): string {
   return parts.join(" · ");
 }
 
+function statusTone(status: string): RecordChipTone {
+  switch (payRunStatusBadgeVariant(status)) {
+    case "success":
+      return "success";
+    case "warning":
+      return "warning";
+    case "destructive":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+function formatStamp(value: string | null): string | null {
+  if (!value) return null;
+  return new Intl.DateTimeFormat("en-TT", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: process.env.NEXT_PUBLIC_APP_TIME_ZONE || "America/Port_of_Spain",
+  }).format(new Date(value));
+}
+
+/** Overview rail: run totals and key dates (values already on the run). */
+function PayRunSummaryRail({ chrome }: { chrome: PayRunWorkspaceChrome }) {
+  const money = (value: string) => (
+    <MoneyAmount value={Number(value)} currency={chrome.currency} size="sm" />
+  );
+  return (
+    <RecordSummaryRail>
+      <RailGroup title="Totals">
+        <RailStat label="Gross" value={money(chrome.totalGross)} />
+        <RailStat label="Deductions" value={money(chrome.totalDeductions)} />
+        <RailStat label="Net pay" value={money(chrome.totalNet)} />
+        <RailStat label="People" value={chrome.employeeCount} />
+      </RailGroup>
+      <RailGroup title="Period">
+        <RailLine icon={CalendarRange} note={`${formatDisplayDate(chrome.periodStart)} – ${formatDisplayDate(chrome.periodEnd)}`}>
+          {chrome.periodName}
+        </RailLine>
+      </RailGroup>
+      <RailGroup title="Dates">
+        <RailLine icon={CalendarPlus} note="Created">
+          {formatStamp(chrome.createdAt)}
+        </RailLine>
+        <RailLine icon={CircleCheck} note="Approved">
+          {formatStamp(chrome.approvedAt) ?? "Not yet"}
+        </RailLine>
+        <RailLine icon={Lock} note="Posted">
+          {formatStamp(chrome.postedAt) ?? "Not yet"}
+        </RailLine>
+      </RailGroup>
+    </RecordSummaryRail>
+  );
+}
+
 /**
  * Persistent shell for pay-run tabs. Layout keeps this mounted while Overview /
  * Paysheet / Payslips / Payments / ACH swap — identity row + section tabs, no
@@ -119,67 +184,50 @@ export function PayRunWorkspaceShell({
   }
 
   const current = resolveCurrentTab(pathname, chrome.id);
-  const isPosted = isPayRunPosted(chrome.status);
   const tabs = payRunEntityTabs(chrome.id, current);
 
   return (
     <BreadcrumbLabelOverridesProvider labels={crumbLabels}>
       <PageShell size={PAYROLL_SHELL_SIZE}>
-        <PageHeader
-          code={chrome.runNumber}
-          title={chrome.periodName}
-          section={SECTION_LABEL[current]}
-          description={workspaceMeta(chrome)}
-          status={
-            <Badge variant={payRunStatusBadgeVariant(chrome.status)}>
-              {isPosted ? (
+        <RecordShell
+          band={
+            <RecordBand
+              title={chrome.periodName}
+              eyebrow={`${chrome.runNumber} · ${SECTION_LABEL[current]}`}
+              subtitle={workspaceMeta(chrome)}
+              icon={<CalendarRange />}
+              chips={
                 <>
-                  <CircleCheck />
-                  {chrome.statusLabel}
+                  <RecordBandChip
+                    label={chrome.statusLabel}
+                    tone={statusTone(chrome.status)}
+                  />
+                  <RecordBandChip
+                    label={`${formatDisplayDate(chrome.periodStart)} – ${formatDisplayDate(chrome.periodEnd)}`}
+                  />
                 </>
-              ) : (
-                chrome.statusLabel
-              )}
-            </Badge>
-          }
-          actions={
-            <div
-              id={actionsSlotId}
-              className={PAYROLL_HEADER_ACTIONS_SLOT_CLASS}
+              }
+              actions={
+                <div
+                  id={actionsSlotId}
+                  className={PAYROLL_HEADER_ACTIONS_SLOT_CLASS}
+                />
+              }
+              tabs={
+                <RecordBandTabs
+                  ariaLabel="Pay run sections"
+                  scroll={false}
+                  tabs={tabs.map((tab) => ({ ...tab, id: tab.href }))}
+                />
+              }
             />
           }
-        />
-
-        <div
-          data-slot="sticky-entity-context"
-          className={cn(UI_SURFACE.stickyEntityContext, "-mt-1")}
+          rail={current === "overview" ? <PayRunSummaryRail chrome={chrome} /> : undefined}
         >
-          <nav
-            aria-label="Pay run sections"
-            className="flex flex-wrap items-center gap-1"
-          >
-            {tabs.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                scroll={false}
-                prefetch
-                aria-current={tab.current ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-10 items-center rounded-md px-2.5 py-2 text-sm font-medium touch-manipulation xl:min-h-0 xl:py-1.5 xl:text-xs",
-                  UI_MOTION.control,
-                  tab.current ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
-                )}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
         <PayRunHeaderActionsSlotContext.Provider value={actionsSlotId}>
           {children}
         </PayRunHeaderActionsSlotContext.Provider>
+        </RecordShell>
       </PageShell>
     </BreadcrumbLabelOverridesProvider>
   );

@@ -4,24 +4,25 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Badge } from "@/components/ui/badge";
-import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
-import { personInitials } from "@/src/lib/person-initials";
-import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
-import { MeProfileTabs } from "@/src/modules/hr/components/me-profile-tabs";
-import type { MeChromeData } from "@/src/modules/hr/data/get-me-chrome";
-import { employeeHeaderBadgeLabel } from "@/src/modules/hr/lib/employee-leadership-role";
+import { MessageSquarePlus, UserRound } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { RecordSectionHead } from "@/src/components/record/record-shell";
+import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { EmployeeRecordFrame } from "@/src/modules/hr/components/employee-record-frame";
+import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
+import type { MeChromeData } from "@/src/modules/hr/data/get-me-chrome";
+import type { EmployeeRecordSummary } from "@/src/modules/hr/data/get-employee-record-summary";
+import {
+  filterMeProfileTabs,
   isMeProfileTabActive,
   meProfileTabs,
 } from "@/src/modules/hr/lib/me-profile-tabs";
-
-function label(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 /**
  * Nested Me routes that own their own page header (create / entity detail).
@@ -55,34 +56,49 @@ function resolveMeSectionLabel(pathname: string): string {
 type MeProfileChromeProps = {
   chrome: MeChromeData;
   assetsEnabled: boolean;
+  /** Band chips + summary rail data (null without an employee record). */
+  summary: EmployeeRecordSummary | null;
+  canChangePhoto: boolean;
   children: ReactNode;
 };
 
+/** Self-service change requests are not built yet (owner decision). */
+function RequestChangeAction() {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span tabIndex={0} className="inline-flex rounded-full" />}>
+        <Button type="button" variant="outline" disabled aria-describedby="me-request-change-soon">
+          <MessageSquarePlus aria-hidden />
+          Request a change
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent id="me-request-change-soon">Coming soon</TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
- * Client chrome for /me/(profile) — identity section tracks the active tab;
- * deep create/detail routes render children only (their own header).
+ * Client chrome for /me/(profile) — record page v2 band, tabs and summary
+ * rail, same as the HR employee record. Deep create/detail routes render
+ * children only (their own header).
  */
 export function MeProfileChrome({
   chrome,
   assetsEnabled,
+  summary,
+  canChangePhoto,
   children,
 }: MeProfileChromeProps) {
   const pathname = usePathname();
+  const { canAny, user } = useAuth();
   const skipChrome = isMeOwnedHeaderPath(pathname);
   const section = resolveMeSectionLabel(pathname);
-  const leadershipRole = chrome.leadershipRole;
-  const description =
-    chrome.workforceCategory === "BOARD"
-      ? "Board member"
-      : chrome.positionTitle
-        ? chrome.positionTitle
-        : undefined;
 
   if (skipChrome) {
     return <>{children}</>;
   }
 
-  if (!chrome.hasEmployeeRecord) {
+  if (!chrome.hasEmployeeRecord || !summary || !chrome.employeeId) {
     return (
       <>
         <MePageHeader title={chrome.displayName} icon={null} />
@@ -91,40 +107,42 @@ export function MeProfileChrome({
     );
   }
 
+  const { primary, more } = filterMeProfileTabs(meProfileTabs, {
+    canAny,
+    workforceCategory: user?.employee?.workforceCategory ?? chrome.workforceCategory,
+    assetsEnabled,
+    hasDirectReports: chrome.hasDirectReports,
+  });
+  const toTab = (tab: (typeof meProfileTabs)[number]) => ({
+    id: tab.id,
+    href: tab.href,
+    label: tab.label,
+    current: isMeProfileTabActive(pathname, tab.href),
+  });
+  const activeTab = [...primary, ...more].find((tab) =>
+    isMeProfileTabActive(pathname, tab.href),
+  );
+
   return (
-    <>
-      <MePageHeader
-        code={chrome.employeeNumber ?? undefined}
-        title={chrome.displayName}
-        section={section}
-        description={description}
-        icon={null}
-        avatar={personInitials(chrome.firstName, chrome.lastName)}
-        badge={
-          <Badge variant="outline">
-            {employeeHeaderBadgeLabel(leadershipRole, chrome.positionTitle)}
-          </Badge>
-        }
-        status={
-          <>
-            {chrome.employmentStatus ? (
-              <Badge
-                variant={employmentStatusBadgeVariant(chrome.employmentStatus)}
-              >
-                {label(chrome.employmentStatus)}
-              </Badge>
-            ) : null}
-            {chrome.employmentType ? (
-              <Badge variant="outline">{label(chrome.employmentType)}</Badge>
-            ) : null}
-          </>
-        }
-      />
-      <MeProfileTabs
-        assetsEnabled={assetsEnabled}
-        hasDirectReports={chrome.hasDirectReports}
-        sticky
-      />
+    <EmployeeRecordFrame
+      identity={{
+        id: chrome.employeeId,
+        displayName: chrome.displayName,
+        firstName: chrome.firstName,
+        lastName: chrome.lastName,
+        employeeNumber: chrome.employeeNumber,
+        workforceCategory: chrome.workforceCategory,
+        positionTitle: chrome.positionTitle,
+        departmentName: chrome.departmentName,
+      }}
+      summary={summary}
+      tabs={primary.map(toTab)}
+      moreTabs={more.map(toTab)}
+      tabsLabel="My profile sections"
+      canChangePhoto={canChangePhoto}
+      actions={<RequestChangeAction />}
+    >
+      <RecordSectionHead icon={activeTab?.icon ?? UserRound} title={section} />
       {children}
       <p className="text-xs text-muted-foreground">
         <Link href="/privacy" className="underline-offset-4 hover:underline">
@@ -132,6 +150,6 @@ export function MeProfileChrome({
         </Link>
         {" — how we use personal information in this system."}
       </p>
-    </>
+    </EmployeeRecordFrame>
   );
 }

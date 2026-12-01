@@ -37,6 +37,7 @@ import { ChangePasswordDialog } from "@/src/modules/auth/components/change-passw
 import { logout } from "@/src/modules/auth/actions/login";
 import { signOutOtherSessions } from "@/src/modules/auth/actions/manage-own-sessions";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { profilePhotoUrl } from "@/src/modules/hr/lib/profile-photo-shared";
 
 function initials(firstName: string, lastName: string): string {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -71,6 +72,11 @@ export function SidebarUserCard() {
   const displayName = user ? `${user.firstName} ${user.lastName}` : "Signed out";
   const email = user?.email ?? "";
   const role = resolveProfileBadgeRole(capabilities?.roleCodes);
+  const photoVersion = user?.employee?.profilePhoto?.storedFileId;
+  const photoSrc =
+    user?.employeeId && photoVersion
+      ? profilePhotoUrl(user.employeeId, photoVersion)
+      : null;
   const organisation =
     chrome.organizationName?.trim() || chrome.displayName?.trim() || "";
   const subtitle =
@@ -101,7 +107,20 @@ export function SidebarUserCard() {
               data-role={role}
               aria-hidden
             >
-              {user ? initials(user.firstName, user.lastName) : "?"}
+              {photoSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
+                <img
+                  src={photoSrc}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="size-full rounded-full object-cover"
+                />
+              ) : user ? (
+                initials(user.firstName, user.lastName)
+              ) : (
+                "?"
+              )}
             </span>
             <span className="grid min-w-0 flex-1 text-left leading-tight">
               <span className="truncate text-sm font-semibold text-heading">

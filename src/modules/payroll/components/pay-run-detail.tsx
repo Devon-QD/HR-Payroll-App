@@ -1924,7 +1924,7 @@ export function PayRunDetailView({
         </div>
       ) : null}
 
-      <HubMetricGrid columns={7}>
+      <HubMetricGrid columns={4} className="2xl:grid-cols-7">
         <HubMetricTile
           label="Status"
           icon={isPosted ? CircleCheck : CircleDollarSign}
@@ -2123,25 +2123,17 @@ export function PayRunDetailView({
         </HubPanel>
       ) : null}
 
-      <section className="mt-8">
-        <HubMetricGrid columns={3}>
-          <HubMetricTile
-            label="Period"
-            value={run.period.name}
-            hint={`${run.period.periodStart} → ${run.period.periodEnd}`}
-          />
-          <HubMetricTile
-            label="Created"
-            value={formatDate(run.createdAt)}
-            hint={run.createdByName ? `by ${run.createdByName}` : undefined}
-          />
-          <HubMetricTile
-            label="Posted"
-            value={formatDate(run.postedAt)}
-            hint={run.postedByName ? `by ${run.postedByName}` : undefined}
-          />
-        </HubMetricGrid>
-      </section>
+      {/* Period, created and posted dates live in the record summary rail;
+          who did it stays here. */}
+      {run.createdByName || run.postedByName ? (
+        <p className="mt-6 text-sm text-muted-foreground">
+          {run.createdByName ? `Created by ${run.createdByName}` : null}
+          {run.createdByName && run.postedByName ? " · " : null}
+          {run.postedByName
+            ? `Posted ${formatDate(run.postedAt)} by ${run.postedByName}`
+            : null}
+        </p>
+      ) : null}
 
       {run.lastRecalc || run.exports.length > 0 ? (
         <section className="mt-6 grid gap-4 text-sm lg:grid-cols-3">

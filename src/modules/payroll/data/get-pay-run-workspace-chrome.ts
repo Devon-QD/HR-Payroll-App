@@ -12,6 +12,16 @@ export type PayRunWorkspaceChrome = {
   runKind: "REGULAR" | "CORRECTION" | "OFF_CYCLE";
   payeeGroupLabel: string | null;
   employeeCount: number;
+  /** Summary rail (record page v2): totals and dates. Read only. */
+  currency: string;
+  totalGross: string;
+  totalDeductions: string;
+  totalNet: string;
+  periodStart: string;
+  periodEnd: string;
+  createdAt: string;
+  approvedAt: string | null;
+  postedAt: string | null;
 };
 
 /**
@@ -38,7 +48,16 @@ export async function getPayRunWorkspaceChrome(
       runKind: true,
       payeeGroup: true,
       employeeCount: true,
-      payrollPeriod: { select: { name: true } },
+      currency: true,
+      totalGross: true,
+      totalDeductions: true,
+      totalNet: true,
+      createdAt: true,
+      approvedAt: true,
+      postedAt: true,
+      payrollPeriod: {
+        select: { name: true, periodStart: true, periodEnd: true },
+      },
     },
   });
 
@@ -55,5 +74,14 @@ export async function getPayRunWorkspaceChrome(
     runKind: run.runKind,
     payeeGroupLabel: payRunPayeeGroupLabel(run.payeeGroup),
     employeeCount: run.employeeCount,
+    currency: run.currency,
+    totalGross: run.totalGross.toString(),
+    totalDeductions: run.totalDeductions.toString(),
+    totalNet: run.totalNet.toString(),
+    periodStart: run.payrollPeriod.periodStart.toISOString().slice(0, 10),
+    periodEnd: run.payrollPeriod.periodEnd.toISOString().slice(0, 10),
+    createdAt: run.createdAt.toISOString(),
+    approvedAt: run.approvedAt?.toISOString() ?? null,
+    postedAt: run.postedAt?.toISOString() ?? null,
   };
 }

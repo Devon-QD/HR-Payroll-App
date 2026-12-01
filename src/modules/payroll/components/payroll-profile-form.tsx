@@ -94,6 +94,11 @@ function InstructionActionForm({
 type PayrollProfileFormProps = {
   /** Employee record tabs (People ↔ Payroll stay one record). */
   entityNav?: ReactNode;
+  /**
+   * The employee record band is drawn above (record page v2): show a plain
+   * "Payroll setup" heading with the actions instead of the identity row.
+   */
+  compactHeader?: boolean;
   setup: EmployeePayrollSetup;
   /** Optional link to the employee tax-year overview (Phase 8). */
   taxYearHref?: string;
@@ -214,6 +219,7 @@ export function PayrollProfileForm({
   canVerifyInstructions = false,
   canDeactivateInstructions = false,
   entityNav = null,
+  compactHeader = false,
 }: PayrollProfileFormProps) {
   const [state, formAction, pending] = useActionState(
     savePayrollProfile,
@@ -386,13 +392,21 @@ export function PayrollProfileForm({
     <form action={formAction}>
       <PageShell size="lg" className="min-w-0">
         <PageHeader
-          code={setup.employee.employeeNumber}
-          title={setup.employee.displayName}
-          section="Payroll setup"
-          avatar={personInitialsFromDisplayName(setup.employee.displayName)}
+          variant={compactHeader ? "plain" : undefined}
+          code={compactHeader ? undefined : setup.employee.employeeNumber}
+          title={compactHeader ? "Payroll setup" : setup.employee.displayName}
+          section={compactHeader ? undefined : "Payroll setup"}
+          icon={compactHeader ? Wallet : undefined}
+          avatar={
+            compactHeader
+              ? undefined
+              : personInitialsFromDisplayName(setup.employee.displayName)
+          }
           description={
-            setup.currentContract?.positionTitle ??
-            "Configure pay profile, bank, and statutory setup."
+            compactHeader
+              ? "Pay profile, bank and statutory setup."
+              : (setup.currentContract?.positionTitle ??
+                "Configure pay profile, bank, and statutory setup.")
           }
           actions={
             <FormPageActions cancelHref={payrollHref}>
