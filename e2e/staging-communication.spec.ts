@@ -85,24 +85,25 @@ test("inbox: employee submits leave; it appears in the approver's inbox with an 
   leaveId = await submitLeave(employee, uniqueWeekday());
   // The employee sees it under "Waiting on others".
   await employee.goto("/inbox?tab=waiting");
-  await expect(employee.locator(`[data-item-key="leave-own:${leaveId}"]`)).toBeVisible();
+  await expect(employee.locator(`[data-item-key="leave-own:${leaveId}"]`).filter({ visible: true })).toBeVisible();
   await employee.context().close();
 
   const approver = await signedIn(browser, APPROVER);
   await approver.goto("/inbox");
   await expect(approver.getByRole("heading", { name: "Inbox", exact: true })).toBeVisible();
-  const row = approver.locator(`[data-item-key^="leave:${leaveId}:"]`);
+  const row = approver.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
   await expect(row).toBeVisible();
-  await expect(approver.getByTestId("inbox-unread-badge")).toBeVisible({ timeout: 15_000 });
+  await expect(approver.getByTestId("inbox-unread-badge").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
   await approver.context().close();
 });
 
 test("inbox: approver approves from the detail pane; never their own; it leaves To do", async ({ browser }) => {
   const page = await signedIn(browser, APPROVER);
   await page.goto("/inbox");
-  await page.locator(`[data-item-key^="leave:${leaveId}:"]`).click();
-  const detail = page.getByTestId("inbox-detail");
-  await expect(detail).toBeVisible();
+  await page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true }).click();
+  await page.waitForURL(/[?&]item=leave/);
+  const detail = page.getByTestId("inbox-detail").filter({ visible: true });
+  await expect(detail).toBeVisible({ timeout: 20_000 });
   await expect(detail.getByTestId("inbox-leave-actions")).toBeVisible();
   await expect(detail.getByRole("button", { name: "Return for correction" })).toBeVisible();
   await shot(page, "inbox-leave-detail-desktop");
@@ -112,13 +113,16 @@ test("inbox: approver approves from the detail pane; never their own; it leaves 
   // Decided once, on the leave request: the inbox no longer offers it.
   await expect(detail.getByTestId("inbox-leave-actions")).toHaveCount(0, { timeout: SETTLE_MS });
   await page.goto("/inbox");
-  await expect(page.locator(`[data-item-key^="leave:${leaveId}:"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true })).toHaveCount(0);
   // It moves to "Waiting on others" (HR step) or "Done".
   await page.goto("/inbox?tab=waiting");
-  const waiting = await page.locator(`[data-item-key="leave-decided:${leaveId}"]`).count();
+  await expect(page.getByTestId("inbox-split").filter({ visible: true })).toBeVisible();
+  await expect(page.getByTestId("inbox-count-waiting").filter({ visible: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  const waiting = await page.locator(`[data-item-key="leave-decided:${leaveId}"]`).filter({ visible: true }).count();
   if (waiting === 0) {
     await page.goto("/inbox?tab=done");
-    await expect(page.locator(`[data-item-key="leave-decided:${leaveId}"]`)).toBeVisible();
+    await expect(page.locator(`[data-item-key="leave-decided:${leaveId}"]`).filter({ visible: true })).toBeVisible();
   }
   await page.context().close();
 });
@@ -127,7 +131,7 @@ test("inbox: HR confirms from the inbox; the request is approved", async ({ brow
   test.skip(!HR, "Set E2E_HR_EMAIL (a user holding leave.manage)");
   const page = await signedIn(browser, HR);
   await page.goto("/inbox");
-  const row = page.locator(`[data-item-key^="leave:${leaveId}:"]`);
+  const row = page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
   if ((await row.count()) === 0) {
     // HR rights shortcut: the approver's decision already finalised it.
     await page.goto(`/people/leave/${leaveId}`);
@@ -137,7 +141,7 @@ test("inbox: HR confirms from the inbox; the request is approved", async ({ brow
   }
   await shot(page, "inbox-hr-desktop");
   await row.click();
-  const detail = page.getByTestId("inbox-detail");
+  const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await detail.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
   await expect(detail.getByTestId("inbox-leave-actions")).toHaveCount(0, { timeout: SETTLE_MS });
   await page.goto(`/people/leave/${leaveId}`);
@@ -147,14 +151,14 @@ test("inbox: HR confirms from the inbox; the request is approved", async ({ brow
 
 test("inbox: phone layout is list, then detail with a way back", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE, PHONE);
-  await page.goto("/inbox?tab=done");
-  await expect(page.getByTestId("inbox-split")).toBeVisible();
+  await page.goto("/inbox?tab=waiting");
+  await expect(page.getByTestId("inbox-split").filter({ visible: true })).toBeVisible();
   await shot(page, "inbox-list-phone");
-  const first = page.getByTestId("inbox-list").locator("a").first();
+  const first = page.getByTestId("inbox-list").filter({ visible: true }).locator("a").first();
   if ((await first.count()) > 0) {
     await first.click();
-    await expect(page.getByTestId("inbox-detail")).toBeVisible();
-    await expect(page.getByTestId("inbox-list")).toBeHidden();
+    await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toBeVisible();
+    await expect(page.getByTestId("inbox-list").filter({ visible: true })).toBeHidden();
     await expect(page.getByRole("link", { name: "Back to inbox" })).toBeVisible();
     await shot(page, "inbox-detail-phone");
   }
@@ -174,7 +178,7 @@ function inDays(days: number) {
 }
 
 async function progress(page: Page): Promise<[number, number]> {
-  const text = (await page.getByTestId("ack-progress").innerText()).replace(/\s+/g, " ");
+  const text = (await page.getByTestId("ack-progress").filter({ visible: true }).innerText()).replace(/\s+/g, " ");
   const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
   if (!m) throw new Error(`unexpected progress text: ${text}`);
   return [Number(m[1]), Number(m[2])];
@@ -183,7 +187,7 @@ async function progress(page: Page): Promise<[number, number]> {
 test("announcements: admin publishes to all staff with acknowledgement required", async ({ browser }) => {
   const page = await signedIn(browser, ADMIN);
   await page.goto("/announcements/new");
-  const editor = page.getByTestId("announcement-editor");
+  const editor = page.getByTestId("announcement-editor").filter({ visible: true });
   await editor.getByLabel("Title").fill(TITLE);
   await editor
     .locator("#announcement-body")
@@ -197,9 +201,11 @@ test("announcements: admin publishes to all staff with acknowledgement required"
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   await expect(dialog).toContainText(/Board members are always excluded/);
   await dialog.getByRole("button", { name: "Publish", exact: true }).click();
-  await page.waitForURL(/\/announcements\/[^/?]+$/, { timeout: SETTLE_MS });
+  await page.waitForURL((url) => /^\/announcements\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith("/new"), {
+    timeout: SETTLE_MS,
+  });
   announcementPath = new URL(page.url()).pathname;
-  await expect(page.getByTestId("ack-tracking")).toBeVisible({ timeout: SETTLE_MS });
+  await expect(page.getByTestId("ack-tracking").filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
   [, audience] = await progress(page);
   expect(audience).toBeGreaterThan(0);
   expect((await progress(page))[0]).toBe(0);
@@ -209,13 +215,15 @@ test("announcements: admin publishes to all staff with acknowledgement required"
 
 test("announcements: employee sees banner and dashboard panel, reads (escaped) and acknowledges", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
+  // Employee-only accounts land on /me (their home); others on the dashboard.
   await page.goto("/");
-  await expect(page.getByTestId("announcement-banner")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("dashboard-announcements")).toContainText(TITLE);
+  await page.waitForURL(/\/(me)?$/);
+  await expect(page.getByTestId("announcement-banner").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("dashboard-announcements").filter({ visible: true })).toContainText(TITLE);
   await shot(page, "announcement-dashboard-employee-desktop");
 
   await page.goto(announcementPath);
-  const reader = page.getByTestId("announcement-reader");
+  const reader = page.getByTestId("announcement-reader").filter({ visible: true });
   await expect(reader).toContainText(TITLE);
   // Rich text renders; the script tag is shown as text, never run.
   await expect(reader.getByTestId("announcement-body").locator("h2")).toContainText("What’s changing");
@@ -227,7 +235,7 @@ test("announcements: employee sees banner and dashboard panel, reads (escaped) a
 
   const phone = await signedIn(browser, EMPLOYEE, PHONE);
   await phone.goto(announcementPath);
-  await expect(phone.getByTestId("announcement-reader")).toBeVisible();
+  await expect(phone.getByTestId("announcement-reader").filter({ visible: true })).toBeVisible();
   await shot(phone, "announcement-employee-phone");
   await phone.context().close();
 });
@@ -246,21 +254,21 @@ test("announcements: progress updates; material change asks again; reminder; CSV
   expect(body.trim().split(/\r?\n/)).toHaveLength(audience + 1);
 
   // Edit after publishing → version 2 draft; publish as a material change.
-  const editor = page.getByTestId("announcement-editor");
+  const editor = page.getByTestId("announcement-editor").filter({ visible: true });
   await editor.locator("#announcement-body").fill("## What’s changing\nCarry-over is now capped at **8** days.");
   await editor.getByRole("button", { name: "Save draft" }).click();
   await expect(page.locator("main")).toContainText(/draft version 2/, { timeout: SETTLE_MS });
-  await page.getByTestId("material-change").check();
+  await page.getByTestId("material-change").filter({ visible: true }).check();
   await editor.getByTestId("publish-announcement").click();
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   await expect(dialog).toContainText(/acknowledge again/);
   await dialog.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.getByTestId("announcement-versions")).toContainText(/Material change/, { timeout: SETTLE_MS });
+  await expect(page.getByTestId("announcement-versions").filter({ visible: true })).toContainText(/Material change/, { timeout: SETTLE_MS });
   await expect.poll(async () => (await progress(page))[0], { timeout: SETTLE_MS }).toBe(0);
-  await expect(page.getByTestId("ack-pending-list")).toContainText(/acknowledged version 1/);
+  await expect(page.getByTestId("ack-pending-list").filter({ visible: true })).toContainText(/acknowledged version 1/);
 
   // Reminder to everyone still pending.
-  await page.getByTestId("send-reminder").click();
+  await page.getByTestId("send-reminder").filter({ visible: true }).click();
   const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   await confirm.getByRole("button", { name: "Send reminder", exact: true }).click();
   await expect(page.getByText(/Reminder sent to \d+/)).toBeVisible({ timeout: SETTLE_MS });
@@ -269,7 +277,7 @@ test("announcements: progress updates; material change asks again; reminder; CSV
 
   const phone = await signedIn(browser, ADMIN, PHONE);
   await phone.goto(announcementPath);
-  await expect(phone.getByTestId("ack-tracking")).toBeVisible();
+  await expect(phone.getByTestId("ack-tracking").filter({ visible: true })).toBeVisible();
   await shot(phone, "announcement-editor-phone");
   await phone.goto("/announcements");
   await shot(phone, "announcements-list-phone");
@@ -279,14 +287,14 @@ test("announcements: progress updates; material change asks again; reminder; CSV
 test("announcements: employee is asked again after the material change, and the inbox lists it", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
   await page.goto("/inbox");
-  const row = page.locator(`[data-item-key="announcement:${announcementPath.split("/").pop()}"]`);
+  const row = page.locator(`[data-item-key="announcement:${announcementPath.split("/").pop()}"]`).filter({ visible: true });
   await expect(row).toBeVisible();
   await expect(row).toContainText(/acknowledge again/i);
   await row.click();
-  await expect(page.getByTestId("inbox-detail")).toContainText("Carry-over is now capped at 8 days.");
+  await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toContainText("Carry-over is now capped at 8 days.");
   await shot(page, "inbox-announcement-desktop");
-  await page.getByTestId("inbox-detail").getByRole("button", { name: "I have read and understood" }).click();
-  await expect(page.getByTestId("inbox-detail").getByTestId("announcement-acknowledged")).toBeVisible({ timeout: SETTLE_MS });
+  await page.getByTestId("inbox-detail").filter({ visible: true }).getByRole("button", { name: "I have read and understood" }).click();
+  await expect(page.getByTestId("inbox-detail").filter({ visible: true }).getByTestId("announcement-acknowledged")).toBeVisible({ timeout: SETTLE_MS });
 
   await page.goto("/announcements?view=feed");
   await shot(page, "announcements-feed-employee-desktop");

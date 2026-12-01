@@ -52,7 +52,7 @@ Live progress (acknowledged / audience, %, opened), the **not-yet-acknowledged**
 
 ### Employee view
 
-- **Dashboard card** (to-acknowledge first, then pinned, then recent) with *Read* and *I have read and understood*.
+- **Home card** on the dashboard and on `/me` (where employee-only accounts land): to-acknowledge first, then pinned, then recent, with *Read* and *I have read and understood*.
 - **Banner** under the header on every page while something needs acknowledging (hidden on the announcement pages; *hide until next time* lasts for the browser session).
 - `/announcements` feed and the announcement page with **I have read and understood**; announcements to acknowledge are also in the inbox.
 
@@ -66,7 +66,7 @@ Live progress (acknowledged / audience, %, opened), the **not-yet-acknowledged**
 - `src/config/navigation.config.ts`: **Inbox** and **Announcements** items (Home group) and an optional `badge` field.
 - `src/components/layout/app-sidebar.tsx`: the Inbox unread badge (`SidebarMenuBadge`).
 - `src/components/layout/app-shell.tsx`: one line, `<AnnouncementBanner />` under the header.
-- `src/core/dashboard/dashboard-page.tsx`: one line, the announcements card at the top of the right column.
+- `src/core/dashboard/dashboard-page.tsx` and `app/me/(profile)/page.tsx`: one line each, the announcements card.
 
 Everything else is new files under `src/modules/communication/`, `app/inbox/` and `app/announcements/`, built with PageHeader, CollectionTemplate / DataTable, ConfirmDialog, EmptyState, Badge status tokens; token lint passes.
 
@@ -82,15 +82,40 @@ Everything else is new files under `src/modules/communication/`, `app/inbox/` an
 
 **Proof that no existing row changed** (`scripts/workflow/row-fingerprint.sh` before and after `prisma migrate deploy`; `row-fingerprint-diff.sh` exits 1 on any change or deletion):
 
-PROOF_TABLE
+| Database | Existing rows checked | Changed | Deleted | Inserted |
+|---|---|---|---|---|
+| Dev copy of staging (scratch Postgres, restored from `hr-staging`) | 5,890 | 0 | 0 | 2 `core.permissions`, 8 `core.role_permissions` |
+| Staging (`hr-staging`, applied by the app entrypoint on deploy) | 5,890 | 0 | 0 | 2 `core.permissions`, 8 `core.role_permissions` |
+
+The 8 grants: `announcements.manage` + `announcements.publish` on HR Officer, Administrator, Super Administrator (one organisation) and SYSTEM_ADMINISTRATOR.
+
+**Board check on staging:** the E2E announcement went to 12 people; 6 Board members have logins and **0** of them are recipients.
+
+**Rollback:** the old image ignores the new tables; rolling back needs no data change. The new tables and the two permissions stay (harmless).
 
 ## Tests
 
-TESTS_TABLE
+| Check | Result |
+|---|---|
+| Unit tests (`vitest run`) | **1,696 passed** (269 files), incl. 22 new: rich-text escaping (script/attribute/`javascript:` links), Board exclusion for every audience kind, versioned acknowledgement baseline, day-3 / day-1 reminder planner, CSV formula safety, inbox read/done state and sorting, preference parsing, digest timing; migration tests in `role-catalogue-grants.test.ts`; token lint and the permission-catalogue scan pass |
+| Typecheck (`tsc --noEmit`) | passes (the Docker `next build` typechecks too) |
+| Lint (`eslint .`) | **0 errors** (42 warnings, all pre-existing; none in changed files) |
+| Staging E2E (`deploy/staging/run-e2e.sh --baseline`) | New spec `e2e/staging-communication.spec.ts`, write paths: **inbox** — employee submits leave → it appears in the approver's inbox with the sidebar unread badge → approver **approves from the detail pane** → it leaves To do and shows under *Waiting on others* → HR **confirms from the inbox** → approved; phone list → detail → back. **Announcements** — admin publishes (acknowledgement required, all staff) → employee sees the **banner** and the **home card**, opens it (the typed `<script>` shows as text) → **I have read and understood** → admin sees **1 / 12** → CSV export (header + one row per recipient) → edit → *draft version 2* → publish as **material change** → progress back to **0 / 12**, "acknowledged version 1" → **send reminder** → employee sees "Changed · acknowledge again" in the inbox and acknowledges there → **1 / 12**. Results: the 4 inbox tests passed in the full run together with every existing spec (critical 6, workflow 5, write 2, baseline 2); the 4 announcement tests passed in a later run after two spec fixes (selectors scoped to visible elements; waiting for the new announcement's own URL). No single run has all 23 green yet — see note. |
+
+**Note on re-running staging E2E:** every run submits Personal Leave for the same test employee; after six runs today their Personal Leave balance is 0 (10 days reserved by pending E2E requests), so the leave-submitting specs (existing and new) now fail at submit until staging is refreshed (`refresh-staging.sh`). Refreshing was not run from this session (needs your OK). The announcement specs don't need leave and were re-run after the last fixes: 4 / 4 passed.
 
 ## Screenshots
 
-SCREENSHOTS_TABLE
+Staging (anonymised data), from the E2E runs:
+
+| | |
+|---|---|
+| [Inbox — approver, leave detail with decision (desktop)](screens/01-inbox-approver-desktop.jpg) | [Inbox — list (phone)](screens/02-inbox-list-phone.jpg) |
+| [Inbox — detail with *Back to inbox* (phone)](screens/03-inbox-detail-phone.jpg) | [Inbox — announcement to re-acknowledge (desktop)](screens/04-inbox-announcement-desktop.jpg) |
+| [Announcement editor + tracking (desktop)](screens/05-announcement-editor-desktop.jpg) | [Version 2, material change, reminder sent (desktop)](screens/06-announcement-tracking-v2-desktop.jpg) |
+| [Editor + tracking (phone)](screens/07-announcement-editor-phone.jpg) | [Employee home: banner + announcements card](screens/08-employee-home-banner-card-desktop.jpg) |
+| [Employee view, acknowledged (phone)](screens/09-announcement-employee-phone.jpg) | [Announcements — manage list (desktop)](screens/10-announcements-list-desktop.jpg) |
+| [Announcements — manage list (phone)](screens/11-announcements-list-phone.jpg) | [Announcements — employee feed (desktop)](screens/12-announcements-feed-employee-desktop.jpg) |
 
 ## What's left (later Phase F steps)
 
@@ -101,3 +126,8 @@ SCREENSHOTS_TABLE
 - Notification preferences for the older senders (letters, payslips, assets, existing leave emails); grouping in the bell.
 - Inbox items for features that don't exist yet: bank-detail changes (O12), probation outcome flow (O5), onboarding / offboarding tasks, help-desk tickets.
 - Unscheduling a scheduled announcement (today: edit it and publish now, or leave it).
+
+## Scripts and staging
+
+- `scripts/communication/run-communication-jobs.ts` — one pass of the announcement job (scheduled publish, day-3 / day-1 reminders) and the digest job (staging runs with background jobs off).
+- Staging runs this build (`turhc-connect-app:phase-f`, tagged `staging`); the previous staging image is kept as `turhc-connect-app:staging-pre-phase-f`.

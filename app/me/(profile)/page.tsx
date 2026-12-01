@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
 import { MeEmploymentPulse } from "@/src/modules/hr/components/me-employment-pulse";
 import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
@@ -97,6 +98,7 @@ export default async function MyProfilePage() {
   return (
     <>
       <MeOverviewAttention items={attentionItems} />
+      <AnnouncementsDashboardPanel />
 
       <MeEmploymentPulse
         employee={employee}

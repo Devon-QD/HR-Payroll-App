@@ -87,18 +87,17 @@ async function LeaveDetail({ item }: { item: InboxItem }) {
   const awaiting = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"].includes(request.status);
   const [timeline, balance, overlaps] = await Promise.all([
     getLeaveWorkflowTimeline({ leaveRequestId: request.id, canManageLeave: capabilities?.can("leave.manage") ?? false }),
-    request.isOwner && !request.canDecide
-      ? Promise.resolve(null)
-      : getLeaveApproverBalanceContext({
-          leaveBalanceId: request.leaveBalanceId,
-          employeeId: request.employeeId,
-          contractId: request.contractId,
-          leaveTypeCategory: request.leaveTypeCategory,
-          leaveTypeName: request.leaveTypeName,
-          leaveTypeCode: request.leaveTypeCode,
-          startDate: request.startDate,
-          requestedQuantity: request.requestedQuantity,
-        }),
+    // Participants (owner, approvers, HR) may see this balance on the leave page too.
+    getLeaveApproverBalanceContext({
+      leaveBalanceId: request.leaveBalanceId,
+      employeeId: request.employeeId,
+      contractId: request.contractId,
+      leaveTypeCategory: request.leaveTypeCategory,
+      leaveTypeName: request.leaveTypeName,
+      leaveTypeCode: request.leaveTypeCode,
+      startDate: request.startDate,
+      requestedQuantity: request.requestedQuantity,
+    }),
     awaiting && !request.isOwner
       ? requireSessionOrganizationId().then((organizationId) =>
           getLeaveOverlapHints({
