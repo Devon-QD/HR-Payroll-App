@@ -13,7 +13,7 @@ import {
   TT_NIS_CLASS_Z_2027_EFFECTIVE_FROM,
   TT_NIS_CLASS_Z_2027_RATES,
 } from "./nis-class-z-seed-data";
-import { computeNisContribution, NIS_CLASS_I_MONTHLY_MIN } from "./nis-contribution";
+import { computeNisContribution } from "./nis-contribution";
 import {
   TT_NIS_2026_CLASSES,
   TT_NIS_2026_EFFECTIVE_FROM,
@@ -99,7 +99,7 @@ describe.each(["2026", "2027"] as const)("NIBTT %s schedule", (year) => {
 
   it("classifies every band boundary by monthly earnings", () => {
     const below = computeNisContribution({
-      monthlySalary: NIS_CLASS_I_MONTHLY_MIN - 0.01,
+      monthlySalary: official.employed[0].monthlyMin - 0.01,
       classes: [...seed.classes],
       weeksInPeriod: 4,
     });

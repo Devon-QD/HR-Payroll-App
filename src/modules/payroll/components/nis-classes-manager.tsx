@@ -18,7 +18,7 @@ import {
 } from "@/src/modules/payroll/actions/manage-nis-classes";
 import {
   computeNisContribution,
-  NIS_CLASS_I_MONTHLY_MIN,
+  resolveNisScheduleFloor,
   toNisClassInputs,
   type NisEarningsClassRecord,
 } from "@/src/modules/payroll/lib/nis-contribution";
@@ -146,6 +146,16 @@ export function NisClassForm({
     });
   }, [rows, effectiveFrom, effectiveTo, versionLabel, isActive]);
 
+  const scheduleFloor = useMemo(
+    () =>
+      resolveNisScheduleFloor(
+        rows
+          .filter((row) => row.monthlyMin.trim() !== "")
+          .map((row) => ({ monthlyMin: Number(row.monthlyMin) })),
+      ),
+    [rows],
+  );
+
   function updateRow(index: number, changes: Partial<EditableClassRow>) {
     setRows((current) =>
       current.map((row, rowIndex) =>
@@ -257,8 +267,11 @@ export function NisClassForm({
           <p className="text-sm font-medium">Calculation notes</p>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
-              • Earnings below TTD {NIS_CLASS_I_MONTHLY_MIN}/month — no NIS
-              contribution.
+              • Earnings below the lowest class (
+              {scheduleFloor != null
+                ? `TTD ${formatMoney(scheduleFloor)}/month`
+                : "no classes yet"}
+              ) — no NIS contribution.
             </li>
             <li>
               • Period employee/employer amounts = weekly amount × Mondays in

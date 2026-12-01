@@ -31,7 +31,7 @@ import {
   type NisClassZRateRecord,
   type NisClassZVersionSummary,
 } from "@/src/modules/payroll/lib/nis-class-z";
-import { NIS_CLASS_I_MONTHLY_MIN } from "@/src/modules/payroll/lib/nis-contribution";
+import { resolveNisScheduleFloor } from "@/src/modules/payroll/lib/nis-contribution";
 import type { NisEligibilityVersionSummary } from "@/src/modules/payroll/data/get-nis-eligibility-config";
 
 const rateInitialState: NisClassZFormState = {
@@ -63,7 +63,9 @@ function addBandRow(rows: EditableBandRow[]): EditableBandRow[] {
   const nextMin =
     last?.monthlyMax && last.monthlyMax.trim() !== ""
       ? (Number(last.monthlyMax) + 0.01).toFixed(2)
-      : String(NIS_CLASS_I_MONTHLY_MIN);
+      : // First band: the schedule floor is whatever NIBTT publishes for the
+        // lowest band — entered by the user, never assumed.
+        "";
 
   return [
     ...rows,
@@ -136,6 +138,16 @@ export function NisClassZRateForm({
       weeksInPeriod: 4,
     });
   }, [rows, effectiveFrom, effectiveTo, versionLabel, isActive]);
+
+  const scheduleFloor = useMemo(
+    () =>
+      resolveNisScheduleFloor(
+        rows
+          .filter((row) => row.monthlyMin.trim() !== "")
+          .map((row) => ({ monthlyMin: Number(row.monthlyMin) })),
+      ),
+    [rows],
+  );
 
   function updateRow(index: number, changes: Partial<EditableBandRow>) {
     setRows((current) =>
@@ -250,8 +262,11 @@ export function NisClassZRateForm({
           <p className="text-sm font-medium">Calculation notes</p>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
-              • Earnings below TTD {NIS_CLASS_I_MONTHLY_MIN}/month — no Class Z
-              contribution.
+              • Earnings below the lowest band (
+              {scheduleFloor != null
+                ? `TTD ${formatMoney(scheduleFloor)}/month`
+                : "no bands yet"}
+              ) — no Class Z contribution.
             </li>
             <li>
               • Period employer amount = weekly amount × Mondays in the pay

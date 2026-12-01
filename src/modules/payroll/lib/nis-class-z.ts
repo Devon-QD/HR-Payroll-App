@@ -1,6 +1,5 @@
 /** Trinidad & Tobago NIS Class Z (employer-only injury coverage) helpers. */
 
-import { NIS_CLASS_I_MONTHLY_MIN } from "@/src/modules/payroll/lib/nis-contribution";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 
 export type NisClassZRateRecord = {
@@ -54,19 +53,23 @@ function sortRates(rates: NisClassZRateInput[]): NisClassZRateInput[] {
   return [...rates].sort((left, right) => left.monthlyMin - right.monthlyMin);
 }
 
-/** Resolve Class Z earnings band for monthly insurable earnings. */
+/**
+ * Resolve Class Z earnings band for monthly insurable earnings. Returns null
+ * below the schedule's lowest band (its derived floor) or when it is empty.
+ */
 export function resolveNisClassZRate(
   monthlyEarnings: number,
   rates: NisClassZRateInput[],
 ): NisClassZRateInput | null {
+  const ordered = sortRates(rates);
+  const floor = ordered[0]?.monthlyMin;
   if (
+    floor == null ||
     !Number.isFinite(monthlyEarnings) ||
-    monthlyEarnings < NIS_CLASS_I_MONTHLY_MIN
+    monthlyEarnings < floor
   ) {
     return null;
   }
-
-  const ordered = sortRates(rates);
 
   for (const rate of ordered) {
     const withinMin = monthlyEarnings >= rate.monthlyMin;
@@ -124,7 +127,8 @@ export function validateNisClassZRateSchedule(
   }
 
   const ordered = sortRates(rates);
-  let expectedMin = NIS_CLASS_I_MONTHLY_MIN;
+  // The first band sets the schedule floor; later bands must continue from it.
+  let expectedMin = ordered[0].monthlyMin;
 
   for (const [index, rate] of ordered.entries()) {
     if (rate.employerWeeklyAmount < 0) {

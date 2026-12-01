@@ -14,8 +14,23 @@ import { roundToCents } from "@/src/modules/payroll/lib/money";
  */
 export const NIS_WEEKS_PER_MONTH = 13 / 3;
 
-/** Minimum monthly insurable earnings for Class I (below = no NIS contribution). */
-export const NIS_CLASS_I_MONTHLY_MIN = 867;
+/**
+ * Lowest monthly insurable earnings covered by a banded NIS schedule (employed
+ * classes or Class Z). Earnings below this floor attract no contribution.
+ * Derived from the effective-dated schedule rather than hard-wired, so a new
+ * NIBTT schedule that moves the Class I floor takes effect automatically.
+ * Returns null when the schedule has no bands.
+ */
+export function resolveNisScheduleFloor(
+  bands: ReadonlyArray<{ monthlyMin: number }>,
+): number | null {
+  let floor: number | null = null;
+  for (const band of bands) {
+    if (!Number.isFinite(band.monthlyMin)) continue;
+    if (floor == null || band.monthlyMin < floor) floor = band.monthlyMin;
+  }
+  return floor;
+}
 
 /** Serializable NIS class row passed from server pages into client components. */
 export type NisEarningsClassRecord = {
@@ -94,13 +109,19 @@ function sortClasses(classes: NisEarningsClassInput[]): NisEarningsClassInput[] 
 
 /**
  * Resolve the NIS earnings class for monthly insurable earnings.
- * Returns null when earnings are below the Class I floor (< TTD 867/month).
+ * Returns null when earnings are below the schedule's Class I floor (the
+ * lowest band's monthly minimum) or when the schedule is empty.
  */
 export function resolveNisClass(
   monthlyEarnings: number,
   classes: NisEarningsClassInput[],
 ): NisEarningsClassInput | null {
-  if (!Number.isFinite(monthlyEarnings) || monthlyEarnings < NIS_CLASS_I_MONTHLY_MIN) {
+  const floor = resolveNisScheduleFloor(classes);
+  if (
+    floor == null ||
+    !Number.isFinite(monthlyEarnings) ||
+    monthlyEarnings < floor
+  ) {
     return null;
   }
 
