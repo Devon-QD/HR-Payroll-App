@@ -42,7 +42,6 @@ export default async function EmployeeCorrespondenceDetailPage({
       isManagerView={access.isManagerView}
       showPeopleNav={access.showPeopleNav}
       listHref={`/people/employees/${id}/documents`}
-      listBackLabel="Employee file"
       editHref={
         access.canManage
           ? `/people/employees/${id}/documents/${correspondenceId}/edit`

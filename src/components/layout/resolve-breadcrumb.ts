@@ -488,18 +488,17 @@ export function shouldShowAppBreadcrumbs(crumbs: BreadcrumbCrumb[]): boolean {
 }
 
 /**
- * Drop the Dashboard root and keep at most three crumbs so trails
- * stay short (parent context + current page).
+ * Drop the Dashboard root. The full trail is kept (record names included);
+ * the header collapses middle levels responsively (`collapseCrumbs`).
  */
 export function simplifyAppBreadcrumbs(
   crumbs: BreadcrumbCrumb[],
 ): BreadcrumbCrumb[] {
   const withoutHome = crumbs.filter((crumb) => crumb.href !== "/");
-  const trimmed = withoutHome.slice(-3);
 
-  return trimmed.map((crumb, index) => ({
+  return withoutHome.map((crumb, index) => ({
     ...crumb,
-    current: index === trimmed.length - 1,
+    current: index === withoutHome.length - 1,
   }));
 }
 
@@ -517,4 +516,86 @@ export function resolveHeaderCrumbs(
 
   const section = crumbs.find((crumb) => crumb.href !== "/");
   return section ? [{ ...section, current: true }] : [];
+}
+
+/**
+ * Pages whose access differs from their nav root (most specific prefix
+ * wins). Must match the page guards; nav roots come from navigation.config.
+ */
+const CRUMB_ACCESS_OVERRIDES: Record<string, readonly string[]> = {
+  "/people/leave": ["leave.request", "leave.approve", "leave.manage"],
+  "/people/documents": ["people.manage"],
+  "/administration": ["administration.view"],
+};
+
+/**
+ * Permissions that open `href` (any one is enough), or `null` when any
+ * signed-in user may open it. Used to render inaccessible parents as text.
+ */
+export function crumbRequiredPermissions(
+  href: string,
+): readonly string[] | null {
+  const candidates: { prefix: string; anyOf: readonly string[] }[] = [
+    ...Object.entries(CRUMB_ACCESS_OVERRIDES).map(([prefix, anyOf]) => ({
+      prefix,
+      anyOf,
+    })),
+    ...navigationConfig
+      .flatMap((section) => section.items)
+      .filter((item) => item.href !== "/" && item.anyOf?.length)
+      .map((item) => ({
+        prefix: item.matchPrefix ?? item.href,
+        anyOf: item.anyOf ?? [],
+      })),
+  ];
+
+  const match = candidates
+    .filter(
+      ({ prefix }) => href === prefix || href.startsWith(`${prefix}/`),
+    )
+    .sort((a, b) => b.prefix.length - a.prefix.length)[0];
+
+  return match ? match.anyOf : null;
+}
+
+export type HeaderCrumb = BreadcrumbCrumb & {
+  /** False when the viewer can't open the page: render as plain text. */
+  linkable: boolean;
+};
+
+/** Marks crumbs the viewer may open. The current crumb is never a link. */
+export function withCrumbAccess(
+  crumbs: BreadcrumbCrumb[],
+  canAny: (...permissions: string[]) => boolean,
+): HeaderCrumb[] {
+  return crumbs.map((crumb) => {
+    const required = crumbRequiredPermissions(crumb.href);
+    return {
+      ...crumb,
+      linkable: !crumb.current && (!required || canAny(...required)),
+    };
+  });
+}
+
+/**
+ * Responsive trail: keeps the first crumb and the last `keepTail` crumbs;
+ * anything in between goes into an overflow ("…") menu.
+ */
+export function collapseCrumbs<T extends BreadcrumbCrumb>(
+  crumbs: T[],
+  keepTail = 2,
+): { head: T[]; hidden: T[]; tail: T[] } {
+  if (crumbs.length <= keepTail + 1) {
+    return { head: crumbs.slice(0, Math.max(0, crumbs.length - keepTail)), hidden: [], tail: crumbs.slice(-keepTail) };
+  }
+  return {
+    head: crumbs.slice(0, 1),
+    hidden: crumbs.slice(1, crumbs.length - keepTail),
+    tail: crumbs.slice(-keepTail),
+  };
+}
+
+/** Nearest crumb above the current page — the mobile "‹ parent" link. */
+export function parentCrumb<T extends BreadcrumbCrumb>(crumbs: T[]): T | null {
+  return crumbs.length >= 2 ? crumbs[crumbs.length - 2]! : null;
 }

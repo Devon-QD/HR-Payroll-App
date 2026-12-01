@@ -20,8 +20,6 @@ type PeoplePageHeaderProps = {
   code?: string;
   section?: string;
   status?: ReactNode;
-  backHref?: string;
-  backLabel?: string;
   /**
    * Lucide icon beside the title. Omit to resolve from People/sidebar nav.
    * Pass `null` to hide the icon. Ignored when using identity row.
@@ -70,8 +68,6 @@ export function PeoplePageHeader({
   code,
   section,
   status,
-  backHref,
-  backLabel = "Back",
   icon,
   actions,
   badge,
@@ -99,8 +95,6 @@ export function PeoplePageHeader({
         code={code}
         section={section}
         status={status}
-        backHref={backHref}
-        backLabel={backLabel}
         icon={resolvedIcon}
         badge={badge}
         avatar={avatar}

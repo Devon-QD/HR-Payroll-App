@@ -70,7 +70,6 @@ type CorrespondenceDetailViewProps = {
   isSelfService: boolean;
   isManagerView?: boolean;
   listHref: string;
-  listBackLabel: string;
   editHref?: string;
   showPeopleNav?: boolean;
 };
@@ -81,7 +80,6 @@ export function CorrespondenceDetailView({
   isSelfService,
   isManagerView = false,
   listHref,
-  listBackLabel,
   editHref,
   showPeopleNav = false,
 }: CorrespondenceDetailViewProps) {
@@ -248,8 +246,6 @@ export function CorrespondenceDetailView({
         <MePageHeader
           title={detail.title}
           description={headerDescription}
-          backHref={listHref}
-          backLabel={listBackLabel}
           status={
             <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
               {label(detail.status)}
@@ -261,8 +257,6 @@ export function CorrespondenceDetailView({
         <PageHeader
           title={detail.title}
           description={headerDescription}
-          backHref={listHref}
-          backLabel={listBackLabel}
           status={
             <Badge variant={correspondenceStatusBadgeVariant(detail.status)}>
               {label(detail.status)}

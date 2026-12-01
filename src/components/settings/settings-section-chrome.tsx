@@ -4,9 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
-  SETTINGS_BACK_LABEL,
   SETTINGS_HEADER_ACTIONS_SLOT_CLASS,
-  SETTINGS_HUB_HREF,
   SETTINGS_SHELL_SIZE,
 } from "@/src/components/settings/settings-shell";
 
@@ -19,15 +17,6 @@ type SettingsSectionChromeProps = {
   status?: ReactNode;
   badge?: ReactNode;
   avatar?: ReactNode | string;
-  /**
-   * Rare escape hatch: frosted Settings back when AppHeader crumbs cannot show.
-   * Settings destinations normally use AppHeader crumbs only — never both
-   * (crumbs XOR back). Prefer omitting this.
-   */
-  backToSettings?: boolean;
-  /** Optional override when back should target a non-hub parent (rare). */
-  backHref?: string;
-  backLabel?: string;
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -47,20 +36,10 @@ export function SettingsSectionChrome({
   status,
   badge,
   avatar,
-  backToSettings = false,
-  backHref,
-  backLabel,
   actions,
   children,
   className,
 }: SettingsSectionChromeProps) {
-  const resolvedBackHref = backToSettings
-    ? SETTINGS_HUB_HREF
-    : backHref;
-  const resolvedBackLabel = backToSettings
-    ? SETTINGS_BACK_LABEL
-    : backLabel;
-
   return (
     <PageShell size={SETTINGS_SHELL_SIZE} className={className}>
       <PageHeader
@@ -72,8 +51,6 @@ export function SettingsSectionChrome({
         status={status}
         badge={badge}
         avatar={avatar}
-        backHref={resolvedBackHref}
-        backLabel={resolvedBackLabel}
         actions={
           <div className={SETTINGS_HEADER_ACTIONS_SLOT_CLASS}>{actions}</div>
         }

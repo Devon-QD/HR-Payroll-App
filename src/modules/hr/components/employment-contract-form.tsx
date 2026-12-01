@@ -874,8 +874,6 @@ export function EmploymentContractForm({
       <PeoplePageHeader
         title={pageTitle}
         description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-        backHref={cancelHref}
-        backLabel="Contracts"
         actions={
           <FormPageActions cancelHref={cancelHref}>
             {isInPlaceEdit ? (

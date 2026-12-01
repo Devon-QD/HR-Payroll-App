@@ -39,7 +39,7 @@ export function PageActions({ children }: PageActionsProps) {
 }
 
 type FormPageActionsProps = {
-  /** Destination when abandoning the form (same as PageHeader backHref in most flows). */
+  /** Destination when abandoning the form (usually the breadcrumb parent). */
   cancelHref: string;
   cancelLabel?: string;
   /** Primary submit / forward controls — rendered on the right. */
@@ -48,8 +48,8 @@ type FormPageActionsProps = {
 
 /**
  * Form chrome: Cancel on the left, primary actions on the right.
- * Pair with PageHeader `backHref` for parent navigation (chevron above the title).
- * Do not also put a separate Back button in the action row.
+ * Parent navigation is the app-header breadcrumb; do not add a separate Back
+ * button or link.
  */
 export function FormPageActions({
   cancelHref,

@@ -7,6 +7,7 @@ import {
 } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsManageAccess } from "@/src/modules/assets/data/require-assets-access";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const dynamic = "force-dynamic";
 
@@ -38,5 +39,10 @@ export default async function EditAssetPage({
     notFound();
   }
 
-  return <AssetForm asset={asset} locations={locations} />;
+  return (
+    <>
+      <BreadcrumbRecordName href={`/assets/${id}`} name={asset.assetNumber} />
+      <AssetForm asset={asset} locations={locations} />
+    </>
+  );
 }

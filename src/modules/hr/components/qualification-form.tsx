@@ -366,8 +366,6 @@ export function QualificationForm({
             mode === "create" ? "Add qualification" : "Edit qualification"
           }
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          backHref={cancelHref}
-          backLabel="Employee file"
           actions={
             <FormPageActions cancelHref={cancelHref}>
               <Button

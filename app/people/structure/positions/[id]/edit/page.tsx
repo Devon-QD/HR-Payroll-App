@@ -7,6 +7,7 @@ import {
   getPositionProfile,
 } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Edit Position",
@@ -34,5 +35,10 @@ export default async function EditPositionPage({
     notFound();
   }
 
-  return <PositionRecordForm position={position} departments={departments} />;
+  return (
+    <>
+      <BreadcrumbRecordName href={`/people/structure/positions/${position.id}`} name={position.title} />
+      <PositionRecordForm position={position} departments={departments} />
+    </>
+  );
 }

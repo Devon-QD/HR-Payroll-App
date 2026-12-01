@@ -102,8 +102,6 @@ function StepRail({
 
 export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const isOnBehalf = data.mode === "onBehalf";
-  const backHref = isOnBehalf ? undefined : "/me/leave";
-  const backLabel = isOnBehalf ? "Leave" : "My leave";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
 
   const steps = useMemo(() => {
@@ -463,8 +461,6 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
           <MePageHeader
             title={headerTitle}
             description={headerDescription}
-            backHref={backHref}
-            backLabel={backLabel}
             actions={headerActions}
           />
         )}

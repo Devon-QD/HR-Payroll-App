@@ -1,4 +1,4 @@
-import { ChevronLeft, CircleCheck, Download, Printer } from "lucide-react";
+import { CircleCheck, Download, Printer } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,6 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { payslipStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_MOTION } from "@/src/config/ui-typography";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
 import {
@@ -28,8 +27,6 @@ export function PayslipPreviewView({
   ytd = null,
   ytdBreakdown = null,
   projectedTaxYearPosition = null,
-  backHref,
-  backLabel = "Back",
   setupHref,
   printHref,
   printLabel = PAYSLIP_PRINT_ACTION_LABEL,
@@ -52,9 +49,6 @@ export function PayslipPreviewView({
   ytd?: PayslipYtdTotals | null;
   ytdBreakdown?: PayslipYtdBreakdown | null;
   projectedTaxYearPosition?: ProjectedTaxYearPosition | null;
-  /** Frosted back — omit when AppHeader crumbs already show the trail. */
-  backHref?: string;
-  backLabel?: string;
   /** Optional link to payroll setup (manage users). */
   setupHref?: string;
   printHref: string;
@@ -116,12 +110,6 @@ export function PayslipPreviewView({
       {embedded ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            {backHref ? (
-              <Link href={backHref} className={UI_MOTION.backLink}>
-                <ChevronLeft className="size-3.5" aria-hidden />
-                {backLabel}
-              </Link>
-            ) : null}
             <p className="text-sm font-medium">{title}</p>
             <p className="text-xs text-muted-foreground">{headerDescription}</p>
           </div>

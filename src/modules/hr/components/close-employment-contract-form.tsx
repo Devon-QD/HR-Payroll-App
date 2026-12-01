@@ -74,8 +74,6 @@ export function CloseEmploymentContractForm({
       <PeoplePageHeader
         title="Close Employment Contract"
         description={`${contract.employee.firstName} ${contract.employee.lastName} · ${contract.employee.employeeNumber}`}
-        backHref={`/people/employees/${contract.employee.id}/contracts/${contract.id}`}
-        backLabel="Contract"
         actions={
           <FormPageActions
             cancelHref={`/people/employees/${contract.employee.id}/contracts/${contract.id}`}

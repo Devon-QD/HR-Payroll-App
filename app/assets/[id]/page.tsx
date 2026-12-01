@@ -10,6 +10,7 @@ import {
   getPairableChildAssets,
 } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const dynamic = "force-dynamic";
 
@@ -54,13 +55,16 @@ export default async function AssetDetailPage({
   }
 
   return (
-    <AssetDetailView
-      asset={asset}
-      documents={documents}
-      canManage={canManage}
-      options={options}
-      pairableChildren={pairableChildren}
-      initialSection={initialSection}
-    />
+    <>
+      <BreadcrumbRecordName href={`/assets/${asset.id}`} name={asset.assetNumber} />
+      <AssetDetailView
+        asset={asset}
+        documents={documents}
+        canManage={canManage}
+        options={options}
+        pairableChildren={pairableChildren}
+        initialSection={initialSection}
+      />
+    </>
   );
 }

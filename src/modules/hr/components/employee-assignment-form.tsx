@@ -136,8 +136,6 @@ export function EmployeeAssignmentForm({
           <PeoplePageHeader
             title={hasCurrentPosition ? "Change Assignment" : "Assign to Position"}
             description={`${history.employee.firstName} ${history.employee.lastName} · ${history.employee.employeeNumber}`}
-            backHref={`/people/employees/${history.employee.id}`}
-            backLabel="Employee"
             actions={
               <FormPageActions
                 cancelHref={`/people/employees/${history.employee.id}`}

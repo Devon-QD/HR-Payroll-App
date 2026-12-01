@@ -130,8 +130,6 @@ export function EmployeeForm({
               </Badge>
             ) : undefined
           }
-          backHref={employee ? `/people/employees/${employee.id}` : "/people"}
-          backLabel={employee ? "Profile" : "People"}
           actions={
             <FormPageActions
               cancelHref={

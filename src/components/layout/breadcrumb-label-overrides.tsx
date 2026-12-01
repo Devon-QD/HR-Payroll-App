@@ -93,6 +93,34 @@ export function BreadcrumbLabelOverridesProvider({
   return <>{children}</>;
 }
 
+/**
+ * Names a record in the header breadcrumb (replaces the generic "Asset",
+ * "Position", … label for its `[id]` segment). Render it from the page that
+ * already loaded — and access-checked — the record, so nothing extra is
+ * queried and no name reaches someone who can't open the record.
+ *
+ *   <BreadcrumbRecordName href={`/assets/${asset.id}`} name={asset.name} />
+ */
+export function BreadcrumbRecordName({
+  href,
+  name,
+}: {
+  href: string;
+  name: string | null | undefined;
+}) {
+  const register = useContext(BreadcrumbLabelRegisterContext);
+  const [sourceId] = useState(() => `crumb-record-${++sourceSeq}`);
+  const label = name?.trim();
+
+  useLayoutEffect(() => {
+    if (!register) return;
+    register(sourceId, label ? { [href]: label } : null);
+    return () => register(sourceId, null);
+  }, [href, label, register, sourceId]);
+
+  return null;
+}
+
 export function useBreadcrumbLabelOverrides(): Readonly<
   Record<string, string>
 > {

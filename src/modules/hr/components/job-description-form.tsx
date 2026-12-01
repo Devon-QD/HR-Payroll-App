@@ -141,8 +141,6 @@ export function JobDescriptionForm({
               : "New job description"
           }
           description={`${position.title} · ${position.department.name}`}
-          backHref={`/people/structure/positions/${position.id}/job-descriptions`}
-          backLabel="Versions"
           actions={
             <FormPageActions
               cancelHref={`/people/structure/positions/${position.id}/job-descriptions`}

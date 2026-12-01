@@ -6,6 +6,7 @@ import {
   getPermissionOptions,
   getRole,
 } from "@/src/modules/admin/data/get-access-administration";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Edit role",
@@ -33,5 +34,10 @@ export default async function EditRolePage({
     redirect(`/administration/access/roles/${role.id}`);
   }
 
-  return <RoleForm role={role} permissions={permissions} />;
+  return (
+    <>
+      <BreadcrumbRecordName href={`/administration/access/roles/${id}`} name={role.name} />
+      <RoleForm role={role} permissions={permissions} />
+    </>
+  );
 }

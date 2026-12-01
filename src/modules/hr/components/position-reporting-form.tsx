@@ -51,8 +51,6 @@ export function PositionReportingForm({
       <PeoplePageHeader
         title="Edit Reporting Relationship"
         description={`${data.position.title} · ${data.position.departmentName}`}
-        backHref={`/people/structure/positions/${data.position.id}`}
-        backLabel="Position"
         actions={
           <FormPageActions
             cancelHref={`/people/structure/positions/${data.position.id}`}

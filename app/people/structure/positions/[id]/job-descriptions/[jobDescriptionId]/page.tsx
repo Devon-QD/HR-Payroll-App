@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JobDescriptionForm } from "@/src/modules/hr/components/job-description-form";
 import { getJobDescriptionById } from "@/src/modules/hr/data/get-job-descriptions";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Job Description",
@@ -30,10 +31,13 @@ export default async function JobDescriptionPage({
   }
 
   return (
-    <JobDescriptionForm
-      position={data.position}
-      orgOptions={data.orgOptions}
-      jobDescription={data.jobDescription}
-    />
+    <>
+      <BreadcrumbRecordName href={`/people/structure/positions/${id}`} name={data.position.title} />
+      <JobDescriptionForm
+        position={data.position}
+        orgOptions={data.orgOptions}
+        jobDescription={data.jobDescription}
+      />
+    </>
   );
 }

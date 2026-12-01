@@ -158,8 +158,6 @@ export function CorrespondenceForm({
         <PeoplePageHeader
           title={mode === "create" ? "New correspondence" : "Edit draft"}
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          backHref={cancelHref}
-          backLabel={mode === "edit" ? "Letter" : "Employee file"}
           actions={
             <FormPageActions cancelHref={cancelHref}>
               {mode === "create" ? (

@@ -16,14 +16,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,9 +30,11 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import "@/components/ui/nx-profile-badge.css";
 import { useBreadcrumbLabelOverrides } from "@/src/components/layout/breadcrumb-label-overrides";
+import { HeaderBreadcrumbs } from "@/src/components/layout/header-breadcrumbs";
 import {
   resolveBreadcrumb,
   resolveHeaderCrumbs,
+  withCrumbAccess,
 } from "@/src/components/layout/resolve-breadcrumb";
 import { openCommandPalette } from "@/src/components/command-palette";
 import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
@@ -58,11 +52,12 @@ function initials(firstName: string, lastName: string): string {
 export function AppHeader() {
   const pathname = usePathname();
   const labelOverrides = useBreadcrumbLabelOverrides();
-  const crumbs = resolveHeaderCrumbs(
-    resolveBreadcrumb(pathname, { labelOverrides }),
+  const { user, capabilities, can, canAny } = useAuth();
+  const crumbs = withCrumbAccess(
+    resolveHeaderCrumbs(resolveBreadcrumb(pathname, { labelOverrides })),
+    canAny,
   );
   const showBreadcrumbs = crumbs.length > 0;
-  const { user, capabilities, can } = useAuth();
 
   // Quick-create shortcuts, each shown only to people allowed to use it.
   const createActions = [
@@ -100,39 +95,7 @@ export function AppHeader() {
         className="text-foreground -ml-1 size-10 rounded-none border border-border bg-muted/60 opacity-100 shadow-none hover:bg-muted md:hidden [&_svg]:size-5"
       />
 
-      {showBreadcrumbs ? (
-        <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
-          <BreadcrumbList className="flex-nowrap">
-            {crumbs.map((crumb, index) => {
-              const earlier = index < crumbs.length - 1;
-              return (
-                <div
-                  key={`${crumb.href}-${index}`}
-                  className={earlier ? "hidden sm:contents" : "contents"}
-                >
-                  {index > 0 && (
-                    <BreadcrumbSeparator className="hidden sm:block" />
-                  )}
-                  <BreadcrumbItem className="min-w-0">
-                    {crumb.current ? (
-                      <BreadcrumbPage className="truncate text-[0.9375rem] font-semibold">
-                        {crumb.label}
-                      </BreadcrumbPage>
-                    ) : (
-                      <BreadcrumbLink
-                        className="truncate text-[0.9375rem] font-medium"
-                        render={<Link href={crumb.href} />}
-                      >
-                        {crumb.label}
-                      </BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
-                </div>
-              );
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
-      ) : null}
+      {showBreadcrumbs ? <HeaderBreadcrumbs crumbs={crumbs} /> : null}
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <Button

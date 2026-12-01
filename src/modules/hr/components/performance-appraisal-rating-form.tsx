@@ -117,8 +117,6 @@ export function PerformanceAppraisalRatingForm({
       <PeoplePageHeader
         title="Enter Appraisal Ratings"
         description={`${appraisal.employee.firstName} ${appraisal.employee.lastName} · ${appraisal.title}`}
-        backHref={`/people/employees/${appraisal.employee.id}/appraisals/${appraisal.id}`}
-        backLabel="Appraisal"
         actions={
           <FormPageActions
             cancelHref={`/people/employees/${appraisal.employee.id}/appraisals/${appraisal.id}`}

@@ -65,8 +65,6 @@ export function TrainingForm({ employee, mode, initial }: TrainingFormProps) {
         <PeoplePageHeader
           title={mode === "create" ? "Add training" : "Edit training"}
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          backHref={cancelHref}
-          backLabel="Employee file"
           actions={
             <FormPageActions cancelHref={cancelHref}>
               <Button type="submit" disabled={pending}>

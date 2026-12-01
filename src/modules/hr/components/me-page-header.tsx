@@ -14,8 +14,6 @@ type MePageHeaderProps = {
   code?: string;
   section?: string;
   status?: ReactNode;
-  backHref?: string;
-  backLabel?: string;
   /**
    * Lucide icon beside the title. Omit to resolve from Me section nav.
    * Pass `null` to hide the icon.
@@ -45,8 +43,6 @@ export function MePageHeader({
   code,
   section,
   status,
-  backHref,
-  backLabel,
   icon,
   badge,
   avatar,
@@ -68,8 +64,6 @@ export function MePageHeader({
       code={code}
       section={section}
       status={status}
-      backHref={backHref}
-      backLabel={backLabel}
       icon={resolvedIcon}
       badge={badge}
       avatar={avatar}

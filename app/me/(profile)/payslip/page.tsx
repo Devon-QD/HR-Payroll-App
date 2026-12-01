@@ -74,8 +74,6 @@ export default async function MyPayslipPage({
         ytd={posted.ytd}
         ytdBreakdown={posted.ytdBreakdown}
         projectedTaxYearPosition={posted.projectedTaxYearPosition}
-        backHref="/me/payslips"
-        backLabel="Payslips"
         printHref={`/me/payslip/print?payslipId=${posted.id}`}
         title="Posted payslip"
         description={`${posted.periodName} · ${posted.runNumber} · posted`}
@@ -152,8 +150,6 @@ export default async function MyPayslipPage({
       ytd={ytd}
       ytdBreakdown={ytdBreakdown}
       projectedTaxYearPosition={projectedTaxYearPosition}
-      backHref="/me/payslips"
-      backLabel="Payslips"
       printHref={printHref}
       title="Payslip preview"
       isPreviewFallback

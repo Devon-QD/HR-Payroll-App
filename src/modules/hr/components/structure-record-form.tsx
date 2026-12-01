@@ -63,12 +63,6 @@ export function DepartmentRecordForm({
         <PeoplePageHeader
           title={department ? "Edit department" : "New department"}
           description="Configure the department identity and status."
-          backHref={
-            department
-              ? `/people/structure/departments/${department.id}`
-              : "/people/structure"
-          }
-          backLabel={department ? "Department" : "Organization"}
           actions={
             <FormPageActions
               cancelHref={
@@ -184,12 +178,6 @@ export function PositionRecordForm({
         <PeoplePageHeader
           title={position ? "Edit position" : "New position"}
           description="Configure the position identity and department."
-          backHref={
-            position
-              ? `/people/structure/positions/${position.id}`
-              : "/people/structure"
-          }
-          backLabel={position ? "Position" : "Organization"}
           actions={
             <FormPageActions
               cancelHref={

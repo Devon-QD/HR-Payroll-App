@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PerformanceAppraisalRatingForm } from "@/src/modules/hr/components/performance-appraisal-rating-form";
 import { getPerformanceAppraisalProfile } from "@/src/modules/hr/data/get-performance-appraisals";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Enter Appraisal Ratings",
@@ -33,5 +34,10 @@ export default async function EditPerformanceAppraisalPage({
     redirect(`/people/employees/${id}/appraisals/${appraisalId}`);
   }
 
-  return <PerformanceAppraisalRatingForm appraisal={appraisal} />;
+  return (
+    <>
+      <BreadcrumbRecordName href={`/people/employees/${id}/appraisals/${appraisalId}`} name={appraisal.title} />
+      <PerformanceAppraisalRatingForm appraisal={appraisal} />
+    </>
+  );
 }

@@ -67,8 +67,6 @@ export function PerformanceAppraisalForm({
       <PeoplePageHeader
         title="New Performance Appraisal"
         description={`${data.employee.firstName} ${data.employee.lastName} · ${data.employee.employeeNumber}`}
-        backHref={`/people/employees/${data.employee.id}/appraisals`}
-        backLabel="Appraisals"
         actions={
           <FormPageActions
             cancelHref={`/people/employees/${data.employee.id}/appraisals`}
