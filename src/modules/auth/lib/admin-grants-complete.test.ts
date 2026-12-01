@@ -26,6 +26,7 @@ const NON_PERMISSION_KEYS = new Set([
   "leave.workflow",
   "payroll.ach.export_settings",
   "payroll.ach.trace_sequence",
+  "payroll.gratuity_fallback_policy",
   "payroll.payslip.appearance",
   "payroll.payslip.released",
   "payroll.workforce_statutory_defaults",

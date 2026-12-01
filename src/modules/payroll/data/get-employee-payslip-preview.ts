@@ -148,6 +148,60 @@ export async function getEmployeePayslipPreviews(
   return result;
 }
 
+/**
+ * Statutory what-if support: load each employee's inputs ONCE, then assemble
+ * the payslip under every bundle given (e.g. [current, draft]). Uses exactly
+ * the same assembly as {@link getEmployeePayslipPreview}; nothing is saved.
+ * Result `i` corresponds to `statutoryBundles[i]`.
+ */
+export async function getEmployeePayslipPreviewsForBundles(
+  employeeIds: string[],
+  options: Omit<
+    EmployeePayslipPreviewOptions,
+    "variableEarnings" | "variableDeductions" | "statutoryBundle"
+  > & {
+    statutoryBundles: Array<
+      Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>
+    >;
+    /** Per-employee pay-run lines (as a draft pay run would pass them). */
+    variableLinesByEmployee?: Map<
+      string,
+      Pick<EmployeePayslipPreviewOptions, "variableEarnings" | "variableDeductions">
+    >;
+  },
+): Promise<Array<Map<string, EmployeePayslipPreviewResult>>> {
+  const [firstBundle] = options.statutoryBundles;
+  if (!firstBundle) {
+    return [];
+  }
+  const period = resolvePayslipPreviewPeriod(options);
+  const loaded = await loadPayslipPreviewInputs(employeeIds, period, {
+    statutoryBundle: firstBundle,
+    organizationName: options.organizationName,
+  });
+
+  return options.statutoryBundles.map((statutoryBundle) => {
+    const result = new Map<string, EmployeePayslipPreviewResult>();
+    for (const employeeId of employeeIds) {
+      const inputs = loaded.byEmployee.get(employeeId);
+      if (!inputs) continue;
+      result.set(
+        employeeId,
+        buildEmployeePayslipPreview(
+          inputs,
+          { ...loaded.shared, statutoryBundle },
+          period,
+          {
+            organizationName: options.organizationName,
+            ...options.variableLinesByEmployee?.get(employeeId),
+          },
+        ),
+      );
+    }
+    return result;
+  });
+}
+
 export type EmployeePayslipPreviewOptions = {
   asOf?: Date;
   periodStart?: Date;

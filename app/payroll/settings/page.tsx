@@ -199,13 +199,22 @@ export default async function PayrollSettingsPage() {
             ) : null}
           </div>
 
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<Link href="/payroll/settings/paye" />}
-          >
-            {canManage ? "Manage PAYE" : "View PAYE"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link href="/payroll/settings/what-if" />}
+            >
+              What-if preview
+            </Button>
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link href="/payroll/settings/paye" />}
+            >
+              {canManage ? "Manage PAYE" : "View PAYE"}
+            </Button>
+          </div>
         </div>
 
         <p className="mb-4 text-sm text-muted-foreground">
