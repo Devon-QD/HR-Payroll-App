@@ -4,6 +4,7 @@ import {
   CircleAlert,
   FileQuestion,
   Home,
+  Inbox,
   Loader2,
   RotateCw,
 } from "lucide-react";
@@ -52,14 +53,24 @@ function StateFrame({
         "text-center text-sm text-muted-foreground",
         variant === "panel"
           ? "space-y-3 py-12"
-          : "rounded-xl border border-dashed border-border-strong bg-card/60 px-4 py-8",
+          : "space-y-2 rounded-xl border border-dashed border-border-strong bg-card/70 px-4 py-8",
         className,
       )}
     >
       {Icon ? (
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-muted">
+        <span
+          className={cn(
+            "nx-empty-illustration mx-auto grid place-items-center rounded-full",
+            variant === "panel" ? "mb-4 size-16" : "mb-3 size-12",
+          )}
+          aria-hidden
+        >
           <Icon
-            className={cn("size-6 text-muted-foreground", iconClassName)}
+            className={cn(
+              variant === "panel" ? "size-7" : "size-5",
+              "text-primary",
+              iconClassName,
+            )}
             aria-hidden
           />
         </span>
@@ -92,8 +103,8 @@ function StateFrame({
 export type EmptyStateProps = Omit<StateFrameProps, "role" | "iconClassName">;
 
 /** Nothing to show yet: say why and offer the next step. */
-export function EmptyState(props: EmptyStateProps) {
-  return <StateFrame {...props} />;
+export function EmptyState({ icon = Inbox, ...props }: EmptyStateProps) {
+  return <StateFrame icon={icon} {...props} />;
 }
 
 export type ErrorStateProps = {

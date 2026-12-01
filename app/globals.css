@@ -83,13 +83,13 @@
   --radius-pill: 999px;
 
   /* Sidebar tinted with the organisation palette (mock-up). */
-  --sidebar: color-mix(in srgb, var(--palette-tint) 70%, #ffffff);
+  --sidebar: color-mix(in srgb, var(--palette-primary) 5%, var(--palette-tint));
   --sidebar-foreground: #2b3445;
   --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: color-mix(in srgb, var(--palette-primary) 8%, transparent);
+  --sidebar-accent: color-mix(in srgb, var(--palette-primary) 10%, transparent);
   --sidebar-accent-foreground: var(--palette-heading);
-  --sidebar-border: #e3e8f0;
+  --sidebar-border: color-mix(in srgb, var(--palette-primary) 12%, #e3e8f0);
   --sidebar-ring: var(--palette-primary);
 
   /* Status / health */
@@ -1415,6 +1415,11 @@ input[type="week"] {
     min-height: 2.5rem;
   }
 
+  /* Breadcrumb links keep the touch height but centre their text. */
+  [data-slot="sidebar-inset"] [data-slot="breadcrumb"] a {
+    line-height: 2.5rem;
+  }
+
   [data-slot="sidebar-inset"] label:has(input[type="checkbox"]),
   [data-slot="sidebar-inset"] label:has(input[type="radio"]) {
     min-height: 2.5rem;
@@ -1587,4 +1592,92 @@ html:has([data-print-document]) [data-slot="button"].bg-card {
 }
 html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   background-color: var(--muted);
+}
+
+/* ── Round 2: page header band ─────────────────────────────────────────────
+ * Every PageHeader sits on a soft card washed with the organisation colour,
+ * so each page opens with the same calm "title + action" strip as the
+ * mock-ups. Phones keep the same band with tighter padding.
+ */
+@layer components {
+  .nx-page-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+    border-radius: var(--radius-card);
+    padding: 1rem;
+    background:
+      radial-gradient(
+        120% 140% at 100% 0%,
+        color-mix(in srgb, var(--primary) 9%, transparent) 0%,
+        transparent 55%
+      ),
+      linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--tint) 92%, var(--card)) 0%,
+        var(--card) 78%
+      );
+    box-shadow: var(--shadow-1);
+  }
+
+  @media (min-width: 640px) {
+    .nx-page-band {
+      padding: 1.375rem 1.5rem;
+    }
+  }
+
+  /* Headers already inside a card or dialog stay flat. */
+  :where([data-slot="dialog-content"], [data-slot="sheet-content"], .bg-card)
+    .nx-page-band {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .nx-page-band-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    color: var(--primary);
+    box-shadow:
+      0 1px 2px rgb(16 24 40 / 0.06),
+      0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+
+  .nx-page-band-avatar {
+    box-shadow:
+      0 0 0 3px var(--card),
+      0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent),
+      0 6px 16px -6px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+}
+
+/* Empty-state illustration: icon on a theme-tinted disc with soft halos. */
+.nx-empty-illustration {
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--card) 0%,
+    color-mix(in srgb, var(--tint) 85%, var(--card)) 60%,
+    var(--tint) 100%
+  );
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--tint) 55%, transparent),
+    0 0 0 12px color-mix(in srgb, var(--tint) 25%, transparent),
+    0 8px 20px -10px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+/* Framed tables: header row follows the card's rounded corners. */
+[data-slot="sidebar-inset"] .rounded-xl > table > thead > tr:first-child > th:first-child {
+  border-top-left-radius: calc(var(--radius-xl) - 1px);
+}
+[data-slot="sidebar-inset"] .rounded-xl > table > thead > tr:first-child > th:last-child {
+  border-top-right-radius: calc(var(--radius-xl) - 1px);
 }

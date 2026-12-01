@@ -81,6 +81,23 @@ export async function EmployeeSectionChrome({
         ? chrome.positionTitle
         : undefined);
 
+  const facts = [
+    chrome.departmentName
+      ? { label: "Department", value: chrome.departmentName }
+      : null,
+    chrome.hireDate
+      ? {
+          label: chrome.workforceCategory === "BOARD" ? "Appointed" : "Started",
+          value: new Intl.DateTimeFormat("en-TT", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          }).format(chrome.hireDate),
+        }
+      : null,
+  ].filter((fact) => fact !== null);
+
   const leadershipBadge = (
     <Badge variant="outline">
       {employeeHeaderBadgeLabel(chrome.leadershipRole, chrome.positionTitle)}
@@ -101,6 +118,7 @@ export async function EmployeeSectionChrome({
         actions={actions}
         badge={badge ?? leadershipBadge}
         avatar={personInitials(chrome.firstName, chrome.lastName)}
+        facts={facts}
       />
 
       <EmployeeEntityNav

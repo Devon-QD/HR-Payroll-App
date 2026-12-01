@@ -76,9 +76,7 @@ export function HubMetricTile({
 
   const resolvedTone = numericHot ? "warning" : tone;
   const valueToneClass =
-    resolvedTone === "success"
-      ? "text-success"
-      : resolvedTone === "warning"
+    resolvedTone === "warning"
         ? "text-warning-ink"
         : resolvedTone === "danger"
           ? "text-destructive"
@@ -89,50 +87,48 @@ export function HubMetricTile({
 
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className={cn(UI_TYPOGRAPHY.metaLabel, "leading-snug")}>{label}</p>
-          {isScalar ? (
-            <p
-              className={cn(
-                compact ? "mt-1" : "mt-2",
-                "max-w-full min-w-0 wrap-break-word",
-                longText
-                  ? "text-base font-semibold leading-snug text-foreground"
-                  : cn(
-                      "tabular-nums tracking-tight",
-                      compact
-                        ? UI_TYPOGRAPHY.moneyValue
-                        : UI_TYPOGRAPHY.moneyHero,
-                    ),
-                valueToneClass,
-              )}
-            >
-              {value}
-            </p>
-          ) : (
-            <div className={cn(compact ? "mt-1" : "mt-2", "min-w-0 wrap-break-word")}>
-              {value}
-            </div>
-          )}
-        </div>
+      <div className="flex flex-col items-start gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-3">
         {Icon ? (
           <span
             className={cn(
-              "nx-icon-badge",
-              compact ? "size-8" : "size-9",
+              "nx-icon-badge nx-icon-badge--chip",
+              compact ? "size-9" : "size-10",
             )}
             data-tone={resolvedTone}
           >
-            <Icon className="size-4" aria-hidden />
+            <Icon className={compact ? "size-4" : "size-[1.125rem]"} aria-hidden />
           </span>
         ) : null}
+        <p className={cn(UI_TYPOGRAPHY.metaLabel, "min-w-0 flex-1 leading-snug")}>
+          {label}
+        </p>
       </div>
+      {isScalar ? (
+        <p
+          className={cn(
+            compact ? "mt-2.5" : "mt-3",
+            "max-w-full min-w-0 wrap-break-word max-[479px]:mt-auto max-[479px]:pt-3",
+            longText
+              ? "text-base font-semibold leading-snug text-foreground"
+              : cn(
+                  "font-heading leading-none font-semibold tabular-nums tracking-[-0.02em] text-heading",
+                  compact ? "text-[1.625rem]" : "text-[2rem]",
+                ),
+            valueToneClass,
+          )}
+        >
+          {value}
+        </p>
+      ) : (
+        <div className={cn(compact ? "mt-2.5" : "mt-3", "min-w-0 wrap-break-word")}>
+          {value}
+        </div>
+      )}
       {hint ? (
         <p
           className={cn(
-            "text-xs text-muted-foreground",
-            compact ? "mt-1.5" : "mt-3",
+            "text-[0.8125rem] text-muted-foreground",
+            compact ? "mt-1.5" : "mt-2",
           )}
         >
           {hint}
@@ -143,7 +139,7 @@ export function HubMetricTile({
 
   const className = cn(
     "flex h-full min-w-0 flex-col",
-    compact ? "min-h-24 px-4 py-3" : "min-h-28 px-[1.125rem] py-4",
+    compact ? "min-h-28 px-4 py-4" : "min-h-32 px-5 py-[1.125rem]",
     UI_ELEVATION.surface,
     href
       ? cn(

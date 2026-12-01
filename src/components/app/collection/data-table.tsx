@@ -127,7 +127,7 @@ const ALIGN: Record<NonNullable<DataTableColumn<unknown>["align"]>, string> = {
 };
 
 const CELL_PADDING =
-  "px-3 py-3 group-data-[density=compact]/dt:py-1.5 first:pl-2 last:pr-2";
+  "px-3.5 py-3.5 group-data-[density=compact]/dt:py-2 first:pl-5 last:pr-4";
 
 function columnLabel<T>(column: DataTableColumn<T>): string {
   if (column.label) return column.label;
@@ -151,7 +151,7 @@ function SortHeader<T>({
       href={sortHref(url, sort, field, column.defaultOrder)}
       scroll={false}
       className={cn(
-        "inline-flex items-center gap-1 rounded-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "inline-flex items-center gap-1 rounded-sm hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         column.align === "end" && "flex-row-reverse",
         active ? "text-foreground" : "text-muted-foreground",
       )}
@@ -214,7 +214,7 @@ function CardView<T>({
         return (
           <li
             key={id}
-            className="relative border border-border bg-card p-4 transition-colors duration-hover hover:bg-muted/20 focus-within:bg-muted/20 group-data-[density=compact]/dt:p-3"
+            className="relative rounded-xl border border-border bg-card p-4 shadow-card transition-[background-color,box-shadow] duration-hover hover:bg-tint/40 hover:shadow-lift focus-within:bg-tint/40 group-data-[density=compact]/dt:p-3"
           >
             {href ? (
               <Link
@@ -382,7 +382,7 @@ export function DataTable<T>({
       <div
         className={cn(
           cards && "hidden md:block",
-          "overflow-x-auto",
+          "overflow-x-auto rounded-xl border border-border bg-card shadow-card",
           stickyHeader && "xl:overflow-x-visible",
         )}
       >
@@ -390,7 +390,7 @@ export function DataTable<T>({
           className={cn("w-full text-left text-sm", minWidthClassName)}
         >
           {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="text-xs uppercase text-muted-foreground">
+          <thead className="text-[0.8125rem] text-muted-foreground">
             <tr>
               {selection ? (
                 <th
@@ -415,7 +415,7 @@ export function DataTable<T>({
                   }
                   className={cn(
                     CELL_PADDING,
-                    "border-b border-border bg-(--canvas) font-medium",
+                    "border-b border-border bg-(--canvas) font-semibold",
                     stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
                     ALIGN[column.align ?? "start"],
                     column.hideBelow && HIDE_BELOW[column.hideBelow],
@@ -458,7 +458,7 @@ export function DataTable<T>({
                   className={cn(
                     "group/row align-top transition-colors duration-hover",
                     (href || clickable) &&
-                      "hover:bg-muted/20 focus-within:bg-muted/20",
+                      "hover:bg-tint/60 focus-within:bg-tint/60",
                     clickable &&
                       "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     rowClassName?.(row),

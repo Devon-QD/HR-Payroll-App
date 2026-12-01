@@ -13,7 +13,9 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { HubMetricTile } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
   DASHBOARD_DISMISS_COOKIE,
@@ -138,6 +140,7 @@ export async function DashboardPage() {
           : "Employees",
       href: "/people",
       icon: Users,
+      tone: "default",
     });
   }
   if (summary.latestPayRun) {
@@ -148,6 +151,7 @@ export async function DashboardPage() {
       hint: `${summary.latestPayRun.runNumber} · ${titleCase(summary.latestPayRun.status)}`,
       href: `/payroll/runs/${summary.latestPayRun.id}`,
       icon: Wallet,
+      tone: "info",
     });
   }
   if (dashboard.canApproveLeave || dashboard.canViewLeave) {
@@ -161,7 +165,7 @@ export async function DashboardPage() {
           : "Nobody on leave today",
       href: "/people/leave",
       icon: CalendarDays,
-      tone: dashboard.pendingLeaveCount > 0 ? "attention" : "neutral",
+      tone: dashboard.pendingLeaveCount > 0 ? "warning" : "success",
     });
   }
   if (dashboard.canViewContracts) {
@@ -175,7 +179,7 @@ export async function DashboardPage() {
           : "Next 90 days",
       href: "/contracts",
       icon: FileSignature,
-      tone: dashboard.contractsExpiringUrgentCount > 0 ? "attention" : "neutral",
+      tone: dashboard.contractsExpiringUrgentCount > 0 ? "danger" : "default",
     });
   }
 
@@ -200,21 +204,67 @@ export async function DashboardPage() {
       : null,
   ].filter((action) => action !== null);
 
+  /** Mock-up header: one secondary + one primary action at most. */
+  const headerActions = [
+    capabilities?.employeeId
+      ? { href: "/me/leave/new", label: "Request leave", icon: CalendarPlus }
+      : null,
+    capabilities?.can("payroll.manage")
+      ? { href: "/payroll/runs/new", label: "Start pay run", icon: Wallet }
+      : capabilities?.can("people.manage")
+        ? { href: "/people/employees/new", label: "Add a person", icon: UserPlus }
+        : null,
+  ].filter((action) => action !== null);
+
   return (
     <PageShell size="lg">
-      <header className={cn("flex flex-wrap items-end justify-between gap-4", UI_MOTION.pageEnter)}>
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">
-            {chrome.organizationName} · {todayLabel}
-          </p>
-          <h1
-            id="dashboard-org"
-            className="mt-1 font-heading text-2xl font-semibold tracking-[-0.01em] text-heading sm:text-[1.75rem]"
-          >
-            {greeting}, {dashboard.firstName}
-          </h1>
+      <header
+        data-slot="page-header"
+        className={cn("nx-page-band flex flex-col gap-4", UI_MOTION.pageEnter)}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h1
+              id="dashboard-org"
+              className="font-heading text-[1.5rem] leading-tight font-semibold tracking-[-0.015em] text-heading sm:text-[1.875rem]"
+            >
+              {greeting}, {dashboard.firstName}
+            </h1>
+            <p className="mt-1.5 text-[0.9375rem] text-muted-foreground">
+              {todayLabel} · {chrome.organizationName}
+              {needsYou.attentionTotal > 0 ? (
+                <>
+                  {" · "}
+                  <span className="font-medium text-heading">
+                    {needsYou.attentionTotal === 1
+                      ? "1 thing needs you today"
+                      : `${needsYou.attentionTotal} things need you today`}
+                  </span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          {headerActions.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {headerActions.map((action, index) => {
+                const Icon = action.icon;
+                return (
+                  <Button
+                    key={action.href}
+                    nativeButton={false}
+                    variant={index === headerActions.length - 1 ? "default" : "outline"}
+                    size="lg"
+                    render={<Link href={action.href} />}
+                  >
+                    <Icon aria-hidden />
+                    {action.label}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm">
           {hasAttention || unreadAlertCount > 0 ? (
             <>
               <span className="inline-flex items-center gap-2 font-semibold text-health-at-risk">
@@ -225,7 +275,7 @@ export async function DashboardPage() {
                 <Link
                   key={cat.id}
                   href={cat.href}
-                  className="rounded-full border border-border-strong bg-card px-3 py-0.5 text-foreground/85 transition-colors duration-hover hover:border-primary/40 hover:text-primary"
+                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground/85 shadow-card transition-colors duration-hover hover:border-primary/40 hover:text-primary"
                 >
                   {cat.label} <span className="font-semibold tabular-nums">{cat.count}</span>
                 </Link>
@@ -233,14 +283,14 @@ export async function DashboardPage() {
               {unreadAlertCount > 0 ? (
                 <Link
                   href={notificationInboxFilterHref({ kind: "unread" })}
-                  className="rounded-full border border-border-strong bg-card px-3 py-0.5 text-foreground/85 transition-colors duration-hover hover:border-primary/40 hover:text-primary"
+                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground/85 shadow-card transition-colors duration-hover hover:border-primary/40 hover:text-primary"
                 >
                   Alerts <span className="font-semibold tabular-nums">{unreadAlertCount}</span>
                 </Link>
               ) : null}
             </>
           ) : (
-            <span className="inline-flex items-center gap-2 font-semibold text-health-on-track">
+            <span className="inline-flex items-center gap-2 rounded-full bg-success-bg px-3 py-1 font-semibold text-success">
               <span className="nx-attention-dot nx-attention-dot--clear" aria-hidden />
               All clear
             </span>
@@ -252,41 +302,28 @@ export async function DashboardPage() {
         <section
           aria-label="Key numbers"
           className={cn(
-            "grid grid-cols-2 gap-4",
+            "grid grid-cols-2 gap-3 sm:gap-4",
             tiles.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3",
           )}
         >
-          {tiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <Link
-                key={tile.key}
-                href={tile.href}
-                className={cn(
-                  "group flex flex-col gap-1 rounded-xl border bg-card px-[1.125rem] py-4 shadow-card transition-[transform,box-shadow] duration-hover ease-motion hover:shadow-lift motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
-                  tile.tone === "attention" && "border-warning/50",
-                )}
-              >
-                <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-muted-foreground">
-                  {tile.label}
-                  <span className="nx-icon-badge size-8" data-tone="default">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                </span>
-                <span className="truncate font-heading text-[1.625rem] leading-tight font-semibold tracking-tight text-heading tabular-nums">
-                  {tile.value}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">{tile.hint}</span>
-              </Link>
-            );
-          })}
+          {tiles.map((tile) => (
+            <HubMetricTile
+              key={tile.key}
+              href={tile.href}
+              label={tile.label}
+              value={tile.value}
+              hint={tile.hint}
+              icon={tile.icon}
+              tone={tile.tone}
+            />
+          ))}
         </section>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         <section
           aria-labelledby="dashboard-org"
-          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-2"
+          className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6 lg:col-span-2"
         >
           <NeedsYouStream
             actions={needsYou.actions}
@@ -300,8 +337,8 @@ export async function DashboardPage() {
         </section>
 
         <aside className="flex min-w-0 flex-col gap-4 lg:gap-5">
-          <section className="rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="quick-actions">
-            <h2 id="quick-actions" className="text-[0.9375rem] font-semibold text-heading">
+          <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
+            <h2 id="quick-actions" className="text-base font-semibold text-heading">
               Quick actions
             </h2>
             <ul className="mt-3 flex flex-col gap-1">
@@ -311,9 +348,11 @@ export async function DashboardPage() {
                   <li key={action.href}>
                     <Link
                       href={action.href}
-                      className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
                     >
-                      <Icon className="size-4 text-primary" aria-hidden />
+                      <span className="nx-icon-badge size-8" data-tone="default">
+                        <Icon className="size-4" aria-hidden />
+                      </span>
                       {action.label}
                     </Link>
                   </li>
@@ -323,7 +362,7 @@ export async function DashboardPage() {
           </section>
 
           {monitor.length > 0 ? (
-            <section className="rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="glance">
+            <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="glance">
               <h2 id="glance" className="text-[0.9375rem] font-semibold text-heading">
                 At a glance
               </h2>
@@ -355,7 +394,7 @@ type StatTile = {
   hint: string;
   href: string;
   icon: LucideIcon;
-  tone?: "neutral" | "attention";
+  tone: "default" | "success" | "warning" | "danger" | "info";
 };
 
 function titleCase(value: string): string {

@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/src/components/layout/page-header";
+import {
+  PageHeader,
+  type PageHeaderFact,
+} from "@/src/components/layout/page-header";
 import {
   matchNavItemPrefix,
   navigationConfig,
@@ -36,6 +39,7 @@ type PeoplePageHeaderProps = {
    * Employee workspace pages stay neutral like `/me` and omit this.
    */
   titleAccentClassName?: string;
+  facts?: PageHeaderFact[];
   className?: string;
 };
 
@@ -73,6 +77,7 @@ export function PeoplePageHeader({
   badge,
   avatar,
   titleAccentClassName,
+  facts,
   className,
 }: PeoplePageHeaderProps) {
   const pathname = usePathname();
@@ -99,6 +104,7 @@ export function PeoplePageHeader({
         badge={badge}
         avatar={avatar}
         titleAccentClassName={titleAccentClassName}
+        facts={facts}
         actions={actions}
       />
     </div>

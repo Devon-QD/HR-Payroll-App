@@ -46,16 +46,25 @@ type PageHeaderProps = {
    * header breadcrumb parent.
    */
   actions?: ReactNode;
+  /** Small labelled facts under a record title (manager, start date…). */
+  facts?: PageHeaderFact[];
+  /** `band` (default): theme-tinted header card. `plain`: no surface. */
+  variant?: "band" | "plain";
   className?: string;
 };
+
+export type PageHeaderFact = { label: string; value: ReactNode };
 
 function IdentityAvatar({ avatar }: { avatar: ReactNode | string }) {
   if (typeof avatar !== "string") {
     return <>{avatar}</>;
   }
   return (
-    <Avatar size="sm" className="shrink-0" aria-hidden>
-      <AvatarFallback className="text-[0.65rem] font-semibold tracking-wide">
+    <Avatar
+      className="nx-page-band-avatar size-12 shrink-0 sm:size-16"
+      aria-hidden
+    >
+      <AvatarFallback className="bg-card text-base font-semibold tracking-wide text-primary sm:text-xl">
         {avatar}
       </AvatarFallback>
     </Avatar>
@@ -71,7 +80,9 @@ export function PageHeader({
   icon: Icon,
   badge,
   avatar,
+  facts,
   actions,
+  variant = "band",
   className,
 }: PageHeaderProps) {
   const useIdentityRow = Boolean(code || section);
@@ -79,77 +90,107 @@ export function PageHeader({
   return (
     <div
       data-slot="page-header"
-      className={cn("group/page-header flex flex-col gap-2", className)}
+      data-variant={variant}
+      className={cn(
+        "group/page-header flex flex-col gap-2",
+        variant === "band" && "nx-page-band",
+        className,
+      )}
     >
       {useIdentityRow ? (
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <h1
-            className={cn(
-              "flex min-w-0 max-w-full flex-[1_1_12rem] flex-wrap items-center gap-x-2.5 gap-y-1",
-              UI_TYPOGRAPHY.identityTitle,
-            )}
-          >
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-5 gap-y-3">
+          <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3.5 sm:gap-4">
             {avatar != null ? <IdentityAvatar avatar={avatar} /> : null}
-            {code ? (
-              <span
-                data-slot="page-code"
-                className="text-muted-foreground font-mono text-xs font-semibold tracking-tight sm:text-[0.8125rem]"
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h1
+                className={cn(
+                  "flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-1",
+                  UI_TYPOGRAPHY.identityTitle,
+                )}
               >
-                {code}
-              </span>
-            ) : null}
-            <span data-slot="page-header-name" className="min-w-0 wrap-break-word">
-              {title}
-            </span>
-            {section ? (
-              <>
-                <span
-                  className="text-muted-foreground/40 font-normal"
-                  aria-hidden
-                >
-                  /
+                <span data-slot="page-header-name" className="min-w-0 wrap-break-word">
+                  {title}
                 </span>
-                <span
-                  data-slot="page-section"
-                  className="text-muted-foreground shrink-0 text-[0.9375rem] font-semibold"
-                >
-                  {section}
-                </span>
-              </>
-            ) : null}
-            {badge}
-          </h1>
+                {section ? (
+                  <>
+                    <span
+                      className="text-muted-foreground/40 font-normal"
+                      aria-hidden
+                    >
+                      /
+                    </span>
+                    <span
+                      data-slot="page-section"
+                      className="text-muted-foreground shrink-0 text-base font-semibold sm:text-lg"
+                    >
+                      {section}
+                    </span>
+                  </>
+                ) : null}
+              </h1>
+              {code || description || badge ? (
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] text-muted-foreground">
+                  {description ? <span>{description}</span> : null}
+                  {description && code ? (
+                    <span className="text-muted-foreground/50" aria-hidden>
+                      ·
+                    </span>
+                  ) : null}
+                  {code ? (
+                    <span
+                      data-slot="page-code"
+                      className="font-mono text-[0.8125rem] font-semibold tracking-tight"
+                    >
+                      {code}
+                    </span>
+                  ) : null}
+                  {badge}
+                </p>
+              ) : null}
+              {facts && facts.length > 0 ? (
+                <dl className="flex flex-wrap gap-x-7 gap-y-2 pt-2">
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="min-w-0">
+                      <dt className="text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                        {fact.label}
+                      </dt>
+                      <dd className="mt-0.5 text-sm font-medium text-heading">
+                        {fact.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </div>
+          </div>
           <div className="flex w-full min-w-0 max-w-full flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">
             {status}
             {actions != null ? <PageActions>{actions}</PageActions> : null}
           </div>
         </div>
       ) : (
-        <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0 max-w-full flex-[1_1_16rem] space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              {Icon ? (
-                <Icon
-                  className={cn("size-5 shrink-0", UI_MOTION.iconHover)}
-                  aria-hidden
-                />
-              ) : null}
-              <h1 className={cn(UI_TYPOGRAPHY.pageTitle, "wrap-break-word")}>
-                {title}
-              </h1>
-              {badge}
-            </div>
-            {description ? (
-              <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-0 max-w-full flex-[1_1_16rem] items-start gap-3.5">
+            {Icon ? (
+              <span className="nx-page-band-icon" aria-hidden>
+                <Icon className={cn("size-5", UI_MOTION.iconHover)} />
+              </span>
             ) : null}
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className={cn(UI_TYPOGRAPHY.pageTitle, "wrap-break-word")}>
+                  {title}
+                </h1>
+                {badge}
+              </div>
+              {description ? (
+                <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
+              ) : null}
+            </div>
           </div>
           {actions != null ? <PageActions>{actions}</PageActions> : null}
         </div>
       )}
-
-      {useIdentityRow && description ? (
-        <p className={UI_TYPOGRAPHY.pageDescription}>{description}</p>
-      ) : null}
     </div>
   );
 }
