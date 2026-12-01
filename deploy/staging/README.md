@@ -12,7 +12,7 @@ Staging is an isolated copy of the application on the same server, with anonymis
 ## Isolation
 
 - **Own stack** (`hr-staging`): its own containers, networks, volumes, database (`turhc_staging`) and secrets (`~/.config/hr-staging/staging.env`). Nothing is shared with production.
-- **No internet access.** The app and database sit on an `internal` Docker network; only the small edge proxy (`edge-proxy.mjs`) is reachable from the office network. Each refresh **verifies** the app cannot reach the internet. Email and background jobs are also switched off, and the SMTP settings are removed from the copy.
+- **No internet access.** The app and database sit on an `internal` Docker network; only the small edge proxy (`deploy/edge/edge-proxy.mjs`) is reachable from the office network. Each refresh **verifies** the app cannot reach the internet. Email and background jobs are also switched off, and the SMTP settings are removed from the copy.
 - **Production is never touched.** Data comes only from the encrypted nightly backup bundle, decrypted into a private temporary folder that is deleted afterwards.
 
 ## Anonymisation (`anonymize.sql`, `placeholder-uploads.py`, `rekey-bank.mjs`)

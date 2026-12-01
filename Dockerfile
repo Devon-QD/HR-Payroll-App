@@ -119,6 +119,7 @@ RUN mkdir -p /home/nextjs \
 
 # Entrypoint (migrate-once + start)
 COPY --chown=nextjs:nodejs deploy/docker-entrypoint.sh deploy/wait-for-db.mjs ./deploy/
+COPY --chown=nextjs:nodejs deploy/edge/edge-proxy.mjs ./deploy/edge/
 RUN chmod +x /app/deploy/docker-entrypoint.sh
 
 USER nextjs
