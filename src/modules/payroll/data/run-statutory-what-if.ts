@@ -172,9 +172,14 @@ async function resolvePopulation(
 
 export async function runStatutoryWhatIf(
   request: StatutoryWhatIfRequest,
-  options?: { organizationName?: string | null },
+  options?: {
+    organizationName?: string | null;
+    /** Scripts / replays: explicit organisation instead of the session's. */
+    organizationId?: string;
+  },
 ): Promise<StatutoryWhatIfOutcome> {
-  const organizationId = await getSessionOrganizationId();
+  const organizationId =
+    options?.organizationId ?? (await getSessionOrganizationId());
   if (!organizationId) {
     return { ok: false, message: "No organisation for this session." };
   }
