@@ -105,6 +105,7 @@ export const ModelName = {
   AllowanceCategory: 'AllowanceCategory',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
   StoredFile: 'StoredFile',
+  EmployeeProfilePhoto: 'EmployeeProfilePhoto',
   EmployeeFilePack: 'EmployeeFilePack',
   EmployeeFilePackItem: 'EmployeeFilePackItem',
   EmployeeLifecycleTemplate: 'EmployeeLifecycleTemplate',
@@ -1284,6 +1285,19 @@ export const StoredFileScalarFieldEnum = {
 } as const
 
 export type StoredFileScalarFieldEnum = (typeof StoredFileScalarFieldEnum)[keyof typeof StoredFileScalarFieldEnum]
+
+
+export const EmployeeProfilePhotoScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  storedFileId: 'storedFileId',
+  uploadedByUserId: 'uploadedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeProfilePhotoScalarFieldEnum = (typeof EmployeeProfilePhotoScalarFieldEnum)[keyof typeof EmployeeProfilePhotoScalarFieldEnum]
 
 
 export const EmployeeFilePackScalarFieldEnum = {

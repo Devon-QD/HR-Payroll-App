@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
+import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { EmployeeOpeningYtdForm } from "@/src/modules/payroll/components/employee-opening-ytd-form";
 import { EmployeePriorEmploymentForm } from "@/src/modules/payroll/components/employee-prior-employment-form";
@@ -70,15 +70,14 @@ export default async function EmployeePayrollPage({
 
   // Same employee tabs + identity as the People profile, so payroll setup
   // reads as one tab of the employee record rather than a separate area.
-  const entityNav = entityChrome ? (
-    <EmployeeEntityNav
-      employeeId={entityChrome.id}
+  const entityBand = entityChrome ? (
+    <EmployeeSectionChrome
+      chrome={entityChrome}
       current="payroll"
-      workforceCategory={entityChrome.workforceCategory}
-      isFullEmployee={entityChrome.isFullEmployee}
       assetsEnabled={assetsEnabled}
       payrollEnabled
-      sticky
+      size="lg"
+      bandOnly
     />
   ) : null;
 
@@ -88,8 +87,9 @@ export default async function EmployeePayrollPage({
         [`/payroll/employees/${id}`]: setup.employee.displayName,
       }}
     >
+      {entityBand}
       <PayrollProfileForm
-        entityNav={entityNav}
+        compactHeader={Boolean(entityBand)}
         setup={setup}
         taxYearHref={taxYearHref}
         canVerifyInstructions={canVerifyInstructions}

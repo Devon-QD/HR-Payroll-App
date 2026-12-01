@@ -29,6 +29,8 @@ const currentUserSelect = {
       firstName: true,
       lastName: true,
       workforceCategory: true,
+      // Profile photo version (record page v2) for the sidebar avatar.
+      profilePhoto: { select: { storedFileId: true } },
     },
   },
 } as const;

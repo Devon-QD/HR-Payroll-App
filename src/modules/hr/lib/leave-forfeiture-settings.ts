@@ -21,7 +21,8 @@ export type LeaveForfeitureSettings = {
 export const DEFAULT_LEAVE_FORFEITURE_SETTINGS: LeaveForfeitureSettings = {
   notifyEmployee: true,
   notifySupervisor: true,
-  notifyHrRoleCodes: ["HR_ADMINISTRATOR"],
+  // HR Officer replaces the retired HR Administrator (role catalogue §2.4).
+  notifyHrRoleCodes: ["HR_OFFICER"],
   notifyLeaveManagers: true,
   sendEmailAlerts: true,
 };

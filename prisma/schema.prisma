@@ -702,6 +702,7 @@ model Organization {
   assetVerificationLines     AssetVerificationLine[]
 
   employeePriorEmploymentDocuments EmployeePriorEmploymentDocument[] @relation("EmployeePriorEmploymentDocumentOrganization")
+  employeeProfilePhotos EmployeeProfilePhoto[]
 
   @@index([status])
   @@map("organizations")
@@ -1380,6 +1381,7 @@ model Employee {
   bankAccounts   EmployeeBankAccount[]
   payrollAllocations EmployeePayrollAllocation[]
   payrollPayments PayrollPayment[]
+  profilePhoto   EmployeeProfilePhoto?
 
   leaveBalances     EmployeeLeaveBalance[]
   leaveTransactions LeaveBalanceTransaction[]
@@ -2471,6 +2473,7 @@ model StoredFile {
   employeeTaxProfiles EmployeeTaxProfile[]
   priorEmploymentDocuments EmployeePriorEmploymentDocument[]
   assetDocuments AssetDocument[]
+  employeeProfilePhotos EmployeeProfilePhoto[]
 
   @@unique([organizationId, storageKey])
   @@index([uploadedByUserId])
@@ -2478,6 +2481,29 @@ model StoredFile {
   @@index([legalHold])
   @@index([replacesFileId])
   @@map("stored_files")
+  @@schema("hr")
+}
+
+/// Current profile photo for an employee (record page v2). One row per
+/// employee; the image itself is a StoredFile (square JPEG/PNG/WebP).
+/// Replacing a photo points this row at a new StoredFile whose
+/// replacesFileId is the old one; removing deletes only this row.
+model EmployeeProfilePhoto {
+  id               String   @id @default(cuid())
+  organizationId   String
+  employeeId       String   @unique
+  storedFileId     String
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  storedFile   StoredFile   @relation(fields: [storedFileId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([storedFileId])
+  @@map("employee_profile_photos")
   @@schema("hr")
 }
 

@@ -5,10 +5,13 @@ import {
   CalendarDays,
   FileSignature,
   FileText,
+  HeartHandshake,
+  House,
+  IdCard,
   Pencil,
   Plus,
+  ShieldCheck,
   UserPlus,
-  UserRound,
   Wallet,
 } from "lucide-react";
 
@@ -20,6 +23,11 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
+import {
+  Field,
+  FieldGrid,
+  SectionCard,
+} from "@/src/components/record/record-shell";
 import { ageFromDateOfBirth } from "@/src/lib/age";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -274,101 +282,80 @@ function CurrentContractSection({
   );
 }
 
+function idTypeLabel(value: EmployeeProfileRecord["idType"]): string | null {
+  switch (value) {
+    case "NATIONAL_ID":
+      return "National ID";
+    case "DRIVERS_PERMIT":
+      return "Driver's Permit";
+    case "NON_NATIONAL":
+      return "Non-national ID (passport / foreign ID)";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Record page v2 read view: section cards with icon tiles and a 4-column
+ * field grid (2 on phones). Same fields and the same visibility as before.
+ */
 function PersonalAndIdentitySections({
   employee,
-  displayName,
 }: {
   employee: EmployeeProfileRecord;
-  displayName: string;
 }) {
+  const dateOfBirth = employee.dateOfBirth
+    ? displayDateOfBirth(employee.dateOfBirth)
+    : null;
+
   return (
     <>
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <UserRound className="size-4 text-muted-foreground" />
-          <SectionHeading>Personal information</SectionHeading>
-        </div>
+      <SectionCard icon={IdCard} title="Basic information">
+        <FieldGrid>
+          <Field label="Employee #" value={employee.employeeNumber} />
+          <Field label="Status" value={label(employee.employmentStatus)} />
+          <Field label="First name" value={employee.firstName} />
+          <Field label="Middle name" value={employee.middleName} empty="—" />
+          <Field label="Last name" value={employee.lastName} />
+          <Field label="Preferred name" value={employee.preferredName} />
+          <Field label="Date of birth" value={dateOfBirth} />
+          <Field label="Phone" value={employee.phone} />
+          <Field label="Work email" value={employee.workEmail} span={2} />
+          <Field label="Personal email" value={employee.personalEmail} span={2} />
+        </FieldGrid>
+      </SectionCard>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <Detail labelText="Full name" value={displayName} />
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        <SectionCard icon={House} title="Address">
+          <FieldGrid columns={2}>
+            <Field label="Address" value={employee.address} span="full" />
+          </FieldGrid>
+        </SectionCard>
 
-          <Detail
-            labelText="Preferred name"
-            value={displayValue(employee.preferredName)}
-          />
+        <SectionCard icon={HeartHandshake} title="Emergency contact">
+          <FieldGrid columns={2}>
+            <Field
+              label="Name"
+              value={employee.emergencyContactName}
+              span="full"
+            />
+            <Field
+              label="Relationship"
+              value={employee.emergencyContactRelationship}
+            />
+            <Field label="Phone" value={employee.emergencyContactPhone} />
+          </FieldGrid>
+        </SectionCard>
+      </div>
 
-          <Detail
-            labelText="Date of birth"
-            value={displayDateOfBirth(employee.dateOfBirth)}
-          />
-
-          <Detail
-            labelText="Work email"
-            value={displayValue(employee.workEmail)}
-          />
-
-          <Detail
-            labelText="Personal email"
-            value={displayValue(employee.personalEmail)}
-          />
-
-          <Detail labelText="Phone" value={displayValue(employee.phone)} />
-
-          <Detail
-            labelText="Address"
-            value={displayValue(employee.address)}
-          />
-
-          <Detail
-            labelText="Emergency contact"
-            value={displayValue(employee.emergencyContactName)}
-          />
-
-          <Detail
-            labelText="Emergency contact phone"
-            value={displayValue(employee.emergencyContactPhone)}
-          />
-
-          <Detail
-            labelText="Emergency contact relationship"
-            value={displayValue(employee.emergencyContactRelationship)}
-          />
-        </div>
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <UserRound className="size-4 text-muted-foreground" />
-          <SectionHeading>Identity &amp; statutory</SectionHeading>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <Detail
-            labelText="NIS number"
-            value={displayValue(employee.nisNumber)}
-          />
-          <Detail
-            labelText="BIR number"
-            value={displayValue(employee.birNumber)}
-          />
-          <Detail
-            labelText="ID type"
-            value={
-              employee.idType === "NATIONAL_ID"
-                ? "National ID"
-                : employee.idType === "DRIVERS_PERMIT"
-                  ? "Driver's Permit"
-                  : employee.idType === "NON_NATIONAL"
-                    ? "Non-national ID (passport / foreign ID)"
-                    : "—"
-            }
-          />
-          <Detail
-            labelText="ID number"
-            value={displayValue(employee.idNumber)}
-          />
-        </div>
-      </section>
+      <SectionCard icon={ShieldCheck} title="Identity & statutory">
+        <FieldGrid>
+          <Field label="NIS number" value={employee.nisNumber} />
+          <Field label="BIR number" value={employee.birNumber} />
+          <Field label="ID type" value={idTypeLabel(employee.idType)} empty="—" />
+          <Field label="ID number" value={employee.idNumber} />
+        </FieldGrid>
+      </SectionCard>
     </>
   );
 }
@@ -459,11 +446,8 @@ export function EmployeeProfile({
 
   if (recordOnly) {
     const recordBody = (
-      <div id="record" className="scroll-mt-24 space-y-4">
-        <PersonalAndIdentitySections
-          employee={employee}
-          displayName={displayName}
-        />
+      <div id="record" className="flex scroll-mt-24 flex-col gap-5">
+        <PersonalAndIdentitySections employee={employee} />
       </div>
     );
 
@@ -554,10 +538,7 @@ export function EmployeeProfile({
         />
       ) : null}
 
-      <PersonalAndIdentitySections
-        employee={employee}
-        displayName={displayName}
-      />
+      <PersonalAndIdentitySections employee={employee} />
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

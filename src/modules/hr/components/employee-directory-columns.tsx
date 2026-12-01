@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import type { DataTableColumn } from "@/src/components/app/collection";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
+import { personInitials } from "@/src/lib/person-initials";
 import type { EmployeeDirectoryItem } from "@/src/modules/hr/data/get-employees";
 
 import {
@@ -36,7 +37,26 @@ export function directoryColumns(
       header: "Name",
       sortKey: sortable ? "name" : undefined,
       cell: (employee) => (
-        <>
+        <div className="flex min-w-0 items-start gap-3">
+        <span
+          className="mt-0.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-xs font-bold text-primary"
+          aria-hidden
+        >
+          {employee.photoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
+            <img
+              src={employee.photoSrc}
+              alt=""
+              width={36}
+              height={36}
+              loading="lazy"
+              className="size-full object-cover"
+            />
+          ) : (
+            personInitials(employee.preferredName ?? employee.firstName, employee.lastName)
+          )}
+        </span>
+        <div className="min-w-0">
           <span className="font-medium">
             <HighlightedQueryText
               text={displayNameOf(employee)}
@@ -59,7 +79,8 @@ export function directoryColumns(
               )}
             </p>
           </div>
-        </>
+        </div>
+        </div>
       ),
     },
     {
