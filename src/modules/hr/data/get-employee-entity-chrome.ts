@@ -24,6 +24,9 @@ export type EmployeeEntityChrome = {
   isFullEmployee: boolean;
   leadershipRole: EmployeeLeadershipRole;
   positionTitle: string | null;
+  /** Header facts (presentation only). */
+  departmentName?: string | null;
+  hireDate?: Date | null;
 };
 
 export async function getEmployeeEntityChrome(
@@ -40,6 +43,8 @@ export async function getEmployeeEntityChrome(
       lastName: true,
       middleName: true,
       workforceCategory: true,
+      hireDate: true,
+      department: { select: { name: true } },
       position: {
         select: {
           id: true,
@@ -87,6 +92,8 @@ export async function getEmployeeEntityChrome(
     displayName,
     workforceCategory: employee.workforceCategory,
     isFullEmployee: isFullEmployee(employee.workforceCategory),
+    departmentName: employee.department?.name ?? null,
+    hireDate: employee.hireDate,
     positionTitle: resolveEmployeePositionTitle({
       jobDescriptionTitle: attachedJobDescriptionTitle({
         contractTitle: employee.contracts[0]?.jobDescription?.title,

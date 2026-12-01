@@ -12,7 +12,7 @@ import {
 
 import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
 
-export type NavSectionId = "platform" | "modules" | "insights" | "system";
+export type NavSectionId = "platform" | "people" | "finance" | "organisation";
 
 export type NavItem = {
   title: string;
@@ -70,7 +70,7 @@ export type NavSection = {
 export const navigationConfig: NavSection[] = [
   {
     id: "platform",
-    label: "Platform",
+    label: "Home",
     showLabel: false,
     items: [
       {
@@ -88,8 +88,8 @@ export const navigationConfig: NavSection[] = [
     ],
   },
   {
-    id: "modules",
-    label: "Modules",
+    id: "people",
+    label: "People",
     showLabel: true,
     items: [
       {
@@ -100,18 +100,25 @@ export const navigationConfig: NavSection[] = [
         anyOf: ["people.directory.view", "people.manage"],
       },
       {
-        title: "Payroll",
-        href: "/payroll",
-        icon: Wallet,
-        module: "payroll",
-        anyOf: ["payroll.view", "payroll.setup", "payroll.manage"],
-      },
-      {
         title: "Contracts",
         href: "/contracts",
         icon: Briefcase,
         module: "hr",
         anyOf: ["contracts.view", "contracts.manage"],
+      },
+    ],
+  },
+  {
+    id: "finance",
+    label: "Finance",
+    showLabel: true,
+    items: [
+      {
+        title: "Payroll",
+        href: "/payroll",
+        icon: Wallet,
+        module: "payroll",
+        anyOf: ["payroll.view", "payroll.setup", "payroll.manage"],
       },
       {
         title: "Assets",
@@ -120,13 +127,6 @@ export const navigationConfig: NavSection[] = [
         module: "assets",
         anyOf: ["assets.view", "assets.manage"],
       },
-    ],
-  },
-  {
-    id: "insights",
-    label: "Insights",
-    showLabel: true,
-    items: [
       {
         title: "Reports",
         href: "/reports",
@@ -137,8 +137,8 @@ export const navigationConfig: NavSection[] = [
     ],
   },
   {
-    id: "system",
-    label: "System",
+    id: "organisation",
+    label: "Organisation",
     showLabel: true,
     items: [
       {

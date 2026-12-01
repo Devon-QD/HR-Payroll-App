@@ -9,11 +9,11 @@
 export const UI_TYPOGRAPHY = {
   /** Compact identity / page title — prefer code+section row when available. */
   pageTitle:
-    "font-heading text-xl font-semibold tracking-[-0.01em] wrap-break-word text-heading sm:text-2xl",
+    "font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.015em] wrap-break-word text-heading sm:text-[1.75rem]",
   /** Identity-row h1 — slightly denser than standalone page titles. */
   identityTitle:
-    "font-heading text-lg font-semibold tracking-[-0.01em] text-heading sm:text-xl",
-  pageDescription: "max-w-2xl text-sm leading-relaxed text-muted-foreground",
+    "font-heading text-xl leading-tight font-semibold tracking-[-0.015em] text-heading sm:text-[1.625rem]",
+  pageDescription: "max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground",
   entityTitle:
     "font-heading text-xl font-semibold tracking-[-0.01em] text-heading",
   /** Section / card title — 15px semibold in the heading ink (mock-up h3). */
