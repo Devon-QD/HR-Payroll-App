@@ -15,20 +15,15 @@ describe("planPositionRoleSync", () => {
     ).toEqual({ desiredCodes: [] });
   });
 
-  it("grants leave approver from direct reports or explicit code", () => {
-    expect(
-      planPositionRoleSync({
-        systemRoleCode: null,
-        hasDirectReports: true,
-      }),
-    ).toEqual({ desiredCodes: ["LEAVE_APPROVER"] });
-
-    expect(
-      planPositionRoleSync({
-        systemRoleCode: "LEAVE_APPROVER",
-        hasDirectReports: false,
-      }),
-    ).toEqual({ desiredCodes: ["LEAVE_APPROVER"] });
+  it("grants Supervisor (plus legacy Leave Approver while it is active) from direct reports or an explicit code", () => {
+    for (const systemRoleCode of [null, "LEAVE_APPROVER", "SUPERVISOR"]) {
+      expect(
+        planPositionRoleSync({
+          systemRoleCode,
+          hasDirectReports: systemRoleCode === null,
+        }).desiredCodes.sort(),
+      ).toEqual(["LEAVE_APPROVER", "SUPERVISOR"]);
+    }
   });
 
   it("grants allowlisted elevated roles", () => {

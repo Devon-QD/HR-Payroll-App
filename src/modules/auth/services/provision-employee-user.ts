@@ -425,7 +425,11 @@ export async function syncEmployeeAccessRoles(
       continue;
     }
 
-    if (!canSyncPositionRoleCode(code) && code !== "LEAVE_APPROVER") {
+    if (
+      !canSyncPositionRoleCode(code) &&
+      code !== "LEAVE_APPROVER" &&
+      code !== "SUPERVISOR"
+    ) {
       continue;
     }
 

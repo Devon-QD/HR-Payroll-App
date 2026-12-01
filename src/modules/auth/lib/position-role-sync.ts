@@ -1,5 +1,7 @@
 import { canSyncPositionRoleCode } from "@/src/modules/auth/lib/position-system-roles";
 
+export const SUPERVISOR_ROLE_CODE = "SUPERVISOR";
+
 export type PositionRoleSyncPlan = {
   /** Role codes that should have an ACTIVE POSITION-sourced grant. */
   desiredCodes: string[];
@@ -16,14 +18,26 @@ export function planPositionRoleSync(input: {
   const raw = input.systemRoleCode?.trim() || null;
   const desired = new Set<string>();
 
-  const isLeaveApprover =
-    input.hasDirectReports || raw === "LEAVE_APPROVER";
+  const isApprover =
+    input.hasDirectReports ||
+    raw === "LEAVE_APPROVER" ||
+    raw === SUPERVISOR_ROLE_CODE;
 
-  if (isLeaveApprover) {
+  if (isApprover) {
+    // Role catalogue §2.4: Supervisor / Team Lead replaces Leave Approver.
+    desired.add(SUPERVISOR_ROLE_CODE);
+    // Kept only while the legacy role is still active: the sync looks roles
+    // up with isActive = true, so once Leave Approver is retired on the
+    // Role migration screen it drops out and its position grants end.
     desired.add("LEAVE_APPROVER");
   }
 
-  if (raw && raw !== "LEAVE_APPROVER" && canSyncPositionRoleCode(raw)) {
+  if (
+    raw &&
+    raw !== "LEAVE_APPROVER" &&
+    raw !== SUPERVISOR_ROLE_CODE &&
+    canSyncPositionRoleCode(raw)
+  ) {
     desired.add(raw);
   }
 

@@ -171,6 +171,12 @@
       "start": "2026-12-01",
       "note": "TOTP + recovery codes, step-up for sensitive actions. Live in production with v0.10.0 (1 Dec 2026); key confirmed in the app.",
       "finish": "2026-12-01"
+    },
+    "Milestone: visual design approved": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Owner approved mock-ups rounds 1 and 2 (15 screens incl. help desk, announcements, staff messages, report page, contract detail, asset intake) on 1 Dec 2026. docs/hr-rebuild/mockups/."
     }
   }
 }
