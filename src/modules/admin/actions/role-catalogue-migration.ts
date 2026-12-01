@@ -434,7 +434,9 @@ export async function retireLegacyRole(
         legacyCode: role.code,
         assignments,
         linkedPositionCount,
-        autoGrantedByPositionSync: role.code === "LEAVE_APPROVER",
+        // Position sync grants SUPERVISOR now (v0.10.1); holders without it
+        // still count as dependants, so this no longer blocks retirement.
+        autoGrantedByPositionSync: false,
       });
 
       if (!impact.canRetire) {
