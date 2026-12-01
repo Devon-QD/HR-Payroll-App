@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
+import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { EmployeeOpeningYtdForm } from "@/src/modules/payroll/components/employee-opening-ytd-form";
 import { EmployeePriorEmploymentForm } from "@/src/modules/payroll/components/employee-prior-employment-form";
 import { EmployeeRecurringItemsManager } from "@/src/modules/payroll/components/employee-recurring-items-manager";
@@ -42,9 +46,11 @@ export default async function EmployeePayrollPage({
     notFound();
   }
 
-  const [recurringItems, definitions] = await Promise.all([
+  const [recurringItems, definitions, entityChrome, assetsEnabled] = await Promise.all([
     getEmployeeRecurringItems(id),
     getActivePayrollComponentDefinitions(setup.employee.organizationId),
+    getEmployeeEntityChrome(id),
+    isFeatureEnabled("assets"),
   ]);
 
   const canManage =
@@ -62,9 +68,28 @@ export default async function EmployeePayrollPage({
 
   const taxYearHref = `/payroll/employees/${id}/tax-year`;
 
+  // Same employee tabs + identity as the People profile, so payroll setup
+  // reads as one tab of the employee record rather than a separate area.
+  const entityNav = entityChrome ? (
+    <EmployeeEntityNav
+      employeeId={entityChrome.id}
+      current="payroll"
+      workforceCategory={entityChrome.workforceCategory}
+      isFullEmployee={entityChrome.isFullEmployee}
+      assetsEnabled={assetsEnabled}
+      payrollEnabled
+      sticky
+    />
+  ) : null;
+
   return (
-    <>
+    <BreadcrumbLabelOverridesProvider
+      labels={{
+        [`/payroll/employees/${id}`]: setup.employee.displayName,
+      }}
+    >
       <PayrollProfileForm
+        entityNav={entityNav}
         setup={setup}
         taxYearHref={taxYearHref}
         canVerifyInstructions={canVerifyInstructions}
@@ -109,6 +134,6 @@ export default async function EmployeePayrollPage({
           />
         </div>
       </PageShell>
-    </>
+    </BreadcrumbLabelOverridesProvider>
   );
 }

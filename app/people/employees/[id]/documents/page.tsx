@@ -150,8 +150,12 @@ export default async function EmployeeDocumentsPage({
     trainingRecords.length > 0;
   const showRequired = Boolean(checklist || access.canManage);
 
+  const attentionOutsideChecklist = showRequiredChecklist(checklist, access.canManage)
+    ? attention.items.filter((item) => !item.key.startsWith("missing-"))
+    : attention.items;
+
   const jumpItems = [
-    ...(!attention.isQuiet
+    ...(attentionOutsideChecklist.length > 0
       ? [{ href: "#needs-attention", label: "Needs attention" }]
       : []),
     ...(showRequired ? [{ href: "#required", label: "Required" }] : []),
@@ -214,8 +218,10 @@ export default async function EmployeeDocumentsPage({
 
         <HubSectionNav items={jumpItems} />
 
-        {!attention.isQuiet ? (
-          <EmployeeFileAttentionList items={attention.items} />
+        {/* Missing required documents are listed (with Upload) under
+            Required below — show only the other attention items here. */}
+        {attentionOutsideChecklist.length > 0 ? (
+          <EmployeeFileAttentionList items={attentionOutsideChecklist} />
         ) : null}
 
         {showRequired ? (
@@ -281,4 +287,8 @@ export default async function EmployeeDocumentsPage({
       </div>
     </EmployeeSectionChrome>
   );
+}
+
+function showRequiredChecklist(checklist: unknown, canManage: boolean): boolean {
+  return Boolean(checklist || canManage);
 }

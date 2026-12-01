@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
 import {
   useActionState,
   useEffect,
@@ -2076,7 +2077,7 @@ export function PayRunDetailView({
                       {paymentSummary.batchCount} batch
                       {paymentSummary.batchCount === 1 ? "" : "es"}
                       {paymentSummary.latestBatchStatus
-                        ? ` · ${humanizeStatus(paymentSummary.latestBatchStatus)}`
+                        ? ` · ${humanizeEnum(paymentSummary.latestBatchStatus)}`
                         : ""}
                     </Badge>
                   ) : (
@@ -2274,8 +2275,3 @@ export function PayRunDetailView({
   );
 }
 
-/** "INVALIDATED" → "Invalidated", "READY_TO_RELEASE" → "Ready to release". */
-function humanizeStatus(value: string): string {
-  const text = value.replace(/_/g, " ").toLowerCase();
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}

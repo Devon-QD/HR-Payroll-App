@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Save, ShieldOff, UserRound } from "lucide-react";
@@ -313,7 +314,7 @@ export function UserAccessForm({
                       <Badge
                         variant={recordStatusBadgeVariant(assignment.status)}
                       >
-                        {assignment.status}
+                        {humanizeEnum(assignment.status)}
                       </Badge>
                     </td>
 

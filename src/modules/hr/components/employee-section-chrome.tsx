@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
@@ -58,7 +59,7 @@ export async function EmployeeSectionChrome({
   actions,
   badge,
   children,
-  size = "lg",
+  size = "xl",
   assetsEnabled: assetsEnabledProp,
   payrollEnabled: payrollEnabledProp,
 }: EmployeeSectionChromeProps) {
@@ -87,6 +88,9 @@ export async function EmployeeSectionChrome({
   );
 
   return (
+    <BreadcrumbLabelOverridesProvider
+      labels={{ [`/people/employees/${chrome.id}`]: chrome.displayName }}
+    >
     <PageShell size={size}>
       <PeoplePageHeader
         code={chrome.employeeNumber}
@@ -111,5 +115,6 @@ export async function EmployeeSectionChrome({
 
       {children}
     </PageShell>
+    </BreadcrumbLabelOverridesProvider>
   );
 }

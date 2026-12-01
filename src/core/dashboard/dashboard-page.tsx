@@ -183,7 +183,12 @@ export async function DashboardPage() {
     capabilities?.can("people.manage")
       ? { href: "/people/employees/new", label: "Add a person", icon: UserPlus }
       : null,
-    { href: "/people/leave/new", label: "Request leave", icon: CalendarPlus },
+    capabilities?.employeeId
+      ? { href: "/me/leave/new", label: "Request my leave", icon: CalendarPlus }
+      : null,
+    capabilities?.can("leave.manage")
+      ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus }
+      : null,
     capabilities?.can("payroll.manage")
       ? { href: "/payroll/runs/new", label: "Start a pay period", icon: Wallet }
       : null,

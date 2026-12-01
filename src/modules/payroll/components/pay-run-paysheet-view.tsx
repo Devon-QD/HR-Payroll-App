@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MoneyAmount } from "@/src/components/money-amount";
@@ -66,7 +67,8 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+      {/* Tab actions live in the pay run header, not a row of their own. */}
+      <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
           <Button
             nativeButton={false}
@@ -91,7 +93,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
             ]}
           />
         </PageActionsEnd>
-      </div>
+      </PayRunWorkspaceHeaderActions>
 
       {data.isPreview ? (
         <p className="mb-6 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-muted-foreground">

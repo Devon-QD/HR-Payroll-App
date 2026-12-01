@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { humanizeEnum } from "@/src/lib/format";
 import type { ContractTypeMixReport } from "@/src/modules/reports/data/get-contract-type-mix-report";
 import {
   ReportEmptyState,
@@ -96,7 +97,7 @@ export function ContractTypeMixReportView({
                   <ReportTableCell>{row.departmentName ?? "—"}</ReportTableCell>
                   <ReportTableCell>{row.jobTitle}</ReportTableCell>
                   <ReportTableCell>{row.contractTypeLabel}</ReportTableCell>
-                  <ReportTableCell>{row.status}</ReportTableCell>
+                  <ReportTableCell>{humanizeEnum(row.status)}</ReportTableCell>
                   <ReportTableCell className="text-xs">
                     {row.startDate}
                   </ReportTableCell>

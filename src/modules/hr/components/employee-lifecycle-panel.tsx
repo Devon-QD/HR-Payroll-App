@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -359,7 +360,7 @@ export function EmployeeLifecyclePanel({
               {openOnboarding.caseNumber
                 ? ` · ${openOnboarding.caseNumber}`
                 : ""}{" "}
-              · {openOnboarding.status}
+              · {humanizeEnum(openOnboarding.status)}
               {openOnboarding.caseType
                 ? ` · ${openOnboarding.caseType.replaceAll("_", " ")}`
                 : ""}{" "}
@@ -404,7 +405,7 @@ export function EmployeeLifecyclePanel({
                     <span>
                       {task.label}{" "}
                       <span className="text-muted-foreground">
-                        ({task.status})
+                        ({humanizeEnum(task.status)})
                       </span>
                       <TaskMeta task={task} />
                       {task.notes ? (
@@ -470,7 +471,7 @@ export function EmployeeLifecyclePanel({
               {openOffboarding.caseNumber
                 ? ` · ${openOffboarding.caseNumber}`
                 : ""}{" "}
-              · {openOffboarding.status}
+              · {humanizeEnum(openOffboarding.status)}
               {openOffboarding.reasonCode
                 ? ` · ${openOffboarding.reasonCode.replaceAll("_", " ")}`
                 : ""}{" "}
@@ -530,7 +531,7 @@ export function EmployeeLifecyclePanel({
                     <span>
                       {task.label}{" "}
                       <span className="text-muted-foreground">
-                        ({task.status})
+                        ({humanizeEnum(task.status)})
                       </span>
                       <TaskMeta task={task} />
                       {returnAssetsBlocked ? (

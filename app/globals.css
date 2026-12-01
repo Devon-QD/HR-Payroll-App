@@ -162,7 +162,7 @@
   --secondary: #27272a;
   --secondary-foreground: #fafafa;
   --muted: #27272a;
-  --muted-foreground: #a1a1aa;
+  --muted-foreground: #b9b9c2;
   --accent: #ffc21a;
   --accent-foreground: #18181b;
   --destructive: #dc2626;
@@ -174,8 +174,8 @@
   --warning-ink: #fbbf24;
   --info: #3b82f6;
   --info-foreground: #ffffff;
-  --border: #3f3f46;
-  --input: #3f3f46;
+  --border: #48484f;
+  --input: #52525b;
   --ring: #0f766e;
   --canvas: #09090b;
   --chart-1: #14b8a6;
@@ -254,6 +254,35 @@
     border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
   }
+  /* File pickers: style the browser's "Choose File" control like an
+     outline button so uploads match the rest of the app. */
+  input[type="file"] {
+    max-width: 100%;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--card);
+    color: var(--foreground);
+    padding: 0.4rem 0.85rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+  input[type="file"]:hover::file-selector-button {
+    background: var(--muted);
+    border-color: color-mix(in srgb, var(--foreground) 25%, var(--border));
+  }
+  input[type="file"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   input[type="checkbox"]:not([data-slot]) {
     border-radius: 0;
     accent-color: var(--primary);
@@ -1363,4 +1392,15 @@ input[type="week"] {
   [data-slot="textarea"] {
     font-size: 1rem;
   }
+}
+
+/*
+ * Dark mode: brand-coloured text (links, active labels) is a dark teal by
+ * default, which is hard to read on near-black. Lift it toward white.
+ */
+.dark .text-primary {
+  color: color-mix(in srgb, var(--primary) 55%, #ffffff);
+}
+.dark .text-success {
+  color: #4ade80;
 }

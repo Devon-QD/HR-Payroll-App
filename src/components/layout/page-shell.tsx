@@ -16,7 +16,9 @@ type PageShellProps = {
  */
 const sizeClass = {
   md: "max-w-6xl",
-  lg: "max-w-7xl",
+  // Lists and record pages share one width so clicking into a record
+  // doesn't shift the page.
+  lg: "max-w-[96rem]",
   xl: "max-w-[96rem]",
 } as const;
 

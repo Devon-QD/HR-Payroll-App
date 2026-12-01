@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -126,7 +127,7 @@ export function UnpaidRowActions({
             </option>
             {draftPayRuns.map((run) => (
               <option key={run.id} value={run.id}>
-                {run.runNumber} · {run.runKind} · {run.periodName}
+                {run.runNumber} · {humanizeEnum(run.runKind)} · {run.periodName}
               </option>
             ))}
           </select>

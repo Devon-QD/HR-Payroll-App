@@ -1,11 +1,11 @@
 "use client";
 
+import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { UserX, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { EmptyState } from "@/src/components/layout/page-section";
 import {
   OverflowMenu,
@@ -142,11 +142,9 @@ export function PayRunPayslipsView({
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-        <PageActionsEnd>
-          <OverflowMenu label="Payslip actions" items={listOverflowItems} />
-        </PageActionsEnd>
-      </div>
+      <PayRunWorkspaceHeaderActions>
+        <OverflowMenu label="Payslip actions" items={listOverflowItems} />
+      </PayRunWorkspaceHeaderActions>
 
       {showRelease ? (
         <PayslipDeliveryOps

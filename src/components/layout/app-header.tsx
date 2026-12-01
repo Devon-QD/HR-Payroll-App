@@ -65,15 +65,18 @@ export function AppHeader() {
     resolveBreadcrumb(pathname, { labelOverrides }),
   );
   const showBreadcrumbs = crumbs.length > 0;
-  const { user, capabilities, can, canAny } = useAuth();
+  const { user, capabilities, can } = useAuth();
 
   // Quick-create shortcuts, each shown only to people allowed to use it.
   const createActions = [
     can("people.manage")
       ? { href: "/people/employees/new", label: "Add person", icon: UserPlus }
       : null,
-    user?.employeeId || canAny("leave.manage", "people.manage")
-      ? { href: "/people/leave/new", label: "Request leave", icon: CalendarPlus }
+    user?.employeeId
+      ? { href: "/me/leave/new", label: "Request my leave", icon: CalendarPlus }
+      : null,
+    can("leave.manage")
+      ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus }
       : null,
     can("payroll.manage")
       ? { href: "/payroll/runs/new", label: "New pay period", icon: Wallet }

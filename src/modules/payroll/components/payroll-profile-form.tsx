@@ -1,6 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
+
+import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import {
   CircleAlert,
   CircleCheck,
@@ -89,6 +92,8 @@ function InstructionActionForm({
 }
 
 type PayrollProfileFormProps = {
+  /** Employee record tabs (People ↔ Payroll stay one record). */
+  entityNav?: ReactNode;
   setup: EmployeePayrollSetup;
   /** Optional link to the employee tax-year overview (Phase 8). */
   taxYearHref?: string;
@@ -208,6 +213,7 @@ export function PayrollProfileForm({
   taxYearHref,
   canVerifyInstructions = false,
   canDeactivateInstructions = false,
+  entityNav = null,
 }: PayrollProfileFormProps) {
   const [state, formAction, pending] = useActionState(
     savePayrollProfile,
@@ -383,6 +389,7 @@ export function PayrollProfileForm({
           code={setup.employee.employeeNumber}
           title={setup.employee.displayName}
           section="Payroll setup"
+          avatar={personInitialsFromDisplayName(setup.employee.displayName)}
           description={
             setup.currentContract?.positionTitle ??
             "Configure pay profile, bank, and statutory setup."
@@ -419,6 +426,8 @@ export function PayrollProfileForm({
           }
         />
 
+        {entityNav}
+
         <HubSectionNav
           items={[
             { href: "#profile", label: "Profile & bank" },
@@ -444,7 +453,7 @@ export function PayrollProfileForm({
           value={allowanceTaxableJson}
         />
 
-        <div id="profile" className="scroll-mt-28">
+        <div id="profile" className="flex scroll-mt-28 flex-col gap-6">
         {state.status === "error" && (
           <div
             role="alert"
@@ -1469,6 +1478,27 @@ export function PayrollProfileForm({
             </>
           )}
         </section>
+        </div>
+
+        {/* Save stays reachable at the bottom of a long form. */}
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+          <span className="mr-auto text-sm text-muted-foreground">
+            Changes apply to the next draft pay run.
+          </span>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href={payrollHref} />}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            disabled={pending || (showBankSection && exceedsSalary)}
+          >
+            <Save />
+            {pending ? "Saving…" : "Save payroll setup"}
+          </Button>
         </div>
       </PageShell>
     </form>

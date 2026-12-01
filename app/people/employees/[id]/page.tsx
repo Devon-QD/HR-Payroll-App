@@ -195,6 +195,13 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       href: `/administration/access/users/${employee.userId}#assign-role`,
     });
   }
+  if (access.capabilities.can("leave.manage") && !boardMember) {
+    overflowItems.push({
+      key: "request-leave",
+      label: "Request leave for this person",
+      href: `/people/leave/new?employeeId=${employee.id}`,
+    });
+  }
   if (access.canManage) {
     overflowItems.push({
       key: "new-contract",

@@ -18,7 +18,7 @@ import {
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
-export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 12;
+export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 25;
 
 export type ContractLeaveBalanceRecord = {
   id: string;
@@ -290,10 +290,11 @@ async function attachLeaveSummaries(
 
 export async function searchEmployeesForLeaveBalances(
   query: string,
+  options: { listAllWhenEmpty?: boolean } = {},
 ): Promise<LeaveBalanceEmployeeMatch[]> {
   const trimmed = query.trim();
 
-  if (!trimmed) {
+  if (!trimmed && !options.listAllWhenEmpty) {
     return [];
   }
 

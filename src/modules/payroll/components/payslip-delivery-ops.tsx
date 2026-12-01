@@ -160,7 +160,9 @@ export function PayslipDeliveryOps({
             <Badge variant="outline">{summary.sentCount} emailed</Badge>
           ) : null}
           {summary.pendingCount > 0 ? (
-            <Badge variant="warning">{summary.pendingCount} pending</Badge>
+            <Badge variant="warning">
+              {summary.pendingCount} email{summary.pendingCount === 1 ? "" : "s"} queued
+            </Badge>
           ) : null}
           {summary.failedCount > 0 ? (
             <Badge variant="destructive">

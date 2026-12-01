@@ -7,6 +7,7 @@ import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
@@ -230,7 +231,14 @@ export default async function EmploymentContractPage({
   ) : undefined;
 
   return (
-    <PageShell size="md">
+    <BreadcrumbLabelOverridesProvider
+      labels={{
+        [`/people/employees/${contract.employee.id}`]: `${contract.employee.firstName} ${contract.employee.lastName}`,
+        [`/people/employees/${contract.employee.id}/contracts/${contract.id}`]:
+          contract.contractNumber ?? "Contract",
+      }}
+    >
+    <PageShell size="xl">
       {access.showPeopleNav ? (
         <PeoplePageHeader
           code={contract.contractNumber ?? contract.employee.employeeNumber}
@@ -339,23 +347,28 @@ export default async function EmploymentContractPage({
             value={label(contract.changeType)}
           />
           <Detail labelText="Position" value={contract.jobTitle} />
+          <Detail
+            labelText="Job description"
+            value={attachedJobDescriptionLabel}
+          />
           {access.canManage ? (
-            <div className="md:col-span-2">
-              <JobDescriptionAttachForm
-                employeeId={id}
-                contractId={contract.id}
-                currentJobDescriptionId={contract.jobDescriptionId}
-                positionId={contract.positionId}
-                currentJobTitle={contract.jobTitle}
-                options={jobDescriptions}
-              />
-            </div>
-          ) : (
-            <Detail
-              labelText="Job description"
-              value={attachedJobDescriptionLabel}
-            />
-          )}
+            // Facts read first; editing sits in a clearly labelled box.
+            <details className="border bg-muted/20 px-4 py-3 md:col-span-2">
+              <summary className="cursor-pointer text-sm font-medium">
+                Change job description
+              </summary>
+              <div className="mt-3">
+                <JobDescriptionAttachForm
+                  employeeId={id}
+                  contractId={contract.id}
+                  currentJobDescriptionId={contract.jobDescriptionId}
+                  positionId={contract.positionId}
+                  currentJobTitle={contract.jobTitle}
+                  options={jobDescriptions}
+                />
+              </div>
+            </details>
+          ) : null}
           <Detail
             labelText="Start date"
             value={formatDisplayDate(contract.startDate)}
@@ -551,5 +564,6 @@ export default async function EmploymentContractPage({
         />
       </section>
     </PageShell>
+    </BreadcrumbLabelOverridesProvider>
   );
 }

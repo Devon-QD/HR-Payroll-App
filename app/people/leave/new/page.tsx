@@ -68,11 +68,10 @@ export default async function NewOnBehalfLeaveRequestPage({
     return <LeaveRequestForm data={data} />;
   }
 
-  const matches = query
-    ? (await searchEmployeesForLeaveBalances(query)).filter(
-        (employee) => employee.id !== capabilities.employeeId,
-      )
-    : [];
+  // Show people straight away; typing narrows the list.
+  const matches = (
+    await searchEmployeesForLeaveBalances(query, { listAllWhenEmpty: true })
+  ).filter((employee) => employee.id !== capabilities.employeeId);
 
   return (
     <OnBehalfLeaveEmployeePicker

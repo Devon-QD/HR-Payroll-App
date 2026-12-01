@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { MoneyAmount } from "@/src/components/money-amount";
-import { formatDisplayDate } from "@/src/lib/format";
+import { formatDisplayDate, humanizeEnum } from "@/src/lib/format";
 import { runKindLabel } from "@/src/modules/payroll/lib/payroll-analytics";
 import type { PayRunApprovalLogReport } from "@/src/modules/reports/data/get-pay-run-approval-log";
 import {
@@ -107,7 +107,7 @@ export function PayRunApprovalLogReportView({
                 <div className="text-muted-foreground">{row.periodKey}</div>
               </ReportTableCell>
               <ReportTableCell>
-                <Badge variant="outline">{row.status}</Badge>
+                <Badge variant="outline">{humanizeEnum(row.status)}</Badge>
               </ReportTableCell>
               <ReportTableCell className="tabular-nums">
                 {row.employeeCount}

@@ -470,9 +470,11 @@ export function DirectoryDesktopOnly({
   return <div className={cn("hidden lg:block", className)}>{children}</div>;
 }
 
-export function hubMetricColumns(count: number): 1 | 2 | 3 | 4 {
+/** Column count that keeps a tile row whole (5 tiles → 5, not 4 + 1). */
+export function hubMetricColumns(
+  count: number,
+): 1 | 2 | 3 | 4 | 5 | 6 {
   if (count <= 1) return 1;
-  if (count === 2) return 2;
-  if (count === 3) return 3;
-  return 4;
+  if (count >= 6) return 6;
+  return count as 2 | 3 | 4 | 5;
 }

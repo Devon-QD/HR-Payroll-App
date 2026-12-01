@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { useActionState, useEffect, useState } from "react";
 import { Plus, Repeat, Save } from "lucide-react";
@@ -151,7 +152,7 @@ function AssignmentCard({
           <Badge variant={item.isActive ? "success" : "secondary"}>
             {item.isActive ? "Active" : "Inactive"}
           </Badge>
-          <Badge variant="outline">{item.kind}</Badge>
+          <Badge variant="outline">{humanizeEnum(item.kind)}</Badge>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           {item.definitionCode} · {item.category.replaceAll("_", " ")}
@@ -248,7 +249,7 @@ function AssignmentForm({
           >
             {definitions.map((definition) => (
               <option key={definition.id} value={definition.id}>
-                {definition.code} — {definition.name} ({definition.kind})
+                {definition.code} — {definition.name} ({humanizeEnum(definition.kind)})
               </option>
             ))}
           </select>

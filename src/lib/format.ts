@@ -256,3 +256,15 @@ export function formatModuleSourceLabel(source: string): string {
     key.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
   );
 }
+
+/**
+ * Readable label for a stored enum value:
+ * "INVALIDATED" → "Invalidated", "FIXED_TERM" → "Fixed term".
+ */
+export function humanizeEnum(value: string | null | undefined): string {
+  if (!value) {
+    return "";
+  }
+  const text = value.replace(/_/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

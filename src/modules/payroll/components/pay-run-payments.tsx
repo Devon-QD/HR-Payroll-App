@@ -1,5 +1,8 @@
 "use client";
 
+import { humanizeEnum } from "@/src/lib/format";
+import { HelpHint } from "@/src/components/ui/help-hint";
+import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
@@ -214,7 +217,8 @@ export function PayRunPaymentsView({
         payRunId={data.payRunId}
       />
 
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+      {/* Tab actions live in the pay run header, not a row of their own. */}
+      <PayRunWorkspaceHeaderActions>
         <PageActionsEnd>
           {capabilities.canPrepare && isPosted && !paymentSummary.prepared ? (
             <PaymentActionForm
@@ -305,15 +309,22 @@ export function PayRunPaymentsView({
             </p>
           ) : null}
         </PageActionsEnd>
-      </div>
+      </PayRunWorkspaceHeaderActions>
 
       <PayRunDisburseNextStrip steps={disburseSteps} />
 
-      <p className="mb-4 text-sm text-muted-foreground">
+      <HelpHint className="mb-4">
         After prepare, payment snapshots are frozen — changing employee bank
         accounts later does not rewrite these rows. Use Excel for bank-website
         entry; mark sent only after the bank portal confirms.
-      </p>
+        {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
+          <>
+            {" "}
+            ACH batches need a second person: whoever prepares a batch can’t
+            also approve it.
+          </>
+        ) : null}
+      </HelpHint>
 
       {!flags.bankingEnabled ? (
         <p className="mb-4 text-sm text-muted-foreground">
@@ -361,14 +372,6 @@ export function PayRunPaymentsView({
         </div>
       ) : null}
 
-      {flags.achExportEnabled && !flags.allowBatchSelfApproval ? (
-        <p className="mb-4 text-sm text-muted-foreground">
-          Maker-checker is on for ACH batches: the user who prepares a batch
-          cannot approve it unless{" "}
-          <code className="text-xs">ALLOW_BATCH_SELF_APPROVAL</code> is
-          enabled.
-        </p>
-      ) : null}
 
       <HubMetricGrid columns={4} className="mb-8">
         <HubMetricTile
@@ -382,8 +385,9 @@ export function PayRunPaymentsView({
           icon={Wallet}
         />
         <HubMetricTile
-          label="Ready"
+          label="Waiting for a batch"
           value={paymentSummary.readyCount}
+          hint="Payments not yet included in a bank batch"
           icon={CheckCircle2}
         />
         <HubMetricTile
@@ -418,7 +422,7 @@ export function PayRunPaymentsView({
                     </td>
                     <td className="py-2.5 pr-4">
                       <Badge variant={statusBadgeVariant(batch.status)}>
-                        {batch.status}
+                        {humanizeEnum(batch.status)}
                       </Badge>
                     </td>
                     <td className="py-2.5 pr-4">
@@ -809,7 +813,7 @@ export function AchPaymentBatchDetailView({
           <p className="text-xs text-muted-foreground">Status</p>
           <div className="mt-2">
             <Badge variant={statusBadgeVariant(batch.status)}>
-              {batch.status}
+              {humanizeEnum(batch.status)}
             </Badge>
           </div>
         </HubPanel>
@@ -985,3 +989,4 @@ export function AchPaymentBatchDetailView({
     </>
   );
 }
+

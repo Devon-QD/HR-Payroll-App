@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 import { ListSearchFilters } from "@/src/components/list-search-filters";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
@@ -22,7 +22,7 @@ export function OnBehalfLeaveEmployeePicker({
     <PageShell>
       <PeoplePageHeader
         title="Request leave for an employee"
-        description="Search and select the employee this leave request is for. This does not default to you."
+        description="Pick who the leave is for. To request your own leave, use Request my leave."
       />
 
       <ListSearchFilters
@@ -34,17 +34,10 @@ export function OnBehalfLeaveEmployeePicker({
         fields={[]}
       />
 
-      {!query ? (
-        <div className="py-12 text-center">
-          <Search className="mx-auto size-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">
-            Search an employee to request leave on their behalf
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Use name, employee number, or email. The leave form opens only after
-            you select someone.
-          </p>
-        </div>
+      {!query && matches.length === 0 ? (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          No employees to choose from yet.
+        </p>
       ) : null}
 
       {showNoMatches ? (
@@ -59,7 +52,7 @@ export function OnBehalfLeaveEmployeePicker({
             <div className="flex items-center gap-2">
               <UserRound className="size-4 text-muted-foreground" />
               <h2 className="text-sm font-semibold tracking-wide uppercase">
-                Matching employees
+                {query ? "Matching employees" : "Choose an employee"}
               </h2>
             </div>
 
@@ -92,8 +85,9 @@ export function OnBehalfLeaveEmployeePicker({
 
           {matches.length >= LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT ? (
             <p className="mt-3 text-xs text-muted-foreground">
-              Showing the first {LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT} matches for
-              “{query}”. Refine the search to narrow results.
+              Showing the first {LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT}
+              {query ? ` matches for “${query}”` : " people"}. Search to narrow
+              the list.
             </p>
           ) : null}
         </section>
