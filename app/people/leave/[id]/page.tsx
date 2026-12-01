@@ -8,6 +8,7 @@ import {
   getLeaveOverlapHints,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Leave Request",
@@ -64,14 +65,17 @@ export default async function LeaveRequestPage({
       : [];
 
   return (
-    <LeaveRequestDetailView
-      request={request}
-      balanceContext={balance}
-      approverContext={
-        showApproverContext
-          ? { overlapHints, balance }
-          : null
-      }
-    />
+    <>
+      <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
+      <LeaveRequestDetailView
+        request={request}
+        balanceContext={balance}
+        approverContext={
+          showApproverContext
+            ? { overlapHints, balance }
+            : null
+        }
+      />
+    </>
   );
 }

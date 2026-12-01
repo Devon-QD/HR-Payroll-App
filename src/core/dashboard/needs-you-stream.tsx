@@ -227,7 +227,7 @@ export function NeedsYouStream({
                         className={cn(
                           "mt-2 size-2 shrink-0 rounded-full",
                           action.urgency === "medium"
-                            ? "bg-amber-400"
+                            ? "bg-warning"
                             : "bg-muted-foreground/40",
                         )}
                         aria-label={

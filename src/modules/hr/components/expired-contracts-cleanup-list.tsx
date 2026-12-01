@@ -7,6 +7,10 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  confirmCopy,
+  useConfirmSubmit,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   deleteExpiredEmploymentContracts,
   type DeleteEmploymentContractState,
 } from "@/src/modules/hr/actions/delete-employment-contract";
@@ -54,6 +58,7 @@ export function ExpiredContractsCleanupList({
     deleteExpiredEmploymentContracts,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   const allSelected = useMemo(
     () =>
@@ -88,21 +93,21 @@ export function ExpiredContractsCleanupList({
         <form
           action={action}
           className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"
-          onSubmit={(event) => {
+          onSubmit={confirmSubmit.handler((event) => {
             if (selected.size === 0) {
               event.preventDefault();
               toast.error("Select at least one expired contract to delete.");
-              return;
+              return null;
             }
 
-            const confirmed = window.confirm(
-              `Permanently delete ${selected.size} selected expired contract${selected.size === 1 ? "" : "s"}?\n\nLater expired amendments/renewals in each chain are included automatically. Current live contracts are kept. Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone.`,
-            );
-
-            if (!confirmed) {
-              event.preventDefault();
-            }
-          }}
+            return {
+              ...confirmCopy(
+                `Permanently delete ${selected.size} selected expired contract${selected.size === 1 ? "" : "s"}?\n\nLater expired amendments/renewals in each chain are included automatically. Current live contracts are kept. Related leave data for removed contracts is deleted. Payslips are kept. This cannot be undone.`,
+              ),
+              confirmLabel: "Delete selected",
+              tone: "destructive",
+            };
+          })}
         >
           <input type="hidden" name="confirmed" value="on" />
           {Array.from(selected).map((id) => (
@@ -135,6 +140,7 @@ export function ExpiredContractsCleanupList({
             <Trash2 />
             {pending ? "Deleting…" : `Delete selected (${selected.size})`}
           </Button>
+          {confirmSubmit.dialog}
         </form>
       ) : null}
 

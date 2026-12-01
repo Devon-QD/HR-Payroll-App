@@ -18,14 +18,7 @@ const BACKDROP_CSS = `
 .uru-login-backdrop {
   pointer-events: none;
 }
-/* Inline custom properties hold the light palette. !important lets the
-   app's html.dark class swap in the dark profile without a theme toggle. */
-:where(.dark) .uru-login-backdrop[data-mode="system"] {
-  --uru-field: var(--uru-field-dark) !important;
-  --uru-field-ink: var(--uru-field-ink-dark) !important;
-  --uru-grid: var(--uru-grid-dark) !important;
-  --uru-canvas: var(--uru-canvas-dark) !important;
-}
+/* Light only: the app no longer has a dark mode, so "system" = light. */
 .uru-login-grid {
   background-image: radial-gradient(circle, var(--uru-grid) 0.85px, transparent 0.95px);
   background-size: 16px 16px;

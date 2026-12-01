@@ -7,6 +7,7 @@ import {
   getLinkableEmployees,
   getUserAccess,
 } from "@/src/modules/admin/data/get-user-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "User access",
@@ -33,10 +34,13 @@ export default async function UserAccessPage({
   ]);
 
   return (
-    <UserAccessForm
-      user={user}
-      roles={roles}
-      linkableEmployees={linkableEmployees}
-    />
+    <>
+      <BreadcrumbRecordName href={`/administration/access/users/${id}`} name={`${user.firstName} ${user.lastName}`} />
+      <UserAccessForm
+        user={user}
+        roles={roles}
+        linkableEmployees={linkableEmployees}
+      />
+    </>
   );
 }

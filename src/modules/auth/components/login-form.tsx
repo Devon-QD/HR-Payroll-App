@@ -19,7 +19,7 @@ const initialState: LoginFormState = {
 };
 
 const fieldClassName =
-  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base dark:bg-white";
+  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base";
 
 export function LoginForm({
   shortName: _shortName,
@@ -43,14 +43,14 @@ export function LoginForm({
   return (
     <form
       action={action}
-      className="flex w-full flex-col gap-6 text-neutral-950 dark:text-card-foreground"
+      className="flex w-full flex-col gap-6 text-neutral-950"
     >
       <input type="hidden" name="next" value={nextPath} />
 
       <div
         className={cn(
           UI_ELEVATION.authCard,
-          "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8 dark:bg-card dark:text-card-foreground",
+          "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
         )}
       >
         <h1 className="sr-only">Sign in</h1>
@@ -65,7 +65,7 @@ export function LoginForm({
 
         <div className="space-y-4">
           <div>
-            <FieldLabel htmlFor="email" className="text-neutral-950 dark:text-card-foreground">
+            <FieldLabel htmlFor="email" className="text-neutral-950">
               Email
             </FieldLabel>
             <Input
@@ -84,7 +84,7 @@ export function LoginForm({
 
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <FieldLabel htmlFor="password" className="text-neutral-950 dark:text-card-foreground">
+              <FieldLabel htmlFor="password" className="text-neutral-950">
                 Password
               </FieldLabel>
               <Link

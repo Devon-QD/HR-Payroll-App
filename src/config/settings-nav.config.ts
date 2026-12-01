@@ -17,6 +17,7 @@ import {
   Mail,
   MailCheck,
   Network,
+  Palette,
   Receipt,
   Route,
   Settings2,
@@ -78,9 +79,17 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Company profile",
         description:
-          "Legal name, brand accent colour, contacts, time zone, currency, and date format. Also used in the sidebar and emails.",
+          "Legal name, contacts, time zone, currency, and date format. Also used in the sidebar and emails.",
         href: "/administration/organization",
         icon: Building2,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Appearance",
+        description:
+          "The organisation's colour theme. Everyone sees the same light theme.",
+        href: "/administration/appearance",
+        icon: Palette,
         anyOf: ADMINISTRATION_VIEW,
       },
       {

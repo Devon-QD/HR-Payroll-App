@@ -28,6 +28,7 @@ import {
   permissionGroupLabel,
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Role",
@@ -88,168 +89,171 @@ export default async function RolePage({ params }: RolePageProps) {
   })();
 
   return (
-    <SettingsSectionChrome
-        code={role.code}
-        title={role.name}
-        section="Role"
-        description={role.description || "Security role identity, permissions and user assignments."}
-        status={
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={activeStateBadgeVariant(role.isActive)}>
-              {role.isActive ? "Active" : "Inactive"}
-            </Badge>
-            <Badge variant="outline">
-              {role.isSystem ? "System role" : "Custom role"}
-            </Badge>
-          </div>
-        }
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {!role.isSystem && (
-              <Button
-                nativeButton={false}
-                render={
-                  <Link href={`/administration/access/roles/${role.id}/edit`} />
-                }
-              >
-                <Pencil />
-                Edit role
-              </Button>
-            )}
-            <RoleActions
-              roleId={role.id}
-              roleName={role.name}
-              isSystem={role.isSystem}
-              assignmentCount={activeAssignments.length}
-            />
-          </div>
-        }
-      >
+    <>
+      <BreadcrumbRecordName href={`/administration/access/roles/${role.id}`} name={role.name} />
+      <SettingsSectionChrome
+          code={role.code}
+          title={role.name}
+          section="Role"
+          description={role.description || "Security role identity, permissions and user assignments."}
+          status={
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={activeStateBadgeVariant(role.isActive)}>
+                {role.isActive ? "Active" : "Inactive"}
+              </Badge>
+              <Badge variant="outline">
+                {role.isSystem ? "System role" : "Custom role"}
+              </Badge>
+            </div>
+          }
+          actions={
+            <div className="flex flex-wrap gap-2">
+              {!role.isSystem && (
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link href={`/administration/access/roles/${role.id}/edit`} />
+                  }
+                >
+                  <Pencil />
+                  Edit role
+                </Button>
+              )}
+              <RoleActions
+                roleId={role.id}
+                roleName={role.name}
+                isSystem={role.isSystem}
+                assignmentCount={activeAssignments.length}
+              />
+            </div>
+          }
+        >
 
       
-      {role.isSystem ? (
-        <p className="text-sm text-muted-foreground">
-          Built-in system role — not editable or deletable. Duplicate as a custom
-          role to customize permissions.
-        </p>
-      ) : null}
+        {role.isSystem ? (
+          <p className="text-sm text-muted-foreground">
+            Built-in system role — not editable or deletable. Duplicate as a custom
+            role to customize permissions.
+          </p>
+        ) : null}
 
 
-      <HubMetricGrid columns={4}>
-        <HubMetricTile
-          label="Permissions"
-          value={role.permissions.length}
-          icon={KeyRound}
-        />
-        <HubMetricTile
-          label="User assignments"
-          value={role.assignments.length}
-          icon={UsersRound}
-        />
-        <HubMetricTile
-          label="Created"
-          value={dateTime(role.createdAt)}
-          icon={ShieldCheck}
-        />
-        <HubMetricTile
-          label="Last updated"
-          value={dateTime(role.updatedAt)}
-          icon={ShieldCheck}
-        />
-      </HubMetricGrid>
+        <HubMetricGrid columns={4}>
+          <HubMetricTile
+            label="Permissions"
+            value={role.permissions.length}
+            icon={KeyRound}
+          />
+          <HubMetricTile
+            label="User assignments"
+            value={role.assignments.length}
+            icon={UsersRound}
+          />
+          <HubMetricTile
+            label="Created"
+            value={dateTime(role.createdAt)}
+            icon={ShieldCheck}
+          />
+          <HubMetricTile
+            label="Last updated"
+            value={dateTime(role.updatedAt)}
+            icon={ShieldCheck}
+          />
+        </HubMetricGrid>
 
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <KeyRound className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
-            Permissions
-          </h2>
-        </div>
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <KeyRound className="size-4 text-muted-foreground" />
+            <h2 className="text-sm font-semibold tracking-wide uppercase">
+              Permissions
+            </h2>
+          </div>
 
-        {role.permissions.length === 0 ? (
-          <HubEmptyState message="No permissions are assigned to this role." />
-        ) : (
-          <div className="space-y-8">
-            {groupedPermissions.map((group) => (
-              <section key={group.key}>
-                <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase">
-                  {group.label}
-                </h3>
+          {role.permissions.length === 0 ? (
+            <HubEmptyState message="No permissions are assigned to this role." />
+          ) : (
+            <div className="space-y-8">
+              {groupedPermissions.map((group) => (
+                <section key={group.key}>
+                  <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase">
+                    {group.label}
+                  </h3>
 
-                <div className="grid gap-3 md:grid-cols-2">
-                  {group.permissions.map((permission) => (
-                    <article
-                      key={permission.id}
-                      className="border border-border p-4"
-                    >
-                      <p className="text-sm font-medium">{permission.name}</p>
-                      <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {permission.code}
-                      </p>
-                      {permission.description && (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          {permission.description}
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {group.permissions.map((permission) => (
+                      <article
+                        key={permission.id}
+                        className="border border-border p-4"
+                      >
+                        <p className="text-sm font-medium">{permission.name}</p>
+                        <p className="mt-1 font-mono text-xs text-muted-foreground">
+                          {permission.code}
                         </p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-      </section>
+                        {permission.description && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {permission.description}
+                          </p>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <UsersRound className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
-            Assigned users
-          </h2>
-        </div>
-
-        {role.assignments.length === 0 ? (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
-              This role is not assigned to any users.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              To grant this role, open a user under{" "}
-              <Link
-                href="/administration/access"
-                className="font-medium text-foreground hover:underline"
-              >
-                Users and Roles
-              </Link>{" "}
-              and use Assign a role (built-in and custom roles appear in the
-              picker).
-            </p>
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <UsersRound className="size-4 text-muted-foreground" />
+            <h2 className="text-sm font-semibold tracking-wide uppercase">
+              Assigned users
+            </h2>
           </div>
-        ) : (
-          <div className="divide-y divide-border/70">
-            {role.assignments.map((assignment) => (
-              <Link
-                key={assignment.id}
-                href={`/administration/access/users/${assignment.user.id}`}
-                className="flex items-center justify-between gap-4 py-4 hover:bg-muted/20"
-              >
-                <div>
-                  <p className="text-sm font-medium">
-                    {assignment.user.firstName} {assignment.user.lastName}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {assignment.user.email}
-                  </p>
-                </div>
 
-                <Badge variant={recordStatusBadgeVariant(assignment.status)}>
-                  {label(assignment.status)}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-    </SettingsSectionChrome>
+          {role.assignments.length === 0 ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                This role is not assigned to any users.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                To grant this role, open a user under{" "}
+                <Link
+                  href="/administration/access"
+                  className="font-medium text-foreground hover:underline"
+                >
+                  Users and Roles
+                </Link>{" "}
+                and use Assign a role (built-in and custom roles appear in the
+                picker).
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/70">
+              {role.assignments.map((assignment) => (
+                <Link
+                  key={assignment.id}
+                  href={`/administration/access/users/${assignment.user.id}`}
+                  className="flex items-center justify-between gap-4 py-4 hover:bg-muted/20"
+                >
+                  <div>
+                    <p className="text-sm font-medium">
+                      {assignment.user.firstName} {assignment.user.lastName}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {assignment.user.email}
+                    </p>
+                  </div>
+
+                  <Badge variant={recordStatusBadgeVariant(assignment.status)}>
+                    {label(assignment.status)}
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </SettingsSectionChrome>
+    </>
   );
 }

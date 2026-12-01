@@ -70,8 +70,8 @@ function AttentionChip({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
         active
-          ? "border-warning/40 bg-warning/15 font-medium text-warning-foreground dark:text-warning"
-          : "border-warning/40 bg-background/60 text-warning-foreground dark:text-warning hover:bg-warning/10",
+          ? "border-warning/40 bg-warning/15 font-medium text-warning-foreground"
+          : "border-warning/40 bg-background/60 text-warning-foreground hover:bg-warning/10",
       )}
     >
       <span>{chipLabel}</span>

@@ -5,6 +5,10 @@ import {
   resolveHeaderCrumbs,
   shouldShowAppBreadcrumbs,
   simplifyAppBreadcrumbs,
+  collapseCrumbs,
+  crumbRequiredPermissions,
+  parentCrumb,
+  withCrumbAccess,
 } from "@/src/components/layout/resolve-breadcrumb";
 
 const employeeId = "cm12345678901234567890";
@@ -109,11 +113,13 @@ describe("module-owned settings breadcrumbs", () => {
       "PAYE",
     ]);
     expect(labels("/payroll/settings/nis/class-z")).toEqual([
+      "Settings",
       "Payroll settings",
       "NIS",
       "Class Z",
     ]);
     expect(labels("/payroll/settings/ach/banks")).toEqual([
+      "Settings",
       "Payroll settings",
       "ACH",
       "Banks & routing",
@@ -246,6 +252,7 @@ describe("payroll employee route breadcrumbs", () => {
       "Payslip",
     ]);
     expect(labels(`/payroll/employees/${employeeId}/payslip/print`)).toEqual([
+      "Payroll",
       "Employee",
       "Payslip",
       "Print",
@@ -303,10 +310,10 @@ describe("employee route breadcrumbs", () => {
   it("keeps employee collection context on nested routes", () => {
     expect(
       labels(`/people/employees/${employeeId}/contracts/${recordId}`),
-    ).toEqual(["Employee", "Contracts", "Contract"]);
+    ).toEqual(["People", "Employee", "Contracts", "Contract"]);
     expect(
       labels(`/people/employees/${employeeId}/qualifications/new`),
-    ).toEqual(["Employee", "Qualifications", "New qualification"]);
+    ).toEqual(["People", "Employee", "Qualifications", "New qualification"]);
   });
 
   it("labels self-service employee-file records", () => {
@@ -327,5 +334,102 @@ describe("resolveHeaderCrumbs", () => {
 
   it("shows nothing on the dashboard", () => {
     expect(resolveHeaderCrumbs(resolveBreadcrumb("/"))).toEqual([]);
+  });
+});
+
+/** Record display names registered by `[id]` pages (BreadcrumbRecordName). */
+describe("record names in breadcrumbs", () => {
+  const cases: { path: string; recordHref: string; generic: string }[] = [
+    { path: `/assets/${recordId}`, recordHref: `/assets/${recordId}`, generic: "Asset" },
+    { path: `/assets/${recordId}/edit`, recordHref: `/assets/${recordId}`, generic: "Asset" },
+    { path: `/assets/verifications/${recordId}`, recordHref: `/assets/verifications/${recordId}`, generic: "Campaign" },
+    { path: `/people/leave/${recordId}`, recordHref: `/people/leave/${recordId}`, generic: "Request" },
+    { path: `/people/structure/positions/${recordId}`, recordHref: `/people/structure/positions/${recordId}`, generic: "Position" },
+    { path: `/people/structure/positions/${recordId}/reporting`, recordHref: `/people/structure/positions/${recordId}`, generic: "Position" },
+    { path: `/people/structure/positions/${recordId}/job-descriptions/new`, recordHref: `/people/structure/positions/${recordId}`, generic: "Position" },
+    { path: `/people/structure/departments/${recordId}`, recordHref: `/people/structure/departments/${recordId}`, generic: "Department" },
+    { path: `/people/structure/departments/${recordId}/edit`, recordHref: `/people/structure/departments/${recordId}`, generic: "Department" },
+    { path: `/administration/access/roles/${recordId}`, recordHref: `/administration/access/roles/${recordId}`, generic: "Role" },
+    { path: `/administration/access/roles/${recordId}/edit`, recordHref: `/administration/access/roles/${recordId}`, generic: "Role" },
+    { path: `/administration/access/users/${recordId}`, recordHref: `/administration/access/users/${recordId}`, generic: "User" },
+    { path: `/administration/access/users/${recordId}/edit`, recordHref: `/administration/access/users/${recordId}`, generic: "User" },
+    { path: `/people/employees/${employeeId}/appraisals/${recordId}`, recordHref: `/people/employees/${employeeId}/appraisals/${recordId}`, generic: "Appraisal" },
+    { path: `/me/appraisals/${recordId}`, recordHref: `/me/appraisals/${recordId}`, generic: "Appraisal" },
+  ];
+
+  it.each(cases)("$path shows a generic label without a name", ({ path, recordHref, generic }) => {
+    const crumb = resolveBreadcrumb(path).find((c) => c.href === recordHref || (c.current && path === recordHref));
+    expect(crumb?.label).toBe(generic);
+  });
+
+  it.each(cases)("$path shows the record name when registered", ({ path, recordHref }) => {
+    const trail = resolveBreadcrumb(path, {
+      labelOverrides: { [recordHref]: "Named record" },
+    });
+    expect(trail.map((c) => c.label)).toContain("Named record");
+    expect(trail.map((c) => c.label)).not.toContain(undefined);
+  });
+});
+
+describe("permission-aware crumbs", () => {
+  it("knows which permissions open a crumb", () => {
+    expect(crumbRequiredPermissions("/people")).toEqual([
+      "people.directory.view",
+      "people.manage",
+    ]);
+    expect(crumbRequiredPermissions("/people/leave")).toContain("leave.approve");
+    expect(crumbRequiredPermissions("/administration/access")).toEqual([
+      "administration.view",
+    ]);
+    expect(crumbRequiredPermissions("/notifications")).toBeNull();
+  });
+
+  it("renders parents the viewer cannot open as plain text", () => {
+    const trail = simplifyAppBreadcrumbs(
+      resolveBreadcrumb(`/people/leave/${recordId}`),
+    );
+    const onlyLeave = withCrumbAccess(trail, (...permissions) =>
+      permissions.includes("leave.approve"),
+    );
+    expect(onlyLeave.map((c) => [c.label, c.linkable])).toEqual([
+      ["People", false],
+      ["Leave", true],
+      ["Request", false],
+    ]);
+  });
+
+  it("never links the current page", () => {
+    const crumbs = withCrumbAccess(
+      simplifyAppBreadcrumbs(resolveBreadcrumb("/assets/verifications")),
+      () => true,
+    );
+    expect(crumbs.at(-1)?.linkable).toBe(false);
+    expect(crumbs[0]?.linkable).toBe(true);
+  });
+});
+
+describe("responsive collapse", () => {
+  const deep = simplifyAppBreadcrumbs(
+    resolveBreadcrumb(`/people/employees/${employeeId}/contracts/${recordId}/amend`),
+  );
+
+  it("keeps the root and the last two, hiding the middle", () => {
+    const { head, hidden, tail } = collapseCrumbs(deep);
+    expect(head.map((c) => c.label)).toEqual(["People"]);
+    expect(hidden.map((c) => c.label)).toEqual(["Employee", "Contracts"]);
+    expect(tail.map((c) => c.label)).toEqual(["Contract", "Amend"]);
+  });
+
+  it("does not collapse short trails", () => {
+    const short = deep.slice(0, 3);
+    expect(collapseCrumbs(short).hidden).toEqual([]);
+    expect(
+      [...collapseCrumbs(short).head, ...collapseCrumbs(short).tail].length,
+    ).toBe(3);
+  });
+
+  it("gives phones the parent crumb", () => {
+    expect(parentCrumb(deep)?.label).toBe("Contract");
+    expect(parentCrumb(deep.slice(0, 1))).toBeNull();
   });
 });

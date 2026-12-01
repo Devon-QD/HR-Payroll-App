@@ -6,6 +6,10 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  confirmCopy,
+  useConfirmSubmit,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   deleteDepartment,
   type DeleteDepartmentState,
 } from "@/src/modules/hr/actions/delete-department";
@@ -28,6 +32,7 @@ export function DeleteDepartmentButton({
     deleteDepartment,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -38,15 +43,13 @@ export function DeleteDepartmentButton({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
-        const confirmed = window.confirm(
+      onSubmit={confirmSubmit.handler({
+        ...confirmCopy(
           `Permanently delete department “${departmentName}”?\n\nEmployees currently in this department will be left unassigned (contracts are kept). Positions under the department will be removed. Prefer deactivating departments that should stay in history. This cannot be undone.`,
-        );
-
-        if (!confirmed) {
-          event.preventDefault();
-        }
-      }}
+        ),
+        confirmLabel: "Delete department",
+        tone: "destructive",
+      })}
     >
       <input type="hidden" name="departmentId" value={departmentId} />
       <input type="hidden" name="confirmed" value="on" />
@@ -54,6 +57,7 @@ export function DeleteDepartmentButton({
         <Trash2 />
         {pending ? "Deleting…" : "Delete"}
       </Button>
+      {confirmSubmit.dialog}
     </form>
   );
 }

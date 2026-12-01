@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DepartmentRecordForm } from "@/src/modules/hr/components/structure-record-form";
 import { getDepartmentProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
   title: "Edit Department",
@@ -27,5 +28,10 @@ export default async function EditDepartmentPage({
     notFound();
   }
 
-  return <DepartmentRecordForm department={department} />;
+  return (
+    <>
+      <BreadcrumbRecordName href={`/people/structure/departments/${department.id}`} name={department.name} />
+      <DepartmentRecordForm department={department} />
+    </>
+  );
 }

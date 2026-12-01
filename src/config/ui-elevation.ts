@@ -26,7 +26,7 @@ export const UI_ELEVATION = {
    * Auth sign-in panel — floating card clearly lifted from the page canvas.
    */
   authCard:
-    "rounded-none border border-border/80 bg-card text-card-foreground shadow-[var(--elevation-btn-float)] ring-1 ring-black/5 dark:border-border dark:bg-card dark:ring-white/10",
+    "rounded-none border border-border/80 bg-card text-card-foreground shadow-[var(--elevation-btn-float)] ring-1 ring-black/5",
 } as const;
 
 /** Class string type for elevation tokens. */

@@ -98,7 +98,7 @@ function contractExpiryCountdownClass(days: number): string {
     return "text-destructive";
   }
 
-  return "text-warning-foreground dark:text-warning";
+  return "text-warning-foreground";
 }
 
 function formatCollectedDisplay(value: string | null): string {
@@ -269,7 +269,7 @@ export default async function EmploymentContractPage({
       )}
 
       {contract.amendedAfterCollection ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
           The employee already collected the previous version of this contract.
           This record is an amendment after that collection.
         </div>
@@ -278,7 +278,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "ended" ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
           Probation ended
           {contract.probationEndDate
             ? ` on ${formatDisplayDate(contract.probationEndDate)}`
@@ -297,7 +297,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "upcoming" ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground dark:text-warning">
+        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
           {probationStatus.label}
           {contract.probationEndDate
             ? ` (${formatDisplayDate(contract.probationEndDate)})`
@@ -403,7 +403,7 @@ export default async function EmploymentContractPage({
               valueClassName={
                 probationStatus.daysUntilEnd <= 7
                   ? "text-destructive"
-                  : "text-warning-foreground dark:text-warning"
+                  : "text-warning-foreground"
               }
             />
           ) : null}

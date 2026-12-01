@@ -1,11 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  confirmCopy,
+  useConfirm,
+} from "@/src/components/app/overlays/confirm-dialog";
 import {
   deletePosition,
   previewPositionDeletion,
@@ -30,7 +34,9 @@ export function DeletePositionButton({
 }) {
   const router = useRouter();
   const [state, action, pending] = useActionState(deletePosition, initialState);
-  const [previewPending, startPreview] = useTransition();
+  const [previewPending, setPreviewPending] = useState(false);
+  const [, startSubmit] = useTransition();
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -49,31 +55,39 @@ export function DeletePositionButton({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
 
-        startPreview(async () => {
-          const preview = await previewPositionDeletion(positionId);
+        setPreviewPending(true);
+        let preview: Awaited<ReturnType<typeof previewPositionDeletion>>;
+        try {
+          preview = await previewPositionDeletion(positionId);
+        } finally {
+          setPreviewPending(false);
+        }
 
-          if (!preview.ok) {
-            toast.error(preview.message);
-            return;
-          }
+        if (!preview.ok) {
+          toast.error(preview.message);
+          return;
+        }
 
-          const confirmed = window.confirm(preview.confirmMessage);
-          if (!confirmed) {
-            return;
-          }
-
-          const formData = new FormData(form);
-          formData.set("confirmed", "on");
-          if (preview.cascade.some((item) => item.key === "jobDescriptions")) {
-            formData.set("cascadeConfirmed", "on");
-          }
-
-          action(formData);
+        const confirmed = await confirm({
+          ...confirmCopy(preview.confirmMessage),
+          confirmLabel: "Delete position",
+          tone: "destructive",
         });
+        if (!confirmed) {
+          return;
+        }
+
+        const formData = new FormData(form);
+        formData.set("confirmed", "on");
+        if (preview.cascade.some((item) => item.key === "jobDescriptions")) {
+          formData.set("cascadeConfirmed", "on");
+        }
+
+        startSubmit(() => action(formData));
       }}
     >
       <input type="hidden" name="positionId" value={positionId} />
@@ -84,6 +98,7 @@ export function DeletePositionButton({
       </Button>
       {/* positionTitle kept for callers / a11y; confirm copy comes from preview */}
       <span className="sr-only">Delete {positionTitle}</span>
+      {confirmDialog}
     </form>
   );
 }

@@ -46,7 +46,7 @@ export default async function LoginPage() {
           />
         </Suspense>
 
-        <p className="mt-8 text-center text-xs text-neutral-800 dark:text-foreground">
+        <p className="mt-8 text-center text-xs text-neutral-800">
           <Link href="/privacy" className="underline-offset-4 hover:underline">
             Privacy notice
           </Link>

@@ -235,8 +235,8 @@ function AttentionChip({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
         active
-          ? "border-warning/40 bg-warning/15 font-medium text-warning-foreground dark:text-warning"
-          : "border-warning/40 bg-background/60 text-warning-foreground dark:text-warning hover:bg-warning/10",
+          ? "border-warning/40 bg-warning/15 font-medium text-warning-foreground"
+          : "border-warning/40 bg-background/60 text-warning-foreground hover:bg-warning/10",
       )}
     >
       <span>{chipLabel}</span>
@@ -295,7 +295,7 @@ function IssueChips({
         const className = cn(
           "inline-flex max-w-full rounded-md border px-2 py-1 text-xs leading-snug break-words",
           tone === "blocking"
-            ? "border-warning/30 bg-warning/10 text-warning-foreground dark:border-warning/40 dark:bg-warning/15 dark:text-warning"
+            ? "border-warning/30 bg-warning/10 text-warning-foreground"
             : "border-border bg-muted/40 text-muted-foreground",
         );
 

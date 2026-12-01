@@ -7,6 +7,10 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  confirmCopy,
+  useConfirmSubmit,
+} from "@/src/components/app/overlays/confirm-dialog";
+import {
   deleteAllJobDescriptions,
   deleteJobDescription,
   type DeleteJobDescriptionsFormState,
@@ -27,6 +31,7 @@ export function DeleteAllJobDescriptionsButton({
     deleteAllJobDescriptions,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -46,23 +51,22 @@ export function DeleteAllJobDescriptionsButton({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
-        const confirmed = window.confirm(
+      onSubmit={confirmSubmit.handler({
+        ...confirmCopy(
           `Permanently delete all ${versionCount} job description${
             versionCount === 1 ? "" : "s"
           }?\n\nContracts keep their job titles, but the documents are removed from the catalog, employee profiles, and assignments. This cannot be undone.`,
-        );
-
-        if (!confirmed) {
-          event.preventDefault();
-        }
-      }}
+        ),
+        confirmLabel: "Delete all",
+        tone: "destructive",
+      })}
     >
       <input type="hidden" name="confirmed" value="on" />
       <Button type="submit" variant="destructive" disabled={pending}>
         <Trash2 />
         {pending ? "Deleting…" : "Delete all"}
       </Button>
+      {confirmSubmit.dialog}
     </form>
   );
 }
@@ -79,6 +83,7 @@ export function DeleteJobDescriptionButton({
     deleteJobDescription,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
 
   useEffect(() => {
     if (state.status === "error") {
@@ -94,15 +99,13 @@ export function DeleteJobDescriptionButton({
   return (
     <form
       action={action}
-      onSubmit={(event) => {
-        const confirmed = window.confirm(
+      onSubmit={confirmSubmit.handler({
+        ...confirmCopy(
           `Permanently delete “${title}”?\n\nContracts keep their job titles, but this document is removed from the catalog and employee profiles. This cannot be undone.`,
-        );
-
-        if (!confirmed) {
-          event.preventDefault();
-        }
-      }}
+        ),
+        confirmLabel: "Delete",
+        tone: "destructive",
+      })}
     >
       <input type="hidden" name="id" value={jobDescriptionId} />
       <input type="hidden" name="confirmed" value="on" />
@@ -115,6 +118,7 @@ export function DeleteJobDescriptionButton({
         <Trash2 />
         {pending ? "Deleting…" : "Delete"}
       </Button>
+      {confirmSubmit.dialog}
     </form>
   );
 }

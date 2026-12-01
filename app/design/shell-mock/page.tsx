@@ -240,15 +240,8 @@ export default function ShellMockPage() {
       </section>
 
       <PageHeader
-        backHref="/"
-        backLabel="Dashboard"
-        crumbs={[
-          { label: "Home", href: "/" },
-          { label: "Design" },
-          { label: "Shell mock" },
-        ]}
-        title="Sub-page breadcrumbs"
-        description="Frosted back arrow + themed crumbs for nested routes."
+        title="Sub-page header"
+        description="Breadcrumbs live only in the app header; pages never repeat them."
       />
 
       <CreateModal

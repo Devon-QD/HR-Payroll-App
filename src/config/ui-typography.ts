@@ -103,8 +103,6 @@ export const UI_MOTION = {
     "[&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-out hover:[&_svg]:scale-105 motion-reduce:hover:[&_svg]:scale-100",
   iconHover:
     "text-primary transition-colors transition-transform duration-200 ease-out group-hover/page-header:scale-105 group-hover/page-header:text-primary motion-reduce:group-hover/page-header:scale-100",
-  backLink:
-    "inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors duration-200 ease-out hover:text-primary",
   /** Soft page enter — keep under ~200ms; pair with PageTransition. */
   pageEnter:
     "animate-in fade-in-0 slide-in-from-bottom-1 duration-200 fill-mode-both ease-out motion-reduce:animate-none",

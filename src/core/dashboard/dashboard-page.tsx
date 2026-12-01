@@ -264,7 +264,7 @@ export async function DashboardPage() {
                 href={tile.href}
                 className={cn(
                   "group flex flex-col gap-1 border bg-card p-4 transition-colors hover:border-foreground/25",
-                  tile.tone === "attention" && "border-amber-300 dark:border-amber-700/70",
+                  tile.tone === "attention" && "border-warning/60",
                 )}
               >
                 <span className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">

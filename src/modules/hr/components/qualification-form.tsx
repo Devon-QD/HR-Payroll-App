@@ -5,6 +5,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
@@ -149,6 +150,7 @@ export function QualificationForm({
       ? createEmployeeQualificationDocument
       : updateEmployeeQualificationDocument;
   const [state, formAction, pending] = useActionState(action, initialState);
+  const confirmSubmit = useConfirmSubmit();
   const [formKey, setFormKey] = useState(0);
   const [documentType, setDocumentType] = useState(
     initial?.documentType ?? "CXC",
@@ -364,8 +366,6 @@ export function QualificationForm({
             mode === "create" ? "Add qualification" : "Edit qualification"
           }
           description={`${employee.firstName} ${employee.lastName} · ${employee.employeeNumber}`}
-          backHref={cancelHref}
-          backLabel="Employee file"
           actions={
             <FormPageActions cancelHref={cancelHref}>
               <Button
@@ -644,7 +644,7 @@ export function QualificationForm({
             {state.fieldErrors?.year ? (
               <p className="text-xs text-destructive">{state.fieldErrors.year}</p>
             ) : yearDateMismatch ? (
-              <p className="text-xs text-warning-foreground dark:text-warning">
+              <p className="text-xs text-warning-foreground">
                 Year ({year}) differs from the issue date year ({issueDateYear}
                 ).
               </p>
@@ -879,15 +879,11 @@ export function QualificationForm({
         <form
           action={deleteEmployeeQualificationDocument}
           className="mt-8 border-t border-border pt-6"
-          onSubmit={(event) => {
-            if (
-              !window.confirm(
-                "Remove this qualification document and all subjects?",
-              )
-            ) {
-              event.preventDefault();
-            }
-          }}
+          onSubmit={confirmSubmit.handler({
+            title: "Remove this qualification document and all subjects?",
+            confirmLabel: "Delete qualification",
+            tone: "destructive",
+          })}
         >
           <input type="hidden" name="employeeId" value={employee.id} />
           <input type="hidden" name="documentId" value={initial.id} />
@@ -895,6 +891,7 @@ export function QualificationForm({
             <Trash2 />
             Delete qualification
           </Button>
+          {confirmSubmit.dialog}
         </form>
       ) : null}
     </PageShell>

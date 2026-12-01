@@ -102,8 +102,6 @@ function StepRail({
 
 export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   const isOnBehalf = data.mode === "onBehalf";
-  const backHref = isOnBehalf ? undefined : "/me/leave";
-  const backLabel = isOnBehalf ? "Leave" : "My leave";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
 
   const steps = useMemo(() => {
@@ -463,8 +461,6 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
           <MePageHeader
             title={headerTitle}
             description={headerDescription}
-            backHref={backHref}
-            backLabel={backLabel}
             actions={headerActions}
           />
         )}
@@ -472,7 +468,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
         <StepRail steps={steps} current={step} />
 
         {!data.supervisor.canApprove && !historicalRecord ? (
-          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground dark:text-warning">
+          <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground">
             <p className="font-medium">Approver not ready</p>
             <p className="mt-1 text-sm opacity-90">
               {data.supervisor.issueMessage}
@@ -1130,7 +1126,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                       </p>
                     </div>
                   ) : (
-                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground dark:text-warning">
+                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground">
                       <p className="font-medium">Route not ready</p>
                       <p className="mt-1 text-xs opacity-90">
                         {routePreview.message}

@@ -23,7 +23,7 @@ const pageAlertVariants = cva("border-l-[3px]", {
       error:
         "border-l-destructive bg-destructive/8 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
       critical:
-        "border-l-rose-700 bg-rose-600/10 text-foreground *:data-[slot=alert-description]:text-muted-foreground dark:border-l-rose-400",
+        "border-l-destructive bg-destructive/12 text-foreground *:data-[slot=alert-description]:text-muted-foreground",
     } satisfies Record<Severity, string>,
   },
   defaultVariants: {

@@ -41,8 +41,6 @@ export function JobDescriptionLifecycle({
       <PeoplePageHeader
         title="Job Description Versions"
         description={`${data.position.title} · ${data.position.department.name}`}
-        backHref={`/people/structure/positions/${data.position.id}`}
-        backLabel="Position"
         actions={
           <Button
             nativeButton={false}

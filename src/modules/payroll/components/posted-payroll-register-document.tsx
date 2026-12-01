@@ -11,15 +11,15 @@ function money(amount: number, currency: string) {
 const employerKpiClass =
   "rounded-md border border-info/40 bg-info/10 px-3 py-2";
 const employerKpiLabelClass =
-  "text-[10px] font-medium uppercase tracking-wide text-info-foreground dark:text-info";
+  "text-[10px] font-medium uppercase tracking-wide text-info-foreground";
 const employerThClass =
-  "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info-foreground dark:text-info";
+  "border-l border-info/40 bg-info/15 px-3 py-2.5 text-right font-medium text-info-foreground";
 const employerTdClass =
-  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right tabular-nums text-info-foreground dark:text-info";
+  "border-l border-info/40 bg-info/10 px-3 py-2.5 text-right tabular-nums text-info-foreground";
 const nisTotalThClass =
-  "bg-info/15 px-3 py-2.5 text-right font-semibold text-info-foreground dark:text-info";
+  "bg-info/15 px-3 py-2.5 text-right font-semibold text-info-foreground";
 const nisTotalTdClass =
-  "bg-info/10 px-3 py-2.5 text-right tabular-nums font-medium text-info-foreground dark:text-info";
+  "bg-info/10 px-3 py-2.5 text-right tabular-nums font-medium text-info-foreground";
 
 /**
  * On-screen paysheet register for the Posted payroll report —

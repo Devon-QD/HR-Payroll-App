@@ -18,14 +18,12 @@ import { Input } from "@/components/ui/input";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { BrandAccentField } from "@/src/components/settings/brand-accent-field";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updateOrganization,
   type OrganizationFormState,
 } from "@/src/modules/admin/actions/update-organization";
 import type { OrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
-import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 
 type OrganizationFormProps = {
   organization: OrganizationProfile;
@@ -44,7 +42,7 @@ export function OrganizationForm({
   organization,
   updatedAtLabel,
   canManageReporting = false,
-  brandAccent = DEFAULT_BRAND_ACCENT,
+  brandAccent,
 }: OrganizationFormProps) {
   const [state, formAction, isPending] = useActionState(
     updateOrganization,
@@ -217,7 +215,29 @@ export function OrganizationForm({
               Brand appearance
             </h2>
           </div>
-          <BrandAccentField initialHex={brandAccent} />
+          {/*
+            The colour theme moved to Settings → Appearance. The stored brand
+            accent is kept (read-only) and offered there as the custom theme;
+            this form no longer posts a brandAccent field, so saving the
+            profile never rewrites it.
+          */}
+          <p className="text-sm text-muted-foreground">
+            The colour theme is chosen in{" "}
+            <Link
+              href="/administration/appearance"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Settings → Appearance
+            </Link>
+            .
+            {brandAccent ? (
+              <>
+                {" "}
+                Your existing brand accent ({brandAccent}) is kept and can be
+                used there as a custom theme.
+              </>
+            ) : null}
+          </p>
         </section>
 
         <section aria-labelledby="contact-heading">

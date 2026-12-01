@@ -4,10 +4,6 @@ import type { LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { PageActions } from "@/src/components/layout/page-actions";
-import {
-  PageBreadcrumbs,
-  type PageCrumb,
-} from "@/src/components/page-breadcrumbs";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 
 export {
@@ -16,8 +12,6 @@ export {
   PageActionsEnd,
   PageActionsStart,
 } from "@/src/components/layout/page-actions";
-
-export type { PageCrumb };
 
 type PageHeaderProps = {
   title: string;
@@ -31,12 +25,8 @@ type PageHeaderProps = {
   section?: string;
   /** Status / health cluster on the right of the identity row. */
   status?: ReactNode;
-  /**
-   * Parent navigation — themed frosted back + crumbs on sub-pages.
-   */
-  backHref?: string;
-  backLabel?: string;
-  crumbs?: PageCrumb[];
+  // No back link or crumbs here: breadcrumbs live only in the app header
+  // (resolve-breadcrumb.ts), which also gives phones a "‹ parent" link.
   /** Lucide icon beside the title (legacy pages without code/section). */
   icon?: LucideIcon;
   /** Optional badge beside the title (e.g. position). */
@@ -52,7 +42,8 @@ type PageHeaderProps = {
   titleAccentClassName?: string;
   /**
    * Header actions. Forms: FormPageActions (Cancel left, Save right).
-   * Detail pages: PageActionsEnd for Edit / primary only — back lives in backHref.
+   * Detail pages: PageActionsEnd for Edit / primary only — "back" is the
+   * header breadcrumb parent.
    */
   actions?: ReactNode;
   className?: string;
@@ -77,9 +68,6 @@ export function PageHeader({
   code,
   section,
   status,
-  backHref,
-  backLabel = "Back",
-  crumbs,
   icon: Icon,
   badge,
   avatar,
@@ -87,22 +75,12 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const useIdentityRow = Boolean(code || section);
-  const themedNav =
-    backHref || (crumbs && crumbs.length > 0) ? (
-      <PageBreadcrumbs
-        backHref={backHref}
-        backLabel={backLabel}
-        crumbs={crumbs}
-      />
-    ) : null;
 
   return (
     <div
       data-slot="page-header"
       className={cn("group/page-header flex flex-col gap-2", className)}
     >
-      {themedNav}
-
       {useIdentityRow ? (
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h1

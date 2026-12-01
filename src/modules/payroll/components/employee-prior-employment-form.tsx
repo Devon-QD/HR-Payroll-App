@@ -7,6 +7,10 @@ import { Pencil, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  confirmCopy,
+  useConfirmSubmit,
+} from "@/src/components/app/overlays/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -68,6 +72,7 @@ export function EmployeePriorEmploymentForm({
     archivePriorEmploymentYtd,
     initialState,
   );
+  const confirmSubmit = useConfirmSubmit();
   const [editingRecord, setEditingRecord] =
     useState<PriorEmploymentYtdSetup | null>(null);
   const prior = setup.priorEmployment;
@@ -240,7 +245,7 @@ export function EmployeePriorEmploymentForm({
                   : `${prior.totals.verifiedCount} verified`}
               </p>
               {!prior.totals.allVerified ? (
-                <p className="mt-1 text-xs text-warning-foreground dark:text-warning">
+                <p className="mt-1 text-xs text-warning-foreground">
                   Unverified rows are ignored for PAYE until checked.
                 </p>
               ) : null}
@@ -281,11 +286,15 @@ export function EmployeePriorEmploymentForm({
                     <form
                       action={archiveAction}
                       onSubmit={(event) => {
-                        const confirmed = window.confirm(
-                          `Delete prior employment for ${record.employerName}?\n\nIt will no longer count toward YTD totals. The record is archived and purged after retention.`,
-                        );
-                        if (!confirmed) {
-                          event.preventDefault();
+                        confirmSubmit.handler({
+                          ...confirmCopy(
+                            `Delete prior employment for ${record.employerName}?\n\nIt will no longer count toward YTD totals. The record is archived and purged after retention.`,
+                          ),
+                          confirmLabel: "Delete",
+                          tone: "destructive",
+                        })(event);
+                        // Held until confirmed; runs on the confirmed submit.
+                        if (event.defaultPrevented) {
                           return;
                         }
                         if (editingRecord?.id === record.id) {
@@ -676,7 +685,7 @@ export function EmployeePriorEmploymentForm({
             )}
 
             {worksheetWarnings.length > 0 ? (
-              <ul className="space-y-1 text-xs text-warning-foreground dark:text-warning">
+              <ul className="space-y-1 text-xs text-warning-foreground">
                 {worksheetWarnings.map((warning) => (
                   <li key={warning.code}>{warning.message}</li>
                 ))}
@@ -880,6 +889,7 @@ export function EmployeePriorEmploymentForm({
           </Button>
         </form>
       </div>
+      {confirmSubmit.dialog}
     </PageShell>
   );
 }

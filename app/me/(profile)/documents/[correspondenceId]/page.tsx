@@ -45,7 +45,6 @@ export default async function MyDocumentDetailPage({
       canManage={false}
       isSelfService
       listHref="/me/documents"
-      listBackLabel="Employee file"
     />
   );
 }
