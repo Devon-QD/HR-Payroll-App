@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import {
+  getWorkflowEngineSettings,
+  resolveLeaveEngineRoute,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import {
   describeSupervisorResolutionIssue,
@@ -345,6 +349,21 @@ export async function getNewLeaveRequestData(
       ? String(vacationYearDisplay.remainingInYear)
       : null;
 
+  // Engine-authoritative organisations: the engine's fallbacks (department
+  // head, then HR) can route even when no supervisor resolves.
+  const engineCanRoute =
+    !supervisor?.supervisorUserId &&
+    (await getWorkflowEngineSettings(employee.organizationId)).leaveMode ===
+      "AUTHORITATIVE"
+      ? (
+          await resolveLeaveEngineRoute({
+            organizationId: employee.organizationId,
+            employeeId: employee.id,
+            category: "VACATION",
+          })
+        ).route.ok
+      : false;
+
   return {
     mode: options.mode,
     employee: {
@@ -362,7 +381,7 @@ export async function getNewLeaveRequestData(
       : null,
     supervisor: supervisor
       ? {
-          canApprove: Boolean(supervisor.supervisorUserId),
+          canApprove: Boolean(supervisor.supervisorUserId) || engineCanRoute,
           positionTitle: supervisor.supervisorPositionTitle,
           employeeName: supervisor.supervisorEmployeeName,
           employeeNumber: supervisor.supervisorEmployeeNumber,
@@ -370,7 +389,7 @@ export async function getNewLeaveRequestData(
           issueMessage: describeSupervisorResolutionIssue(supervisor),
         }
       : {
-          canApprove: false,
+          canApprove: engineCanRoute,
           positionTitle: null,
           employeeName: null,
           employeeNumber: null,

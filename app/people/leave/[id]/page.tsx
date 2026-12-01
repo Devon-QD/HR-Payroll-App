@@ -9,6 +9,8 @@ import {
 } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
   title: "Leave Request",
@@ -53,6 +55,13 @@ export default async function LeaveRequestPage({
     requestedQuantity: request.requestedQuantity,
   });
 
+  // getLeaveRequestDetail already limited the viewer to participants / HR.
+  const capabilities = await getUserCapabilities();
+  const timeline = await getLeaveWorkflowTimeline({
+    leaveRequestId: request.id,
+    canManageLeave: capabilities?.can("leave.manage") ?? false,
+  });
+
   const overlapHints =
     showApproverContext && organizationId
       ? await getLeaveOverlapHints({
@@ -69,6 +78,7 @@ export default async function LeaveRequestPage({
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
       <LeaveRequestDetailView
         request={request}
+        timeline={timeline}
         balanceContext={balance}
         approverContext={
           showApproverContext

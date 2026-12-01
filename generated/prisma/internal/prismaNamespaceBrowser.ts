@@ -157,7 +157,14 @@ export const ModelName = {
   AssetEssReport: 'AssetEssReport',
   AssetDocument: 'AssetDocument',
   AssetVerificationCampaign: 'AssetVerificationCampaign',
-  AssetVerificationLine: 'AssetVerificationLine'
+  AssetVerificationLine: 'AssetVerificationLine',
+  WorkflowDefinition: 'WorkflowDefinition',
+  WorkflowDefinitionStep: 'WorkflowDefinitionStep',
+  WorkflowInstance: 'WorkflowInstance',
+  WorkflowTask: 'WorkflowTask',
+  WorkflowEvent: 'WorkflowEvent',
+  WorkflowDelegation: 'WorkflowDelegation',
+  WorkflowApproverOverride: 'WorkflowApproverOverride'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2548,6 +2555,145 @@ export const AssetVerificationLineScalarFieldEnum = {
 } as const
 
 export type AssetVerificationLineScalarFieldEnum = (typeof AssetVerificationLineScalarFieldEnum)[keyof typeof AssetVerificationLineScalarFieldEnum]
+
+
+export const WorkflowDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workflowKey: 'workflowKey',
+  name: 'name',
+  sourceType: 'sourceType',
+  sourceKey: 'sourceKey',
+  category: 'category',
+  kind: 'kind',
+  contentHash: 'contentHash',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowDefinitionScalarFieldEnum = (typeof WorkflowDefinitionScalarFieldEnum)[keyof typeof WorkflowDefinitionScalarFieldEnum]
+
+
+export const WorkflowDefinitionStepScalarFieldEnum = {
+  id: 'id',
+  definitionId: 'definitionId',
+  sequence: 'sequence',
+  action: 'action',
+  assigneeRule: 'assigneeRule',
+  positionId: 'positionId',
+  capabilityCode: 'capabilityCode',
+  label: 'label',
+  reminderAfterHours: 'reminderAfterHours',
+  escalateAfterHours: 'escalateAfterHours'
+} as const
+
+export type WorkflowDefinitionStepScalarFieldEnum = (typeof WorkflowDefinitionStepScalarFieldEnum)[keyof typeof WorkflowDefinitionStepScalarFieldEnum]
+
+
+export const WorkflowInstanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  definitionId: 'definitionId',
+  workflowKey: 'workflowKey',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  subjectEmployeeId: 'subjectEmployeeId',
+  mode: 'mode',
+  status: 'status',
+  routeSnapshot: 'routeSnapshot',
+  agreesWithLegacy: 'agreesWithLegacy',
+  comparison: 'comparison',
+  resubmissionOfSubjectId: 'resubmissionOfSubjectId',
+  startedByUserId: 'startedByUserId',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowInstanceScalarFieldEnum = (typeof WorkflowInstanceScalarFieldEnum)[keyof typeof WorkflowInstanceScalarFieldEnum]
+
+
+export const WorkflowTaskScalarFieldEnum = {
+  id: 'id',
+  instanceId: 'instanceId',
+  sequence: 'sequence',
+  action: 'action',
+  assigneeRule: 'assigneeRule',
+  routeSource: 'routeSource',
+  label: 'label',
+  assigneeUserId: 'assigneeUserId',
+  assigneeEmployeeId: 'assigneeEmployeeId',
+  assigneePositionId: 'assigneePositionId',
+  capabilityCode: 'capabilityCode',
+  originalAssigneeUserId: 'originalAssigneeUserId',
+  delegationId: 'delegationId',
+  status: 'status',
+  activatedAt: 'activatedAt',
+  dueAt: 'dueAt',
+  remindedAt: 'remindedAt',
+  reminderCount: 'reminderCount',
+  escalatedAt: 'escalatedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  decisionComment: 'decisionComment',
+  isOverride: 'isOverride',
+  overrideReason: 'overrideReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowTaskScalarFieldEnum = (typeof WorkflowTaskScalarFieldEnum)[keyof typeof WorkflowTaskScalarFieldEnum]
+
+
+export const WorkflowEventScalarFieldEnum = {
+  id: 'id',
+  instanceId: 'instanceId',
+  taskId: 'taskId',
+  eventType: 'eventType',
+  actorUserId: 'actorUserId',
+  comment: 'comment',
+  data: 'data',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkflowEventScalarFieldEnum = (typeof WorkflowEventScalarFieldEnum)[keyof typeof WorkflowEventScalarFieldEnum]
+
+
+export const WorkflowDelegationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  workflowKey: 'workflowKey',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId'
+} as const
+
+export type WorkflowDelegationScalarFieldEnum = (typeof WorkflowDelegationScalarFieldEnum)[keyof typeof WorkflowDelegationScalarFieldEnum]
+
+
+export const WorkflowApproverOverrideScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  subjectEmployeeId: 'subjectEmployeeId',
+  approverUserId: 'approverUserId',
+  workflowKey: 'workflowKey',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId'
+} as const
+
+export type WorkflowApproverOverrideScalarFieldEnum = (typeof WorkflowApproverOverrideScalarFieldEnum)[keyof typeof WorkflowApproverOverrideScalarFieldEnum]
 
 
 export const SortOrder = {

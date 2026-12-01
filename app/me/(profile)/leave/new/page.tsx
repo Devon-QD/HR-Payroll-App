@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { LeaveRequestForm } from "@/src/modules/hr/components/leave-request-form";
+import { prisma } from "@/lib/prisma";
+import {
+  LeaveRequestForm,
+  type LeaveRequestCorrection,
+} from "@/src/modules/hr/components/leave-request-form";
 import { getSelfNewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -13,7 +17,46 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function NewSelfLeaveRequestPage() {
+/** The caller's own request, returned for correction, to prefill the form. */
+async function loadCorrection(
+  leaveRequestId: string | undefined,
+  employeeId: string,
+): Promise<LeaveRequestCorrection | null> {
+  if (!leaveRequestId) return null;
+  const returned = await prisma.leaveRequest.findFirst({
+    where: { id: leaveRequestId, employeeId, status: "RETURNED" },
+    select: {
+      id: true,
+      requestNumber: true,
+      leaveTypeId: true,
+      contractId: true,
+      startDate: true,
+      endDate: true,
+      reason: true,
+      employeeComment: true,
+      finalDecisionComment: true,
+    },
+  });
+  if (!returned) return null;
+  return {
+    fromLeaveRequestId: returned.id,
+    requestNumber: returned.requestNumber,
+    leaveTypeId: returned.leaveTypeId,
+    contractId: returned.contractId,
+    startDate: returned.startDate.toISOString().slice(0, 10),
+    endDate: returned.endDate.toISOString().slice(0, 10),
+    reason: returned.reason,
+    employeeComment: returned.employeeComment,
+    returnComment: returned.finalDecisionComment,
+  };
+}
+
+export default async function NewSelfLeaveRequestPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ correct?: string }>;
+}) {
+  const { correct } = await searchParams;
   const capabilities = await requireAuthenticatedCapabilities();
 
   if (!capabilities.can("leave.request")) {
@@ -35,5 +78,7 @@ export default async function NewSelfLeaveRequestPage() {
     notFound();
   }
 
-  return <LeaveRequestForm data={data} />;
+  const correction = await loadCorrection(correct, capabilities.employeeId);
+
+  return <LeaveRequestForm data={data} correction={correction} />;
 }

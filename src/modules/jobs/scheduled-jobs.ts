@@ -25,6 +25,7 @@ import {
 import { purgeArchivedPriorEmploymentYtd } from "@/src/modules/payroll/services/purge-archived-prior-employment-ytd";
 import { notifyGratuityEndingReminders } from "@/src/modules/payroll/services/notify-gratuity-ending";
 import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/gratuity-accruals";
+import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
 
 export type ScheduledJobResult = {
   job: string;
@@ -90,6 +91,11 @@ const jobs: ScheduledJob[] = [
   {
     name: "leave-carry-forward",
     run: () => postLeaveCarryForwards(),
+  },
+  {
+    // Off unless an organisation enables it (workflow.engine setting).
+    name: "workflow-reminders-escalation",
+    run: () => runWorkflowReminders(),
   },
   {
     name: "lifecycle-task-reminders",

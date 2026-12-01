@@ -53,6 +53,12 @@ import {
   notifyLeaveStepAssignees,
 } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import {
+  findLeaveDelegatedAuthority,
+  getLeaveRequestEngineMode,
+  resolveLeaveEngineStepAssignee,
+  syncLeaveWorkflow,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
 
 export type LeaveDecisionFormState = {
   status: "idle" | "error" | "success";
@@ -209,9 +215,31 @@ export async function decideLeaveRequest(
     };
   }
 
-  const assignedStep =
+  let assignedStep =
     request.approvalSteps.find((step) => step.approverUserId === user.id) ??
     null;
+
+  // Engine-authoritative requests: a dated delegate (or an alternate while
+  // the approver is away) acts on the approver's step as if assigned.
+  const engineMode = await getLeaveRequestEngineMode(request.id);
+  let delegatedFor: { onBehalfOfUserId: string; delegationId: string } | null =
+    null;
+  if (!assignedStep && engineMode === "AUTHORITATIVE") {
+    delegatedFor = await findLeaveDelegatedAuthority({
+      organizationId: request.organizationId,
+      leaveRequestId: request.id,
+      subjectEmployeeId: request.employeeId,
+      actorUserId: user.id,
+      actorEmployeeId: user.employeeId ?? null,
+      assigneeUserIds: request.approvalSteps.map((step) => step.approverUserId),
+    });
+    if (delegatedFor) {
+      assignedStep =
+        request.approvalSteps.find(
+          (step) => step.approverUserId === delegatedFor!.onBehalfOfUserId,
+        ) ?? null;
+    }
+  }
 
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
@@ -287,6 +315,12 @@ export async function decideLeaveRequest(
     override: isOverride,
     pool: authority === "pool",
     ...(isOverride ? { overrideReason } : {}),
+    ...(delegatedFor
+      ? {
+          delegatedFromUserId: delegatedFor.onBehalfOfUserId,
+          delegationId: delegatedFor.delegationId,
+        }
+      : {}),
   };
 
   const outcome: LeaveDecisionOutcome | LeaveCategoryPipelineDecisionOutcome =
@@ -377,13 +411,22 @@ export async function decideLeaveRequest(
       }
 
       if (outcome.kind === "advance_to_next") {
-        const resolved = await resolveLeaveCategoryPipelineStepAssignee({
-          employeeId: request.employeeId,
-          organizationId: request.organizationId,
-          step: outcome.nextStep,
-          sequenceNumber: outcome.nextStepNumber,
-          subjectLabel: `${request.employee.firstName} ${request.employee.lastName}`,
-        });
+        const resolved =
+          engineMode === "AUTHORITATIVE"
+            ? await resolveLeaveEngineStepAssignee({
+                organizationId: request.organizationId,
+                employeeId: request.employeeId,
+                step: outcome.nextStep,
+                pipelineKind: "APPROVE",
+                sequenceNumber: outcome.nextStepNumber,
+              })
+            : await resolveLeaveCategoryPipelineStepAssignee({
+                employeeId: request.employeeId,
+                organizationId: request.organizationId,
+                step: outcome.nextStep,
+                sequenceNumber: outcome.nextStepNumber,
+                subjectLabel: `${request.employee.firstName} ${request.employee.lastName}`,
+              });
 
         if (!resolved.ok) {
           throw new Error(resolved.message);
@@ -720,6 +763,18 @@ export async function decideLeaveRequest(
       });
 
       return null;
+    });
+
+    // Mirror onto the engine (history, timeline, shadow comparison).
+    await syncLeaveWorkflow(request.id, {
+      eventType: decision === "APPROVE" ? "APPROVED" : "REJECTED",
+      sequence: stepToDecide.stepNumber,
+      actorUserId: user.id,
+      comment: decisionComment,
+      isOverride,
+      overrideReason: isOverride ? overrideReason : null,
+      onBehalfOfUserId: delegatedFor?.onBehalfOfUserId ?? null,
+      delegationId: delegatedFor?.delegationId ?? null,
     });
 
     const employeeDisplayName = `${request.employee.firstName} ${request.employee.lastName}`;

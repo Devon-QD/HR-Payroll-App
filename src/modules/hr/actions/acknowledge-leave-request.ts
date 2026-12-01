@@ -45,6 +45,11 @@ import {
   notifyLeaveStepAssignees,
 } from "@/src/modules/hr/services/notify-leave-pipeline-events";
 
+import {
+  findLeaveDelegatedAuthority,
+  getLeaveRequestEngineMode,
+  syncLeaveWorkflow,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
 export type LeaveAcknowledgeFormState = {
   status: "idle" | "error" | "success";
   message: string;
@@ -159,13 +164,35 @@ export async function acknowledgeLeaveRequest(
   // Category ACK pipelines are always sequential.
   const ackOrder = isCategoryAckPipeline ? "SEQUENTIAL" : workflow.ackOrder;
 
+  // Engine-authoritative requests: a dated delegate (or an alternate while
+  // the acknowledger is away) acts on that person's step.
+  let delegatedFor: { onBehalfOfUserId: string; delegationId: string } | null =
+    null;
+  const pendingAcks = request.acknowledgements.filter(
+    (item) => item.status === LeaveAcknowledgementStatus.PENDING,
+  );
+  if (
+    !pendingAcks.some((item) => item.acknowledgerUserId === user.id) &&
+    (await getLeaveRequestEngineMode(request.id)) === "AUTHORITATIVE"
+  ) {
+    delegatedFor = await findLeaveDelegatedAuthority({
+      organizationId: request.organizationId,
+      leaveRequestId: request.id,
+      subjectEmployeeId: request.employeeId,
+      actorUserId: user.id,
+      actorEmployeeId: user.employeeId ?? null,
+      assigneeUserIds: pendingAcks.map((item) => item.acknowledgerUserId),
+    });
+  }
+  const effectiveActorUserId = delegatedFor?.onBehalfOfUserId ?? user.id;
+
   const permission = canAcknowledgeLeaveRequest({
     acknowledgements: request.acknowledgements.map((item) => ({
       sequenceNumber: item.sequenceNumber,
       status: item.status,
       acknowledgerUserId: item.acknowledgerUserId,
     })),
-    actorUserId: user.id,
+    actorUserId: effectiveActorUserId,
     ackOrder,
     canManageLeave,
   });
@@ -195,7 +222,7 @@ export async function acknowledgeLeaveRequest(
   // silent leave.manage bypass of someone else's acknowledgement.
   const authority = resolveStepActorAuthority({
     assigneeUserId: target.acknowledgerUserId,
-    actorUserId: user.id,
+    actorUserId: effectiveActorUserId,
     actorPermissions: capabilities?.permissions ?? [],
     poolCapabilityCode: poolCapabilityForStep({
       stepNumber: target.sequenceNumber,
@@ -514,6 +541,17 @@ export async function acknowledgeLeaveRequest(
         nextSequence: nextPending?.sequenceNumber ?? null,
         nextAcknowledgerUserId: nextPending?.acknowledgerUserId ?? null,
       };
+    });
+
+    await syncLeaveWorkflow(request.id, {
+      eventType: "ACKNOWLEDGED",
+      sequence: target.sequenceNumber,
+      actorUserId: user.id,
+      comment,
+      isOverride,
+      overrideReason: isOverride ? overrideReason : null,
+      onBehalfOfUserId: delegatedFor?.onBehalfOfUserId ?? null,
+      delegationId: delegatedFor?.delegationId ?? null,
     });
 
     if (outcome.kind === "received") {

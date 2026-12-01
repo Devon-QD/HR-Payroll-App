@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import {
+  findLeaveDelegatedAuthority,
+  getLeaveRequestEngineMode,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -942,7 +946,35 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       (item) => item.acknowledgerUserId === user.id,
     );
 
-  if (!canView) {
+  // Engine-authoritative requests: a dated delegate (or an alternate while
+  // the approver is away) sees and acts on the approver's pending step.
+  let delegated: { onBehalfOfUserId: string; delegationId: string } | null =
+    null;
+  const pendingAssigneeIds = [
+    ...request.approvalSteps
+      .filter((step) => step.status === "PENDING")
+      .map((step) => step.approverUserId),
+    ...request.acknowledgements
+      .filter((item) => item.status === "PENDING")
+      .map((item) => item.acknowledgerUserId),
+  ];
+  if (
+    !pendingAssigneeIds.includes(user.id) &&
+    pendingAssigneeIds.some(Boolean) &&
+    (await getLeaveRequestEngineMode(request.id)) === "AUTHORITATIVE"
+  ) {
+    delegated = await findLeaveDelegatedAuthority({
+      organizationId: request.organizationId,
+      leaveRequestId: request.id,
+      subjectEmployeeId: request.employeeId,
+      actorUserId: user.id,
+      actorEmployeeId: user.employeeId ?? null,
+      assigneeUserIds: pendingAssigneeIds,
+    });
+  }
+  const effectiveActorUserId = delegated?.onBehalfOfUserId ?? user.id;
+
+  if (!canView && !delegated) {
     return null;
   }
 
@@ -954,12 +986,12 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   );
   // Own step first; otherwise the first pending step (pool or override).
   const pendingStep =
-    pendingSteps.find((step) => step.approverUserId === user.id) ??
+    pendingSteps.find((step) => step.approverUserId === effectiveActorUserId) ??
     pendingSteps[0];
   const decideAuthority: StepActorAuthority = pendingStep
     ? resolveStepActorAuthority({
         assigneeUserId: pendingStep.approverUserId,
-        actorUserId: user.id,
+        actorUserId: effectiveActorUserId,
         actorPermissions,
         poolCapabilityCode: poolCapabilityForStep({
           stepNumber: pendingStep.stepNumber,
@@ -993,12 +1025,12 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     (item) => item.status === "PENDING",
   );
   const pendingAck =
-    pendingAcks.find((item) => item.acknowledgerUserId === user.id) ??
+    pendingAcks.find((item) => item.acknowledgerUserId === effectiveActorUserId) ??
     pendingAcks[0];
   const acknowledgeAuthority: StepActorAuthority = pendingAck
     ? resolveStepActorAuthority({
         assigneeUserId: pendingAck.acknowledgerUserId,
-        actorUserId: user.id,
+        actorUserId: effectiveActorUserId,
         actorPermissions,
         poolCapabilityCode: poolCapabilityForStep({
           stepNumber: pendingAck.sequenceNumber,
@@ -1036,6 +1068,21 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       acknowledgeAuthority !== "none",
     acknowledgeRequiresOverride: acknowledgeAuthority === "override",
     canWithdraw: isOwner && awaitingDecision,
+    /** Current-step actor may send the request back for correction. */
+    canReturn:
+      awaitingDecision &&
+      !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
+      (request.status === "AWAITING_ACKNOWLEDGEMENT"
+        ? acknowledgeAuthority !== "none"
+        : Boolean(pendingStep) && decideAuthority !== "none"),
+    returnRequiresOverride:
+      request.status === "AWAITING_ACKNOWLEDGEMENT"
+        ? acknowledgeAuthority === "override"
+        : decideAuthority === "override",
+    /** Returned to the owner: they correct and resubmit as a new request. */
+    canResubmit: isOwner && request.status === "RETURNED",
+    /** Acting as a dated delegate / alternate for this approver. */
+    delegatedFromUserId: delegated?.onBehalfOfUserId ?? null,
     canCancel:
       isOwner && request.status === "APPROVED" && leaveStartUtc > todayUtc,
     /** Admin hard-delete (leave.manage) — restores balance when still consumed. */

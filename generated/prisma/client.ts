@@ -597,3 +597,41 @@ export type AssetVerificationCampaign = Prisma.AssetVerificationCampaignModel
  * One expected (or unexpected) asset in a campaign — observation then optional reconcile.
  */
 export type AssetVerificationLine = Prisma.AssetVerificationLineModel
+/**
+ * Model WorkflowDefinition
+ * Immutable, content-addressed definition (one per source × category ×
+ * content). A changed leave profile produces a new row; old rows stay.
+ */
+export type WorkflowDefinition = Prisma.WorkflowDefinitionModel
+/**
+ * Model WorkflowDefinitionStep
+ * 
+ */
+export type WorkflowDefinitionStep = Prisma.WorkflowDefinitionStepModel
+/**
+ * Model WorkflowInstance
+ * 
+ */
+export type WorkflowInstance = Prisma.WorkflowInstanceModel
+/**
+ * Model WorkflowTask
+ * 
+ */
+export type WorkflowTask = Prisma.WorkflowTaskModel
+/**
+ * Model WorkflowEvent
+ * Append-only history and comments. Visible only to the subject, the
+ * route's participants and holders of the workflow's manage capability.
+ */
+export type WorkflowEvent = Prisma.WorkflowEventModel
+/**
+ * Model WorkflowDelegation
+ * Dated delegation or standing alternate approver.
+ */
+export type WorkflowDelegation = Prisma.WorkflowDelegationModel
+/**
+ * Model WorkflowApproverOverride
+ * Person-level approver override for one employee ("reporting lines are
+ * position-based, but not limited to"). First in the routing order.
+ */
+export type WorkflowApproverOverride = Prisma.WorkflowApproverOverrideModel

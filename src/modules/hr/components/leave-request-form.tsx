@@ -100,7 +100,26 @@ function StepRail({
   );
 }
 
-export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
+/** Prefill when correcting a request that was returned for correction. */
+export type LeaveRequestCorrection = {
+  fromLeaveRequestId: string;
+  requestNumber: string | null;
+  leaveTypeId: string;
+  contractId: string;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+  employeeComment: string | null;
+  returnComment: string | null;
+};
+
+export function LeaveRequestForm({
+  data,
+  correction = null,
+}: {
+  data: NewLeaveRequestData;
+  correction?: LeaveRequestCorrection | null;
+}) {
   const isOnBehalf = data.mode === "onBehalf";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
 
@@ -124,12 +143,26 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   );
 
   const [leaveBalanceId, setLeaveBalanceId] = useState(
-    data.balances[0]?.id ?? "",
+    (correction
+      ? (data.balances.find(
+          (balance) =>
+            balance.leaveTypeId === correction.leaveTypeId &&
+            balance.contractId === correction.contractId,
+        ) ??
+        data.balances.find(
+          (balance) => balance.leaveTypeId === correction.leaveTypeId,
+        ))
+      : undefined
+    )?.id ??
+      data.balances[0]?.id ??
+      "",
   );
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [reason, setReason] = useState("");
-  const [employeeComment, setEmployeeComment] = useState("");
+  const [startDate, setStartDate] = useState(correction?.startDate ?? "");
+  const [endDate, setEndDate] = useState(correction?.endDate ?? "");
+  const [reason, setReason] = useState(correction?.reason ?? "");
+  const [employeeComment, setEmployeeComment] = useState(
+    correction?.employeeComment ?? "",
+  );
   const [physicalDocumentReceived, setPhysicalDocumentReceived] =
     useState(false);
   const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
@@ -413,12 +446,28 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
         </Button>
       ) : null}
       {step !== "review" ? (
-        <Button type="button" disabled={!canAdvance()} onClick={goNext}>
+        // Distinct keys: React must never reuse the Continue <button> as the
+        // Submit <button>. Reusing it flipped type="button" to "submit"
+        // while the Continue click was still being handled, so the browser
+        // submitted the form one step early (double-submit bug).
+        <Button
+          key="wizard-continue"
+          type="button"
+          disabled={!canAdvance()}
+          onClick={goNext}
+        >
           Continue
           <ArrowRight />
         </Button>
       ) : (
-        <Button type="submit" disabled={pending || !canSubmit}>
+        <Button
+          key="wizard-submit"
+          type="submit"
+          name="intent"
+          value="submit"
+          data-wizard-submit=""
+          disabled={pending || !canSubmit}
+        >
           <Send />
           {pending
             ? historicalRecord
@@ -433,8 +482,29 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
   );
 
   return (
-    <form action={action}>
+    <form
+      action={action}
+      onSubmit={(event) => {
+        // Only the explicit "Submit request" button on the last step may
+        // submit. Enter in a field, or any other submitter, is ignored.
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        if (
+          step !== "review" ||
+          !submitter ||
+          !submitter.hasAttribute("data-wizard-submit")
+        ) {
+          event.preventDefault();
+        }
+      }}
+    >
       <input type="hidden" name="mode" value={data.mode} />
+      {correction ? (
+        <input
+          type="hidden"
+          name="resubmitOfLeaveRequestId"
+          value={correction.fromLeaveRequestId}
+        />
+      ) : null}
       <input type="hidden" name="employeeId" value={data.employee.id} />
       <input
         type="hidden"
@@ -466,6 +536,26 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
         )}
 
         <StepRail steps={steps} current={step} />
+
+        {correction ? (
+          <div
+            role="note"
+            className="border-y border-info/40 bg-info-bg py-4 text-sm text-info"
+          >
+            <p className="font-medium">
+              Correcting {correction.requestNumber ?? "a returned request"}
+            </p>
+            {correction.returnComment ? (
+              <p className="mt-1 text-sm">
+                Returned with the comment: “{correction.returnComment}”
+              </p>
+            ) : null}
+            <p className="mt-1 text-xs">
+              Your details are filled in from the returned request. Submitting
+              creates a corrected request; the returned one stays on record.
+            </p>
+          </div>
+        ) : null}
 
         {!data.supervisor.canApprove && !historicalRecord ? (
           <div className="border-y border-warning/40 bg-warning/10 py-4 text-sm text-warning-foreground">

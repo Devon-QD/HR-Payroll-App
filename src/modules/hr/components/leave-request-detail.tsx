@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   GitBranch,
+  PencilLine,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,9 @@ import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-requ
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
+import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
+import type { LeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 import {
   PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
   PEOPLE_SHELL_SIZE,
@@ -225,6 +229,14 @@ function resolveNextAction(args: {
   if (status === "WITHDRAWN") {
     return { title: "Withdrawn", detail: "The requester pulled this back." };
   }
+  if (status === "RETURNED") {
+    return {
+      title: "Returned for correction",
+      detail: request.canResubmit
+        ? "Correct the request and submit it again. Your reserved days were released."
+        : "Sent back to the employee to correct and resubmit.",
+    };
+  }
   if (status === "CANCELLED") {
     return {
       title: "Cancelled",
@@ -286,8 +298,11 @@ export function LeaveRequestDetailView({
   request,
   balanceContext = null,
   approverContext = null,
+  timeline = null,
 }: {
   request: LeaveRequestDetail;
+  /** Workflow engine route + history; replaces the step list when given. */
+  timeline?: LeaveWorkflowTimeline | null;
   /** Year-scoped entitlement for everyone viewing the request. */
   balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
@@ -589,6 +604,23 @@ export function LeaveRequestDetailView({
                     requiresOverride={request.decisionRequiresOverride}
                   />
                 ) : null}
+                {request.canReturn ? (
+                  <LeaveReturnAction
+                    leaveRequestId={request.id}
+                    requiresOverride={request.returnRequiresOverride}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+            {request.canResubmit ? (
+              <div className="border-t border-border/60 pt-3">
+                <Button
+                  nativeButton={false}
+                  render={<Link href={`/me/leave/new?correct=${request.id}`} />}
+                >
+                  <PencilLine />
+                  Correct and resubmit
+                </Button>
               </div>
             ) : null}
           </aside>
@@ -603,6 +635,18 @@ export function LeaveRequestDetailView({
         />
       ) : null}
 
+      {timeline ? (
+        <LeaveWorkflowTimelineSection
+          timeline={timeline}
+          finalDecision={
+            request.finalDecisionByName
+              ? `Final decision by ${request.finalDecisionByName}${
+                  request.finalDecisionComment ? ` — ${request.finalDecisionComment}` : ""
+                }`
+              : null
+          }
+        />
+      ) : (
       <PageSection
         aria-labelledby="leave-pipeline-heading"
         className="space-y-3"
@@ -684,6 +728,7 @@ export function LeaveRequestDetailView({
           </p>
         ) : null}
       </PageSection>
+      )}
 
       {hasNotes ? (
         <DisclosureSection

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the critical-path browser tests against staging (read-only), and
+# Run the critical-path browser tests against staging (read-only, plus the
+# staging-only leave write paths), and
 # optionally capture a screenshot baseline of key screens.
 #   deploy/staging/run-e2e.sh            # tests only
 #   deploy/staging/run-e2e.sh --baseline # tests + screenshots to ~/hr-baselines/<UTC>/
@@ -15,6 +16,38 @@ employee="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_stagi
   select u.email from core.users u join core.user_roles ur on ur.\"userId\"=u.id and ur.status='ACTIVE'
   join core.roles r on r.id=ur.\"roleId\" where u.\"isActive\" and u.\"employeeId\" is not null
   group by u.email having bool_and(r.code='EMPLOYEE') order by 1 limit 1")"
+# The employee's reporting-line approver: walk reports-to from their seat
+# (assignment override first), skipping Board seats, to the first active
+# holder with an active user. The workflow spec checks this person is the
+# one the request is with.
+approver="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  with recursive me as (
+    select e.id, coalesce(a.\"reportsToPositionId\", p.\"reportsToPositionId\") as start
+    from core.users u join hr.employees e on e.id = u.\"employeeId\"
+    left join hr.employee_assignments a on a.\"employeeId\" = e.id and a.\"isCurrent\"
+    left join hr.positions p on p.id = coalesce(a.\"positionId\", e.\"positionId\")
+    where u.email = '$employee' limit 1),
+  chain(pos, depth) as (
+    select start, 0 from me
+    union all
+    select p.\"reportsToPositionId\", depth + 1 from chain c join hr.positions p on p.id = c.pos
+    where depth < 20 and p.\"reportsToPositionId\" is not null)
+  select u.email from chain c
+  join hr.positions p on p.id = c.pos and p.\"chartGroup\" is distinct from 'GOVERNANCE'
+  join hr.employees e on (e.\"positionId\" = p.id or exists (select 1 from hr.employee_assignments a
+       where a.\"employeeId\" = e.id and a.\"isCurrent\" and a.\"positionId\" = p.id))
+   and e.\"employmentStatus\" = 'ACTIVE' and e.\"workforceCategory\" <> 'BOARD' and not e.\"isArchived\"
+  join core.users u on u.\"employeeId\" = e.id and u.\"isActive\"
+  where e.id <> (select id from me)
+  order by c.depth, (select bool_or(a.\"isActing\") from hr.employee_assignments a where a.\"employeeId\" = e.id and a.\"isCurrent\" and a.\"positionId\" = p.id) desc nulls last
+  limit 1")"
+# An HR user who holds leave.manage (confirms the HR step), not the approver.
+hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select distinct u.email from core.users u
+  join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+  join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
+  join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'leave.manage'
+  where u.\"isActive\" and u.email not in ('$employee', '$approver') order by 1 limit 1")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
@@ -22,8 +55,9 @@ chmod 700 "$HOME/hr-baselines"
 docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
   -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
+  -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" \
   -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
   mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-baseline.spec.ts \
+  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-baseline.spec.ts \
     --output /out/test-results --reporter=list
 echo "results and screenshots: $OUT"

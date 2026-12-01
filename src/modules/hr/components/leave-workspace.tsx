@@ -420,6 +420,13 @@ export function LeaveWorkspace({
             <Button
               nativeButton={false}
               variant="outline"
+              render={<Link href="/people/leave/approvals" />}
+            >
+              Approvals queue
+            </Button>
+            <Button
+              nativeButton={false}
+              variant="outline"
               render={<Link href="/people/leave/calendar" />}
             >
               Who’s Out
