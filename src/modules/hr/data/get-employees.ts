@@ -1,3 +1,4 @@
+import { getProfilePhotoSrcMap } from "@/src/modules/hr/data/profile-photo";
 import {
   EmploymentStatus,
   EmploymentType,
@@ -166,6 +167,8 @@ export type EmployeeDirectoryItem = {
     id: string;
     title: string;
   } | null;
+  /** Profile photo URL (record page v2); absent in live-search results. */
+  photoSrc?: string | null;
 };
 
 export type EmployeeDirectoryData = {
@@ -350,8 +353,13 @@ export async function getEmployees(
     0,
   );
 
+  const photos = await getProfilePhotoSrcMap(employees.map((row) => row.id));
+
   return {
-    employees: employees.map(toDirectoryItem),
+    employees: employees.map((row) => ({
+      ...toDirectoryItem(row),
+      photoSrc: photos.get(row.id) ?? null,
+    })),
     total,
     page,
     pageSize: PAGE_SIZE,

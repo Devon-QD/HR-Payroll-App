@@ -30,6 +30,7 @@ const NON_PERMISSION_KEYS = new Set([
   "payroll.payslip.appearance",
   "payroll.payslip.released",
   "payroll.workforce_statutory_defaults",
+  "people.self_service_profile_photo",
 ]);
 
 function collectFiles(target: string, out: string[] = []): string[] {

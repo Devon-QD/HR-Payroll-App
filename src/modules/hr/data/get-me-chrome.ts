@@ -17,12 +17,15 @@ import {
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type MeChromeData = {
+  /** Linked employee id (null when the account has no employee record). */
+  employeeId: string | null;
   displayName: string;
   firstName: string | null;
   lastName: string | null;
   employeeNumber: string | null;
   workforceCategory: string | null;
   positionTitle: string | null;
+  departmentName: string | null;
   employmentStatus: string | null;
   employmentType: string | null;
   leadershipRole: EmployeeLeadershipRole;
@@ -39,12 +42,14 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
   const capabilities = await requireAuthenticatedCapabilities();
 
   const empty: MeChromeData = {
+    employeeId: null,
     displayName: "My Profile",
     firstName: null,
     lastName: null,
     employeeNumber: null,
     workforceCategory: null,
     positionTitle: null,
+    departmentName: null,
     employmentStatus: null,
     employmentType: null,
     leadershipRole: resolveEmployeeLeadershipRole({
@@ -73,6 +78,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
       workforceCategory: true,
       employmentStatus: true,
       employmentType: true,
+      department: { select: { name: true } },
       position: {
         select: {
           title: true,
@@ -131,6 +137,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
   });
 
   return {
+    employeeId: capabilities.employeeId,
     displayName:
       employee.preferredName?.trim() ||
       `${employee.firstName}${
@@ -141,6 +148,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
     employeeNumber: employee.employeeNumber,
     workforceCategory: employee.workforceCategory,
     positionTitle,
+    departmentName: employee.department?.name ?? null,
     employmentStatus: employee.employmentStatus,
     employmentType: employee.employmentType,
     leadershipRole: resolveEmployeeLeadershipRole({

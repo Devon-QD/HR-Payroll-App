@@ -2,9 +2,23 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, Check, Copy, UserRound } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Barcode,
+  CalendarDays,
+  Check,
+  Copy,
+  Hash,
+  Laptop,
+  MapPin,
+  Receipt,
+  ShieldCheck,
+  StickyNote,
+  Tag,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,14 +28,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { PageHeader } from "@/src/components/layout/page-header";
+import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
+import {
+  RailGroup,
+  RailLine,
+  RailPerson,
+  RailStat,
+  RecordShell,
+  RecordSummaryRail,
+  SectionCard,
+} from "@/src/components/record/record-shell";
+import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { HubPanel } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
+import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -121,9 +144,12 @@ function Property({
   const display = empty ? null : value;
 
   return (
-    <div className={cn("min-w-0", className)}>
-      <dt className={UI_TYPOGRAPHY.metaLabel}>{label}</dt>
-      <dd className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-sm text-foreground">
+    <div className={cn("nx-field", className)}>
+      <dt className="nx-field-label">{label}</dt>
+      <dd
+        className="nx-field-value flex flex-wrap items-center justify-between gap-2"
+        data-empty={display ? undefined : "true"}
+      >
         {href && typeof display === "string" ? (
           <Link
             href={href}
@@ -144,26 +170,27 @@ function Property({
 
 function PropertyGroup({
   title,
+  icon,
   children,
   stackOnWide = false,
 }: {
   title: string;
+  icon: LucideIcon;
   children: React.ReactNode;
   /** One column when the section sits in the wide workspace. */
   stackOnWide?: boolean;
 }) {
   return (
-    <section className="space-y-4">
-      <SectionHeading>{title}</SectionHeading>
+    <SectionCard icon={icon} title={title}>
       <dl
         className={cn(
-          "grid gap-x-8 gap-y-4 sm:grid-cols-2",
-          stackOnWide && "xl:grid-cols-1",
+          "grid gap-x-4 gap-y-3.5 sm:grid-cols-2",
+          stackOnWide ? "xl:grid-cols-1" : "2xl:grid-cols-4",
         )}
       >
         {children}
       </dl>
-    </section>
+    </SectionCard>
   );
 }
 
@@ -353,61 +380,158 @@ export function AssetDetailView({
       : []),
   ];
 
+  const statusVariant = assetStatusBadgeVariant(asset.status);
+  const statusTone =
+    statusVariant === "success"
+      ? "success"
+      : statusVariant === "warning"
+        ? "warning"
+        : statusVariant === "destructive"
+          ? "danger"
+          : "neutral";
+
+  const band = (
+    <RecordBand
+      title={productName}
+      eyebrow={asset.assetNumber}
+      subtitle={[
+        labelAssetEnum(asset.assetType),
+        labelAssetEnum(asset.category),
+        assigneeLabel ? `with ${assigneeLabel}` : "Unassigned",
+      ].join(" · ")}
+      icon={<Laptop />}
+      chips={
+        <>
+          <RecordBandChip label={labelAssetEnum(asset.status)} tone={statusTone} />
+          <RecordBandChip label={labelAssetEnum(asset.condition)} />
+          {loanOverdue ? <RecordBandChip label="Loan overdue" tone="danger" /> : null}
+        </>
+      }
+      actions={
+        <>
+          {isSelfService ? null : <AssetWorkspaceModeToggle />}
+          {canActOnCustody ? (
+            <Button type="button" onClick={() => setAssignOpen(true)}>
+              {isAssigned ? <ArrowLeftRight /> : <UserRound />}
+              {primaryActionLabel}
+            </Button>
+          ) : null}
+          <OverflowMenu label="Asset actions" items={overflowItems} />
+        </>
+      }
+      tabs={
+        <nav
+          aria-label="Asset sections"
+          className={cn("nx-record-tabs", workspace && "xl:hidden")}
+        >
+          {visibleSections.map((item) => {
+            const active = section === item.id;
+            const count =
+              item.id === "resources"
+                ? documentCount + kitCount
+                : item.id === "lifecycle"
+                  ? asset.assignments.length
+                  : 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => showSection(item.id)}
+                aria-current={active ? "page" : undefined}
+                className="nx-record-tab"
+              >
+                {count > 0 ? `${item.label} (${count})` : item.label}
+              </button>
+            );
+          })}
+        </nav>
+      }
+    />
+  );
+
+  const rail = (
+    <RecordSummaryRail>
+      <RailGroup title="Custodian">
+        {asset.assignedEmployee ? (
+          <RailPerson
+            name={assigneeLabel ?? ""}
+            subtitle={`#${asset.assignedEmployee.employeeNumber}`}
+            initials={personInitialsFromDisplayName(assigneeLabel)}
+            href={
+              isSelfService
+                ? null
+                : `/people/employees/${asset.assignedEmployee.id}/assets`
+            }
+          />
+        ) : (
+          <RailLine icon={MapPin}>{assigneeLabel ?? "Unassigned"}</RailLine>
+        )}
+        {openAssignment ? (
+          <RailLine
+            icon={CalendarDays}
+            note={
+              loanDue
+                ? `Due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " (overdue)" : ""}`
+                : daysHeld != null
+                  ? `${daysHeld} day${daysHeld === 1 ? "" : "s"}`
+                  : undefined
+            }
+          >
+            Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
+          </RailLine>
+        ) : null}
+      </RailGroup>
+      <RailGroup title="Identification">
+        <RailLine icon={Hash} note="Asset number">
+          <span className="inline-flex flex-wrap items-center gap-1">
+            {asset.assetNumber}
+            <CopyValueButton value={asset.assetNumber} label="Copy" />
+          </span>
+        </RailLine>
+        {asset.assetTag ? (
+          <RailLine icon={Tag} note="Asset tag">
+            {asset.assetTag}
+          </RailLine>
+        ) : null}
+        {asset.serialNumber ? (
+          <RailLine icon={Barcode} note="Serial">
+            {asset.serialNumber}
+          </RailLine>
+        ) : null}
+      </RailGroup>
+      <RailGroup title="Warranty">
+        <RailLine icon={ShieldCheck}>{warrantyText}</RailLine>
+      </RailGroup>
+      {!isSelfService && (asset.purchaseCost || asset.purchaseDate) ? (
+        <RailGroup title="Purchase">
+          {asset.purchaseDate ? (
+            <RailStat label="Date" value={formatDisplayDate(asset.purchaseDate)} />
+          ) : null}
+          {asset.purchaseCost ? (
+            <RailStat
+              label="Cost"
+              value={
+                <MoneyAmount
+                  value={Number(asset.purchaseCost)}
+                  currency={asset.currencyCode}
+                  size="sm"
+                />
+              }
+            />
+          ) : null}
+        </RailGroup>
+      ) : null}
+      {asset.location ? (
+        <RailGroup title="Location">
+          <RailLine icon={MapPin}>{asset.location.name}</RailLine>
+        </RailGroup>
+      ) : null}
+    </RecordSummaryRail>
+  );
+
   return (
     <PageShell size="lg">
-      <PageHeader
-        code={asset.assetNumber}
-        title={productName}
-        section="Asset"
-        description={[
-          labelAssetEnum(asset.assetType),
-          labelAssetEnum(asset.category),
-        ].join(" · ")}
-        badge={
-          <CopyValueButton value={asset.assetNumber} label="Copy number" />
-        }
-        status={
-          <span className="flex flex-wrap items-center gap-2">
-            <Badge variant={assetStatusBadgeVariant(asset.status)}>
-              {labelAssetEnum(asset.status)}
-            </Badge>
-            <Badge variant="outline">{labelAssetEnum(asset.condition)}</Badge>
-          </span>
-        }
-        actions={
-          <PageActionsEnd>
-            {isSelfService ? null : <AssetWorkspaceModeToggle />}
-            {canActOnCustody ? (
-              <Button type="button" onClick={() => setAssignOpen(true)}>
-                {isAssigned ? <ArrowLeftRight /> : <UserRound />}
-                {primaryActionLabel}
-              </Button>
-            ) : null}
-            <OverflowMenu label="Asset actions" items={overflowItems} />
-          </PageActionsEnd>
-        }
-      />
-
-      <p className="text-sm text-muted-foreground">
-        Custodian{" "}
-        {asset.assignedEmployee && !isSelfService ? (
-          <Link
-            href={`/people/employees/${asset.assignedEmployee.id}/assets`}
-            className="font-medium text-foreground underline-offset-2 hover:underline"
-          >
-            {assigneeLabel} (#{asset.assignedEmployee.employeeNumber})
-          </Link>
-        ) : (
-          <span className="font-medium text-foreground">
-            {assigneeLabel
-              ? asset.assignedEmployee
-                ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
-                : assigneeLabel
-              : "Unassigned"}
-          </span>
-        )}
-      </p>
-
+      <RecordShell band={band} rail={rail}>
       {mode === "advanced" && !isSelfService ? (
         <p className="text-xs text-muted-foreground">
           {documentCount} document{documentCount === 1 ? "" : "s"}
@@ -419,40 +543,6 @@ export function AssetDetailView({
         </p>
       ) : null}
 
-      <nav
-        aria-label="Asset sections"
-        className={cn(
-          "flex flex-wrap items-center gap-1 border-b border-border/70 pb-3",
-          workspace && "xl:hidden",
-        )}
-      >
-        {visibleSections.map((item) => {
-          const active = section === item.id;
-          const count =
-            item.id === "resources"
-              ? documentCount + kitCount
-              : item.id === "lifecycle"
-                ? asset.assignments.length
-                : 0;
-          const label = count > 0 ? `${item.label} (${count})` : item.label;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => showSection(item.id)}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-sm font-medium",
-                UI_MOTION.control,
-                active ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </nav>
-
       <div
         className={cn(
           "min-w-0",
@@ -461,15 +551,14 @@ export function AssetDetailView({
       >
       <div
         className={cn(
-          "min-w-0 space-y-8",
+          "min-w-0 space-y-5",
           workspace && "xl:border xl:border-border/70 xl:p-4",
           section !== "profile" && "hidden",
           section !== "profile" && workspace && "xl:block",
         )}
       >
           {openAssignment ? (
-            <section className="space-y-2">
-              <SectionHeading>Custody</SectionHeading>
+            <SectionCard icon={ArrowLeftRight} title="Custody">
               <p className="text-sm text-muted-foreground">
                 Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
                 {daysHeld != null
@@ -479,7 +568,7 @@ export function AssetDetailView({
                   ? ` · due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " (overdue)" : ""}`
                   : ""}
               </p>
-            </section>
+            </SectionCard>
           ) : (
             <p className="text-sm text-muted-foreground">
               Not currently assigned to a person or office.
@@ -509,7 +598,7 @@ export function AssetDetailView({
             />
           ) : null}
 
-          <PropertyGroup title="Identification" stackOnWide={workspace}>
+          <PropertyGroup title="Identification" icon={Barcode} stackOnWide={workspace}>
             <Property
               label="Asset tag"
               value={asset.assetTag}
@@ -535,7 +624,7 @@ export function AssetDetailView({
             <Property label="Category" value={labelAssetEnum(asset.category)} />
           </PropertyGroup>
 
-          <PropertyGroup title="Procurement" stackOnWide={workspace}>
+          <PropertyGroup title="Procurement" icon={Receipt} stackOnWide={workspace}>
             <Property
               label="Purchase date"
               value={
@@ -584,7 +673,7 @@ export function AssetDetailView({
           </PropertyGroup>
 
           {asset.description || (!isSelfService && asset.notes) ? (
-            <PropertyGroup title="Notes" stackOnWide={workspace}>
+            <PropertyGroup title="Notes" icon={StickyNote} stackOnWide={workspace}>
               <Property
                 label="Description"
                 value={asset.description}
@@ -697,6 +786,7 @@ export function AssetDetailView({
         </div>
       ) : null}
       </div>
+      </RecordShell>
 
       {canActOnCustody && options ? (
         <>

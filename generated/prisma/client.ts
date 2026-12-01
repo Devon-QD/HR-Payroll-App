@@ -324,6 +324,14 @@ export type EmploymentContractAllowance = Prisma.EmploymentContractAllowanceMode
  */
 export type StoredFile = Prisma.StoredFileModel
 /**
+ * Model EmployeeProfilePhoto
+ * Current profile photo for an employee (record page v2). One row per
+ * employee; the image itself is a StoredFile (square JPEG/PNG/WebP).
+ * Replacing a photo points this row at a new StoredFile whose
+ * replacesFileId is the old one; removing deletes only this row.
+ */
+export type EmployeeProfilePhoto = Prisma.EmployeeProfilePhotoModel
+/**
  * Model EmployeeFilePack
  * Org-configurable employee-file required-document pack.
  */

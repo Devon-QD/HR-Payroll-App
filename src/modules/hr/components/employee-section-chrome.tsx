@@ -1,15 +1,32 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import {
+  BriefcaseBusiness,
+  ClipboardCheck,
+  FileSignature,
+  FileText,
+  FolderOpen,
+  Laptop,
+  Pencil,
+  UserRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { RecordSectionHead } from "@/src/components/record/record-shell";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { EmployeeEntityNav } from "@/src/modules/hr/components/employee-entity-nav";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
-import { personInitials } from "@/src/lib/person-initials";
+import { EmployeeRecordFrame } from "@/src/modules/hr/components/employee-record-frame";
 import type { EmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
-import type { EmployeeEntityTabId } from "@/src/modules/hr/lib/employee-entity-tabs";
-import { employeeHeaderBadgeLabel } from "@/src/modules/hr/lib/employee-leadership-role";
+import { getEmployeeRecordSummary } from "@/src/modules/hr/data/get-employee-record-summary";
+import { canChangeProfilePhoto } from "@/src/modules/hr/data/profile-photo";
+import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import {
+  employeeEntityTabs,
+  type EmployeeEntityTabId,
+} from "@/src/modules/hr/lib/employee-entity-tabs";
 
 const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   profile: "Overview",
@@ -21,22 +38,38 @@ const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   payroll: "Payroll",
 };
 
+const SECTION_ICON: Record<EmployeeEntityTabId, LucideIcon> = {
+  profile: UserRound,
+  contracts: FileSignature,
+  file: FolderOpen,
+  "job-description": FileText,
+  appraisals: ClipboardCheck,
+  assets: Laptop,
+  payroll: Wallet,
+};
+
 type EmployeeSectionChromeProps = {
   chrome: EmployeeEntityChrome;
   current: EmployeeEntityTabId;
   /**
-   * Section after the slash. Defaults from `current` tab.
+   * Section heading above the body. Defaults from `current` tab.
    * @deprecated Prefer relying on `current`; kept for one-off overrides.
    */
   title?: string;
   section?: string;
   description?: string;
-  /** Status / meta badges on the right of the identity row. */
+  /** @deprecated Status now shows as chips on the record band. */
   status?: ReactNode;
+  /** Page actions: shown as pill buttons on the band. */
   actions?: ReactNode;
-  /** Override the default leadership badge from chrome. */
+  /** @deprecated The position shows in the band subtitle. */
   badge?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  /**
+   * Band and tabs only (no rail, no section heading, no body) for tabs that
+   * draw their own page below, e.g. the payroll setup form.
+   */
+  bandOnly?: boolean;
   size?: "md" | "lg" | "xl";
   /** Feature gate — hide Assets tab when false. Resolved from FeatureControl when omitted. */
   assetsEnabled?: boolean;
@@ -45,9 +78,9 @@ type EmployeeSectionChromeProps = {
 };
 
 /**
- * Shared People identity header + section tabs for employee-linked pages.
- * Matches `/me` density: `[emp#] [Name] / [section]` + tab sub-nav, neutral
- * chrome (no role-tinted bands). AppHeader crumbs own parent navigation.
+ * Record page v2 frame for every HR employee tab: bold band with photo,
+ * status chips, pill actions and tabs; summary rail; section heading.
+ * AppHeader crumbs own parent navigation.
  */
 export async function EmployeeSectionChrome({
   chrome,
@@ -55,84 +88,114 @@ export async function EmployeeSectionChrome({
   title,
   section,
   description,
-  status,
   actions,
-  badge,
   children,
+  bandOnly = false,
   size = "xl",
   assetsEnabled: assetsEnabledProp,
   payrollEnabled: payrollEnabledProp,
 }: EmployeeSectionChromeProps) {
-  const [assetsFeature, payrollFeature] = await Promise.all([
+  const capabilities = await requireAuthenticatedCapabilities();
+  const isOwn = capabilities.employeeId === chrome.id;
+  const canManage = capabilities.can("people.manage");
+  const includeLeave =
+    isOwn ||
+    canManage ||
+    capabilities.can("leave.manage") ||
+    capabilities.can("leave.approve");
+
+  const [assetsFeature, payrollFeature, summary] = await Promise.all([
     assetsEnabledProp === undefined
       ? isFeatureEnabled("assets")
       : Promise.resolve(assetsEnabledProp),
     payrollEnabledProp === undefined
       ? isFeatureEnabled("payroll")
       : Promise.resolve(payrollEnabledProp),
+    getEmployeeRecordSummary(chrome.id, includeLeave),
   ]);
 
+  const isBoard = chrome.workforceCategory === "BOARD";
+  const canChangePhoto = summary
+    ? await canChangeProfilePhoto({
+        capabilities,
+        employeeId: chrome.id,
+        organizationId: summary.organizationId,
+        isBoardMember: isBoard,
+      })
+    : false;
+
+  const { primary, more } = employeeEntityTabs({
+    employeeId: chrome.id,
+    current,
+    workforceCategory: chrome.workforceCategory,
+    isFullEmployee: chrome.isFullEmployee,
+    assetsEnabled: assetsFeature,
+    payrollEnabled: payrollFeature,
+  });
+
   const sectionLabel = section ?? title ?? SECTION_LABEL[current];
-  const metaDescription =
-    description ??
-    (chrome.workforceCategory === "BOARD"
-      ? "Board member"
-      : chrome.positionTitle
-        ? chrome.positionTitle
-        : undefined);
+  // Board members are payroll-only: no new HR actions on their band.
+  const editAction =
+    current === "profile" && canManage && !isBoard ? (
+      <Button
+        nativeButton={false}
+        render={<Link href={`/people/employees/${chrome.id}/edit`} />}
+      >
+        <Pencil aria-hidden />
+        Edit profile
+      </Button>
+    ) : null;
 
-  const facts = [
-    chrome.departmentName
-      ? { label: "Department", value: chrome.departmentName }
-      : null,
-    chrome.hireDate
-      ? {
-          label: chrome.workforceCategory === "BOARD" ? "Appointed" : "Started",
-          value: new Intl.DateTimeFormat("en-TT", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-            timeZone: "UTC",
-          }).format(chrome.hireDate),
-        }
-      : null,
-  ].filter((fact) => fact !== null);
-
-  const leadershipBadge = (
-    <Badge variant="outline">
-      {employeeHeaderBadgeLabel(chrome.leadershipRole, chrome.positionTitle)}
-    </Badge>
+  const body = bandOnly ? null : (
+    <>
+      <div className="space-y-1">
+        <RecordSectionHead icon={SECTION_ICON[current] ?? BriefcaseBusiness} title={sectionLabel} />
+        {description ? (
+          <p className="pl-[3.25rem] text-sm text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+      {children}
+    </>
   );
 
   return (
     <BreadcrumbLabelOverridesProvider
       labels={{ [`/people/employees/${chrome.id}`]: chrome.displayName }}
     >
-    <PageShell size={size}>
-      <PeoplePageHeader
-        code={chrome.employeeNumber}
-        title={chrome.displayName}
-        section={sectionLabel}
-        description={metaDescription}
-        status={status}
-        actions={actions}
-        badge={badge ?? leadershipBadge}
-        avatar={personInitials(chrome.firstName, chrome.lastName)}
-        facts={facts}
-      />
-
-      <EmployeeEntityNav
-        employeeId={chrome.id}
-        current={current}
-        workforceCategory={chrome.workforceCategory}
-        isFullEmployee={chrome.isFullEmployee}
-        assetsEnabled={assetsFeature}
-        payrollEnabled={payrollFeature}
-        sticky
-      />
-
-      {children}
-    </PageShell>
+      <PageShell size={size} className={bandOnly ? "pb-0 sm:pb-0 md:pb-0 lg:pb-0" : undefined}>
+        {summary ? (
+          <EmployeeRecordFrame
+            identity={{
+              id: chrome.id,
+              displayName: chrome.displayName,
+              firstName: chrome.firstName,
+              lastName: chrome.lastName,
+              employeeNumber: chrome.employeeNumber,
+              workforceCategory: chrome.workforceCategory,
+              positionTitle: chrome.positionTitle,
+              departmentName: chrome.departmentName ?? null,
+            }}
+            summary={summary}
+            tabs={primary}
+            moreTabs={more}
+            tabsLabel="Employee sections"
+            canChangePhoto={canChangePhoto}
+            showRail={!bandOnly}
+            actions={
+              editAction || actions ? (
+                <>
+                  {editAction}
+                  {actions}
+                </>
+              ) : undefined
+            }
+          >
+            {body}
+          </EmployeeRecordFrame>
+        ) : (
+          body
+        )}
+      </PageShell>
     </BreadcrumbLabelOverridesProvider>
   );
 }

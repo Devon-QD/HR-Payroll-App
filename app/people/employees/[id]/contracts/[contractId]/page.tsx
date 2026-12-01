@@ -2,11 +2,33 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Badge } from "@/components/ui/badge";
-import { activeStateBadgeVariant } from "@/src/config/ui-colors";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import {
+  Banknote,
+  CalendarClock,
+  CalendarDays,
+  Coins,
+  FileSignature,
+  Gift,
+  Hourglass,
+  PackageCheck,
+  PenLine,
+  ScrollText,
+} from "lucide-react";
+import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
+import {
+  RailGroup,
+  RailLine,
+  RailPerson,
+  RailStat,
+  RecordShell,
+  RecordSummaryRail,
+  SectionCard,
+} from "@/src/components/record/record-shell";
+import { personInitials } from "@/src/lib/person-initials";
+import {
+  canViewProfilePhoto,
+  getProfilePhotoSrc,
+} from "@/src/modules/hr/data/profile-photo";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
@@ -60,16 +82,9 @@ function Detail({
   valueClassName?: string;
 }) {
   return (
-    <div>
-      <p className="text-xs text-muted-foreground">{labelText}</p>
-      <p
-        className={cn(
-          "mt-1 whitespace-pre-wrap text-sm font-medium",
-          valueClassName,
-        )}
-      >
-        {value}
-      </p>
+    <div className="nx-field">
+      <p className="nx-field-label">{labelText}</p>
+      <p className={cn("nx-field-value", valueClassName)}>{value}</p>
     </div>
   );
 }
@@ -168,28 +183,12 @@ export default async function EmploymentContractPage({
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
 
   const employeeDisplayName = `${contract.employee.firstName} ${contract.employee.lastName}`;
+  const employeePhotoSrc = canViewProfilePhoto(access.capabilities, id)
+    ? await getProfilePhotoSrc(id)
+    : null;
   const headerDescription = access.isSelfService
     ? `${employeeDisplayName} · your employment contract`
     : `${employeeDisplayName} · ${contract.employee.employeeNumber}`;
-  const headerStatus = (
-    <div className="flex flex-wrap justify-end gap-2">
-      <Badge variant={activeStateBadgeVariant(contract.isCurrent)}>
-        {contract.isCurrent ? "Current" : label(contract.status)}
-      </Badge>
-      <Badge variant="outline">{label(contract.contractType)}</Badge>
-      {isCollected ? (
-        <Badge variant="secondary">Collected</Badge>
-      ) : (
-        <Badge variant="outline">Not collected</Badge>
-      )}
-      {contract.amendedAfterCollection ? (
-        <Badge variant="destructive">Amended after collection</Badge>
-      ) : null}
-      {probationStatus.label ? (
-        <Badge variant="outline">{probationStatus.label}</Badge>
-      ) : null}
-    </div>
-  );
   const canEditInPlace = canEditEmploymentContractInPlace({
     status: contract.status,
     isCurrent: contract.isCurrent,
@@ -230,6 +229,100 @@ export default async function EmploymentContractPage({
     />
   ) : undefined;
 
+  const showPersonLink = access.showPeopleNav;
+  const employeeHref = access.isSelfService
+    ? "/me"
+    : `/people/employees/${contract.employee.id}`;
+  const probationTone = probationStatus.phase === "ended" ? "neutral" : "warning";
+  const band = (
+    <RecordBand
+      title={contract.jobTitle}
+      eyebrow={contract.contractNumber ?? "Contract"}
+      subtitle={headerDescription}
+      icon={<FileSignature />}
+      chips={
+        <>
+          <RecordBandChip
+            label={contract.isCurrent ? "Current" : label(contract.status)}
+            tone={contract.isCurrent ? "success" : "neutral"}
+          />
+          <RecordBandChip label={label(contract.contractType)} />
+          <RecordBandChip label={isCollected ? "Collected" : "Not collected"} />
+          {contract.amendedAfterCollection ? (
+            <RecordBandChip label="Amended after collection" tone="danger" />
+          ) : null}
+          {probationStatus.label ? (
+            <RecordBandChip label={probationStatus.label} tone={probationTone} />
+          ) : null}
+        </>
+      }
+      actions={headerActions}
+    />
+  );
+
+  const rail = (
+    <RecordSummaryRail>
+      <RailGroup title="Employee">
+        <RailPerson
+          name={employeeDisplayName}
+          subtitle={contract.employee.employeeNumber}
+          initials={personInitials(
+            contract.employee.firstName,
+            contract.employee.lastName,
+          )}
+          photoSrc={employeePhotoSrc}
+          href={showPersonLink || access.isSelfService ? employeeHref : null}
+        />
+      </RailGroup>
+      <RailGroup title="Dates">
+        <RailLine icon={CalendarDays} note="Start">
+          {formatDisplayDate(contract.startDate)}
+        </RailLine>
+        <RailLine
+          icon={CalendarClock}
+          note={
+            showExpiryCountdown && daysRemaining !== null
+              ? formatDaysRemainingBeforeEnd(daysRemaining)
+              : "End"
+          }
+        >
+          {contract.endDate ? formatDisplayDate(contract.endDate) : "No end date"}
+        </RailLine>
+        <RailLine icon={Hourglass} note="Probation end">
+          {contract.probationEndDate
+            ? formatDisplayDate(contract.probationEndDate)
+            : "No probation"}
+        </RailLine>
+      </RailGroup>
+      <RailGroup title="Pay">
+        <RailStat
+          label="Base salary"
+          value={formatMoney(contract.baseSalary, { currency: contract.currency })}
+        />
+        <RailStat
+          label="Monthly gross"
+          value={formatMoney(compensation.monthlyGrossCompensation, {
+            currency: contract.currency,
+          })}
+        />
+        <RailStat
+          label="Annual gross"
+          value={formatMoney(compensation.annualGrossCompensation, {
+            currency: contract.currency,
+          })}
+        />
+      </RailGroup>
+      <RailGroup title="Paperwork">
+        <RailLine icon={PenLine} note="Signed">
+          {contract.signedDate ?? "Not recorded"}
+        </RailLine>
+        <RailLine icon={PackageCheck} note="Collected">
+          {formatCollectedDisplay(contract.collectedAt)}
+        </RailLine>
+      </RailGroup>
+    </RecordSummaryRail>
+  );
+
   return (
     <BreadcrumbLabelOverridesProvider
       labels={{
@@ -239,35 +332,7 @@ export default async function EmploymentContractPage({
       }}
     >
     <PageShell size="xl">
-      {access.showPeopleNav ? (
-        <PeoplePageHeader
-          code={contract.contractNumber ?? contract.employee.employeeNumber}
-          title={contract.jobTitle}
-          section="Contract"
-          description={headerDescription}
-          status={headerStatus}
-          actions={headerActions}
-        />
-      ) : access.isSelfService ? (
-        <MePageHeader
-          code={contract.contractNumber ?? contract.employee.employeeNumber}
-          title={contract.jobTitle}
-          section="Contract"
-          description={headerDescription}
-          status={headerStatus}
-          actions={headerActions}
-        />
-      ) : (
-        <PageHeader
-          code={contract.contractNumber ?? contract.employee.employeeNumber}
-          title={contract.jobTitle}
-          section="Contract"
-          description={headerDescription}
-          status={headerStatus}
-          actions={headerActions}
-        />
-      )}
-
+      <RecordShell band={band} rail={rail}>
       {contract.amendedAfterCollection ? (
         <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
           The employee already collected the previous version of this contract.
@@ -336,12 +401,8 @@ export default async function EmploymentContractPage({
         previousVersions={contract.previousVersions}
       />
 
-      <section>
-        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-          Contract information
-        </h2>
-
-        <div className="grid gap-6 md:grid-cols-2">
+      <SectionCard icon={ScrollText} title="Contract information" headingLevel={2}>
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
           <Detail
             labelText="Contract action"
             value={label(contract.changeType)}
@@ -430,7 +491,7 @@ export default async function EmploymentContractPage({
             value={contract.notes ?? "No notes recorded"}
           />
         </div>
-      </section>
+      </SectionCard>
 
       {contract.leaveYears.length > 0 ? (
         <ContractLeaveYearSummary
@@ -439,12 +500,8 @@ export default async function EmploymentContractPage({
         />
       ) : null}
 
-      <section>
-        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-          Compensation Summary
-        </h2>
-
-        <div className="grid gap-6 md:grid-cols-3">
+      <SectionCard icon={Banknote} title="Compensation summary" headingLevel={2}>
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
           <Detail
             labelText="Monthly gross compensation"
             value={formatMoney(compensation.monthlyGrossCompensation, {
@@ -470,12 +527,9 @@ export default async function EmploymentContractPage({
           Gross = base salary (above) + recurring allowances. Line items are in
           Allowances; gratuity is in Gratuity.
         </p>
-      </section>
+      </SectionCard>
 
-      <section>
-        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-          Allowances
-        </h2>
+      <SectionCard icon={Coins} title="Allowances" headingLevel={2}>
 
         {contract.allowances.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -538,12 +592,9 @@ export default async function EmploymentContractPage({
             </div>
           </>
         )}
-      </section>
+      </SectionCard>
 
-      <section>
-        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-          Gratuity
-        </h2>
+      <SectionCard icon={Gift} title="Gratuity" headingLevel={2}>
 
         <ContractGratuityPanel
           settlement={gratuitySettlement}
@@ -562,7 +613,8 @@ export default async function EmploymentContractPage({
             currency: contract.currency,
           }}
         />
-      </section>
+      </SectionCard>
+      </RecordShell>
     </PageShell>
     </BreadcrumbLabelOverridesProvider>
   );

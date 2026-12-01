@@ -79,7 +79,9 @@ export function AppHeader() {
           search stays centred. */}
       <div className="flex min-w-0 flex-1 basis-0 items-center gap-2">
         {showBreadcrumbs ? <HeaderBreadcrumbs crumbs={crumbs} /> : null}
-        <RecordPager context={listReturn} />
+        <div data-slot="header-record-pager" className="contents">
+          <RecordPager context={listReturn} />
+        </div>
       </div>
 
       {/* Centre: search, 280px at lg; grows to 480px and centres from xl. */}
