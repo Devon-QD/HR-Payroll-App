@@ -1,0 +1,107 @@
+/**
+ * Unified inbox model (client-safe). Items are computed from their sources
+ * on each request — leave steps (legacy rows, mirrored by the workflow
+ * engine in shadow; engine-routed in authoritative mode), pay runs, ACH
+ * batches, contract / probation reminders and announcements. Only the
+ * per-user read / done state is stored (`core.inbox_item_states`).
+ */
+
+export type InboxTab = "todo" | "waiting" | "done";
+
+export const INBOX_TABS: { id: InboxTab; label: string }[] = [
+  { id: "todo", label: "To do" },
+  { id: "waiting", label: "Waiting on others" },
+  { id: "done", label: "Done" },
+];
+
+export type InboxItemType =
+  | "leave"
+  | "payrun"
+  | "ach"
+  | "contract"
+  | "probation"
+  | "announcement";
+
+export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
+  leave: "Leave",
+  payrun: "Pay runs",
+  ach: "Payment batches",
+  contract: "Contracts",
+  probation: "Probation",
+  announcement: "Announcements",
+};
+
+export type InboxUrgency = "high" | "medium" | "low";
+
+export type InboxItem = {
+  /** Stable per source + step, e.g. `leave:<requestId>:2`. */
+  key: string;
+  type: InboxItemType;
+  tab: InboxTab;
+  title: string;
+  subtitle: string;
+  /** When it arrived / was last decided (ISO). */
+  at: string;
+  href: string;
+  urgency: InboxUrgency;
+  /** Short status chip, e.g. "Overdue", "Due in 3 days", "With HR". */
+  badge: { label: string; tone: "warning" | "info" | "success" | "destructive" | "secondary" } | null;
+  unread: boolean;
+  /** Reminders can be ticked off by hand; approvals only by acting. */
+  canMarkDone: boolean;
+  /** Source ids the detail pane needs. */
+  ref: Record<string, string>;
+};
+
+export type InboxCounts = Record<InboxTab, number> & { unread: number };
+
+export function parseInboxTab(value: string | undefined): InboxTab {
+  return value === "waiting" || value === "done" ? value : "todo";
+}
+
+export function parseInboxType(value: string | undefined): InboxItemType | null {
+  return value && Object.hasOwn(INBOX_TYPE_LABEL, value) ? (value as InboxItemType) : null;
+}
+
+const URGENCY_RANK: Record<InboxUrgency, number> = { high: 0, medium: 1, low: 2 };
+
+/** To do: most urgent first, then oldest first. Others: newest first. */
+export function sortInboxItems(items: InboxItem[], tab: InboxTab): InboxItem[] {
+  return [...items].sort((a, b) => {
+    if (tab === "todo") {
+      const rank = URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency];
+      if (rank !== 0) return rank;
+      return a.at.localeCompare(b.at);
+    }
+    return b.at.localeCompare(a.at);
+  });
+}
+
+export function countInbox(items: InboxItem[]): InboxCounts {
+  return {
+    todo: items.filter((i) => i.tab === "todo").length,
+    waiting: items.filter((i) => i.tab === "waiting").length,
+    done: items.filter((i) => i.tab === "done").length,
+    unread: items.filter((i) => i.tab === "todo" && i.unread).length,
+  };
+}
+
+/**
+ * Reminders a user ticked off move to Done; everything else keeps the tab
+ * its source decides. Read state only matters for To do.
+ */
+export function applyInboxState(
+  items: InboxItem[],
+  states: Map<string, { readAt: Date | null; doneAt: Date | null }>,
+): InboxItem[] {
+  return items.map((item) => {
+    const state = states.get(item.key);
+    const done = item.canMarkDone && item.tab === "todo" && state?.doneAt != null;
+    return {
+      ...item,
+      tab: done ? "done" : item.tab,
+      at: done && state?.doneAt ? state.doneAt.toISOString() : item.at,
+      unread: item.tab === "todo" && !done && !state?.readAt,
+    };
+  });
+}

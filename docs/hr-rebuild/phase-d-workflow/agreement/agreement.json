@@ -1,0 +1,747 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-01T20:34:24.951Z",
+    "readOnly": false,
+    "definitionSync": {
+      "total": 4,
+      "created": 3
+    },
+    "historic": {
+      "total": 7,
+      "agree": 7,
+      "explained": 0,
+      "unexplained": 0,
+      "byCode": {},
+      "requestsChecked": 7,
+      "skippedNoRoute": 0,
+      "policyDrift": 0
+    },
+    "matrix": {
+      "total": 44,
+      "agree": 40,
+      "explained": 4,
+      "unexplained": 0,
+      "byCode": {
+        "ENGINE_FALLBACK": 4
+      }
+    },
+    "board": {
+      "subjectsChecked": 8,
+      "findings": []
+    },
+    "balances": {
+      "balancesChecked": 65,
+      "findings": []
+    },
+    "instances": {
+      "total": 6,
+      "shadow": 6,
+      "authoritative": 0,
+      "agreeing": 6,
+      "disagreeing": 0
+    }
+  },
+  "rows": [
+    {
+      "section": "historic",
+      "key": "LR-20261201-0001",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "PENDING_APPROVAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 1,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0002",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "RETURNED",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 1,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0003",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "APPROVED",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0004",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "PENDING_APPROVAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 1,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0005",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "RETURNED",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 1,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0006",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "APPROVED",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "historic",
+      "key": "LR-20261201-0007",
+      "employee": "12",
+      "category": "PERSONAL",
+      "status": "PENDING_APPROVAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 1,
+        "differences": [],
+        "notes": []
+      },
+      "policyAgrees": true
+    },
+    {
+      "section": "matrix",
+      "key": "11/SICK",
+      "employee": "11",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "11/VACATION",
+      "employee": "11",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "11/PERSONAL",
+      "employee": "11",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "11/OTHER",
+      "employee": "11",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "12/SICK",
+      "employee": "12",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "12/VACATION",
+      "employee": "12",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "12/PERSONAL",
+      "employee": "12",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "12/OTHER",
+      "employee": "12",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "13/SICK",
+      "employee": "13",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "13/VACATION",
+      "employee": "13",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "13/PERSONAL",
+      "employee": "13",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "13/OTHER",
+      "employee": "13",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "14/SICK",
+      "employee": "14",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "14/VACATION",
+      "employee": "14",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "14/PERSONAL",
+      "employee": "14",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "14/OTHER",
+      "employee": "14",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "15/SICK",
+      "employee": "15",
+      "category": "SICK",
+      "comparison": {
+        "agrees": false,
+        "explained": true,
+        "comparedSteps": 0,
+        "differences": [
+          {
+            "sequence": 1,
+            "code": "ENGINE_FALLBACK",
+            "detail": "Legacy refused (No available leave authorizer was found above General Manager. Set an acting assignment or reporting line under Organization.); engine routed via HR_FALLBACK."
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "15/VACATION",
+      "employee": "15",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": false,
+        "explained": true,
+        "comparedSteps": 0,
+        "differences": [
+          {
+            "sequence": 1,
+            "code": "ENGINE_FALLBACK",
+            "detail": "Legacy refused (No available leave authorizer was found above General Manager. Set an acting assignment or reporting line under Organization.); engine routed via HR_FALLBACK."
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "15/PERSONAL",
+      "employee": "15",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": false,
+        "explained": true,
+        "comparedSteps": 0,
+        "differences": [
+          {
+            "sequence": 1,
+            "code": "ENGINE_FALLBACK",
+            "detail": "Legacy refused (No available leave authorizer was found above General Manager. Set an acting assignment or reporting line under Organization.); engine routed via HR_FALLBACK."
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "15/OTHER",
+      "employee": "15",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": false,
+        "explained": true,
+        "comparedSteps": 0,
+        "differences": [
+          {
+            "sequence": 1,
+            "code": "ENGINE_FALLBACK",
+            "detail": "Legacy refused (No available leave authorizer was found above General Manager. Set an acting assignment or reporting line under Organization.); engine routed via HR_FALLBACK."
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "16/SICK",
+      "employee": "16",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "16/VACATION",
+      "employee": "16",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "16/PERSONAL",
+      "employee": "16",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "16/OTHER",
+      "employee": "16",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "17/SICK",
+      "employee": "17",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "17/VACATION",
+      "employee": "17",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "17/PERSONAL",
+      "employee": "17",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "17/OTHER",
+      "employee": "17",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "18/SICK",
+      "employee": "18",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "18/VACATION",
+      "employee": "18",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "18/PERSONAL",
+      "employee": "18",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "18/OTHER",
+      "employee": "18",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "19/SICK",
+      "employee": "19",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "19/VACATION",
+      "employee": "19",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "19/PERSONAL",
+      "employee": "19",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "19/OTHER",
+      "employee": "19",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "20/SICK",
+      "employee": "20",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "20/VACATION",
+      "employee": "20",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "20/PERSONAL",
+      "employee": "20",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "20/OTHER",
+      "employee": "20",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "21/SICK",
+      "employee": "21",
+      "category": "SICK",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "21/VACATION",
+      "employee": "21",
+      "category": "VACATION",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "21/PERSONAL",
+      "employee": "21",
+      "category": "PERSONAL",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    },
+    {
+      "section": "matrix",
+      "key": "21/OTHER",
+      "employee": "21",
+      "category": "OTHER",
+      "comparison": {
+        "agrees": true,
+        "explained": true,
+        "comparedSteps": 2,
+        "differences": [],
+        "notes": []
+      }
+    }
+  ]
+}

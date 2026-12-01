@@ -2,7 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
   ClipboardList,
+  Inbox,
   LayoutDashboard,
+  Megaphone,
   Package,
   Settings,
   Users,
@@ -31,6 +33,8 @@ export type NavItem = {
    * and breadcrumb root), e.g. Settings → legacy /administration routes.
    */
   alsoMatchPrefixes?: string[];
+  /** Live count shown beside the item (polled by the sidebar). */
+  badge?: "inbox";
 };
 
 /** Every path prefix owned by a nav item, primary prefix first. */
@@ -77,6 +81,19 @@ export const navigationConfig: NavSection[] = [
         title: "Dashboard",
         href: "/",
         icon: LayoutDashboard,
+        module: "core",
+      },
+      {
+        title: "Inbox",
+        href: "/inbox",
+        icon: Inbox,
+        module: "core",
+        badge: "inbox",
+      },
+      {
+        title: "Announcements",
+        href: "/announcements",
+        icon: Megaphone,
         module: "core",
       },
       {

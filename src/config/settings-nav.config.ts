@@ -179,6 +179,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
+        label: "Leave approval routing",
+        description:
+          "Workflow engine mode, reminders and escalation, delegations and person approver overrides.",
+        href: "/people/leave/workflow/routing",
+        icon: Route,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
         label: "Leave workflow profiles",
         description:
           "Named pipeline sets for employees who need a different chain than org defaults.",

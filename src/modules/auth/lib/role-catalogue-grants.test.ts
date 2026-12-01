@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  announcementPermissionCodes,
   catalogueRoleTemplates,
   payrollApprovalCodes,
   permissions,
@@ -221,8 +222,14 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
 
   it("grants exactly the catalogue template permissions", () => {
     const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/).sort();
+    // Grants added by later migrations (announcements.*) are not in this one.
+    const later = new Set<string>(announcementPermissionCodes);
     const fromCatalog = catalogueRoleTemplates
-      .flatMap((t) => t.permissionCodes.map((code) => `${t.code}|${code}`))
+      .flatMap((t) =>
+        t.permissionCodes
+          .filter((code) => !later.has(code))
+          .map((code) => `${t.code}|${code}`),
+      )
       .sort();
     expect(fromSql).toEqual(fromCatalog);
   });
@@ -247,6 +254,55 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
     );
     expect(statements).not.toContain("DO UPDATE");
     expect(statements.match(/ON CONFLICT/g)?.length).toBe(4);
+  });
+});
+
+describe("migration 20261203090000_communication_inbox_announcements", () => {
+  const sql = readFileSync(
+    path.join(
+      REPO_ROOT,
+      "prisma/migrations/20261203090000_communication_inbox_announcements/migration.sql",
+    ),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("grants announcements.* to exactly the catalogue templates that hold them", () => {
+    const body = sql.match(/-- 2\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)?.[1] ?? "";
+    const fromSql = [...body.matchAll(/\('([^']+)', '([^']+)'\)/g)]
+      .map((m) => `${m[1]}|${m[2]}`)
+      .sort();
+    const codes = new Set<string>(announcementPermissionCodes);
+    const fromCatalog = catalogueRoleTemplates
+      .flatMap((t) =>
+        t.permissionCodes.filter((code) => codes.has(code)).map((code) => `${t.code}|${code}`),
+      )
+      .sort();
+    expect(fromSql).toEqual(fromCatalog);
+    expect(fromCatalog.map((pair) => pair.split("|")[0])).toEqual(
+      expect.arrayContaining(["HR_OFFICER", "ADMINISTRATOR", "SUPER_ADMINISTRATOR"]),
+    );
+  });
+
+  it("legacy role grants stay frozen (only SYSTEM_ADMINISTRATOR, which holds every permission)", () => {
+    for (const template of roleTemplates.filter((t) => t.legacy)) {
+      for (const code of announcementPermissionCodes) {
+        expect(template.permissionCodes).not.toContain(code);
+      }
+    }
+  });
+
+  it("is additive only: new tables and inserts, no update, delete or change to an existing table", () => {
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
+    for (const match of statements.matchAll(/ALTER TABLE "(\w+)"\."(\w+)"/g)) {
+      // Only foreign keys on tables this migration creates.
+      expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
+    }
+    expect(statements).not.toMatch(/ALTER TYPE/);
   });
 });
 

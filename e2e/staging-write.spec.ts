@@ -52,8 +52,10 @@ test("employee submits a one-day personal leave request through the wizard", asy
   await expect(form.getByRole("heading", { name: /review & submit/i })).toBeVisible();
   await expect(form.getByText(/overlap/i)).toHaveCount(0);
 
-  const submit = page.getByRole("button", { name: "Submit request" });
-  if (await submit.isVisible().catch(() => false)) await submit.click({ timeout: 10_000 }).catch(() => {});
+  // Double-submit fix: reaching Review must not have created the request.
+  await page.waitForTimeout(1_000);
+  await expect(page).toHaveURL(/\/leave\/new/);
+  await page.getByRole("button", { name: "Submit request" }).click();
   await page.waitForURL((url) => !url.pathname.endsWith("/leave/new"), { timeout: 30_000 });
   await expect(page.locator("main").getByText(/LR-\d{8}-\d{4}/).first()).toBeVisible();
 

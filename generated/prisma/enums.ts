@@ -278,7 +278,8 @@ export const LeaveRequestStatus = {
   RECEIVED: 'RECEIVED',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
-  WITHDRAWN: 'WITHDRAWN'
+  WITHDRAWN: 'WITHDRAWN',
+  RETURNED: 'RETURNED'
 } as const
 
 export type LeaveRequestStatus = (typeof LeaveRequestStatus)[keyof typeof LeaveRequestStatus]
@@ -1236,3 +1237,94 @@ export const AssetVerificationReconcileAction = {
 } as const
 
 export type AssetVerificationReconcileAction = (typeof AssetVerificationReconcileAction)[keyof typeof AssetVerificationReconcileAction]
+
+
+export const WorkflowStepAction = {
+  APPROVE: 'APPROVE',
+  ACKNOWLEDGE: 'ACKNOWLEDGE'
+} as const
+
+export type WorkflowStepAction = (typeof WorkflowStepAction)[keyof typeof WorkflowStepAction]
+
+
+export const WorkflowAssigneeRule = {
+  REPORTING_LINE: 'REPORTING_LINE',
+  HIGHER_REPORTING_LINE: 'HIGHER_REPORTING_LINE',
+  NAMED_POSITION: 'NAMED_POSITION',
+  CAPABILITY_POOL: 'CAPABILITY_POOL'
+} as const
+
+export type WorkflowAssigneeRule = (typeof WorkflowAssigneeRule)[keyof typeof WorkflowAssigneeRule]
+
+
+export const WorkflowRouteSource = {
+  PERSON_OVERRIDE: 'PERSON_OVERRIDE',
+  POSITION_CHAIN: 'POSITION_CHAIN',
+  DEPARTMENT_HEAD: 'DEPARTMENT_HEAD',
+  HR_FALLBACK: 'HR_FALLBACK',
+  NAMED_POSITION: 'NAMED_POSITION',
+  CAPABILITY_POOL: 'CAPABILITY_POOL'
+} as const
+
+export type WorkflowRouteSource = (typeof WorkflowRouteSource)[keyof typeof WorkflowRouteSource]
+
+
+export const WorkflowInstanceMode = {
+  SHADOW: 'SHADOW',
+  AUTHORITATIVE: 'AUTHORITATIVE'
+} as const
+
+export type WorkflowInstanceMode = (typeof WorkflowInstanceMode)[keyof typeof WorkflowInstanceMode]
+
+
+export const WorkflowInstanceStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  REJECTED: 'REJECTED',
+  RETURNED: 'RETURNED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type WorkflowInstanceStatus = (typeof WorkflowInstanceStatus)[keyof typeof WorkflowInstanceStatus]
+
+
+export const WorkflowTaskStatus = {
+  WAITING: 'WAITING',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  ACKNOWLEDGED: 'ACKNOWLEDGED',
+  REJECTED: 'REJECTED',
+  RETURNED: 'RETURNED',
+  SKIPPED: 'SKIPPED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type WorkflowTaskStatus = (typeof WorkflowTaskStatus)[keyof typeof WorkflowTaskStatus]
+
+
+export const WorkflowDelegationKind = {
+  DELEGATION: 'DELEGATION',
+  ALTERNATE: 'ALTERNATE'
+} as const
+
+export type WorkflowDelegationKind = (typeof WorkflowDelegationKind)[keyof typeof WorkflowDelegationKind]
+
+
+export const AnnouncementStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type AnnouncementStatus = (typeof AnnouncementStatus)[keyof typeof AnnouncementStatus]
+
+
+export const AnnouncementAudienceKind = {
+  ALL: 'ALL',
+  DEPARTMENT: 'DEPARTMENT',
+  LOCATION: 'LOCATION',
+  ROLE: 'ROLE'
+} as const
+
+export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]

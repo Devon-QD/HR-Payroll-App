@@ -364,6 +364,24 @@ export const permissions = [
     name: "Export the audit trail",
     moduleKey: "audit",
   },
+  // --- Communication (Phase F). Added by migration
+  // 20261203090000_communication_inbox_announcements.
+  {
+    code: "announcements.manage",
+    name: "Write announcements and see acknowledgement tracking",
+    moduleKey: "announcements",
+  },
+  {
+    code: "announcements.publish",
+    name: "Publish, schedule and remind on announcements",
+    moduleKey: "announcements",
+  },
+] as const
+
+/** Announcement authoring grants (HR Officer, Administrator, Super Administrator). */
+export const announcementPermissionCodes = [
+  "announcements.manage",
+  "announcements.publish",
 ] as const
 
 export const selfServicePermissionCodes = [
@@ -661,6 +679,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "reports.view",
       "documents.view",
       "assets.view",
+      ...announcementPermissionCodes,
     ],
   },
   {
@@ -804,6 +823,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "identity.permission.view",
       "audit.view",
       "audit.export",
+      ...announcementPermissionCodes,
     ],
   },
   {
@@ -832,6 +852,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "identity.permission.view",
       "audit.view",
       "audit.export",
+      ...announcementPermissionCodes,
     ],
   },
 ]

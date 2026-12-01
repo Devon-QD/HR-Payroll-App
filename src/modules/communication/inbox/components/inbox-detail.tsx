@@ -1,0 +1,322 @@
+import Link from "next/link";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { AnnouncementBody } from "@/src/modules/communication/announcements/components/announcement-body";
+import { AcknowledgeAnnouncementButton } from "@/src/modules/communication/announcements/components/acknowledge-button";
+import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
+import { InboxDoneToggle, InboxMarkRead } from "@/src/modules/communication/inbox/components/inbox-client";
+import { INBOX_TYPE_ICON } from "@/src/modules/communication/inbox/components/inbox-list";
+import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowledge-form";
+import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
+import { getLeaveApproverBalanceContext, getLeaveOverlapHints } from "@/src/modules/hr/data/get-leave-calendar";
+import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
+import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
+import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
+function Fact({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-4 shadow-xs" data-testid={testId}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <div className="mt-1.5 text-sm text-foreground">{children}</div>
+    </div>
+  );
+}
+
+function DetailHeader({
+  item,
+  heading,
+  sub,
+  avatar,
+  actions,
+}: {
+  item: InboxItem;
+  heading: string;
+  sub: React.ReactNode;
+  avatar?: string;
+  actions?: React.ReactNode;
+}) {
+  const Icon = INBOX_TYPE_ICON[item.type];
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        {avatar ? (
+          <Avatar className="size-12 shrink-0" aria-hidden>
+            <AvatarFallback className="bg-tint text-base font-semibold text-primary">{avatar}</AvatarFallback>
+          </Avatar>
+        ) : (
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-tint text-primary" aria-hidden>
+            <Icon className="size-5" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground" data-testid="inbox-detail-title">
+            {heading}
+          </h2>
+          <div className="mt-0.5 text-sm text-muted-foreground">{sub}</div>
+        </div>
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+async function LeaveDetail({ item }: { item: InboxItem }) {
+  const request = await getLeaveRequestDetail(item.ref.leaveRequestId!);
+  if (!request) {
+    return <p className="text-sm text-muted-foreground">This leave request is no longer available to you.</p>;
+  }
+  const capabilities = await getUserCapabilities();
+  const awaiting = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"].includes(request.status);
+  const [timeline, balance, overlaps] = await Promise.all([
+    getLeaveWorkflowTimeline({ leaveRequestId: request.id, canManageLeave: capabilities?.can("leave.manage") ?? false }),
+    request.isOwner && !request.canDecide
+      ? Promise.resolve(null)
+      : getLeaveApproverBalanceContext({
+          leaveBalanceId: request.leaveBalanceId,
+          employeeId: request.employeeId,
+          contractId: request.contractId,
+          leaveTypeCategory: request.leaveTypeCategory,
+          leaveTypeName: request.leaveTypeName,
+          leaveTypeCode: request.leaveTypeCode,
+          startDate: request.startDate,
+          requestedQuantity: request.requestedQuantity,
+        }),
+    awaiting && !request.isOwner
+      ? requireSessionOrganizationId().then((organizationId) =>
+          getLeaveOverlapHints({
+            employeeId: request.employeeId,
+            startDate: request.startDate,
+            endDate: request.endDate,
+            organizationId,
+            excludeRequestId: request.id,
+          }),
+        )
+      : Promise.resolve([]),
+  ]);
+
+  const total = timeline?.steps.length ?? 0;
+  const current = timeline?.steps.find((s) => s.status === "PENDING");
+  const days = Number(request.requestedQuantity);
+  const canAct = request.canDecide || request.canAcknowledge;
+  // The inbox only offers what the viewer may do without an override; an
+  // override (someone else's step) stays on the leave page with its reason.
+  const plainDecide = request.canDecide && !request.decisionRequiresOverride;
+  const plainAck = request.canAcknowledge && !request.acknowledgeRequiresOverride;
+  const plainReturn = request.canReturn && !request.returnRequiresOverride;
+
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        avatar={initials(request.employeeName)}
+        heading={`${request.leaveTypeName} · ${request.employeeName}`}
+        sub={
+          <>
+            {formatDisplayDate(request.startDate)} – {formatDisplayDate(request.endDate)} · {days} day{days === 1 ? "" : "s"}
+            {current && total > 0 ? ` · Step ${current.sequence} of ${total}` : ""}
+            {request.requestNumber ? ` · ${request.requestNumber}` : ""}
+          </>
+        }
+        actions={
+          <Button nativeButton={false} variant="outline" render={<Link href={`/people/leave/${request.id}`} />}>
+            Open request
+            <ArrowUpRight />
+          </Button>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Fact label="Balance" testId="inbox-leave-balance">
+          {balance ? (
+            <span className="font-heading text-lg font-semibold tabular-nums">
+              {balance.availableBalance} → {balance.availableAfterApprove} {balance.unitLabel}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">Not tracked for this leave</span>
+          )}
+        </Fact>
+        <Fact label="Team that week">
+          {overlaps.length === 0
+            ? "Nobody else away"
+            : `${overlaps.length} other ${overlaps.length === 1 ? "person" : "people"} away (${overlaps
+                .slice(0, 2)
+                .map((o) => o.employeeName)
+                .join(", ")}${overlaps.length > 2 ? "…" : ""})`}
+        </Fact>
+        <Fact label="Route">
+          {timeline && timeline.steps.length > 0
+            ? timeline.steps
+                .map((s) => s.assigneeName ?? s.poolLabel ?? s.label)
+                .join(" → ")
+            : "—"}
+        </Fact>
+      </div>
+
+      {request.reason || request.employeeComment ? (
+        <Fact label="Employee’s note">{request.employeeComment ?? request.reason}</Fact>
+      ) : null}
+
+      {canAct && (plainDecide || plainAck) ? (
+        <section
+          className="space-y-4 rounded-xl border border-primary/35 bg-primary/[0.04] p-4"
+          aria-label="Your decision"
+          data-testid="inbox-leave-actions"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            {plainAck && !plainDecide ? "Acknowledge" : "Your decision"}
+          </p>
+          {plainAck ? <LeaveAcknowledgeForm leaveRequestId={request.id} /> : null}
+          {plainDecide ? <LeaveDecisionForm leaveRequestId={request.id} mode={request.decisionMode} /> : null}
+          {plainReturn ? <LeaveReturnAction leaveRequestId={request.id} /> : null}
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5" aria-hidden />
+            Nobody can decide their own leave. Decisions are recorded once, on the leave request.
+          </p>
+        </section>
+      ) : canAct ? (
+        <p className="text-sm text-muted-foreground">
+          This step is assigned to someone else. Deciding it is an override with a written reason —{" "}
+          <Link className="text-primary underline-offset-4 hover:underline" href={`/people/leave/${request.id}`}>
+            open the request
+          </Link>
+          .
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground" data-testid="inbox-leave-status">
+          Status: <Badge variant="secondary">{request.status.replaceAll("_", " ").toLowerCase()}</Badge>
+        </p>
+      )}
+
+      {timeline ? (
+        <LeaveWorkflowTimelineSection
+          timeline={timeline}
+          finalDecision={
+            request.finalDecisionByName
+              ? `Final decision by ${request.finalDecisionByName}${request.finalDecisionComment ? ` — ${request.finalDecisionComment}` : ""}`
+              : null
+          }
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function PayrollDetail({ item }: { item: InboxItem }) {
+  const isBatch = item.type === "ach";
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        heading={item.title}
+        sub={item.subtitle}
+        actions={
+          <Button nativeButton={false} render={<Link href={item.href} />}>
+            {isBatch ? "Open payment batch" : "Open pay run"}
+            <ArrowUpRight />
+          </Button>
+        }
+      />
+      <Fact label="Two-person check">
+        {item.tab === "waiting"
+          ? "You prepared this, so someone else must approve it."
+          : item.tab === "done"
+            ? "Approved by you."
+            : "Review and approve on the payroll page. The preparer cannot approve their own work, and approval asks for a fresh two-step verification."}
+      </Fact>
+      <p className="text-sm text-muted-foreground">
+        Payroll approvals stay on the payroll pages, unchanged. The inbox only shows what is waiting and links to it.
+      </p>
+    </div>
+  );
+}
+
+function ReminderDetail({ item }: { item: InboxItem }) {
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        heading={item.title}
+        sub={item.subtitle}
+        actions={
+          <>
+            <Button nativeButton={false} variant="outline" render={<Link href={item.href} />}>
+              Open contract
+              <ArrowUpRight />
+            </Button>
+            <InboxDoneToggle itemKey={item.key} done={item.tab === "done"} />
+          </>
+        }
+      />
+      <Fact label={item.type === "probation" ? "What to do" : "Decision"}>
+        {item.type === "probation"
+          ? "Confirm the appointment or extend the probation on the contract. Marking this done only clears it from your inbox."
+          : "Renew, amend or close the contract. Contracts never end employment automatically. Marking this done only clears it from your inbox."}
+      </Fact>
+    </div>
+  );
+}
+
+async function AnnouncementDetail({ item }: { item: InboxItem }) {
+  const user = await requireCurrentUser();
+  const list = await listAnnouncementsForReader(user.id, user.organizationId);
+  const a = list.find((x) => x.id === item.ref.announcementId);
+  if (!a) return <p className="text-sm text-muted-foreground">This announcement is no longer available.</p>;
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        heading={a.title}
+        sub={
+          <>
+            {a.authorName ? `From ${a.authorName} · ` : ""}
+            {formatDisplayDateTime(a.publishedAt)}
+            {a.acknowledgeBy ? ` · acknowledge by ${formatDisplayDate(a.acknowledgeBy)}` : ""}
+          </>
+        }
+        actions={
+          <Button nativeButton={false} variant="outline" render={<Link href={`/announcements/${a.id}`} />}>
+            Open
+            <ArrowUpRight />
+          </Button>
+        }
+      />
+      <AnnouncementBody html={a.bodyHtml} className="rounded-xl border border-border bg-card p-5" />
+      <AcknowledgeAnnouncementButton announcementId={a.id} acknowledged={a.acknowledged} />
+    </div>
+  );
+}
+
+export async function InboxDetail({ item }: { item: InboxItem }) {
+  return (
+    <div className="space-y-5" data-testid="inbox-detail" data-item-key={item.key}>
+      <InboxMarkRead itemKey={item.key} unread={item.unread} />
+      {item.type === "leave" ? (
+        <LeaveDetail item={item} />
+      ) : item.type === "payrun" || item.type === "ach" ? (
+        <PayrollDetail item={item} />
+      ) : item.type === "announcement" ? (
+        <AnnouncementDetail item={item} />
+      ) : (
+        <ReminderDetail item={item} />
+      )}
+    </div>
+  );
+}

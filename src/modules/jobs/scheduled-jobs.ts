@@ -25,6 +25,9 @@ import {
 import { purgeArchivedPriorEmploymentYtd } from "@/src/modules/payroll/services/purge-archived-prior-employment-ytd";
 import { notifyGratuityEndingReminders } from "@/src/modules/payroll/services/notify-gratuity-ending";
 import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/gratuity-accruals";
+import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
+import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
+import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
 
 export type ScheduledJobResult = {
   job: string;
@@ -90,6 +93,22 @@ const jobs: ScheduledJob[] = [
   {
     name: "leave-carry-forward",
     run: () => postLeaveCarryForwards(),
+  },
+  {
+    // Off unless an organisation enables it (workflow.engine setting).
+    name: "workflow-reminders-escalation",
+    run: () => runWorkflowReminders(),
+  },
+  {
+    // Scheduled publication, then day-3 / day-1 acknowledgement reminders.
+    name: "announcements-publish-and-remind",
+    run: () => runAnnouncementJobs(),
+  },
+  {
+    // Off unless the organisation enables it (notifications.digest) and the
+    // person opts in.
+    name: "inbox-daily-digest",
+    run: () => sendInboxDigests(),
   },
   {
     name: "lifecycle-task-reminders",

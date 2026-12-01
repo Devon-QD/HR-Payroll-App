@@ -10,6 +10,11 @@ import {
   LEAVE_ON_BEHALF_PERMISSION,
 } from "@/src/modules/hr/lib/leave-request-mode";
 import {
+  engineStepToPipelineAssignee,
+  getWorkflowEngineSettings,
+  resolveLeaveEngineRoute,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
+import {
   leavePipelineAssigneeKindLabel,
   leavePipelineKindLabel,
   resolveLeaveCategoryPipelineKey,
@@ -149,12 +154,28 @@ export async function previewLeaveRequestRoute(input: {
       ? `${employee.firstName} ${employee.lastName}`
       : "You";
 
-  const resolved = await resolveLeaveCategoryPipelineAssignees({
-    employeeId: employee.id,
-    organizationId: employee.organizationId,
-    steps: resolvedPipeline.snapshot.steps,
-    subjectLabel,
-  });
+  // Engine-authoritative organisations preview the engine's route (it is
+  // the one submit will use); otherwise the legacy route, as before.
+  const engineSettings = await getWorkflowEngineSettings(employee.organizationId);
+  const resolved =
+    engineSettings.leaveMode === "AUTHORITATIVE"
+      ? await (async () => {
+          const engine = await resolveLeaveEngineRoute({
+            organizationId: employee.organizationId,
+            employeeId: employee.id,
+            category,
+          });
+          const assignees = engine.route.steps.map(engineStepToPipelineAssignee);
+          return engine.route.ok
+            ? ({ ok: true, assignees } as const)
+            : ({ ok: false, message: engine.route.message, assignees } as const);
+        })()
+      : await resolveLeaveCategoryPipelineAssignees({
+          employeeId: employee.id,
+          organizationId: employee.organizationId,
+          steps: resolvedPipeline.snapshot.steps,
+          subjectLabel,
+        });
 
   const steps: LeaveRequestRoutePreviewStep[] = resolved.assignees.map(
     (assignee) => ({

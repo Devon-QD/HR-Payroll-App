@@ -263,6 +263,9 @@ enum LeaveRequestStatus {
   REJECTED
   CANCELLED
   WITHDRAWN
+  /// Sent back to the employee for correction (workflow engine). Reservation
+  /// released; the employee resubmits as a new linked request.
+  RETURNED
 
   @@schema("hr")
 }
@@ -642,6 +645,11 @@ model Organization {
   leaveEntitlementRules LeaveEntitlementRule[]
   organizationHolidays  OrganizationHoliday[]
   leaveWorkflowProfiles LeaveWorkflowProfile[]
+  workflowDefinitions   WorkflowDefinition[]
+  workflowInstances     WorkflowInstance[]
+  workflowDelegations   WorkflowDelegation[]
+  workflowApproverOverrides WorkflowApproverOverride[]
+  announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
   employeeCorrespondences EmployeeCorrespondence[]
@@ -5062,4 +5070,490 @@ model AssetVerificationLine {
   @@index([reconciledByUserId])
   @@map("asset_verification_lines")
   @@schema("assets")
+}
+
+// ---------------------------------------------------------------------------
+// Workflow (approval) engine — Phase D. Additive tables only. Leave is the
+// first consumer; pay-run and ACH approvals keep their own two-person checks.
+// User ids are plain strings (no FK) so future consumers need no User changes.
+// ---------------------------------------------------------------------------
+
+enum WorkflowStepAction {
+  APPROVE
+  ACKNOWLEDGE
+
+  @@schema("core")
+}
+
+/// How a step finds its assignee.
+enum WorkflowAssigneeRule {
+  /// Person override → position chain → department head → HR.
+  REPORTING_LINE
+  /// The next usable authority above the reporting-line approver.
+  HIGHER_REPORTING_LINE
+  NAMED_POSITION
+  CAPABILITY_POOL
+
+  @@schema("core")
+}
+
+/// Where the resolved assignee actually came from.
+enum WorkflowRouteSource {
+  PERSON_OVERRIDE
+  POSITION_CHAIN
+  DEPARTMENT_HEAD
+  HR_FALLBACK
+  NAMED_POSITION
+  CAPABILITY_POOL
+
+  @@schema("core")
+}
+
+enum WorkflowInstanceMode {
+  /// Computed beside the legacy routing; never actionable.
+  SHADOW
+  /// The engine chose the route the subject actually follows.
+  AUTHORITATIVE
+
+  @@schema("core")
+}
+
+enum WorkflowInstanceStatus {
+  ACTIVE
+  COMPLETED
+  REJECTED
+  RETURNED
+  CANCELLED
+
+  @@schema("core")
+}
+
+enum WorkflowTaskStatus {
+  /// Later step, not yet active.
+  WAITING
+  PENDING
+  APPROVED
+  ACKNOWLEDGED
+  REJECTED
+  RETURNED
+  SKIPPED
+  CANCELLED
+
+  @@schema("core")
+}
+
+enum WorkflowDelegationKind {
+  /// Dated hand-over: the delegate acts instead of the delegator.
+  DELEGATION
+  /// Standing alternate: used only when the primary is unavailable.
+  ALTERNATE
+
+  @@schema("core")
+}
+
+/// Immutable, content-addressed definition (one per source × category ×
+/// content). A changed leave profile produces a new row; old rows stay.
+model WorkflowDefinition {
+  id              String             @id @default(cuid())
+  organizationId  String
+  /// e.g. "leave"
+  workflowKey     String
+  name            String
+  /// e.g. "LEAVE_WORKFLOW_PROFILE" | "LEAVE_ORG_SETTING"
+  sourceType      String
+  /// Profile id, or "org" for the organisation default.
+  sourceKey       String
+  /// Leave category (SICK / VACATION / PERSONAL / OTHER) or "*".
+  category        String
+  /// Terminal semantics of the whole flow (APPROVE → approved/rejected,
+  /// ACKNOWLEDGE → received).
+  kind            WorkflowStepAction
+  contentHash     String
+  createdByUserId String?
+  createdAt       DateTime           @default(now())
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  steps        WorkflowDefinitionStep[]
+  instances    WorkflowInstance[]
+
+  @@unique([organizationId, workflowKey, sourceType, sourceKey, category, contentHash])
+  @@index([organizationId, workflowKey])
+  @@map("workflow_definitions")
+  @@schema("core")
+}
+
+model WorkflowDefinitionStep {
+  id                 String               @id @default(cuid())
+  definitionId       String
+  sequence           Int
+  action             WorkflowStepAction
+  assigneeRule       WorkflowAssigneeRule
+  positionId         String?
+  capabilityCode     String?
+  label              String?
+  /// Per-step overrides of the reminder / escalation timers (hours).
+  reminderAfterHours Int?
+  escalateAfterHours Int?
+
+  definition WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+
+  @@unique([definitionId, sequence])
+  @@map("workflow_definition_steps")
+  @@schema("core")
+}
+
+model WorkflowInstance {
+  id                String                 @id @default(cuid())
+  organizationId    String
+  definitionId      String
+  workflowKey       String
+  /// e.g. "LeaveRequest"
+  subjectType       String
+  subjectId         String
+  subjectEmployeeId String?
+  mode              WorkflowInstanceMode
+  status            WorkflowInstanceStatus @default(ACTIVE)
+  /// Route as resolved at start (for audit and the shadow comparison).
+  routeSnapshot     Json
+  /// Shadow only: did the engine route match the legacy route at start?
+  agreesWithLegacy  Boolean?
+  comparison        Json?
+  /// Earlier subject this one corrects (return for correction → resubmit).
+  resubmissionOfSubjectId String?
+  startedByUserId   String?
+  startedAt         DateTime               @default(now())
+  completedAt       DateTime?
+  updatedAt         DateTime               @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  tasks        WorkflowTask[]
+  events       WorkflowEvent[]
+
+  @@unique([subjectType, subjectId, mode])
+  @@index([organizationId, workflowKey, status])
+  @@index([subjectEmployeeId])
+  @@index([resubmissionOfSubjectId])
+  @@map("workflow_instances")
+  @@schema("core")
+}
+
+model WorkflowTask {
+  id                     String               @id @default(cuid())
+  instanceId             String
+  sequence               Int
+  action                 WorkflowStepAction
+  assigneeRule           WorkflowAssigneeRule
+  routeSource            WorkflowRouteSource?
+  label                  String?
+  /// Null for a capability pool (e.g. HR via leave.manage).
+  assigneeUserId         String?
+  assigneeEmployeeId     String?
+  assigneePositionId     String?
+  capabilityCode         String?
+  /// Who the route chose before a delegation / alternate / escalation applied.
+  originalAssigneeUserId String?
+  delegationId           String?
+  status                 WorkflowTaskStatus   @default(WAITING)
+  activatedAt            DateTime?
+  dueAt                  DateTime?
+  remindedAt             DateTime?
+  reminderCount          Int                  @default(0)
+  escalatedAt            DateTime?
+  decidedAt              DateTime?
+  decidedByUserId        String?
+  decisionComment        String?
+  isOverride             Boolean              @default(false)
+  overrideReason         String?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  instance WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  events   WorkflowEvent[]
+
+  @@unique([instanceId, sequence])
+  @@index([assigneeUserId, status])
+  @@index([status, dueAt])
+  @@map("workflow_tasks")
+  @@schema("core")
+}
+
+/// Append-only history and comments. Visible only to the subject, the
+/// route's participants and holders of the workflow's manage capability.
+model WorkflowEvent {
+  id          String   @id @default(cuid())
+  instanceId  String
+  taskId      String?
+  /// STARTED, ASSIGNED, DELEGATED, APPROVED, REJECTED, ACKNOWLEDGED, RETURNED,
+  /// RESUBMITTED, COMMENTED, OVERRIDDEN, REMINDED, ESCALATED, CANCELLED,
+  /// COMPLETED, SHADOW_COMPARED
+  eventType   String
+  actorUserId String?
+  comment     String?
+  data        Json?
+  createdAt   DateTime @default(now())
+
+  instance WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  task     WorkflowTask?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([instanceId, createdAt])
+  @@index([taskId])
+  @@map("workflow_events")
+  @@schema("core")
+}
+
+/// Dated delegation or standing alternate approver.
+model WorkflowDelegation {
+  id              String                 @id @default(cuid())
+  organizationId  String
+  kind            WorkflowDelegationKind
+  fromUserId      String
+  toUserId        String
+  /// Null = every workflow.
+  workflowKey     String?
+  startsOn        DateTime
+  /// Null = open-ended (alternates).
+  endsOn          DateTime?
+  reason          String?
+  createdByUserId String
+  createdAt       DateTime               @default(now())
+  revokedAt       DateTime?
+  revokedByUserId String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, fromUserId, kind])
+  @@index([toUserId])
+  @@map("workflow_delegations")
+  @@schema("core")
+}
+
+/// Person-level approver override for one employee ("reporting lines are
+/// position-based, but not limited to"). First in the routing order.
+model WorkflowApproverOverride {
+  id                String    @id @default(cuid())
+  organizationId    String
+  subjectEmployeeId String
+  approverUserId    String
+  /// Null = every workflow.
+  workflowKey       String?
+  effectiveFrom     DateTime
+  effectiveTo       DateTime?
+  reason            String
+  createdByUserId   String
+  createdAt         DateTime  @default(now())
+  revokedAt         DateTime?
+  revokedByUserId   String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, subjectEmployeeId])
+  @@index([approverUserId])
+  @@map("workflow_approver_overrides")
+  @@schema("core")
+}
+
+// ── Communication (Phase F steps 1–2): unified inbox and announcements ──
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+
+  @@schema("core")
+}
+
+enum AnnouncementAudienceKind {
+  ALL
+  DEPARTMENT
+  LOCATION
+  ROLE
+
+  @@schema("core")
+}
+
+/// Organisation-wide announcement. Board members are never in the audience.
+/// The body lives on versions; editing after publishing creates a new one.
+model Announcement {
+  id                      String                   @id @default(cuid())
+  organizationId          String
+  title                   String
+  status                  AnnouncementStatus       @default(DRAFT)
+  audienceKind            AnnouncementAudienceKind @default(ALL)
+  /// Department, location or role ids (empty for ALL).
+  audienceIds             String[]                 @default([])
+  requiresAcknowledgement Boolean                  @default(false)
+  acknowledgeBy           DateTime?                @db.Date
+  pinned                  Boolean                  @default(false)
+  /// Future publish time (status SCHEDULED until the job publishes it).
+  publishAt               DateTime?
+  publishedAt             DateTime?
+  archivedAt              DateTime?
+  /// Newest version (may be an unpublished draft).
+  currentVersion          Int                      @default(1)
+  /// Version employees see. Null until first published.
+  publishedVersion        Int?
+  /// Acknowledgements of this version or later count (raised by a material change).
+  ackBaselineVersion      Int?
+  createdByUserId         String?
+  updatedByUserId         String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @default(now()) @updatedAt
+
+  organization     Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions         AnnouncementVersion[]
+  attachments      AnnouncementAttachment[]
+  recipients       AnnouncementRecipient[]
+  acknowledgements AnnouncementAcknowledgement[]
+  reminders        AnnouncementReminder[]
+
+  @@index([organizationId, status])
+  @@index([status, publishAt])
+  @@map("announcements")
+  @@schema("core")
+}
+
+model AnnouncementVersion {
+  id                      String                   @id @default(cuid())
+  announcementId          String
+  version                 Int
+  title                   String
+  /// Restricted Markdown (bold, italic, H2, lists, links); rendered escaped.
+  body                    String
+  /// Publishing this version asks everyone to acknowledge again.
+  materialChange          Boolean                  @default(false)
+  /// Settings this version publishes with (copied to the announcement on publish).
+  audienceKind            AnnouncementAudienceKind @default(ALL)
+  audienceIds             String[]                 @default([])
+  requiresAcknowledgement Boolean                  @default(false)
+  acknowledgeBy           DateTime?                @db.Date
+  pinned                  Boolean                  @default(false)
+  createdByUserId         String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @default(now()) @updatedAt
+  publishedAt             DateTime?
+  publishedByUserId       String?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, version])
+  @@map("announcement_versions")
+  @@schema("core")
+}
+
+model AnnouncementAttachment {
+  id               String    @id @default(cuid())
+  announcementId   String
+  fileName         String
+  mimeType         String
+  fileSize         Int
+  storageKey       String
+  uploadedByUserId String?
+  createdAt        DateTime  @default(now())
+  /// Soft removal; the row and file are kept.
+  removedAt        DateTime?
+  removedByUserId  String?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@index([announcementId])
+  @@map("announcement_attachments")
+  @@schema("core")
+}
+
+/// Audience snapshot taken at publish (and topped up on later versions).
+model AnnouncementRecipient {
+  id             String    @id @default(cuid())
+  announcementId String
+  userId         String
+  employeeId     String?
+  addedAt        DateTime  @default(now())
+  firstOpenedAt  DateTime?
+  lastOpenedAt   DateTime?
+  /// No longer in the audience after a later version (row kept).
+  removedAt      DateTime?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+  @@map("announcement_recipients")
+  @@schema("core")
+}
+
+model AnnouncementAcknowledgement {
+  id             String   @id @default(cuid())
+  announcementId String
+  version        Int
+  userId         String
+  acknowledgedAt DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, version, userId])
+  @@index([userId])
+  @@map("announcement_acknowledgements")
+  @@schema("core")
+}
+
+/// DAY_3 / DAY_1 (automatic, once per version) or MANUAL ("Send reminder").
+model AnnouncementReminder {
+  id             String   @id @default(cuid())
+  announcementId String
+  version        Int
+  kind           String
+  recipientCount Int      @default(0)
+  sentByUserId   String?
+  sentAt         DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@index([announcementId, version, kind])
+  @@map("announcement_reminders")
+  @@schema("core")
+}
+
+/// Where an employee works (announcement "location" audience). Optional.
+model EmployeeWorkLocation {
+  employeeId       String   @id
+  organizationId   String
+  locationId       String
+  assignedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  @@index([organizationId, locationId])
+  @@map("employee_work_locations")
+  @@schema("core")
+}
+
+/// Per-user read / done state for unified-inbox items (items themselves are
+/// computed from their sources: workflow and leave steps, pay runs, ACH
+/// batches, reminders, announcements).
+model InboxItemState {
+  id          String    @id @default(cuid())
+  userId      String
+  itemKey     String
+  firstSeenAt DateTime  @default(now())
+  readAt      DateTime?
+  doneAt      DateTime?
+
+  @@unique([userId, itemKey])
+  @@map("inbox_item_states")
+  @@schema("core")
+}
+
+/// Per-user notification channels per type, and the daily digest opt-in.
+model UserNotificationPreference {
+  userId           String    @id
+  /// { [typeKey]: { inApp: boolean, email: boolean } }; missing = default.
+  preferences      Json      @default("{}")
+  digestEnabled    Boolean   @default(false)
+  digestLastSentAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+
+  @@map("user_notification_preferences")
+  @@schema("core")
 }

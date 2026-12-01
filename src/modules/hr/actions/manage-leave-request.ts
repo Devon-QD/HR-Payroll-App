@@ -33,6 +33,8 @@ import {
   readPersistedVacationSliceQuantity,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
+import { syncLeaveWorkflow } from "@/src/modules/workflow/services/leave-workflow-engine";
+
 export type LeaveLifecycleFormState = {
   status: "idle" | "error" | "success";
   message: string;
@@ -383,6 +385,12 @@ export async function withdrawLeaveRequest(
       });
     });
 
+    await syncLeaveWorkflow(request.id, {
+      eventType: "WITHDRAWN",
+      actorUserId: user.id,
+      comment,
+    });
+
     try {
       await notifyApprovers({
         requestId: request.id,
@@ -616,6 +624,12 @@ export async function cancelLeaveRequest(
       });
     });
 
+    await syncLeaveWorkflow(request.id, {
+      eventType: "CANCELLED",
+      actorUserId: user.id,
+      comment,
+    });
+
     try {
       await notifyApprovers({
         requestId: request.id,
@@ -679,6 +693,7 @@ function leaveDeleteBalanceRestore(
     case LeaveRequestStatus.REJECTED:
     case LeaveRequestStatus.CANCELLED:
     case LeaveRequestStatus.WITHDRAWN:
+    case LeaveRequestStatus.RETURNED:
       return "none";
     default:
       return "none";

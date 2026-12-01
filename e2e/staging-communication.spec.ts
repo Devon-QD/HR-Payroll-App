@@ -1,0 +1,302 @@
+import { expect, test, type Browser, type Page } from "playwright/test";
+
+/**
+ * Communication write paths against STAGING ONLY (anonymised, disposable
+ * data; the next refresh-staging.sh wipes it). Staging has no SMTP, so no
+ * email leaves it. run-e2e.sh passes the admin, an employee, the employee's
+ * reporting-line approver and an HR user.
+ *
+ *   1. Unified inbox: employee submits leave → approver approves it from the
+ *      inbox detail pane → it leaves "To do" → HR confirms from the inbox.
+ *   2. Announcements: admin publishes (acknowledgement required) → employee
+ *      sees the banner and dashboard panel and acknowledges → progress
+ *      updates → material change (version 2) asks again → reminder → CSV.
+ *
+ * Saves desktop and phone screenshots of the inbox and announcements.
+ */
+const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const APPROVER = process.env.E2E_APPROVER_EMAIL ?? "";
+const HR = process.env.E2E_HR_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const ALLOW_LOCAL = process.env.E2E_ALLOW_LOCAL === "1";
+/** Pages can take ~20 s to re-render after an action (pre-existing lag). */
+const SETTLE_MS = 45_000;
+const PHONE = { width: 390, height: 844 };
+
+test.skip(
+  (!/:3443\b/.test(BASE) && !ALLOW_LOCAL) || !ADMIN || !EMPLOYEE || !APPROVER || !PASSWORD,
+  "communication write tests run against staging (:3443) with admin, employee and approver logins",
+);
+test.use({ ignoreHTTPSErrors: true });
+test.describe.configure({ mode: "serial", timeout: 180_000 });
+
+async function signedIn(browser: Browser, email: string, viewport?: { width: number; height: number }): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: BASE, ...(viewport ? { viewport } : {}) });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+  return page;
+}
+
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return;
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+}
+
+/** A weekday from 1 Sep 2027 that changes every 10 s (never clashes with the other write specs). */
+function uniqueWeekday(): string {
+  let n = Math.floor(Date.now() / 10_000) % 300;
+  const d = new Date(Date.UTC(2027, 8, 1));
+  while (true) {
+    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return d.toISOString().slice(0, 10);
+}
+
+async function submitLeave(page: Page, day: string): Promise<string> {
+  await page.goto("/me/leave/new");
+  const form = page.locator("form").first();
+  await form.getByRole("button", { name: /Personal Leave/ }).click();
+  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByLabel("Start date").fill(day);
+  await form.getByLabel("End date").fill(day);
+  for (let i = 0; i < 6; i += 1) {
+    if (await form.getByRole("heading", { name: /review & submit/i }).isVisible().catch(() => false)) break;
+    await form.getByRole("button", { name: "Continue" }).click();
+  }
+  await page.getByRole("button", { name: "Submit request" }).click();
+  await page.waitForURL(/\/people\/leave\/[^/]+$/, { timeout: 30_000 });
+  return new URL(page.url()).pathname.split("/").pop()!;
+}
+
+// ── 1. Unified inbox ────────────────────────────────────────────────────
+
+let leaveId = "";
+
+test("inbox: employee submits leave; it appears in the approver's inbox with an unread badge", async ({ browser }) => {
+  const employee = await signedIn(browser, EMPLOYEE);
+  leaveId = await submitLeave(employee, uniqueWeekday());
+  // The employee sees it under "Waiting on others".
+  await employee.goto("/inbox?tab=waiting");
+  await expect(employee.locator(`[data-item-key="leave-own:${leaveId}"]`)).toBeVisible();
+  await employee.context().close();
+
+  const approver = await signedIn(browser, APPROVER);
+  await approver.goto("/inbox");
+  await expect(approver.getByRole("heading", { name: "Inbox", exact: true })).toBeVisible();
+  const row = approver.locator(`[data-item-key^="leave:${leaveId}:"]`);
+  await expect(row).toBeVisible();
+  await expect(approver.getByTestId("inbox-unread-badge")).toBeVisible({ timeout: 15_000 });
+  await approver.context().close();
+});
+
+test("inbox: approver approves from the detail pane; never their own; it leaves To do", async ({ browser }) => {
+  const page = await signedIn(browser, APPROVER);
+  await page.goto("/inbox");
+  await page.locator(`[data-item-key^="leave:${leaveId}:"]`).click();
+  const detail = page.getByTestId("inbox-detail");
+  await expect(detail).toBeVisible();
+  await expect(detail.getByTestId("inbox-leave-actions")).toBeVisible();
+  await expect(detail.getByRole("button", { name: "Return for correction" })).toBeVisible();
+  await shot(page, "inbox-leave-detail-desktop");
+
+  await detail.getByLabel("Decision comment").fill("E2E: approved from the inbox.");
+  await detail.getByRole("button", { name: "Approve", exact: true }).click();
+  // Decided once, on the leave request: the inbox no longer offers it.
+  await expect(detail.getByTestId("inbox-leave-actions")).toHaveCount(0, { timeout: SETTLE_MS });
+  await page.goto("/inbox");
+  await expect(page.locator(`[data-item-key^="leave:${leaveId}:"]`)).toHaveCount(0);
+  // It moves to "Waiting on others" (HR step) or "Done".
+  await page.goto("/inbox?tab=waiting");
+  const waiting = await page.locator(`[data-item-key="leave-decided:${leaveId}"]`).count();
+  if (waiting === 0) {
+    await page.goto("/inbox?tab=done");
+    await expect(page.locator(`[data-item-key="leave-decided:${leaveId}"]`)).toBeVisible();
+  }
+  await page.context().close();
+});
+
+test("inbox: HR confirms from the inbox; the request is approved", async ({ browser }) => {
+  test.skip(!HR, "Set E2E_HR_EMAIL (a user holding leave.manage)");
+  const page = await signedIn(browser, HR);
+  await page.goto("/inbox");
+  const row = page.locator(`[data-item-key^="leave:${leaveId}:"]`);
+  if ((await row.count()) === 0) {
+    // HR rights shortcut: the approver's decision already finalised it.
+    await page.goto(`/people/leave/${leaveId}`);
+    await expect(page.locator("main")).toContainText(/Approved/);
+    await page.context().close();
+    return;
+  }
+  await shot(page, "inbox-hr-desktop");
+  await row.click();
+  const detail = page.getByTestId("inbox-detail");
+  await detail.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
+  await expect(detail.getByTestId("inbox-leave-actions")).toHaveCount(0, { timeout: SETTLE_MS });
+  await page.goto(`/people/leave/${leaveId}`);
+  await expect(page.locator("main")).toContainText(/Approved/, { timeout: SETTLE_MS });
+  await page.context().close();
+});
+
+test("inbox: phone layout is list, then detail with a way back", async ({ browser }) => {
+  const page = await signedIn(browser, EMPLOYEE, PHONE);
+  await page.goto("/inbox?tab=done");
+  await expect(page.getByTestId("inbox-split")).toBeVisible();
+  await shot(page, "inbox-list-phone");
+  const first = page.getByTestId("inbox-list").locator("a").first();
+  if ((await first.count()) > 0) {
+    await first.click();
+    await expect(page.getByTestId("inbox-detail")).toBeVisible();
+    await expect(page.getByTestId("inbox-list")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Back to inbox" })).toBeVisible();
+    await shot(page, "inbox-detail-phone");
+  }
+  await page.context().close();
+});
+
+// ── 2. Announcements ────────────────────────────────────────────────────
+
+const TITLE = `E2E policy update ${Date.now().toString(36)}`;
+let announcementPath = "";
+let audience = 0;
+
+function inDays(days: number) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+async function progress(page: Page): Promise<[number, number]> {
+  const text = (await page.getByTestId("ack-progress").innerText()).replace(/\s+/g, " ");
+  const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
+  if (!m) throw new Error(`unexpected progress text: ${text}`);
+  return [Number(m[1]), Number(m[2])];
+}
+
+test("announcements: admin publishes to all staff with acknowledgement required", async ({ browser }) => {
+  const page = await signedIn(browser, ADMIN);
+  await page.goto("/announcements/new");
+  const editor = page.getByTestId("announcement-editor");
+  await editor.getByLabel("Title").fill(TITLE);
+  await editor
+    .locator("#announcement-body")
+    .fill("## What’s changing\nFrom **1 February**, carry-over is capped at 10 days.\n\n- Read the policy\n- Acknowledge below\n\n<script>alert(1)</script>");
+  await editor.getByLabel(/Ask people to confirm/).check();
+  await editor.getByLabel(/Acknowledge by/).fill(inDays(10));
+  await expect(editor.getByTestId("audience-count")).toContainText(/\d+ (people|person)\. Board members are\s+excluded/);
+  await shot(page, "announcement-editor-desktop");
+
+  await editor.getByTestId("publish-announcement").click();
+  const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await expect(dialog).toContainText(/Board members are always excluded/);
+  await dialog.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.waitForURL(/\/announcements\/[^/?]+$/, { timeout: SETTLE_MS });
+  announcementPath = new URL(page.url()).pathname;
+  await expect(page.getByTestId("ack-tracking")).toBeVisible({ timeout: SETTLE_MS });
+  [, audience] = await progress(page);
+  expect(audience).toBeGreaterThan(0);
+  expect((await progress(page))[0]).toBe(0);
+  await shot(page, "announcement-tracking-desktop");
+  await page.context().close();
+});
+
+test("announcements: employee sees banner and dashboard panel, reads (escaped) and acknowledges", async ({ browser }) => {
+  const page = await signedIn(browser, EMPLOYEE);
+  await page.goto("/");
+  await expect(page.getByTestId("announcement-banner")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("dashboard-announcements")).toContainText(TITLE);
+  await shot(page, "announcement-dashboard-employee-desktop");
+
+  await page.goto(announcementPath);
+  const reader = page.getByTestId("announcement-reader");
+  await expect(reader).toContainText(TITLE);
+  // Rich text renders; the script tag is shown as text, never run.
+  await expect(reader.getByTestId("announcement-body").locator("h2")).toContainText("What’s changing");
+  await expect(reader.getByTestId("announcement-body").locator("script")).toHaveCount(0);
+  await expect(reader.getByTestId("announcement-body")).toContainText("<script>alert(1)</script>");
+  await reader.getByRole("button", { name: "I have read and understood" }).click();
+  await expect(reader.getByTestId("announcement-acknowledged")).toBeVisible({ timeout: SETTLE_MS });
+  await page.context().close();
+
+  const phone = await signedIn(browser, EMPLOYEE, PHONE);
+  await phone.goto(announcementPath);
+  await expect(phone.getByTestId("announcement-reader")).toBeVisible();
+  await shot(phone, "announcement-employee-phone");
+  await phone.context().close();
+});
+
+test("announcements: progress updates; material change asks again; reminder; CSV", async ({ browser }) => {
+  const page = await signedIn(browser, ADMIN);
+  await page.goto(announcementPath);
+  await expect.poll(async () => (await progress(page))[0], { timeout: SETTLE_MS }).toBe(1);
+
+  // CSV export (same session cookies).
+  const csv = await page.request.get(`${announcementPath}/export`);
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["content-type"]).toContain("text/csv");
+  const body = await csv.text();
+  expect(body).toContain("Name,Department,Opened,Acknowledged");
+  expect(body.trim().split(/\r?\n/)).toHaveLength(audience + 1);
+
+  // Edit after publishing → version 2 draft; publish as a material change.
+  const editor = page.getByTestId("announcement-editor");
+  await editor.locator("#announcement-body").fill("## What’s changing\nCarry-over is now capped at **8** days.");
+  await editor.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator("main")).toContainText(/draft version 2/, { timeout: SETTLE_MS });
+  await page.getByTestId("material-change").check();
+  await editor.getByTestId("publish-announcement").click();
+  const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await expect(dialog).toContainText(/acknowledge again/);
+  await dialog.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByTestId("announcement-versions")).toContainText(/Material change/, { timeout: SETTLE_MS });
+  await expect.poll(async () => (await progress(page))[0], { timeout: SETTLE_MS }).toBe(0);
+  await expect(page.getByTestId("ack-pending-list")).toContainText(/acknowledged version 1/);
+
+  // Reminder to everyone still pending.
+  await page.getByTestId("send-reminder").click();
+  const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await confirm.getByRole("button", { name: "Send reminder", exact: true }).click();
+  await expect(page.getByText(/Reminder sent to \d+/)).toBeVisible({ timeout: SETTLE_MS });
+  await shot(page, "announcement-tracking-v2-desktop");
+  await page.context().close();
+
+  const phone = await signedIn(browser, ADMIN, PHONE);
+  await phone.goto(announcementPath);
+  await expect(phone.getByTestId("ack-tracking")).toBeVisible();
+  await shot(phone, "announcement-editor-phone");
+  await phone.goto("/announcements");
+  await shot(phone, "announcements-list-phone");
+  await phone.context().close();
+});
+
+test("announcements: employee is asked again after the material change, and the inbox lists it", async ({ browser }) => {
+  const page = await signedIn(browser, EMPLOYEE);
+  await page.goto("/inbox");
+  const row = page.locator(`[data-item-key="announcement:${announcementPath.split("/").pop()}"]`);
+  await expect(row).toBeVisible();
+  await expect(row).toContainText(/acknowledge again/i);
+  await row.click();
+  await expect(page.getByTestId("inbox-detail")).toContainText("Carry-over is now capped at 8 days.");
+  await shot(page, "inbox-announcement-desktop");
+  await page.getByTestId("inbox-detail").getByRole("button", { name: "I have read and understood" }).click();
+  await expect(page.getByTestId("inbox-detail").getByTestId("announcement-acknowledged")).toBeVisible({ timeout: SETTLE_MS });
+
+  await page.goto("/announcements?view=feed");
+  await shot(page, "announcements-feed-employee-desktop");
+  await page.context().close();
+
+  const admin = await signedIn(browser, ADMIN);
+  await admin.goto("/announcements");
+  await expect(admin.getByRole("heading", { name: "Announcements" })).toBeVisible();
+  await shot(admin, "announcements-list-desktop");
+  await admin.goto(announcementPath);
+  await expect.poll(async () => (await progress(admin))[0], { timeout: SETTLE_MS }).toBe(1);
+  await admin.context().close();
+});

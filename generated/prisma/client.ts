@@ -605,3 +605,89 @@ export type AssetVerificationCampaign = Prisma.AssetVerificationCampaignModel
  * One expected (or unexpected) asset in a campaign — observation then optional reconcile.
  */
 export type AssetVerificationLine = Prisma.AssetVerificationLineModel
+/**
+ * Model WorkflowDefinition
+ * Immutable, content-addressed definition (one per source × category ×
+ * content). A changed leave profile produces a new row; old rows stay.
+ */
+export type WorkflowDefinition = Prisma.WorkflowDefinitionModel
+/**
+ * Model WorkflowDefinitionStep
+ * 
+ */
+export type WorkflowDefinitionStep = Prisma.WorkflowDefinitionStepModel
+/**
+ * Model WorkflowInstance
+ * 
+ */
+export type WorkflowInstance = Prisma.WorkflowInstanceModel
+/**
+ * Model WorkflowTask
+ * 
+ */
+export type WorkflowTask = Prisma.WorkflowTaskModel
+/**
+ * Model WorkflowEvent
+ * Append-only history and comments. Visible only to the subject, the
+ * route's participants and holders of the workflow's manage capability.
+ */
+export type WorkflowEvent = Prisma.WorkflowEventModel
+/**
+ * Model WorkflowDelegation
+ * Dated delegation or standing alternate approver.
+ */
+export type WorkflowDelegation = Prisma.WorkflowDelegationModel
+/**
+ * Model WorkflowApproverOverride
+ * Person-level approver override for one employee ("reporting lines are
+ * position-based, but not limited to"). First in the routing order.
+ */
+export type WorkflowApproverOverride = Prisma.WorkflowApproverOverrideModel
+/**
+ * Model Announcement
+ * Organisation-wide announcement. Board members are never in the audience.
+ * The body lives on versions; editing after publishing creates a new one.
+ */
+export type Announcement = Prisma.AnnouncementModel
+/**
+ * Model AnnouncementVersion
+ * 
+ */
+export type AnnouncementVersion = Prisma.AnnouncementVersionModel
+/**
+ * Model AnnouncementAttachment
+ * 
+ */
+export type AnnouncementAttachment = Prisma.AnnouncementAttachmentModel
+/**
+ * Model AnnouncementRecipient
+ * Audience snapshot taken at publish (and topped up on later versions).
+ */
+export type AnnouncementRecipient = Prisma.AnnouncementRecipientModel
+/**
+ * Model AnnouncementAcknowledgement
+ * 
+ */
+export type AnnouncementAcknowledgement = Prisma.AnnouncementAcknowledgementModel
+/**
+ * Model AnnouncementReminder
+ * DAY_3 / DAY_1 (automatic, once per version) or MANUAL ("Send reminder").
+ */
+export type AnnouncementReminder = Prisma.AnnouncementReminderModel
+/**
+ * Model EmployeeWorkLocation
+ * Where an employee works (announcement "location" audience). Optional.
+ */
+export type EmployeeWorkLocation = Prisma.EmployeeWorkLocationModel
+/**
+ * Model InboxItemState
+ * Per-user read / done state for unified-inbox items (items themselves are
+ * computed from their sources: workflow and leave steps, pay runs, ACH
+ * batches, reminders, announcements).
+ */
+export type InboxItemState = Prisma.InboxItemStateModel
+/**
+ * Model UserNotificationPreference
+ * Per-user notification channels per type, and the daily digest opt-in.
+ */
+export type UserNotificationPreference = Prisma.UserNotificationPreferenceModel

@@ -76,7 +76,10 @@ export function leaveStatusBadgeVariant(status: string): BadgeVariant {
       return "warning";
     case "WITHDRAWN":
     case "SKIPPED":
+    case "WAITING":
       return "secondary";
+    case "RETURNED":
+      return "info";
     default:
       return "outline";
   }

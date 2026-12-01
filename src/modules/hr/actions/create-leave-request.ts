@@ -14,7 +14,18 @@ import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrenc
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
-import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
+import {
+  resolveLeaveCategoryPipelineAssignees,
+  type ResolvedPipelineAssignee,
+} from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
+import {
+  engineStepToPipelineAssignee,
+  getWorkflowEngineSettings,
+  legacyStepsFromAssignees,
+  recordLeaveWorkflowStart,
+  resolveLeaveEngineRoute,
+  type LeaveEngineRoute,
+} from "@/src/modules/workflow/services/leave-workflow-engine";
 import {
   applyLeaveReserve,
   applyLeaveTakeDirect,
@@ -171,6 +182,7 @@ export async function createLeaveRequest(
   const reason = nullableText(formData, "reason");
   const employeeComment = nullableText(formData, "employeeComment");
   const historicalRecord = formData.get("historicalRecord") === "on";
+  const resubmitOfLeaveRequestId = nullableText(formData, "resubmitOfLeaveRequestId");
 
   const fieldErrors: Record<string, string> = {};
 
@@ -223,6 +235,27 @@ export async function createLeaveRequest(
       message: "Review the leave request details.",
       fieldErrors,
     };
+  }
+
+  // Correcting a request that was returned: it must be this employee's and
+  // still in RETURNED. The returned request stays as it is (history); the
+  // correction is a new request linked to it in the workflow engine.
+  if (resubmitOfLeaveRequestId) {
+    const returned = await prisma.leaveRequest.findFirst({
+      where: {
+        id: resubmitOfLeaveRequestId,
+        organizationId: targetEmployee.organizationId,
+        employeeId: targetEmployee.id,
+        status: LeaveRequestStatus.RETURNED,
+      },
+      select: { id: true },
+    });
+    if (!returned || historicalRecord) {
+      return {
+        status: "error",
+        message: "The returned request to correct could not be found.",
+      };
+    }
   }
 
   let validated;
@@ -354,6 +387,11 @@ export async function createLeaveRequest(
     fallbackCapabilityCode?: string | null;
   } | null = null;
 
+  let engineRoute: LeaveEngineRoute | null = null;
+  let engineMode: "SHADOW" | "AUTHORITATIVE" = "SHADOW";
+  let legacyAssignees: ResolvedPipelineAssignee[] = [];
+  let legacyRouteError: string | null = null;
+
   if (historicalRecord) {
     initialStatus = LeaveRequestStatus.APPROVED;
   } else {
@@ -366,7 +404,7 @@ export async function createLeaveRequest(
     pipelineSnapshot = resolvedPipeline.snapshot;
     pipelineResolution = resolvedPipeline.resolution;
 
-    const resolved = await resolveLeaveCategoryPipelineAssignees({
+    const legacyResolved = await resolveLeaveCategoryPipelineAssignees({
       employeeId: targetEmployee.id,
       organizationId: targetEmployee.organizationId,
       steps: pipelineSnapshot.steps,
@@ -375,12 +413,47 @@ export async function createLeaveRequest(
           ? `${targetEmployee.firstName} ${targetEmployee.lastName}`
           : "You",
     });
+    legacyAssignees = legacyResolved.ok ? legacyResolved.assignees : [];
+    legacyRouteError = legacyResolved.ok ? null : legacyResolved.message;
 
-    if (!resolved.ok) {
-      return {
-        status: "error",
-        message: resolved.message,
+    // Workflow engine: shadow by default (legacy route decides), or the
+    // route itself when `workflow.engine.leaveMode` is AUTHORITATIVE.
+    const engineSettings = await getWorkflowEngineSettings(
+      targetEmployee.organizationId,
+    );
+    engineMode = engineSettings.leaveMode;
+    try {
+      engineRoute = await resolveLeaveEngineRoute({
+        organizationId: targetEmployee.organizationId,
+        employeeId: targetEmployee.id,
+        category: leaveTypeMeta.category,
+      });
+    } catch (error) {
+      console.error("Workflow engine route failed:", error);
+      if (engineMode === "AUTHORITATIVE") {
+        return {
+          status: "error",
+          message: "The approval route could not be worked out. Try again.",
+        };
+      }
+    }
+
+    let resolved: { assignees: ResolvedPipelineAssignee[] };
+    if (engineMode === "AUTHORITATIVE" && engineRoute) {
+      if (!engineRoute.route.ok) {
+        return { status: "error", message: engineRoute.route.message };
+      }
+      resolved = {
+        assignees: engineRoute.route.steps.map(engineStepToPipelineAssignee),
       };
+    } else {
+      if (!legacyResolved.ok) {
+        return {
+          status: "error",
+          message: legacyResolved.message,
+        };
+      }
+      resolved = legacyResolved;
     }
 
     if (pipelineSnapshot.kind === "ACKNOWLEDGE") {
@@ -720,6 +793,21 @@ export async function createLeaveRequest(
 
       return created;
     });
+
+    if (!historicalRecord && engineRoute && pipelineSnapshot) {
+      // Never throws: a failure here leaves the legacy request intact.
+      await recordLeaveWorkflowStart({
+        organizationId: targetEmployee.organizationId,
+        leaveRequestId: leaveRequest.id,
+        employeeId: targetEmployee.id,
+        mode: engineMode,
+        engine: engineRoute,
+        legacySteps: legacyStepsFromAssignees(pipelineSnapshot.kind, legacyAssignees),
+        legacyError: legacyRouteError,
+        startedByUserId: actorUser.id,
+        resubmissionOfSubjectId: resubmitOfLeaveRequestId,
+      });
+    }
 
     if (!historicalRecord && firstStepNotify) {
       const quantityLabel = leaveRequest.requestedQuantity.toString();
