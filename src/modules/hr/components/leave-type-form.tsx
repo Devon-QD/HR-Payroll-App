@@ -156,7 +156,7 @@ export function LeaveTypeForm({
                     setCategory(event.target.value);
                   }
                 }}
-                className="flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 {LEAVE_TYPE_CATEGORY_OPTIONS.map((option) => (

@@ -42,7 +42,7 @@ export function AssignmentStartDateField({
   contractStartDate = null,
   contractEndDate = null,
   employeeKey,
-  selectClassName = "mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm",
+  selectClassName = "mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm",
   inputClassName = "mt-2",
 }: AssignmentStartDateFieldProps) {
   const autoId = useId();

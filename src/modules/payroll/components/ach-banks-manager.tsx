@@ -97,7 +97,7 @@ function AddAchBankForm() {
   return (
     <section className="rounded-md border p-4">
       <FormToast state={state} />
-      <h2 className="text-sm font-semibold tracking-wide uppercase">
+      <h2 className="text-[0.9375rem] font-semibold text-heading">
         Add ACH bank
       </h2>
       <p className="mt-1 mb-4 text-xs text-muted-foreground">
@@ -218,7 +218,7 @@ function BankTable({
     <section className="space-y-3">
       {title ? (
         <div>
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             {title}
           </h2>
           <p className="text-xs text-muted-foreground">{description}</p>
@@ -230,7 +230,7 @@ function BankTable({
       {institutions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[52rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>

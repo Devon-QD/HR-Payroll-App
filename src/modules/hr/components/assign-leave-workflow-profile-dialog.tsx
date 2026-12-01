@@ -96,7 +96,7 @@ export function AssignLeaveWorkflowProfileDialog({
               name="leaveWorkflowProfileId"
               value={profileId}
               onChange={(event) => setProfileId(event.target.value)}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
             >
               <option value="">Org / position default</option>
               {assignment.profiles.map((profile) => (

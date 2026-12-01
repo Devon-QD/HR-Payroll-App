@@ -102,7 +102,7 @@ function AttachEmployeeForm({
       {state.status === "error" || state.status === "conflict" ? (
         <div
           role="alert"
-          className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
         >
           {state.message}
         </div>
@@ -114,7 +114,7 @@ function AttachEmployeeForm({
           id={`${formId}-employee`}
           value={employeeId}
           onChange={(event) => setEmployeeId(event.target.value)}
-          className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+          className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
           required
         >
           {data.employees.map((employee) => (
@@ -138,7 +138,7 @@ function AttachEmployeeForm({
             id={`${formId}-type`}
             name="assignmentType"
             defaultValue="TRANSFER"
-            className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+            className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
             required
           >
             <option value="INITIAL_APPOINTMENT">Initial appointment</option>

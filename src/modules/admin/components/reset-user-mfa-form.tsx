@@ -37,7 +37,7 @@ export function ResetUserMfaForm({ userId }: { userId: string }) {
   }
 
   return (
-    <form action={action} className="max-w-xl space-y-3 border border-border p-4">
+    <form action={action} className="max-w-xl space-y-3 rounded-xl border border-border p-4">
       <input type="hidden" name="userId" value={userId} />
       <p className="text-sm">
         Use this when the person lost their phone. Their authenticator and

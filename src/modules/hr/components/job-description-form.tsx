@@ -192,7 +192,7 @@ export function JobDescriptionForm({
 
         <fieldset disabled={retired} className="contents">
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Document header
             </h2>
 
@@ -214,7 +214,7 @@ export function JobDescriptionForm({
         </fieldset>
 
         <section>
-          <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
             Organisation lines
           </h2>
           <FieldHint className="mb-4 mt-0">
@@ -231,7 +231,7 @@ export function JobDescriptionForm({
                 id="departmentId"
                 name="departmentId"
                 defaultValue={position.department.id}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 {orgOptions.departments.map((department) => (
@@ -250,7 +250,7 @@ export function JobDescriptionForm({
                 id="subDepartmentId"
                 name="subDepartmentId"
                 defaultValue={position.subDepartmentId ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">None</option>
                 {orgOptions.departments.map((department) => (
@@ -272,7 +272,7 @@ export function JobDescriptionForm({
                 id="reportsToPositionId"
                 name="reportsToPositionId"
                 defaultValue={position.reportsToPositionId ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">No reporting position — top level</option>
                 {otherPositions.map((option) => (
@@ -294,7 +294,7 @@ export function JobDescriptionForm({
                 id="headOfDepartmentPositionId"
                 name="headOfDepartmentPositionId"
                 defaultValue={position.headOfDepartmentPositionId ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">Same as reports to</option>
                 {otherPositions.map((option) => (
@@ -316,7 +316,7 @@ export function JobDescriptionForm({
                   No other positions are available to supervise.
                 </p>
               ) : (
-                <div className="mt-3 max-h-72 space-y-4 overflow-y-auto border border-border p-3">
+                <div className="mt-3 max-h-72 space-y-4 overflow-y-auto rounded-xl border border-border p-3">
                   {positionsByDepartment.map(([departmentName, options]) => (
                     <div key={departmentName}>
                       <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -351,7 +351,7 @@ export function JobDescriptionForm({
 
         <fieldset disabled={retired} className="contents">
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Job summary
             </h2>
             <Textarea
@@ -365,7 +365,7 @@ export function JobDescriptionForm({
           <section>
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
                   Primary duties &amp; responsibilities
                 </h2>
                 <FieldHint className="mt-1">
@@ -453,7 +453,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Key performance indicators
             </h2>
             <FieldHint className="mb-2 mt-0">One indicator per line.</FieldHint>
@@ -470,7 +470,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Working conditions
             </h2>
             <FieldHint className="mb-2 mt-0">One item per line.</FieldHint>
@@ -483,7 +483,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Decision-making authority
             </h2>
             <FieldHint className="mb-2 mt-0">One item per line.</FieldHint>
@@ -496,7 +496,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Qualifications &amp; experience
             </h2>
             <div className="grid gap-5 md:grid-cols-2">
@@ -524,7 +524,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Knowledge, skills and abilities
             </h2>
             <FieldHint className="mb-2 mt-0">One item per line.</FieldHint>
@@ -537,7 +537,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Confidentiality, ethics and conduct
             </h2>
             <Textarea
@@ -549,7 +549,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Other responsibilities
             </h2>
             <FieldHint className="mb-2 mt-0">
@@ -564,7 +564,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Revisions
             </h2>
             <FieldHint className="mb-2 mt-0">
@@ -579,7 +579,7 @@ export function JobDescriptionForm({
           </section>
 
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Effective dates
             </h2>
             <div className="grid gap-5 md:grid-cols-2">

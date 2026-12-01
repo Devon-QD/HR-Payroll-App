@@ -64,14 +64,14 @@ export default async function JobDescriptionCatalogPage() {
       </HubMetricGrid>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Bulk upload
         </h2>
         <JobDescriptionImportForm />
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Catalog
         </h2>
         {catalog.items.length === 0 ? (

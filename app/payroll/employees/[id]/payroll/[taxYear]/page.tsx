@@ -110,7 +110,7 @@ export default async function EmployeePayrollYearHistoryPage({
               No payslips for {taxYear}.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
+            <div className="overflow-x-auto rounded-xl border bg-card">
               <table className="w-full min-w-[64rem] text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>

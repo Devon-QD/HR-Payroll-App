@@ -979,7 +979,7 @@ export function OrganizationVisualChart({
 
   if (roots.length === 0) {
     return (
-      <div className="flex min-h-[20rem] items-center justify-center border border-border py-12 text-center">
+      <div className="flex min-h-[20rem] items-center justify-center rounded-xl border border-border py-12 text-center">
         <div>
           <Network className="mx-auto size-7 text-muted-foreground" />
           <p className="mt-3 text-sm font-medium">No positions to display</p>
@@ -1044,7 +1044,7 @@ export function OrganizationVisualChart({
 
       <div
         className={[
-          "org-chart-print-viewport overflow-auto overscroll-contain border border-border bg-muted/10",
+          "org-chart-print-viewport overflow-auto overscroll-contain rounded-xl border border-border bg-muted/10",
           viewportClassName,
         ]
           .filter(Boolean)

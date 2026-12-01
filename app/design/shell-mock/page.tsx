@@ -184,7 +184,7 @@ export default function ShellMockPage() {
         </HubQueuePanel>
 
         <HubPanel className="space-y-4">
-          <p className="text-sm font-semibold tracking-wide uppercase">
+          <p className="text-[0.9375rem] font-semibold text-heading">
             ProgressFill
           </p>
           <ProgressFill value={72} label="On track" tone="success" />
@@ -204,7 +204,7 @@ export default function ShellMockPage() {
       </div>
 
       <section className={`space-y-3 p-4 ${UI_ELEVATION.surface}`}>
-        <p className="text-sm font-semibold tracking-wide uppercase">
+        <p className="text-[0.9375rem] font-semibold text-heading">
           Field chrome
         </p>
         <div className="grid gap-3 sm:grid-cols-2">

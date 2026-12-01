@@ -98,7 +98,7 @@ export function OrganizationChartFullscreen({
     >
       <header className="org-chart-print-hide flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold tracking-wide uppercase">
+          <p className="text-[0.9375rem] font-semibold text-heading">
             {title}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>

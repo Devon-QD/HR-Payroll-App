@@ -207,7 +207,7 @@ export function PayRunDraftAdjustments({
               )}
               aria-hidden
             />
-            <span className="text-sm font-semibold tracking-wide uppercase">
+            <span className="text-[0.9375rem] font-semibold text-heading">
               Adjustments
             </span>
           </span>

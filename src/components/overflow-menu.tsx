@@ -68,7 +68,7 @@ export function OverflowMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="min-w-36 rounded-none"
+        className="min-w-36"
         data-testid={testId ? `${testId}-content` : undefined}
       >
         {items.map((item) => (
@@ -77,7 +77,6 @@ export function OverflowMenu({
             {item.href ? (
               <DropdownMenuItem
                 variant={item.destructive ? "destructive" : "default"}
-                className="rounded-none"
                 disabled={item.disabled}
                 nativeButton={false}
                 render={<Link href={item.href} />}
@@ -88,7 +87,6 @@ export function OverflowMenu({
             ) : (
               <DropdownMenuItem
                 variant={item.destructive ? "destructive" : "default"}
-                className="rounded-none"
                 disabled={item.disabled}
                 onClick={() => {
                   item.onSelect?.();

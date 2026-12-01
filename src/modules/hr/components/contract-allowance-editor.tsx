@@ -69,7 +69,7 @@ export function ContractAllowanceEditor({
     <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Allowances
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -148,7 +148,7 @@ export function ContractAllowanceEditor({
                       includedInGratuity: false,
                     });
                   }}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
                 >
                   <option value="">Select allowance</option>
@@ -212,7 +212,7 @@ export function ContractAllowanceEditor({
                         .value as ContractAllowanceInput["frequency"],
                     })
                   }
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 >
                   <option value="MONTHLY">Monthly</option>
                   <option value="WEEKLY">Weekly</option>

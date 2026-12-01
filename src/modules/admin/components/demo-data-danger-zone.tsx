@@ -93,7 +93,7 @@ function ClearDemoDataDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+        <div className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
           <p className="font-medium">This cannot be undone.</p>
           <p>
             Type{" "}
@@ -107,7 +107,7 @@ function ClearDemoDataDialog({
         {state.status === "error" ? (
           <div
             role="alert"
-            className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
           >
             {state.message}
           </div>

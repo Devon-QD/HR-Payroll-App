@@ -62,7 +62,7 @@ export default async function MyJobDescriptionPage() {
               Print
             </Button>
           </div>
-          <div className="border border-border/70 bg-muted/30">
+          <div className="rounded-xl border border-border/70 bg-muted/30">
             <JobDescriptionDocumentView document={document} />
           </div>
         </>

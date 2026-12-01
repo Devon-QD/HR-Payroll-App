@@ -75,7 +75,7 @@ export function PositionReportingForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <Network className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Position hierarchy
           </h2>
         </div>
@@ -108,7 +108,7 @@ export function PositionReportingForm({
               id="reportsToPositionId"
               name="reportsToPositionId"
               defaultValue={data.position.reportsToPositionId ?? ""}
-              className="mt-2 flex h-10 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
             >
               <option value="">No reporting position — top level</option>
 

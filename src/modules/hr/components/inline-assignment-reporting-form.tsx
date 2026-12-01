@@ -72,7 +72,7 @@ export function InlineAssignmentReportingForm({
           id={`assignment-reports-to-${assignmentId}`}
           name="reportsToPositionId"
           defaultValue={reportsToPositionId ?? ""}
-          className="mt-2 flex h-10 w-full border border-input bg-transparent px-3 text-sm"
+          className="mt-2 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
         >
           <option value="">
             Use position default
@@ -104,7 +104,7 @@ export function InlineAssignmentReportingForm({
       {(state.status === "error") && (
         <div
           role="alert"
-          className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
         >
           {state.message}
         </div>

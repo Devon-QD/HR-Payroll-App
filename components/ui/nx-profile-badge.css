@@ -1,54 +1,46 @@
 /*
- * AppHeader profile avatar — frosted floating square, role-tinted.
- * Role → hue map: src/config/profile-badge.ts
- * Matches .nx-btn / sidebar frost + --elevation-btn-float.
- *
- * Bold modern fills: saturated mid-hues at high translucency
- * (~84% light / ~62% dark) so frost stays visible without neon/glow.
+ * AppHeader profile avatar — round initials in the organisation tint
+ * (mock-up .avatar). The signed-in role shows as a thin coloured ring so the
+ * badge stays on-theme. Role → hue map: src/config/profile-badge.ts.
  */
 
 .nx-btn.nx-profile-badge {
   --profile-badge-hue: #0d9488;
   --profile-badge-ink: #134e4a;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   padding: 0;
   overflow: hidden;
   /* !important: beat ghost variant hover/aria-expanded Tailwind washes */
-  color: var(--profile-badge-ink) !important;
-  border: 1px solid
-    color-mix(in srgb, var(--profile-badge-hue) 52%, transparent) !important;
-  background-color: color-mix(
-    in srgb,
-    var(--profile-badge-hue) 84%,
-    transparent
-  ) !important;
-  backdrop-filter: blur(20px) saturate(1.22) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.22) !important;
-  box-shadow: var(--elevation-btn-float) !important;
+  color: var(--primary) !important;
+  border: 0 !important;
+  background-color: var(--tint) !important;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3.5px color-mix(in srgb, var(--profile-badge-hue) 70%, transparent) !important;
+  font-size: 0.75rem;
   transition:
-    background-color var(--motion-duration) var(--motion-ease),
-    border-color var(--motion-duration) var(--motion-ease),
-    box-shadow var(--motion-duration) var(--motion-ease),
-    color var(--motion-duration) var(--motion-ease);
+    background-color var(--motion-hover) var(--motion-ease),
+    box-shadow var(--motion-hover) var(--motion-ease);
 }
 
 .nx-btn.nx-profile-badge:hover,
 .nx-btn.nx-profile-badge[data-popup-open],
 .nx-btn.nx-profile-badge[aria-expanded="true"] {
-  background-color: color-mix(
-    in srgb,
-    var(--profile-badge-hue) 92%,
-    transparent
-  ) !important;
-  border-color: color-mix(in srgb, var(--profile-badge-hue) 64%, transparent) !important;
-  box-shadow: var(--elevation-float-hover), var(--elevation-btn-float) !important;
-  color: var(--profile-badge-ink) !important;
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--card)) !important;
+  color: var(--primary) !important;
 }
 
-/* Initials inherit ink; kill default Avatar primary wash + edge ring. */
+.nx-btn.nx-profile-badge:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 5px var(--focus-ring) !important;
+}
+
+/* Initials inherit ink; kill default Avatar wash + edge ring. */
 .nx-btn.nx-profile-badge [data-slot="avatar"] {
   width: 100%;
   height: 100%;
+  border-radius: inherit;
 }
 
 .nx-btn.nx-profile-badge [data-slot="avatar"]::after {
@@ -60,13 +52,6 @@
   background: transparent;
   color: inherit;
   font-weight: 600;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nx-btn.nx-profile-badge {
-    background-color: var(--profile-badge-hue);
-    color: #ffffff;
-  }
 }
 
 /* —— Role hues (seeded Role.code) — bold modern mid-tones —— */

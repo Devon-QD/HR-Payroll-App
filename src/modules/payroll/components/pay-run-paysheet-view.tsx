@@ -9,7 +9,7 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
 
 const employerKpiClass =
-  "rounded-none border border-info/40 bg-info/10";
+  "rounded-xl border border-info/25 bg-info-bg";
 const employerKpiLabelClass =
   "text-info-foreground";
 const employerThClass =
@@ -108,7 +108,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
           <div
             key={item.label}
             className={cn(
-              "flex h-full min-w-0 flex-col rounded-none border border-border/70 bg-muted/20 p-3",
+              "flex h-full min-w-0 flex-col rounded-xl border border-border bg-muted/20 p-3",
               item.employer && employerKpiClass,
             )}
           >
@@ -137,7 +137,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
           paysheet.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-border/70">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-max min-w-full text-left text-sm whitespace-nowrap">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
@@ -309,7 +309,7 @@ export function PayRunPaysheetView({ data }: { data: PayRunPaysheetData }) {
       {data.excludedRows.length > 0 ? (
         <section className="mt-10">
           <h2 className="mb-3 text-sm font-semibold">Excluded employees</h2>
-          <div className="overflow-x-auto rounded-md border border-border/70">
+          <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                 <tr>

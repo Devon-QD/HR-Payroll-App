@@ -24,7 +24,7 @@ export function OrganizationReportingLinesSection({
             <Network className="size-4 text-muted-foreground" />
             <h2
               id="reporting-lines-heading"
-              className="text-sm font-semibold tracking-wide uppercase"
+              className="text-[0.9375rem] font-semibold text-heading"
             >
               Org structure
             </h2>
@@ -68,7 +68,7 @@ export function OrganizationReportingLinesSection({
           Organization, then set reporting lines there or via Bulk edit.
         </p>
       ) : (
-        <div className="overflow-x-auto border border-border">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

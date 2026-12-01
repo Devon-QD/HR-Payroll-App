@@ -137,7 +137,7 @@ function AuditEventDetailModal({
           </dl>
 
           <section>
-            <h3 className="mb-3 text-sm font-semibold tracking-wide uppercase">
+            <h3 className="mb-3 text-[0.9375rem] font-semibold text-heading">
               {changed.length > 0
                 ? `Changes (${changed.length})`
                 : changeRows.length > 0

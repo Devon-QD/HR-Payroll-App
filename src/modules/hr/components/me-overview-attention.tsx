@@ -67,7 +67,7 @@ export function MeOverviewAttention({
       {hasAction ? (
         <HubAttentionStrip className="p-0">{trigger}</HubAttentionStrip>
       ) : (
-        <div className="rounded-none border border-border/70 bg-muted/20 p-0">
+        <div className="rounded-xl border border-border bg-card p-0 shadow-card">
           {trigger}
         </div>
       )}

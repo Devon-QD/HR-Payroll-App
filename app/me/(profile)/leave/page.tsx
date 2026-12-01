@@ -393,7 +393,7 @@ export default async function MyLeavePage({
                   </dl>
 
                   {showYearRollover ? (
-                    <div className="mt-3 border border-border/80 bg-muted/30 px-3 py-2">
+                    <div className="mt-3 rounded-xl border border-border/80 bg-muted/30 px-3 py-2">
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Rolled over
                       </p>
@@ -411,7 +411,7 @@ export default async function MyLeavePage({
                   ) : null}
 
                   {showLedgerCarry ? (
-                    <div className="mt-3 border border-border/80 bg-muted/30 px-3 py-2">
+                    <div className="mt-3 rounded-xl border border-border/80 bg-muted/30 px-3 py-2">
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Carried forward
                       </p>
@@ -473,7 +473,7 @@ export default async function MyLeavePage({
             }
           />
         ) : (
-          <div className="divide-y divide-border/70 border border-border">
+          <div className="divide-y divide-border/70 rounded-xl border border-border">
             {requests.map((request) => (
               <Link
                 key={request.id}

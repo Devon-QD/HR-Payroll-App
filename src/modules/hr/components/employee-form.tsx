@@ -197,7 +197,7 @@ export function EmployeeForm({
         )}
 
         <section>
-          <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
             Personal details
           </h2>
 
@@ -402,7 +402,7 @@ export function EmployeeForm({
         </section>
 
         <section>
-          <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
             Identity &amp; statutory
           </h2>
           <p className="mb-4 text-xs text-muted-foreground">
@@ -445,7 +445,7 @@ export function EmployeeForm({
                 id="idType"
                 name="idType"
                 defaultValue={employee?.idType ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">Not set</option>
                 <option value="NATIONAL_ID">National ID</option>
@@ -481,7 +481,7 @@ export function EmployeeForm({
         </section>
 
         <section>
-          <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
             {boardMode ? "Board engagement" : "Workforce details"}
           </h2>
 
@@ -510,7 +510,7 @@ export function EmployeeForm({
                       setDepartmentId("");
                     }
                   }}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
                 >
                   {WORKFORCE_CATEGORY_OPTIONS.map((option) => (
@@ -582,7 +582,7 @@ export function EmployeeForm({
                       employee?.employmentType ??
                       (showOrgAssignment ? "PERMANENT" : "CONSULTANT")
                     }
-                    className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                    className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     required
                   >
                     <option value="PERMANENT">Permanent</option>
@@ -605,7 +605,7 @@ export function EmployeeForm({
                     id="employmentStatus"
                     name="employmentStatus"
                     defaultValue={employee?.employmentStatus ?? "ACTIVE"}
-                    className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                    className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     required
                   >
                     <option value="ACTIVE">Active</option>
@@ -680,7 +680,7 @@ export function EmployeeForm({
 
         {!employee && showOrgAssignment ? (
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Initial organizational assignment
             </h2>
 
@@ -694,7 +694,7 @@ export function EmployeeForm({
                   name="departmentId"
                   value={departmentId}
                   onChange={(event) => setDepartmentId(event.target.value)}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 >
                   <option value="">Unassigned</option>
                   {departments.map((department) => (
@@ -715,7 +715,7 @@ export function EmployeeForm({
                   name="positionId"
                   defaultValue=""
                   disabled={!departmentId}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm disabled:opacity-50"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm disabled:opacity-50"
                 >
                   <option value="">Unassigned</option>
                   {positions.map((position) => (
@@ -731,7 +731,7 @@ export function EmployeeForm({
 
         {employee && showOrgAssignment ? (
           <section>
-            <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Leave workflow
             </h2>
             <div className="max-w-md">
@@ -745,7 +745,7 @@ export function EmployeeForm({
                 id="leaveWorkflowProfileId"
                 name="leaveWorkflowProfileId"
                 defaultValue={employee.leaveWorkflowProfileId ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">
                   {employee.positionDefaultLeaveWorkflowProfileName

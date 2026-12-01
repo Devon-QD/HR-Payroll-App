@@ -179,7 +179,7 @@ export function StoredFileVersionHistory({
   }
 
   return (
-    <section className="space-y-3 border-y border-border py-5">
+    <section className="space-y-3 rounded-xl border border-border bg-card px-5 py-5 shadow-card">
       <div>
         <SectionHeading>{title}</SectionHeading>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>

@@ -85,7 +85,7 @@ function DepartmentDialogForm({
       {state.status === "error" || state.status === "conflict" ? (
         <div
           role="alert"
-          className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
         >
           {state.message}
         </div>
@@ -262,7 +262,7 @@ function PositionDialogForm({
       {state.status === "error" || state.status === "conflict" ? (
         <div
           role="alert"
-          className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
         >
           {state.message}
         </div>
@@ -275,7 +275,7 @@ function PositionDialogForm({
             id={`${formId}-departmentId`}
             name="departmentId"
             defaultValue={defaultDepartmentId ?? ""}
-            className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+            className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
             required
           >
             <option value="">Select department</option>
@@ -324,7 +324,7 @@ function PositionDialogForm({
           id={`${formId}-systemRoleCode`}
           name="systemRoleCode"
           defaultValue={position?.systemRoleCode ?? ""}
-          className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+          className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
         >
           <option value="">Employee self-service only</option>
           {POSITION_SYSTEM_ROLE_OPTIONS.map((option) => (

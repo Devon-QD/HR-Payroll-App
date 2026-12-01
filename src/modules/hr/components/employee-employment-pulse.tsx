@@ -113,7 +113,7 @@ export function EmployeeEmploymentPulse({
     : contract?.positionTitle ?? "Unassigned";
 
   return (
-    <section id="employment" className="scroll-mt-24 border-y border-border py-5">
+    <section id="employment" className="scroll-mt-24 rounded-xl border border-border bg-card px-5 py-5 shadow-card">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <BriefcaseBusiness className="size-4 text-muted-foreground" />

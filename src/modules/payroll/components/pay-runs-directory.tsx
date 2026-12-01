@@ -121,7 +121,7 @@ function DirectoryFilterBar({
   return (
     <nav
       aria-label={label}
-      className="inline-flex max-w-full flex-wrap border border-border bg-card"
+      className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card"
     >
       {segments.map((segment, index) => (
         <Link

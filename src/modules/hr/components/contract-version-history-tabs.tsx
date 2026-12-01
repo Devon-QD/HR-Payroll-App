@@ -32,7 +32,7 @@ export function ContractVersionHistoryTabs({
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Amendment history
         </h2>
 

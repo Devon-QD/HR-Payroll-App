@@ -119,7 +119,7 @@ export function EmployeeFileAttentionList({
 
   return (
     <section id="needs-attention" className="scroll-mt-24 space-y-3">
-      <h2 className="text-sm font-semibold tracking-wide uppercase">
+      <h2 className="text-[0.9375rem] font-semibold text-heading">
         Needs attention
       </h2>
       <AttentionItemList items={visible} />

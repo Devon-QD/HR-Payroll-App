@@ -203,7 +203,7 @@ export function RoleForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <ShieldCheck className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Role details
           </h2>
           <Badge variant="outline">Custom role</Badge>
@@ -319,7 +319,7 @@ export function RoleForm({
 
       <section>
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Permissions
           </h2>
           <span className="text-xs text-muted-foreground">
@@ -339,7 +339,7 @@ export function RoleForm({
                 {group.permissions.map((permission) => (
                   <label
                     key={permission.id}
-                    className="flex items-start gap-3 border border-border p-3"
+                    className="flex items-start gap-3 rounded-xl border border-border p-3"
                   >
                     <input
                       type="checkbox"

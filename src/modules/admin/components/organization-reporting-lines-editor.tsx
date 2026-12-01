@@ -82,7 +82,7 @@ export function OrganizationReportingLinesEditor({
               <Network className="size-4 text-muted-foreground" />
               <h2
                 id="reporting-lines-heading"
-                className="text-sm font-semibold tracking-wide uppercase"
+                className="text-[0.9375rem] font-semibold text-heading"
               >
                 Position hierarchy
               </h2>
@@ -108,7 +108,7 @@ export function OrganizationReportingLinesEditor({
               Employees → Organization before configuring reporting lines.
             </p>
           ) : (
-            <div className="overflow-x-auto border border-border">
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[40rem] text-left text-sm">
                 <thead className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -169,7 +169,7 @@ export function OrganizationReportingLinesEditor({
                             id={`reportsToPositionId:${position.id}`}
                             name={`reportsToPositionId:${position.id}`}
                             defaultValue={position.reportsToPositionId ?? ""}
-                            className="flex h-9 w-full min-w-[14rem] border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                            className="flex h-9 w-full min-w-[14rem] rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
                           >
                             <option value="">
                               No reporting position — top level

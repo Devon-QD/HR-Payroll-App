@@ -41,7 +41,11 @@ export function PageShell({
   ...props
 }: PageShellProps) {
   return (
-    <div className={pageShellClassName(size, className)} {...props}>
+    <div
+      data-slot="page-shell"
+      className={pageShellClassName(size, className)}
+      {...props}
+    >
       {children}
     </div>
   );

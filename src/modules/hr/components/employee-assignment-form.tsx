@@ -161,7 +161,7 @@ export function EmployeeAssignmentForm({
           <section>
             <div className="mb-4 flex items-center gap-2">
               <BriefcaseBusiness className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">
                 Assignment details
               </h2>
             </div>
@@ -178,7 +178,7 @@ export function EmployeeAssignmentForm({
                   defaultValue={
                     hasCurrentPosition ? "TRANSFER" : "INITIAL_APPOINTMENT"
                   }
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
                 >
                   <option value="INITIAL_APPOINTMENT">Initial appointment</option>
@@ -223,7 +223,7 @@ export function EmployeeAssignmentForm({
                     setDepartmentId(event.target.value);
                     setPositionId("");
                   }}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
                 >
                   <option value="">Select department</option>
@@ -260,7 +260,7 @@ export function EmployeeAssignmentForm({
                   value={positionId}
                   onChange={(event) => setPositionId(event.target.value)}
                   disabled={!departmentId}
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm disabled:opacity-50"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm disabled:opacity-50"
                 >
                   <option value="">No position</option>
                   {positions.map((position) => (

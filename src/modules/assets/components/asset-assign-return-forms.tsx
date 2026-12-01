@@ -131,7 +131,7 @@ export function AssetAssignForm({
       <div className="grid gap-2">
         {!hideChrome ? (
           <>
-            <h3 className="text-sm font-semibold tracking-wide uppercase">
+            <h3 className="text-[0.9375rem] font-semibold text-heading">
               {title}
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -155,7 +155,7 @@ export function AssetAssignForm({
     <form action={formAction} className="grid gap-3">
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-sm font-semibold tracking-wide uppercase">
+          <h3 className="text-[0.9375rem] font-semibold text-heading">
             {title}
           </h3>
           <Button
@@ -395,7 +395,7 @@ export function AssetReturnForm({
       <div className="grid gap-2">
         {!hideChrome ? (
           <>
-            <h3 className="text-sm font-semibold tracking-wide uppercase">
+            <h3 className="text-[0.9375rem] font-semibold text-heading">
               Return asset
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -414,7 +414,7 @@ export function AssetReturnForm({
     <form action={formAction} className="grid gap-3">
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-sm font-semibold tracking-wide uppercase">
+          <h3 className="text-[0.9375rem] font-semibold text-heading">
             Return asset
           </h3>
           <Button

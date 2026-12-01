@@ -658,7 +658,7 @@ export function CommandPalette() {
           return value.toLowerCase().includes(q) ? 1 : 0;
         }}
         className={cn(
-          "w-full max-w-xl overflow-hidden rounded-none border border-border bg-popover text-popover-foreground shadow-lg",
+          "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-overlay",
         )}
       >
         <Command.Input
@@ -699,7 +699,7 @@ export function CommandPalette() {
                       key={command.id}
                       value={`${command.label} ${command.keywords ?? ""} ${command.detail ?? ""} ${command.href}`}
                       onSelect={() => run(command)}
-                      className="flex cursor-pointer items-center gap-2 rounded-none px-2 py-2 text-sm aria-selected:bg-muted"
+                      className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm aria-selected:bg-tint aria-selected:text-heading"
                     >
                       <span
                         className="nx-icon-badge size-6 shrink-0"
@@ -727,9 +727,9 @@ export function CommandPalette() {
           })}
         </Command.List>
         <div className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          <kbd className="rounded-none border border-border px-1">⌘</kbd>
+          <kbd className="rounded-[5px] border border-border px-1">⌘</kbd>
           <span className="mx-1">/</span>
-          <kbd className="rounded-none border border-border px-1">Ctrl</kbd>
+          <kbd className="rounded-[5px] border border-border px-1">Ctrl</kbd>
           <span className="ml-1">+ K · Esc to close</span>
         </div>
       </Command>

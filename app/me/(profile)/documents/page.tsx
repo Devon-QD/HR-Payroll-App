@@ -153,7 +153,7 @@ export default async function MyDocumentsPage() {
 
       {hasNeedsAction ? (
         <section id="needs-action" className="scroll-mt-24 space-y-4">
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Needs action
           </h2>
           <ul className="divide-y divide-border/70">
@@ -216,7 +216,7 @@ export default async function MyDocumentsPage() {
       <section id="letters" className="scroll-mt-24">
         <div className="mb-4 flex items-center gap-2">
           <FolderOpen className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Letters
           </h2>
           <p className="text-xs text-muted-foreground">{list.items.length}</p>

@@ -75,7 +75,7 @@ export function EmploymentContractLifecyclePanel({
   useLifecycleToast(uploadState);
 
   return (
-    <section className="space-y-4 border-y border-border py-5">
+    <section className="space-y-4 rounded-xl border border-border bg-card px-5 py-5 shadow-card">
       <div>
         <p className="text-xs text-muted-foreground">Lifecycle</p>
         <p className="mt-1 text-sm font-semibold">

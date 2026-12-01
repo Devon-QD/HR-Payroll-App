@@ -55,7 +55,7 @@ export function CreateModal({
         </DialogHeader>
         <div className="grid gap-3">{children}</div>
         {hideFooter ? null : (
-          <DialogFooter className="rounded-none gap-2">
+          <DialogFooter className="gap-2">
             <Button
               type="button"
               variant="outline"

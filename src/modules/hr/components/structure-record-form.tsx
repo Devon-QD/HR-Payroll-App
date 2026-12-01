@@ -93,7 +93,7 @@ export function DepartmentRecordForm({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <Building2 className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Department details
             </h2>
           </div>
@@ -204,7 +204,7 @@ export function PositionRecordForm({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <BriefcaseBusiness className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Position details
             </h2>
           </div>
@@ -216,7 +216,7 @@ export function PositionRecordForm({
                 <select
                   id="departmentId"
                   name="departmentId"
-                  className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
                 >
                   <option value="">Select department</option>
@@ -265,7 +265,7 @@ export function PositionRecordForm({
                 id="systemRoleCode"
                 name="systemRoleCode"
                 defaultValue={position?.systemRoleCode ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">Employee self-service only</option>
                 {POSITION_SYSTEM_ROLE_OPTIONS.map((option) => (

@@ -96,7 +96,7 @@ export function CloseEmploymentContractForm({
       )}
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+        <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
           Closure information
         </h2>
 
@@ -120,7 +120,7 @@ export function CloseEmploymentContractForm({
               id="closureStatus"
               name="closureStatus"
               defaultValue={defaultClosureStatus}
-              className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
               <option value="EXPIRED">Contract completed or expired</option>
@@ -208,7 +208,7 @@ export function CloseEmploymentContractForm({
                 id="employeeStatus"
                 name="employeeStatus"
                 defaultValue="INACTIVE"
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 required
               >
                 <option value="INACTIVE">Inactive</option>

@@ -147,7 +147,7 @@ export function GratuityWorkspace({
               className={[
                 "inline-flex items-center gap-1.5 rounded-t-md px-3 py-2 text-sm transition-colors",
                 active
-                  ? "border border-b-0 border-border/70 bg-background font-medium text-foreground"
+                  ? "rounded-xl border border-b-0 border-border/70 bg-background font-medium text-foreground"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               ].join(" ")}
             >
@@ -207,7 +207,7 @@ function UnpaidTable({
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[64rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
@@ -318,7 +318,7 @@ function PaidTable({
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[60rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
@@ -434,7 +434,7 @@ function AccrualsPanel({
         <AccrualPostForm canManage={canManage} />
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[56rem] text-left text-sm">
           <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr>
@@ -619,7 +619,7 @@ function BudgetPanel({
 
       <section>
         <SectionHeading className="mb-4">Monthly breakdown</SectionHeading>
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
@@ -651,7 +651,7 @@ function BudgetPanel({
         <SectionHeading className="mb-4">
           Contracts ending this year
         </SectionHeading>
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>

@@ -209,7 +209,7 @@ export async function DashboardPage() {
           </p>
           <h1
             id="dashboard-org"
-            className="mt-1 font-heading text-2xl font-bold tracking-tight sm:text-3xl"
+            className="mt-1 font-heading text-2xl font-semibold tracking-[-0.01em] text-heading sm:text-[1.75rem]"
           >
             {greeting}, {dashboard.firstName}
           </h1>
@@ -225,7 +225,7 @@ export async function DashboardPage() {
                 <Link
                   key={cat.id}
                   href={cat.href}
-                  className="border bg-card px-2.5 py-0.5 text-foreground/85 hover:border-foreground/30 hover:text-foreground"
+                  className="rounded-full border border-border-strong bg-card px-3 py-0.5 text-foreground/85 transition-colors duration-hover hover:border-primary/40 hover:text-primary"
                 >
                   {cat.label} <span className="font-semibold tabular-nums">{cat.count}</span>
                 </Link>
@@ -233,7 +233,7 @@ export async function DashboardPage() {
               {unreadAlertCount > 0 ? (
                 <Link
                   href={notificationInboxFilterHref({ kind: "unread" })}
-                  className="border bg-card px-2.5 py-0.5 text-foreground/85 hover:border-foreground/30 hover:text-foreground"
+                  className="rounded-full border border-border-strong bg-card px-3 py-0.5 text-foreground/85 transition-colors duration-hover hover:border-primary/40 hover:text-primary"
                 >
                   Alerts <span className="font-semibold tabular-nums">{unreadAlertCount}</span>
                 </Link>
@@ -252,7 +252,7 @@ export async function DashboardPage() {
         <section
           aria-label="Key numbers"
           className={cn(
-            "grid grid-cols-2 gap-3",
+            "grid grid-cols-2 gap-4",
             tiles.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3",
           )}
         >
@@ -263,28 +263,30 @@ export async function DashboardPage() {
                 key={tile.key}
                 href={tile.href}
                 className={cn(
-                  "group flex flex-col gap-1 border bg-card p-4 transition-colors hover:border-foreground/25",
-                  tile.tone === "attention" && "border-warning/60",
+                  "group flex flex-col gap-1 rounded-xl border bg-card px-[1.125rem] py-4 shadow-card transition-[transform,box-shadow] duration-hover ease-motion hover:shadow-lift motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+                  tile.tone === "attention" && "border-warning/50",
                 )}
               >
-                <span className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
+                <span className="flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-muted-foreground">
                   {tile.label}
-                  <Icon className="size-4 text-muted-foreground group-hover:text-foreground" aria-hidden />
+                  <span className="nx-icon-badge size-8" data-tone="default">
+                    <Icon className="size-4" aria-hidden />
+                  </span>
                 </span>
-                <span className="truncate font-heading text-2xl font-bold tracking-tight tabular-nums">
+                <span className="truncate font-heading text-[1.625rem] leading-tight font-semibold tracking-tight text-heading tabular-nums">
                   {tile.value}
                 </span>
-                <span className="truncate text-sm text-muted-foreground">{tile.hint}</span>
+                <span className="truncate text-xs text-muted-foreground">{tile.hint}</span>
               </Link>
             );
           })}
         </section>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         <section
           aria-labelledby="dashboard-org"
-          className="min-w-0 border bg-card p-4 sm:p-5 lg:col-span-2"
+          className="min-w-0 rounded-xl border bg-card p-4 sm:p-5 lg:col-span-2"
         >
           <NeedsYouStream
             actions={needsYou.actions}
@@ -297,9 +299,9 @@ export async function DashboardPage() {
           />
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-6">
-          <section className="border bg-card p-4 sm:p-5" aria-labelledby="quick-actions">
-            <h2 id="quick-actions" className="text-sm font-semibold">
+        <aside className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          <section className="rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="quick-actions">
+            <h2 id="quick-actions" className="text-[0.9375rem] font-semibold text-heading">
               Quick actions
             </h2>
             <ul className="mt-3 flex flex-col gap-1">
@@ -309,7 +311,7 @@ export async function DashboardPage() {
                   <li key={action.href}>
                     <Link
                       href={action.href}
-                      className="flex items-center gap-3 px-2.5 py-2 text-sm font-medium hover:bg-muted"
+                      className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
                     >
                       <Icon className="size-4 text-primary" aria-hidden />
                       {action.label}
@@ -321,8 +323,8 @@ export async function DashboardPage() {
           </section>
 
           {monitor.length > 0 ? (
-            <section className="border bg-card p-4 sm:p-5" aria-labelledby="glance">
-              <h2 id="glance" className="text-sm font-semibold">
+            <section className="rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="glance">
+              <h2 id="glance" className="text-[0.9375rem] font-semibold text-heading">
                 At a glance
               </h2>
               <ul className="mt-3 flex flex-col divide-y">

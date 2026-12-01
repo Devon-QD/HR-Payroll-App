@@ -161,7 +161,7 @@ function CategoryShare({
                     aria-current={
                       filters.category === segment.key ? "page" : undefined
                     }
-                    className="flex min-w-0 items-center gap-2 rounded-none hover:underline"
+                    className="flex min-w-0 items-center gap-2 hover:underline"
                   >
                     {body}
                   </Link>

@@ -137,7 +137,7 @@ export function UserAccessForm({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <UserRound className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               User account
             </h2>
           </div>
@@ -189,7 +189,7 @@ export function UserAccessForm({
                 id="employeeId"
                 name="employeeId"
                 defaultValue={user.employeeId ?? ""}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">No employee link</option>
                 {linkableEmployees.map((employee) => (
@@ -216,7 +216,7 @@ export function UserAccessForm({
                 id="status"
                 name="status"
                 defaultValue={user.status}
-                className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="INVITED">Invited</option>
                 <option value="ACTIVE">Active</option>
@@ -277,7 +277,7 @@ export function UserAccessForm({
       <section>
         <div className="mb-4 flex items-center gap-2">
           <KeyRound className="size-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Role assignments
           </h2>
         </div>

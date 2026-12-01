@@ -1,12 +1,10 @@
 /*
- * App sidebar — flush, quiet surface. The organization brand colour is used
- * only where it carries meaning (logo mark, active item), so navigation
- * doesn't compete with page content.
+ * App sidebar — light tint of the organisation colour (mock-up). The active
+ * item is a raised white pill in the theme colour; hover is a faint wash.
  */
 
 [data-slot="sidebar-inner"].nx-sidebar,
 .nx-sidebar[data-mobile="true"] {
-  border-radius: 0;
   background: var(--sidebar);
   box-shadow: none;
 }
@@ -20,20 +18,36 @@
   max-height: 100dvh;
 }
 
+.nx-sidebar [data-slot="sidebar-header"] {
+  border-bottom-color: transparent;
+  padding-top: 0.75rem;
+}
+
+.nx-sidebar [data-slot="sidebar-content"] {
+  padding-inline: 0.25rem;
+}
+
+/* Section separators: spacing does the work, not hairlines. */
+.nx-sidebar [data-slot="sidebar-content"] [data-slot="sidebar-separator"] {
+  opacity: 0;
+  margin-block: 0.125rem;
+}
+
 .nx-sidebar-mark {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: var(--radius-control);
   background: var(--primary);
   color: var(--primary-foreground, #fff);
   font-family: var(--font-heading), var(--font-sans), sans-serif;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  box-shadow: var(--shadow-1);
 }
 
 .nx-sidebar-version {
@@ -52,47 +66,48 @@
 /* Navigation items */
 .nx-sidebar [data-slot="sidebar-menu-button"] {
   position: relative;
-  border-radius: 0;
-  min-height: 2.375rem;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-control);
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--sidebar-foreground);
   transition:
-    background-color 150ms ease-out,
-    color 150ms ease-out;
+    background-color var(--motion-hover) var(--motion-ease),
+    color var(--motion-hover) var(--motion-ease),
+    box-shadow var(--motion-hover) var(--motion-ease);
 }
 
 .nx-sidebar [data-slot="sidebar-menu-button"] svg {
-  color: var(--muted-foreground);
-  transition: color 150ms ease-out;
+  color: color-mix(in srgb, var(--sidebar-foreground) 72%, transparent);
+  transition: color var(--motion-hover) var(--motion-ease);
 }
 
 .nx-sidebar [data-slot="sidebar-menu-button"]:hover {
   background: var(--sidebar-accent);
+  color: var(--heading);
 }
 
+.nx-sidebar [data-slot="sidebar-menu-button"]:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Active: raised white pill, theme-coloured label and icon. */
 .nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: color-mix(in srgb, var(--primary) 11%, transparent);
-  color: color-mix(in srgb, var(--primary) 82%, var(--foreground));
+  background: var(--card);
+  color: var(--primary);
   font-weight: 600;
+  box-shadow: var(--shadow-1);
 }
 
 .nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] svg {
   color: var(--primary);
 }
 
-/* Active indicator bar (hidden when the rail is collapsed to icons). */
-.nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--primary);
-}
-
-[data-collapsible="icon"] .nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"]::before {
-  display: none;
+/* Brand row is a link home, not a nav item — no pill, no wash. */
+.nx-sidebar [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"]:hover,
+.nx-sidebar [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"][data-active="true"] {
+  background: transparent;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

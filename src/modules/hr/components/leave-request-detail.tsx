@@ -541,7 +541,7 @@ export function LeaveRequestDetailView({
 
           <aside
             className={cn(
-              "flex flex-col gap-3 border border-border/70 bg-muted/20 p-3.5 sm:p-4",
+              "flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5 sm:p-4",
               needsAction && "border-primary/35 bg-primary/[0.04]",
             )}
             aria-labelledby="leave-next-heading"
@@ -632,7 +632,7 @@ export function LeaveRequestDetailView({
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center border text-xs font-semibold tabular-nums",
+                      "flex size-6 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold tabular-nums",
                       pipelineStepTone(item.status),
                     )}
                   >
@@ -769,7 +769,7 @@ export function LeaveRequestDetailView({
             </div>
 
             {request.physicalDocumentReceived ? (
-              <div className="border border-border/70 px-3 py-2.5">
+              <div className="rounded-xl border border-border/70 px-3 py-2.5">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Physical document
                 </p>

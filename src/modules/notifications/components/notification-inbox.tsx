@@ -174,7 +174,7 @@ export async function NotificationInbox({
 
       <nav
         aria-label="Inbox filters"
-        className="inline-flex max-w-full flex-wrap border border-border bg-card"
+        className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card"
       >
         {filters.map((filter, index) => (
           <Link
@@ -198,7 +198,7 @@ export async function NotificationInbox({
       {showOperational ? (
         <section
           aria-label="Needs you"
-          className="nx-attention-inbox-panel border border-border bg-card/80 px-3 py-3 sm:px-4 sm:py-3.5"
+          className="nx-attention-inbox-panel rounded-xl border border-border bg-card/80 px-3 py-3 sm:px-4 sm:py-3.5"
         >
           <NeedsYouStream
             actions={attention.operational.actions}
@@ -222,7 +222,7 @@ export async function NotificationInbox({
           </div>
 
           {alertRows.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 border border-dashed border-border/80 px-4 py-12">
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/80 px-4 py-12">
               <span className="nx-icon-badge size-10" data-tone="neutral">
                 <Inbox className="size-4" aria-hidden />
               </span>
@@ -245,7 +245,7 @@ export async function NotificationInbox({
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden border border-border bg-card">
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
               <ul className="divide-y divide-border/70">
                 {alertRows.map((notification) => (
                   <li key={notification.recipientId}>

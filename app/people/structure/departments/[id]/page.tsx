@@ -67,7 +67,7 @@ export default async function DepartmentPage({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <BriefcaseBusiness className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Positions
             </h2>
           </div>
@@ -102,7 +102,7 @@ export default async function DepartmentPage({
         <section>
           <div className="mb-4 flex items-center gap-2">
             <UsersRound className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Assigned employees
             </h2>
           </div>

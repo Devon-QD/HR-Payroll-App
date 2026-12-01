@@ -37,7 +37,7 @@ export function EmployeeTimelinePanel({
     Boolean(employment.hireDate) || Boolean(employment.contractStartDate);
 
   return (
-    <section className="border-y border-border py-5">
+    <section className="rounded-xl border border-border bg-card px-5 py-5 shadow-card">
       <div
         className={cn(
           "mb-4 flex flex-wrap items-end justify-between gap-3",
@@ -46,7 +46,7 @@ export function EmployeeTimelinePanel({
         )}
       >
         <div>
-          <h2 className="text-sm font-semibold tracking-wide uppercase">
+          <h2 className="text-[0.9375rem] font-semibold text-heading">
             Timeline
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

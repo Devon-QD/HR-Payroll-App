@@ -62,7 +62,7 @@ export function LeaveOpeningBalanceForm({
   return (
     <section className="space-y-4 border-t border-border pt-6">
       <div>
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           Opening balance (cutover)
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -87,7 +87,7 @@ export function LeaveOpeningBalanceForm({
               const next = balances.find((row) => row.id === nextId);
               setOpeningBalance(next?.openingBalance ?? "0");
             }}
-            className="mt-2 flex h-9 w-full max-w-xs border border-input bg-transparent px-3 text-sm"
+            className="mt-2 flex h-9 w-full max-w-xs rounded-lg border border-input bg-card px-3 text-sm"
           >
             {balances.map((row) => (
               <option key={row.id} value={row.id}>

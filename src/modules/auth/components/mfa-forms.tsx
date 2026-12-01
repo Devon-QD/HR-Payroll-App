@@ -30,7 +30,7 @@ function ErrorBanner({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive"
+      className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive"
     >
       {message}
     </div>
@@ -112,7 +112,7 @@ export function LoginMfaForm() {
 
 function RecoveryCodesList({ codes }: { codes: string[] }) {
   return (
-    <div className="space-y-3 border border-warning/40 bg-warning/10 p-4">
+    <div className="space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-4">
       <p className="text-sm font-semibold">Save your recovery codes now</p>
       <p className="text-xs text-muted-foreground">
         Each code works once if you lose your phone. They will not be shown
@@ -197,7 +197,7 @@ export function MfaEnrolmentPanel({ continueHref }: { continueHref: string }) {
         alt="QR code for your authenticator app"
         width={220}
         height={220}
-        className="border border-border bg-white p-1"
+        className="rounded-xl border border-border bg-white p-1"
       />
       <div>
         <p className="text-xs text-muted-foreground">Setup key</p>

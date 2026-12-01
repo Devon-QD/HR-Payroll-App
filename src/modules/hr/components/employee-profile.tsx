@@ -459,7 +459,7 @@ export function EmployeeProfile({
 
   if (recordOnly) {
     const recordBody = (
-      <div id="record" className="scroll-mt-24 space-y-8 border-t border-border pt-5">
+      <div id="record" className="scroll-mt-24 space-y-4">
         <PersonalAndIdentitySections
           employee={employee}
           displayName={displayName}

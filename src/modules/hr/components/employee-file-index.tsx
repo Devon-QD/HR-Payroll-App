@@ -91,7 +91,7 @@ function StickyGroupHeading({
       )}
     >
       <div className="flex items-center gap-2">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
           {children}
         </h2>
         <p className="text-xs text-muted-foreground">{count}</p>

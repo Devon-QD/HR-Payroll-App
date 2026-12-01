@@ -109,7 +109,7 @@ function SequenceResetDialog({
         {state.status === "error" || state.status === "conflict" ? (
           <div
             role="alert"
-            className="border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
           >
             {state.message}
           </div>
@@ -256,7 +256,7 @@ export function NumberingSequencesForm({
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Hash className="size-4 text-muted-foreground" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">
+            <h2 className="text-[0.9375rem] font-semibold text-heading">
               Reference sequences
             </h2>
           </div>
@@ -385,7 +385,7 @@ export function NumberingSequencesForm({
                       id={`resetFrequency:${sequence.id}`}
                       name={`resetFrequency:${sequence.id}`}
                       defaultValue={sequence.resetFrequency}
-                      className="mt-2 flex h-9 w-full border border-input bg-transparent px-3 text-sm"
+                      className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     >
                       <option value="NEVER">Never</option>
                       <option value="MONTHLY">Monthly</option>

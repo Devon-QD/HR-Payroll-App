@@ -84,7 +84,7 @@ function StepRail({
           <li
             key={step.id}
             className={cn(
-              "flex items-center gap-2 border px-2.5 py-1 text-xs",
+              "flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs",
               active && "border-foreground bg-foreground text-background",
               done && !active && "border-success/40 text-success",
               !done && !active && "border-border text-muted-foreground",
@@ -501,10 +501,10 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
           <>
             {step === "who" && isOnBehalf ? (
               <section className="space-y-4">
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
                   Requesting for
                 </h2>
-                <div className="border border-border p-4">
+                <div className="rounded-xl border border-border p-4">
                   <p className="text-sm font-medium">
                     {data.employee.employeeName}
                   </p>
@@ -526,7 +526,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                     Change employee
                   </Link>
                 </p>
-                <label className="flex items-start gap-3 border border-border p-3">
+                <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                   <input
                     type="checkbox"
                     checked={historicalRecord}
@@ -552,7 +552,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
             {step === "type" ? (
               <section className="space-y-4">
                 <div>
-                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  <h2 className="text-[0.9375rem] font-semibold text-heading">
                     Leave type
                   </h2>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -582,7 +582,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                         type="button"
                         onClick={() => setLeaveBalanceId(balance.id)}
                         className={cn(
-                          "border p-4 text-left transition-colors",
+                          "rounded-xl border p-4 text-left transition-colors",
                           selected
                             ? "border-foreground bg-muted/30"
                             : "border-border hover:border-foreground/40",
@@ -640,7 +640,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
 
             {step === "dates" ? (
               <section className="space-y-4">
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
                   Dates
                 </h2>
                 <div className="grid gap-5 md:grid-cols-2">
@@ -703,7 +703,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
             {step === "particulars" ? (
               <section className="space-y-4">
                 <div>
-                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  <h2 className="text-[0.9375rem] font-semibold text-heading">
                     Calculated particulars
                   </h2>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -712,7 +712,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 </div>
 
                 {sandwichCallout ? (
-                  <div className="border border-border bg-muted/20 px-3 py-3 text-sm">
+                  <div className="rounded-xl border border-border bg-muted/20 px-3 py-3 text-sm">
                     <p className="font-medium">Sick sandwich weekend</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       This range includes Friday and Monday, so{" "}
@@ -790,7 +790,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 </HubMetricGrid>
 
                 {isPersonal && personalPreview ? (
-                  <div className="border border-border px-3 py-3 text-sm">
+                  <div className="rounded-xl border border-border px-3 py-3 text-sm">
                     <p className="font-medium">Personal ↔ vacation</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {personalPreview.sliceApplies
@@ -819,7 +819,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 ) : null}
 
                 {overlapHints.length > 0 ? (
-                  <div className="border border-border/70 bg-muted/20 px-3 py-3 text-sm">
+                  <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-3 text-sm">
                     <p className="font-medium">
                       Department overlap · {overlapHints.length} other request
                       {overlapHints.length === 1 ? "" : "s"}
@@ -881,13 +881,13 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
             {/* Keep file input + physical attestation mounted across later steps. */}
             <div className={cn(step === "support" ? "space-y-4" : "sr-only")}>
               {step === "support" ? (
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
                   Supporting information
                 </h2>
               ) : null}
               <div className="grid gap-5">
                 {step === "support" && documentRequired ? (
-                  <div className="border border-border px-3 py-2.5 text-sm">
+                  <div className="rounded-xl border border-border px-3 py-2.5 text-sm">
                     <p className="font-medium">Supporting documentation required</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Sick leave of more than{" "}
@@ -957,7 +957,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
 
                 {step === "support" ? (
                   <>
-                    <label className="flex items-start gap-3 border border-border p-3">
+                    <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                       <input
                         type="checkbox"
                         checked={physicalDocumentReceived}
@@ -1039,7 +1039,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                     </div>
 
                     {isOnBehalf ? (
-                      <label className="flex items-start gap-3 border border-border p-3">
+                      <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                         <input
                           type="checkbox"
                           checked={historicalRecord}
@@ -1066,7 +1066,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
             {step === "route" ? (
               <section className="space-y-4">
                 <div>
-                  <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  <h2 className="text-[0.9375rem] font-semibold text-heading">
                     Expected authorization route
                   </h2>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -1082,7 +1082,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                 ) : null}
                 {routePreview ? (
                   routePreview.ok ? (
-                    <div className="space-y-3 border border-border p-4">
+                    <div className="space-y-3 rounded-xl border border-border p-4">
                       <p className="text-sm font-medium">
                         {routePreview.pipelineKind}
                         <span className="ml-2 text-xs font-normal text-muted-foreground">
@@ -1126,7 +1126,7 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
                       </p>
                     </div>
                   ) : (
-                    <div className="border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground">
+                    <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-warning-foreground">
                       <p className="font-medium">Route not ready</p>
                       <p className="mt-1 text-xs opacity-90">
                         {routePreview.message}
@@ -1149,10 +1149,10 @@ export function LeaveRequestForm({ data }: { data: NewLeaveRequestData }) {
 
             {step === "review" ? (
               <section className="space-y-4">
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">
                   Review & submit
                 </h2>
-                <dl className="grid gap-3 border border-border p-4 text-sm sm:grid-cols-2">
+                <dl className="grid gap-3 rounded-xl border border-border p-4 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-muted-foreground">Employee</dt>
                     <dd className="mt-1 font-medium">

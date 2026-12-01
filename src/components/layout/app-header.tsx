@@ -95,11 +95,11 @@ export function AppHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-20 flex h-14 min-w-0 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4 ${UI_SURFACE.appHeader}`}
+      className={`sticky top-0 z-20 flex h-14 min-w-0 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6 ${UI_SURFACE.appHeader}`}
     >
       {/* Mobile sheet open only — desktop collapse lives in the sidebar. */}
       <SidebarTrigger
-        className="text-foreground -ml-1 size-10 rounded-none border border-border bg-muted/60 opacity-100 shadow-none hover:bg-muted md:hidden [&_svg]:size-5"
+        className="text-foreground -ml-1 size-10 rounded-lg border border-border bg-card opacity-100 shadow-none hover:bg-canvas md:hidden [&_svg]:size-5"
       />
 
       {showBreadcrumbs ? <HeaderBreadcrumbs crumbs={crumbs} /> : null}
@@ -109,13 +109,13 @@ export function AppHeader() {
         <Button
           type="button"
           variant="outline"
-          className="hidden h-9 w-72 justify-start gap-2 text-sm font-normal text-muted-foreground lg:inline-flex"
+          className="hidden h-9 w-80 justify-start gap-2 border-border bg-canvas text-sm font-normal text-muted-foreground shadow-none hover:bg-card lg:inline-flex"
           onClick={openCommandPalette}
           aria-label="Search (Ctrl+K)"
         >
           <Search className="size-4" aria-hidden />
-          <span className="truncate">Search…</span>
-          <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs">
+          <span className="truncate">Search people, records…</span>
+          <kbd className="ml-auto rounded-[5px] border border-border-strong bg-card px-1.5 font-sans text-[11px] font-medium">
             Ctrl K
           </kbd>
         </Button>
@@ -168,20 +168,20 @@ export function AppHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="nx-profile-badge size-10 xl:size-8"
+                className="nx-profile-badge ml-1 size-9"
                 data-role={profileRole}
                 aria-label="Account menu"
                 data-testid="profile-badge"
               />
             }
           >
-            <Avatar size="sm" className="rounded-none after:hidden">
-              <AvatarFallback className="rounded-none bg-transparent text-inherit">
+            <Avatar size="sm" className="rounded-full after:hidden">
+              <AvatarFallback className="rounded-full bg-transparent text-inherit">
                 {user ? initials(user.firstName, user.lastName) : "?"}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 max-w-[calc(100vw-1rem)] rounded-none">
+          <DropdownMenuContent align="end" className="w-56 max-w-[calc(100vw-1rem)]">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col gap-0.5">

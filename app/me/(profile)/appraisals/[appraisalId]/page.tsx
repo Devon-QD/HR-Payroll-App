@@ -187,7 +187,7 @@ export default async function MyAppraisalDetailPage({
         )}
 
         <section>
-          <h2 className="mb-4 text-sm font-semibold tracking-wide uppercase">
+          <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
             Criteria
           </h2>
           <div className="divide-y divide-border/70">
