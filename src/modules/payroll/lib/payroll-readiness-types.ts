@@ -29,4 +29,8 @@ export type PayrollReadinessData = {
   notReadyCount: number;
   /** Active payee counts across the org (unfiltered) for the group switcher. */
   groupCounts: PayrollReadinessGroupCount[];
+  /** Tax year the tax-profile / PAYE-config checks ran for (null = skipped). */
+  taxYear: number | null;
+  /** Informational period-level warnings (e.g. no PAYE config for the tax year). */
+  taxYearWarnings: string[];
 };

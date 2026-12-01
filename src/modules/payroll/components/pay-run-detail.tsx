@@ -102,6 +102,7 @@ import {
   type SalaryAdjustmentKind,
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { PageAlert } from "@/src/components/ui/page-alert";
 import {
   formatDisplayDate,
   formatDisplayDateTime,
@@ -1900,6 +1901,16 @@ export function PayRunDetailView({
           ) : null}
         </PageActionsEnd>
       </PayRunWorkspaceHeaderActions>
+
+      {run.taxYearWarnings.length > 0 ? (
+        <PageAlert
+          severity="information"
+          title="Tax year configuration"
+          className="mb-4"
+        >
+          {run.taxYearWarnings.join(" ")}
+        </PageAlert>
+      ) : null}
 
       {postState.status === "error" ? (
         <div
