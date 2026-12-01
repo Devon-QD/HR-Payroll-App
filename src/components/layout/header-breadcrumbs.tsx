@@ -25,7 +25,7 @@ import {
   type HeaderCrumb,
 } from "@/src/components/layout/resolve-breadcrumb";
 
-const CRUMB_TEXT = "truncate text-[0.9375rem]";
+const CRUMB_TEXT = "block truncate text-[0.9375rem] leading-6";
 
 function CrumbItem({ crumb }: { crumb: HeaderCrumb }) {
   return (

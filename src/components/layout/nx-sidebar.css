@@ -130,3 +130,63 @@
     transition: none;
   }
 }
+
+/* Signed-in user card at the foot of the sidebar. */
+.nx-sidebar .nx-sidebar-foot {
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.nx-sidebar [data-slot="sidebar-menu-button"].nx-user-card {
+  height: auto;
+  min-height: 3.25rem;
+  padding: 0.5rem;
+  gap: 0.625rem;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--sidebar-border);
+}
+
+.nx-sidebar [data-slot="sidebar-menu-button"].nx-user-card:hover,
+.nx-sidebar [data-slot="sidebar-menu-button"].nx-user-card[data-popup-open] {
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--sidebar-border),
+    var(--shadow-1);
+}
+
+.nx-user-card-avatar {
+  --profile-badge-hue: var(--primary);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3.5px color-mix(in srgb, var(--profile-badge-hue) 70%, transparent);
+}
+
+/* Collapsed rail: avatar only, centred. */
+.nx-sidebar[data-collapsible="icon"] .nx-user-card,
+[data-collapsible="icon"] .nx-sidebar [data-slot="sidebar-menu-button"].nx-user-card {
+  min-height: 0;
+  padding: 0 !important;
+  background: transparent;
+  box-shadow: none;
+  justify-content: center;
+}
+
+[data-collapsible="icon"] .nx-user-card-avatar {
+  width: 2rem;
+  height: 2rem;
+}
+
+[data-collapsible="icon"] .nx-sidebar-foot {
+  border-top-color: transparent;
+}

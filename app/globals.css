@@ -1415,6 +1415,11 @@ input[type="week"] {
     min-height: 2.5rem;
   }
 
+  /* Breadcrumb links keep the touch height but centre their text. */
+  [data-slot="sidebar-inset"] [data-slot="breadcrumb"] a {
+    line-height: 2.5rem;
+  }
+
   [data-slot="sidebar-inset"] label:has(input[type="checkbox"]),
   [data-slot="sidebar-inset"] label:has(input[type="radio"]) {
     min-height: 2.5rem;

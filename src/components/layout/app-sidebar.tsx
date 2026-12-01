@@ -16,6 +16,7 @@ import {
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
+import { SidebarUserCard } from "@/src/components/layout/sidebar-user-card";
 import {
   Sidebar,
   SidebarContent,
@@ -149,17 +150,13 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="p-0">
+      <SidebarFooter className="nx-sidebar-foot gap-1.5 p-2 pb-2.5">
+        <SidebarUserCard />
         <p
-          className="nx-sidebar-footer px-4 py-3 text-left text-[11px] text-muted-foreground tabular-nums group-data-[collapsible=icon]:px-1"
+          className="nx-sidebar-footer px-2 text-left text-[11px] text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
           title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
         >
-          <span className="group-data-[collapsible=icon]:hidden">
-            © {COPYRIGHT_YEAR} {appConfig.copyrightHolder}
-          </span>
-          <span className="hidden group-data-[collapsible=icon]:inline">
-            © {COPYRIGHT_YEAR}
-          </span>
+          © {COPYRIGHT_YEAR} {appConfig.copyrightHolder}
         </p>
       </SidebarFooter>
       <SidebarRail />

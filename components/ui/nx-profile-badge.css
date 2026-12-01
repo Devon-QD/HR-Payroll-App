@@ -55,51 +55,51 @@
 }
 
 /* —— Role hues (seeded Role.code) — bold modern mid-tones —— */
-.nx-btn.nx-profile-badge[data-role="SYSTEM_ADMINISTRATOR"] {
+.nx-profile-badge[data-role="SYSTEM_ADMINISTRATOR"] {
   --profile-badge-hue: #0d9488;
   --profile-badge-ink: #134e4a;
 }
-.nx-btn.nx-profile-badge[data-role="HR_PAYROLL_ADMINISTRATOR"] {
+.nx-profile-badge[data-role="HR_PAYROLL_ADMINISTRATOR"] {
   --profile-badge-hue: #6366f1;
   --profile-badge-ink: #1e1b4b;
 }
-.nx-btn.nx-profile-badge[data-role="HR_ADMINISTRATOR"] {
+.nx-profile-badge[data-role="HR_ADMINISTRATOR"] {
   --profile-badge-hue: #3b82f6;
   --profile-badge-ink: #1e3a8a;
 }
-.nx-btn.nx-profile-badge[data-role="PAYROLL_OFFICER"] {
+.nx-profile-badge[data-role="PAYROLL_OFFICER"] {
   --profile-badge-hue: #10b981;
   --profile-badge-ink: #064e3b;
 }
-.nx-btn.nx-profile-badge[data-role="BANK_EXPORT_OFFICER"] {
+.nx-profile-badge[data-role="BANK_EXPORT_OFFICER"] {
   --profile-badge-hue: #f59e0b;
   --profile-badge-ink: #78350f;
 }
-.nx-btn.nx-profile-badge[data-role="PAYROLL_CLERK"] {
+.nx-profile-badge[data-role="PAYROLL_CLERK"] {
   --profile-badge-hue: #22c55e;
   --profile-badge-ink: #14532d;
 }
-.nx-btn.nx-profile-badge[data-role="HR_LEAVE_OFFICER"] {
+.nx-profile-badge[data-role="HR_LEAVE_OFFICER"] {
   --profile-badge-hue: #f43f5e;
   --profile-badge-ink: #881337;
 }
-.nx-btn.nx-profile-badge[data-role="HR_CLERK"] {
+.nx-profile-badge[data-role="HR_CLERK"] {
   --profile-badge-hue: #0ea5e9;
   --profile-badge-ink: #0c4a6e;
 }
-.nx-btn.nx-profile-badge[data-role="LEAVE_APPROVER"] {
+.nx-profile-badge[data-role="LEAVE_APPROVER"] {
   --profile-badge-hue: #ec4899;
   --profile-badge-ink: #831843;
 }
-.nx-btn.nx-profile-badge[data-role="BOARD"] {
+.nx-profile-badge[data-role="BOARD"] {
   --profile-badge-hue: #8b5cf6;
   --profile-badge-ink: #4c1d95;
 }
-.nx-btn.nx-profile-badge[data-role="EMPLOYEE"] {
+.nx-profile-badge[data-role="EMPLOYEE"] {
   --profile-badge-hue: #a855f7;
   --profile-badge-ink: #581c87;
 }
-.nx-btn.nx-profile-badge[data-role="DEFAULT"] {
+.nx-profile-badge[data-role="DEFAULT"] {
   --profile-badge-hue: #0d9488;
   --profile-badge-ink: #134e4a;
 }
