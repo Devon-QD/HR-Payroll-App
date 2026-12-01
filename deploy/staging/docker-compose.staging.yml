@@ -1,0 +1,88 @@
+# Staging stack — isolated from production.
+#   * Own project, network, database, volumes and secrets.
+#   * The app and database sit on an INTERNAL network with no route to the
+#     internet: no real email, messages, webhooks or payments can leave.
+#   * Only the edge proxy is reachable: https://10.1.1.40:3443 (HTTP 3080 redirects).
+#   * Data comes from refresh-staging.sh: a production backup, anonymised.
+# Secrets live in ~/.config/hr-staging/staging.env (mode 600, never committed).
+name: hr-staging
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hr-staging-postgres
+    restart: unless-stopped
+    env_file: ${HR_STAGING_ENV:-/home/devon/.config/hr-staging/staging.env}
+    environment:
+      POSTGRES_DB: turhc_staging
+      POSTGRES_USER: turhc_staging
+    volumes:
+      - hr-staging-pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turhc_staging -d turhc_staging"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+  app:
+    image: ${HR_STAGING_IMAGE:-turhc-connect-app:staging}
+    pull_policy: never
+    container_name: hr-staging-app
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: ${HR_STAGING_ENV:-/home/devon/.config/hr-staging/staging.env}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      APP_BASE_URL: https://10.1.1.40:3443
+      DATABASE_SSL_ALLOW_INSECURE: "true"
+      DATABASE_POOL_MAX: "4"
+      AUTH_COOKIE_SECURE: "true"
+      SMTP_ENABLED: "false"
+      ENABLE_BACKGROUND_JOBS: "false"
+      ALLOW_DEMO_DATA_RESET: "false"
+      PAYROLL_RUN_APPROVAL_REQUIRED: "true"
+    volumes:
+      - hr-staging-uploads:/app/uploads
+      - ./:/staging:ro
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 1536M }
+
+  edge:
+    image: node:22-bookworm-slim
+    pull_policy: never
+    container_name: hr-staging-edge
+    restart: unless-stopped
+    depends_on: [app]
+    command: ["node", "/staging/edge-proxy.mjs"]
+    environment:
+      UPSTREAM: http://app:3000
+      PUBLIC_HOST: 10.1.1.40
+      PUBLIC_HTTPS_PORT: "3443"
+    volumes:
+      - ./:/staging:ro
+      - ${HR_TLS_DIR:-/home/devon/.config/hr-tls}/staging:/certs:ro
+    ports:
+      - "10.1.1.40:3443:8443"
+      - "10.1.1.40:3080:8080"
+    networks: [internal, edge]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
+
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  hr-staging-pgdata:
+  hr-staging-uploads:

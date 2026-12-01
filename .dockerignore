@@ -41,3 +41,6 @@ playwright.config.ts
 STATUS.md
 AGENTS.md
 CLAUDE.md
+
+# Claude Code local state and worktrees
+.claude
