@@ -1308,3 +1308,23 @@ export const WorkflowDelegationKind = {
 } as const
 
 export type WorkflowDelegationKind = (typeof WorkflowDelegationKind)[keyof typeof WorkflowDelegationKind]
+
+
+export const AnnouncementStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type AnnouncementStatus = (typeof AnnouncementStatus)[keyof typeof AnnouncementStatus]
+
+
+export const AnnouncementAudienceKind = {
+  ALL: 'ALL',
+  DEPARTMENT: 'DEPARTMENT',
+  LOCATION: 'LOCATION',
+  ROLE: 'ROLE'
+} as const
+
+export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]

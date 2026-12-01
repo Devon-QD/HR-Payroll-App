@@ -1,0 +1,432 @@
+import { cache } from "react";
+
+import { prisma } from "@/lib/prisma";
+import { formatDisplayDate } from "@/src/lib/format";
+import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
+import {
+  applyInboxState,
+  countInbox,
+  type InboxCounts,
+  type InboxItem,
+} from "@/src/modules/communication/inbox/lib/inbox-types";
+import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
+import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
+
+const DONE_WINDOW_DAYS = 60;
+const AWAITING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as const;
+const ACH_AWAITING = ["PENDING_APPROVAL", "READY_FOR_APPROVAL"] as const;
+
+function dateRange(start: Date | string, end: Date | string): string {
+  const a = formatDisplayDate(start);
+  const b = formatDisplayDate(end);
+  return a === b ? a : `${a} – ${b}`;
+}
+
+function inDays(days: number): string {
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days < 0) return `${Math.abs(days)} day${days === -1 ? "" : "s"} ago`;
+  return `in ${days} days`;
+}
+
+function userName(u: { firstName: string; lastName: string } | null | undefined): string | null {
+  return u ? `${u.firstName} ${u.lastName}` : null;
+}
+
+/** Leave waiting on the viewer (shadow and authoritative engine modes). */
+async function leaveToDo(): Promise<InboxItem[]> {
+  const queue = await getLeaveApprovalsQueue("mine");
+  return queue.rows.map((row) => ({
+    key: `leave:${row.leaveRequestId}:${row.sequence}`,
+    type: "leave",
+    tab: "todo",
+    title: `Leave · ${row.employeeName}`,
+    subtitle: `${row.leaveTypeName} · ${dateRange(row.startDate, row.endDate)} · ${row.stepLabel}`,
+    at: row.since,
+    href: `/people/leave/${row.leaveRequestId}`,
+    urgency: row.overdue ? "high" : "medium",
+    badge: row.overdue
+      ? { label: "Overdue", tone: "warning" }
+      : row.action === "ACKNOWLEDGE"
+        ? { label: "Acknowledge", tone: "info" }
+        : row.reason === "delegated" || row.delegatedFromName
+          ? { label: row.delegatedFromName ? `For ${row.delegatedFromName}` : "Delegated", tone: "info" }
+          : row.reason === "pool"
+            ? { label: "HR pool", tone: "secondary" }
+            : null,
+    unread: true,
+    canMarkDone: false,
+    ref: { leaveRequestId: row.leaveRequestId, sequence: String(row.sequence) },
+  }));
+}
+
+/** Own leave still with someone, and leave the viewer decided that is still moving. */
+async function leaveWaitingAndDone(userId: string, employeeId: string | null, organizationId: string): Promise<InboxItem[]> {
+  const since = new Date(Date.now() - DONE_WINDOW_DAYS * 86_400_000);
+  const [own, decidedSteps, decidedAcks, decidedTasks] = await Promise.all([
+    employeeId
+      ? prisma.leaveRequest.findMany({
+          where: { organizationId, employeeId, status: { in: [...AWAITING] } },
+          select: {
+            id: true,
+            startDate: true,
+            endDate: true,
+            submittedAt: true,
+            createdAt: true,
+            leaveType: { select: { name: true } },
+            approvalSteps: {
+              where: { status: "PENDING" },
+              orderBy: { stepNumber: "asc" },
+              take: 1,
+              select: { approverUser: { select: { firstName: true, lastName: true } } },
+            },
+            acknowledgements: {
+              where: { status: "PENDING" },
+              orderBy: { sequenceNumber: "asc" },
+              take: 1,
+              select: { acknowledgerUser: { select: { firstName: true, lastName: true } } },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    prisma.leaveApprovalStep.findMany({
+      where: {
+        approverUserId: userId,
+        decidedAt: { gte: since },
+        leaveRequest: { organizationId, employee: hrManagedEmployeeWhere },
+      },
+      select: { leaveRequestId: true, stepNumber: true, status: true, decidedAt: true },
+    }),
+    prisma.leaveRequestAcknowledgement.findMany({
+      where: {
+        acknowledgerUserId: userId,
+        acknowledgedAt: { gte: since },
+        leaveRequest: { organizationId, employee: hrManagedEmployeeWhere },
+      },
+      select: { leaveRequestId: true, sequenceNumber: true, status: true, acknowledgedAt: true },
+    }),
+    // Engine tasks the viewer decided (covers HR-pool steps and delegates).
+    prisma.workflowTask.findMany({
+      where: {
+        decidedByUserId: userId,
+        decidedAt: { gte: since },
+        instance: { organizationId, subjectType: LEAVE_SUBJECT_TYPE },
+      },
+      select: { sequence: true, status: true, decidedAt: true, instance: { select: { subjectId: true } } },
+    }),
+  ]);
+
+  const items: InboxItem[] = [];
+  for (const r of own) {
+    const withName =
+      userName(r.acknowledgements[0]?.acknowledgerUser) ??
+      userName(r.approvalSteps[0]?.approverUser) ??
+      "HR";
+    items.push({
+      key: `leave-own:${r.id}`,
+      type: "leave",
+      tab: "waiting",
+      title: `Your leave · ${r.leaveType.name}`,
+      subtitle: `${dateRange(r.startDate, r.endDate)} · with ${withName}`,
+      at: (r.submittedAt ?? r.createdAt).toISOString(),
+      href: `/people/leave/${r.id}`,
+      urgency: "low",
+      badge: { label: `With ${withName}`, tone: "info" },
+      unread: false,
+      canMarkDone: false,
+      ref: { leaveRequestId: r.id },
+    });
+  }
+
+  // One row per request the viewer decided; latest decision wins.
+  const decided = new Map<string, { at: Date; status: string }>();
+  const note = (id: string, at: Date | null, status: string) => {
+    if (!at) return;
+    const prev = decided.get(id);
+    if (!prev || prev.at < at) decided.set(id, { at, status });
+  };
+  for (const s of decidedSteps) note(s.leaveRequestId, s.decidedAt, s.status);
+  for (const a of decidedAcks) note(a.leaveRequestId, a.acknowledgedAt, "ACKNOWLEDGED");
+  for (const t of decidedTasks) note(t.instance.subjectId, t.decidedAt, t.status);
+
+  if (decided.size > 0) {
+    const requests = await prisma.leaveRequest.findMany({
+      where: { id: { in: [...decided.keys()] }, organizationId },
+      select: {
+        id: true,
+        status: true,
+        startDate: true,
+        endDate: true,
+        employeeId: true,
+        leaveType: { select: { name: true } },
+        employee: { select: { firstName: true, lastName: true } },
+      },
+    });
+    for (const r of requests) {
+      if (r.employeeId === employeeId) continue;
+      const d = decided.get(r.id)!;
+      const stillMoving = (AWAITING as readonly string[]).includes(r.status);
+      const outcome =
+        d.status === "REJECTED" ? "Rejected" : d.status === "RETURNED" ? "Returned" : d.status === "ACKNOWLEDGED" ? "Acknowledged" : "Approved";
+      items.push({
+        key: `leave-decided:${r.id}`,
+        type: "leave",
+        tab: stillMoving ? "waiting" : "done",
+        title: `Leave · ${r.employee.firstName} ${r.employee.lastName}`,
+        subtitle: `${r.leaveType.name} · ${dateRange(r.startDate, r.endDate)} · ${outcome} by you`,
+        at: d.at.toISOString(),
+        href: `/people/leave/${r.id}`,
+        urgency: "low",
+        badge: stillMoving
+          ? { label: "Next step with others", tone: "info" }
+          : { label: outcome, tone: outcome === "Rejected" ? "destructive" : outcome === "Returned" ? "warning" : "success" },
+        unread: false,
+        canMarkDone: false,
+        ref: { leaveRequestId: r.id },
+      });
+    }
+  }
+  return items;
+}
+
+/**
+ * Pay runs and ACH batches: read-only links. Approval stays on the pay-run
+ * pages with its two-person check (preparer ≠ approver) and step-up MFA.
+ */
+async function payrollItems(userId: string, organizationId: string, permissions: string[]): Promise<InboxItem[]> {
+  const canApproveRuns = canApprovePayroll(permissions, "payroll.pay_runs.approve");
+  const canApproveBatches = canApprovePayroll(permissions, "payroll.payment_batches.approve");
+  const canPrepare = permissions.includes("payroll.manage");
+  if (!canApproveRuns && !canApproveBatches && !canPrepare) return [];
+  const since = new Date(Date.now() - DONE_WINDOW_DAYS * 86_400_000);
+
+  const [draftRuns, approvedRuns, batches, approvedBatches] = await Promise.all([
+    prisma.payRun.findMany({
+      where: { organizationId, status: "DRAFT", approvedAt: null, employeeCount: { gt: 0 } },
+      select: {
+        id: true,
+        runNumber: true,
+        createdById: true,
+        updatedAt: true,
+        employeeCount: true,
+        payrollPeriod: { select: { name: true } },
+        createdBy: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 20,
+    }),
+    prisma.payRun.findMany({
+      where: { organizationId, approvedById: userId, approvedAt: { gte: since } },
+      select: { id: true, runNumber: true, approvedAt: true, status: true, payrollPeriod: { select: { name: true } } },
+      take: 20,
+    }),
+    prisma.achPaymentBatch.findMany({
+      where: { organizationId, status: { in: [...ACH_AWAITING] } },
+      select: {
+        id: true,
+        payRunId: true,
+        batchNumber: true,
+        detailCount: true,
+        controlTotalAmount: true,
+        preparedByUserId: true,
+        preparedAt: true,
+        createdAt: true,
+        preparedByUser: { select: { firstName: true, lastName: true } },
+      },
+      take: 20,
+    }),
+    prisma.achPaymentBatch.findMany({
+      where: { organizationId, approvedByUserId: userId, approvedAt: { gte: since } },
+      select: { id: true, payRunId: true, batchNumber: true, approvedAt: true },
+      take: 20,
+    }),
+  ]);
+
+  const items: InboxItem[] = [];
+  for (const run of draftRuns) {
+    const mine = run.createdById === userId;
+    if (!mine && !canApproveRuns) continue;
+    items.push({
+      key: `payrun:${run.id}`,
+      type: "payrun",
+      tab: mine ? "waiting" : "todo",
+      title: `Pay run · ${run.payrollPeriod.name}`,
+      subtitle: mine
+        ? `${run.runNumber} · ${run.employeeCount} people · waiting for a second person to approve`
+        : `${run.runNumber} · ${run.employeeCount} people · prepared by ${userName(run.createdBy) ?? "payroll"}`,
+      at: run.updatedAt.toISOString(),
+      href: `/payroll/runs/${run.id}`,
+      urgency: "medium",
+      badge: mine ? { label: "Awaiting approver", tone: "info" } : { label: "Ready for review", tone: "warning" },
+      unread: true,
+      canMarkDone: false,
+      ref: { payRunId: run.id },
+    });
+  }
+  for (const run of approvedRuns) {
+    items.push({
+      key: `payrun-approved:${run.id}`,
+      type: "payrun",
+      tab: "done",
+      title: `Pay run · ${run.payrollPeriod.name}`,
+      subtitle: `${run.runNumber} · approved by you`,
+      at: run.approvedAt!.toISOString(),
+      href: `/payroll/runs/${run.id}`,
+      urgency: "low",
+      badge: { label: "Approved", tone: "success" },
+      unread: false,
+      canMarkDone: false,
+      ref: { payRunId: run.id },
+    });
+  }
+  for (const batch of batches) {
+    const mine = batch.preparedByUserId === userId;
+    if (!mine && !canApproveBatches) continue;
+    items.push({
+      key: `ach:${batch.id}`,
+      type: "ach",
+      tab: mine ? "waiting" : "todo",
+      title: `Payment batch · ${batch.batchNumber}`,
+      subtitle: `${batch.detailCount} payments · ${batch.controlTotalAmount.toFixed(2)} · ${
+        mine ? "waiting for a second person to approve" : `prepared by ${userName(batch.preparedByUser) ?? "payroll"}`
+      }`,
+      at: (batch.preparedAt ?? batch.createdAt).toISOString(),
+      href: `/payroll/runs/${batch.payRunId}/payments/${batch.id}`,
+      urgency: "high",
+      badge: mine ? { label: "Awaiting approver", tone: "info" } : { label: "Second approval", tone: "warning" },
+      unread: true,
+      canMarkDone: false,
+      ref: { batchId: batch.id, payRunId: batch.payRunId },
+    });
+  }
+  for (const batch of approvedBatches) {
+    items.push({
+      key: `ach-approved:${batch.id}`,
+      type: "ach",
+      tab: "done",
+      title: `Payment batch · ${batch.batchNumber}`,
+      subtitle: "Approved by you",
+      at: batch.approvedAt!.toISOString(),
+      href: `/payroll/runs/${batch.payRunId}/payments/${batch.id}`,
+      urgency: "low",
+      badge: { label: "Approved", tone: "success" },
+      unread: false,
+      canMarkDone: false,
+      ref: { batchId: batch.id, payRunId: batch.payRunId },
+    });
+  }
+  return items;
+}
+
+/** Contract and probation reminders that exist today (same rules as "Needs you"). */
+async function reminderItems(): Promise<InboxItem[]> {
+  const home = await getOperationalHomeDashboard();
+  if (!home || !home.canViewContracts) return [];
+  const items: InboxItem[] = [];
+  for (const c of home.contractsExpiring) {
+    items.push({
+      key: `contract:${c.id}:${c.endDate}`,
+      type: "contract",
+      tab: "todo",
+      title: `Contract ending · ${c.employeeName}`,
+      subtitle: `${c.positionTitle} · ends ${formatDisplayDate(c.endDate)}`,
+      at: new Date().toISOString().slice(0, 10) + "T00:00:00.000Z",
+      href: `/people/employees/${c.employeeId}/contracts/${c.id}`,
+      urgency: c.daysUntilExpiry <= 30 ? "high" : "medium",
+      badge: { label: c.daysUntilExpiry < 0 ? `Ended ${inDays(c.daysUntilExpiry)}` : `Ends ${inDays(c.daysUntilExpiry)}`, tone: c.daysUntilExpiry <= 30 ? "warning" : "secondary" },
+      unread: true,
+      canMarkDone: true,
+      ref: { contractId: c.id, employeeId: c.employeeId },
+    });
+  }
+  for (const p of home.probationsEnding) {
+    if (p.daysUntilEnd > 30) continue;
+    items.push({
+      key: `probation:${p.id}:${p.probationEndDate}`,
+      type: "probation",
+      tab: "todo",
+      title: `Probation · ${p.employeeName}`,
+      subtitle: `${p.positionTitle} · ends ${formatDisplayDate(p.probationEndDate)} · confirm or extend`,
+      at: new Date().toISOString().slice(0, 10) + "T00:00:00.000Z",
+      href: `/people/employees/${p.employeeId}/contracts/${p.id}`,
+      urgency: p.daysUntilEnd <= 7 ? "high" : "medium",
+      badge: { label: `Ends ${inDays(p.daysUntilEnd)}`, tone: p.daysUntilEnd <= 7 ? "warning" : "secondary" },
+      unread: true,
+      canMarkDone: true,
+      ref: { contractId: p.id, employeeId: p.employeeId },
+    });
+  }
+  return items;
+}
+
+async function announcementItems(userId: string, organizationId: string): Promise<InboxItem[]> {
+  const list = await listAnnouncementsForReader(userId, organizationId);
+  return list
+    .filter((a) => a.requiresAcknowledgement)
+    .map((a) => ({
+      key: `announcement:${a.id}`,
+      type: "announcement" as const,
+      tab: a.acknowledged ? ("done" as const) : ("todo" as const),
+      title: `Announcement · ${a.title}`,
+      subtitle: a.acknowledged
+        ? "You acknowledged this"
+        : a.acknowledgeBy
+          ? `Acknowledge by ${formatDisplayDate(a.acknowledgeBy)}`
+          : "Please read and acknowledge",
+      at: a.publishedAt,
+      href: `/announcements/${a.id}`,
+      urgency: a.acknowledged ? ("low" as const) : ("medium" as const),
+      badge: a.acknowledged
+        ? { label: "Acknowledged", tone: "success" as const }
+        : a.reacknowledge
+          ? { label: "Changed · acknowledge again", tone: "warning" as const }
+          : { label: "Acknowledge", tone: "info" as const },
+      unread: true,
+      canMarkDone: false,
+      ref: { announcementId: a.id },
+    }));
+}
+
+export type InboxData = {
+  userId: string;
+  items: InboxItem[];
+  counts: InboxCounts;
+};
+
+/**
+ * Everything in the viewer's unified inbox. Each source keeps its own
+ * permission rules; Board members never appear (HR sources exclude them).
+ */
+export const getInbox = cache(async function getInbox(): Promise<InboxData> {
+  const [user, capabilities] = await Promise.all([requireCurrentUser(), getUserCapabilities()]);
+  const permissions = capabilities?.permissions ?? [];
+  const organizationId = user.organizationId;
+
+  const settled = await Promise.allSettled([
+    leaveToDo(),
+    leaveWaitingAndDone(user.id, user.employeeId, organizationId),
+    payrollItems(user.id, organizationId, permissions),
+    reminderItems(),
+    announcementItems(user.id, organizationId),
+  ]);
+  const raw: InboxItem[] = [];
+  for (const result of settled) {
+    if (result.status === "fulfilled") raw.push(...result.value);
+    else console.error("[inbox] source failed:", result.reason);
+  }
+  // A request the viewer must act on now is not also "decided by you".
+  const todoLeave = new Set(raw.filter((i) => i.type === "leave" && i.tab === "todo").map((i) => i.ref.leaveRequestId));
+  const deduped = raw.filter((i) => !(i.key.startsWith("leave-decided:") && todoLeave.has(i.ref.leaveRequestId)));
+
+  const states = await prisma.inboxItemState.findMany({
+    where: { userId: user.id, itemKey: { in: deduped.map((i) => i.key) } },
+    select: { itemKey: true, readAt: true, doneAt: true },
+  });
+  const items = applyInboxState(deduped, new Map(states.map((s) => [s.itemKey, s])));
+  return { userId: user.id, items, counts: countInbox(items) };
+});

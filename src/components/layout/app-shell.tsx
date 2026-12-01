@@ -11,6 +11,7 @@ import { AppSidebar } from "@/src/components/layout/app-sidebar";
 import { BreadcrumbLabelRegistryProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageTransition } from "@/src/components/layout/page-transition";
 import { UI_SURFACE } from "@/src/config/ui-typography";
+import { AnnouncementBanner } from "@/src/modules/communication/announcements/components/announcement-banner";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -20,6 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <AppSidebar />
           <SidebarInset>
             <AppHeader />
+            <AnnouncementBanner />
             <div
               className={cn(
                 "flex min-w-0 flex-1 flex-col overflow-x-clip",

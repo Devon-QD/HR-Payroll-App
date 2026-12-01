@@ -2499,6 +2499,40 @@ export type EnumWorkflowDelegationKindWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumWorkflowDelegationKindFilter<$PrismaModel>
 }
 
+export type EnumAnnouncementStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementStatus | Prisma.EnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel> | $Enums.AnnouncementStatus
+}
+
+export type EnumAnnouncementAudienceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementAudienceKind | Prisma.EnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel> | $Enums.AnnouncementAudienceKind
+}
+
+export type EnumAnnouncementStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementStatus | Prisma.EnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementStatusWithAggregatesFilter<$PrismaModel> | $Enums.AnnouncementStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel>
+}
+
+export type EnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementAudienceKind | Prisma.EnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel> | $Enums.AnnouncementAudienceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4941,6 +4975,40 @@ export type NestedEnumWorkflowDelegationKindWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWorkflowDelegationKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWorkflowDelegationKindFilter<$PrismaModel>
+}
+
+export type NestedEnumAnnouncementStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementStatus | Prisma.EnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel> | $Enums.AnnouncementStatus
+}
+
+export type NestedEnumAnnouncementAudienceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementAudienceKind | Prisma.EnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel> | $Enums.AnnouncementAudienceKind
+}
+
+export type NestedEnumAnnouncementStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementStatus | Prisma.EnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementStatus[] | Prisma.ListEnumAnnouncementStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementStatusWithAggregatesFilter<$PrismaModel> | $Enums.AnnouncementStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnnouncementStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnnouncementAudienceKind | Prisma.EnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AnnouncementAudienceKind[] | Prisma.ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel> | $Enums.AnnouncementAudienceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
 }
 
 

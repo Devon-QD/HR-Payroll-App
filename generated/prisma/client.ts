@@ -635,3 +635,51 @@ export type WorkflowDelegation = Prisma.WorkflowDelegationModel
  * position-based, but not limited to"). First in the routing order.
  */
 export type WorkflowApproverOverride = Prisma.WorkflowApproverOverrideModel
+/**
+ * Model Announcement
+ * Organisation-wide announcement. Board members are never in the audience.
+ * The body lives on versions; editing after publishing creates a new one.
+ */
+export type Announcement = Prisma.AnnouncementModel
+/**
+ * Model AnnouncementVersion
+ * 
+ */
+export type AnnouncementVersion = Prisma.AnnouncementVersionModel
+/**
+ * Model AnnouncementAttachment
+ * 
+ */
+export type AnnouncementAttachment = Prisma.AnnouncementAttachmentModel
+/**
+ * Model AnnouncementRecipient
+ * Audience snapshot taken at publish (and topped up on later versions).
+ */
+export type AnnouncementRecipient = Prisma.AnnouncementRecipientModel
+/**
+ * Model AnnouncementAcknowledgement
+ * 
+ */
+export type AnnouncementAcknowledgement = Prisma.AnnouncementAcknowledgementModel
+/**
+ * Model AnnouncementReminder
+ * DAY_3 / DAY_1 (automatic, once per version) or MANUAL ("Send reminder").
+ */
+export type AnnouncementReminder = Prisma.AnnouncementReminderModel
+/**
+ * Model EmployeeWorkLocation
+ * Where an employee works (announcement "location" audience). Optional.
+ */
+export type EmployeeWorkLocation = Prisma.EmployeeWorkLocationModel
+/**
+ * Model InboxItemState
+ * Per-user read / done state for unified-inbox items (items themselves are
+ * computed from their sources: workflow and leave steps, pay runs, ACH
+ * batches, reminders, announcements).
+ */
+export type InboxItemState = Prisma.InboxItemStateModel
+/**
+ * Model UserNotificationPreference
+ * Per-user notification channels per type, and the daily digest opt-in.
+ */
+export type UserNotificationPreference = Prisma.UserNotificationPreferenceModel

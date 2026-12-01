@@ -164,7 +164,16 @@ export const ModelName = {
   WorkflowTask: 'WorkflowTask',
   WorkflowEvent: 'WorkflowEvent',
   WorkflowDelegation: 'WorkflowDelegation',
-  WorkflowApproverOverride: 'WorkflowApproverOverride'
+  WorkflowApproverOverride: 'WorkflowApproverOverride',
+  Announcement: 'Announcement',
+  AnnouncementVersion: 'AnnouncementVersion',
+  AnnouncementAttachment: 'AnnouncementAttachment',
+  AnnouncementRecipient: 'AnnouncementRecipient',
+  AnnouncementAcknowledgement: 'AnnouncementAcknowledgement',
+  AnnouncementReminder: 'AnnouncementReminder',
+  EmployeeWorkLocation: 'EmployeeWorkLocation',
+  InboxItemState: 'InboxItemState',
+  UserNotificationPreference: 'UserNotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2694,6 +2703,143 @@ export const WorkflowApproverOverrideScalarFieldEnum = {
 } as const
 
 export type WorkflowApproverOverrideScalarFieldEnum = (typeof WorkflowApproverOverrideScalarFieldEnum)[keyof typeof WorkflowApproverOverrideScalarFieldEnum]
+
+
+export const AnnouncementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  status: 'status',
+  audienceKind: 'audienceKind',
+  audienceIds: 'audienceIds',
+  requiresAcknowledgement: 'requiresAcknowledgement',
+  acknowledgeBy: 'acknowledgeBy',
+  pinned: 'pinned',
+  publishAt: 'publishAt',
+  publishedAt: 'publishedAt',
+  archivedAt: 'archivedAt',
+  currentVersion: 'currentVersion',
+  publishedVersion: 'publishedVersion',
+  ackBaselineVersion: 'ackBaselineVersion',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnnouncementScalarFieldEnum = (typeof AnnouncementScalarFieldEnum)[keyof typeof AnnouncementScalarFieldEnum]
+
+
+export const AnnouncementVersionScalarFieldEnum = {
+  id: 'id',
+  announcementId: 'announcementId',
+  version: 'version',
+  title: 'title',
+  body: 'body',
+  materialChange: 'materialChange',
+  audienceKind: 'audienceKind',
+  audienceIds: 'audienceIds',
+  requiresAcknowledgement: 'requiresAcknowledgement',
+  acknowledgeBy: 'acknowledgeBy',
+  pinned: 'pinned',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  publishedAt: 'publishedAt',
+  publishedByUserId: 'publishedByUserId'
+} as const
+
+export type AnnouncementVersionScalarFieldEnum = (typeof AnnouncementVersionScalarFieldEnum)[keyof typeof AnnouncementVersionScalarFieldEnum]
+
+
+export const AnnouncementAttachmentScalarFieldEnum = {
+  id: 'id',
+  announcementId: 'announcementId',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  storageKey: 'storageKey',
+  uploadedByUserId: 'uploadedByUserId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedByUserId: 'removedByUserId'
+} as const
+
+export type AnnouncementAttachmentScalarFieldEnum = (typeof AnnouncementAttachmentScalarFieldEnum)[keyof typeof AnnouncementAttachmentScalarFieldEnum]
+
+
+export const AnnouncementRecipientScalarFieldEnum = {
+  id: 'id',
+  announcementId: 'announcementId',
+  userId: 'userId',
+  employeeId: 'employeeId',
+  addedAt: 'addedAt',
+  firstOpenedAt: 'firstOpenedAt',
+  lastOpenedAt: 'lastOpenedAt',
+  removedAt: 'removedAt'
+} as const
+
+export type AnnouncementRecipientScalarFieldEnum = (typeof AnnouncementRecipientScalarFieldEnum)[keyof typeof AnnouncementRecipientScalarFieldEnum]
+
+
+export const AnnouncementAcknowledgementScalarFieldEnum = {
+  id: 'id',
+  announcementId: 'announcementId',
+  version: 'version',
+  userId: 'userId',
+  acknowledgedAt: 'acknowledgedAt'
+} as const
+
+export type AnnouncementAcknowledgementScalarFieldEnum = (typeof AnnouncementAcknowledgementScalarFieldEnum)[keyof typeof AnnouncementAcknowledgementScalarFieldEnum]
+
+
+export const AnnouncementReminderScalarFieldEnum = {
+  id: 'id',
+  announcementId: 'announcementId',
+  version: 'version',
+  kind: 'kind',
+  recipientCount: 'recipientCount',
+  sentByUserId: 'sentByUserId',
+  sentAt: 'sentAt'
+} as const
+
+export type AnnouncementReminderScalarFieldEnum = (typeof AnnouncementReminderScalarFieldEnum)[keyof typeof AnnouncementReminderScalarFieldEnum]
+
+
+export const EmployeeWorkLocationScalarFieldEnum = {
+  employeeId: 'employeeId',
+  organizationId: 'organizationId',
+  locationId: 'locationId',
+  assignedByUserId: 'assignedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeWorkLocationScalarFieldEnum = (typeof EmployeeWorkLocationScalarFieldEnum)[keyof typeof EmployeeWorkLocationScalarFieldEnum]
+
+
+export const InboxItemStateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  itemKey: 'itemKey',
+  firstSeenAt: 'firstSeenAt',
+  readAt: 'readAt',
+  doneAt: 'doneAt'
+} as const
+
+export type InboxItemStateScalarFieldEnum = (typeof InboxItemStateScalarFieldEnum)[keyof typeof InboxItemStateScalarFieldEnum]
+
+
+export const UserNotificationPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  preferences: 'preferences',
+  digestEnabled: 'digestEnabled',
+  digestLastSentAt: 'digestLastSentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserNotificationPreferenceScalarFieldEnum = (typeof UserNotificationPreferenceScalarFieldEnum)[keyof typeof UserNotificationPreferenceScalarFieldEnum]
 
 
 export const SortOrder = {

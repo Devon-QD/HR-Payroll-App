@@ -649,6 +649,7 @@ model Organization {
   workflowInstances     WorkflowInstance[]
   workflowDelegations   WorkflowDelegation[]
   workflowApproverOverrides WorkflowApproverOverride[]
+  announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
   employeeCorrespondences EmployeeCorrespondence[]
@@ -5323,5 +5324,210 @@ model WorkflowApproverOverride {
   @@index([organizationId, subjectEmployeeId])
   @@index([approverUserId])
   @@map("workflow_approver_overrides")
+  @@schema("core")
+}
+
+// ── Communication (Phase F steps 1–2): unified inbox and announcements ──
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+
+  @@schema("core")
+}
+
+enum AnnouncementAudienceKind {
+  ALL
+  DEPARTMENT
+  LOCATION
+  ROLE
+
+  @@schema("core")
+}
+
+/// Organisation-wide announcement. Board members are never in the audience.
+/// The body lives on versions; editing after publishing creates a new one.
+model Announcement {
+  id                      String                   @id @default(cuid())
+  organizationId          String
+  title                   String
+  status                  AnnouncementStatus       @default(DRAFT)
+  audienceKind            AnnouncementAudienceKind @default(ALL)
+  /// Department, location or role ids (empty for ALL).
+  audienceIds             String[]                 @default([])
+  requiresAcknowledgement Boolean                  @default(false)
+  acknowledgeBy           DateTime?                @db.Date
+  pinned                  Boolean                  @default(false)
+  /// Future publish time (status SCHEDULED until the job publishes it).
+  publishAt               DateTime?
+  publishedAt             DateTime?
+  archivedAt              DateTime?
+  /// Newest version (may be an unpublished draft).
+  currentVersion          Int                      @default(1)
+  /// Version employees see. Null until first published.
+  publishedVersion        Int?
+  /// Acknowledgements of this version or later count (raised by a material change).
+  ackBaselineVersion      Int?
+  createdByUserId         String?
+  updatedByUserId         String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @default(now()) @updatedAt
+
+  organization     Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions         AnnouncementVersion[]
+  attachments      AnnouncementAttachment[]
+  recipients       AnnouncementRecipient[]
+  acknowledgements AnnouncementAcknowledgement[]
+  reminders        AnnouncementReminder[]
+
+  @@index([organizationId, status])
+  @@index([status, publishAt])
+  @@map("announcements")
+  @@schema("core")
+}
+
+model AnnouncementVersion {
+  id                      String                   @id @default(cuid())
+  announcementId          String
+  version                 Int
+  title                   String
+  /// Restricted Markdown (bold, italic, H2, lists, links); rendered escaped.
+  body                    String
+  /// Publishing this version asks everyone to acknowledge again.
+  materialChange          Boolean                  @default(false)
+  /// Settings this version publishes with (copied to the announcement on publish).
+  audienceKind            AnnouncementAudienceKind @default(ALL)
+  audienceIds             String[]                 @default([])
+  requiresAcknowledgement Boolean                  @default(false)
+  acknowledgeBy           DateTime?                @db.Date
+  pinned                  Boolean                  @default(false)
+  createdByUserId         String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @default(now()) @updatedAt
+  publishedAt             DateTime?
+  publishedByUserId       String?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, version])
+  @@map("announcement_versions")
+  @@schema("core")
+}
+
+model AnnouncementAttachment {
+  id               String    @id @default(cuid())
+  announcementId   String
+  fileName         String
+  mimeType         String
+  fileSize         Int
+  storageKey       String
+  uploadedByUserId String?
+  createdAt        DateTime  @default(now())
+  /// Soft removal; the row and file are kept.
+  removedAt        DateTime?
+  removedByUserId  String?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@index([announcementId])
+  @@map("announcement_attachments")
+  @@schema("core")
+}
+
+/// Audience snapshot taken at publish (and topped up on later versions).
+model AnnouncementRecipient {
+  id             String    @id @default(cuid())
+  announcementId String
+  userId         String
+  employeeId     String?
+  addedAt        DateTime  @default(now())
+  firstOpenedAt  DateTime?
+  lastOpenedAt   DateTime?
+  /// No longer in the audience after a later version (row kept).
+  removedAt      DateTime?
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+  @@map("announcement_recipients")
+  @@schema("core")
+}
+
+model AnnouncementAcknowledgement {
+  id             String   @id @default(cuid())
+  announcementId String
+  version        Int
+  userId         String
+  acknowledgedAt DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, version, userId])
+  @@index([userId])
+  @@map("announcement_acknowledgements")
+  @@schema("core")
+}
+
+/// DAY_3 / DAY_1 (automatic, once per version) or MANUAL ("Send reminder").
+model AnnouncementReminder {
+  id             String   @id @default(cuid())
+  announcementId String
+  version        Int
+  kind           String
+  recipientCount Int      @default(0)
+  sentByUserId   String?
+  sentAt         DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@index([announcementId, version, kind])
+  @@map("announcement_reminders")
+  @@schema("core")
+}
+
+/// Where an employee works (announcement "location" audience). Optional.
+model EmployeeWorkLocation {
+  employeeId       String   @id
+  organizationId   String
+  locationId       String
+  assignedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  @@index([organizationId, locationId])
+  @@map("employee_work_locations")
+  @@schema("core")
+}
+
+/// Per-user read / done state for unified-inbox items (items themselves are
+/// computed from their sources: workflow and leave steps, pay runs, ACH
+/// batches, reminders, announcements).
+model InboxItemState {
+  id          String    @id @default(cuid())
+  userId      String
+  itemKey     String
+  firstSeenAt DateTime  @default(now())
+  readAt      DateTime?
+  doneAt      DateTime?
+
+  @@unique([userId, itemKey])
+  @@map("inbox_item_states")
+  @@schema("core")
+}
+
+/// Per-user notification channels per type, and the daily digest opt-in.
+model UserNotificationPreference {
+  userId           String    @id
+  /// { [typeKey]: { inApp: boolean, email: boolean } }; missing = default.
+  preferences      Json      @default("{}")
+  digestEnabled    Boolean   @default(false)
+  digestLastSentAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+
+  @@map("user_notification_preferences")
   @@schema("core")
 }

@@ -17,6 +17,7 @@ import { useApplicationChrome } from "@/src/core/providers/application-chrome-pr
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
 import { SidebarUserCard } from "@/src/components/layout/sidebar-user-card";
+import { useInboxBadge } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +27,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -74,6 +76,7 @@ export function AppSidebar() {
   const { canAny } = useAuth();
   const chrome = useApplicationChrome();
   const sections = filterNavigationForCapabilities(canAny);
+  const inboxUnread = useInboxBadge();
 
   /** Prefer live org name; fall back to product name. */
   const brandName =
@@ -140,6 +143,15 @@ export function AppSidebar() {
                           <Icon />
                           <span>{item.title}</span>
                         </SidebarMenuButton>
+                        {item.badge === "inbox" && inboxUnread > 0 ? (
+                          <SidebarMenuBadge
+                            data-testid="inbox-unread-badge"
+                            aria-label={`${inboxUnread} unread`}
+                            className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
+                          >
+                            {inboxUnread > 99 ? "99+" : inboxUnread}
+                          </SidebarMenuBadge>
+                        ) : null}
                       </SidebarMenuItem>
                     );
                   })}

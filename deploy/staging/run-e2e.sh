@@ -58,6 +58,6 @@ docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" \
   -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
   mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-baseline.spec.ts \
+  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-baseline.spec.ts \
     --output /out/test-results --reporter=list
 echo "results and screenshots: $OUT"

@@ -1,0 +1,39 @@
+/* Announcement rich text (output of renderAnnouncementMarkdown). Tokens only. */
+.nx-announcement-body {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.nx-announcement-body > * + * {
+  margin-top: 0.75rem;
+}
+.nx-announcement-body h2 {
+  font-family: var(--font-heading, inherit);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--foreground);
+  margin-top: 1.25rem;
+}
+.nx-announcement-body h2:first-child {
+  margin-top: 0;
+}
+.nx-announcement-body ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.nx-announcement-body ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.nx-announcement-body li + li {
+  margin-top: 0.25rem;
+}
+.nx-announcement-body a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nx-announcement-body strong {
+  font-weight: 650;
+}
