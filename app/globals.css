@@ -793,7 +793,7 @@ html:has([data-print-document]) body {
 
 /*
  * Default for reports / non-payslip print — follow printer tray.
- * Payslip Letter size is set via an inline @page in the print views
+ * Payslip A4 size is set via an inline @page in the print views
  * (named @page + `page:` causes Chromium to emit a trailing blank page).
  */
 @page {
@@ -857,9 +857,13 @@ html:has([data-print-document]) body {
     overflow: visible;
   }
 
+  /* One payslip fills the box shared by A4 and Letter (186 × 255 mm at
+     12 mm margins, see payslip-print-page-css.ts). */
   .payslip-print-letter .payslip-sheet {
-    width: 100%;
+    width: 186mm;
     max-width: 100%;
+    max-height: 255mm;
+    margin: 0 auto;
     overflow: visible;
     break-inside: avoid;
     page-break-inside: avoid;

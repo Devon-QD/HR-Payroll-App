@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { closePrintView } from "@/src/lib/close-print-view";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
-import { PAYSLIP_LETTER_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
+import { PAYSLIP_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
 import {
   PAYSLIP_PDF_DOWNLOAD_LABEL,
   PAYSLIP_PRINT_ACTION_LABEL,
@@ -71,8 +71,9 @@ function PrintToolbarActions({
 }
 
 /**
- * Single-payslip print surface. Always uses the compact Letter layout so
- * browser print and ZIP PDF export match (same PayslipDocument + @page).
+ * Single-payslip print surface. Always uses the A4 layout (which also fits
+ * Letter) so browser print and PDF / ZIP export match (same PayslipDocument
+ * + @page).
  */
 export function PayslipPrintView({
   payslip,
@@ -93,29 +94,29 @@ export function PayslipPrintView({
   isOfficial?: boolean;
   /** Where Close goes when there is no useful history / referrer. */
   closeHref?: string;
-  /** Server Playwright PDF (same Letter + watermark as print). */
+  /** Server Playwright PDF (same A4 layout + watermark as print). */
   pdfHref?: string | null;
   /** Headless ZIP export — hide on-screen toolbar; print layout unchanged. */
   hideToolbar?: boolean;
 }) {
   return (
     <div className="payslip-print-page payslip-print-letter w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
-      <style>{PAYSLIP_LETTER_PAGE_STYLE}</style>
+      <style>{PAYSLIP_PAGE_STYLE}</style>
       {hideToolbar ? null : (
         <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
-          <div className="mx-auto flex w-full max-w-[8.5in] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium break-words text-foreground">
                 {payslip.employee.displayName} · {payslip.period.label}
                 {isOfficial ? " · Official" : " · Preview"}
-                {" · Letter"}
+                {" · A4"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {pdfHref
-                  ? `${PAYSLIP_PDF_DOWNLOAD_LABEL} uses the branded Letter layout. Or `
+                  ? `${PAYSLIP_PDF_DOWNLOAD_LABEL} uses the branded A4 layout. Or `
                   : ""}
-                {PAYSLIP_PRINT_ACTION_LABEL} — set paper to Letter, scale 100%,
-                and disable headers/footers for the cleanest output.
+                {PAYSLIP_PRINT_ACTION_LABEL}: paper A4 (Letter also fits), scale
+                100%, and headers/footers off for the cleanest output.
               </p>
             </div>
             <PrintToolbarActions closeHref={closeHref} pdfHref={pdfHref} />
@@ -123,7 +124,7 @@ export function PayslipPrintView({
         </div>
       )}
 
-      <div className="mx-auto w-full min-w-0 max-w-[8.5in] px-3 py-4 sm:px-4 sm:py-6 print:max-w-none print:px-0 print:py-0">
+      <div className="mx-auto w-full min-w-0 max-w-[210mm] px-3 py-4 sm:px-4 sm:py-6 print:max-w-none print:px-0 print:py-0">
         <div className="payslip-sheet min-w-0 overflow-x-auto">
           <PayslipDocument
             payslip={payslip}

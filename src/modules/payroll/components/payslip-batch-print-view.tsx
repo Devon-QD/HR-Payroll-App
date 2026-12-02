@@ -13,7 +13,7 @@ import {
   packPayslipPrintUnits,
   summarizePayslipPacking,
 } from "@/src/modules/payroll/lib/pack-payslip-sheets";
-import { PAYSLIP_LETTER_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
+import { PAYSLIP_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
 import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import {
   isPayslipMetaAllowanceLine,
@@ -115,7 +115,8 @@ function BatchToolbarActions({ closeHref }: { closeHref: string }) {
 }
 
 /**
- * Batch print: packs up to 3 existing payslips per Letter sheet using
+ * Batch print: packs up to 3 existing payslips per A4 sheet (budgeted to
+ * Letter height so sheets also fit Letter) using
  * print-compact height estimates (not on-screen measurements).
  */
 export function PayslipBatchPrintView({
@@ -134,19 +135,19 @@ export function PayslipBatchPrintView({
 }) {
   const sheets = useMemo(() => packDocuments(documents), [documents]);
   const packing = useMemo(() => summarizePayslipPacking(sheets), [sheets]);
-  const packingHint = `Letter · ${packing.packingLabel}`;
+  const packingHint = `A4 · ${packing.packingLabel}`;
 
   if (documents.length === 0) {
     return (
       <div className="payslip-print-page w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
-        <style>{PAYSLIP_LETTER_PAGE_STYLE}</style>
+        <style>{PAYSLIP_PAGE_STYLE}</style>
         <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
-          <div className="mx-auto flex w-full max-w-[8.5in] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="min-w-0 text-sm font-medium break-words">{title}</p>
             <BatchToolbarActions closeHref={closeHref} />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[8.5in] px-3 py-12 sm:px-4">
+        <div className="mx-auto w-full max-w-[210mm] px-3 py-12 sm:px-4">
           <p className="text-sm font-medium text-foreground">
             No payslips available to print.
           </p>
@@ -168,9 +169,9 @@ export function PayslipBatchPrintView({
 
   return (
     <div className="payslip-print-page payslip-print-batch-letter w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
-      <style>{PAYSLIP_LETTER_PAGE_STYLE}</style>
+      <style>{PAYSLIP_PAGE_STYLE}</style>
       <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
-        <div className="mx-auto flex w-full max-w-[8.5in] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium break-words text-foreground">
               {title}
@@ -180,7 +181,7 @@ export function PayslipBatchPrintView({
               {packingHint}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {PAYSLIP_PRINT_ACTION_LABEL}. Set paper to Letter, scale 100%.
+              {PAYSLIP_PRINT_ACTION_LABEL}. Paper A4 (Letter also fits), scale 100%.
               Disable headers and footers for the cleanest output. Compact slips
               may pack two (or three) per sheet.
             </p>
@@ -188,7 +189,7 @@ export function PayslipBatchPrintView({
           <BatchToolbarActions closeHref={closeHref} />
         </div>
         {skippedNotes.length > 0 ? (
-          <div className="mx-auto mt-2 w-full max-w-[8.5in]">
+          <div className="mx-auto mt-2 w-full max-w-[210mm]">
             <p className="text-xs text-warning-foreground">
               {skippedNotes.length} employee
               {skippedNotes.length === 1 ? "" : "s"} skipped — see notes below
@@ -199,7 +200,7 @@ export function PayslipBatchPrintView({
       </div>
 
       {skippedNotes.length > 0 ? (
-        <div className="print:hidden mx-auto w-full max-w-[8.5in] px-3 pt-4 sm:px-4">
+        <div className="print:hidden mx-auto w-full max-w-[210mm] px-3 pt-4 sm:px-4">
           <ul className="space-y-1 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-xs text-muted-foreground">
             {skippedNotes.map((note) => (
               <li key={note}>{note}</li>
@@ -208,7 +209,7 @@ export function PayslipBatchPrintView({
         </div>
       ) : null}
 
-      <div className="mx-auto w-full min-w-0 max-w-[8.5in] space-y-8 px-3 py-4 sm:px-4 sm:py-6 print:max-w-none print:space-y-0 print:px-0 print:py-0">
+      <div className="mx-auto w-full min-w-0 max-w-[210mm] space-y-8 px-3 py-4 sm:px-4 sm:py-6 print:max-w-none print:space-y-0 print:px-0 print:py-0">
         {sheets.map((sheet, sheetIndex) => (
           <div
             key={`sheet-${sheet[0]?.key ?? sheetIndex}`}

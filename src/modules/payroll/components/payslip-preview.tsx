@@ -53,7 +53,7 @@ export function PayslipPreviewView({
   setupHref?: string;
   printHref: string;
   printLabel?: string;
-  /** Server Playwright PDF download (branded Letter layout). */
+  /** Server Playwright PDF download (branded A4 layout). */
   pdfHref?: string;
   pdfLabel?: string;
   title?: string;
@@ -154,7 +154,7 @@ export function PayslipPreviewView({
       ) : null}
 
       <div className="payslip-print-page payslip-print-letter w-full min-w-0">
-        <div className="mx-auto w-full min-w-0 max-w-[8.5in]">
+        <div className="mx-auto w-full min-w-0 max-w-[210mm]">
           <div className="payslip-sheet min-w-0 overflow-x-auto">
             <PayslipDocument
               payslip={payslip}

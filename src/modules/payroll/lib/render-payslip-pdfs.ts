@@ -129,8 +129,8 @@ export function resolvePayslipPdfOrigin(request: Request): string {
 }
 
 /**
- * Render each payslip with the same compact Letter print layout as browser
- * Print / Save PDF (one slip per Letter page). Org watermark / branding
+ * Render each payslip with the same A4 print layout (Letter-safe) as browser
+ * Print / Save PDF (one slip per A4 page). Org watermark / branding
  * come from the authenticated print page (`?pdf=1`).
  */
 export async function renderPayslipPdfs(input: {
@@ -171,7 +171,7 @@ export async function renderPayslipPdfs(input: {
           `/payroll/runs/${input.payRunId}/payslips/${doc.payslipId}/print`,
           input.origin,
         );
-        // Hide on-screen toolbar only — print CSS / Letter layout unchanged.
+        // Hide on-screen toolbar only — print CSS / A4 layout unchanged.
         url.searchParams.set("pdf", "1");
         await page.goto(url.toString(), {
           waitUntil: "networkidle",
@@ -192,7 +192,7 @@ export async function renderPayslipPdfs(input: {
         }, title);
 
         await page.emulateMedia({ media: "print" });
-        // Prefer CSS @page (inline Letter + 0.5in). Zero Playwright margins so
+        // Prefer CSS @page (inline A4 + 12 mm). Zero Playwright margins so
         // we don't stack engine margins on top of CSS and force a blank page 2.
         const bytes = await page.pdf({
           printBackground: true,
