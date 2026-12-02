@@ -478,7 +478,7 @@ export function EmployeeDirectory({
             />
           </div>
 
-          <section className="mt-6 space-y-3">
+          <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Users className="size-4 text-muted-foreground" />

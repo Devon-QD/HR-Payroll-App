@@ -66,7 +66,7 @@ export function LeaveBalanceCard({
     entitlement != null && entitlement > 0
       ? Math.max(entitlement + (extra?.value ?? 0), taken + reserved + available)
       : taken + reserved + available;
-  const takenPct = pct(taken, total);
+  const availablePct = pct(available, total);
   const reservedPct = pct(reserved, total);
 
   return (
@@ -104,21 +104,23 @@ export function LeaveBalanceCard({
         </span>
       </div>
 
+      {/* Fills with what is left; reserved days follow in a lighter shade
+          and the empty track is what has been taken. */}
       <div
         className="mt-3 flex h-2 overflow-hidden rounded-full bg-muted"
         role="img"
-        aria-label={`${formatQuantity(taken)} taken, ${formatQuantity(reserved)} reserved, ${formatQuantity(available)} left`}
+        aria-label={`${formatQuantity(available)} left, ${formatQuantity(reserved)} reserved, ${formatQuantity(taken)} taken`}
       >
-        <span className="h-full bg-primary" style={{ width: `${takenPct}%` }} />
+        <span className="h-full bg-primary" style={{ width: `${availablePct}%` }} />
         <span
-          className="h-full bg-primary/40"
+          className="h-full bg-primary/35"
           style={{ width: `${reservedPct}%` }}
         />
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-border text-center">
+      <dl className="mt-4 grid grid-cols-3 divide-x divide-border text-center [&>div]:min-w-0">
         <div className="px-1">
-          <dt className="text-xs text-muted-foreground">Entitlement</dt>
+          <dt className="text-[11px] text-muted-foreground">Allowance</dt>
           <dd className="mt-0.5 text-sm font-semibold tabular-nums">
             {entitlement != null && Number.isFinite(entitlement)
               ? formatQuantity(entitlement)
@@ -126,8 +128,8 @@ export function LeaveBalanceCard({
           </dd>
         </div>
         <div className="px-1">
-          <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <span aria-hidden className="size-2 rounded-full bg-primary/40" />
+          <dt className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
+            <span aria-hidden className="size-1.5 rounded-full bg-primary/35" />
             Reserved
           </dt>
           <dd className="mt-0.5 text-sm font-semibold tabular-nums">
@@ -135,8 +137,8 @@ export function LeaveBalanceCard({
           </dd>
         </div>
         <div className="px-1">
-          <dt className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <span aria-hidden className="size-2 rounded-full bg-primary" />
+          <dt className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
+            <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground/30" />
             Taken
           </dt>
           <dd className="mt-0.5 text-sm font-semibold tabular-nums">

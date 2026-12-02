@@ -126,8 +126,8 @@ export function ListSearchFilters({
   const visibleChips = useMemo(() => chips.filter(Boolean), [chips]);
   const hasActiveSearch = Boolean(searchValue || query.trim());
   const showMode = typeof values.show === "string" ? values.show : undefined;
-  const hasClearableState =
-    hasActiveSearch || activeFilterCount > 0 || Boolean(showMode);
+  // A list's default mode (People's show=all) is not something to clear.
+  const hasClearableState = hasActiveSearch || activeFilterCount > 0;
 
   function navigateToSearch(nextQuery: string) {
     const href = buildListFilterUrl(basePath, {
@@ -180,7 +180,6 @@ export function ListSearchFilters({
       <form
         method="get"
         action={basePath}
-        className="space-y-4"
         onSubmit={onSubmit}
       >
         {showMode ? <input type="hidden" name="show" value={showMode} /> : null}
@@ -278,7 +277,7 @@ export function ListSearchFilters({
           <div
             id="list-search-filters-panel"
             hidden={!filtersOpen}
-            className="rounded-lg border border-border bg-muted/20 p-4"
+            className="mt-4 rounded-lg border border-border bg-muted/20 p-4"
           >
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {fields.map((field) => {
