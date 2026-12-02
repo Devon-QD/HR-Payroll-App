@@ -2533,6 +2533,74 @@ export type EnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
 }
 
+export type EnumHelpDeskDeskFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskDesk | Prisma.EnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel> | $Enums.HelpDeskDesk
+}
+
+export type EnumHelpDeskPriorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskPriority | Prisma.EnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel> | $Enums.HelpDeskPriority
+}
+
+export type EnumHelpDeskTicketStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskTicketStatus | Prisma.EnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel> | $Enums.HelpDeskTicketStatus
+}
+
+export type EnumHelpDeskDeskWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskDesk | Prisma.EnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskDeskWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskDesk
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel>
+}
+
+export type EnumHelpDeskPriorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskPriority | Prisma.EnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskPriorityWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskPriority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel>
+}
+
+export type EnumHelpDeskTicketStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskTicketStatus | Prisma.EnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskTicketStatusWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskTicketStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel>
+}
+
+export type EnumHelpDeskMessageKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskMessageKind | Prisma.EnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel> | $Enums.HelpDeskMessageKind
+}
+
+export type EnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskMessageKind | Prisma.EnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskMessageKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -5009,6 +5077,74 @@ export type NestedEnumAnnouncementAudienceKindWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAnnouncementAudienceKindFilter<$PrismaModel>
+}
+
+export type NestedEnumHelpDeskDeskFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskDesk | Prisma.EnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel> | $Enums.HelpDeskDesk
+}
+
+export type NestedEnumHelpDeskPriorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskPriority | Prisma.EnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel> | $Enums.HelpDeskPriority
+}
+
+export type NestedEnumHelpDeskTicketStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskTicketStatus | Prisma.EnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel> | $Enums.HelpDeskTicketStatus
+}
+
+export type NestedEnumHelpDeskDeskWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskDesk | Prisma.EnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskDesk[] | Prisma.ListEnumHelpDeskDeskFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskDeskWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskDesk
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskDeskFilter<$PrismaModel>
+}
+
+export type NestedEnumHelpDeskPriorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskPriority | Prisma.EnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskPriority[] | Prisma.ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskPriorityWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskPriority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskPriorityFilter<$PrismaModel>
+}
+
+export type NestedEnumHelpDeskTicketStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskTicketStatus | Prisma.EnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskTicketStatus[] | Prisma.ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskTicketStatusWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskTicketStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskTicketStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumHelpDeskMessageKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskMessageKind | Prisma.EnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel> | $Enums.HelpDeskMessageKind
+}
+
+export type NestedEnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HelpDeskMessageKind | Prisma.EnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HelpDeskMessageKind[] | Prisma.ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel> | $Enums.HelpDeskMessageKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
 }
 
 

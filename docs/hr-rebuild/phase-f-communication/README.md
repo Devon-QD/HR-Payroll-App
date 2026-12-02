@@ -18,7 +18,7 @@ Items are computed from their sources on each request, so the inbox can never di
 | **Contract ending / Probation** | The reminders that exist today (same rules as the dashboard's *Needs you*: contracts in the 90-day window, probation ≤ 30 days; Board excluded) | — | Reminders you ticked off | Open contract; **Mark done** / *Move back to To do* (only reminders can be ticked off; approvals leave To do only when someone acts) |
 | **Announcement** | Announcements you still have to acknowledge (including "changed — acknowledge again") | — | Announcements you acknowledged | **I have read and understood** |
 
-Not in the inbox yet: help-desk tickets and bank-detail changes (shown in the mock-up) — those features do not exist yet.
+Not in the inbox yet: bank-detail changes (shown in the mock-up). Help-desk tickets were added in step 4 — see [help-desk.md](help-desk.md).
 
 ### Unread count and real time
 

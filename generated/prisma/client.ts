@@ -691,3 +691,21 @@ export type InboxItemState = Prisma.InboxItemStateModel
  * Per-user notification channels per type, and the daily digest opt-in.
  */
 export type UserNotificationPreference = Prisma.UserNotificationPreferenceModel
+/**
+ * Model HelpDeskTicket
+ * A request from a member of staff to the HR, Accounts or Assets desk.
+ * Confidential categories are visible only to the requester and the
+ * assigned confidential handler, and are kept out of shared queues,
+ * counts, digests, reports and audit payloads.
+ */
+export type HelpDeskTicket = Prisma.HelpDeskTicketModel
+/**
+ * Model HelpDeskMessage
+ * 
+ */
+export type HelpDeskMessage = Prisma.HelpDeskMessageModel
+/**
+ * Model HelpDeskTicketRead
+ * When each person last read a ticket (unread dots and badges).
+ */
+export type HelpDeskTicketRead = Prisma.HelpDeskTicketReadModel

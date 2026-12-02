@@ -1328,3 +1328,43 @@ export const AnnouncementAudienceKind = {
 } as const
 
 export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]
+
+
+export const HelpDeskDesk = {
+  HR: 'HR',
+  ACCOUNTS: 'ACCOUNTS',
+  ASSETS: 'ASSETS'
+} as const
+
+export type HelpDeskDesk = (typeof HelpDeskDesk)[keyof typeof HelpDeskDesk]
+
+
+export const HelpDeskTicketStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  WAITING_ON_STAFF: 'WAITING_ON_STAFF',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type HelpDeskTicketStatus = (typeof HelpDeskTicketStatus)[keyof typeof HelpDeskTicketStatus]
+
+
+export const HelpDeskPriority = {
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+} as const
+
+export type HelpDeskPriority = (typeof HelpDeskPriority)[keyof typeof HelpDeskPriority]
+
+
+export const HelpDeskMessageKind = {
+  REQUEST: 'REQUEST',
+  REPLY: 'REPLY',
+  NOTE: 'NOTE',
+  EVENT: 'EVENT'
+} as const
+
+export type HelpDeskMessageKind = (typeof HelpDeskMessageKind)[keyof typeof HelpDeskMessageKind]

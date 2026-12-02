@@ -507,7 +507,10 @@ export const ModelName = {
   AnnouncementReminder: 'AnnouncementReminder',
   EmployeeWorkLocation: 'EmployeeWorkLocation',
   InboxItemState: 'InboxItemState',
-  UserNotificationPreference: 'UserNotificationPreference'
+  UserNotificationPreference: 'UserNotificationPreference',
+  HelpDeskTicket: 'HelpDeskTicket',
+  HelpDeskMessage: 'HelpDeskMessage',
+  HelpDeskTicketRead: 'HelpDeskTicketRead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -523,7 +526,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -9703,6 +9706,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HelpDeskTicket: {
+      payload: Prisma.$HelpDeskTicketPayload<ExtArgs>
+      fields: Prisma.HelpDeskTicketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HelpDeskTicketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HelpDeskTicketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        findFirst: {
+          args: Prisma.HelpDeskTicketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HelpDeskTicketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        findMany: {
+          args: Prisma.HelpDeskTicketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>[]
+        }
+        create: {
+          args: Prisma.HelpDeskTicketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        createMany: {
+          args: Prisma.HelpDeskTicketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HelpDeskTicketCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>[]
+        }
+        delete: {
+          args: Prisma.HelpDeskTicketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        update: {
+          args: Prisma.HelpDeskTicketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        deleteMany: {
+          args: Prisma.HelpDeskTicketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HelpDeskTicketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HelpDeskTicketUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>[]
+        }
+        upsert: {
+          args: Prisma.HelpDeskTicketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketPayload>
+        }
+        aggregate: {
+          args: Prisma.HelpDeskTicketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHelpDeskTicket>
+        }
+        groupBy: {
+          args: Prisma.HelpDeskTicketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskTicketGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HelpDeskTicketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskTicketCountAggregateOutputType> | number
+        }
+      }
+    }
+    HelpDeskMessage: {
+      payload: Prisma.$HelpDeskMessagePayload<ExtArgs>
+      fields: Prisma.HelpDeskMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HelpDeskMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HelpDeskMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.HelpDeskMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HelpDeskMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        findMany: {
+          args: Prisma.HelpDeskMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>[]
+        }
+        create: {
+          args: Prisma.HelpDeskMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        createMany: {
+          args: Prisma.HelpDeskMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HelpDeskMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.HelpDeskMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        update: {
+          args: Prisma.HelpDeskMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.HelpDeskMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HelpDeskMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HelpDeskMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.HelpDeskMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.HelpDeskMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHelpDeskMessage>
+        }
+        groupBy: {
+          args: Prisma.HelpDeskMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HelpDeskMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    HelpDeskTicketRead: {
+      payload: Prisma.$HelpDeskTicketReadPayload<ExtArgs>
+      fields: Prisma.HelpDeskTicketReadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HelpDeskTicketReadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HelpDeskTicketReadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        findFirst: {
+          args: Prisma.HelpDeskTicketReadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HelpDeskTicketReadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        findMany: {
+          args: Prisma.HelpDeskTicketReadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>[]
+        }
+        create: {
+          args: Prisma.HelpDeskTicketReadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        createMany: {
+          args: Prisma.HelpDeskTicketReadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HelpDeskTicketReadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>[]
+        }
+        delete: {
+          args: Prisma.HelpDeskTicketReadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        update: {
+          args: Prisma.HelpDeskTicketReadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        deleteMany: {
+          args: Prisma.HelpDeskTicketReadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HelpDeskTicketReadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HelpDeskTicketReadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>[]
+        }
+        upsert: {
+          args: Prisma.HelpDeskTicketReadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpDeskTicketReadPayload>
+        }
+        aggregate: {
+          args: Prisma.HelpDeskTicketReadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHelpDeskTicketRead>
+        }
+        groupBy: {
+          args: Prisma.HelpDeskTicketReadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskTicketReadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HelpDeskTicketReadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpDeskTicketReadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -12405,6 +12630,61 @@ export const UserNotificationPreferenceScalarFieldEnum = {
 export type UserNotificationPreferenceScalarFieldEnum = (typeof UserNotificationPreferenceScalarFieldEnum)[keyof typeof UserNotificationPreferenceScalarFieldEnum]
 
 
+export const HelpDeskTicketScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  desk: 'desk',
+  category: 'category',
+  confidential: 'confidential',
+  subject: 'subject',
+  requesterUserId: 'requesterUserId',
+  requesterEmployeeId: 'requesterEmployeeId',
+  assigneeUserId: 'assigneeUserId',
+  priority: 'priority',
+  status: 'status',
+  firstReplyTargetDays: 'firstReplyTargetDays',
+  resolutionTargetDays: 'resolutionTargetDays',
+  firstReplyDueAt: 'firstReplyDueAt',
+  resolutionDueAt: 'resolutionDueAt',
+  firstRepliedAt: 'firstRepliedAt',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  closedAt: 'closedAt',
+  closeReason: 'closeReason',
+  reopenCount: 'reopenCount',
+  lastActivityAt: 'lastActivityAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HelpDeskTicketScalarFieldEnum = (typeof HelpDeskTicketScalarFieldEnum)[keyof typeof HelpDeskTicketScalarFieldEnum]
+
+
+export const HelpDeskMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  kind: 'kind',
+  authorUserId: 'authorUserId',
+  body: 'body',
+  eventType: 'eventType',
+  visibleToRequester: 'visibleToRequester',
+  createdAt: 'createdAt'
+} as const
+
+export type HelpDeskMessageScalarFieldEnum = (typeof HelpDeskMessageScalarFieldEnum)[keyof typeof HelpDeskMessageScalarFieldEnum]
+
+
+export const HelpDeskTicketReadScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  userId: 'userId',
+  lastReadAt: 'lastReadAt'
+} as const
+
+export type HelpDeskTicketReadScalarFieldEnum = (typeof HelpDeskTicketReadScalarFieldEnum)[keyof typeof HelpDeskTicketReadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -14175,6 +14455,62 @@ export type ListEnumAnnouncementAudienceKindFieldRefInput<$PrismaModel> = FieldR
 
 
 /**
+ * Reference to a field of type 'HelpDeskDesk'
+ */
+export type EnumHelpDeskDeskFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskDesk'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskDesk[]'
+ */
+export type ListEnumHelpDeskDeskFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskDesk[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskPriority'
+ */
+export type EnumHelpDeskPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskPriority'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskPriority[]'
+ */
+export type ListEnumHelpDeskPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskPriority[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskTicketStatus'
+ */
+export type EnumHelpDeskTicketStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskTicketStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskTicketStatus[]'
+ */
+export type ListEnumHelpDeskTicketStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskTicketStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskMessageKind'
+ */
+export type EnumHelpDeskMessageKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskMessageKind'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpDeskMessageKind[]'
+ */
+export type ListEnumHelpDeskMessageKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpDeskMessageKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -14421,6 +14757,9 @@ export type GlobalOmitConfig = {
   employeeWorkLocation?: Prisma.EmployeeWorkLocationOmit
   inboxItemState?: Prisma.InboxItemStateOmit
   userNotificationPreference?: Prisma.UserNotificationPreferenceOmit
+  helpDeskTicket?: Prisma.HelpDeskTicketOmit
+  helpDeskMessage?: Prisma.HelpDeskMessageOmit
+  helpDeskTicketRead?: Prisma.HelpDeskTicketReadOmit
 }
 
 /* Types for Logging */

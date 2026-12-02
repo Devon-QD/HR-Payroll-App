@@ -376,12 +376,52 @@ export const permissions = [
     name: "Publish, schedule and remind on announcements",
     moduleKey: "announcements",
   },
+  // --- Help desk (Phase F step 4). Added by migration
+  // 20261204090000_communication_help_desk.
+  {
+    code: "desk.hr.handle",
+    name: "Handle HR help-desk requests",
+    moduleKey: "desk",
+  },
+  {
+    code: "desk.accounts.handle",
+    name: "Handle Accounts help-desk requests",
+    moduleKey: "desk",
+  },
+  {
+    code: "desk.assets.handle",
+    name: "Handle Assets help-desk requests",
+    moduleKey: "desk",
+  },
+  {
+    code: "desk.confidential",
+    name: "Handle confidential HR requests (grievances, health) when assigned",
+    moduleKey: "desk",
+  },
+  {
+    code: "desk.settings",
+    name: "Configure help-desk response targets, auto-close and confidential handlers",
+    moduleKey: "desk",
+  },
 ] as const
 
 /** Announcement authoring grants (HR Officer, Administrator, Super Administrator). */
 export const announcementPermissionCodes = [
   "announcements.manage",
   "announcements.publish",
+] as const
+
+/**
+ * Help-desk grants per catalogue role (migration 20261204090000). Handling
+ * a desk is separate from the role's other rights; desk.confidential is for
+ * HR Officers only — never automatic for administrators (roadmap §2.2).
+ */
+export const deskPermissionCodes = [
+  "desk.hr.handle",
+  "desk.accounts.handle",
+  "desk.assets.handle",
+  "desk.confidential",
+  "desk.settings",
 ] as const
 
 export const selfServicePermissionCodes = [
@@ -680,6 +720,8 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "documents.view",
       "assets.view",
       ...announcementPermissionCodes,
+      "desk.hr.handle",
+      "desk.confidential",
     ],
   },
   {
@@ -738,6 +780,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "payroll.ach.download",
       "payroll.ach.regenerate",
       "payroll.ach.configure",
+      "desk.accounts.handle",
     ],
   },
   {
@@ -776,6 +819,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "assets.manage",
       "assets.intake.submit",
       "documents.view",
+      "desk.assets.handle",
     ],
   },
   {
@@ -824,6 +868,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "audit.view",
       "audit.export",
       ...announcementPermissionCodes,
+      "desk.settings",
     ],
   },
   {
@@ -853,6 +898,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       "audit.view",
       "audit.export",
       ...announcementPermissionCodes,
+      "desk.settings",
     ],
   },
 ]

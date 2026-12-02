@@ -26,6 +26,11 @@ export const NOTIFICATION_TYPES = [
     label: "Announcements",
     description: "New announcements, changes that need acknowledging again, and reminders.",
   },
+  {
+    key: "helpdesk",
+    label: "Help desk",
+    description: "Replies to your requests, and new requests for the desks you handle. Confidential requests never show details in email.",
+  },
 ] as const;
 
 export type NotificationTypeKey = (typeof NOTIFICATION_TYPES)[number]["key"];

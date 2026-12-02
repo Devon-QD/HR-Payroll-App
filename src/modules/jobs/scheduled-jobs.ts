@@ -28,6 +28,7 @@ import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/grat
 import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
 import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
+import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
 
 export type ScheduledJobResult = {
   job: string;
@@ -109,6 +110,11 @@ const jobs: ScheduledJob[] = [
     // person opts in.
     name: "inbox-daily-digest",
     run: () => sendInboxDigests(),
+  },
+  {
+    // Resolved help-desk requests close after the organisation's auto-close days.
+    name: "helpdesk-auto-close",
+    run: () => autoCloseResolvedTickets(),
   },
   {
     name: "lifecycle-task-reminders",

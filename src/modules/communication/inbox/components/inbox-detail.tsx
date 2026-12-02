@@ -21,6 +21,7 @@ import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests"
 import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
 import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
+import { DeskInboxDetail } from "@/src/modules/communication/helpdesk/components/desk-inbox-detail";
 
 function initials(name: string) {
   return name
@@ -313,6 +314,8 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <PayrollDetail item={item} />
       ) : item.type === "announcement" ? (
         <AnnouncementDetail item={item} />
+      ) : item.type === "desk" ? (
+        <DeskInboxDetail ticketId={item.ref.ticketId!} />
       ) : (
         <ReminderDetail item={item} />
       )}

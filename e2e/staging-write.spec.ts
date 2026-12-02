@@ -60,7 +60,11 @@ test("employee submits a one-day personal leave request through the wizard", asy
   await expect(page.locator("main").getByText(/LR-\d{8}-\d{4}/).first()).toBeVisible();
 
   await page.goto("/me/leave");
-  await expect(page.getByText(day).or(page.getByText(new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))).first()).toBeVisible();
+  // The app shows "20 Sep 2027"; Node's en-GB short month may be "Sept", so accept both.
+  const [y, m, d] = day.split("-").map(Number);
+  const month = new Date(Date.UTC(y!, m! - 1, 1)).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3);
+  const shown = new RegExp(`\\b${d} ${month}t? ${y}\\b`);
+  await expect(page.getByText(day).or(page.getByText(shown)).first()).toBeVisible();
 });
 
 test("HR sees pending leave in the leave workspace", async ({ page }) => {
