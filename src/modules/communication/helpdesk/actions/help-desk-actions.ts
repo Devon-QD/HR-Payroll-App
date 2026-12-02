@@ -64,7 +64,7 @@ async function deskActor(): Promise<{ ok: true; actor: DeskActor } | { ok: false
 
 function revalidateTicket(_id?: string) {
   revalidatePath("/messages", "layout");
-  revalidatePath("/inbox");
+  revalidatePath("/notifications");
 }
 
 export async function createHelpRequest(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {

@@ -68,7 +68,9 @@ export function useLiveVersion(item: OpenItem, onChange: (changed: LiveChange) =
         }
         if (response.ok && data) {
           const list = lastList.current !== null && data.list !== lastList.current;
-          const changedItem = lastItem !== undefined && data.item !== lastItem;
+          // First answer for this item: refresh it once anyway — something
+          // may have arrived between the page's render and this baseline.
+          const changedItem = lastItem === undefined ? data.item !== null : data.item !== lastItem;
           if (list || changedItem) {
             lastChangeAt = Date.now();
             callback.current({ list, item: changedItem, gone: false });
@@ -104,11 +106,14 @@ type LiveContextValue = {
   refreshList: () => Promise<void>;
   /** Called when the open item's hash changes. Returns an unsubscribe. */
   subscribe: (listener: () => void) => () => void;
+  /** Archived rows, as "d:<id>" / "r:<id>". */
+  archived: ReadonlySet<string>;
 };
 
 export const LiveContext = createContext<LiveContextValue>({
   refreshList: async () => {},
   subscribe: () => () => {},
+  archived: new Set(),
 });
 
 export function useMessagesLive() {

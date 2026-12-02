@@ -6,8 +6,9 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  * email leaves it. run-e2e.sh passes the admin, an employee, the employee's
  * reporting-line approver and an HR user.
  *
- *   1. Unified inbox: employee submits leave → approver approves it from the
- *      inbox detail pane → it leaves "To do" → HR confirms from the inbox.
+ *   1. Notifications → To do (the old Inbox): employee submits leave →
+ *      approver approves it from the detail pane (reached through an old
+ *      /inbox link, which lands on To do) → it leaves "To do" → HR confirms.
  *   2. Announcements: admin publishes (acknowledgement required) → employee
  *      sees the banner and dashboard panel and acknowledges → progress
  *      updates → material change (version 2) asks again → reminder → CSV.
@@ -80,57 +81,69 @@ async function submitLeave(page: Page, day: string): Promise<string> {
 
 let leaveId = "";
 
-test("inbox: employee submits leave; it appears in the approver's inbox with an unread badge", async ({ browser }) => {
+test("to do: employee submits leave; it appears in the approver's To do, counted on the bell (no Inbox in the sidebar)", async ({ browser }) => {
   const employee = await signedIn(browser, EMPLOYEE);
   leaveId = await submitLeave(employee, uniqueWeekday());
   // The employee sees it under "Waiting on others".
-  await employee.goto("/inbox?tab=waiting");
+  await employee.goto("/notifications?tab=waiting");
   await expect(employee.locator(`[data-item-key="leave-own:${leaveId}"]`).filter({ visible: true })).toBeVisible();
   await employee.context().close();
 
   const approver = await signedIn(browser, APPROVER);
-  await approver.goto("/inbox");
-  await expect(approver.getByRole("heading", { name: "Inbox", exact: true })).toBeVisible();
+  await approver.goto("/notifications");
+  await expect(approver.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
+  await expect(approver.getByTestId("notifications-tab-todo").filter({ visible: true })).toHaveAttribute("aria-current", "page");
   const row = approver.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
   await expect(row).toBeVisible();
-  await expect(approver.getByTestId("inbox-unread-badge").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
+  // The Inbox item is gone from the sidebar; its count is on the bell and the To do tab.
+  await expect(approver.getByRole("link", { name: /^Inbox/ })).toHaveCount(0);
+  await expect(approver.getByTestId("notifications-tab-count-todo").filter({ visible: true })).toBeVisible();
+  await expect(approver.getByTestId("notification-bell-count").filter({ visible: true })).toBeVisible({ timeout: 35_000 });
+  await approver.getByTestId("notification-bell").filter({ visible: true }).click();
+  await expect(approver.getByTestId("bell-todo-count")).toBeVisible();
+  await shot(approver, "notifications-bell-todo-desktop");
+  await approver.keyboard.press("Escape");
   await approver.context().close();
 });
 
-test("inbox: approver approves from the detail pane; never their own; it leaves To do", async ({ browser }) => {
+test("to do: an old /inbox link lands on To do; the approver approves from the detail pane; it leaves To do", async ({ browser }) => {
   const page = await signedIn(browser, APPROVER);
-  await page.goto("/inbox");
-  await page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true }).click();
-  await page.waitForURL(/[?&]item=leave/);
+  // Old links (bookmarks, emails) keep working: same view, same item.
+  const itemKey = await (async () => {
+    await page.goto("/notifications");
+    return (await page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true }).getAttribute("data-item-key"))!;
+  })();
+  await page.goto(`/inbox?item=${encodeURIComponent(itemKey)}`);
+  await page.waitForURL((url) => url.pathname === "/notifications" && url.searchParams.get("item") === itemKey);
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await expect(detail).toBeVisible({ timeout: 20_000 });
   await expect(detail.getByTestId("inbox-leave-actions")).toBeVisible();
   await expect(detail.getByRole("button", { name: "Return for correction" })).toBeVisible();
-  await shot(page, "inbox-leave-detail-desktop");
+  await shot(page, "todo-leave-detail-desktop");
 
-  await detail.getByLabel("Decision comment").fill("E2E: approved from the inbox.");
+  await detail.getByLabel("Decision comment").fill("E2E: approved from To do.");
   await detail.getByRole("button", { name: "Approve", exact: true }).click();
   // Decided once, on the leave request: the inbox no longer offers it.
   await expect(detail.getByTestId("inbox-leave-actions")).toHaveCount(0, { timeout: SETTLE_MS });
-  await page.goto("/inbox");
+  await page.goto("/notifications");
   await expect(page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true })).toHaveCount(0);
   // It moves to "Waiting on others" (HR step) or "Done".
-  await page.goto("/inbox?tab=waiting");
+  await page.goto("/notifications?tab=waiting");
   await expect(page.getByTestId("inbox-split").filter({ visible: true })).toBeVisible();
   await expect(page.getByTestId("inbox-count-waiting").filter({ visible: true })).toBeVisible();
   await page.waitForTimeout(500);
   const waiting = await page.locator(`[data-item-key="leave-decided:${leaveId}"]`).filter({ visible: true }).count();
   if (waiting === 0) {
-    await page.goto("/inbox?tab=done");
+    await page.goto("/notifications?tab=done");
     await expect(page.locator(`[data-item-key="leave-decided:${leaveId}"]`).filter({ visible: true })).toBeVisible();
   }
   await page.context().close();
 });
 
-test("inbox: HR confirms from the inbox; the request is approved", async ({ browser }) => {
+test("to do: HR confirms from To do; the request is approved", async ({ browser }) => {
   test.skip(!HR, "Set E2E_HR_EMAIL (a user holding leave.manage)");
   const page = await signedIn(browser, HR);
-  await page.goto("/inbox");
+  await page.goto("/notifications");
   const row = page.locator(`[data-item-key^="leave:${leaveId}:"]`).filter({ visible: true });
   if ((await row.count()) === 0) {
     // HR rights shortcut: the approver's decision already finalised it.
@@ -139,7 +152,7 @@ test("inbox: HR confirms from the inbox; the request is approved", async ({ brow
     await page.context().close();
     return;
   }
-  await shot(page, "inbox-hr-desktop");
+  await shot(page, "todo-hr-desktop");
   await row.click();
   const detail = page.getByTestId("inbox-detail").filter({ visible: true });
   await detail.getByRole("button", { name: /^(Approve|Confirm \(HR\))$/ }).click();
@@ -149,18 +162,18 @@ test("inbox: HR confirms from the inbox; the request is approved", async ({ brow
   await page.context().close();
 });
 
-test("inbox: phone layout is list, then detail with a way back", async ({ browser }) => {
+test("to do: phone layout is list, then detail with a way back", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE, PHONE);
-  await page.goto("/inbox?tab=waiting");
+  await page.goto("/notifications?tab=waiting");
   await expect(page.getByTestId("inbox-split").filter({ visible: true })).toBeVisible();
-  await shot(page, "inbox-list-phone");
+  await shot(page, "todo-list-phone");
   const first = page.getByTestId("inbox-list").filter({ visible: true }).locator("a").first();
   if ((await first.count()) > 0) {
     await first.click();
     await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toBeVisible();
     await expect(page.getByTestId("inbox-list").filter({ visible: true })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Back to inbox" })).toBeVisible();
-    await shot(page, "inbox-detail-phone");
+    await expect(page.getByRole("link", { name: "Back to To do" })).toBeVisible();
+    await shot(page, "todo-detail-phone");
   }
   await page.context().close();
 });
@@ -284,15 +297,15 @@ test("announcements: progress updates; material change asks again; reminder; CSV
   await phone.context().close();
 });
 
-test("announcements: employee is asked again after the material change, and the inbox lists it", async ({ browser }) => {
+test("announcements: employee is asked again after the material change, and To do lists it", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
-  await page.goto("/inbox");
+  await page.goto("/notifications");
   const row = page.locator(`[data-item-key="announcement:${announcementPath.split("/").pop()}"]`).filter({ visible: true });
   await expect(row).toBeVisible();
   await expect(row).toContainText(/acknowledge again/i);
   await row.click();
   await expect(page.getByTestId("inbox-detail").filter({ visible: true })).toContainText("Carry-over is now capped at 8 days.");
-  await shot(page, "inbox-announcement-desktop");
+  await shot(page, "todo-announcement-desktop");
   await page.getByTestId("inbox-detail").filter({ visible: true }).getByRole("button", { name: "I have read and understood" }).click();
   await expect(page.getByTestId("inbox-detail").filter({ visible: true }).getByTestId("announcement-acknowledged")).toBeVisible({ timeout: SETTLE_MS });
 
@@ -349,7 +362,7 @@ test("announcements: a published announcement is deleted only after typing its t
 
   const page = await signedIn(browser, EMPLOYEE);
   const id = announcementPath.split("/").pop();
-  await page.goto("/inbox");
+  await page.goto("/notifications");
   await expect(page.locator(`[data-item-key="announcement:${id}"]`)).toHaveCount(0);
   await page.goto("/announcements?view=feed");
   await expect(page.locator(`a[href="${announcementPath}"]`)).toHaveCount(0);

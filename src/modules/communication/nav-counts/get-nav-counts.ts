@@ -9,6 +9,7 @@ import {
   getMessagingViewer,
 } from "@/src/modules/communication/messages/services/messages-service";
 import { combinedMessagesCount } from "@/src/modules/communication/unified/lib/unified-rules";
+import { bellTotal } from "@/src/modules/notifications/lib/notifications-page";
 import {
   countsForHandler,
   countsForRequester,
@@ -39,13 +40,32 @@ async function readMap(userId: string, ticketIds: string[]): Promise<Map<string,
  * Every sidebar count for the signed-in person in one call (polled about
  * every 30 s). Counts only — no titles, names or message text.
  */
-export async function getNavCounts(): Promise<NavCounts | null> {
+export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number | null }) | null> {
   const user = await getCurrentUser();
   if (!user?.isActive) return null;
   const isBoard = user.employee?.workforceCategory === "BOARD";
 
+  let todoExtra: number | null = null;
   const [inbox, direct, helpRequests, helpDesk, announcements] = await Promise.all([
-    safe(async () => (await getInbox()).counts.unread),
+    safe(async () => {
+      const [todo, unreadUrls] = await Promise.all([
+        getInbox(),
+        prisma.notificationRecipient.findMany({
+          where: { userId: user.id, status: "UNREAD" },
+          select: { notification: { select: { actionUrl: true } } },
+          take: 500,
+        }),
+      ]);
+      // Help-desk work is counted on Messages, not again on the bell.
+      const unreadTodo = todo.items.filter((i) => i.tab === "todo" && i.unread && i.type !== "desk");
+      // Counted once on the bell: items a notification already announces are left out.
+      todoExtra = bellTotal({
+        unreadNotifications: 0,
+        unreadNotificationUrls: unreadUrls.map((r) => r.notification.actionUrl),
+        todo: unreadTodo,
+      });
+      return todo.counts.unread;
+    }),
     safe(async () => {
       const viewer = await getMessagingViewer();
       return viewer ? countUnreadMessages(viewer) : null;
@@ -85,5 +105,5 @@ export async function getNavCounts(): Promise<NavCounts | null> {
   // Messages is one item for direct messages and help requests: one count
   // (helpRequests / helpDesk stay in the payload as its breakdown).
   const messages = combinedMessagesCount({ direct, myRequests: helpRequests, deskQueue: helpDesk });
-  return { ...EMPTY_NAV_COUNTS, inbox, messages, helpRequests, helpDesk, announcements };
+  return { ...EMPTY_NAV_COUNTS, inbox, todoExtra, messages, helpRequests, helpDesk, announcements };
 }

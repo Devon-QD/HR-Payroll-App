@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
-import { BellOff, ChevronDown, Lock, MessageSquare, MessagesSquare, Plus, Search } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { Archive, BellOff, CheckSquare, ChevronDown, Lock, MessageSquare, MessagesSquare, Plus, Search } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/src/components/app/states/states";
+import { BulkBar, RowCheck } from "@/src/modules/communication/archive/components/bulk-bar";
 import { DESK_BY_CODE, DESKS, type DeskCode } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import {
   type DeskTab,
@@ -31,7 +33,10 @@ import { notifyMessagesChanged } from "@/src/modules/communication/messages/hook
 import { listTimeLabel } from "@/src/modules/communication/messages/lib/message-rules";
 import { DESK_MARK } from "@/src/modules/communication/unified/components/desk-mark";
 import { LiveContext, openItemFromPath, useLiveVersion } from "@/src/modules/communication/unified/components/live";
+import { useNotifications } from "@/src/modules/notifications/context/notification-provider";
+import { deleteMessageItems, setMessagesArchived } from "@/src/modules/communication/unified/actions/unified-actions";
 import {
+  canArchive,
   type DirectRow,
   filterCounts,
   inQueueTab,
@@ -84,19 +89,34 @@ export function UnifiedShell({
   }
 
   const isHandler = viewer.queueDesks.length > 0;
-  const [filter, setFilter] = useState<UnifiedFilter>(() => {
-    const f = parseFilter(searchParams.get("filter"));
+  // The URL names a view (old links, ?filter=…); otherwise the view this tab
+  // last used, so opening an item never resets the list.
+  const fromUrl = searchParams.get("filter") !== null;
+  const [filter, setFilterState] = useState<UnifiedFilter>(() => {
+    const f = fromUrl ? parseFilter(searchParams.get("filter")) : (rememberedView?.filter ?? "all");
     if (f === "queue" && !isHandler) return "all";
     if (f === "direct" && !viewer.canMessage) return "all";
     return f;
   });
-  const [desk, setDesk] = useState<DeskCode | null>(() => {
-    const d = searchParams.get("desk") as DeskCode | null;
+  const [desk, setDeskState] = useState<DeskCode | null>(() => {
+    const d = (fromUrl ? searchParams.get("desk") : rememberedView?.desk) as DeskCode | null;
     return d && viewer.queueDesks.includes(d) ? d : (viewer.queueDesks[0] ?? null);
   });
-  const [tab, setTab] = useState<DeskTab>(() => parseDeskTab(searchParams.get("tab") ?? undefined));
+  const [tab, setTabState] = useState<DeskTab>(() =>
+    fromUrl ? parseDeskTab(searchParams.get("tab") ?? undefined) : (rememberedView?.tab ?? parseDeskTab(undefined)),
+  );
+  useEffect(() => {
+    rememberedView = { filter, desk, tab };
+  }, [filter, desk, tab]);
+  const setFilter = setFilterState;
+  const setDesk = setDeskState;
+  const setTab = setTabState;
   const [query, setQuery] = useState("");
   const [newDmOpen, setNewDmOpen] = useState(false);
+  // Picking several rows to archive or delete (conversations and my own requests).
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const [bulkPending, startBulk] = useTransition();
 
   const open = openItemFromPath(pathname);
   const paneOpen = pathname !== "/messages";
@@ -113,8 +133,24 @@ export function UnifiedShell({
       listeners.current.delete(listener);
     };
   }, []);
+  // A new message in the open chat: let the bell see it now, so it is marked
+  // read quietly instead of popping up (open-chat-suppression.ts). The
+  // notification is written just after the message, so look once more soon.
+  const { refresh: refreshBell } = useNotifications();
+  const [goneHrefs, setGoneHrefs] = useState<ReadonlySet<string>>(() => new Set());
+  const bellTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(bellTimer.current), []);
   useLiveVersion(open, (changed) => {
+    if (changed.item || changed.list) {
+      void refreshBell();
+      window.clearTimeout(bellTimer.current);
+      bellTimer.current = window.setTimeout(() => void refreshBell(), 1_500);
+    }
     if (changed.gone) {
+      // Never open this one again by itself (the list may still hold it
+      // until it reloads), and reload the list now.
+      if (open) setGoneHrefs((current) => new Set(current).add(pathname));
+      void refreshList();
       router.replace("/messages");
       router.refresh();
       return;
@@ -126,7 +162,8 @@ export function UnifiedShell({
       notifyInboxChanged();
     }
   });
-  const live = useMemo(() => ({ refreshList, subscribe }), [refreshList, subscribe]);
+  const archivedKeys = useMemo(() => new Set(rows.filter((r) => r.archived).map(rowKey)), [rows]);
+  const live = useMemo(() => ({ refreshList, subscribe, archived: archivedKeys }), [refreshList, subscribe, archivedKeys]);
 
   // ── List ──────────────────────────────────────────────────────────────
   const counts = useMemo(() => filterCounts(rows, viewer.userId), [rows, viewer.userId]);
@@ -137,6 +174,54 @@ export function UnifiedShell({
   const filters = UNIFIED_FILTERS.filter(
     (f) => (f.id !== "direct" || viewer.canMessage) && (f.id !== "mine" || viewer.canRequest) && (f.id !== "queue" || isHandler),
   );
+  // Desktop: /messages opens the most recent conversation or request in the
+  // pane, so it looks like the conversation view. Phones keep the list first.
+  const wide = useWideScreen();
+  const firstHref = shown.find((r) => !goneHrefs.has(r.href))?.href ?? null;
+  const showDeletedBanner = searchParams.get("deleted") !== null;
+  useEffect(() => {
+    if (pathname !== "/messages" || !wide || !firstHref || showDeletedBanner) return;
+    router.replace(firstHref, { scroll: false });
+  }, [pathname, wide, firstHref, showDeletedBanner, router]);
+
+  const selectable = useMemo(() => shown.filter(canArchive), [shown]);
+  const pickedRows = selectable.filter((r) => picked.has(rowKey(r)));
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+  const toggle = (row: UnifiedRow) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      const key = rowKey(row);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const pickedSelection = () => ({
+    direct: pickedRows.filter((r) => r.type === "direct").map((r) => r.id),
+    requests: pickedRows.filter((r) => r.type === "request").map((r) => r.id),
+  });
+  const afterBulk = (result: { status: "success" | "error"; message: string }) => {
+    if (result.status === "error") toast.error(result.message);
+    else toast.success(result.message);
+    stopSelecting();
+    void refreshList();
+    notifyMessagesChanged();
+    notifyInboxChanged();
+    // The open item may have gone (deleted) or moved (archived): show the list again.
+    if (open && pickedRows.some((r) => r.id === open.id)) router.replace("/messages");
+    router.refresh();
+  };
+  const runArchive = () =>
+    startBulk(async () => {
+      afterBulk(await setMessagesArchived(pickedSelection(), filter !== "archived"));
+    });
+  const runDelete = () =>
+    startBulk(async () => {
+      afterBulk(await deleteMessageItems(pickedSelection()));
+    });
+
   const queueRows = useMemo(
     () => rows.filter((r): r is RequestRow => r.type === "request" && r.role === "handler" && (desk === null || r.desk === desk)),
     [rows, desk],
@@ -154,6 +239,13 @@ export function UnifiedShell({
         >
           <div className="flex items-center justify-between gap-2 px-4 pt-4">
             <h1 className="font-heading text-lg font-semibold">Messages</h1>
+            <span className="ml-auto" />
+            {selectable.length > 0 && !selecting ? (
+              <Button type="button" size="sm" variant="ghost" onClick={() => setSelecting(true)} data-testid="messages-select">
+                <CheckSquare />
+                Select
+              </Button>
+            ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button size="sm" data-testid="messages-new" />}>
                 <Plus />
@@ -217,7 +309,10 @@ export function UnifiedShell({
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => setFilter(f.id)}
+                  onClick={() => {
+                    setFilter(f.id);
+                    setPicked(new Set());
+                  }}
                   aria-pressed={active}
                   data-testid={`messages-filter-${f.id}`}
                   className={cn(
@@ -225,6 +320,7 @@ export function UnifiedShell({
                     active ? "border-primary/40 bg-tint text-primary" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
+                  {f.id === "archived" ? <Archive className="size-3.5" aria-hidden /> : null}
                   {f.label}
                   {n > 0 ? (
                     <span className="tabular-nums text-primary" aria-label={`${n} unread`}>
@@ -283,28 +379,52 @@ export function UnifiedShell({
             </div>
           ) : null}
 
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-border">
+          {selecting ? (
+            <BulkBar
+              className="mt-3 border-t"
+              count={pickedRows.length}
+              total={selectable.length}
+              archivedView={filter === "archived"}
+              pending={bulkPending}
+              onSelectAll={() => setPicked(new Set(selectable.map(rowKey)))}
+              onCancel={stopSelecting}
+              onArchive={runArchive}
+              onDelete={runDelete}
+              deleteTitle={`Delete ${pickedRows.length === 1 ? "this item" : `${pickedRows.length} items`}?`}
+              deleteDescription={
+                <>
+                  Conversations are deleted for you only; the others keep theirs. A request can be deleted only before the desk has replied;
+                  after that, open it and withdraw it instead. This cannot be undone.
+                </>
+              }
+            />
+          ) : null}
+
+          <div className={cn("min-h-0 flex-1 overflow-y-auto border-border", selecting ? "" : "mt-3 border-t")}>
             {shown.length === 0 ? (
               <div className="p-4">
                 <EmptyState
                   icon={MessagesSquare}
-                  title={query ? "No matches" : rows.length === 0 ? "Nothing here yet" : "Nothing in this view"}
+                  title={query ? "No matches" : filter === "archived" ? "Nothing archived" : rows.length === 0 ? "Nothing here yet" : "Nothing in this view"}
                   description={
                     query
                       ? undefined
-                      : "Message a colleague, or ask HR, Accounts or Assets for help, with New."
+                      : filter === "archived"
+                        ? "Archived conversations and requests show here. Anything new brings them back to your list."
+                        : "Message a colleague, or ask HR, Accounts or Assets for help, with New."
                   }
                 />
               </div>
             ) : (
               <ul className="divide-y divide-border" data-testid="messages-list">
-                {shown.map((row) =>
-                  row.type === "direct" ? (
-                    <DirectListRow key={`d:${row.id}`} row={row} selected={open?.kind === "conversation" && open.id === row.id} />
+                {shown.map((row) => {
+                  const pick = selecting && canArchive(row) ? { checked: picked.has(rowKey(row)), onToggle: () => toggle(row) } : null;
+                  return row.type === "direct" ? (
+                    <DirectListRow key={`d:${row.id}`} row={row} selected={open?.kind === "conversation" && open.id === row.id} pick={pick} />
                   ) : (
-                    <RequestListRow key={`r:${row.id}`} row={row} viewerId={viewer.userId} selected={open?.kind === "request" && open.id === row.id} />
-                  ),
-                )}
+                    <RequestListRow key={`r:${row.id}`} row={row} viewerId={viewer.userId} selected={open?.kind === "request" && open.id === row.id} pick={pick} />
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -332,6 +452,24 @@ export function UnifiedShell({
   );
 }
 
+/** The list view this browser tab last used (survives the shell remounting). */
+let rememberedView: { filter: UnifiedFilter; desk: DeskCode | null; tab: DeskTab } | null = null;
+
+const WIDE_QUERY = "(min-width: 1024px)";
+
+/** The list and the pane sit side by side (Tailwind lg). */
+function useWideScreen(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(WIDE_QUERY);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(WIDE_QUERY).matches,
+    () => false,
+  );
+}
+
 function UnreadPill({ n, testId }: { n: number; testId: string }) {
   if (n <= 0) return null;
   return (
@@ -345,24 +483,59 @@ function UnreadPill({ n, testId }: { n: number; testId: string }) {
   );
 }
 
+const rowKey = (row: UnifiedRow) => `${row.type === "direct" ? "d" : "r"}:${row.id}`;
+
+type Pick = { checked: boolean; onToggle: () => void } | null;
+
+/** A list row: a link, or while selecting a tick box covering the whole row. */
+function RowLink({
+  href,
+  pick,
+  selected,
+  className,
+  children,
+  data,
+}: {
+  href: string;
+  pick: Pick;
+  selected: boolean;
+  className: string;
+  children: ReactNode;
+  data: Record<string, string>;
+}) {
+  if (pick) {
+    return (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={pick.checked}
+        onClick={pick.onToggle}
+        className={cn(className, "w-full text-left", pick.checked && "bg-tint/70")}
+        {...data}
+      >
+        <RowCheck checked={pick.checked} />
+        {children}
+      </button>
+    );
+  }
+  return (
+    <Link href={href} scroll={false} aria-current={selected ? "page" : undefined} className={className} {...data}>
+      {children}
+    </Link>
+  );
+}
+
 const rowClass = (selected: boolean) =>
   cn(
     "flex items-start gap-3 border-l-[3px] border-transparent px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset",
     selected && "border-l-primary bg-tint/70",
   );
 
-function DirectListRow({ row: c, selected }: { row: DirectRow; selected: boolean }) {
+function DirectListRow({ row: c, selected, pick }: { row: DirectRow; selected: boolean; pick: Pick }) {
   const preview = c.preview == null ? "" : c.previewFromSelf ? `You: ${c.preview}` : c.previewSender ? `${c.previewSender}: ${c.preview}` : c.preview;
   return (
     <li>
-      <Link
-        href={c.href}
-        scroll={false}
-        data-conversation-id={c.id}
-        data-row-type="direct"
-        aria-current={selected ? "page" : undefined}
-        className={rowClass(selected)}
-      >
+      <RowLink href={c.href} pick={pick} selected={selected} className={rowClass(selected)} data={{ "data-conversation-id": c.id, "data-row-type": "direct" }}>
         <Initials text={c.initials} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
@@ -380,7 +553,7 @@ function DirectListRow({ row: c, selected }: { row: DirectRow; selected: boolean
             </span>
           </span>
         </span>
-      </Link>
+      </RowLink>
     </li>
   );
 }
@@ -397,7 +570,7 @@ const SLA_DOT: Record<"success" | "warning" | "destructive", string> = {
   destructive: "bg-destructive",
 };
 
-function RequestListRow({ row: r, viewerId, selected }: { row: RequestRow; viewerId: string; selected: boolean }) {
+function RequestListRow({ row: r, viewerId, selected, pick }: { row: RequestRow; viewerId: string; selected: boolean; pick: Pick }) {
   const requester = r.role === "requester";
   const statusLabel = r.status === "CLOSED" && r.withdrawn ? "Withdrawn" : requester ? REQUESTER_STATUS_LABEL[r.status] : STATUS_LABEL[r.status];
   const tone = STATUS_TONE[r.status];
@@ -406,15 +579,12 @@ function RequestListRow({ row: r, viewerId, selected }: { row: RequestRow; viewe
     : `${r.requesterName}${r.assigneeUserId === viewerId ? " · assigned to you" : r.assigneeName ? ` · ${r.assigneeName}` : " · unassigned"}`;
   return (
     <li>
-      <Link
+      <RowLink
         href={r.href}
-        scroll={false}
-        data-ticket-id={r.id}
-        data-row-type="request"
-        data-role={r.role}
-        data-testid="request-row"
-        aria-current={selected ? "page" : undefined}
+        pick={pick}
+        selected={selected}
         className={rowClass(selected)}
+        data={{ "data-ticket-id": r.id, "data-row-type": "request", "data-role": r.role, "data-testid": "request-row" }}
       >
         <span
           className={cn(
@@ -461,7 +631,7 @@ function RequestListRow({ row: r, viewerId, selected }: { row: RequestRow; viewe
             ) : null}
           </span>
         </span>
-      </Link>
+      </RowLink>
     </li>
   );
 }

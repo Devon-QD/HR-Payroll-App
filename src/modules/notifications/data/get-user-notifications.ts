@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { archivedAtMap } from "@/src/modules/communication/archive/archive-service";
 
 export type UserNotificationRecord = {
   recipientId: string;
@@ -26,6 +27,8 @@ export type UserNotificationInbox = {
   unreadCount: number;
   /** Read (non-dismissed) items — drives Clear history even when filtered. */
   readCount: number;
+  /** Archived by this person (shown only under Archived). */
+  archivedCount: number;
   /** Distinct module keys still in the user's inbox (non-dismissed). */
   modules: string[];
   notifications: UserNotificationRecord[];
@@ -88,7 +91,7 @@ export async function getUnreadNotificationActionUrls(): Promise<
 
 export async function getUserNotifications(
   limit = 250,
-  options?: { unreadOnly?: boolean; moduleKey?: string },
+  options?: { unreadOnly?: boolean; moduleKey?: string; archivedOnly?: boolean },
 ): Promise<UserNotificationInbox | null> {
   const user = await getCurrentUser();
 
@@ -96,10 +99,19 @@ export async function getUserNotifications(
     return null;
   }
 
+  // Archived notifications live under Archived only (per person).
+  const archivedIds = [...(await archivedAtMap(user.id, "NOTIFICATION")).keys()];
+  const archiveFilter = options?.archivedOnly
+    ? { notificationId: { in: archivedIds } }
+    : archivedIds.length > 0
+      ? { notificationId: { notIn: archivedIds } }
+      : {};
+
   const recipients = await prisma.notificationRecipient.findMany({
     where: {
       userId: user.id,
       status: { not: "DISMISSED" },
+      ...archiveFilter,
       ...(options?.unreadOnly ? { status: "UNREAD" as const } : {}),
       ...(options?.moduleKey
         ? { notification: { moduleKey: options.moduleKey } }
@@ -159,6 +171,7 @@ export async function getUserNotifications(
       where: {
         userId: user.id,
         status: "READ",
+        ...(archivedIds.length > 0 ? { notificationId: { notIn: archivedIds } } : {}),
       },
     }),
     prisma.notificationRecipient.findMany({
@@ -193,6 +206,7 @@ export async function getUserNotifications(
     },
     unreadCount,
     readCount,
+    archivedCount: archivedIds.length,
     modules,
     notifications,
   };

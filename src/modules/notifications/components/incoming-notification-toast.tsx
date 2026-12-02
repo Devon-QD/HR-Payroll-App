@@ -31,6 +31,7 @@ export function IncomingNotificationToast({
 
   return (
     <div
+      data-testid="incoming-notification-toast"
       className={cn(
         "relative flex w-[22rem] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl p-3.5",
         UI_ELEVATION.raised,

@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
   ClipboardList,
-  Inbox,
   LayoutDashboard,
   Megaphone,
   MessageSquare,
@@ -93,13 +92,6 @@ export const navigationConfig: NavSection[] = [
         href: "/",
         icon: LayoutDashboard,
         module: "core",
-      },
-      {
-        title: "Inbox",
-        href: "/inbox",
-        icon: Inbox,
-        module: "core",
-        badge: "inbox",
       },
       {
         // Direct messages and help requests (and, for desk staff, the desk

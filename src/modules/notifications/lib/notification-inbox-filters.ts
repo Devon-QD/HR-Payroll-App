@@ -11,6 +11,7 @@ export type NotificationInboxFilter =
   | { kind: "all" }
   | { kind: "needs-you" }
   | { kind: "unread" }
+  | { kind: "archived" }
   | { kind: "module"; moduleKey: string };
 
 export type NotificationInboxSearchParams = {
@@ -20,6 +21,8 @@ export type NotificationInboxSearchParams = {
   needs?: string;
   /** Deep-link: mark this notification read when the inbox loads. */
   seen?: string;
+  /** Archived notifications only. */
+  archived?: string;
 };
 
 export type ParsedNotificationInboxParams = {
@@ -27,6 +30,7 @@ export type ParsedNotificationInboxParams = {
   moduleKey: string | undefined;
   unreadOnly: boolean;
   needsYouOnly: boolean;
+  archivedOnly: boolean;
   seenNotificationId: string | undefined;
 };
 
@@ -45,9 +49,13 @@ export function parseNotificationInboxSearchParams(
   params: NotificationInboxSearchParams,
 ): ParsedNotificationInboxParams {
   const needsYouOnly = params.needs === "1" || params.needs === "true";
+  const archivedOnly =
+    !needsYouOnly && (params.archived === "1" || params.archived === "true");
   const unreadOnly =
-    !needsYouOnly && (params.unread === "1" || params.unread === "true");
-  const moduleKey = needsYouOnly
+    !needsYouOnly &&
+    !archivedOnly &&
+    (params.unread === "1" || params.unread === "true");
+  const moduleKey = needsYouOnly || archivedOnly
     ? undefined
     : normalizeNotificationModuleKey(params.module);
   const seenRaw = params.seen?.trim() ?? "";
@@ -55,7 +63,9 @@ export function parseNotificationInboxSearchParams(
 
   const activeFilter: NotificationInboxFilter = needsYouOnly
     ? { kind: "needs-you" }
-    : unreadOnly
+    : archivedOnly
+      ? { kind: "archived" }
+      : unreadOnly
       ? { kind: "unread" }
       : moduleKey
         ? { kind: "module", moduleKey }
@@ -66,32 +76,41 @@ export function parseNotificationInboxSearchParams(
     moduleKey: unreadOnly || needsYouOnly ? undefined : moduleKey,
     unreadOnly,
     needsYouOnly,
+    archivedOnly,
     seenNotificationId,
   };
 }
 
 export function notificationInboxQueryOptions(
-  parsed: Pick<ParsedNotificationInboxParams, "moduleKey" | "unreadOnly">,
-): { moduleKey?: string; unreadOnly?: boolean } {
+  parsed: Pick<ParsedNotificationInboxParams, "moduleKey" | "unreadOnly"> &
+    Partial<Pick<ParsedNotificationInboxParams, "archivedOnly">>,
+): { moduleKey?: string; unreadOnly?: boolean; archivedOnly?: boolean } {
   return {
     ...(parsed.moduleKey ? { moduleKey: parsed.moduleKey } : {}),
     ...(parsed.unreadOnly ? { unreadOnly: true } : {}),
+    ...(parsed.archivedOnly ? { archivedOnly: true } : {}),
   };
 }
+
+/** The Notifications tab of /notifications (To do is the page's default tab). */
+const NOTIFICATIONS_TAB = `${NOTIFICATION_INBOX_PATH}?view=notifications`;
 
 export function notificationInboxFilterHref(
   filter: NotificationInboxFilter,
 ): string {
   if (filter.kind === "needs-you") {
-    return `${NOTIFICATION_INBOX_PATH}?needs=1`;
+    return `${NOTIFICATIONS_TAB}&needs=1`;
   }
   if (filter.kind === "unread") {
-    return `${NOTIFICATION_INBOX_PATH}?unread=1`;
+    return `${NOTIFICATIONS_TAB}&unread=1`;
+  }
+  if (filter.kind === "archived") {
+    return `${NOTIFICATIONS_TAB}&archived=1`;
   }
   if (filter.kind === "module") {
-    return `${NOTIFICATION_INBOX_PATH}?module=${encodeURIComponent(filter.moduleKey)}`;
+    return `${NOTIFICATIONS_TAB}&module=${encodeURIComponent(filter.moduleKey)}`;
   }
-  return NOTIFICATION_INBOX_PATH;
+  return NOTIFICATIONS_TAB;
 }
 
 /** Deep-link into the inbox and mark a notification seen on load. */

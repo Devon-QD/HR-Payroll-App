@@ -1,11 +1,9 @@
-import { Bell, Inbox } from "lucide-react";
+import { Archive, Inbox } from "lucide-react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 
 import { cn } from "@/lib/utils";
 import "@/components/ui/nx-icon-badge.css";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import {
@@ -16,7 +14,7 @@ import { NeedsYouStream } from "@/src/core/dashboard/needs-you-stream";
 import type { AttentionInbox } from "@/src/core/attention";
 import { formatModuleSourceLabel } from "@/src/lib/format";
 import { NotificationInboxActions } from "@/src/modules/notifications/components/notification-inbox-actions";
-import { NotificationInboxRow } from "@/src/modules/notifications/components/notification-inbox-row";
+import { NotificationAlertList } from "@/src/modules/notifications/components/notification-alert-list";
 import type { UserNotificationRecord } from "@/src/modules/notifications/data/get-user-notifications";
 import {
   notificationInboxFilterHref,
@@ -57,6 +55,13 @@ function buildFilters(
     },
   ];
 
+  chips.push({
+    key: "archived",
+    label: "Archived",
+    href: notificationInboxFilterHref({ kind: "archived" }),
+    active: active.kind === "archived",
+  });
+
   for (const moduleKey of modules) {
     chips.push({
       key: `module:${moduleKey}`,
@@ -84,6 +89,12 @@ function emptyCopy(active: NotificationInboxFilter): {
     return {
       title: "All caught up",
       message: "No unread notifications. New alerts will land here.",
+    };
+  }
+  if (active.kind === "archived") {
+    return {
+      title: "Nothing archived",
+      message: "Archive notifications you want to keep out of the way. They wait here.",
     };
   }
   if (active.kind === "module") {
@@ -129,6 +140,7 @@ export async function NotificationInbox({
   const empty = emptyCopy(activeFilter);
   const showOperational =
     activeFilter.kind === "all" || activeFilter.kind === "needs-you";
+  const archivedView = activeFilter.kind === "archived";
   const showAlerts = activeFilter.kind !== "needs-you";
 
   const covered = new Set(coveredNotificationIds);
@@ -151,26 +163,22 @@ export async function NotificationInbox({
   const description =
     descriptionParts.length > 0
       ? `${descriptionParts.join(" · ")} · ${attention.userName}`
-      : `Action inbox for ${attention.userName}`;
+      : `Notifications for ${attention.userName}`;
 
   const initialDismissedIds = await readInitialDismissedIds(attention.userId);
   const hasOperationalAttention = attention.operational.attentionTotal > 0;
 
   return (
-    <PageShell size="lg">
-      <PageHeader
-        title="Action inbox"
-        description={description}
-        icon={Bell}
-        actions={
-          data ? (
-            <NotificationInboxActions
-              unreadCount={data.unreadCount}
-              historyCount={data.readCount}
-            />
-          ) : null
-        }
-      />
+    <div className="flex flex-col gap-4" data-testid="notifications-panel">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{description}</p>
+        {data ? (
+          <NotificationInboxActions
+            unreadCount={data.unreadCount}
+            historyCount={data.readCount}
+          />
+        ) : null}
+      </div>
 
       <nav
         aria-label="Inbox filters"
@@ -224,7 +232,7 @@ export async function NotificationInbox({
           {alertRows.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/80 px-4 py-12">
               <span className="nx-icon-badge size-10" data-tone="neutral">
-                <Inbox className="size-4" aria-hidden />
+                {archivedView ? <Archive className="size-4" aria-hidden /> : <Inbox className="size-4" aria-hidden />}
               </span>
               <div className="space-y-1 text-center">
                 <p className="text-sm font-medium text-foreground">
@@ -245,18 +253,10 @@ export async function NotificationInbox({
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <ul className="divide-y divide-border/70">
-                {alertRows.map((notification) => (
-                  <li key={notification.recipientId}>
-                    <NotificationInboxRow notification={notification} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <NotificationAlertList rows={alertRows} archivedView={archivedView} />
           )}
         </section>
       ) : null}
-    </PageShell>
+    </div>
   );
 }

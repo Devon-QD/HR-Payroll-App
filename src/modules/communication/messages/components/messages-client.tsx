@@ -27,6 +27,7 @@ import type {
   MessagePerson,
   MessageView,
 } from "@/src/modules/communication/messages/lib/message-types";
+import { ArchiveItemButton } from "@/src/modules/communication/unified/components/request-client";
 
 export async function api<T>(url: string, init?: { method?: string; body?: unknown }): Promise<{ status: number; data: T | null; error: string | null }> {
   const response = await fetch(url, {
@@ -218,6 +219,7 @@ function ConversationPane({
           >
             {c.muted ? <BellOff /> : <Bell />}
           </Button>
+          <ArchiveItemButton type="direct" id={c.id} size="icon-sm" />
           <Button
             variant="ghost"
             size="icon-sm"

@@ -26,6 +26,8 @@ export function NotificationItem({
   const Icon = severityIconMap[notification.severity];
   const content = (
     <div
+      data-testid="bell-notification"
+      data-unread={notification.read ? "false" : "true"}
       className={cn(
         "flex min-h-11 items-center gap-3 px-3 py-2 transition-colors",
         !notification.read && "bg-info/10",

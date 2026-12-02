@@ -90,7 +90,7 @@ test("delete: A deletes the conversation; it is gone for A and still there for B
   await expect(dialog).toContainText("keeps their copy");
   await shot(a, "messages-delete-conversation-confirm-desktop");
   await dialog.getByRole("button", { name: "Delete conversation" }).click();
-  await a.waitForURL(/\/messages$/, { timeout: SETTLE_MS });
+  await a.waitForURL((url) => url.pathname.startsWith("/messages") && !url.pathname.includes(conversationId), { timeout: SETTLE_MS });
   await expect(listRow(a)).toHaveCount(0, { timeout: SETTLE_MS });
   expect((await a.request.get(`/api/messages/conversations/${conversationId}`)).status()).toBe(404);
   expect(await (await a.request.get("/api/messages/conversations")).text()).not.toContain(conversationId);
@@ -112,7 +112,7 @@ test("delete: B deletes it too; it is gone for B", async ({ browser }) => {
   await expect(pane(b)).toBeVisible({ timeout: SETTLE_MS });
   await pane(b).getByTestId("conversation-delete").click();
   await b.getByRole("dialog").filter({ visible: true }).getByRole("button", { name: "Delete conversation" }).click();
-  await b.waitForURL(/\/messages$/, { timeout: SETTLE_MS });
+  await b.waitForURL((url) => url.pathname.startsWith("/messages") && !url.pathname.includes(conversationId), { timeout: SETTLE_MS });
   await expect(listRow(b)).toHaveCount(0, { timeout: SETTLE_MS });
   expect((await b.request.get(`/api/messages/conversations/${conversationId}`)).status()).toBe(404);
   await b.context().close();

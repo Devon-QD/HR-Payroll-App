@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { archiveFor, unarchiveFor } from "@/src/modules/communication/archive/archive-service";
+import { bulkSummary, cleanIds } from "@/src/modules/communication/archive/archive-rules";
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -141,10 +143,18 @@ export async function clearReadNotifications(): Promise<void> {
     return;
   }
 
+  // Archived ones are kept: the person filed them on purpose.
+  const archivedIds = await prisma.userArchive.findMany({
+    where: { userId, kind: "NOTIFICATION" },
+    select: { itemId: true },
+  });
   await prisma.notificationRecipient.updateMany({
     where: {
       userId,
       status: "READ",
+      ...(archivedIds.length > 0
+        ? { notificationId: { notIn: archivedIds.map((a) => a.itemId) } }
+        : {}),
     },
     data: {
       status: "DISMISSED",
@@ -180,4 +190,97 @@ export async function markNotificationReadById(
 
   revalidatePath("/notifications");
   revalidatePath("/", "layout");
+}
+
+export type NotificationBulkResult = {
+  status: "success" | "error";
+  message: string;
+  done: number;
+};
+
+/** My notifications among these ids (never dismissed ones). */
+async function ownNotificationIds(userId: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await prisma.notificationRecipient.findMany({
+    where: { userId, notificationId: { in: ids }, status: { not: "DISMISSED" } },
+    select: { notificationId: true },
+  });
+  return rows.map((r) => r.notificationId);
+}
+
+/**
+ * Archive or unarchive notifications for me: archived ones are read and
+ * kept under Archived. The notification itself is untouched.
+ */
+export async function setNotificationsArchived(
+  rawIds: unknown,
+  archived: boolean,
+): Promise<NotificationBulkResult> {
+  const userId = await requireNotificationActorUserId();
+  if (!userId) {
+    return { status: "error", message: "Please sign in again.", done: 0 };
+  }
+  const ids = cleanIds(rawIds);
+  let count: number;
+  if (archived) {
+    const mine = await ownNotificationIds(userId, ids);
+    await prisma.notificationRecipient.updateMany({
+      where: { userId, notificationId: { in: mine }, status: "UNREAD" },
+      data: { status: "READ", readAt: new Date() },
+    });
+    count = await archiveFor(userId, "NOTIFICATION", mine);
+  } else {
+    count = await unarchiveFor(userId, "NOTIFICATION", ids);
+  }
+  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
+  return {
+    status: "success",
+    message: bulkSummary(archived ? "archived" : "moved back", count),
+    done: count,
+  };
+}
+
+/** Delete notifications from my list (as Dismiss: the notification row stays for the audit trail). */
+export async function deleteNotifications(
+  rawIds: unknown,
+): Promise<NotificationBulkResult> {
+  const userId = await requireNotificationActorUserId();
+  if (!userId) {
+    return { status: "error", message: "Please sign in again.", done: 0 };
+  }
+  const ids = cleanIds(rawIds);
+  const now = new Date();
+  const result = await prisma.notificationRecipient.updateMany({
+    where: { userId, notificationId: { in: ids }, status: { not: "DISMISSED" } },
+    data: { status: "DISMISSED", dismissedAt: now, readAt: now },
+  });
+  await unarchiveFor(userId, "NOTIFICATION", ids);
+  revalidatePath("/notifications");
+  revalidatePath("/", "layout");
+  return {
+    status: "success",
+    message: bulkSummary("deleted", result.count),
+    done: result.count,
+  };
+}
+
+/**
+ * Mark notifications read without re-rendering the page: used for messages
+ * that arrived in the chat the person has open (no pop-up, no bell). The
+ * open chat already shows them; a page refresh here could replace the live
+ * chat with an older server copy.
+ */
+export async function markNotificationsReadQuietly(
+  rawIds: unknown,
+): Promise<void> {
+  const userId = await requireNotificationActorUserId();
+  const ids = cleanIds(rawIds, 50);
+  if (!userId || ids.length === 0) {
+    return;
+  }
+  await prisma.notificationRecipient.updateMany({
+    where: { userId, notificationId: { in: ids }, status: "UNREAD" },
+    data: { status: "READ", readAt: new Date() },
+  });
 }

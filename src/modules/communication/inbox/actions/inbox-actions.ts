@@ -57,7 +57,7 @@ export async function setInboxItemDone(itemKey: string, done: boolean): Promise<
     create: { userId: user.id, itemKey, readAt: now, doneAt: done ? now : null },
     update: { doneAt: done ? now : null, readAt: now },
   });
-  revalidatePath("/inbox");
+  revalidatePath("/notifications");
   return { status: "success", message: done ? "Marked done." : "Moved back to To do." };
 }
 
@@ -73,7 +73,7 @@ export async function saveNotificationPreferences(
     create: { userId: user.id, preferences, digestEnabled },
     update: { preferences, digestEnabled },
   });
-  revalidatePath("/inbox/preferences");
+  revalidatePath("/notifications/preferences");
   return { status: "success", message: "Notification preferences saved." };
 }
 
@@ -126,6 +126,6 @@ export async function saveDigestSetting(
       newValues: value,
     });
   });
-  revalidatePath("/inbox/preferences");
+  revalidatePath("/notifications/preferences");
   return { status: "success", message: enabled ? `Daily digest on (${hourLocal}:00).` : "Daily digest off." };
 }

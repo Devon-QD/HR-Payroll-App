@@ -1384,3 +1384,12 @@ export const DirectMessageKind = {
 } as const
 
 export type DirectMessageKind = (typeof DirectMessageKind)[keyof typeof DirectMessageKind]
+
+
+export const ArchivedItemKind = {
+  CONVERSATION: 'CONVERSATION',
+  REQUEST: 'REQUEST',
+  NOTIFICATION: 'NOTIFICATION'
+} as const
+
+export type ArchivedItemKind = (typeof ArchivedItemKind)[keyof typeof ArchivedItemKind]

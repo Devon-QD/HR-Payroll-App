@@ -1,17 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, CircleCheck, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, CircleCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/src/components/layout/page-header";
-import { PageShell } from "@/src/components/layout/page-shell";
 import { EmptyState } from "@/src/components/app/states/states";
 import { InboxBadgeSync } from "@/src/modules/communication/inbox/components/inbox-client";
 import { InboxDetail } from "@/src/modules/communication/inbox/components/inbox-detail";
 import { InboxList, inboxHref } from "@/src/modules/communication/inbox/components/inbox-list";
-import { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
+import type { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
 import {
   INBOX_TABS,
   INBOX_TYPE_LABEL,
@@ -21,21 +18,20 @@ import {
   sortInboxItems,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
 
-export const metadata: Metadata = {
-  title: "Inbox",
-};
-
-export const dynamic = "force-dynamic";
-
-export default async function InboxPage({
-  searchParams,
+/**
+ * Notifications → To do (what used to be the Inbox page): everything
+ * waiting on you, with its views, type filter, the detail pane and the
+ * Approve / Reject / Return actions. Approvals still run their usual checks.
+ */
+export function TodoPanel({
+  inbox,
+  params,
 }: {
-  searchParams: Promise<{ tab?: string; type?: string; item?: string }>;
+  inbox: Awaited<ReturnType<typeof getInbox>>;
+  params: { tab?: string; type?: string; item?: string };
 }) {
-  const params = await searchParams;
   const tab = parseInboxTab(params.tab);
   const type = parseInboxType(params.type);
-  const inbox = await getInbox();
 
   const inTab = inbox.items.filter((i) => i.tab === tab);
   const typesInTab = [...new Set(inTab.map((i) => i.type))];
@@ -44,7 +40,7 @@ export default async function InboxPage({
   const selected = params.item ? (inbox.items.find((i) => i.key === params.item) ?? null) : null;
 
   const tabNav = (
-    <nav aria-label="Inbox views" className="flex flex-wrap items-center gap-2">
+    <nav aria-label="To do views" className="flex flex-wrap items-center gap-2">
       {INBOX_TABS.map((t) => {
         const count = inbox.counts[t.id];
         const active = t.id === tab;
@@ -93,18 +89,8 @@ export default async function InboxPage({
         : { title: "Nothing done yet", description: "What you approve, acknowledge or tick off shows here for 60 days." };
 
   return (
-    <PageShell size="lg" className="gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4" data-testid="todo-panel">
       <InboxBadgeSync unread={inbox.counts.unread} />
-      <PageHeader
-        title="Inbox"
-        description="Everything waiting on you, in one place. Approvals still happen with their usual checks."
-        actions={
-          <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/inbox/preferences" />}>
-            <SlidersHorizontal />
-            Notifications
-          </Button>
-        }
-      />
       {tabNav}
 
       <div
@@ -133,7 +119,7 @@ export default async function InboxPage({
                 className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary lg:hidden"
               >
                 <ChevronLeft className="size-4" aria-hidden />
-                Back to inbox
+                Back to To do
               </Link>
               <InboxDetail item={selected} />
             </>
@@ -148,7 +134,7 @@ export default async function InboxPage({
           )}
         </div>
       </div>
-    </PageShell>
+    </div>
   );
 }
 

@@ -66,6 +66,22 @@ const visible = (page: Page, selector: string) => page.locator(selector).filter(
 const detailOf = (page: Page) => page.getByTestId("ticket-detail").filter({ visible: true });
 const listRow = (page: Page, id: string) => visible(page, `[data-testid="messages-list"] [data-ticket-id="${id}"]`);
 
+/** The number on the bell (0 when it shows none). */
+async function bellCount(page: Page): Promise<number> {
+  const badge = visible(page, '[data-testid="notification-bell-count"]');
+  if ((await badge.count()) === 0) return 0;
+  const text = (await badge.first().innerText()).trim();
+  return text === "99+" ? 100 : Number(text);
+}
+
+/** Notifications about this request (from the bell's own endpoint). */
+async function bellNotificationsFor(page: Page, requestId: string) {
+  const state = (await (await page.request.get("/api/notifications/bell")).json()) as {
+    notifications: { href?: string; read: boolean }[];
+  };
+  return state.notifications.filter((n) => n.href === `/messages/r/${requestId}`);
+}
+
 /** Stop the page's live poller (as if the tab were in the background). */
 async function pauseLive(page: Page) {
   await page.evaluate(() => {
@@ -150,7 +166,7 @@ test("help desk: employee opens an HR request from New → Request help", async 
     await visible(page, '[data-testid="messages-filter-direct"]').click();
     await expect(listRow(page, ticketId)).toHaveCount(0);
   }
-  await page.goto("/inbox?tab=waiting");
+  await page.goto("/notifications?tab=waiting");
   await expect(visible(page, `[data-item-key="desk:${ticketId}"]`)).toBeVisible();
   await page.context().close();
 });
@@ -221,7 +237,7 @@ test("help desk: HR resolves from the header (confirm dialog)", async ({ browser
 
 test("help desk: employee sees it in To do and confirms resolved; it closes", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
-  await page.goto("/inbox");
+  await page.goto("/notifications");
   await expect(visible(page, `[data-item-key="desk:${ticketId}"]`)).toBeVisible();
   await page.goto(`/messages/r/${ticketId}`);
   const detail = detailOf(page);
@@ -247,6 +263,8 @@ test("live: requester ↔ handler see each other's messages within 5 s; notes ne
   const mine = detailOf(employee);
   // Let both pages settle into their polling rhythm.
   await hr.waitForTimeout(3_000);
+  const employeeBell = await bellCount(employee);
+  const hrBell = await bellCount(hr);
 
   // Handler → requester.
   const toEmployee = `E2E live reply ${RUN}: up to 5 days.`;
@@ -257,6 +275,12 @@ test("live: requester ↔ handler see each other's messages within 5 s; notes ne
   sentAt = Date.now();
   await expect(mine.getByTestId("thread-reply").filter({ hasText: toEmployee })).toBeVisible({ timeout: LIVE_MS });
   const handlerToRequesterMs = Date.now() - sentAt;
+  // The request is open on the requester's screen: the reply shows in the
+  // chat — no pop-up, the bell does not go up, and its notification is read.
+  await employee.waitForTimeout(4_000);
+  await expect(visible(employee, '[data-testid="incoming-notification-toast"]')).toHaveCount(0);
+  expect(await bellCount(employee)).toBeLessThanOrEqual(employeeBell);
+  for (const n of await bellNotificationsFor(employee, id)) expect(n.read).toBe(true);
 
   // Requester → handler.
   const toDesk = `E2E live answer ${RUN}: thanks!`;
@@ -266,6 +290,11 @@ test("live: requester ↔ handler see each other's messages within 5 s; notes ne
   sentAt = Date.now();
   await expect(desk.getByTestId("thread-request").filter({ hasText: toDesk })).toBeVisible({ timeout: LIVE_MS });
   const requesterToHandlerMs = Date.now() - sentAt;
+  // Same for the handler, who has it open.
+  await hr.waitForTimeout(4_000);
+  await expect(visible(hr, '[data-testid="incoming-notification-toast"]')).toHaveCount(0);
+  expect(await bellCount(hr)).toBeLessThanOrEqual(hrBell);
+  for (const n of await bellNotificationsFor(hr, id)) expect(n.read).toBe(true);
 
   // A note shows for the desk at once and never for the requester.
   const secret = `E2E live note ${RUN}`;
@@ -342,7 +371,7 @@ test("delete: the employee deletes a request before any reply; it is gone for ev
   await expect(employee.locator(`[data-ticket-id="${id}"]`)).toHaveCount(0);
   await employee.goto(`/messages/r/${id}`);
   await expect(employee.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
-  await employee.goto("/inbox?tab=waiting");
+  await employee.goto("/notifications?tab=waiting");
   await expect(employee.locator(`[data-item-key="desk:${id}"]`)).toHaveCount(0);
   await employee.context().close();
 
@@ -353,7 +382,7 @@ test("delete: the employee deletes a request before any reply; it is gone for ev
     await expect(hr.locator(`[data-ticket-id="${id}"]`)).toHaveCount(0);
   }
   expect((await hr.request.get(`/api/messages/version?request=${id}`)).status()).toBe(404);
-  await hr.goto("/inbox");
+  await hr.goto("/notifications");
   await expect(hr.locator(`[data-item-key="desk:${id}"]`)).toHaveCount(0);
   await hr.context().close();
 });
@@ -477,7 +506,7 @@ test("confidential: an administrator on the HR desk cannot see it anywhere", asy
   expect(list).not.toContain(confidentialId);
   expect(list).not.toContain(SECRET);
   for (const tab of ["todo", "waiting", "done"]) {
-    await page.goto(`/inbox?tab=${tab}`);
+    await page.goto(`/notifications?tab=${tab}`);
     await expect(page.locator(`[data-item-key="desk:${confidentialId}"]`)).toHaveCount(0);
   }
   await page.context().close();

@@ -4,6 +4,8 @@ Branch `claude/phase-f-inbox-announcements-f80116`, cut from the Phase D workflo
 
 ## 1. Unified inbox (`/inbox`)
 
+> **Moved (round 6):** the Inbox is now the **To do** tab of **Notifications** (`/notifications`); `/inbox` links redirect there. See [notifications/README.md](notifications/README.md).
+
 A split view (list left, detail right; on phones the list, then the detail with *Back to inbox*). Tabs **To do / Waiting on others / Done**, a type filter, unread dots, and an unread count on the sidebar **Inbox** item.
 
 ### Where items come from

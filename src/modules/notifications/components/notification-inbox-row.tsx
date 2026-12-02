@@ -16,6 +16,7 @@ import {
   severityIconMap,
 } from "@/src/modules/notifications/lib/severity-styles";
 import type { Severity } from "@/src/types/severity";
+import { RowCheck } from "@/src/modules/communication/archive/components/bulk-bar";
 
 function mapSeverity(severity: string): Severity {
   switch (severity) {
@@ -34,6 +35,10 @@ function mapSeverity(severity: string): Severity {
 
 type NotificationInboxRowProps = {
   notification: UserNotificationRecord;
+  /** Shown under Archived (the menu offers Unarchive). */
+  archived?: boolean;
+  /** While picking several: the row toggles its tick instead of opening. */
+  pick?: { checked: boolean; onToggle: () => void } | null;
 };
 
 /**
@@ -42,12 +47,15 @@ type NotificationInboxRowProps = {
  */
 export function NotificationInboxRow({
   notification,
+  archived = false,
+  pick = null,
 }: NotificationInboxRowProps) {
   const {
     pending,
     markRead,
     markUnread,
     dismiss,
+    archive,
     openAndMarkSeen,
     safeInternalUrl,
   } = useNotificationInboxMutations();
@@ -93,11 +101,20 @@ export function NotificationInboxRow({
   }
 
   items.push({
+    key: archived ? "unarchive" : "archive",
+    label: archived ? "Unarchive" : "Archive",
+    disabled: pending,
+    separatorBefore: true,
+    onSelect: () => {
+      archive(notificationId, !archived);
+    },
+  });
+
+  items.push({
     key: "remove",
-    label: pending ? "Removing…" : "Remove",
+    label: pending ? "Deleting…" : "Delete",
     disabled: pending,
     destructive: true,
-    separatorBefore: true,
     onSelect: () => {
       dismiss(notificationId);
     },
@@ -125,17 +142,25 @@ export function NotificationInboxRow({
         type="button"
         className="flex min-w-0 flex-1 items-start gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => {
-          openAndMarkSeen(notificationId, href, { unread });
+          if (pick) pick.onToggle();
+          else openAndMarkSeen(notificationId, href, { unread });
         }}
         disabled={pending}
+        role={pick ? "checkbox" : undefined}
+        aria-checked={pick ? pick.checked : undefined}
+        data-testid="notification-row"
+        data-notification-id={notificationId}
         aria-label={
-          href
+          pick
+            ? `Select ${notification.title}`
+            : href
             ? `Open ${notification.title}`
             : unread
               ? `Mark ${notification.title} read`
               : notification.title
         }
       >
+        {pick ? <RowCheck checked={pick.checked} /> : null}
         <span
           className="nx-icon-badge mt-0.5 size-8"
           data-tone={severityBadgeTone[severity]}

@@ -68,3 +68,14 @@ export function countsForHandler(
     unread(ticket.lastActivityAt, lastReadAt)
   );
 }
+
+/**
+ * Not a sidebar item: the bell adds these To do items to its unread
+ * notifications (unread To do items no unread notification already
+ * announces; help-desk work is counted on Messages instead).
+ */
+export function parseTodoExtra(value: unknown): number | null {
+  const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const x = v.todoExtra;
+  return typeof x === "number" && Number.isFinite(x) && x >= 0 ? Math.floor(x) : null;
+}
