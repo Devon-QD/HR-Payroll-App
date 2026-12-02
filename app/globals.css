@@ -191,6 +191,85 @@
 }
 
 /*
+ * Area colours (round 5). The app shell marks the page with
+ * [data-area="hr|payroll|assets"] from the route (src/config/page-accents.ts
+ * → resolvePageArea); <html data-area-colours="on"> switches the scheme on
+ * (Settings → Appearance). Inside an area the accent replaces --primary and
+ * --tint, so the PageHeader and record bands, active tabs, chips, links and
+ * primary buttons follow it, while the organisation theme stays the base
+ * (canvas, sidebar, headings). Defaults mirror DEFAULT_AREA_COLOURS in
+ * src/lib/theme/area-colours.ts; saved colours are emitted by OrgBranding.
+ * Print documents never get an area (they render outside the shell).
+ */
+:root {
+  --area-hr-accent: #0b6b8a;
+  --area-hr-hover: #095a74;
+  --area-hr-tint: #e7f0f3;
+  --area-hr-foreground: #ffffff;
+  --area-payroll-accent: #0f7a55;
+  --area-payroll-hover: #0d6647;
+  --area-payroll-tint: #e7f2ee;
+  --area-payroll-foreground: #ffffff;
+  --area-assets-accent: #5b4bc4;
+  --area-assets-hover: #4c3fa5;
+  --area-assets-tint: #efedf9;
+  --area-assets-foreground: #ffffff;
+  /* Outside an area (or with area colours off) these follow the theme. */
+  --area-accent: var(--palette-primary);
+  --area-hover: var(--palette-primary-hover);
+  --area-tint: var(--palette-tint);
+  --area-foreground: #ffffff;
+}
+html[data-area-colours="on"] [data-area="hr"],
+html[data-area-colours="on"] body[data-portal-area="hr"] > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
+  --area-accent: var(--area-hr-accent);
+  --area-hover: var(--area-hr-hover);
+  --area-tint: var(--area-hr-tint);
+  --area-foreground: var(--area-hr-foreground);
+}
+html[data-area-colours="on"] [data-area="payroll"],
+html[data-area-colours="on"] body[data-portal-area="payroll"] > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
+  --area-accent: var(--area-payroll-accent);
+  --area-hover: var(--area-payroll-hover);
+  --area-tint: var(--area-payroll-tint);
+  --area-foreground: var(--area-payroll-foreground);
+}
+html[data-area-colours="on"] [data-area="assets"],
+html[data-area-colours="on"] body[data-portal-area="assets"] > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
+  --area-accent: var(--area-assets-accent);
+  --area-hover: var(--area-assets-hover);
+  --area-tint: var(--area-assets-tint);
+  --area-foreground: var(--area-assets-foreground);
+}
+html[data-area-colours="on"] [data-area]:not([data-area="none"]),
+html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
+  --primary: var(--area-accent);
+  --primary-hover: var(--area-hover);
+  --primary-foreground: var(--area-foreground);
+  --tint: var(--area-tint);
+  --ring: var(--area-accent);
+  --brand: color-mix(in srgb, var(--area-accent) 82%, #ffffff);
+  --chart-1: var(--brand);
+  --focus-ring: color-mix(in srgb, var(--area-accent) 28%, transparent);
+}
+
+/* An explicit opt-out inside an area (e.g. the organisation theme picker). */
+html[data-area-colours="on"] [data-area="none"] {
+  --area-accent: var(--palette-primary);
+  --area-hover: var(--palette-primary-hover);
+  --area-tint: var(--palette-tint);
+  --area-foreground: #ffffff;
+  --primary: var(--palette-primary);
+  --primary-hover: var(--palette-primary-hover);
+  --primary-foreground: #ffffff;
+  --tint: var(--palette-tint);
+  --ring: var(--palette-primary);
+  --brand: color-mix(in srgb, var(--palette-primary) 82%, #ffffff);
+  --chart-1: var(--brand);
+  --focus-ring: color-mix(in srgb, var(--palette-primary) 28%, transparent);
+}
+
+/*
  * Print documents (35 routes, see is-print-document-route.ts) keep the
  * pre-theme look: original teal tokens and Manrope / Plus Jakarta. The app
  * marks them with [data-print-document]; organisation themes never apply.
@@ -1680,4 +1759,55 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 [data-slot="sidebar-inset"] .rounded-xl > table > thead > tr:first-child > th:last-child {
   border-top-right-radius: calc(var(--radius-xl) - 1px);
+}
+
+/*
+ * High-resolution displays (round 5). Below 1440px nothing changes.
+ *
+ * 1. Fluid step-up: the root size grows from 16px at 1440px to about 17px
+ *    at 1920, 18px at 2560 and 20px (cap) at 3840. Type, spacing, the
+ *    sidebar width and icons are rem-based, so they all scale a little;
+ *    breakpoints (em/rem media queries) do not move. Print documents keep
+ *    16px.
+ * 2. Width per template (PageShell data-template):
+ *    - collection: full width from 1920 (set in page-shell.tsx); grids add
+ *      columns (HubShortcutGrid, dashboard tiles).
+ *    - record (any page holding a RecordShell): main column capped at
+ *      140rem; DetailList grows to 4 then 5 columns as its card widens.
+ *    - dashboard: full width; the side column splits into two at 2560.
+ *    - form: unchanged cap (72rem, which scales with the root size).
+ */
+@media screen and (min-width: 1440px) {
+  html:not(:has([data-print-document])) {
+    font-size: clamp(16px, calc(13.43px + 0.1786vw), 20px);
+  }
+}
+
+@media (min-width: 1920px) {
+  [data-slot="page-shell"]:has([data-slot="record-shell"]) {
+    max-width: 140rem;
+  }
+
+  .nx-dashboard-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+}
+
+@media (min-width: 2560px) {
+  .nx-dashboard-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Side cards flow into two columns (no row gaps under short cards). */
+  .nx-dashboard-aside {
+    grid-column: span 2;
+    display: block;
+    columns: 2;
+    column-gap: 1.25rem;
+  }
+
+  .nx-dashboard-aside > * {
+    break-inside: avoid;
+    margin-bottom: 1.25rem;
+  }
 }

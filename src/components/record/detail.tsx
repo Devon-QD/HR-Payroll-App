@@ -68,7 +68,8 @@ export function CalmCard({
 
 /**
  * Read-only details as a description list: plain label above plain value.
- * 3 columns on wide screens, 2 on tablets and phones (1 below 360px).
+ * 3 columns on wide screens (4–5 when the card is very wide), 2 on tablets
+ * and phones (1 below 360px).
  */
 export function DetailList({
   columns = 3,
@@ -79,10 +80,15 @@ export function DetailList({
   children: ReactNode;
   className?: string;
 }) {
+  // The wrapper is a size container so a 3-column list can grow to 4–5
+  // columns when its card is very wide (≥1920px screens), whatever the
+  // card's position in the layout.
   return (
-    <dl className={cn("nx-dl", className)} data-columns={columns}>
-      {children}
-    </dl>
+    <div className="nx-dl-wrap">
+      <dl className={cn("nx-dl", className)} data-columns={columns}>
+        {children}
+      </dl>
+    </div>
   );
 }
 

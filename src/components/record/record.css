@@ -674,6 +674,24 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   }
 }
 
+/* Very wide cards (high-resolution screens): more columns, same rhythm. */
+.nx-dl-wrap {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@container (min-width: 70rem) {
+  .nx-dl[data-columns="3"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 100rem) {
+  .nx-dl[data-columns="3"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 359px) {
   .nx-dl {
     grid-template-columns: minmax(0, 1fr);

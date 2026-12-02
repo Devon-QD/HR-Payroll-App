@@ -378,7 +378,12 @@ export function HubShortcutGrid({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <div
+      className={cn(
+        "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1920px]:grid-cols-4 min-[2560px]:grid-cols-5",
+        className,
+      )}
+    >
       {children}
     </div>
   );

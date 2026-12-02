@@ -1,0 +1,92 @@
+/*
+ * Settings → Appearance → Area colours: live preview cards. Each card sets
+ * the same token overrides the app applies inside an area (inline
+ * --primary / --tint), so the preview is the real styling, not a mock.
+ */
+
+.nx-area-preview {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.nx-area-preview-band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem 0;
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    120deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 78%, var(--heading))
+  );
+}
+
+.nx-area-preview-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.nx-area-preview-tabs {
+  display: flex;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nx-area-preview-tabs > span {
+  padding: 0.3rem 0.625rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: color-mix(in srgb, var(--primary-foreground) 85%, transparent);
+}
+
+.nx-area-preview-tabs > span[data-active="true"] {
+  background: var(--card);
+  color: var(--primary);
+}
+
+.nx-area-preview-body {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.nx-area-swatch {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0.125rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.nx-area-swatch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.nx-area-swatch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.nx-area-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.nx-area-toggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}

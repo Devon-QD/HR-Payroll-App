@@ -6,6 +6,8 @@
  * Custom header bands (leadership / board) still win when passed explicitly.
  */
 
+import type { AppArea } from "@/src/lib/theme/area-colours";
+
 export type PageAccentId =
   | "dashboard"
   | "notifications"
@@ -225,4 +227,49 @@ export function pageAccentNavClass(
   active: boolean,
 ): string {
   return active ? resolvePageAccent(pathname).nav : "";
+}
+
+// ── Area colours (round 5) ───────────────────────────────────────────────
+
+/**
+ * Route → work area for the area colour schemes (`src/lib/theme/area-colours.ts`).
+ * Longest prefix wins. Routes not listed (dashboard, inbox, messages,
+ * notifications, announcements, account) keep the organisation theme.
+ */
+const PAGE_AREA_ROUTES: Array<{ prefix: string; area: AppArea }> = (
+  [
+    // HR / People
+    { prefix: "/people", area: "hr" },
+    { prefix: "/contracts", area: "hr" },
+    { prefix: "/documents", area: "hr" },
+    { prefix: "/reports/people", area: "hr" },
+    { prefix: "/me", area: "hr" },
+    // Payroll & Finance (Board members live under /payroll/board)
+    { prefix: "/payroll", area: "payroll" },
+    { prefix: "/reports/payroll", area: "payroll" },
+    { prefix: "/me/payslips", area: "payroll" },
+    { prefix: "/me/payslip", area: "payroll" },
+    { prefix: "/me/gratuity", area: "payroll" },
+    // Assets & Settings
+    { prefix: "/assets", area: "assets" },
+    { prefix: "/reports/assets", area: "assets" },
+    { prefix: "/me/assets", area: "assets" },
+    { prefix: "/settings", area: "assets" },
+    { prefix: "/administration", area: "assets" },
+  ] satisfies Array<{ prefix: string; area: AppArea }>
+).sort((left, right) => right.prefix.length - left.prefix.length);
+
+function matchesPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
+/** Work area for a pathname, or null when the page keeps the organisation theme. */
+export function resolvePageArea(pathname: string): AppArea | null {
+  const path = (pathname.split(/[?#]/)[0] ?? "").trim() || "/";
+  for (const route of PAGE_AREA_ROUTES) {
+    if (matchesPrefix(path, route.prefix)) {
+      return route.area;
+    }
+  }
+  return null;
 }
