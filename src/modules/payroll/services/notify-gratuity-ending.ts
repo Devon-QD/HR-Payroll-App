@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -33,6 +34,8 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
   const contracts = await prisma.employmentContract.findMany({
     where: {
       gratuityEligible: true,
+      // Lifecycle reminder: staff only (Board members are payroll-only).
+      employee: staffOnlyEmployeeWhere(),
       endDate: {
         not: null,
         lte: windowEnd,

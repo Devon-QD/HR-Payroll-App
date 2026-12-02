@@ -142,6 +142,7 @@ const PATH_LABELS: Record<string, string> = {
   "/people/leave/balances": "Balances",
   "/contracts/workflow": "Contract workflow",
   "/payroll/settings": "Payroll settings",
+  "/payroll/board": "Board members",
   /** Align Me employee-file tab with People sibling naming. */
   "/me/documents": "Employee file",
 };
@@ -219,6 +220,7 @@ const PAYROLL_LIST_HUBS = new Set([
   "/payroll",
   "/payroll/runs",
   "/payroll/salaries",
+  "/payroll/board",
   "/payroll/gratuity",
 ]);
 

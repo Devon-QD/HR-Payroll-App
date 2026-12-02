@@ -14,7 +14,7 @@ import {
   resolveAccrualQuantity,
   type AutomatedAccrualMethod,
 } from "@/src/modules/hr/lib/leave-accrual";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveAccrualPostResult = {
   considered: number;
@@ -50,7 +50,7 @@ export async function postLeaveAccruals(input?: {
       },
       // Board members are payroll-only: no accrual (existing rows ignored).
       employee: {
-        ...hrManagedEmployeeWhere,
+        ...staffOnlyEmployeeWhere(),
         ...(input?.organizationId
           ? { organizationId: input.organizationId }
           : {}),

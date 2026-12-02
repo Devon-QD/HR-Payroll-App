@@ -11,6 +11,7 @@ import { getEmployeeTimeline } from "@/src/modules/hr/data/get-employee-timeline
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Employee history",
@@ -28,6 +29,7 @@ export default async function EmployeeHistoryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 
   const [employee, chrome, timeline, currentContract] = await Promise.all([

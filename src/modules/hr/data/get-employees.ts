@@ -24,6 +24,10 @@ import {
   resolveEmployeePositionTitle,
 } from "@/src/modules/hr/lib/employee-position";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import {
+  isBoardMember,
+  staffOnlyEmployeeWhere,
+} from "@/src/modules/hr/lib/staff-only";
 
 const PAGE_SIZE = 25;
 
@@ -144,6 +148,12 @@ export type EmployeeDirectoryFilters = {
   show?: string;
   sort?: string;
   order?: string;
+  /**
+   * HR's "Include Board members" chip (`includeBoard=1`). Board members are
+   * payroll-only and hidden from People by default; the page only honours
+   * this for `people.manage`.
+   */
+  includeBoard?: boolean;
 };
 
 export type EmployeeDirectoryItem = {
@@ -201,7 +211,8 @@ export function isEmployeeDirectoryListing(
     Boolean(filters.status) ||
     Boolean(filters.employmentType) ||
     Boolean(filters.workforceCategory) ||
-    Boolean(filters.departmentId)
+    Boolean(filters.departmentId) ||
+    filters.includeBoard === true
   );
 }
 
@@ -258,13 +269,23 @@ export async function getEmployees(
     ? (filters.employmentType as EmploymentType)
     : undefined;
 
-  const validWorkforceCategory = parseWorkforceCategory(
-    filters.workforceCategory,
-  );
+  const includeBoard = filters.includeBoard === true;
+  // Without the chip a Board category (picked or typed as "board") is ignored:
+  // Board members only appear when HR asks for them.
+  const keepCategory = (category: string | null) =>
+    category && (includeBoard || !isBoardMember(category)) ? category : null;
+  const validWorkforceCategory = keepCategory(
+    parseWorkforceCategory(filters.workforceCategory),
+  ) as ReturnType<typeof parseWorkforceCategory>;
+  const scopedQueryCategory = keepCategory(
+    queryCategory,
+  ) as typeof queryCategory;
+  const staffScope = staffOnlyEmployeeWhere({ includeBoard });
 
   const where: Prisma.EmployeeWhereInput = {
     organizationId: organization.id,
     isArchived: false,
+    ...staffScope,
     ...(validStatus
       ? {
           employmentStatus: validStatus,
@@ -279,9 +300,9 @@ export async function getEmployees(
       ? {
           workforceCategory: validWorkforceCategory,
         }
-      : queryCategory
+      : scopedQueryCategory
         ? {
-            workforceCategory: queryCategory,
+            workforceCategory: scopedQueryCategory,
           }
         : {}),
     ...(filters.departmentId
@@ -296,6 +317,9 @@ export async function getEmployees(
     await Promise.all([
     listing
       ? prisma.employee.findMany({
+          // Staff only unless HR set the chip: `where` spreads
+          // staffOnlyEmployeeWhere({ includeBoard }).
+          // board-allowed: HR "Include Board members" chip (people.manage only)
           where,
           orderBy: employeeDirectoryOrderBy(sort, order),
           skip: (page - 1) * PAGE_SIZE,
@@ -306,6 +330,7 @@ export async function getEmployees(
 
     listing
       ? prisma.employee.count({
+          // board-allowed: same `where` as the list (chip-controlled)
           where,
         })
       : Promise.resolve(0),
@@ -329,6 +354,7 @@ export async function getEmployees(
         organizationId: organization.id,
         isArchived: false,
         employmentStatus: EmploymentStatus.ACTIVE,
+        ...staffOnlyEmployeeWhere({ includeBoard }),
       },
     }),
 
@@ -337,6 +363,7 @@ export async function getEmployees(
       where: {
         organizationId: organization.id,
         isArchived: false,
+        ...staffOnlyEmployeeWhere({ includeBoard }),
       },
       _count: { _all: true },
     }),
@@ -401,13 +428,16 @@ export async function searchEmployeeDirectoryLive(
   }
 
   const search = parseDirectoryWorkforceSearch(trimmed);
+  // Live search (People typeahead, command palette) is staff only: Board
+  // members are found under Payroll → Board members.
+  const category =
+    search.category && !isBoardMember(search.category) ? search.category : null;
   const employees = await prisma.employee.findMany({
     where: {
       organizationId: organization.id,
       isArchived: false,
-      ...(search.category
-        ? { workforceCategory: search.category }
-        : {}),
+      ...staffOnlyEmployeeWhere(),
+      ...(category ? { workforceCategory: category } : {}),
       ...(search.text ? directoryTextSearchWhere(search.text) : {}),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],

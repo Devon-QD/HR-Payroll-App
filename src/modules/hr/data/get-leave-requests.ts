@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
 import {
   poolCapabilityForStep,
@@ -477,7 +477,7 @@ function currentContractBalanceWhere(
           // Board members are payroll-only: their leave rows are ignored.
           employee: {
             organizationId,
-            ...hrManagedEmployeeWhere,
+            ...staffOnlyEmployeeWhere(),
           },
         }),
   } as const;
@@ -494,7 +494,7 @@ function leaveRequestScopeWhere(
       }
     : {
         organizationId,
-        employee: hrManagedEmployeeWhere,
+        employee: staffOnlyEmployeeWhere(),
       };
 }
 
@@ -546,7 +546,7 @@ export async function getLeaveWorkspace(options?: {
 
   const myApprovalsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     status: {
       in: ["SUBMITTED", "PENDING_APPROVAL"],
     },
@@ -560,7 +560,7 @@ export async function getLeaveWorkspace(options?: {
 
   const myAcknowledgementsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     status: "AWAITING_ACKNOWLEDGEMENT",
     acknowledgements: {
       some: {
@@ -572,7 +572,7 @@ export async function getLeaveWorkspace(options?: {
 
   const managerApprovalsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     status: {
       in: ["SUBMITTED", "PENDING_APPROVAL", "AWAITING_ACKNOWLEDGEMENT"],
     },
@@ -596,7 +596,7 @@ export async function getLeaveWorkspace(options?: {
 
   const hrConfirmationsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     status: "MANAGER_APPROVED",
     approvalSteps: {
       some: {
@@ -607,7 +607,7 @@ export async function getLeaveWorkspace(options?: {
 
   const currentlyOnLeaveWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     status: "APPROVED",
     startDate: {
       lte: today,
@@ -638,7 +638,7 @@ export async function getLeaveWorkspace(options?: {
     prisma.leaveRequest.findMany({
       where: {
         organizationId,
-        employee: hrManagedEmployeeWhere,
+        employee: staffOnlyEmployeeWhere(),
       },
       orderBy: [
         {

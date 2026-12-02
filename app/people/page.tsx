@@ -23,6 +23,7 @@ type SearchParams = Promise<{
   show?: string;
   sort?: string;
   order?: string;
+  includeBoard?: string;
 }>;
 
 export default async function PeoplePage({
@@ -30,11 +31,12 @@ export default async function PeoplePage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [, params] = await Promise.all([
+  const [capabilities, params] = await Promise.all([
     requirePeopleDirectoryAccess(),
     searchParams,
   ]);
 
+  const canIncludeBoard = capabilities.can("people.manage");
   const filters: EmployeeDirectoryFilters = {
     query: params.query,
     status: params.status,
@@ -47,9 +49,18 @@ export default async function PeoplePage({
     show: params.show === "search" ? undefined : "all",
     sort: params.sort,
     order: params.order,
+    // Board members are payroll-only and hidden by default; HR can bring
+    // them back with the "Include Board members" chip.
+    includeBoard: canIncludeBoard && params.includeBoard === "1",
   };
 
   const data = await getEmployees(filters);
 
-  return <EmployeeDirectory data={data} filters={filters} />;
+  return (
+    <EmployeeDirectory
+      data={data}
+      filters={filters}
+      canIncludeBoard={canIncludeBoard}
+    />
+  );
 }

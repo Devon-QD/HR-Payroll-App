@@ -33,6 +33,7 @@ import {
   trainingMatchesFacet,
 } from "@/src/modules/hr/lib/employee-file-index";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Employee File",
@@ -59,6 +60,7 @@ export default async function EmployeeDocumentsPage({
   searchParams: SearchParams;
 }) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeCorrespondenceAccess(id);
   const query = await searchParams;
 

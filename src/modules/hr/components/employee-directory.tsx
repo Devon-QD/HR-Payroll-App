@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Undo2, Users } from "lucide-react";
+import { Plus, Undo2, Users, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +32,10 @@ import {
   BOARD_MEMBER_UI,
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
+import {
+  boardMemberRecordHref,
+  isBoardMember,
+} from "@/src/modules/hr/lib/staff-only";
 import { directoryColumns, displayNameOf } from "./employee-directory-columns";
 import { EmployeeDirectoryLiveSearch } from "./employee-directory-live-search";
 import { PeoplePageHeader } from "./people-page-header";
@@ -39,6 +43,8 @@ import { PeoplePageHeader } from "./people-page-header";
 type EmployeeDirectoryProps = {
   data: EmployeeDirectoryData;
   filters: EmployeeDirectoryFilters;
+  /** HR (`people.manage`): may show Board members with the chip. */
+  canIncludeBoard?: boolean;
 };
 
 function label(value: string): string {
@@ -76,6 +82,7 @@ function peopleCategoryHref(
     show?: string;
     sort?: string;
     order?: string;
+    includeBoard?: string;
   },
 ): string {
   const next = {
@@ -88,6 +95,7 @@ function peopleCategoryHref(
       next.employmentType ||
       next.departmentId ||
       next.show === "all" ||
+      next.includeBoard ||
       next.query,
   );
 
@@ -102,6 +110,7 @@ function PeopleCategorySwitcher({
   selected,
   summary,
   values,
+  includeBoard,
 }: {
   selected?: string;
   summary: EmployeeDirectoryData["summary"];
@@ -113,13 +122,23 @@ function PeopleCategorySwitcher({
     show?: string;
     sort?: string;
     order?: string;
+    includeBoard?: string;
   };
+  includeBoard: boolean;
 }) {
-  const segments = [
+  // Board members are payroll-only: their segment shows only while HR has
+  // the "Include Board members" chip on.
+  const segments: Array<{
+    value: string | undefined;
+    label: string;
+    count: number;
+  }> = [
     { value: undefined, label: "All", count: summary.total },
     { value: "EMPLOYEE", label: "Employees", count: summary.employees },
-    { value: "BOARD", label: "Board members", count: summary.boardMembers },
-  ] as const;
+    ...(includeBoard
+      ? [{ value: "BOARD", label: "Board members", count: summary.boardMembers }]
+      : []),
+  ];
 
   return (
     <div
@@ -166,11 +185,63 @@ function PeopleCategorySwitcher({
   );
 }
 
+/**
+ * HR's "Include Board members" chip. Off by default: Board members are
+ * payroll-only and live under Payroll → Board members. Kept in the URL
+ * (`includeBoard=1`) like the other filters.
+ */
+function IncludeBoardChip({
+  includeBoard,
+  values,
+}: {
+  includeBoard: boolean;
+  values: Record<string, string | undefined>;
+}) {
+  const { workforceCategory, ...rest } = values;
+  const href = includeBoard
+    ? peopleCategoryHref(
+        workforceCategory === "BOARD" ? undefined : workforceCategory,
+        { ...rest, includeBoard: undefined },
+      )
+    : buildListFilterUrl("/people", {
+        ...rest,
+        workforceCategory,
+        includeBoard: "1",
+        show: "all",
+      });
+
+  return (
+    <Link
+      href={href}
+      role="switch"
+      aria-checked={includeBoard}
+      data-testid="include-board-chip"
+      className={cn(
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+        includeBoard
+          ? cn(BOARD_MEMBER_UI.badge, "font-medium")
+          : "border-dashed border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+      )}
+    >
+      {includeBoard ? <X className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
+      Include Board members
+    </Link>
+  );
+}
+
 function buildFilterChips(
   filters: EmployeeDirectoryFilters,
   departments: EmployeeDirectoryData["departments"],
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
+
+  if (filters.includeBoard) {
+    chips.push({
+      key: "includeBoard",
+      value: "1",
+      label: "Board members included",
+    });
+  }
 
   if (filters.status) {
     chips.push({
@@ -216,13 +287,19 @@ function buildFilterChips(
   return chips;
 }
 
-export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
+export function EmployeeDirectory({
+  data,
+  filters,
+  canIncludeBoard = false,
+}: EmployeeDirectoryProps) {
+  const includeBoard = Boolean(filters.includeBoard);
   const hasExplicitSort = Boolean(filters.sort || filters.order);
   const hasBrowseFilters = Boolean(
     filters.status ||
       filters.employmentType ||
       filters.workforceCategory ||
       filters.departmentId ||
+      includeBoard ||
       filters.show === "all",
   );
   const filterValues = {
@@ -234,6 +311,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
     show: filters.show === "all" ? "all" : undefined,
     sort: hasExplicitSort ? data.sort : undefined,
     order: hasExplicitSort ? data.order : undefined,
+    includeBoard: includeBoard ? "1" : undefined,
   };
 
   const showAllHref = buildListFilterUrl("/people", {
@@ -244,6 +322,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
     show: "all",
     sort: filterValues.sort,
     order: filterValues.order,
+    includeBoard: filterValues.includeBoard,
   });
 
   const listUrl: ListUrlState = {
@@ -260,7 +339,7 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         title="People"
-        description="Search the workforce directory, including employees and non-employee payees."
+        description="Search the staff directory. Board members are paid through payroll only and are listed under Payroll → Board members."
         actions={
           <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
             <Button
@@ -284,19 +363,26 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
         }
       />
 
-      <PeopleCategorySwitcher
-        selected={filters.workforceCategory}
-        summary={data.summary}
-        values={{
-          query: filters.query,
-          status: filters.status,
-          employmentType: filters.employmentType,
-          departmentId: filters.departmentId,
-          show: filters.show === "all" ? "all" : undefined,
-          sort: filterValues.sort,
-          order: filterValues.order,
-        }}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <PeopleCategorySwitcher
+          selected={filters.workforceCategory}
+          summary={data.summary}
+          includeBoard={includeBoard}
+          values={{
+            query: filters.query,
+            status: filters.status,
+            employmentType: filters.employmentType,
+            departmentId: filters.departmentId,
+            show: filters.show === "all" ? "all" : undefined,
+            sort: filterValues.sort,
+            order: filterValues.order,
+            includeBoard: filterValues.includeBoard,
+          }}
+        />
+        {canIncludeBoard ? (
+          <IncludeBoardChip includeBoard={includeBoard} values={filterValues} />
+        ) : null}
+      </div>
 
       {useLiveNameSearch ? (
         <div className="space-y-4">
@@ -349,7 +435,9 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                   type: "checkbox",
                   name: "workforceCategory",
                   label: "Category",
-                  options: WORKFORCE_CATEGORY_OPTIONS.map((option) => ({
+                  options: WORKFORCE_CATEGORY_OPTIONS.filter(
+                    (option) => includeBoard || option.value !== "BOARD",
+                  ).map((option) => ({
                     value: option.value,
                     label:
                       option.value === "BOARD"
@@ -360,6 +448,19 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
                   })),
                   multi: false,
                 },
+                ...(canIncludeBoard
+                  ? [
+                      {
+                        type: "checkbox" as const,
+                        name: "includeBoard",
+                        label: "Board members",
+                        options: [
+                          { value: "1", label: "Include Board members" },
+                        ],
+                        multi: false,
+                      },
+                    ]
+                  : []),
                 {
                   type: "checkbox",
                   name: "employmentType",
@@ -413,7 +514,11 @@ export function EmployeeDirectory({ data, filters }: EmployeeDirectoryProps) {
               caption="People directory"
               rows={data.employees}
               getRowId={(employee) => employee.id}
-              rowHref={(employee) => `/people/employees/${employee.id}`}
+              rowHref={(employee) =>
+                isBoardMember(employee.workforceCategory)
+                  ? boardMemberRecordHref(employee.id)
+                  : `/people/employees/${employee.id}`
+              }
               rowLabel={(employee) => `View ${displayNameOf(employee)}`}
               url={listUrl}
               sort={{ field: data.sort, order: data.order }}

@@ -24,6 +24,8 @@ import {
   openEmployeeOnboardingCase,
   setLifecycleTaskDueAt,
 } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
+import { BOARD_NOT_HR_MANAGED_MESSAGE } from "@/src/modules/hr/lib/hr-managed-workforce";
 
 export type LifecycleActionState = {
   status: "idle" | "error" | "success";
@@ -57,6 +59,7 @@ export async function startEmployeeOnboarding(
       id: true,
       organizationId: true,
       hireDate: true,
+      workforceCategory: true,
       contracts: {
         where: { isCurrent: true, status: { not: "CANCELLED" } },
         orderBy: { startDate: "desc" },
@@ -68,6 +71,10 @@ export async function startEmployeeOnboarding(
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
+  }
+
+  if (isBoardMember(employee.workforceCategory)) {
+    return { status: "error", message: BOARD_NOT_HR_MANAGED_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -122,11 +129,15 @@ export async function startEmployeeOffboarding(
   const employeeId = textValue(formData, "employeeId");
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
-    select: { id: true, organizationId: true },
+    select: { id: true, organizationId: true, workforceCategory: true },
   });
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
+  }
+
+  if (isBoardMember(employee.workforceCategory)) {
+    return { status: "error", message: BOARD_NOT_HR_MANAGED_MESSAGE };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

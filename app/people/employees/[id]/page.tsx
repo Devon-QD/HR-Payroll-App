@@ -28,6 +28,7 @@ import {
   workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
 import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Employee Overview",
@@ -54,6 +55,7 @@ function isOpenLifecycleStatus(status: string): boolean {
 
 export default async function EmployeePage({ params }: EmployeePageProps) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 
   const [

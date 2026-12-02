@@ -8,7 +8,7 @@ import {
   parseDigestSettings,
   parseNotificationPreferences,
 } from "@/src/modules/communication/inbox/lib/notification-preferences";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import { wrapSystemEmailHtml } from "@/src/modules/notifications/services/render-email-template";
@@ -45,7 +45,7 @@ export async function summarizeInboxForDigest(user: {
         leaveRequest: {
           organizationId: user.organizationId,
           status: { in: ["SUBMITTED", "PENDING_APPROVAL", "MANAGER_APPROVED"] },
-          employee: hrManagedEmployeeWhere,
+          employee: staffOnlyEmployeeWhere(),
           ...notOwn,
         },
       },
@@ -57,7 +57,7 @@ export async function summarizeInboxForDigest(user: {
         leaveRequest: {
           organizationId: user.organizationId,
           status: "AWAITING_ACKNOWLEDGEMENT",
-          employee: hrManagedEmployeeWhere,
+          employee: staffOnlyEmployeeWhere(),
           ...notOwn,
         },
       },
@@ -126,7 +126,7 @@ export async function sendInboxDigests(now = new Date()) {
         isActive: true,
         archivedAt: null,
         // Board members are excluded from HR communication.
-        OR: [{ employeeId: null }, { employee: hrManagedEmployeeWhere }],
+        OR: [{ employeeId: null }, { employee: staffOnlyEmployeeWhere() }],
       },
       select: { id: true, email: true, firstName: true, lastName: true, organizationId: true, employeeId: true },
     });

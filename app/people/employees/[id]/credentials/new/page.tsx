@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const dynamic = "force-dynamic";
 
@@ -9,5 +10,6 @@ export default async function NewCredentialPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   redirect(`/people/employees/${id}/documents`);
 }

@@ -14,6 +14,7 @@ import {
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveCalendarEntry = {
   id: string;
@@ -111,6 +112,7 @@ async function resolveTeamEmployeeIds(
     where: {
       organizationId,
       isArchived: false,
+      ...staffOnlyEmployeeWhere(),
       OR: [
         { position: { reportsToPositionId: positionId } },
         {

@@ -3,6 +3,7 @@ import type {
   EmploymentStatus,
   WorkforceCategory,
 } from "@/generated/prisma/client";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type StartersLeaversMovement = "STARTER" | "LEAVER";
 
@@ -62,6 +63,7 @@ export async function getStartersLeaversReport(input?: {
       where: {
         isArchived: false,
         hireDate: { gte: rangeStart, lte: rangeEnd },
+        ...staffOnlyEmployeeWhere(),
       },
       orderBy: [{ hireDate: "asc" }, { lastName: "asc" }, { firstName: "asc" }],
       select: {
@@ -85,6 +87,7 @@ export async function getStartersLeaversReport(input?: {
     prisma.employee.findMany({
       where: {
         terminationDate: { gte: rangeStart, lte: rangeEnd },
+        ...staffOnlyEmployeeWhere(),
       },
       orderBy: [
         { terminationDate: "asc" },

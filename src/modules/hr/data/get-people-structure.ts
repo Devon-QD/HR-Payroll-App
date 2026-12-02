@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type DepartmentRecord = {
@@ -48,7 +49,7 @@ export async function getPeopleStructure(): Promise<DepartmentRecord[]> {
       updatedAt: true,
       _count: {
         select: {
-          employees: true,
+          employees: { where: staffOnlyEmployeeWhere() },
         },
       },
       positions: {
@@ -66,7 +67,7 @@ export async function getPeopleStructure(): Promise<DepartmentRecord[]> {
           updatedAt: true,
           _count: {
             select: {
-              employees: true,
+              employees: { where: staffOnlyEmployeeWhere() },
             },
           },
         },
@@ -149,12 +150,14 @@ export async function getDepartmentProfile(
           isActive: true,
           _count: {
             select: {
-              employees: true,
+              employees: { where: staffOnlyEmployeeWhere() },
             },
           },
         },
       },
       employees: {
+        // Board members are payroll-only and hold no seat in the structure.
+        where: staffOnlyEmployeeWhere(),
         orderBy: [
           {
             lastName: "asc",
@@ -265,6 +268,8 @@ export async function getPositionProfile(
         },
       },
       employees: {
+        // Board members are payroll-only and hold no seat in the structure.
+        where: staffOnlyEmployeeWhere(),
         orderBy: [
           {
             lastName: "asc",

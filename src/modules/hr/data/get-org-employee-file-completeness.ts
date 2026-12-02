@@ -15,6 +15,7 @@ import {
   matchEmployeeFilePack,
   packSlotsFromItems,
 } from "@/src/modules/hr/services/employee-file-packs";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type EmployeeFileCompletenessRow = {
   employeeId: string;
@@ -82,8 +83,10 @@ export async function getOrgEmployeeFileCompleteness(options?: {
       where: {
         isArchived: false,
         employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
-        // Non-employee payees do not maintain employee files.
+        // Non-employee payees do not maintain employee files. The category
+        // pin already keeps Board out; AND keeps the pin intact.
         workforceCategory: "EMPLOYEE",
+        AND: [staffOnlyEmployeeWhere()],
         ...(options?.organizationId
           ? { organizationId: options.organizationId }
           : {}),

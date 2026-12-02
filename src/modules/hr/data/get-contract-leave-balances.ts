@@ -17,7 +17,7 @@ import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 25;
 
@@ -312,7 +312,7 @@ export async function searchEmployeesForLeaveBalances(
     // Board members are payroll-only: not listed on the leave balances screen.
     where: {
       ...employeeSearchWhere(organization.id, trimmed),
-      ...hrManagedEmployeeWhere,
+      ...staffOnlyEmployeeWhere(),
     },
     orderBy: [
       {
@@ -349,7 +349,7 @@ export async function getLeaveBalanceEmployee(
     where: {
       id: employeeId,
       isArchived: false,
-      ...hrManagedEmployeeWhere,
+      ...staffOnlyEmployeeWhere(),
     },
     select: {
       id: true,

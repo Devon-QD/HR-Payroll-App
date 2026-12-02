@@ -15,6 +15,7 @@ import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-enti
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Employment Contracts",
@@ -30,6 +31,7 @@ export default async function EmployeeContractsPage({
   }>;
 }) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeContractAccess(id);
   const [history, chrome] = await Promise.all([
     getEmployeeContractHistory(id),

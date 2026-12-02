@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JobDescriptionPrintView } from "@/src/modules/hr/components/job-description-print-view";
 import { getEmployeeJobDescriptionDocument } from "@/src/modules/hr/data/get-job-descriptions";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Print job description",
@@ -18,6 +19,7 @@ export default async function EmployeeJobDescriptionPrintPage({
 }) {
   await requirePeopleManageAccess();
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const pack = await getEmployeeJobDescriptionDocument(id);
 
   if (!pack?.document) {

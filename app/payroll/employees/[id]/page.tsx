@@ -19,6 +19,8 @@ import {
   getEmployeeRecurringItems,
 } from "@/src/modules/payroll/data/get-payroll-recurring-components";
 import { requirePayrollSetupAccess } from "@/src/modules/payroll/data/require-payroll-access";
+import { BoardMemberRecordFrame } from "@/src/modules/payroll/components/board-member-record";
+import { getBoardMemberRecord } from "@/src/modules/payroll/data/get-board-members";
 
 export const metadata: Metadata = {
   title: "Payroll Setup",
@@ -46,12 +48,16 @@ export default async function EmployeePayrollPage({
     notFound();
   }
 
-  const [recurringItems, definitions, entityChrome, assetsEnabled] = await Promise.all([
-    getEmployeeRecurringItems(id),
-    getActivePayrollComponentDefinitions(setup.employee.organizationId),
-    getEmployeeEntityChrome(id),
-    isFeatureEnabled("assets"),
-  ]);
+  const [recurringItems, definitions, entityChrome, assetsEnabled, boardRecord] =
+    await Promise.all([
+      getEmployeeRecurringItems(id),
+      getActivePayrollComponentDefinitions(setup.employee.organizationId),
+      getEmployeeEntityChrome(id),
+      isFeatureEnabled("assets"),
+      // Board members are payroll-only: their band is the Board record's,
+      // not the HR employee tabs.
+      getBoardMemberRecord(id),
+    ]);
 
   const canManage =
     capabilities.can("payroll.setup") || capabilities.can("payroll.manage");
@@ -70,7 +76,14 @@ export default async function EmployeePayrollPage({
 
   // Same employee tabs + identity as the People profile, so payroll setup
   // reads as one tab of the employee record rather than a separate area.
-  const entityBand = entityChrome ? (
+  const entityBand = boardRecord ? (
+    <BoardMemberRecordFrame
+      record={boardRecord}
+      current="payroll"
+      canSetup
+      bandOnly
+    />
+  ) : entityChrome ? (
     <EmployeeSectionChrome
       chrome={entityChrome}
       current="payroll"

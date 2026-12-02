@@ -11,6 +11,7 @@ import type {
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type AssetRegisterFilters = {
   query?: string;
@@ -915,10 +916,12 @@ export async function getAssetAssignEmployees(): Promise<AssetEmployeeOption[]> 
     return [];
   }
 
+  // Board members are payroll-only: never offered for asset custody.
   return prisma.employee.findMany({
     where: {
       organizationId,
       isArchived: false,
+      ...staffOnlyEmployeeWhere(),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     select: {

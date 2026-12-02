@@ -11,7 +11,7 @@ import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import {
   AddDelegationDrawer,
   AddOverrideDrawer,
@@ -46,12 +46,12 @@ export default async function LeaveRoutingPage() {
       orderBy: { effectiveFrom: "desc" },
     }),
     prisma.user.findMany({
-      where: { organizationId, isActive: true, OR: [{ employee: null }, { employee: hrManagedEmployeeWhere }] },
+      where: { organizationId, isActive: true, OR: [{ employee: null }, { employee: staffOnlyEmployeeWhere() }] },
       select: { id: true, firstName: true, lastName: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     }),
     prisma.employee.findMany({
-      where: { organizationId, isArchived: false, ...hrManagedEmployeeWhere },
+      where: { organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
       select: { id: true, firstName: true, lastName: true, employeeNumber: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     }),

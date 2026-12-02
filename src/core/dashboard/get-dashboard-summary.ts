@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type DashboardSummary = {
-  headcount: { employees: number; board: number } | null;
+  /** Active staff. Board members are payroll-only and never counted here. */
+  headcount: { employees: number } | null;
   latestPayRun: {
     id: string;
     runNumber: string;
@@ -29,14 +31,13 @@ export async function getDashboardSummary(input: {
 
   const [headcountRows, latestPayRun] = await Promise.all([
     input.canViewPeople
-      ? prisma.employee.groupBy({
-          by: ["workforceCategory"],
+      ? prisma.employee.count({
           where: {
             organizationId,
             isArchived: false,
             employmentStatus: { in: [...activeStatuses] },
+            ...staffOnlyEmployeeWhere(),
           },
-          _count: { _all: true },
         })
       : Promise.resolve(null),
     input.canViewPayroll
@@ -53,16 +54,8 @@ export async function getDashboardSummary(input: {
       : Promise.resolve(null),
   ]);
 
-  const headcount = headcountRows
-    ? {
-        employees: headcountRows
-          .filter((row) => row.workforceCategory !== "BOARD")
-          .reduce((sum, row) => sum + row._count._all, 0),
-        board: headcountRows
-          .filter((row) => row.workforceCategory === "BOARD")
-          .reduce((sum, row) => sum + row._count._all, 0),
-      }
-    : null;
+  const headcount =
+    headcountRows === null ? null : { employees: headcountRows };
 
   return {
     headcount,

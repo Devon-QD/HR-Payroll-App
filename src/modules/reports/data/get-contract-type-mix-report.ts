@@ -4,6 +4,7 @@ import {
   EmploymentContractStatus,
   type EmploymentContractType,
 } from "@/generated/prisma/client";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type ContractTypeMixBreakdownRow = {
   contractType: EmploymentContractType;
@@ -66,7 +67,7 @@ export async function getContractTypeMixReport(): Promise<ContractTypeMixReport>
           EmploymentContractStatus.APPROVED,
         ],
       },
-      employee: { isArchived: false },
+      employee: { isArchived: false, ...staffOnlyEmployeeWhere() },
     },
     orderBy: [
       { contractType: "asc" },

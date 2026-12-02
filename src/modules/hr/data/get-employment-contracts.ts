@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/hr/lib/employee-position";
 import { reconcileEmploymentContractsForEmployee } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { collapseSamePeriodContractHistory } from "@/src/modules/hr/lib/collapse-same-period-contract-history";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type EmploymentContractListAllowance = {
   categoryName: string;
@@ -804,6 +805,8 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
     where: {
       employee: {
         organizationId: organization.id,
+        // Board engagements are payroll's (Payroll → Board members).
+        ...staffOnlyEmployeeWhere(),
       },
     },
     orderBy: [

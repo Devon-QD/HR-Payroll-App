@@ -112,3 +112,37 @@ describe("assemblePayrollRegisterDocument", () => {
     expect(register.totals.grossPay).toBe(2200);
   });
 });
+
+describe("Board fees subtotal (owner decision, 2 Dec 2026)", () => {
+  it("adds staff and Board subtotals without changing the grand total", () => {
+    const rows = [
+      slip({ employeeId: "e1", employeeName: "Ann Staff" }),
+      slip({ employeeId: "e2", employeeName: "Bob Staff", grossPay: 2000, netPay: 1800 }),
+      slip({
+        employeeId: "b1",
+        employeeName: "Cora Board",
+        grossPay: 3000,
+        paye: 600,
+        nisEmployee: 0,
+        healthSurcharge: 0,
+        netPay: 2400,
+        isBoard: true,
+      }),
+    ];
+    const withBoard = assemblePayrollRegisterDocument({ rows });
+    const plain = assemblePayrollRegisterDocument({
+      rows: rows.map((row) => ({ ...row, isBoard: undefined })),
+    });
+
+    expect(withBoard.totals).toEqual(plain.totals);
+    expect(plain.subtotals).toBeNull();
+    expect(withBoard.subtotals?.board.employeeCount).toBe(1);
+    expect(withBoard.subtotals?.board.totals.grossPay).toBe(3000);
+    expect(withBoard.subtotals?.board.totals.paye).toBe(600);
+    expect(withBoard.subtotals?.staff.employeeCount).toBe(2);
+    expect(withBoard.subtotals?.staff.totals.grossPay).toBe(3100);
+    expect(
+      withBoard.subtotals!.staff.totals.netPay + withBoard.subtotals!.board.totals.netPay,
+    ).toBe(withBoard.totals.netPay);
+  });
+});

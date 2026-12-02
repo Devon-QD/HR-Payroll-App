@@ -5,6 +5,7 @@ import {
   LIFECYCLE_TASK_REMINDER_WINDOW_DAYS,
 } from "@/src/modules/hr/lib/lifecycle-progress";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 function addUtcDays(value: Date, days: number): Date {
   const next = new Date(value);
@@ -53,6 +54,7 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
         assigneeUserId: { not: null },
         case: {
           status: { in: ["OPEN", "READY"] },
+          employee: staffOnlyEmployeeWhere(),
         },
       },
       select: {
@@ -92,6 +94,7 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
         assigneeUserId: { not: null },
         case: {
           status: { in: ["OPEN", "CLEARED"] },
+          employee: staffOnlyEmployeeWhere(),
         },
       },
       select: {

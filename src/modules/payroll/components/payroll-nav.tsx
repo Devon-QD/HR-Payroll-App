@@ -6,6 +6,7 @@ import {
   CalendarRange,
   CircleDollarSign,
   Gift,
+  Landmark,
   Users,
 } from "lucide-react";
 
@@ -32,6 +33,12 @@ const items = [
     title: "Salaries",
     href: "/payroll/salaries",
     icon: CircleDollarSign,
+    anyOf: payrollAccess,
+  },
+  {
+    title: "Board members",
+    href: "/payroll/board",
+    icon: Landmark,
     anyOf: payrollAccess,
   },
   {

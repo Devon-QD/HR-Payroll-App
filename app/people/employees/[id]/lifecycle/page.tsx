@@ -11,6 +11,7 @@ import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { resolveEmploymentStartDate } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Hire / exit",
@@ -61,6 +62,7 @@ function progressPercent(tasks: { status: string }[]): number {
 export default async function EmployeeLifecyclePage({ params }: PageProps) {
   await requirePeopleManageAccess();
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
 
   const [employee, chrome, lifecycle, contracts, assetsEnabled] =
     await Promise.all([

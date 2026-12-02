@@ -5,6 +5,7 @@ import {
   type ChartContractSeatMismatch,
 } from "@/src/modules/hr/lib/organization-chart-contract-seating";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type OrganizationChartPosition = {
   id: string;
@@ -132,6 +133,8 @@ export async function getOrganizationChart(): Promise<OrganizationChartData | nu
               assignments: {
                 where: {
                   isCurrent: true,
+                  // Board members hold no seat in the org structure.
+                  employee: staffOnlyEmployeeWhere(),
                 },
                 orderBy: [
                   {
@@ -457,6 +460,7 @@ export async function getPositionReportingEditorData(
       assignments: {
         where: {
           isCurrent: true,
+          employee: staffOnlyEmployeeWhere(),
         },
         select: {
           employee: {

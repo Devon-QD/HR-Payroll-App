@@ -349,9 +349,13 @@ export async function createEmployee(
   }
 
   const personalEmail = validation.values.personalEmail;
-  const loginEmail = personalEmail
-    ? normalizeLoginEmail(personalEmail)
-    : null;
+  // Board members are payroll-only: their personal email is kept as contact
+  // detail but never becomes a login (owner decision, 2 Dec 2026).
+  const loginEmail =
+    personalEmail &&
+    validation.values.workforceCategory !== WorkforceCategory.BOARD
+      ? normalizeLoginEmail(personalEmail)
+      : null;
 
   if (loginEmail) {
     const existingLoginUser = await prisma.user.findUnique({

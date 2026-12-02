@@ -20,6 +20,7 @@ import { getWorkflowPositionOptions } from "@/src/modules/hr/data/get-workflow-p
 import { getPermissionOptions } from "@/src/modules/admin/data/get-access-administration";
 import { LEAVE_MANAGE_CAPABILITY_CODE } from "@/src/modules/hr/lib/leave-category-pipeline-api";
 import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 const CAPABILITY_MODULE_KEYS = new Set(["leave", "people", "hr"]);
 
@@ -79,7 +80,7 @@ export async function listLeaveWorkflowProfiles(
       updatedAt: true,
       _count: {
         select: {
-          employees: true,
+          employees: { where: staffOnlyEmployeeWhere() },
           defaultForPositions: true,
         },
       },
@@ -206,6 +207,7 @@ export async function getEmployeeLeaveWorkflowAssignment(
   }
 
   const [employee, profiles, orgPipelines, routingPreview] = await Promise.all([
+    // board-allowed: one record by id
     prisma.employee.findFirst({
       where: { id: employeeId, organizationId },
       select: {
@@ -310,7 +312,7 @@ export async function getLeaveWorkflowProfileById(id: string): Promise<{
       isActive: true,
       categoryPipelines: true,
       updatedAt: true,
-      _count: { select: { employees: true } },
+      _count: { select: { employees: { where: staffOnlyEmployeeWhere() } } },
     },
   });
 

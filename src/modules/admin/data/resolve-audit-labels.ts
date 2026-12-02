@@ -127,6 +127,7 @@ export async function resolveAuditLabels(input: {
   ] = await Promise.all([
     ids("Employee").length
       ? prisma.employee.findMany({
+          // board-allowed: audit labels for ids already in the log
           where: { id: { in: ids("Employee") } },
           select: {
             id: true,

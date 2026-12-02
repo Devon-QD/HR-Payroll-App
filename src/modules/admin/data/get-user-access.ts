@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type UserRoleAssignment = {
   id: string;
@@ -67,6 +68,7 @@ export async function getUserAccess(
     return null;
   }
 
+  // board-allowed: one account by id; admins must still see Board-linked accounts (owner-approved deactivation)
   const user = await prisma.user.findFirst({
     where: {
       id,
@@ -188,6 +190,8 @@ export async function getLinkableEmployees(
       OR: [
         {
           user: null,
+          // Board members are payroll-only: no login, so never linkable.
+          ...staffOnlyEmployeeWhere(),
         },
         ...(currentEmployeeId
           ? [

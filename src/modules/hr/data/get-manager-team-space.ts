@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/hr/lib/contract-probation";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type ManagerTeamReport = {
   employeeId: string;
@@ -106,7 +107,7 @@ export const getManagerTeamSpace = cache(
 
     const [employees, contracts, pendingLeaveRows] = await Promise.all([
       prisma.employee.findMany({
-        where: { id: { in: reportIds } },
+        where: { id: { in: reportIds }, ...staffOnlyEmployeeWhere() },
         select: {
           id: true,
           employmentStatus: true,

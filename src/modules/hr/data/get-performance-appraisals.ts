@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type PerformanceAppraisalListRecord = {
   id: string;
@@ -222,6 +223,7 @@ export async function getAppraisalCreationData(
     where: {
       organizationId: employee.organizationId,
       isActive: true,
+      ...staffOnlyUserWhere(),
     },
     orderBy: [
       {

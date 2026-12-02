@@ -9,7 +9,7 @@ import {
   resolveRecipientsByPermission,
 } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 async function safeNotify(label: string, run: () => Promise<void>) {
   try {
@@ -138,7 +138,7 @@ export async function notifyAppraisalDueReminders(): Promise<AppraisalDueReminde
         ],
       },
       // Board members are not appraised.
-      employee: hrManagedEmployeeWhere,
+      employee: staffOnlyEmployeeWhere(),
     },
     select: {
       id: true,

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline";
 import { isWithinDates } from "@/src/modules/workflow/lib/route-resolver";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
@@ -65,7 +65,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
     where: {
       organizationId,
       status: { in: [...AWAITING] },
-      employee: hrManagedEmployeeWhere,
+      employee: staffOnlyEmployeeWhere(),
     },
     orderBy: { submittedAt: "asc" },
     select: {

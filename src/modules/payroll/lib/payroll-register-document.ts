@@ -39,6 +39,8 @@ export type PayrollRegisterSourceRow = {
   runNumber: string;
   runKind: "REGULAR" | "CORRECTION" | "OFF_CYCLE";
   postedAt: string | null;
+  /** Board member payee (fees shown as their own subtotal). */
+  isBoard?: boolean;
 };
 
 export type PayrollRegisterDocumentRow = PayrollRegisterMoneyTotals & {
@@ -53,6 +55,15 @@ export type PayrollRegisterDocumentRow = PayrollRegisterMoneyTotals & {
   periodName: string | null;
   runNumber: string | null;
   runKind: "REGULAR" | "CORRECTION" | "OFF_CYCLE" | null;
+  /** Board member payee. */
+  isBoard?: boolean;
+};
+
+/** Subtotal for one payee group inside the register. */
+export type PayrollRegisterSubtotal = {
+  employeeCount: number;
+  payslipCount: number;
+  totals: PayrollRegisterMoneyTotals;
 };
 
 export type PayrollRegisterDocument = {
@@ -66,6 +77,15 @@ export type PayrollRegisterDocument = {
   payslipCount: number;
   rows: PayrollRegisterDocumentRow[];
   totals: PayrollRegisterMoneyTotals;
+  /**
+   * Board fees as their own subtotal (owner decision, 2 Dec 2026), with the
+   * matching staff subtotal. Null when the register has no Board rows. The
+   * grand total is unchanged.
+   */
+  subtotals: {
+    staff: PayrollRegisterSubtotal;
+    board: PayrollRegisterSubtotal;
+  } | null;
 };
 
 export function emptyPayrollRegisterMoneyTotals(): PayrollRegisterMoneyTotals {
@@ -182,6 +202,22 @@ function sumRows(rows: PayrollRegisterMoneyTotals[]): PayrollRegisterMoneyTotals
   return totals;
 }
 
+function subtotalsFor(
+  rows: PayrollRegisterDocumentRow[],
+): PayrollRegisterDocument["subtotals"] {
+  const board = rows.filter((row) => row.isBoard);
+  if (board.length === 0) {
+    return null;
+  }
+  const staff = rows.filter((row) => !row.isBoard);
+  const group = (list: PayrollRegisterDocumentRow[]): PayrollRegisterSubtotal => ({
+    employeeCount: new Set(list.map((row) => row.employeeId)).size,
+    payslipCount: list.reduce((sum, row) => sum + row.payslipCount, 0),
+    totals: sumRows(list),
+  });
+  return { staff: group(staff), board: group(board) };
+}
+
 function pickPrimaryCurrency(rows: PayrollRegisterSourceRow[]): string {
   const counts = new Map<string, number>();
   for (const row of rows) {
@@ -250,6 +286,7 @@ export function assemblePayrollRegisterDocument(input: {
       netPay: row.netPay,
       nisEmployer: row.nisEmployer,
       nisPayment: row.nisPayment,
+      isBoard: row.isBoard === true,
     }));
 
     return {
@@ -259,6 +296,7 @@ export function assemblePayrollRegisterDocument(input: {
       payslipCount: rows.length,
       rows,
       totals: sumRows(rows),
+      subtotals: subtotalsFor(rows),
     };
   }
 
@@ -286,6 +324,7 @@ export function assemblePayrollRegisterDocument(input: {
         periodName: null,
         runNumber: null,
         runKind: null,
+        isBoard: slips.some((slip) => slip.isBoard === true),
         ...money,
       } satisfies PayrollRegisterDocumentRow;
     })
@@ -298,5 +337,6 @@ export function assemblePayrollRegisterDocument(input: {
     payslipCount: scoped.length,
     rows,
     totals: sumRows(rows),
+    subtotals: subtotalsFor(rows),
   };
 }
