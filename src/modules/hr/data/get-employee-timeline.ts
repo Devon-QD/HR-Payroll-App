@@ -28,6 +28,9 @@ export type EmployeeTimelineEvent = {
     | "asset"
     | "lifecycle"
     | "correspondence"
+    | "training"
+    | "qualification"
+    | "appraisal"
     | "termination";
   title: string;
   detail: string;
@@ -56,11 +59,16 @@ function isoDay(value: Date | string | null | undefined): string | null {
   return value.toISOString().slice(0, 10);
 }
 
+/** Training, qualifications, certificates and appraisals on the timeline. */
+type TimelineExtras = { development: boolean };
+
 async function loadEmployeeTimeline(
   employeeId: string,
   linkMode: EmployeeTimelineLinkMode,
+  extras: TimelineExtras = { development: false },
 ): Promise<EmployeeTimelinePayload> {
   const selfService = linkMode === "self";
+  const visibleToSelf = selfService ? { employeeVisible: true } : undefined;
 
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
@@ -138,6 +146,39 @@ async function loadEmployeeTimeline(
           reasonCode: true,
         },
       },
+      trainingRecords: extras.development
+        ? {
+            where: visibleToSelf,
+            orderBy: { completedAt: "desc" },
+            take: 20,
+            select: { id: true, courseName: true, provider: true, completedAt: true, expiryDate: true },
+          }
+        : false,
+      qualificationDocuments: extras.development
+        ? {
+            where: visibleToSelf,
+            orderBy: { createdAt: "desc" },
+            take: 20,
+            select: { id: true, title: true, issuer: true, issueDate: true, year: true, createdAt: true },
+          }
+        : false,
+      credentials: extras.development
+        ? {
+            where: visibleToSelf,
+            orderBy: { createdAt: "desc" },
+            take: 20,
+            select: { id: true, name: true, issuer: true, issueDate: true, expiryDate: true, createdAt: true },
+          }
+        : false,
+      appraisals: extras.development
+        ? {
+            // Finished appraisals only; drafts and reviews in progress stay on the Appraisals tab.
+            where: { status: { in: ["EMPLOYEE_ACKNOWLEDGED", "COMPLETED"] } },
+            orderBy: { periodEnd: "desc" },
+            take: 20,
+            select: { id: true, title: true, status: true, periodStart: true, periodEnd: true, completedAt: true, employeeAcknowledgedAt: true },
+          }
+        : false,
       correspondences: {
         where: selfService
           ? {
@@ -370,6 +411,65 @@ async function loadEmployeeTimeline(
     });
   }
 
+  const developmentHref = selfService ? "/me/qualifications" : links.documents;
+  const range = (from: string | null, to: string | null) =>
+    [from ? formatDisplayDate(from) : null, to ? formatDisplayDate(to) : null].filter(Boolean).join(" – ");
+
+  for (const record of employee.trainingRecords ?? []) {
+    const at = isoDay(record.completedAt)!;
+    const expires = isoDay(record.expiryDate);
+    events.push({
+      id: `training-${record.id}`,
+      at,
+      atLabel: formatDisplayDate(at),
+      kind: "training",
+      title: `Training completed: ${record.courseName}`,
+      detail: [record.provider, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "),
+      href: developmentHref,
+    });
+  }
+
+  for (const doc of employee.qualificationDocuments ?? []) {
+    const at = isoDay(doc.issueDate) ?? (doc.year ? `${doc.year}-01-01` : null) ?? isoDay(doc.createdAt)!;
+    events.push({
+      id: `qualification-${doc.id}`,
+      at,
+      atLabel: doc.issueDate ? formatDisplayDate(at) : doc.year ? String(doc.year) : formatDisplayDate(at),
+      kind: "qualification",
+      title: `Qualification: ${doc.title}`,
+      detail: doc.issuer ?? "",
+      href: developmentHref,
+    });
+  }
+
+  for (const credential of employee.credentials ?? []) {
+    const at = isoDay(credential.issueDate) ?? isoDay(credential.createdAt)!;
+    const expires = isoDay(credential.expiryDate);
+    events.push({
+      id: `credential-${credential.id}`,
+      at,
+      atLabel: formatDisplayDate(at),
+      kind: "qualification",
+      title: `Certificate: ${credential.name}`,
+      detail: [credential.issuer, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "),
+      href: developmentHref,
+    });
+  }
+
+  for (const appraisal of employee.appraisals ?? []) {
+    const at = isoDay(appraisal.completedAt) ?? isoDay(appraisal.employeeAcknowledgedAt) ?? isoDay(appraisal.periodEnd)!;
+    events.push({
+      id: `appraisal-${appraisal.id}`,
+      at,
+      atLabel: formatDisplayDate(at),
+      kind: "appraisal",
+      title: `Appraisal: ${appraisal.title}`,
+      detail: range(isoDay(appraisal.periodStart), isoDay(appraisal.periodEnd)),
+      href: selfService ? `/me/appraisals/${appraisal.id}` : `/people/employees/${employee.id}/appraisals/${appraisal.id}`,
+      status: appraisal.status,
+    });
+  }
+
   const filteredEvents = filterTimelineActivityEvents(events).sort((a, b) =>
     a.at < b.at ? 1 : a.at > b.at ? -1 : 0,
   );
@@ -387,7 +487,10 @@ export async function getEmployeeTimeline(
   employeeId: string,
 ): Promise<EmployeeTimelinePayload> {
   await requirePeopleDirectoryAccess();
-  return loadEmployeeTimeline(employeeId, "people");
+  const capabilities = await requireAuthenticatedCapabilities();
+  // Training, qualifications and appraisals: the employee file and the
+  // Appraisals tab are HR's (people.manage), so only HR sees them here.
+  return loadEmployeeTimeline(employeeId, "people", { development: capabilities.can("people.manage") });
 }
 
 /**
@@ -401,5 +504,5 @@ export async function getMeEmployeeTimeline(): Promise<EmployeeTimelinePayload> 
     return EMPTY_TIMELINE;
   }
 
-  return loadEmployeeTimeline(capabilities.employeeId, "self");
+  return loadEmployeeTimeline(capabilities.employeeId, "self", { development: true });
 }
