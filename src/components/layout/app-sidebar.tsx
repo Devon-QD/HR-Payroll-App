@@ -173,10 +173,10 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="nx-sidebar-foot gap-1.5 p-2 pb-2.5">
+      <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <p
-          className="nx-sidebar-footer px-2 text-left text-[11px] text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+          className="nx-sidebar-footer px-2.5 text-left text-[11px] leading-4 text-muted-foreground/80 tabular-nums group-data-[collapsible=icon]:hidden"
           title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
         >
           © {COPYRIGHT_YEAR} {appConfig.copyrightHolder}

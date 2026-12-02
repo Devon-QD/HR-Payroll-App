@@ -162,6 +162,8 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    // Build-time worker cap (Dockerfile ARG NEXT_BUILD_CPUS; 0/unset = Next default).
+    ...(Number(process.env.NEXT_BUILD_CPUS) > 0 ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
     serverActions: {
       // Bulk Word JD import plus 15 MB attachment cap with multipart headroom.
       bodySizeLimit: "32mb",

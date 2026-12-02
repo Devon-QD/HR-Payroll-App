@@ -1,5 +1,5 @@
 # TURHC Connect (Q-NXUS) — Portainer Git-repo production stack
-# Target host: Ubuntu 10.1.1.40 — app at http://10.1.1.40:3002
+# Target host: Ubuntu 10.1.1.40 — app at https://10.1.1.40 (HTTPS edge proxy; http and :3002 redirect)
 #
 # Isolates from Project Management (pm-tu-* on :3001). Do not rename
 # containers/networks/volumes to pm-tu-* or share those resources.
@@ -52,21 +52,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "3002:3000"
+    # Not published: the edge proxy below is the only way in (HTTPS).
+    expose:
+      - "3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
-      APP_BASE_URL: ${APP_BASE_URL:-http://10.1.1.40:3002}
+      APP_BASE_URL: ${APP_BASE_URL:-https://10.1.1.40}
       # Internal Docker DNS — TLS not used on private bridge; escape hatch required.
       # Password must be URL-safe (prefer hex from openssl rand -hex 32).
       DATABASE_URL: postgresql://${POSTGRES_USER:-turhc_connect}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-turhc_connect}
       DATABASE_SSL_ALLOW_INSECURE: "true"
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in Portainer stack env}
-      # HTTP LAN deploy — Secure cookies would break login over http://
-      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      # Served over HTTPS by the edge proxy — session cookies are Secure.
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
       BANK_ACCOUNT_ENCRYPTION_KEY: ${BANK_ACCOUNT_ENCRYPTION_KEY:?Set BANK_ACCOUNT_ENCRYPTION_KEY}
       SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:-}
       # Two-step verification secrets (v0.9.0+). Set in the Portainer stack env; min 32 characters.
@@ -116,6 +117,42 @@ services:
           memory: 512M
     # Prefer a single app worker (Next.js one process). Do not scale replicas
     # unless concurrency of uploads/jobs/PDF is re-validated.
+
+  # HTTPS entry point (deploy/edge/edge-proxy.mjs, shipped in the app image).
+  #   https://10.1.1.40        → app
+  #   http://10.1.1.40 and the old http://10.1.1.40:3002 → redirect to HTTPS
+  # Certificate: issued by the office's local CA, kept on the host at
+  # ${HR_TLS_CERT_DIR}; install the CA certificate on office PCs (deploy/tls/README.md).
+  edge:
+    image: turhc-connect-app:local
+    pull_policy: never
+    platform: linux/amd64
+    container_name: turhc-connect-edge
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    entrypoint: ["node", "/app/deploy/edge/edge-proxy.mjs"]
+    environment:
+      UPSTREAM: http://app:3000
+      PUBLIC_HOST: ${PUBLIC_HOST:-10.1.1.40}
+      PUBLIC_HTTPS_PORT: "443"
+      HTTPS_PORT: "8443"
+      HTTP_PORT: "8080"
+      ENABLE_HSTS: ${ENABLE_HSTS:-false}
+    volumes:
+      - ${HR_TLS_CERT_DIR:-/home/devon/.config/hr-tls/production}:/certs:ro
+    ports:
+      - "443:8443"
+      - "80:8080"
+      - "3002:8080"
+    networks:
+      - turhc-connect-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
 
 networks:
   turhc-connect-net:
