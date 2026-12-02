@@ -11,9 +11,6 @@ export const MESSAGES_SETTING_CODE = "messages.enabled";
 export const MAX_CONVERSATION_PARTICIPANTS = 12;
 export const MESSAGE_MAX_LENGTH = 4000;
 export const GROUP_TITLE_MAX_LENGTH = 80;
-/** Senders may delete their own message for this long (a tombstone remains). */
-export const DELETE_WINDOW_MS = 15 * 60 * 1000;
-
 export const RETENTION_CHOICES: ReadonlyArray<{ days: number | null; label: string }> = [
   { days: null, label: "Keep (default)" },
   { days: 365, label: "1 year" },
@@ -85,17 +82,32 @@ export function checkNewConversationParticipants(input: {
   return { ok: true, others, kind: others.length === 1 ? "DIRECT" : "GROUP" };
 }
 
+/**
+ * Only the sender deletes their own message, at any time (owner decision,
+ * 2 Dec 2026). Nobody else can — administrators included.
+ */
 export function canDeleteMessage(
-  message: { senderUserId: string; createdAt: Date; deletedAt: Date | null; kind: string },
+  message: { senderUserId: string; deletedAt: Date | null; kind: string },
   viewerId: string,
-  now: Date = new Date(),
 ): boolean {
-  return (
-    message.kind === "MESSAGE" &&
-    message.senderUserId === viewerId &&
-    message.deletedAt == null &&
-    now.getTime() - message.createdAt.getTime() <= DELETE_WINDOW_MS
-  );
+  return message.kind === "MESSAGE" && message.senderUserId === viewerId && message.deletedAt == null;
+}
+
+/** DIRECT conversations: the other person's user id, from the pair key. */
+export function otherInDirectKey(directKey: string | null, viewerId: string): string | null {
+  if (!directKey) return null;
+  const [a, b] = directKey.split(":");
+  if (a === viewerId) return b ?? null;
+  if (b === viewerId) return a ?? null;
+  return null;
+}
+
+/**
+ * Deleting a conversation removes it for the person only. When nobody is
+ * left in it, the conversation, its messages and its data key are erased.
+ */
+export function shouldShredAfterLeaving(activeParticipantsBefore: number): boolean {
+  return activeParticipantsBefore <= 1;
 }
 
 /** Header lock line. */

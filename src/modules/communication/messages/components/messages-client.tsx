@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, BellOff, ChevronLeft, Lock, LogOut, MessageSquare, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { Bell, BellOff, ChevronLeft, Lock, MessageSquare, MessageSquareX, Plus, Search, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,6 @@ import { notifyMessagesChanged } from "@/src/modules/communication/messages/hook
 import {
   composerKeyAction,
   daySeparatorLabel,
-  DELETE_WINDOW_MS,
   groupByDay,
   listTimeLabel,
   MAX_CONVERSATION_PARTICIPANTS,
@@ -309,19 +308,22 @@ function ConversationPane({
     await onChanged();
   };
 
-  const leave = async () => {
+  const deleteConversation = async () => {
     const ok = await confirm({
-      title: "Leave this conversation?",
-      description: "You'll stop receiving its messages and it will disappear from your list. The others will see that you left.",
-      confirmLabel: "Leave",
+      title: "Delete this conversation?",
+      description:
+        c.kind === "GROUP"
+          ? "It disappears from your list and you leave the group; the others keep their copy and see that you left. This can't be undone."
+          : `It disappears from your list. ${c.title} keeps their copy. If either of you writes again, it starts fresh for you, without the old messages. This can't be undone.`,
+      confirmLabel: "Delete conversation",
       tone: "destructive",
     });
     if (!ok) return;
     setBusy(true);
-    const result = await api(`/api/messages/conversations/${c.id}/leave`, { method: "POST", body: {} });
+    const result = await api(`/api/messages/conversations/${c.id}`, { method: "DELETE" });
     setBusy(false);
     if (result.error) return toast.error(result.error);
-    toast.success("You left the conversation.");
+    toast.success("Conversation deleted.");
     onLeft();
   };
 
@@ -370,11 +372,17 @@ function ConversationPane({
           >
             {c.muted ? <BellOff /> : <Bell />}
           </Button>
-          {c.canLeave ? (
-            <Button variant="ghost" size="icon-sm" onClick={leave} disabled={busy} aria-label="Leave conversation" title="Leave">
-              <LogOut />
-            </Button>
-          ) : null}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={deleteConversation}
+            disabled={busy}
+            aria-label="Delete conversation"
+            title={c.kind === "GROUP" ? "Delete conversation (leave the group)" : "Delete conversation"}
+            data-testid="conversation-delete"
+          >
+            <MessageSquareX />
+          </Button>
         </div>
       </header>
 
@@ -425,13 +433,8 @@ function MessageBubble({
   seen: string | null;
   onDelete: () => void;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-  const deletable = m.mine && m.kind === "MESSAGE" && !m.deleted && now - Date.parse(m.createdAt) <= DELETE_WINDOW_MS;
-  useEffect(() => {
-    if (!deletable) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, [deletable]);
+  // Only the sender, at any time.
+  const deletable = m.mine && m.kind === "MESSAGE" && !m.deleted;
 
   if (m.kind === "SYSTEM") {
     return (
@@ -454,7 +457,7 @@ function MessageBubble({
               size="icon-xs"
               onClick={onDelete}
               aria-label="Delete message"
-              title="Delete (within 15 minutes)"
+              title="Delete message"
               className="opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Trash2 />

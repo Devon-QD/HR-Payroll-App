@@ -26,9 +26,11 @@ import {
   type MessagesSettings,
   normaliseGroupTitle,
   normaliseMessageBody,
+  otherInDirectKey,
   parseMessagesSettings,
   previewLine,
   seenLabel,
+  shouldShredAfterLeaving,
 } from "@/src/modules/communication/messages/lib/message-rules";
 import type {
   ConversationDetail,
@@ -310,6 +312,7 @@ export async function listConversations(viewer: MessagingViewer): Promise<Conver
   const people = await loadPeople(
     mine.flatMap((p) => [
       ...p.conversation.participants.map((x) => x.userId),
+      otherInDirectKey(p.conversation.directKey, viewer.userId) ?? viewer.userId,
       ...p.conversation.messages.map((m) => m.senderUserId),
     ]),
   );
@@ -321,7 +324,7 @@ export async function listConversations(viewer: MessagingViewer): Promise<Conver
   return mine.map((p, index) => {
     const c = p.conversation;
     const dataKey = dataKeyFor(c.id, c.keys);
-    const others = c.participants.filter((x) => x.userId !== viewer.userId).map((x) => people.get(x.userId)!);
+    const others = directOthers(c, viewer.userId, people) ?? c.participants.filter((x) => x.userId !== viewer.userId).map((x) => people.get(x.userId)!);
     const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), others);
     const last = c.messages[0] && c.messages[0].createdAt >= p.joinedAt ? c.messages[0] : null;
     let preview: string | null = null;
@@ -335,7 +338,7 @@ export async function listConversations(viewer: MessagingViewer): Promise<Conver
       kind: c.kind,
       title: header.title,
       initials: header.initials,
-      participantCount: c.participants.length,
+      participantCount: c.kind === "DIRECT" ? 2 : c.participants.length,
       lastMessageAt: (last?.createdAt ?? c.createdAt).toISOString(),
       preview,
       previewFromSelf: last?.senderUserId === viewer.userId,
@@ -346,6 +349,20 @@ export async function listConversations(viewer: MessagingViewer): Promise<Conver
       muted: p.mutedAt != null,
     };
   });
+}
+
+/**
+ * DIRECT: the other person always comes from the pair key, so the header
+ * still names them after they deleted the conversation on their side.
+ */
+function directOthers(
+  c: { kind: "DIRECT" | "GROUP"; directKey: string | null },
+  viewerId: string,
+  people: Map<string, MessagePerson>,
+): MessagePerson[] | null {
+  if (c.kind !== "DIRECT") return null;
+  const other = otherInDirectKey(c.directKey, viewerId);
+  return other ? [people.get(other) ?? unknownPerson(other)] : [];
 }
 
 function conversationHeader(
@@ -384,9 +401,15 @@ export async function getConversation(viewer: MessagingViewer, conversationId: s
   });
   recent.reverse();
 
-  const people = await loadPeople([...c.participants.map((p) => p.userId), ...recent.map((m) => m.senderUserId)]);
+  const directOther = otherInDirectKey(c.directKey, viewer.userId);
+  const people = await loadPeople([
+    ...c.participants.map((p) => p.userId),
+    ...recent.map((m) => m.senderUserId),
+    ...(directOther ? [directOther] : []),
+  ]);
   const others = c.participants.filter((p) => p.userId !== viewer.userId);
-  const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), others.map((o) => people.get(o.userId)!));
+  const otherPeople = directOthers(c, viewer.userId, people) ?? others.map((o) => people.get(o.userId)!);
+  const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), otherPeople);
 
   const messages: MessageView[] = recent.map((m) => {
     const sender = people.get(m.senderUserId)!;
@@ -416,11 +439,11 @@ export async function getConversation(viewer: MessagingViewer, conversationId: s
     subtitle: header.subtitle,
     participants: [
       people.get(viewer.userId) ?? { userId: viewer.userId, name: viewer.name, initials: personInitialsFromDisplayName(viewer.name), subtitle: null },
-      ...others.map((o) => people.get(o.userId)!),
+      ...otherPeople,
     ],
-    lockLine: lockLine(c.participants.length),
+    // DIRECT: always the two of them (writing again brings the other back).
+    lockLine: lockLine(c.kind === "DIRECT" ? 2 : c.participants.length),
     muted: me.mutedAt != null,
-    canLeave: c.kind === "GROUP",
     messages,
     seen: lastMine && seen ? { messageId: lastMine.id, label: seen } : null,
   };
@@ -515,12 +538,21 @@ export async function sendMessage(
   const me = await activeParticipation(viewer, conversationId);
   if (!me) throw notFound();
   const c = me.conversation;
-  if (c.participants.length < 2) throw new MessagesError("Everyone else has left this conversation.");
+  if (c.kind === "GROUP" && c.participants.length < 2) throw new MessagesError("Everyone else has left this conversation.");
 
   const dataKey = dataKeyFor(c.id, c.keys);
   const messageId = randomUUID();
   const now = nextMessageTime(c);
+  const participantCount = c.kind === "DIRECT" ? 2 : c.participants.length;
   await prisma.$transaction(async (tx) => {
+    if (c.kind === "DIRECT") {
+      // The other person deleted this conversation on their side: it comes
+      // back for them with this message only, never the old history.
+      await tx.messageParticipant.updateMany({
+        where: { conversationId: c.id, userId: { not: viewer.userId }, leftAt: { not: null } },
+        data: { leftAt: null, joinedAt: now, lastReadAt: null, mutedAt: null },
+      });
+    }
     await tx.directMessage.create({
       data: {
         id: messageId,
@@ -536,8 +568,8 @@ export async function sendMessage(
     await audit(tx, viewer, {
       action: "SEND",
       conversationId: c.id,
-      description: `Message sent (${c.participants.length} participants)`,
-      metadata: { conversationId: c.id, messageId, senderUserId: viewer.userId, participantCount: c.participants.length },
+      description: `Message sent (${participantCount} participants)`,
+      metadata: { conversationId: c.id, messageId, senderUserId: viewer.userId, participantCount },
     });
   });
   await notifyRecipients(viewer, c.id, messageId, now);
@@ -561,6 +593,11 @@ export async function startConversation(
     const directKey = directKeyFor(viewer.userId, check.others[0]!);
     const existing = await prisma.messageConversation.findUnique({ where: { directKey }, select: { id: true } });
     if (existing) {
+      // You deleted it on your side earlier: it starts again from now for you.
+      await prisma.messageParticipant.updateMany({
+        where: { conversationId: existing.id, userId: viewer.userId, leftAt: { not: null } },
+        data: { leftAt: null, joinedAt: new Date(), lastReadAt: null, mutedAt: null },
+      });
       await sendMessage(viewer, existing.id, body.body);
       return { conversationId: existing.id, created: false };
     }
@@ -637,14 +674,17 @@ export async function startConversation(
   return { conversationId, created: true };
 }
 
-/** The sender deletes their own message within 15 minutes; a tombstone remains. */
+/**
+ * The sender deletes their own message, at any time: the ciphertext is
+ * erased and everyone sees "Message deleted". Nobody else can delete it.
+ */
 export async function deleteOwnMessage(viewer: MessagingViewer, conversationId: string, messageId: string): Promise<void> {
   const me = await activeParticipation(viewer, conversationId);
   if (!me) throw notFound();
   const message = await prisma.directMessage.findFirst({ where: { id: messageId, conversationId } });
   if (!message || message.createdAt < me.joinedAt) throw notFound();
   if (!canDeleteMessage(message, viewer.userId)) {
-    throw new MessagesError("You can delete your own messages for 15 minutes after sending them.");
+    throw new MessagesError("You can delete only messages you sent.");
   }
   await prisma.$transaction(async (tx) => {
     await tx.directMessage.update({ where: { id: message.id }, data: { bodyCiphertext: "", deletedAt: new Date() } });
@@ -652,7 +692,12 @@ export async function deleteOwnMessage(viewer: MessagingViewer, conversationId: 
       action: "DELETE",
       conversationId,
       description: "Own message deleted (tombstone kept)",
-      metadata: { conversationId, messageId, senderUserId: viewer.userId, participantCount: me.conversation.participants.length },
+      metadata: {
+        conversationId,
+        messageId,
+        senderUserId: viewer.userId,
+        participantCount: me.conversation.kind === "DIRECT" ? 2 : me.conversation.participants.length,
+      },
     });
   });
 }
@@ -684,40 +729,83 @@ export async function setConversationMuted(viewer: MessagingViewer, conversation
   await prisma.messageParticipant.update({ where: { id: me.id }, data: { mutedAt: muted ? new Date() : null } });
 }
 
-/** Leave a group: a "left" line for the others; the conversation disappears for the leaver. */
-export async function leaveConversation(viewer: MessagingViewer, conversationId: string): Promise<void> {
+/**
+ * "Delete conversation": removes it for the viewer only (their participant
+ * row is marked left; nothing of anyone else's is touched).
+ *   * GROUP: the others see "X left the conversation".
+ *   * DIRECT: nothing is shown to the other person; if either of them writes
+ *     again it comes back for the viewer with the new messages only.
+ *   * When nobody is left, the conversation is erased: the wrapped data key
+ *     first (crypto-shredding — the ciphertext can never be read again),
+ *     then the messages, participants and the conversation row.
+ */
+export async function deleteConversation(
+  viewer: MessagingViewer,
+  conversationId: string,
+): Promise<{ shredded: boolean }> {
   const me = await activeParticipation(viewer, conversationId);
   if (!me) throw notFound();
   const c = me.conversation;
-  if (c.kind !== "GROUP") throw new MessagesError("You can leave group conversations only.");
-  const dataKey = dataKeyFor(c.id, c.keys);
-  const messageId = randomUUID();
+  const remaining = c.participants.length - 1;
+  const shred = shouldShredAfterLeaving(c.participants.length);
   const now = nextMessageTime(c);
+
   await prisma.$transaction(async (tx) => {
-    await tx.directMessage.create({
-      data: {
-        id: messageId,
+    if (shred) {
+      await tx.messageConversationKey.deleteMany({ where: { conversationId: c.id } });
+      await tx.directMessage.deleteMany({ where: { conversationId: c.id } });
+      await tx.messageParticipant.deleteMany({ where: { conversationId: c.id } });
+      await tx.messageConversation.delete({ where: { id: c.id } });
+      await audit(tx, viewer, {
+        action: "SHRED",
         conversationId: c.id,
-        senderUserId: viewer.userId,
-        kind: "SYSTEM",
-        bodyCiphertext: encryptWithDataKey(`${viewer.name} left the conversation`, dataKey, CURRENT_KEY_VERSION, {
-          kind: "message",
+        description: "Conversation erased: everyone had deleted it (data key destroyed, messages removed)",
+        metadata: { conversationId: c.id, kind: c.kind, senderUserId: viewer.userId, participantCount: 0 },
+      });
+      return;
+    }
+    if (c.kind === "GROUP") {
+      const dataKey = dataKeyFor(c.id, c.keys);
+      const messageId = randomUUID();
+      await tx.directMessage.create({
+        data: {
+          id: messageId,
           conversationId: c.id,
-          messageId,
-        }),
-        createdAt: now,
-      },
-    });
-    await tx.messageConversation.update({ where: { id: c.id }, data: { lastMessageAt: now } });
+          senderUserId: viewer.userId,
+          kind: "SYSTEM",
+          bodyCiphertext: encryptWithDataKey(`${viewer.name} left the conversation`, dataKey, CURRENT_KEY_VERSION, {
+            kind: "message",
+            conversationId: c.id,
+            messageId,
+          }),
+          createdAt: now,
+        },
+      });
+      await tx.messageConversation.update({ where: { id: c.id }, data: { lastMessageAt: now } });
+    }
     await tx.messageParticipant.update({ where: { id: me.id }, data: { leftAt: now, lastReadAt: now } });
     await audit(tx, viewer, {
       action: "LEAVE",
       conversationId: c.id,
-      description: `Left a group conversation (${c.participants.length - 1} remain)`,
-      metadata: { conversationId: c.id, senderUserId: viewer.userId, participantCount: c.participants.length - 1 },
+      description: `Deleted the conversation for themselves (${remaining} still have it)`,
+      metadata: { conversationId: c.id, kind: c.kind, senderUserId: viewer.userId, participantCount: remaining },
     });
   });
+
+  // Its "New message from …" nudges are done with too.
+  await prisma.notificationRecipient.updateMany({
+    where: {
+      userId: viewer.userId,
+      status: "UNREAD",
+      notification: { relatedType: "MessageConversation", relatedId: conversationId },
+    },
+    data: { status: "READ", readAt: new Date() },
+  });
+  return { shredded: shred };
 }
+
+/** Kept for the /leave route: leaving is deleting the conversation for yourself. */
+export const leaveConversation = deleteConversation;
 
 // ── Retention (background job) ───────────────────────────────────────────
 

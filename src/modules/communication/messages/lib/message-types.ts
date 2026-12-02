@@ -47,7 +47,6 @@ export type ConversationDetail = {
   participants: MessagePerson[];
   lockLine: string;
   muted: boolean;
-  canLeave: boolean;
   messages: MessageView[];
   /** "Seen" / "Seen by 2" for the viewer's latest message. */
   seen: { messageId: string; label: string } | null;

@@ -3,7 +3,7 @@ import { json, withViewer } from "@/src/modules/communication/messages/api/route
 
 export const dynamic = "force-dynamic";
 
-/** Delete your own message within 15 minutes (a tombstone remains). */
+/** Delete your own message, at any time (a "Message deleted" tombstone remains). */
 export async function DELETE(request: Request, context: { params: Promise<{ id: string; messageId: string }> }) {
   const { id, messageId } = await context.params;
   return withViewer(request, async (viewer) => {

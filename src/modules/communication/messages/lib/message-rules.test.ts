@@ -10,8 +10,10 @@ import {
   lockLine,
   normaliseGroupTitle,
   normaliseMessageBody,
+  otherInDirectKey,
   parseMessagesSettings,
   seenLabel,
+  shouldShredAfterLeaving,
 } from "@/src/modules/communication/messages/lib/message-rules";
 import { isServedOverHttps } from "@/src/modules/communication/messages/lib/messages-transport";
 
@@ -80,13 +82,25 @@ describe("participants", () => {
 
 describe("delete, seen and day separators", () => {
   const sent = new Date("2026-12-01T14:00:00Z");
-  it("your own message, within 15 minutes, not already deleted", () => {
-    const m = { senderUserId: "a", createdAt: sent, deletedAt: null, kind: "MESSAGE" };
-    expect(canDeleteMessage(m, "a", new Date(sent.getTime() + 15 * 60_000))).toBe(true);
-    expect(canDeleteMessage(m, "a", new Date(sent.getTime() + 15 * 60_000 + 1))).toBe(false);
-    expect(canDeleteMessage(m, "b", sent)).toBe(false);
-    expect(canDeleteMessage({ ...m, deletedAt: sent }, "a", sent)).toBe(false);
-    expect(canDeleteMessage({ ...m, kind: "SYSTEM" }, "a", sent)).toBe(false);
+  it("only the sender deletes their own message, at any age; never twice, never a system line", () => {
+    const m = { senderUserId: "a", deletedAt: null, kind: "MESSAGE" };
+    expect(canDeleteMessage(m, "a")).toBe(true);
+    expect(canDeleteMessage(m, "b")).toBe(false);
+    expect(canDeleteMessage({ ...m, deletedAt: sent }, "a")).toBe(false);
+    expect(canDeleteMessage({ ...m, kind: "SYSTEM" }, "a")).toBe(false);
+  });
+
+  it("the other person in a one-to-one comes from the pair key", () => {
+    expect(otherInDirectKey("a:b", "a")).toBe("b");
+    expect(otherInDirectKey("a:b", "b")).toBe("a");
+    expect(otherInDirectKey("a:b", "c")).toBeNull();
+    expect(otherInDirectKey(null, "a")).toBeNull();
+  });
+
+  it("a conversation is erased only when the last person deletes it", () => {
+    expect(shouldShredAfterLeaving(1)).toBe(true);
+    expect(shouldShredAfterLeaving(2)).toBe(false);
+    expect(shouldShredAfterLeaving(5)).toBe(false);
   });
 
   it("seen when everyone else read past it", () => {
