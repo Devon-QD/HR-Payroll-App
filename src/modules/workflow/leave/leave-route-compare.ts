@@ -5,8 +5,10 @@
  * user, or both a pool on the same capability). Differences are classified
  * so the report can separate intended engine behaviour from real
  * disagreements:
- *   - PERSON_OVERRIDE / DELEGATION / ALTERNATE: engine-only features (the
- *     legacy router has no such concept).
+ *   - PERSON_OVERRIDE / DELEGATION / ALTERNATE / AWAY_COVER: engine-only
+ *     features (the legacy router has no such concept). AWAY_COVER: the
+ *     approver was away with no alternate, so the step went to the next
+ *     available person up the chart.
  *   - BOARD_EXCLUDED: the legacy chain would have routed to a Board member;
  *     the engine never does (owner rule: Board is payroll-only).
  *   - ENGINE_FALLBACK: legacy refused to route (submission blocked); the
@@ -39,6 +41,7 @@ export type RouteDifferenceCode =
   | "PERSON_OVERRIDE"
   | "DELEGATION"
   | "ALTERNATE"
+  | "AWAY_COVER"
   | "BOARD_EXCLUDED"
   | "ENGINE_FALLBACK"
   | "OVERRIDDEN"
@@ -72,6 +75,9 @@ function sameAssignee(legacy: LegacyRouteStep, engine: ResolvedRouteStep): boole
 function classify(engine: ResolvedRouteStep): RouteDifferenceCode {
   if (engine.delegationKind === "DELEGATION") return "DELEGATION";
   if (engine.delegationKind === "ALTERNATE") return "ALTERNATE";
+  if (engine.originalAssigneeUserId && engine.notes.some((n) => n.includes("is away and has no alternate"))) {
+    return "AWAY_COVER";
+  }
   if (engine.routeSource === "PERSON_OVERRIDE") return "PERSON_OVERRIDE";
   if (engine.notes.some((n) => n.includes("Board member"))) return "BOARD_EXCLUDED";
   return "UNEXPLAINED";

@@ -360,6 +360,33 @@ function activeDelegation(
 }
 
 /**
+ * The first person above `assignee` on the chart who is available (not away,
+ * not the subject, not a Board member, not a governance seat). Null when
+ * nobody above is available: the step stays with the away approver and the
+ * usual reminders / escalation apply.
+ */
+export function nextAvailableAbove(
+  assignee: ResolvedAssignee,
+  directory: RoutingDirectory,
+): ResolvedAssignee | null {
+  const seatId = assignee.positionId ?? seatOfUser(assignee.userId, directory);
+  let startId = seatId ? (directory.seatsById.get(seatId)?.reportsToPositionId ?? null) : null;
+  for (let hops = 0; startId && hops < MAX_HOPS; hops += 1) {
+    const walk = walkChain(startId, directory);
+    if (!walk.ok) return null;
+    const holder = walk.seat.candidates.find(
+      (c) =>
+        isEngineUsable(c, directory) &&
+        Boolean(c.userId) &&
+        !directory.unavailableUserIds.has(c.userId!),
+    );
+    if (holder) return toAssignee(holder, walk.seat);
+    startId = walk.seat.reportsToPositionId;
+  }
+  return null;
+}
+
+/**
  * Apply a dated delegation, or an alternate when the assignee is away.
  * One hop only; a delegate who is the subject or a Board member is ignored.
  */
@@ -397,6 +424,17 @@ export function applyDelegation(
         };
       }
     }
+    // No alternate set: the next available person up the organisation chart
+    // above the away approver (owner decision, 2 Dec 2026).
+    const above = nextAvailableAbove(assignee, directory);
+    if (above) {
+      return {
+        assignee: above,
+        delegationId: null,
+        delegationKind: null,
+        note: `${assignee.name ?? "The approver"} is away and has no alternate: sent to ${above.name ?? "the next person up"}${above.positionTitle ? ` (${above.positionTitle})` : ""}.`,
+      };
+    }
   }
   return { assignee, delegationId: null, delegationKind: null, note: null };
 }
@@ -433,7 +471,7 @@ export function resolveRouteStep(
 
   if (assignee) {
     const delegated = applyDelegation(assignee, directory);
-    if (delegated.delegationId) {
+    if (delegated.assignee.userId !== assignee.userId) {
       originalAssigneeUserId = assignee.userId;
       assignee = delegated.assignee;
       delegationId = delegated.delegationId;

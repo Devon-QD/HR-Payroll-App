@@ -349,6 +349,25 @@ describe("resolveRoute — delegation and alternates", () => {
     expect(s1!.assignee?.userId).toBe("u-delegate");
     expect(s1!.delegationKind).toBe("ALTERNATE");
   });
+
+  it("with no alternate, an away approver's step goes to the next person up", () => {
+    const [s1] = firstUser(directory({ unavailableUserIds: new Set(["u-sup"]) }));
+    expect(s1!.assignee?.userId).toBe("u-mgr");
+    expect(s1!.originalAssigneeUserId).toBe("u-sup");
+    expect(s1!.notes.join(" ")).toMatch(/away and has no alternate/);
+  });
+
+  it("skips anyone above who is also away", () => {
+    const [s1] = firstUser(directory({ unavailableUserIds: new Set(["u-sup", "u-mgr"]) }));
+    expect(s1!.assignee?.userId).toBe("u-dir");
+  });
+
+  it("keeps the away approver when nobody above is available", () => {
+    const [s1] = firstUser(
+      directory({ unavailableUserIds: new Set(["u-sup", "u-mgr", "u-dir"]) }),
+    );
+    expect(s1!.assignee?.userId).toBe("u-sup");
+  });
 });
 
 describe("resolveEscalationTarget", () => {
