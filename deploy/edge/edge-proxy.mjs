@@ -17,6 +17,12 @@ const origin = `https://${publicHost}${publicPort === "443" ? "" : `:${publicPor
 
 const agent = new http.Agent({ keepAlive: true, maxSockets: 64 });
 
+// One line per connection problem, so a browser "too many retries" or
+// "connection reset" can be traced to its cause. No request bodies, query
+// strings or headers are logged: only method, path and the error code.
+const log = (...parts) => console.log(new Date().toISOString(), ...parts);
+const pathOf = (url) => String(url ?? "").split("?")[0];
+
 // Hop-by-hop headers describe one connection only and must not be passed
 // through (RFC 9110 §7.6.1). Forwarding the app's "Connection"/"Keep-Alive"
 // told browsers the wrong idle timeout for *this* proxy.
@@ -57,10 +63,14 @@ const forward = (req, res) => {
         if (hsts) out["strict-transport-security"] = "max-age=31536000";
         res.writeHead(up.statusCode ?? 502, out);
         up.pipe(res);
-        up.on("error", () => res.destroy());
+        up.on("error", (error) => {
+          log("upstream-stream-error", req.method, pathOf(req.url), error.code ?? error.message);
+          res.destroy();
+        });
       },
     );
     upstream.on("error", (error) => {
+      log("upstream-error", req.method, pathOf(req.url), error.code ?? error.message, retry ? "after-retry" : "first-try", res.headersSent ? "headers-sent" : "no-headers");
       if (!retry && idempotent && !res.headersSent && RETRYABLE.has(error.code)) {
         attempt(true);
         return;
@@ -75,6 +85,13 @@ const forward = (req, res) => {
     if (idempotent) upstream.end();
     else req.pipe(upstream);
   };
+  // Background polls (/api/…) are cut off on every page change, so only
+  // page and action requests are worth a line here.
+  res.on("close", () => {
+    if (!res.writableFinished && !pathOf(req.url).startsWith("/api/")) {
+      log("response-not-finished", req.method, pathOf(req.url), res.headersSent ? "headers-sent" : "no-headers");
+    }
+  });
   attempt(false);
 };
 
@@ -88,6 +105,15 @@ const server = https.createServer(
 // The app keeps Node's default (5 s) on its side: raising it above the 60 s
 // headers timeout stalled reused connections (tested 2 Dec 2026); stale
 // upstream sockets are covered by the single GET/HEAD retry above.
+// TLS failures (e.g. a browser that does not trust the certificate yet) are
+// logged once by tlsClientError; clientError covers malformed HTTP.
+server.on("clientError", (error, socket) => {
+  if (error.code !== "ECONNRESET" && !String(error.code ?? "").startsWith("ERR_SSL")) {
+    log("client-error", error.code ?? error.message);
+  }
+  socket.destroy();
+});
+server.on("tlsClientError", (error) => log("tls-client-error", error.code ?? error.message));
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 66_000;
 server.listen(httpsPort, () => console.log(`edge proxy https :${httpsPort} → ${target.href} (public ${origin})`));
