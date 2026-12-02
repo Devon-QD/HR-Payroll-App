@@ -13,6 +13,8 @@ import { AssetAssignmentDatesForm } from "@/src/modules/assets/components/asset-
 import type { AssetDetail } from "@/src/modules/assets/data/get-assets";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import { assetHolderAssetsHref } from "@/src/modules/assets/lib/asset-holder";
+import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 
 type Assignment = AssetDetail["assignments"][number];
 
@@ -81,15 +83,18 @@ export function AssetMovementHistory({
                 />
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   {assignment.employee ? (
-                    <Link
-                      href={`/people/employees/${assignment.employee.id}/assets`}
-                      className="font-medium underline-offset-2 hover:underline"
-                    >
-                      {employeeDisplayName(assignment.employee)}
-                      <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                        #{assignment.employee.employeeNumber}
-                      </span>
-                    </Link>
+                    <span className="inline-flex flex-wrap items-baseline gap-1.5">
+                      <Link
+                        href={assetHolderAssetsHref(assignment.employee)}
+                        className="font-medium underline-offset-2 hover:underline"
+                      >
+                        {employeeDisplayName(assignment.employee)}
+                        <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                          #{assignment.employee.employeeNumber}
+                        </span>
+                      </Link>
+                      <BoardHolderChip holder={assignment.employee} />
+                    </span>
                   ) : assignment.location ? (
                     <span className="font-medium">
                       Office · {assignment.location.name}

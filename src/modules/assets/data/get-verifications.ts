@@ -200,6 +200,7 @@ export type AssetScanCard = {
     firstName: string;
     lastName: string;
     preferredName: string | null;
+    workforceCategory?: string | null;
   } | null;
   location: { id: string; code: string; name: string } | null;
   parentAssetId: string | null;
@@ -235,6 +236,7 @@ export const getAssetScanCard = cache(async function getAssetScanCard(
           firstName: true,
           lastName: true,
           preferredName: true,
+          workforceCategory: true,
         },
       },
       location: { select: { id: true, code: true, name: true } },

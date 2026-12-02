@@ -16,6 +16,7 @@ type SearchParams = Promise<{
   category?: string;
   locationId?: string;
   employeeId?: string;
+  holderType?: string;
 }>;
 
 export default async function AssetRegisterReportPage({
@@ -32,6 +33,8 @@ export default async function AssetRegisterReportPage({
       typeof params.locationId === "string" ? params.locationId : undefined,
     employeeId:
       typeof params.employeeId === "string" ? params.employeeId : undefined,
+    holderType:
+      typeof params.holderType === "string" ? params.holderType : undefined,
   });
 
   return <AssetRegisterReportView data={data} />;

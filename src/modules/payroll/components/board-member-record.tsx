@@ -30,7 +30,15 @@ import {
   type BoardMemberRecord,
 } from "@/src/modules/payroll/data/get-board-members";
 
-export type BoardRecordTab = "payroll" | "payslips";
+export type BoardRecordTab = "payroll" | "payslips" | "assets";
+
+/** What the viewer may see on a Board record. */
+export type BoardRecordAccess = {
+  /** payroll.view / setup / manage: Payroll and Payslips tabs, bank and profile. */
+  payroll: boolean;
+  /** assets.view / manage (assets feature on): Assets tab and "Assets held". */
+  assets: boolean;
+};
 
 function statusTone(status: string): RecordChipTone {
   switch (status) {
@@ -49,15 +57,19 @@ function yesNo(value: boolean): string {
 }
 
 /**
- * Payroll-only Board record (owner decision, 2 Dec 2026): band with name and
- * a "Board member" chip, quick facts (contact, bank masked, payroll profile)
- * and two tabs, Payroll and Payslips. No leave, contracts, assets, documents
- * or HR actions.
+ * Board record (owner decisions, 2 Dec 2026): band with name and a "Board
+ * member" chip, quick facts (contact, bank masked, payroll profile, assets
+ * held) and three tabs, Payroll, Payslips and Assets (Board members may hold
+ * company assets, which are tracked). No leave, contracts, documents or HR
+ * actions. Tabs follow the viewer's access: payroll staff see Payroll and
+ * Payslips; the Asset Officer sees Assets.
  */
 export function BoardMemberRecordFrame({
   record,
   current,
   canSetup,
+  access = { payroll: true, assets: false },
+  assetsHeld = null,
   bandOnly = false,
   children,
 }: {
@@ -65,11 +77,37 @@ export function BoardMemberRecordFrame({
   current: BoardRecordTab;
   /** payroll.setup / payroll.manage: link to the payroll setup forms. */
   canSetup: boolean;
+  access?: BoardRecordAccess;
+  /** Open custody count, shown in quick facts when the viewer sees assets. */
+  assetsHeld?: number | null;
   /** Band only (payroll setup forms render their own sections below). */
   bandOnly?: boolean;
   children?: ReactNode;
 }) {
   const base = boardMemberRecordHref(record.id);
+  const tabs = [
+    ...(access.payroll
+      ? [
+          { id: "payroll", href: base, label: "Payroll", current: current === "payroll" },
+          {
+            id: "payslips",
+            href: `${base}/payslips`,
+            label: "Payslips",
+            current: current === "payslips",
+          },
+        ]
+      : []),
+    ...(access.assets
+      ? [
+          {
+            id: "assets",
+            href: `${base}/assets`,
+            label: "Assets",
+            current: current === "assets",
+          },
+        ]
+      : []),
+  ];
   const band = (
     <RecordBand
       title={record.displayName}
@@ -86,7 +124,7 @@ export function BoardMemberRecordFrame({
         </>
       }
       actions={
-        canSetup && !bandOnly ? (
+        canSetup && access.payroll && !bandOnly ? (
           <Button
             nativeButton={false}
             variant="outline"
@@ -98,18 +136,7 @@ export function BoardMemberRecordFrame({
         ) : undefined
       }
       tabs={
-        <RecordBandTabs
-          ariaLabel="Board member sections"
-          tabs={[
-            { id: "payroll", href: base, label: "Payroll", current: current === "payroll" },
-            {
-              id: "payslips",
-              href: `${base}/payslips`,
-              label: "Payslips",
-              current: current === "payslips",
-            },
-          ]}
-        />
+        <RecordBandTabs ariaLabel="Board member sections" tabs={tabs} />
       }
     />
   );
@@ -129,7 +156,19 @@ export function BoardMemberRecordFrame({
         {email ? (
           <QuickFact label="Email" value={<a href={`mailto:${email}`}>{email}</a>} />
         ) : null}
+        {access.assets && assetsHeld != null ? (
+          <QuickFact
+            label="Assets held"
+            value={
+              <Link href={`${base}/assets`} data-testid="board-assets-held">
+                {assetsHeld}
+              </Link>
+            }
+          />
+        ) : null}
       </QuickFactsGroup>
+      {access.payroll ? (
+        <>
       <QuickFactsGroup title="Bank">
         {record.bank ? (
           <>
@@ -155,6 +194,8 @@ export function BoardMemberRecordFrame({
           <p className="nx-qf-note">No payroll profile yet</p>
         )}
       </QuickFactsGroup>
+        </>
+      ) : null}
     </QuickFacts>
   );
 

@@ -12,8 +12,13 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  *   3. They are absent from the structure chart, people search and the
  *      dashboard headcount.
  *   4. Payroll → Board members lists them.
- *   5. A Board record shows only the Payroll and Payslips tabs, and the HR
- *      employee record redirects to it.
+ *   5. A Board record shows only the Payroll, Payslips and Assets tabs, and
+ *      the HR employee record redirects to it.
+ *   6. Board members may hold assets (owner follow-up, 2 Dec 2026): a new
+ *      pool asset is lent to a Board member through the searchable picker,
+ *      shows on their record's Assets tab, in the asset register report
+ *      (holder type Board) and in outstanding returns, and is returned.
+ *      This writes to STAGING only (one new asset, one loan and its return).
  */
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -180,7 +185,7 @@ test.describe("as HR / administrator", () => {
     await shot(page, "board-payroll-list");
   });
 
-  test("a Board record shows only payroll tabs; the HR record redirects to it", async () => {
+  test("a Board record shows only payroll and asset tabs; the HR record redirects to it", async () => {
     const id = BOARD_IDS[0]!;
     await page.goto(`/people/employees/${id}`);
     await page.waitForURL((url) => url.pathname === `/payroll/board/${id}`, {
@@ -190,11 +195,11 @@ test.describe("as HR / administrator", () => {
     const tabs = page.getByRole("navigation", { name: "Board member sections" });
     await expect(tabs).toBeVisible({ timeout: SETTLE_MS });
     const labels = (await tabs.getByRole("link").allInnerTexts()).map((label) => label.trim());
-    expect(labels).toEqual(["Payroll", "Payslips"]);
+    expect(labels).toEqual(["Payroll", "Payslips", "Assets"]);
     await expect(
       page.locator("[data-slot='record-band']").filter({ visible: true }),
     ).toContainText("Board member");
-    for (const absent of ["Leave", "Contracts", "Assets", "Documents", "Lifecycle"]) {
+    for (const absent of ["Leave", "Contracts", "Documents", "Lifecycle"]) {
       await expect(tabs.getByRole("link", { name: absent, exact: true })).toHaveCount(0);
     }
     await shot(page, "board-record-payroll");
@@ -206,10 +211,114 @@ test.describe("as HR / administrator", () => {
     await expect(page.getByRole("heading", { name: "Payslips" })).toBeVisible();
     await shot(page, "board-record-payslips");
 
-    // HR tabs of the old record redirect too.
+    // HR tabs of the old record redirect too; the Assets tab to the Board one.
     await page.goto(`/people/employees/${id}/documents`);
     await page.waitForURL((url) => url.pathname === `/payroll/board/${id}`, {
       timeout: SETTLE_MS,
     });
+    await page.goto(`/people/employees/${id}/assets`);
+    await page.waitForURL((url) => url.pathname === `/payroll/board/${id}/assets`, {
+      timeout: SETTLE_MS,
+    });
+  });
+
+  test("a Board member can hold an asset: assign, record, reports, return", async () => {
+    const id = BOARD_IDS[0]!;
+    const name = BOARD_NAMES[0]!;
+    const model = `Board E2E ${Date.now()}`;
+
+    // Held count before.
+    await page.goto(`/payroll/board/${id}/assets`);
+    const held = page.getByTestId("board-assets-held").filter({ visible: true });
+    await expect(held).toBeVisible({ timeout: SETTLE_MS });
+    const heldBefore = Number((await held.innerText()).trim());
+
+    // A new pool asset (staging only).
+    await page.goto("/assets/new");
+    await page.locator('input[name="manufacturer"]').fill("E2E");
+    await page.locator('input[name="modelName"]').fill(model);
+    await page.getByRole("button", { name: "Create asset" }).first().click();
+    await page.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith("/new"), {
+      timeout: SETTLE_MS,
+    });
+    const assetPath = new URL(page.url()).pathname;
+    await expect(page.getByRole("heading", { name: `E2E ${model}` })).toBeVisible({
+      timeout: SETTLE_MS,
+    });
+    const copyNumber = page
+      .getByRole("button", { name: /^Copy asset number / })
+      .filter({ visible: true })
+      .first();
+    const assetNumber = (await copyNumber.getAttribute("aria-label"))
+      ?.replace("Copy asset number ", "")
+      .trim();
+    expect(assetNumber, "asset number on the new asset").toMatch(/^AST-\d+$/);
+
+    // Assign: the picker includes Board members, labelled and searchable.
+    await page.getByRole("button", { name: "Assign", exact: true }).filter({ visible: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    const select = dialog.getByTestId("asset-assignee-select");
+    await expect(select.locator("option", { hasText: "· Board" }).first()).toBeAttached({
+      timeout: SETTLE_MS,
+    });
+    await dialog.getByTestId("asset-assignee-search").fill(`board ${name.split(" ").slice(-1)[0]}`);
+    const option = select.locator("option", { hasText: name.split(" ").slice(-1)[0]! }).filter({
+      hasText: "· Board",
+    });
+    await expect(option).toHaveCount(1);
+    await select.selectOption(id);
+    await expect(dialog.getByTestId("board-holder-chip")).toBeVisible();
+    await dialog.locator('select[name="assignmentType"]').selectOption("LOAN");
+    const due = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    await dialog.locator('input[name="expectedReturnAt"]').fill(due);
+    await dialog.getByRole("button", { name: "Assign asset" }).click();
+    await expect(
+      page.locator("[data-slot='record-band']").filter({ visible: true }),
+    ).toContainText("Held by Board member", { timeout: SETTLE_MS });
+
+    // The Board record's Assets tab lists it and counts it.
+    await page.goto(`/payroll/board/${id}/assets`);
+    await expect(page.getByTestId("board-assets-held").filter({ visible: true })).toHaveText(
+      String(heldBefore + 1),
+      { timeout: SETTLE_MS },
+    );
+    await expect(page.locator("main").filter({ visible: true })).toContainText(model);
+    await shot(page, "board-record-assets");
+
+    // Asset register report, holder type Board.
+    await page.goto("/reports/assets/register?holderType=board");
+    const registerRow = page.getByRole("row").filter({ hasText: name }).filter({
+      hasText: assetNumber!,
+    });
+    await expect(registerRow.first()).toBeVisible({ timeout: SETTLE_MS });
+    await expect(registerRow.first().getByTestId("board-holder-chip")).toBeVisible();
+    await page.goto("/reports/assets/register?holderType=staff");
+    // (The name stays in the Person filter options; no table row lists it.)
+    await expect(page.getByRole("row").filter({ hasText: name })).toHaveCount(0);
+
+    // Outstanding returns lists the loan with the Board chip.
+    await page.goto("/reports/assets/outstanding-returns?holderType=board");
+    const returnRow = page.getByRole("row").filter({ hasText: name });
+    await expect(returnRow.first()).toBeVisible({ timeout: SETTLE_MS });
+    await expect(returnRow.first().getByTestId("board-holder-chip")).toBeVisible();
+    await expect(page.getByTestId("asset-holder-type-filter").filter({ visible: true })).toBeVisible();
+    await shot(page, "board-asset-outstanding-returns");
+
+    // Return it from the Board record.
+    await page.goto(`/payroll/board/${id}/assets`);
+    const returnPanel = page.getByTestId("holder-return-assets").filter({ visible: true });
+    const returnButton = returnPanel.locator("li", { hasText: model }).getByRole("button", {
+      name: /^Return /,
+    });
+    await returnButton.click();
+    await expect(page.getByTestId("board-assets-held").filter({ visible: true })).toHaveText(
+      String(heldBefore),
+      { timeout: SETTLE_MS },
+    );
+    await page.goto(assetPath);
+    await expect(
+      page.locator("[data-slot='record-band']").filter({ visible: true }),
+    ).toContainText("Available", { timeout: SETTLE_MS });
   });
 });

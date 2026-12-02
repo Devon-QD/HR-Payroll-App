@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   await requireReportAccess(findReportDefinition("asset-outstanding-returns")!);
-  const data = await getAssetOutstandingReturnsReport();
+  const data = await getAssetOutstandingReturnsReport({
+    holderType: new URL(request.url).searchParams.get("holderType") ?? undefined,
+  });
   const date = todayIsoDate();
 
   return respondWithReportExport({

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { formatDisplayDate } from "@/src/lib/format";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
-import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import {
+  AssetHolderCell,
+  AssetHolderTypeFilter,
+  holderTypeParam,
+} from "@/src/modules/reports/components/asset-holder-report-ui";
 import type { AssetOutstandingReturnsReport } from "@/src/modules/reports/data/get-asset-reports";
 import {
   ReportEmptyState,
@@ -20,19 +24,7 @@ import {
 
 function custodianLabel(row: AssetOutstandingReturnsReport["rows"][number]) {
   if (row.employee) {
-    return (
-      <>
-        <Link
-          href={`/people/employees/${row.employee.id}/assets`}
-          className="font-medium hover:underline"
-        >
-          {employeeDisplayName(row.employee)}
-        </Link>
-        <div className="mt-0.5 text-xs text-muted-foreground">
-          {row.employee.employeeNumber}
-        </div>
-      </>
-    );
+    return <AssetHolderCell person={row.employee} />;
   }
   if (row.location) {
     return (
@@ -52,14 +44,25 @@ export function AssetOutstandingReturnsReportView({
 }: {
   data: AssetOutstandingReturnsReport;
 }) {
+  const holderParam = holderTypeParam(data.holderType);
   return (
     <ReportLayout
       title="Outstanding returns"
-      description="Open loans and timed custody that still need return — overdue first when a due date is set."
+      description="Open loans and timed custody that still need return — overdue first when a due date is set. Assets held by Board members who left, or whose term ended or ends within 30 days, are flagged."
       actions={
         <ReportOverflowActions
-          printHref={reportPrintHref("/reports/assets/outstanding-returns")}
-          exportHref="/reports/assets/outstanding-returns/export"
+          printHref={reportPrintHref("/reports/assets/outstanding-returns", {
+            holderType: holderParam,
+          })}
+          exportHref={`/reports/assets/outstanding-returns/export${
+            holderParam ? `?holderType=${holderParam}` : ""
+          }`}
+        />
+      }
+      filters={
+        <AssetHolderTypeFilter
+          basePath="/reports/assets/outstanding-returns"
+          current={data.holderType}
         />
       }
     >
@@ -69,6 +72,7 @@ export function AssetOutstandingReturnsReportView({
           { label: "Overdue", value: data.summary.overdue },
           { label: "Due within 14 days", value: data.summary.dueSoon },
           { label: "No due date", value: data.summary.noDueDate },
+          { label: "Board term flags", value: data.summary.boardFlagged },
         ]}
       />
 
@@ -115,6 +119,11 @@ export function AssetOutstandingReturnsReportView({
                   : "—"}
               </ReportTableCell>
               <ReportTableCell>
+                {row.boardFlag ? (
+                  <Badge variant="warning" className="mb-1" data-testid="board-term-flag">
+                    {row.boardFlag}
+                  </Badge>
+                ) : null}
                 {row.isOverdue ? (
                   <Badge variant="warning">
                     Overdue
@@ -122,8 +131,10 @@ export function AssetOutstandingReturnsReportView({
                   </Badge>
                 ) : row.expectedReturnAt ? (
                   <Badge variant="secondary">Due</Badge>
-                ) : (
+                ) : row.assignmentType === "LOAN" ? (
                   <Badge variant="secondary">Open loan</Badge>
+                ) : row.boardFlag ? null : (
+                  <Badge variant="secondary">Open</Badge>
                 )}
               </ReportTableCell>
             </ReportTableRow>

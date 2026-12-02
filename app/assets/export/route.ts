@@ -16,6 +16,7 @@ import {
   parseAssetStatus,
   parseAssetType,
 } from "@/src/modules/assets/lib/asset-enums";
+import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { sanitizeReportFileName } from "@/src/modules/reports/lib/export-xlsx";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,7 @@ const COLUMNS: Array<{ header: string; key: string; width: number }> = [
   { header: "Condition", key: "condition", width: 12 },
   { header: "Assignee #", key: "assigneeNumber", width: 12 },
   { header: "Assignee", key: "assigneeName", width: 22 },
+  { header: "Holder type", key: "holderType", width: 12 },
   { header: "Location", key: "location", width: 18 },
   { header: "Warranty ends", key: "warrantyEndsOn", width: 14 },
   { header: "Purchase date", key: "purchaseDate", width: 14 },
@@ -125,6 +127,11 @@ export async function GET(request: NextRequest) {
             : row.assignedEmployee
               ? employeeName(row.assignedEmployee)
               : "",
+        holderType: (() => {
+          const holder = row.openAssignment?.employee ?? row.assignedEmployee;
+          if (!holder) return "";
+          return isBoardHolder(holder) ? "Board" : "Staff";
+        })(),
         location: row.location?.name ?? "",
         warrantyEndsOn: row.warrantyEndsOn ?? "",
         purchaseDate: row.purchaseDate ?? "",

@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { formatDisplayDate } from "@/src/lib/format";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
+import {
+  AssetHolderTypeFilter,
+  holderTypeParam,
+} from "@/src/modules/reports/components/asset-holder-report-ui";
 import type { AssetWarrantyReport } from "@/src/modules/reports/data/get-asset-reports";
 import {
   ReportEmptyState,
@@ -60,7 +65,10 @@ export function AssetWarrantyReportView({
 }: {
   data: AssetWarrantyReport;
 }) {
-  const exportHref = `/reports/assets/warranty/export?window=${data.window}`;
+  const holderParam = holderTypeParam(data.holderType);
+  const exportHref = `/reports/assets/warranty/export?window=${data.window}${
+    holderParam ? `&holderType=${holderParam}` : ""
+  }`;
 
   return (
     <ReportLayout
@@ -70,6 +78,7 @@ export function AssetWarrantyReportView({
         <ReportOverflowActions
           printHref={reportPrintHref("/reports/assets/warranty", {
             window: data.window,
+            holderType: holderParam,
             })}
           exportHref={exportHref}
         />
@@ -92,7 +101,9 @@ export function AssetWarrantyReportView({
                 size="sm"
                 render={
                   <Link
-                    href={`/reports/assets/warranty?window=${option.value}`}
+                    href={`/reports/assets/warranty?window=${option.value}${
+                      holderParam ? `&holderType=${holderParam}` : ""
+                    }`}
                   />
                 }
               >
@@ -100,6 +111,11 @@ export function AssetWarrantyReportView({
               </Button>
             ))}
           </div>
+          <AssetHolderTypeFilter
+            basePath="/reports/assets/warranty"
+            current={data.holderType}
+            params={{ window: data.window }}
+          />
         </div>
       }
     >
@@ -152,9 +168,14 @@ export function AssetWarrantyReportView({
                 {labelAssetEnum(row.category)}
               </ReportTableCell>
               <ReportTableCell className="text-xs">
-                {row.assignedEmployee
-                  ? employeeDisplayName(row.assignedEmployee)
-                  : row.location?.name ?? "—"}
+                {row.assignedEmployee ? (
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    {employeeDisplayName(row.assignedEmployee)}
+                    <BoardHolderChip holder={row.assignedEmployee} />
+                  </span>
+                ) : (
+                  row.location?.name ?? "—"
+                )}
               </ReportTableCell>
               <ReportTableCell>
                 {formatDisplayDate(row.warrantyEndsOn, { fallback: "—" })}

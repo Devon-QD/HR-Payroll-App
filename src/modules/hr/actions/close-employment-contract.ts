@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
 
 export type CloseContractFormState = {
   status: "idle" | "error" | "conflict";
@@ -230,6 +231,9 @@ export async function closeEmploymentContract(
         },
       });
     });
+
+    // A Board member's term ended: alert the Asset Officer about held assets.
+    await alertBoardAssetReturnsAfterChange(employeeId);
 
     revalidatePath("/contracts");
     revalidatePath("/people");

@@ -2,9 +2,14 @@
  * The one Board rule (owner decision, 2 Dec 2026).
  *
  * Board members (`hr.employees.workforceCategory = 'BOARD'`) are payroll-only
- * payees: the app pays them (PAYE only) and does nothing else for them. They
- * have no login, no leave, no routing, no assets, no lifecycle, and are not
- * counted in HR figures. Their home is Payroll → Board members.
+ * payees: the app pays them (PAYE only) and does no HR work for them. They
+ * have no login, no leave, no routing, no lifecycle, and are not counted in
+ * HR figures. Their home is Payroll → Board members.
+ *
+ * One exception (owner decision, 2 Dec 2026): Board members may hold company
+ * assets, which must be tracked. Asset loaders are Board-inclusive and carry
+ * `// board-allowed: assets are tracked for Board members (owner decision 2 Dec 2026)`;
+ * see `src/modules/assets/lib/asset-holder.ts`.
  *
  * Every people-related list, count, search and report uses
  * {@link staffOnlyEmployeeWhere} by default. Loaders that must see Board

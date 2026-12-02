@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     category: params.get("category") ?? undefined,
     locationId: params.get("locationId") ?? undefined,
     employeeId: params.get("employeeId") ?? undefined,
+    holderType: params.get("holderType") ?? undefined,
   });
 
   const date = todayIsoDate();
