@@ -23,7 +23,7 @@ export function LeaveCalendarDepartmentSelect({
         id="whos-out-department"
         value={value}
         onChange={(event) => router.push(hrefFor[event.target.value] ?? hrefFor[""])}
-        className="h-8 rounded-full border border-border bg-card px-3 text-xs font-medium"
+        className="h-8 w-auto max-w-52 rounded-full border border-border bg-card px-3 text-xs font-medium"
         data-testid="whos-out-department"
       >
         <option value="">All departments</option>
