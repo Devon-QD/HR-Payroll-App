@@ -1,6 +1,6 @@
 # Phase F step 7 — Direct messages
 
-Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0. Scope: IMPLEMENTATION-ROADMAP Phase F row 7, owner decisions Q8 (encryption at rest + no admin read path) and Q15 (retention), and the approved mock-up (screen 12 *Staff messages, participants only*). Release target **v0.12.0**. **Off by default**: it ships switched off and stays off in production until the HTTPS cut-over is done.
+Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0 and merged with `release/v0.11.0` at `0a3e753` (v0.11.1 candidate: production HTTPS through the edge proxy, host build guard). Scope: IMPLEMENTATION-ROADMAP Phase F row 7, owner decisions Q8 (encryption at rest + no admin read path) and Q15 (retention), and the approved mock-up (screen 12 *Staff messages, participants only*). Release target **v0.12.0**. **Off by default**: it ships switched off and stays off in production until the HTTPS cut-over is done.
 
 ## What staff get
 
@@ -72,7 +72,7 @@ The data-key `keyVersion` (1 today) leaves room for rotating a conversation's da
 
 ## Owner's steps to switch it on (after HTTPS)
 
-1. **Finish the HTTPS cut-over first** (edge proxy + local CA), so the app address is `https://…`. Messages cannot be switched on before that.
+1. **Finish the HTTPS cut-over first**: deploy v0.11.1 (edge proxy + local CA), so the app address is `https://…` (`APP_BASE_URL` now defaults to `https://10.1.1.40` in `docker-compose.production.yml`). Messages cannot be switched on before that.
 2. Generate a key on the server: `openssl rand -base64 48`. Save it in the password manager (and, like the MFA key, under `~/.config/hr-secrets/production-MESSAGES_ENCRYPTION_KEY`).
 3. **Portainer → Stacks → hr-app → Environment**: add `MESSAGES_ENCRYPTION_KEY` with that value. Make sure `APP_BASE_URL` is the `https://` address. **Update the stack** (redeploy).
 4. Sign in as an administrator → **Settings → Direct messages**. Check *Encryption key: set* and *HTTPS: yes*, tick **Turn on direct messages for staff**, choose retention (default keep), **Save**. Status shows **On**.
@@ -101,7 +101,7 @@ To switch it off again, untick and save: Messages disappears immediately; conver
 | Database | Existing rows checked | Changed | Deleted | Inserted |
 |---|---|---|---|---|
 | Scratch Postgres restored from a `pg_dump` of staging (`hr-staging`, 1 Dec 2026 23:26 UTC) | 5,794 | 0 | 0 | 1 `core.permissions`, 2 `core.role_permissions` (EMPLOYEE, SYSTEM_ADMINISTRATOR) |
-| Staging (`hr-staging`, applied by the app entrypoint on deploy) | STAGING_ROWS | 0 | 0 | STAGING_INSERTED |
+| Staging (`hr-staging`, fresh anonymised copy, applied by the app entrypoint on 2 Dec 2026 01:07 UTC) | same data as above | — | — | 1 `core.permissions`, 2 `core.role_permissions` (EMPLOYEE, SYSTEM_ADMINISTRATOR); checked after the run |
 
 `prisma migrate diff` (migrated database → `schema.prisma`): *empty migration*.
 
@@ -119,16 +119,30 @@ To switch it off again, untick and save: Messages disappears immediately; conver
 
 | Check | Result |
 |---|---|
-| Unit tests (`vitest run`) | **1,746 passed** (274 files), incl. 37 new: crypto (fails closed in production, ciphertext not plaintext, fresh IVs, ciphertext bound to its conversation / message, wrong key or conversation cannot decrypt, rotation script ↔ app agree), rules (setting off by default, HTTPS gate, limits, Enter / Shift+Enter, 15-minute delete window, seen, day separators on the Trinidad clock), and the **service + route handlers against an in-memory database**: a super administrator who is not a participant gets not-found from the service and **404 from the API** for read, send, read-marker, mute, leave and delete (the same answer as an unknown id); a third colleague and someone who left get nothing; Board members and people without `messages.use` cannot use or be added; **bodies and group names are ciphertext in the stored rows**; **audit rows, notifications and the email outbox contain no body or group name** (notifications say only "New message from X"; nothing is emailed); one nudge per burst; muted = no nudge and no badge; one-to-one reuse; tombstones; retention only when set |
+| Unit tests (`vitest run`) | **1,749 passed** (275 files, after merging `release/v0.11.0`), incl. 37 new (plus the DELETE-route check): crypto (fails closed in production, ciphertext not plaintext, fresh IVs, ciphertext bound to its conversation / message, wrong key or conversation cannot decrypt, rotation script ↔ app agree), rules (setting off by default, HTTPS gate, limits, Enter / Shift+Enter, 15-minute delete window, seen, day separators on the Trinidad clock), and the **service + route handlers against an in-memory database**: a super administrator who is not a participant gets not-found from the service and **404 from the API** for read, send, read-marker, mute, leave and delete (the same answer as an unknown id); a third colleague and someone who left get nothing; Board members and people without `messages.use` cannot use or be added; **bodies and group names are ciphertext in the stored rows**; **audit rows, notifications and the email outbox contain no body or group name** (notifications say only "New message from X"; nothing is emailed); one nudge per burst; muted = no nudge and no badge; one-to-one reuse; tombstones; retention only when set |
 | Typecheck (`tsc --noEmit`) | passes |
 | Lint (`eslint .`) | **0 errors**; no warnings in new or changed files (the remaining warnings are pre-existing) |
 | Token lint, permission-catalogue scan, server-action auth audit | pass |
-| Staging E2E | STAGING_E2E |
-| Ciphertext in the staging database | STAGING_CIPHERTEXT |
+| Staging E2E | New spec `e2e/staging-messages.spec.ts` (6 tests). Image `turhc-connect-app:phase-f-dm` built with `safe-build.sh`, then under `flock ~/.config/hr-staging/.lock`: `refresh-staging.sh` (fresh anonymised copy; this migration applied by the entrypoint) + `run-e2e.sh --baseline`: **29 / 29 passed** (2 Dec 2026 01:07 UTC) — messages 6, communication 8, critical 6, workflow 5, write 2, baseline 2. Messages: with the setting absent `/messages` is *Page not found* and the sidebar has no Messages → admin switches it on (Settings → Direct messages; **staging only**, left on there) → **A messages B** → **B sees the sidebar unread badge** and the unread count on the conversation, opens it, **replies** (Enter sends; Shift+Enter makes a two-line message) and the badge clears → **A sees the reply and "· seen"**, sends and **deletes** a message (tombstone *Message deleted*) → **an administrator who is not a participant** (system administrator) gets **404** from `GET` and from send / read / mute / leave on the conversation API, the conversation is not in their list, and the page is *Page not found* containing none of the text → **phone**: list, conversation (list hidden), back. |
+| Ciphertext in the staging database | After the run: `core.direct_messages` holds 4 rows, 3 as `dm1:1:<base64>` ciphertext and 1 empty (the deleted message); the data key is wrapped (`wk1:…`, master fingerprint `8490c421a6518a19`). A text search for phrases from the test messages across **every table in all six schemas** finds **0 rows** — including `audit.audit_events` (the 6 `messages` events carry conversation id, message id, sender and participant count only), `notifications.notifications` (3 rows, all "New message from <name>" / "Open Messages to read it.") and the email outbox `notifications.email_deliveries` (0 rows from messages). The app's container log has no message text either. |
 
 ## Screenshots
 
-SCREENSHOTS
+Staging (anonymised data), from the E2E run of 2 Dec 2026:
+
+| | |
+|---|---|
+| [Conversation — B replies, two-line message (desktop)](screens/13-messages-conversation-desktop.png) | [Conversation — A: reply, "seen", deleted message (desktop)](screens/14-messages-conversation-a-desktop.png) |
+| [Conversation list (phone)](screens/15-messages-list-phone.png) | [Conversation with back arrow (phone)](screens/16-messages-conversation-phone.png) |
+| [Non-participant administrator: Page not found (desktop)](screens/17-messages-admin-not-found-desktop.png) | [Settings → Direct messages, on (desktop)](screens/18-messages-settings-desktop.png) |
+
+Known cosmetic nit: on a conversation the breadcrumb reads *Messages › Messages* (the shared breadcrumb resolver has no label for the conversation id; left alone to keep shell edits minimal).
+
+## Bugs found and fixed during verification
+
+- **Same-millisecond ordering**: a message created in the same millisecond as the recipient joined, or as a read marker, was not counted as unread. Message times now strictly increase within a conversation, and *mark read* records the newest message's time.
+- **Sidebar badge kept a request open**: on a 404 (Messages off) the hook did not read the response body, so pages never went network-idle (the first staging run's baseline and critical specs timed out). The hook now always reads the body.
+- **DELETE refused**: the API helper required a JSON content type on every write, so deleting a message (no body) got 415. Now only POST / PUT / PATCH need JSON; the cross-site refusal still applies to all writes. Unit-tested.
 
 ## Not in this step
 
