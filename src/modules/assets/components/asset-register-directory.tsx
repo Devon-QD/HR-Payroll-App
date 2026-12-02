@@ -464,6 +464,9 @@ export function AssetRegisterDirectory({
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
           minWidthClassName="md:min-w-[720px]"
+          // Embedded in a record page (no filters): scroll inside the card
+          // rather than spill past it; the sticky header is for the full register.
+          stickyHeader={showFilters}
           empty={<HubEmptyState message="No assets match these filters." />}
           columns={registerColumns({
             advanced,
