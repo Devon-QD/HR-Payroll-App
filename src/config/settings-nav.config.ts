@@ -15,6 +15,7 @@ import {
   KeyRound,
   Landmark,
   Layers,
+  LockKeyhole,
   Mail,
   MailCheck,
   Network,
@@ -307,6 +308,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description: "Mail server used to send system emails and payslips.",
         href: "/administration/notifications/email/setup",
         icon: Mail,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Direct messages",
+        description:
+          "Switch staff messages on or off and set retention. Nobody here can read conversations.",
+        href: "/administration/messages",
+        icon: LockKeyhole,
         anyOf: ADMINISTRATION_VIEW,
       },
     ],

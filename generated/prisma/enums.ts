@@ -1368,3 +1368,19 @@ export const HelpDeskMessageKind = {
 } as const
 
 export type HelpDeskMessageKind = (typeof HelpDeskMessageKind)[keyof typeof HelpDeskMessageKind]
+
+
+export const MessageConversationKind = {
+  DIRECT: 'DIRECT',
+  GROUP: 'GROUP'
+} as const
+
+export type MessageConversationKind = (typeof MessageConversationKind)[keyof typeof MessageConversationKind]
+
+
+export const DirectMessageKind = {
+  MESSAGE: 'MESSAGE',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type DirectMessageKind = (typeof DirectMessageKind)[keyof typeof DirectMessageKind]

@@ -28,6 +28,7 @@ import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/grat
 import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
 import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
+import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
 import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
 
 export type ScheduledJobResult = {
@@ -110,6 +111,12 @@ const jobs: ScheduledJob[] = [
     // person opts in.
     name: "inbox-daily-digest",
     run: () => sendInboxDigests(),
+  },
+  {
+    // Default keep: does nothing unless an administrator set a retention
+    // period for direct messages (messages.enabled setting).
+    name: "messages-retention",
+    run: () => purgeExpiredMessages(),
   },
   {
     // Resolved help-desk requests close after the organisation's auto-close days.

@@ -18,6 +18,7 @@ import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
 import { SidebarUserCard } from "@/src/components/layout/sidebar-user-card";
 import { useInboxBadge } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
+import { useMessagesBadge } from "@/src/modules/communication/messages/hooks/use-messages-badge";
 import {
   Sidebar,
   SidebarContent,
@@ -79,6 +80,7 @@ export function AppSidebar() {
     isBoard: user?.employee?.workforceCategory === "BOARD",
   });
   const inboxUnread = useInboxBadge();
+  const messagesBadge = useMessagesBadge();
 
   /** Prefer live org name; fall back to product name. */
   const brandName =
@@ -128,7 +130,7 @@ export function AppSidebar() {
               )}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {section.items.map((item) => {
+                  {section.items.filter((item) => item.feature !== "messages" || messagesBadge.enabled).map((item) => {
                     const isActive =
                       item.href === "/"
                         ? pathname === "/"
@@ -152,6 +154,15 @@ export function AppSidebar() {
                             className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
                           >
                             {inboxUnread > 99 ? "99+" : inboxUnread}
+                          </SidebarMenuBadge>
+                        ) : null}
+                        {item.badge === "messages" && messagesBadge.unread > 0 ? (
+                          <SidebarMenuBadge
+                            data-testid="messages-unread-badge"
+                            aria-label={`${messagesBadge.unread} unread messages`}
+                            className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
+                          >
+                            {messagesBadge.unread > 99 ? "99+" : messagesBadge.unread}
                           </SidebarMenuBadge>
                         ) : null}
                       </SidebarMenuItem>

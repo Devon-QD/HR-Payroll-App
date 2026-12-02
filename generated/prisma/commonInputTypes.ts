@@ -2601,6 +2601,40 @@ export type EnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
 }
 
+export type EnumMessageConversationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageConversationKind | Prisma.EnumMessageConversationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel> | $Enums.MessageConversationKind
+}
+
+export type EnumMessageConversationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageConversationKind | Prisma.EnumMessageConversationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMessageConversationKindWithAggregatesFilter<$PrismaModel> | $Enums.MessageConversationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
+}
+
+export type EnumDirectMessageKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.DirectMessageKind | Prisma.EnumDirectMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel> | $Enums.DirectMessageKind
+}
+
+export type EnumDirectMessageKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DirectMessageKind | Prisma.EnumDirectMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDirectMessageKindWithAggregatesFilter<$PrismaModel> | $Enums.DirectMessageKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -5145,6 +5179,40 @@ export type NestedEnumHelpDeskMessageKindWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumHelpDeskMessageKindFilter<$PrismaModel>
+}
+
+export type NestedEnumMessageConversationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageConversationKind | Prisma.EnumMessageConversationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel> | $Enums.MessageConversationKind
+}
+
+export type NestedEnumMessageConversationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MessageConversationKind | Prisma.EnumMessageConversationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MessageConversationKind[] | Prisma.ListEnumMessageConversationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMessageConversationKindWithAggregatesFilter<$PrismaModel> | $Enums.MessageConversationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
+}
+
+export type NestedEnumDirectMessageKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.DirectMessageKind | Prisma.EnumDirectMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel> | $Enums.DirectMessageKind
+}
+
+export type NestedEnumDirectMessageKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DirectMessageKind | Prisma.EnumDirectMessageKindFieldRefInput<$PrismaModel>
+  in?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDirectMessageKindWithAggregatesFilter<$PrismaModel> | $Enums.DirectMessageKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
 }
 
 

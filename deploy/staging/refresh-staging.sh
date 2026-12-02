@@ -51,6 +51,14 @@ if [ ! -s "$ENV_FILE" ]; then
   chmod 600 "$ENV_FILE"
   log "generated staging secrets in $ENV_FILE"
 fi
+# Secrets added by later releases: appended once to an existing file, never
+# replaced (a new key would make data encrypted under the old one unreadable).
+for name in MFA_ENCRYPTION_KEY MESSAGES_ENCRYPTION_KEY; do
+  if ! grep -q "^$name=" "$ENV_FILE"; then
+    echo "$name=staging-$(openssl rand -hex 32)" >> "$ENV_FILE"
+    log "added $name to $ENV_FILE"
+  fi
+done
 if [ ! -s "$CREDS" ]; then
   printf 'url=https://10.1.1.40:3443\npassword=%s\n' "$(openssl rand -base64 18 | tr -d '/+=\n')" > "$CREDS"
   chmod 600 "$CREDS"
