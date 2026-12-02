@@ -77,7 +77,7 @@ playwright() {
     -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
     -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
-    -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" \
+    -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
 }

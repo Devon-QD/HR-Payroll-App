@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -461,6 +461,43 @@ export async function countUnreadMessages(viewer: MessagingViewer): Promise<numb
   return counts.reduce((a, b) => a + b, 0);
 }
 
+// ── Live updates ─────────────────────────────────────────────────────────
+
+const shortHash = (parts: string[]) => createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 16);
+
+/**
+ * Cheap change markers for the open Messages page, polled every few seconds:
+ * opaque hashes only (never text). `list` changes when any of the viewer's
+ * conversations changes (new message, deletion, someone reading, leaving)
+ * or their own read / mute state does; `conversation` when that one does.
+ * Every write bumps the conversation's updatedAt, so one indexed read per
+ * poll is enough. Null = the conversation is not the viewer's (→ 404).
+ */
+export async function getMessagesVersion(
+  viewer: MessagingViewer,
+  conversationId?: string | null,
+): Promise<{ list: string; conversation: string | null } | null> {
+  const mine = await prisma.messageParticipant.findMany({
+    where: { userId: viewer.userId, leftAt: null, conversation: { organizationId: viewer.organizationId } },
+    select: {
+      conversationId: true,
+      lastReadAt: true,
+      mutedAt: true,
+      conversation: { select: { updatedAt: true } },
+    },
+    orderBy: { conversationId: "asc" },
+  });
+  const marker = (p: (typeof mine)[number]) =>
+    `${p.conversationId}:${p.conversation.updatedAt.getTime()}:${p.lastReadAt?.getTime() ?? 0}:${p.mutedAt ? 1 : 0}`;
+  let conversation: string | null = null;
+  if (conversationId) {
+    const p = mine.find((x) => x.conversationId === conversationId);
+    if (!p) return null;
+    conversation = shortHash([marker(p)]);
+  }
+  return { list: shortHash(mine.map(marker)), conversation };
+}
+
 // ── Writes ───────────────────────────────────────────────────────────────
 
 /**
@@ -688,6 +725,8 @@ export async function deleteOwnMessage(viewer: MessagingViewer, conversationId: 
   }
   await prisma.$transaction(async (tx) => {
     await tx.directMessage.update({ where: { id: message.id }, data: { bodyCiphertext: "", deletedAt: new Date() } });
+    // Live views notice the tombstone (see getMessagesVersion).
+    await tx.messageConversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });
     await audit(tx, viewer, {
       action: "DELETE",
       conversationId,
@@ -710,7 +749,11 @@ export async function markConversationRead(viewer: MessagingViewer, conversation
   // millisecond as the read still counts as unread.
   const readUpTo = me.conversation.lastMessageAt;
   if (!me.lastReadAt || me.lastReadAt < readUpTo) {
-    await prisma.messageParticipant.update({ where: { id: me.id }, data: { lastReadAt: readUpTo } });
+    await prisma.$transaction([
+      prisma.messageParticipant.update({ where: { id: me.id }, data: { lastReadAt: readUpTo } }),
+      // The sender's open view picks up "seen".
+      prisma.messageConversation.update({ where: { id: me.conversationId }, data: { updatedAt: now } }),
+    ]);
   }
   // Read the conversation → its "New message from …" nudges are read too.
   await prisma.notificationRecipient.updateMany({
@@ -784,6 +827,7 @@ export async function deleteConversation(
       await tx.messageConversation.update({ where: { id: c.id }, data: { lastMessageAt: now } });
     }
     await tx.messageParticipant.update({ where: { id: me.id }, data: { leftAt: now, lastReadAt: now } });
+    if (c.kind === "DIRECT") await tx.messageConversation.update({ where: { id: c.id }, data: { updatedAt: new Date() } });
     await audit(tx, viewer, {
       action: "LEAVE",
       conversationId: c.id,

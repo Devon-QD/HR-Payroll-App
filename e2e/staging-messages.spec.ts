@@ -155,6 +155,48 @@ test("messages: A sees the reply and 'seen'; deletes a message", async ({ browse
   await page.context().close();
 });
 
+test("messages: live — A sees B's new message, the 'seen' marker and a deletion without reloading", async ({ browser }) => {
+  const a = await signedIn(browser, A);
+  const b = await signedIn(browser, B);
+  await a.goto(`/messages/${conversationId}`);
+  await expect(pane(a)).toBeVisible({ timeout: SETTLE_MS });
+  const url = a.url();
+
+  // B writes (through the API, as B's own browser would).
+  const LIVE = `E2E ${RUN} live: are you still there?`;
+  const sent = await b.request.post(`/api/messages/conversations/${conversationId}/messages`, { data: { body: LIVE } });
+  expect(sent.status()).toBe(201);
+  const { messageId } = (await sent.json()) as { messageId: string };
+  const started = Date.now();
+  await expect(bodies(a).filter({ hasText: LIVE })).toBeVisible({ timeout: 10_000 });
+  const arrivedMs = Date.now() - started;
+
+  // A replies; B reading it shows "seen" on A's screen.
+  const composer = pane(a).getByTestId("message-composer");
+  await composer.fill(`E2E ${RUN} live reply`);
+  await composer.press("Enter");
+  await expect(bodies(a).filter({ hasText: `E2E ${RUN} live reply` })).toBeVisible({ timeout: SETTLE_MS });
+  await expect(pane(a).getByTestId("message-seen")).toHaveCount(0, { timeout: 10_000 });
+  expect((await b.request.post(`/api/messages/conversations/${conversationId}/read`, { data: {} })).status()).toBe(200);
+  await expect(pane(a).getByTestId("message-seen")).toHaveText(/seen/, { timeout: 10_000 });
+
+  // B deletes their message: A sees the tombstone.
+  expect((await b.request.delete(`/api/messages/conversations/${conversationId}/messages/${messageId}`)).status()).toBe(200);
+  await expect(pane(a).locator(`[data-message-id="${messageId}"]`).getByTestId("message-body")).toHaveText("Message deleted", {
+    timeout: 10_000,
+  });
+  // All of that without a navigation or reload.
+  expect(a.url()).toBe(url);
+  console.log(`messages live: B's message reached A's open conversation in ${arrivedMs} ms`);
+
+  // Every sidebar count comes from one endpoint (Messages on → a number, not null).
+  const counts = (await (await b.request.get("/api/nav-counts")).json()) as Record<string, number | null>;
+  expect(Object.keys(counts).sort()).toEqual(["announcements", "helpDesk", "helpRequests", "inbox", "messages"]);
+  expect(typeof counts.messages).toBe("number");
+  await a.context().close();
+  await b.context().close();
+});
+
 test("messages: an administrator who is not a participant gets not-found", async ({ browser }) => {
   const page = await signedIn(browser, ADMIN);
   // Their own list does not include it.

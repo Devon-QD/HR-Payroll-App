@@ -37,9 +37,10 @@ export function NotificationBell() {
       <DropdownMenuTrigger
         render={
           <Button
-            variant="ghost"
-            size="icon-sm"
-            className="relative size-10 xl:size-8"
+            variant="outline"
+            size="icon"
+            className="relative size-10 shrink-0 border-border bg-canvas text-foreground shadow-none hover:border-border-strong hover:bg-card"
+            data-testid="notification-bell"
             aria-label={
               unreadCount > 0
                 ? `Notifications, ${unreadCount} unread`
@@ -48,10 +49,14 @@ export function NotificationBell() {
           />
         }
       >
-        <BellIcon />
+        <BellIcon className="size-5" aria-hidden />
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 ring-2 ring-card items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
+          // Sits on the button's corner (inside the header, never clipped).
+          <span
+            className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] leading-none font-semibold text-white tabular-nums ring-2 ring-card"
+            data-testid="notification-bell-count"
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
       </DropdownMenuTrigger>

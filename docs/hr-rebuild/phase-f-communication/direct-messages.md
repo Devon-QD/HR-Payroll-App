@@ -15,7 +15,7 @@ Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0 and merged with
   - *One-to-one*: the other person keeps their copy and is not told. If either of you writes again (a new message from them, or **+ New** to them from you), it comes back for you **with the new messages only** — the old history never returns for you.
   - **When the last person deletes it, it is erased**: the wrapped data key is deleted first (crypto-shredding: the ciphertext can never be decrypted again, even from a backup taken before), then the messages, participant rows and the conversation row, in one transaction. A later message between the same people starts a brand-new conversation.
 - **Mute** (no notifications, not counted in the sidebar badge; still marked in the list).
-- **Refresh**: the open conversation polls every 4 s, the list every 12 s and the sidebar badge every 30 s, only while the tab is visible. Opening a conversation marks it read (and its notifications).
+- **Live** (next release after v0.12.2): new messages, deletions (*Message deleted*) and *seen* appear in the open conversation without reloading, and the list and unread counts follow. See *Live updates and sidebar counts* below. Opening a conversation marks it read (and its notifications).
 - **Phone**: the list, then the conversation full-width with a back arrow.
 - **No attachments** (they need malware scanning first, Phase F step 6).
 
@@ -156,6 +156,31 @@ Built on `release/v0.12.0` (merged at `6885fc0`). **No migration**: the existing
 `run-e2e.sh` now takes `E2E_SPECS="…"` to run a subset (default: all).
 
 Screenshots (staging): [B sees A's hour-old message deleted](screens/19-messages-delete-old-message-b-desktop.png) · [B still has the conversation after A deleted it](screens/20-messages-after-a-deleted-b-desktop.png).
+
+## Live updates and sidebar counts (owner requests, 2 Dec 2026)
+
+**Live chat — short polling of an opaque version marker.** SSE was considered: a held connection per open tab through the edge proxy, plus an in-process fan-out, buys little at this size over a cheap poll, so the page polls instead (no new infrastructure).
+
+- `GET /api/messages/version?conversation=<id>` returns two **16-character hashes and nothing else**: `list` (changes when any of your conversations changes, or your own read / mute state) and `conversation` (that one). **No text, names or ids of anyone else.** It needs a signed-in messages user like every messages API, and answers **404** for a conversation you are not a current participant of (administrators included) and while Messages is off.
+- Every write bumps the conversation's `updatedAt`: send, delete a message, *mark read* (only when the read marker moves — that is how the sender's "seen" appears), and deleting a one-to-one for yourself. One indexed read per poll is enough.
+- The page checks every **2.5 s** while the tab is visible, **5 s** after a quiet minute, **not at all while hidden** (an immediate check on return). It fetches the conversation or the list — the same participant-only endpoints as before — only when a marker changed, and tells the sidebar to refresh its counts when the list changed.
+- **Load on staging (20 people, 2 minutes)**: opt-in spec `e2e/staging-messages-load.spec.ts` (`E2E_LOAD=1`) — 20 simulated people with a conversation open doing exactly the page's polling (version every 2.5 s, nav counts every 30 s) while two of them exchange a message every 10 s: **1,031 requests (8.6/s), p50 15 ms, p95 32 ms, max 178 ms, 0 errors**. The app container (`docker stats` every 4 s): idle ≈ 0 % CPU and 394 MiB; under that load **≈ 9 % of one CPU on average (peaks 44 %)** and **+66 MiB** (to 460 MiB of its 1.5 GiB limit), back to 395 MiB afterwards.
+
+**Sidebar counts — one endpoint.** `GET /api/nav-counts` returns `{ inbox, messages, helpRequests, helpDesk, announcements }` (numbers only; `null` = no badge / item not for you). The sidebar polls it every **30 s** while visible, on every navigation, when the tab comes back, and immediately after actions (`inbox:changed`, `messages:changed`, `nav-counts:changed`); this replaced the separate Inbox and Messages polls. Each source is computed independently (one failing shows no badge rather than breaking the rest).
+
+| Item | Count | Clears when |
+|---|---|---|
+| Inbox | unread *To do* items (as before) | the item is opened / acted on |
+| Messages | unread messages, muted conversations excluded; `null` hides the item while Messages is off | the conversation is read |
+| Help & requests | your own requests (not closed) with activity you have not read (desk replies, status changes) | you open the request |
+| Help desk | active tickets in your desks' queues that are unassigned or assigned to you and unread by you; confidential tickets only for confidential handlers (the desk queue's own visibility rule, `deskWhere`) | you open the ticket |
+| Announcements | announcements you still have to acknowledge | you acknowledge |
+
+Board members get no Messages, Help or Announcements counts.
+
+**Notification bell**: a 40 px outline button like the search field (it was 32 px ghost on wide screens), 20 px icon, and the count on the button's corner up to *99+* (it used to clip at *9+*). Screenshots: [header bell and sidebar counts](screens/21-header-bell-and-sidebar-counts-desktop.png) · [live conversation (phone)](screens/22-messages-live-phone.png).
+
+**Verification** (image built with `safe-build.sh`; staging under the lock, 2 Dec 2026 02:30 UTC): unit tests **1,800 passed** (279 files; new: version markers change on send / read / delete and never carry text, 404 for non-participants and while off; nav-count rules); typecheck and lint clean. Staging: full suite **39 / 40** — the only failure is again *announcements: a never-published draft can be deleted* (expects HTTP 404 from a streamed page; not messages). Messages run: **7 / 7** including the new live test (B's message reached A's open conversation in **2.8 s**; then *seen* and a deletion, all without a reload), phase 2 **3 / 3**, **0 rows** left by id; load run as above.
 
 ## Bugs found and fixed during verification
 

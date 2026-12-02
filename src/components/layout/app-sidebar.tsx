@@ -17,8 +17,8 @@ import { useApplicationChrome } from "@/src/core/providers/application-chrome-pr
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
 import { SidebarUserCard } from "@/src/components/layout/sidebar-user-card";
-import { useInboxBadge } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
-import { useMessagesBadge } from "@/src/modules/communication/messages/hooks/use-messages-badge";
+import { badgeText, type NavCounts } from "@/src/modules/communication/nav-counts/nav-count-rules";
+import { useNavCounts } from "@/src/modules/communication/nav-counts/use-nav-counts";
 import {
   Sidebar,
   SidebarContent,
@@ -72,6 +72,36 @@ function SidebarCollapseControl() {
   );
 }
 
+const BADGE_LABEL: Record<keyof NavCounts, (n: number) => string> = {
+  inbox: (n) => `${n} unread`,
+  messages: (n) => `${n} unread messages`,
+  helpRequests: (n) => `${n} requests with new replies`,
+  helpDesk: (n) => `${n} desk requests to look at`,
+  announcements: (n) => `${n} announcements to acknowledge`,
+};
+
+const BADGE_TEST_ID: Record<keyof NavCounts, string> = {
+  inbox: "inbox-unread-badge",
+  messages: "messages-unread-badge",
+  helpRequests: "help-requests-badge",
+  helpDesk: "help-desk-badge",
+  announcements: "announcements-badge",
+};
+
+function NavCountBadge({ kind, counts }: { kind: keyof NavCounts; counts: NavCounts }) {
+  const count = counts[kind];
+  if (!count) return null;
+  return (
+    <SidebarMenuBadge
+      data-testid={BADGE_TEST_ID[kind]}
+      aria-label={BADGE_LABEL[kind](count)}
+      className="rounded-full bg-primary px-1.5 text-primary-foreground tabular-nums peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
+    >
+      {badgeText(count)}
+    </SidebarMenuBadge>
+  );
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { canAny, user } = useAuth();
@@ -79,8 +109,7 @@ export function AppSidebar() {
   const sections = filterNavigationForCapabilities(canAny, {
     isBoard: user?.employee?.workforceCategory === "BOARD",
   });
-  const inboxUnread = useInboxBadge();
-  const messagesBadge = useMessagesBadge();
+  const counts = useNavCounts();
 
   /** Prefer live org name; fall back to product name. */
   const brandName =
@@ -130,7 +159,7 @@ export function AppSidebar() {
               )}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {section.items.filter((item) => item.feature !== "messages" || messagesBadge.enabled).map((item) => {
+                  {section.items.filter((item) => item.feature !== "messages" || counts.messages !== null).map((item) => {
                     const isActive =
                       item.href === "/"
                         ? pathname === "/"
@@ -147,24 +176,7 @@ export function AppSidebar() {
                           <Icon />
                           <span>{item.title}</span>
                         </SidebarMenuButton>
-                        {item.badge === "inbox" && inboxUnread > 0 ? (
-                          <SidebarMenuBadge
-                            data-testid="inbox-unread-badge"
-                            aria-label={`${inboxUnread} unread`}
-                            className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
-                          >
-                            {inboxUnread > 99 ? "99+" : inboxUnread}
-                          </SidebarMenuBadge>
-                        ) : null}
-                        {item.badge === "messages" && messagesBadge.unread > 0 ? (
-                          <SidebarMenuBadge
-                            data-testid="messages-unread-badge"
-                            aria-label={`${messagesBadge.unread} unread messages`}
-                            className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
-                          >
-                            {messagesBadge.unread > 99 ? "99+" : messagesBadge.unread}
-                          </SidebarMenuBadge>
-                        ) : null}
+                        {item.badge ? <NavCountBadge kind={item.badge} counts={counts} /> : null}
                       </SidebarMenuItem>
                     );
                   })}
