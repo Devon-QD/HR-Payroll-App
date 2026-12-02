@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -29,6 +30,7 @@ import {
   type AnnouncementDraftInput,
   archiveAnnouncement as archiveService,
   createAnnouncement,
+  deleteAnnouncement as deleteService,
   markAnnouncementOpened,
   publishAnnouncement as publishService,
   saveAnnouncementDraft,
@@ -189,6 +191,24 @@ export async function archiveAnnouncement(
   return outcome.ok
     ? { status: "success", message: "Announcement archived. Employees no longer see it.", id }
     : { status: "error", message: outcome.error, id };
+}
+
+/** Delete permanently (drafts freely; once published: publish permission + typed title). */
+export async function deleteAnnouncement(
+  _prev: AnnouncementFormState,
+  formData: FormData,
+): Promise<AnnouncementFormState> {
+  const auth = await actorFor(MANAGE);
+  if (!auth.ok) return { status: "error", message: auth.message };
+  const id = text(formData, "announcementId");
+  const outcome = await deleteService(auth.actor, {
+    announcementId: id,
+    canPublish: auth.permissions.includes(PUBLISH),
+    confirmTitle: text(formData, "confirmTitle"),
+  });
+  if (!outcome.ok) return { status: "error", message: outcome.error, id };
+  revalidateAnnouncement(id);
+  redirect("/announcements?deleted=1");
 }
 
 export async function remindAnnouncement(

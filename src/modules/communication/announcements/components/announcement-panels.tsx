@@ -1,17 +1,20 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, BellRing, Download, FileText, ImageIcon, Paperclip, X } from "lucide-react";
+import { Archive, BellRing, Download, FileText, ImageIcon, Paperclip, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
+import { Modal } from "@/src/components/app/overlays/modal";
 import {
   type AnnouncementFormState,
   archiveAnnouncement,
+  deleteAnnouncement,
   remindAnnouncement,
   removeAnnouncementAttachment,
   uploadAnnouncementAttachment,
@@ -249,5 +252,102 @@ export function ArchiveAnnouncementButton({ announcementId }: { announcementId: 
         Archive
       </Button>
     </form>
+  );
+}
+
+/**
+ * Delete permanently. Never-published drafts: a normal confirm. Published
+ * (or archived after publishing): a dialog that spells out what is removed
+ * and only enables Delete once the exact title is typed.
+ */
+export function DeleteAnnouncementButton({
+  announcementId,
+  title,
+  wasPublished,
+  acknowledgements,
+}: {
+  announcementId: string;
+  title: string;
+  wasPublished: boolean;
+  acknowledgements?: number;
+}) {
+  const [state, action, pending] = useActionState(deleteAnnouncement, idle);
+  const confirmSubmit = useConfirmSubmit();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  useResult(state);
+
+  if (!wasPublished) {
+    return (
+      <form
+        action={action}
+        onSubmit={confirmSubmit.handler({
+          title: "Delete this draft?",
+          description: "It has not been published, so nobody has seen it. This cannot be undone.",
+          confirmLabel: "Delete draft",
+          tone: "destructive",
+        })}
+      >
+        {confirmSubmit.dialog}
+        <input type="hidden" name="announcementId" value={announcementId} />
+        <Button type="submit" variant="outline" disabled={pending} data-testid="announcement-delete">
+          <Trash2 />
+          Delete
+        </Button>
+      </form>
+    );
+  }
+
+  const matches = typed.trim() === title.trim();
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="announcement-delete">
+        <Trash2 />
+        Delete
+      </Button>
+      <Modal
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setTyped("");
+        }}
+        title="Delete this announcement permanently?"
+        description="Use this for a mistake, a typo, or something that should no longer be announced. To hide it but keep the record, use Archive instead."
+      >
+        <form action={action} className="space-y-4">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>Everyone stops seeing it straight away, and its notifications are removed.</li>
+            <li>
+              Its versions, attachments and acknowledgement record
+              {typeof acknowledgements === "number" ? ` (${acknowledgements} acknowledged)` : ""} are deleted too.
+            </li>
+            <li>The audit log keeps a note of what was deleted, by whom and when, but not the text.</li>
+            <li>This cannot be undone.</li>
+          </ul>
+          <input type="hidden" name="announcementId" value={announcementId} />
+          <label className="block space-y-1.5 text-sm">
+            <span className="font-medium">
+              Type <span className="font-semibold text-foreground">{title}</span> to confirm
+            </span>
+            <Input
+              name="confirmTitle"
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              autoComplete="off"
+              data-testid="announcement-delete-confirm"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive" disabled={!matches || pending} data-testid="announcement-delete-submit">
+              <Trash2 />
+              {pending ? "Deleting…" : "Delete permanently"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }

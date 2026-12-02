@@ -18,6 +18,7 @@ import {
   AcknowledgementTracking,
   AnnouncementAttachments,
   ArchiveAnnouncementButton,
+  DeleteAnnouncementButton,
 } from "@/src/modules/communication/announcements/components/announcement-panels";
 import { AnnouncementReader } from "@/src/modules/communication/announcements/components/announcement-reader";
 import {
@@ -111,6 +112,13 @@ export default async function AnnouncementPage({
               </Button>
             )}
             {canPublish && !archived && a.publishedVersion != null ? <ArchiveAnnouncementButton announcementId={id} /> : null}
+            {a.publishedVersion == null || canPublish ? (
+              <DeleteAnnouncementButton
+                announcementId={id}
+                title={a.live?.title ?? a.draft.title}
+                wasPublished={a.publishedVersion != null}
+              />
+            ) : null}
           </div>
         }
       />

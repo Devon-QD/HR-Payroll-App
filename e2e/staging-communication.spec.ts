@@ -308,3 +308,49 @@ test("announcements: employee is asked again after the material change, and the 
   await expect.poll(async () => (await progress(admin))[0], { timeout: SETTLE_MS }).toBe(1);
   await admin.context().close();
 });
+
+test("announcements: a never-published draft can be deleted", async ({ browser }) => {
+  const page = await signedIn(browser, ADMIN);
+  await page.goto("/announcements/new");
+  const editor = page.getByTestId("announcement-editor").filter({ visible: true });
+  const draftTitle = `E2E draft to delete ${Date.now().toString(36)}`;
+  await editor.getByLabel("Title").fill(draftTitle);
+  await editor.locator("#announcement-body").fill("Created by mistake.");
+  await editor.getByRole("button", { name: "Save draft" }).click();
+  await page.waitForURL((url) => /^\/announcements\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith("/new"), {
+    timeout: SETTLE_MS,
+  });
+  const draftPath = new URL(page.url()).pathname;
+  await page.getByTestId("announcement-delete").filter({ visible: true }).click();
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Delete draft" }).click();
+  await page.waitForURL((url) => url.pathname === "/announcements", { timeout: SETTLE_MS });
+  expect((await page.goto(draftPath))?.status()).toBe(404);
+  await page.context().close();
+});
+
+test("announcements: a published announcement is deleted only after typing its title; employees stop seeing it", async ({ browser }) => {
+  const admin = await signedIn(browser, ADMIN);
+  await admin.goto(announcementPath);
+  await admin.getByTestId("announcement-delete").filter({ visible: true }).click();
+  const dialog = admin.getByRole("dialog");
+  const submit = dialog.getByTestId("announcement-delete-submit");
+  await expect(submit).toBeDisabled();
+  await dialog.getByTestId("announcement-delete-confirm").fill("not the title");
+  await expect(submit).toBeDisabled();
+  const title = (await dialog.locator("label span.font-semibold").innerText()).trim();
+  await dialog.getByTestId("announcement-delete-confirm").fill(title);
+  await shot(admin, "announcement-delete-confirm-desktop");
+  await submit.click();
+  await admin.waitForURL((url) => url.pathname === "/announcements", { timeout: SETTLE_MS });
+  expect((await admin.goto(announcementPath))?.status()).toBe(404);
+  await admin.context().close();
+
+  const page = await signedIn(browser, EMPLOYEE);
+  const id = announcementPath.split("/").pop();
+  await page.goto("/inbox");
+  await expect(page.locator(`[data-item-key="announcement:${id}"]`)).toHaveCount(0);
+  await page.goto("/announcements?view=feed");
+  await expect(page.locator(`a[href="${announcementPath}"]`)).toHaveCount(0);
+  expect((await page.goto(announcementPath))?.status()).toBe(404);
+  await page.context().close();
+});
