@@ -29,7 +29,9 @@ export async function deskInboxItems(): Promise<InboxItem[]> {
       urgency: r.progress?.overdue || r.priority === "URGENT" ? ("high" as const) : r.tab === "todo" ? ("medium" as const) : ("low" as const),
       badge: r.confidential
         ? { label: "Restricted", tone: "destructive" as const }
-        : r.progress?.overdue && !requester
+        : r.withdrawn
+          ? { label: "Withdrawn", tone: "secondary" as const }
+          : r.progress?.overdue && !requester
           ? { label: "Overdue", tone: "warning" as const }
           : { label: requester ? REQUESTER_STATUS_LABEL[r.status] : STATUS_LABEL[r.status], tone: tone as "info" | "warning" | "success" | "secondary" },
       unread: r.unread,

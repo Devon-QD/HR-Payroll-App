@@ -13,6 +13,8 @@ import {
 import {
   addWorkingDays,
   chooseAssignee,
+  deskHasEngaged,
+  requesterRemoval,
   isAutoCloseDue,
   nextStatus,
   nextTicketSequence,
@@ -33,6 +35,7 @@ import {
   userNames,
 } from "@/src/modules/communication/helpdesk/services/help-desk-directory";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
+import { purgeNotificationsForRelatedEntities } from "@/src/modules/notifications/services/purge-related-notifications";
 
 export const HELPDESK_MODULE_KEY = "helpdesk";
 export const HELPDESK_ENTITY = "HelpDeskTicket";
@@ -540,6 +543,133 @@ export async function reopenTicket(actor: DeskActor, ticketId: string, comment: 
       }).catch((error) => console.error("[helpdesk] notify reopen failed:", error));
   }
   return result.ok ? { ok: true, data: result.data } : result;
+}
+
+// ── Requester: delete (untouched) or withdraw (engaged) ──────────────────
+
+async function lockedTicketWithEngagement(tx: Tx, actor: DeskActor, ticketId: string) {
+  // Row lock: a desk reply or action committing at the same moment waits for
+  // us (or we see it), so "nobody has replied yet" is decided atomically.
+  await tx.$queryRaw`SELECT id FROM "core"."help_desk_tickets" WHERE id = ${ticketId} FOR UPDATE`;
+  const ticket = await tx.helpDeskTicket.findFirst({
+    where: { id: ticketId, organizationId: actor.organizationId },
+    select: { ...ticketSelect, messages: { select: { kind: true, authorUserId: true } } },
+  });
+  if (!ticket || ticket.requesterUserId !== actor.userId) return null;
+  const engaged = deskHasEngaged({
+    status: ticket.status as TicketStatus,
+    firstRepliedAt: ticket.firstRepliedAt,
+    requesterUserId: ticket.requesterUserId,
+    messages: ticket.messages,
+  });
+  const removal = requesterRemoval({ viewerIsRequester: true, status: ticket.status as TicketStatus, engaged });
+  return { ticket, engaged, removal };
+}
+
+/**
+ * The requester removes a request nobody on the desk has replied to or
+ * acted on: the ticket, its messages and read marks (cascade), the bell
+ * notifications about it and any email still waiting in the outbox. The
+ * audit row keeps metadata only (number, desk, category or CONFIDENTIAL,
+ * who, when) — never the subject or the text.
+ */
+export async function deleteTicket(actor: DeskActor, ticketId: string): Promise<ServiceResult<{ number: string }>> {
+  return prisma.$transaction(async (tx) => {
+    const loaded = await lockedTicketWithEngagement(tx, actor, ticketId);
+    if (!loaded) return { ok: false as const, error: NOT_FOUND };
+    const { ticket, removal } = loaded;
+    if (!removal.canDelete) {
+      return {
+        ok: false as const,
+        error: "The desk has already replied or acted on this request, so it can no longer be deleted. You can withdraw it instead.",
+      };
+    }
+    const purged = await purgeNotificationsForRelatedEntities(tx, [{ relatedType: HELPDESK_ENTITY, relatedId: ticket.id }]);
+    await tx.inboxItemState.deleteMany({ where: { itemKey: `desk:${ticket.id}` } });
+    await tx.helpDeskTicket.delete({ where: { id: ticket.id } });
+    await audit(tx, actor, ticket, "DELETE", `Help desk request ${ticket.number} deleted by the requester before any reply`, {
+      requesterUserId: actor.userId,
+      deletedAt: new Date().toISOString(),
+      notificationsRemoved: purged.notificationsDeleted,
+      emailsCancelled: purged.emailsCancelled,
+    });
+    return { ok: true as const, data: { number: ticket.number } };
+  });
+}
+
+/**
+ * The requester no longer needs a request the desk has already worked on:
+ * it closes as withdrawn (optional reason kept in the thread), the thread
+ * stays, read-only. The assignee — or, unassigned, the desk — is told.
+ */
+export async function withdrawTicket(actor: DeskActor, ticketId: string, reason: string | null): Promise<ServiceResult<{ status: TicketStatus }>> {
+  const body = reason ? clean(reason, TICKET_BODY_MAX) : "";
+  const result = await prisma.$transaction(async (tx) => {
+    const loaded = await lockedTicketWithEngagement(tx, actor, ticketId);
+    if (!loaded) return { ok: false as const, error: NOT_FOUND };
+    const { ticket, removal } = loaded;
+    if (!removal.canWithdraw) {
+      return {
+        ok: false as const,
+        error: removal.canDelete
+          ? "Nobody has replied yet: delete the request instead."
+          : "Only an open request can be withdrawn.",
+      };
+    }
+    const next = nextStatus(ticket.status as TicketStatus, "WITHDRAW");
+    if (typeof next !== "string") return { ok: false as const, error: next.error };
+    const now = new Date();
+    await tx.helpDeskTicket.update({
+      where: { id: ticketId },
+      data: { status: "CLOSED", closedAt: now, closeReason: "WITHDRAWN", lastActivityAt: now },
+    });
+    if (body) {
+      await tx.helpDeskMessage.create({ data: { ticketId, kind: "REQUEST", authorUserId: actor.userId, body, createdAt: now } });
+    }
+    await tx.helpDeskMessage.create({
+      data: {
+        ticketId,
+        kind: "EVENT",
+        eventType: "WITHDRAWN",
+        body: "",
+        authorUserId: actor.userId,
+        visibleToRequester: true,
+        createdAt: new Date(now.getTime() + 1),
+      },
+    });
+    await tx.helpDeskTicketRead.upsert({
+      where: { ticketId_userId: { ticketId, userId: actor.userId } },
+      create: { ticketId, userId: actor.userId, lastReadAt: new Date(now.getTime() + 1) },
+      update: { lastReadAt: new Date(now.getTime() + 1) },
+    });
+    await audit(tx, actor, ticket, "WITHDRAW", `Help desk ${ticket.number} withdrawn by the requester`, {
+      status: "CLOSED",
+      withReason: body.length > 0,
+    });
+    return { ok: true as const, data: { status: "CLOSED" as TicketStatus }, ticket };
+  });
+  if (!result.ok) return result;
+
+  const t = result.ticket;
+  const desk = t.desk as DeskCode;
+  if (t.confidential) {
+    // Confidential: only the assigned handler, and no details.
+    if (t.assigneeUserId) await notifyConfidential(t.assigneeUserId, t.id, desk, "A confidential request was withdrawn — no longer needed");
+  } else {
+    const to = t.assigneeUserId
+      ? [t.assigneeUserId]
+      : (await deskHandlers(actor.organizationId, desk)).map((h) => h.id).filter((id) => id !== actor.userId);
+    await notifyWithPreferences({
+      type: "helpdesk",
+      userIds: to,
+      title: `${t.number} withdrawn — no longer needed`,
+      message: t.subject,
+      actionUrl: deskUrl(desk, t.id),
+      relatedType: HELPDESK_ENTITY,
+      relatedId: t.id,
+    }).catch((error) => console.error("[helpdesk] notify withdraw failed:", error));
+  }
+  return { ok: true, data: result.data };
 }
 
 export async function markTicketRead(userId: string, ticketId: string): Promise<void> {

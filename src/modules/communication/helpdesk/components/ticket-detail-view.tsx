@@ -141,7 +141,7 @@ export async function TicketDetailView({ t, viewer }: { t: TicketDetail; viewer:
       <TicketMarkRead ticketId={t.id} unread={t.unread} />
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <TicketStatusBadge status={t.status} requester={!asDesk} />
+          <TicketStatusBadge status={t.status} requester={!asDesk} withdrawn={t.withdrawn} />
           <Badge variant="default">{desk.label}</Badge>
           {t.confidential ? <ConfidentialBadge /> : null}
           <span>
@@ -176,7 +176,15 @@ export async function TicketDetailView({ t, viewer }: { t: TicketDetail; viewer:
                   />
                 )
               ) : (
-                <RequesterActions ticketId={t.id} status={t.status} autoCloseDays={t.autoCloseDays} />
+                <RequesterActions
+                  ticketId={t.id}
+                  number={t.number}
+                  status={t.status}
+                  autoCloseDays={t.autoCloseDays}
+                  canDelete={t.canDelete}
+                  canWithdraw={t.canWithdraw}
+                  withdrawn={t.withdrawn}
+                />
               )}
             </div>
           </SectionCard>

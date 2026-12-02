@@ -290,7 +290,8 @@ export type TicketAction =
   | "RESOLVE"
   | "CONFIRM"
   | "REOPEN"
-  | "AUTO_CLOSE";
+  | "AUTO_CLOSE"
+  | "WITHDRAW";
 
 /** Next status after an action, or an error message when it is not allowed. */
 export function nextStatus(status: TicketStatus, action: TicketAction): TicketStatus | { error: string } {
@@ -318,7 +319,60 @@ export function nextStatus(status: TicketStatus, action: TicketAction): TicketSt
     case "AUTO_CLOSE":
       if (status !== "RESOLVED") return { error: "Only resolved requests close automatically." };
       return "CLOSED";
+    case "WITHDRAW":
+      if (status === "RESOLVED") return { error: "This request is resolved. Confirm it or reopen it instead." };
+      if (closed) return { error: "This request is already closed." };
+      return "CLOSED";
   }
+}
+
+// ── Requester: delete or withdraw ────────────────────────────────────────
+
+export type EngagementMessage = {
+  kind: "REQUEST" | "REPLY" | "NOTE" | "EVENT";
+  authorUserId: string | null;
+};
+
+/**
+ * Has anyone on the desk replied or acted? Any desk reply or internal note,
+ * any event a person other than the requester caused (assignment, priority,
+ * resolve…), or any status other than OPEN. The automatic assignment of a
+ * confidential ticket at creation has no author, so it does not count.
+ */
+export function deskHasEngaged(input: {
+  status: TicketStatus;
+  firstRepliedAt: Date | string | null;
+  requesterUserId: string;
+  messages: readonly EngagementMessage[];
+}): boolean {
+  if (input.status !== "OPEN" || input.firstRepliedAt) return true;
+  return input.messages.some(
+    (m) =>
+      m.kind === "REPLY" ||
+      m.kind === "NOTE" ||
+      (m.kind === "EVENT" && m.authorUserId !== null && m.authorUserId !== input.requesterUserId),
+  );
+}
+
+export type RequesterRemoval = {
+  /** Remove the request completely: only before the desk has engaged. */
+  canDelete: boolean;
+  /** Close it as no longer needed: once the desk has engaged, while still open. */
+  canWithdraw: boolean;
+};
+
+/** What the requester may do to take a request back. Only the requester. */
+export function requesterRemoval(input: {
+  viewerIsRequester: boolean;
+  status: TicketStatus;
+  engaged: boolean;
+}): RequesterRemoval {
+  if (!input.viewerIsRequester) return { canDelete: false, canWithdraw: false };
+  const open = input.status === "OPEN" || input.status === "IN_PROGRESS" || input.status === "WAITING_ON_STAFF";
+  return {
+    canDelete: input.status === "OPEN" && !input.engaged,
+    canWithdraw: open && input.engaged,
+  };
 }
 
 /** Resolved tickets with no reply from the requester close after N days. */

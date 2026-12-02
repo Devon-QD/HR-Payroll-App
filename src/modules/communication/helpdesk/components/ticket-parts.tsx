@@ -15,10 +15,19 @@ import {
 import type { ThreadEntry } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { whenLabel } from "@/src/modules/communication/inbox/components/inbox-list";
 
-export function TicketStatusBadge({ status, requester = false }: { status: TicketStatus; requester?: boolean }) {
+export function TicketStatusBadge({
+  status,
+  requester = false,
+  withdrawn = false,
+}: {
+  status: TicketStatus;
+  requester?: boolean;
+  /** Closed by the requester as no longer needed. */
+  withdrawn?: boolean;
+}) {
   return (
     <Badge variant={STATUS_TONE[status]} data-testid="ticket-status">
-      {requester ? REQUESTER_STATUS_LABEL[status] : STATUS_LABEL[status]}
+      {status === "CLOSED" && withdrawn ? "Withdrawn" : requester ? REQUESTER_STATUS_LABEL[status] : STATUS_LABEL[status]}
     </Badge>
   );
 }
