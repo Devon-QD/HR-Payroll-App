@@ -74,3 +74,25 @@ test("HR sees pending leave in the leave workspace", async ({ page }) => {
   expect(response?.status()).toBeLessThan(400);
   await expect(page.locator("body")).toContainText(/LR-\d{8}-\d{4}/);
 });
+
+test("year-end: payroll starts next year's draft tax profiles from the readiness checklist", async ({ page }) => {
+  const now = new Date();
+  const month = now.getUTCMonth() + 1;
+  test.skip(month > 3 && month < 10, "the checklist shows October to March only");
+  const taxYear = month >= 10 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+
+  await signIn(page, ADMIN);
+  await page.goto("/payroll");
+  const card = page.getByTestId("tax-year-checklist");
+  await expect(card).toContainText(new RegExp(`(Get ready|Ready) for ${taxYear}`));
+  const start = card.getByTestId("start-tax-year-profiles");
+  if ((await start.count()) > 0) {
+    await start.click();
+    await page.getByRole("button", { name: "Start profiles" }).click();
+    await expect(card.getByRole("status")).toContainText(new RegExp(`draft ${taxYear} tax profile`));
+    // Running it again creates nothing more: everyone now has a profile.
+    await page.reload();
+    await expect(card.getByTestId("start-tax-year-profiles")).toHaveCount(0);
+  }
+  await expect(card).toContainText(new RegExp(`(\\d+) of \\1 have a ${taxYear} profile`));
+});
