@@ -11,6 +11,7 @@ import type {
   WorkflowDefinitionStepSpec,
 } from "@/src/modules/workflow/lib/engine-types";
 import {
+  awayCoverTarget,
   resolveEscalationTarget,
   resolveRoute,
 } from "@/src/modules/workflow/lib/route-resolver";
@@ -390,5 +391,33 @@ describe("seatOfUser", () => {
     expect(seatOfUser("u-mgr", dir)).toBe("mgr");
     expect(seatOfUser("u-nobody", dir)).toBeNull();
     expect(resolveEscalationTarget(seatOfUser("u-sup", dir), dir)?.assignee?.userId).toBe("u-mgr");
+  });
+});
+
+describe("awayCoverTarget: a waiting step whose approver went away later", () => {
+  it("moves to the next available person up when there is no alternate", () => {
+    const moved = awayCoverTarget("u-sup", "sup", directory({ unavailableUserIds: new Set(["u-sup"]) }));
+    expect(moved?.assignee.userId).toBe("u-mgr");
+    expect(moved?.note).toMatch(/is away and has no alternate/);
+  });
+
+  it("moves to the alternate when one is set", () => {
+    const alt = {
+      id: "a1",
+      kind: "ALTERNATE" as const,
+      fromUserId: "u-sup",
+      toUserId: "u-delegate",
+      workflowKey: null,
+      startsOn: new Date("2026-11-28"),
+      endsOn: null,
+      revokedAt: null,
+    };
+    const moved = awayCoverTarget("u-sup", "sup", directory({ delegations: [alt], unavailableUserIds: new Set(["u-sup"]) }));
+    expect(moved?.assignee.userId).toBe("u-delegate");
+    expect(moved?.delegationKind).toBe("ALTERNATE");
+  });
+
+  it("leaves it when the approver is not away", () => {
+    expect(awayCoverTarget("u-sup", "sup", directory())).toBeNull();
   });
 });
