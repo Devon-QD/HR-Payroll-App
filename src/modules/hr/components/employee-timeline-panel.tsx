@@ -25,19 +25,22 @@ export function EmployeeTimelinePanel({
   employment,
   quickActions,
   stickyActions = false,
+  limit = RECENT_ACTIVITY_LIMIT,
 }: {
   events: EmployeeTimelineEvent[];
   employment: EmploymentSpanInput;
   quickActions?: React.ReactNode;
   /** Keep heading + quick actions visible while scrolling the timeline. */
   stickyActions?: boolean;
+  /** Activity rows to show; `null` shows every event (History tab). */
+  limit?: number | null;
 }) {
   const visibleEvents = filterTimelineActivityEvents(events);
   const hasSpan =
     Boolean(employment.hireDate) || Boolean(employment.contractStartDate);
 
   return (
-    <section className="rounded-xl border border-border bg-card px-5 py-5 shadow-card">
+    <section className="nx-calm-card">
       <div
         className={cn(
           "mb-4 flex flex-wrap items-end justify-between gap-3",
@@ -71,10 +74,10 @@ export function EmployeeTimelinePanel({
       ) : (
         <div className="mt-5">
           <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Recent activity
+            {limit === null ? "Activity" : "Recent activity"}
           </p>
           <ol className="divide-y divide-border/60 border-y border-border/60">
-            {visibleEvents.slice(0, RECENT_ACTIVITY_LIMIT).map((event) => (
+            {(limit === null ? visibleEvents : visibleEvents.slice(0, limit)).map((event) => (
               <li
                 key={event.id}
                 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2"

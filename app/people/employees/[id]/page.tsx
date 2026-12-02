@@ -3,22 +3,18 @@ import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { type OverflowMenuItem } from "@/src/components/overflow-menu";
-import { EmployeeEmploymentPulse } from "@/src/modules/hr/components/employee-employment-pulse";
 import { EmployeeLifecycleHashRedirect } from "@/src/modules/hr/components/employee-lifecycle-hash-redirect";
 import { EmployeeOverviewAttention } from "@/src/modules/hr/components/employee-overview-attention";
 import { buildEmployeeOverviewAttentionItems } from "@/src/modules/hr/components/employee-overview-attention-items";
 import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employee-overview-more-actions";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
-import { EmployeeQuickActions } from "@/src/modules/hr/components/employee-quick-actions";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
-import { EmployeeTimelinePanel } from "@/src/modules/hr/components/employee-timeline-panel";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
 import { getEmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
-import { getEmployeeTimeline } from "@/src/modules/hr/data/get-employee-timeline";
-import { getSelfServiceProfileExtras } from "@/src/modules/hr/data/get-self-service-profile-extras";
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
 import { suggestMissingEmployeeFileItems } from "@/src/modules/hr/lib/compliance-packs";
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
@@ -26,7 +22,6 @@ import {
   employeeHeaderBadgeLabel,
   resolveEmployeeLeadershipRole,
 } from "@/src/modules/hr/lib/employee-leadership-role";
-import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import {
   isFullEmployee,
   requiresEmployeeFile,
@@ -64,17 +59,14 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const [
     employee,
     chrome,
-    extras,
     checklist,
     lifecycle,
     activeContractCount,
-    contracts,
-    timeline,
     leaveWorkflowAssignment,
+    payrollEnabled,
   ] = await Promise.all([
     getEmployeeProfile(id),
     getEmployeeEntityChrome(id),
-    getSelfServiceProfileExtras(id),
     access.canManage ? getEmployeeFileChecklist(id) : Promise.resolve(null),
     access.canManage
       ? getEmployeeLifecycleCases(id)
@@ -89,30 +81,14 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         })
       : Promise.resolve(0),
     access.canManage
-      ? prisma.employmentContract.findMany({
-          where: { employeeId: id },
-          orderBy: [{ isCurrent: "desc" }, { updatedAt: "desc" }],
-          select: {
-            id: true,
-            status: true,
-            isCurrent: true,
-          },
-        })
-      : Promise.resolve([]),
-    getEmployeeTimeline(id),
-    access.canManage
       ? getEmployeeLeaveWorkflowAssignment(id)
       : Promise.resolve(null),
+    isFeatureEnabled("payroll"),
   ]);
 
   if (!employee || !chrome) {
     notFound();
   }
-
-  const currentContractId =
-    contracts.find((row) => row.isCurrent)?.id ??
-    employee.currentContract?.id ??
-    null;
 
   const showFileCompleteness =
     access.canManage &&
@@ -238,6 +214,15 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     />
   ) : undefined;
 
+  // Pay is never on the Overview: say where this viewer can find it.
+  const payTabs = [
+    access.canManage && !boardMember ? "Contracts" : null,
+    payrollEnabled &&
+    access.capabilities.canAny("payroll.view", "payroll.setup", "payroll.manage")
+      ? "Payroll"
+      : null,
+  ].filter((value): value is string => Boolean(value));
+
   const profileBody = (
     <>
       {access.canManage ? (
@@ -246,61 +231,12 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
 
       <EmployeeOverviewAttention items={attentionItems} />
 
-      <EmployeeEmploymentPulse
-        employee={employee}
-        supervisor={extras.supervisor}
-        canManage={access.canManage}
-        leaveWorkflowAssignment={leaveWorkflowAssignment}
-        showPayAmounts={
-          access.canManage ||
-          access.capabilities.canAny(
-            "payroll.view",
-            "payroll.setup",
-            "payroll.manage",
-          )
-        }
-      />
-
       <EmployeeProfile
         employee={employee}
         canManage={access.canManage}
-        canManageAccess={access.capabilities.canAny(
-          "administration.manage",
-          "identity.user.update",
-          "identity.role.manage",
-        )}
-        showPeopleNav={access.showPeopleNav}
-        isOwnProfile={access.isOwnProfile}
-        supervisor={extras.supervisor}
-        embedded
-        recordOnly
-      />
-
-      <EmployeeTimelinePanel
-        events={timeline.events}
-        employment={{
-          hireDate: employee.hireDate,
-          terminationDate: employee.terminationDate,
-          contractStartDate: employee.currentContract?.startDate ?? null,
-          contractEndDate: employee.currentContract?.endDate ?? null,
-          probationEndDate: employee.currentContract?.probationEndDate ?? null,
-          leaves: timeline.leaves,
-          renewals: timeline.renewals,
-          lifecycle: timeline.lifecycle,
-          offboardingHref: access.canManage
-            ? employeeLifecycleHref(id, "offboarding")
-            : null,
-        }}
-        stickyActions
-        quickActions={
-          <EmployeeQuickActions
-            employeeId={id}
-            canManage={access.canManage}
-            canRequestLeave={access.capabilities.can("leave.request")}
-            currentContractId={currentContractId}
-            showEmployeeFile={showEmployeeFile}
-          />
-        }
+        leaveWorkflowAssignment={leaveWorkflowAssignment}
+        payTabsLabel={payTabs.length > 0 ? payTabs.join(" and ") : null}
+        hasHistoryTab={employee.workforceCategory !== "BOARD"}
       />
     </>
   );

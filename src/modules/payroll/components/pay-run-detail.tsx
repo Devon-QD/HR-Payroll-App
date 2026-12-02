@@ -13,12 +13,9 @@ import {
   Archive,
   ChevronRight,
   CircleCheck,
-  CircleDollarSign,
   Download,
   FileText,
-  HeartPulse,
   Lock,
-  Minus,
   Plus,
   Printer,
   Receipt,
@@ -49,11 +46,8 @@ import {
   OverflowMenu,
   type OverflowMenuItem,
 } from "@/src/components/overflow-menu";
-import {
-  HubMetricGrid,
-  HubMetricTile,
-  HubPanel,
-} from "@/src/components/layout/hub-ui";
+import { HubPanel } from "@/src/components/layout/hub-ui";
+import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
 import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import {
   addPayrollLineItem,
@@ -1924,115 +1918,35 @@ export function PayRunDetailView({
         </div>
       ) : null}
 
-      <HubMetricGrid columns={4} className="2xl:grid-cols-7">
-        <HubMetricTile
-          label="Status"
-          icon={isPosted ? CircleCheck : CircleDollarSign}
-          tone={isPosted ? "success" : "warning"}
-          value={
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={payRunStatusBadgeVariant(run.status)}>
-                {isPosted ? (
-                  <>
-                    <CircleCheck />
-                    {payRunStatusLabel(run.status)}
-                  </>
-                ) : (
-                  payRunStatusLabel(run.status)
-                )}
-              </Badge>
-              {run.runKind !== "REGULAR" ? (
-                <Badge variant="outline">
-                  {run.runKind === "CORRECTION" ? "Correction" : "Off-cycle"}
-                </Badge>
-              ) : null}
-            </div>
-          }
-          hint={
-            run.sourceRunNumber
-              ? `Sourced from ${run.sourceRunNumber}`
-              : undefined
-          }
-        />
-        <HubMetricTile
-          label="Gross"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalGross}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={Wallet}
-          tone="info"
-        />
-        <HubMetricTile
-          label="PAYE"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalPaye}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={Receipt}
-          tone="neutral"
-        />
-        <HubMetricTile
-          label="NIS (EE)"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalNisEmployee}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={ShieldCheck}
-          tone="neutral"
-        />
-        <HubMetricTile
-          label="Health"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalHealthSurcharge}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={HeartPulse}
-          tone="neutral"
-        />
-        <HubMetricTile
-          label="Deductions"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalDeductions}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={Minus}
-          tone="warning"
-        />
-        <HubMetricTile
-          label="Net"
-          density="compact"
-          value={
-            <MoneyAmount
-              value={run.totalNet}
-              currency={run.currency}
-              size="card"
-            />
-          }
-          icon={CircleDollarSign}
-          tone="success"
-        />
-      </HubMetricGrid>
+      {/* Status is the band chip; gross, deductions, net and people are in
+          the quick facts rail. Only the withholding split is here. */}
+      <CalmCard icon={Receipt} title="Withholdings">
+        <DetailList columns={3}>
+          <DetailItem
+            label="PAYE"
+            value={<MoneyAmount value={run.totalPaye} currency={run.currency} size="sm" />}
+          />
+          <DetailItem
+            label="NIS (employee)"
+            value={
+              <MoneyAmount value={run.totalNisEmployee} currency={run.currency} size="sm" />
+            }
+          />
+          <DetailItem
+            label="Health surcharge"
+            value={
+              <MoneyAmount
+                value={run.totalHealthSurcharge}
+                currency={run.currency}
+                size="sm"
+              />
+            }
+          />
+          {run.sourceRunNumber ? (
+            <DetailItem label="Sourced from" value={run.sourceRunNumber} />
+          ) : null}
+        </DetailList>
+      </CalmCard>
 
       <PayRunCloseStatusRail steps={closeSteps} />
 

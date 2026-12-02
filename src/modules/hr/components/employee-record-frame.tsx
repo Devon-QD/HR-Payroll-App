@@ -1,13 +1,4 @@
 import type { ReactNode } from "react";
-import {
-  BriefcaseBusiness,
-  CalendarDays,
-  Clock,
-  Hash,
-  Mail,
-  Network,
-  Phone,
-} from "lucide-react";
 
 import {
   RecordBand,
@@ -16,27 +7,20 @@ import {
   type RecordChipTone,
   type RecordTab,
 } from "@/src/components/record/record-band";
+import { RecordPhoto, RecordShell } from "@/src/components/record/record-shell";
 import {
-  RailGroup,
-  RailLine,
-  RailMeter,
-  RailStat,
-  RecordPhoto,
-  RecordShell,
-  RecordSummaryRail,
-} from "@/src/components/record/record-shell";
+  QuickFact,
+  QuickFactMeter,
+  QuickFactPerson,
+  QuickFacts,
+  QuickFactsGroup,
+} from "@/src/components/record/detail";
 import { LocalTime } from "@/src/components/record/local-time";
 import { formatTenure } from "@/src/lib/tenure";
 import { personInitials, personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import type { EmployeeRecordSummary } from "@/src/modules/hr/data/get-employee-record-summary";
 import { ProfilePhotoEditor } from "@/src/modules/hr/components/profile-photo-editor";
-
-function label(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
+import { enumSentence } from "@/src/modules/hr/lib/employee-overview-facts";
 
 export function employmentStatusTone(status: string): RecordChipTone {
   switch (status) {
@@ -83,8 +67,10 @@ export type EmployeeRecordIdentity = {
 };
 
 /**
- * Band + summary rail for an employee record — shared by the HR employee
- * tabs and My Profile so both read the same.
+ * Band + quick facts rail for an employee record — shared by the HR employee
+ * tabs and My Profile so both read the same. Every fact appears once: the
+ * band has name, job · department and status; the rail has employee #, hire
+ * date, contact, local time, manager and leave balances.
  */
 export function EmployeeRecordFrame({
   identity,
@@ -113,10 +99,11 @@ export function EmployeeRecordFrame({
 }) {
   const isBoard = identity.workforceCategory === "BOARD";
   const manager = supervisorName(summary);
+  // Band: name, job · department, status chips only (round 4). Employee #
+  // and manager live in the quick facts rail.
   const subtitle = [
-    isBoard ? "Board member" : identity.positionTitle,
+    isBoard ? null : identity.positionTitle,
     identity.departmentName,
-    manager ? `reports to ${manager}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -145,19 +132,18 @@ export function EmployeeRecordFrame({
   const band = (
     <RecordBand
       title={identity.displayName}
-      eyebrow={identity.employeeNumber ?? undefined}
       subtitle={subtitle || undefined}
       photo={photo}
       chips={
         <>
           <RecordBandChip
-            label={label(summary.employmentStatus)}
+            label={enumSentence(summary.employmentStatus)}
             tone={employmentStatusTone(summary.employmentStatus)}
           />
           {isBoard ? (
             <RecordBandChip label="Board member" />
           ) : (
-            <RecordBandChip label={label(summary.employmentType)} />
+            <RecordBandChip label={enumSentence(summary.employmentType)} />
           )}
           {extraChips}
         </>
@@ -168,88 +154,78 @@ export function EmployeeRecordFrame({
   );
 
   const vacation = summary.vacation;
+  const sick = summary.sick;
+  const days = (value: number) =>
+    `${value.toLocaleString("en-TT", { maximumFractionDigits: 2 })} day${value === 1 ? "" : "s"} left`;
+  const supervisor = summary.supervisor;
   const rail = (
-    <RecordSummaryRail>
-      <RailGroup title="Contact">
+    <QuickFacts>
+      <QuickFactsGroup title="Quick facts">
+        {identity.employeeNumber ? (
+          <QuickFact label="Employee #" value={identity.employeeNumber} />
+        ) : null}
+        <QuickFact
+          label={isBoard ? "Appointed" : "Hired"}
+          value={`${dateFormat.format(summary.hireDate)} · ${formatTenure(summary.hireDate)}`}
+        />
         {summary.phone ? (
-          <RailLine icon={Phone}>
-            <a href={`tel:${summary.phone.replace(/[^+\d]/g, "")}`}>{summary.phone}</a>
-          </RailLine>
+          <QuickFact
+            label="Phone"
+            value={
+              <a href={`tel:${summary.phone.replace(/[^+\d]/g, "")}`}>{summary.phone}</a>
+            }
+          />
         ) : null}
         {summary.workEmail ? (
-          <RailLine icon={Mail}>
-            <a href={`mailto:${summary.workEmail}`}>{summary.workEmail}</a>
-          </RailLine>
+          <QuickFact
+            label="Email"
+            value={<a href={`mailto:${summary.workEmail}`}>{summary.workEmail}</a>}
+          />
         ) : null}
-        <RailLine icon={Clock}>
-          <LocalTime timeZone={APP_TIME_ZONE} />
-        </RailLine>
-      </RailGroup>
+        <QuickFact
+          label="Local time"
+          value={<LocalTime timeZone={APP_TIME_ZONE} suffix={false} />}
+        />
+      </QuickFactsGroup>
 
-      <RailGroup title={isBoard ? "Appointment" : "Job"}>
-        <RailLine
-          icon={BriefcaseBusiness}
-          note={isBoard ? undefined : label(summary.employmentType)}
-        >
-          {isBoard ? "Board member" : (identity.positionTitle ?? "No position")}
-        </RailLine>
-        {identity.departmentName ? (
-          <RailLine icon={Network}>{identity.departmentName}</RailLine>
-        ) : null}
-        {identity.employeeNumber ? (
-          <RailLine icon={Hash}>{identity.employeeNumber}</RailLine>
-        ) : null}
-      </RailGroup>
-
-      <RailGroup title={isBoard ? "Appointed" : "Hire date"}>
-        <RailLine icon={CalendarDays} note={formatTenure(summary.hireDate)}>
-          {dateFormat.format(summary.hireDate)}
-        </RailLine>
-      </RailGroup>
-
-      {!isBoard && summary.supervisor ? (
-        <RailGroup title="Manager">
-          {summary.supervisor.employeeName ? (
-            <div className="nx-rail-person">
-              <span className="nx-rail-person-avatar" aria-hidden>
-                {personInitialsFromDisplayName(summary.supervisor.employeeName)}
-              </span>
-              <div className="min-w-0">
-                <b className="block truncate text-[0.8125rem] font-semibold text-heading">
-                  {manager}
-                </b>
-                {summary.supervisor.positionTitle ? (
-                  <small className="block truncate text-xs text-muted-foreground">
-                    {summary.supervisor.positionTitle}
-                  </small>
-                ) : null}
-              </div>
-            </div>
+      {!isBoard && supervisor ? (
+        <QuickFactsGroup title="Manager">
+          {supervisor.employeeName ? (
+            <QuickFactPerson
+              name={manager ?? supervisor.employeeName}
+              subtitle={supervisor.positionTitle}
+              initials={personInitialsFromDisplayName(supervisor.employeeName)}
+            />
           ) : (
-            <p className="text-muted-foreground">
-              {summary.supervisor.positionTitle
-                ? `${summary.supervisor.positionTitle} (vacant)`
+            <p className="nx-qf-note">
+              {supervisor.positionTitle
+                ? `${supervisor.positionTitle} (vacant)`
                 : "Not assigned"}
             </p>
           )}
-        </RailGroup>
+          {!supervisor.employeeName && supervisor.issueMessage ? (
+            <p className="nx-qf-note">{supervisor.issueMessage}</p>
+          ) : null}
+        </QuickFactsGroup>
       ) : null}
 
-      {vacation ? (
-        <RailGroup title="Leave">
-          <RailStat
-            label="Vacation"
-            value={`${vacation.available.toLocaleString("en-TT", { maximumFractionDigits: 2 })} days`}
-          />
-          {vacation.entitlement > 0 ? (
-            <RailMeter
-              percent={(vacation.available / vacation.entitlement) * 100}
-              label={`${vacation.available} of ${vacation.entitlement} vacation days left`}
-            />
+      {vacation || sick ? (
+        <QuickFactsGroup title="Leave">
+          {vacation ? (
+            <>
+              <QuickFact label="Vacation" value={days(vacation.available)} />
+              {vacation.entitlement > 0 ? (
+                <QuickFactMeter
+                  percent={(vacation.available / vacation.entitlement) * 100}
+                  label={`${vacation.available} of ${vacation.entitlement} vacation days left`}
+                />
+              ) : null}
+            </>
           ) : null}
-        </RailGroup>
+          {sick ? <QuickFact label="Sick" value={days(sick.available)} /> : null}
+        </QuickFactsGroup>
       ) : null}
-    </RecordSummaryRail>
+    </QuickFacts>
   );
 
   return (

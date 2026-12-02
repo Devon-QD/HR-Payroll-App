@@ -142,7 +142,10 @@ export function MeProfileChrome({
       canChangePhoto={canChangePhoto}
       actions={<RequestChangeAction />}
     >
-      <RecordSectionHead icon={activeTab?.icon ?? UserRound} title={section} />
+      {/* The Overview tab needs no heading: the band's active tab names it. */}
+      {pathname === "/me" ? null : (
+        <RecordSectionHead icon={activeTab?.icon ?? UserRound} title={section} />
+      )}
       {children}
       <p className="text-xs text-muted-foreground">
         <Link href="/privacy" className="underline-offset-4 hover:underline">

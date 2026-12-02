@@ -23,11 +23,16 @@ export type EmployeeRecordSummary = {
   photoSrc: string | null;
   supervisor: SelfServiceSupervisorSummary | null;
   vacation: { available: number; entitlement: number } | null;
+  sick: { available: number; entitlement: number } | null;
 };
+
+function isSickBalance(row: { leaveTypeCode: string; leaveTypeName: string }) {
+  return /^SICK|^SL$/i.test(row.leaveTypeCode) || /\bsick\b/i.test(row.leaveTypeName);
+}
 
 /**
  * Read-only data for the record band chips and summary rail (contact, job,
- * hire date, manager, vacation). Nothing here is written.
+ * hire date, manager, vacation and sick balances). Nothing here is written.
  */
 export const getEmployeeRecordSummary = cache(
   async (
@@ -60,6 +65,10 @@ export const getEmployeeRecordSummary = cache(
         )
       : undefined;
 
+    const sickRow = includeLeave
+      ? extras.leaveBalances.find(isSickBalance)
+      : undefined;
+
     return {
       ...employee,
       photoSrc,
@@ -68,6 +77,12 @@ export const getEmployeeRecordSummary = cache(
         ? {
             available: Number(vacationRow.availableBalance),
             entitlement: Number(vacationRow.entitlement),
+          }
+        : null,
+      sick: sickRow
+        ? {
+            available: Number(sickRow.availableBalance),
+            entitlement: Number(sickRow.entitlement),
           }
         : null,
     };

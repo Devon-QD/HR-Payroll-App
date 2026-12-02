@@ -11,7 +11,14 @@ function format(timeZone: string, now: Date): string {
 }
 
 /** Current time in a time zone, refreshed every minute. */
-export function LocalTime({ timeZone }: { timeZone: string }) {
+export function LocalTime({
+  timeZone,
+  suffix = true,
+}: {
+  timeZone: string;
+  /** Append " local time" (off when a label already says so). */
+  suffix?: boolean;
+}) {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -23,7 +30,8 @@ export function LocalTime({ timeZone }: { timeZone: string }) {
 
   return (
     <span suppressHydrationWarning>
-      {now ? format(timeZone, now) : "—"} local time
+      {now ? format(timeZone, now) : "—"}
+      {suffix ? " local time" : null}
     </span>
   );
 }

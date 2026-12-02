@@ -6,6 +6,7 @@ import {
   FileText,
   FolderOpen,
   Gift,
+  History,
   Package,
   UsersRound,
   UserRound,
@@ -24,7 +25,8 @@ export type MeProfileTabId =
   | "contracts"
   | "gratuity"
   | "assets"
-  | "payslips";
+  | "payslips"
+  | "history";
 
 export type MeProfileTab = {
   id: MeProfileTabId;
@@ -37,6 +39,8 @@ export type MeProfileTab = {
   requiresDirectReports?: boolean;
   /** Place in More overflow instead of the primary strip. */
   more?: boolean;
+  /** Board members are payroll-only: hide HR-only tabs. */
+  hideForBoard?: boolean;
 };
 
 /**
@@ -98,6 +102,14 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     anyOf: ["people.profile.view_own"],
   },
   {
+    id: "history",
+    href: "/me/history",
+    label: "History",
+    icon: History,
+    anyOf: ["people.profile.view_own"],
+    hideForBoard: true,
+  },
+  {
     id: "job-description",
     href: "/me/job-description",
     label: "Job description",
@@ -148,6 +160,9 @@ export function filterMeProfileTabs(
       return false;
     }
     if (tab.requiresEmployeeFile && !hasEmployeeFile) {
+      return false;
+    }
+    if (tab.hideForBoard && options.workforceCategory === "BOARD") {
       return false;
     }
     if (tab.requiresDirectReports && !options.hasDirectReports) {
