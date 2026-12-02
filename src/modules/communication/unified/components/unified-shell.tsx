@@ -433,7 +433,7 @@ export function UnifiedShell({
               deleteTitle={`Delete ${pickedRows.length === 1 ? "this item" : `${pickedRows.length} items`}?`}
               deleteDescription={
                 <>
-                  They are deleted from your side only; the other side keeps their copy. A request of yours that is still open is
+                  Items are deleted from your side only; the other side keeps their copy. A request of yours that is still open is
                   withdrawn too, so the desk knows it is no longer needed. Anything new brings an item back.
                 </>
               }
