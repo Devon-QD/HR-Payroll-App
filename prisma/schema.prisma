@@ -5684,3 +5684,108 @@ model HelpDeskTicketRead {
   @@map("help_desk_ticket_reads")
   @@schema("core")
 }
+
+// ---------------------------------------------------------------------------
+// Direct messages (Phase F step 7). Participants only: there is no admin read
+// path. Bodies (and group names) are AES-256-GCM ciphertext under a
+// per-conversation data key, which is itself wrapped by the master key
+// MESSAGES_ENCRYPTION_KEY (see src/modules/communication/messages/lib/
+// message-crypto.ts). Plain user ids, no foreign keys to existing tables.
+// ---------------------------------------------------------------------------
+
+enum MessageConversationKind {
+  DIRECT
+  GROUP
+
+  @@schema("core")
+}
+
+enum DirectMessageKind {
+  MESSAGE
+  SYSTEM
+
+  @@schema("core")
+}
+
+model MessageConversation {
+  id              String                  @id @default(cuid())
+  organizationId  String
+  kind            MessageConversationKind
+  /// DIRECT only: the two user ids, sorted and joined with ":" (one
+  /// conversation per pair). Null for groups.
+  directKey       String?                 @unique
+  /// GROUP only: the name, encrypted with the conversation key ("dm1:…").
+  titleCiphertext String?
+  createdByUserId String
+  lastMessageAt   DateTime                @default(now())
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @default(now()) @updatedAt
+
+  keys         MessageConversationKey[]
+  participants MessageParticipant[]
+  messages     DirectMessage[]
+
+  @@index([organizationId, lastMessageAt])
+  @@map("message_conversations")
+  @@schema("core")
+}
+
+/// The conversation's data key, wrapped (AES-256-GCM) by a master key.
+/// Rotating the master key ADDS a row for the new master (same keyVersion);
+/// message rows are never re-encrypted.
+model MessageConversationKey {
+  id             String   @id @default(cuid())
+  conversationId String
+  keyVersion     Int      @default(1)
+  /// Short fingerprint of the master key that wrapped this row.
+  masterKeyId    String
+  wrappedKey     String
+  createdAt      DateTime @default(now())
+
+  conversation MessageConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, keyVersion, masterKeyId])
+  @@map("message_conversation_keys")
+  @@schema("core")
+}
+
+model MessageParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  joinedAt       DateTime  @default(now())
+  /// Left a group: the conversation disappears for them (no further access).
+  leftAt         DateTime?
+  lastReadAt     DateTime?
+  mutedAt        DateTime?
+  addedByUserId  String?
+
+  conversation MessageConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, leftAt])
+  @@map("message_participants")
+  @@schema("core")
+}
+
+model DirectMessage {
+  id             String            @id @default(cuid())
+  conversationId String
+  senderUserId   String
+  kind           DirectMessageKind @default(MESSAGE)
+  /// "dm1:<keyVersion>:<base64(iv|tag|ciphertext)>"; empty once deleted
+  /// (tombstone) or purged by the retention setting.
+  bodyCiphertext String
+  createdAt      DateTime          @default(now())
+  /// Deleted by the sender (within 15 minutes): a tombstone remains.
+  deletedAt      DateTime?
+  /// Cleared by the retention job (organisation setting; default keep).
+  purgedAt       DateTime?
+
+  conversation MessageConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([createdAt])
+  @@map("direct_messages")
+  @@schema("core")
+}

@@ -8,6 +8,7 @@ import {
   renderAnnouncementMarkdown,
 } from "@/src/modules/communication/announcements/lib/announcement-markdown";
 import {
+  announcementDeleteRefusal,
   type AudienceKind,
   dueAutoReminder,
   hasAcknowledged,
@@ -418,6 +419,72 @@ export async function archiveAnnouncement(actor: Actor, announcementId: string):
       description: "Announcement archived",
     });
     return { ok: true as const, data: undefined };
+  });
+}
+
+/**
+ * Delete permanently. Versions, recipients, acknowledgements, attachments
+ * and reminders go with it (ON DELETE CASCADE); the bell notifications that
+ * pointed at it are removed too, so nobody is left with a dead link. A
+ * metadata-only audit event (title, status, counts; never the body) records
+ * what was deleted, by whom and when.
+ */
+export async function deleteAnnouncement(
+  actor: Actor,
+  input: { announcementId: string; canPublish: boolean; confirmTitle: string },
+): Promise<ServiceResult<{ title: string; wasPublished: boolean; recipients: number; acknowledgements: number }>> {
+  return prisma.$transaction(async (tx) => {
+    const announcement = await tx.announcement.findFirst({
+      where: { id: input.announcementId, organizationId: actor.organizationId },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        publishedVersion: true,
+        _count: { select: { recipients: true, acknowledgements: true } },
+      },
+    });
+    if (!announcement) return { ok: false as const, error: "Announcement not found." };
+    const wasPublished = announcement.publishedVersion != null;
+    const refusal = announcementDeleteRefusal({
+      wasPublished,
+      canPublish: input.canPublish,
+      title: announcement.title,
+      confirmTitle: input.confirmTitle,
+    });
+    if (refusal) return { ok: false as const, error: refusal };
+
+    const notifications = await tx.notification.deleteMany({
+      where: { relatedType: ANNOUNCEMENT_ENTITY, relatedId: announcement.id },
+    });
+    await tx.announcement.delete({ where: { id: announcement.id } });
+    await recordAuditEvent(tx, {
+      ...actor.audit,
+      userId: actor.userId,
+      organizationId: actor.organizationId,
+      moduleKey: ANNOUNCEMENT_MODULE_KEY,
+      action: "DELETE",
+      entityType: ANNOUNCEMENT_ENTITY,
+      entityId: announcement.id,
+      description: `Announcement deleted permanently: ${announcement.title}`,
+      oldValues: {
+        title: announcement.title,
+        status: announcement.status,
+        publishedVersion: announcement.publishedVersion,
+        recipients: announcement._count.recipients,
+        acknowledgements: announcement._count.acknowledgements,
+        notificationsRemoved: notifications.count,
+      },
+    });
+    return {
+      ok: true as const,
+      data: {
+        title: announcement.title,
+        wasPublished,
+        recipients: announcement._count.recipients,
+        acknowledgements: announcement._count.acknowledgements,
+      },
+    };
   });
 }
 

@@ -177,7 +177,11 @@ export const ModelName = {
   UserNotificationPreference: 'UserNotificationPreference',
   HelpDeskTicket: 'HelpDeskTicket',
   HelpDeskMessage: 'HelpDeskMessage',
-  HelpDeskTicketRead: 'HelpDeskTicketRead'
+  HelpDeskTicketRead: 'HelpDeskTicketRead',
+  MessageConversation: 'MessageConversation',
+  MessageConversationKey: 'MessageConversationKey',
+  MessageParticipant: 'MessageParticipant',
+  DirectMessage: 'DirectMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2912,6 +2916,61 @@ export const HelpDeskTicketReadScalarFieldEnum = {
 } as const
 
 export type HelpDeskTicketReadScalarFieldEnum = (typeof HelpDeskTicketReadScalarFieldEnum)[keyof typeof HelpDeskTicketReadScalarFieldEnum]
+
+
+export const MessageConversationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  directKey: 'directKey',
+  titleCiphertext: 'titleCiphertext',
+  createdByUserId: 'createdByUserId',
+  lastMessageAt: 'lastMessageAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MessageConversationScalarFieldEnum = (typeof MessageConversationScalarFieldEnum)[keyof typeof MessageConversationScalarFieldEnum]
+
+
+export const MessageConversationKeyScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  keyVersion: 'keyVersion',
+  masterKeyId: 'masterKeyId',
+  wrappedKey: 'wrappedKey',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageConversationKeyScalarFieldEnum = (typeof MessageConversationKeyScalarFieldEnum)[keyof typeof MessageConversationKeyScalarFieldEnum]
+
+
+export const MessageParticipantScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  userId: 'userId',
+  joinedAt: 'joinedAt',
+  leftAt: 'leftAt',
+  lastReadAt: 'lastReadAt',
+  mutedAt: 'mutedAt',
+  addedByUserId: 'addedByUserId'
+} as const
+
+export type MessageParticipantScalarFieldEnum = (typeof MessageParticipantScalarFieldEnum)[keyof typeof MessageParticipantScalarFieldEnum]
+
+
+export const DirectMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  senderUserId: 'senderUserId',
+  kind: 'kind',
+  bodyCiphertext: 'bodyCiphertext',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt',
+  purgedAt: 'purgedAt'
+} as const
+
+export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
 
 
 export const SortOrder = {

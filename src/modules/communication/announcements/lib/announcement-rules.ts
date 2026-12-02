@@ -173,3 +173,27 @@ export function csvCell(value: string | number | null | undefined): string {
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
+
+/**
+ * Deleting an announcement (owner decision 2 Dec 2026: mistakes, typos or
+ * "don't announce this any more"). Never-published drafts and scheduled ones
+ * delete freely for anyone who can manage announcements. Once something has
+ * been published (including archived), deleting removes it and its
+ * acknowledgements for everyone, so it needs the publish permission and the
+ * exact title typed as confirmation.
+ */
+export function announcementDeleteRefusal(input: {
+  wasPublished: boolean;
+  canPublish: boolean;
+  title: string;
+  confirmTitle: string;
+}): string | null {
+  if (!input.wasPublished) return null;
+  if (!input.canPublish) {
+    return "Only someone who can publish announcements can delete one that was already published.";
+  }
+  if (input.confirmTitle.trim() !== input.title.trim()) {
+    return "Type the announcement title exactly to confirm deleting it.";
+  }
+  return null;
+}
