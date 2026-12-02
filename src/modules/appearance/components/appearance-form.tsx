@@ -84,7 +84,9 @@ export function AppearanceForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="space-y-6">
+    // The theme picker always shows the organisation colour, even though
+    // Settings itself wears the Assets & Settings area colour.
+    <form action={formAction} className="space-y-6" data-area="none">
       <section
         aria-labelledby="org-theme-heading"
         className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-card"

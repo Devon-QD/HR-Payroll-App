@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import type { AppArea } from "@/src/lib/theme/area-colours";
 
 import "./record.css";
 
@@ -14,12 +15,18 @@ export function RecordShell({
   band,
   rail,
   hasPhoto = false,
+  area,
   children,
   className,
 }: {
   band: ReactNode;
   rail?: ReactNode;
   hasPhoto?: boolean;
+  /**
+   * Area colour for this record when it differs from the route's area
+   * (e.g. a Board member's record is Payroll, though it lives under People).
+   */
+  area?: AppArea;
   children: ReactNode;
   className?: string;
 }) {
@@ -27,6 +34,7 @@ export function RecordShell({
     <div
       className={cn("nx-record", className)}
       data-slot="record-shell"
+      data-area={area}
       data-has-photo={hasPhoto ? "true" : "false"}
       data-has-rail={rail ? "true" : "false"}
     >

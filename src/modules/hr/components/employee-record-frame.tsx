@@ -243,7 +243,13 @@ export function EmployeeRecordFrame({
   );
 
   return (
-    <RecordShell band={band} rail={showRail ? rail : undefined} hasPhoto>
+    <RecordShell
+      band={band}
+      rail={showRail ? rail : undefined}
+      hasPhoto
+      // Board members are payroll-only: their record wears the Payroll colour.
+      area={isBoard ? "payroll" : undefined}
+    >
       {children}
     </RecordShell>
   );

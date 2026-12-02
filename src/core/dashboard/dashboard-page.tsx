@@ -216,7 +216,7 @@ export async function DashboardPage() {
   ].filter((action) => action !== null);
 
   return (
-    <PageShell size="lg">
+    <PageShell size="lg" template="dashboard">
       <header
         data-slot="page-header"
         className={cn("nx-page-band flex flex-col gap-4", UI_MOTION.pageEnter)}
@@ -301,7 +301,7 @@ export async function DashboardPage() {
         <section
           aria-label="Key numbers"
           className={cn(
-            "grid grid-cols-2 gap-3 sm:gap-4",
+            "nx-dashboard-tiles grid grid-cols-2 gap-3 sm:gap-4",
             tiles.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3",
           )}
         >
@@ -319,7 +319,7 @@ export async function DashboardPage() {
         </section>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+      <div className="nx-dashboard-grid grid gap-4 lg:grid-cols-3 lg:gap-5">
         <section
           aria-labelledby="dashboard-org"
           className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6 lg:col-span-2"
@@ -335,7 +335,7 @@ export async function DashboardPage() {
           />
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:gap-5">
+        <aside className="nx-dashboard-aside flex min-w-0 flex-col gap-4 lg:gap-5">
           <AnnouncementsDashboardPanel />
           <ContactHelpCard />
           <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">

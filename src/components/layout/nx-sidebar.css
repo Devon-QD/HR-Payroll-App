@@ -190,3 +190,16 @@
 [data-collapsible="icon"] .nx-sidebar-foot {
   border-top-color: transparent;
 }
+
+/*
+ * Area colours (round 5): each item in an area carries a hint of its colour
+ * on the icon; the active pill uses the area accent (the item's [data-area]
+ * remaps --primary). The rest of the sidebar keeps the organisation theme.
+ */
+html[data-area-colours="on"]
+  .nx-sidebar
+  [data-area]
+  [data-slot="sidebar-menu-button"]:not([data-active="true"])
+  svg {
+  color: color-mix(in srgb, var(--area-accent) 72%, var(--sidebar-foreground));
+}

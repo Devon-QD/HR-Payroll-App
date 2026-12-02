@@ -8,6 +8,7 @@ import {
   filterNavigationForCapabilities,
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
+import { resolvePageArea } from "@/src/config/page-accents";
 import {
   appConfig,
   buildDescription,
@@ -167,7 +168,10 @@ export function AppSidebar() {
                     const Icon = item.icon;
 
                     return (
-                      <SidebarMenuItem key={item.href}>
+                      <SidebarMenuItem
+                        key={item.href}
+                        data-area={resolvePageArea(item.href) ?? undefined}
+                      >
                         <SidebarMenuButton
                           render={<Link href={item.href} />}
                           isActive={isActive}

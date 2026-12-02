@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { OrgBranding } from "@/src/components/layout/org-branding";
 import { appConfig } from "@/src/config/app.config";
 import { AppProviders } from "@/src/core/providers/app-providers";
+import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
 
@@ -66,9 +67,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const [{ user, capabilities, chrome }, orgTheme] = await Promise.all([
+  const [{ user, capabilities, chrome }, orgTheme, areaColours] = await Promise.all([
     getSessionContext(),
     getOrgTheme(),
+    getAreaColours(),
   ]);
 
   // Light only. The organisation palette is rendered on the server as
@@ -77,6 +79,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme={orgTheme.palette}
+      data-area-colours={areaColours.enabled ? "on" : "off"}
       className={cn(
         inter.variable,
         manrope.variable,
@@ -86,7 +89,7 @@ export default async function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <OrgBranding theme={orgTheme} />
+        <OrgBranding theme={orgTheme} areaColours={areaColours} />
         <AppProviders
           user={user}
           chrome={chrome}
