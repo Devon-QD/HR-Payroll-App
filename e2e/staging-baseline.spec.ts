@@ -42,9 +42,15 @@ for (const [label, viewport, scheme] of RUNS) {
     }
     // One employee record (record band, tabs, detail cards).
     await page.goto("/people", { waitUntil: "networkidle" });
-    await page.locator('a[href^="/people/employees/"]').filter({ visible: true }).first().click();
-    await page.waitForURL(/\/people\/employees\/[^/]+/);
+    // A real record, not the "New person" link.
+    await page
+      .locator('table a[href^="/people/employees/"]:not([href$="/new"])')
+      .filter({ visible: true })
+      .first()
+      .click();
+    await page.waitForURL(/\/people\/employees\/(?!new)[^/]+/);
     await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600); // let the page transition finish
     await page.screenshot({ path: `${DIR}/${label}-employee-record.png`, fullPage: true });
     await context.close();
   });
