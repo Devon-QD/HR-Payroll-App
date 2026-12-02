@@ -25,7 +25,10 @@ import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usa
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
-import { LeaveBalanceCard } from "@/src/modules/hr/components/leave-balance-card";
+import {
+  LeaveBalanceCard,
+  LeaveBalanceMeters,
+} from "@/src/modules/hr/components/leave-balance-card";
 import { formatDisplayDate } from "@/src/lib/format";
 
 export const metadata: Metadata = {
@@ -225,7 +228,7 @@ export default async function MyLeavePage({
         {displayBalances.length === 0 ? (
           <HubEmptyState message="No leave balances on your current employment contract yet." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <LeaveBalanceMeters>
             {displayBalances.map((balance) => {
               const vacation = isVacationLeave(balance);
               const sick = isSickLeave(balance);
@@ -340,7 +343,7 @@ export default async function MyLeavePage({
                 />
               );
             })}
-          </div>
+          </LeaveBalanceMeters>
         )}
       </section>
 
