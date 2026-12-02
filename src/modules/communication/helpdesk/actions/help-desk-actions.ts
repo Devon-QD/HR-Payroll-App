@@ -62,11 +62,9 @@ async function deskActor(): Promise<{ ok: true; actor: DeskActor } | { ok: false
   };
 }
 
-function revalidateTicket(id?: string) {
-  revalidatePath("/help");
-  revalidatePath("/desk");
+function revalidateTicket(_id?: string) {
+  revalidatePath("/messages", "layout");
   revalidatePath("/inbox");
-  if (id) revalidatePath(`/help/${id}`);
 }
 
 export async function createHelpRequest(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
@@ -87,7 +85,7 @@ export async function createHelpRequest(_prev: DeskFormState, formData: FormData
   return { status: "success", message: `Sent. Your reference is ${result.data.number}.`, id: result.data.id };
 }
 
-/** Requester reply (from /help/[id]). */
+/** Requester reply (Messages → the request). */
 export async function replyAsRequester(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
   const auth = await deskActor();
   if (!auth.ok) return { status: "error", message: auth.message };
@@ -98,7 +96,7 @@ export async function replyAsRequester(_prev: DeskFormState, formData: FormData)
   return { status: "success", message: "Reply sent.", id };
 }
 
-/** Desk reply or internal note (from /desk). */
+/** Desk reply or internal note (Messages → the request). */
 export async function replyAsDesk(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
   const auth = await deskActor();
   if (!auth.ok) return { status: "error", message: auth.message };
@@ -182,7 +180,7 @@ export async function deleteHelpRequest(_prev: DeskFormState, formData: FormData
   // From the ticket page (which no longer exists): go back to My requests on
   // the server; a client-side redirect would never run, because the page
   // re-renders as "not found" and unmounts the button first.
-  if (text(formData, "returnTo") === "/help") redirect(`/help?deleted=${encodeURIComponent(result.data.number)}`);
+  if (text(formData, "returnTo") === "/messages") redirect(`/messages?deleted=${encodeURIComponent(result.data.number)}`);
   return { status: "success", message: `Request ${result.data.number} deleted.`, id };
 }
 
@@ -269,7 +267,7 @@ export async function saveHelpDeskSettings(_prev: DeskFormState, formData: FormD
       newValues: value,
     });
   });
-  revalidatePath("/desk/settings");
-  revalidatePath("/desk");
+  revalidatePath("/settings/help-desk");
+  revalidatePath("/messages", "layout");
   return { status: "success", message: "Help desk settings saved. New targets apply to new requests." };
 }

@@ -28,7 +28,7 @@ export async function ContactHelpCard() {
           <LifeBuoy className="size-4 text-primary" aria-hidden />
           Need help?
         </h2>
-        <Link href="/help" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/messages?filter=mine" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
           My requests{open > 0 ? ` · ${open} open` : ""} →
         </Link>
       </div>
@@ -37,7 +37,7 @@ export async function ContactHelpCard() {
         {LINKS.map(({ desk, label, icon: Icon }) => (
           <Link
             key={desk}
-            href={`/help/new?desk=${desk}`}
+            href={`/messages/r/new?desk=${desk}`}
             className="flex flex-col items-center gap-1 rounded-lg border border-border px-2 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
           >
             <Icon className="size-4 text-primary" aria-hidden />

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PageShell } from "@/src/components/layout/page-shell";
-import { MessagesClient } from "@/src/modules/communication/messages/components/messages-client";
+import { DirectConversationPane } from "@/src/modules/communication/messages/components/messages-client";
 import {
   getConversation,
   getMessagingViewer,
-  listConversations,
 } from "@/src/modules/communication/messages/services/messages-service";
 
 export const metadata: Metadata = {
@@ -26,11 +24,5 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   if (!viewer) notFound();
   const conversation = await getConversation(viewer, id);
   if (!conversation) notFound();
-  const conversations = await listConversations(viewer);
-
-  return (
-    <PageShell size="xl" className="gap-0">
-      <MessagesClient initialConversations={conversations} initialConversation={conversation} />
-    </PageShell>
-  );
+  return <DirectConversationPane initialConversation={conversation} />;
 }

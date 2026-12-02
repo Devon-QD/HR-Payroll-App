@@ -8,6 +8,7 @@ import {
   countUnreadMessages,
   getMessagingViewer,
 } from "@/src/modules/communication/messages/services/messages-service";
+import { combinedMessagesCount } from "@/src/modules/communication/unified/lib/unified-rules";
 import {
   countsForHandler,
   countsForRequester,
@@ -43,7 +44,7 @@ export async function getNavCounts(): Promise<NavCounts | null> {
   if (!user?.isActive) return null;
   const isBoard = user.employee?.workforceCategory === "BOARD";
 
-  const [inbox, messages, helpRequests, helpDesk, announcements] = await Promise.all([
+  const [inbox, direct, helpRequests, helpDesk, announcements] = await Promise.all([
     safe(async () => (await getInbox()).counts.unread),
     safe(async () => {
       const viewer = await getMessagingViewer();
@@ -81,5 +82,8 @@ export async function getNavCounts(): Promise<NavCounts | null> {
     }),
   ]);
 
+  // Messages is one item for direct messages and help requests: one count
+  // (helpRequests / helpDesk stay in the payload as its breakdown).
+  const messages = combinedMessagesCount({ direct, myRequests: helpRequests, deskQueue: helpDesk });
   return { ...EMPTY_NAV_COUNTS, inbox, messages, helpRequests, helpDesk, announcements };
 }

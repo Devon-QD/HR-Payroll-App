@@ -2,9 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
   ClipboardList,
-  Headset,
   Inbox,
-  LifeBuoy,
   LayoutDashboard,
   Megaphone,
   MessageSquare,
@@ -104,13 +102,15 @@ export const navigationConfig: NavSection[] = [
         badge: "inbox",
       },
       {
+        // Direct messages and help requests (and, for desk staff, the desk
+        // queue) in one place. Hidden when the person has neither (Board).
         title: "Messages",
         href: "/messages",
         icon: MessageSquare,
         module: "core",
-        anyOf: ["messages.use"],
         badge: "messages",
         feature: "messages",
+        hideForBoard: true,
       },
       {
         title: "Announcements",
@@ -118,14 +118,6 @@ export const navigationConfig: NavSection[] = [
         icon: Megaphone,
         module: "core",
         badge: "announcements",
-      },
-      {
-        title: "Help & requests",
-        href: "/help",
-        icon: LifeBuoy,
-        module: "core",
-        badge: "helpRequests",
-        hideForBoard: true,
       },
       {
         title: "My Profile",
@@ -189,15 +181,6 @@ export const navigationConfig: NavSection[] = [
     label: "Organisation",
     showLabel: true,
     items: [
-      {
-        title: "Help desk",
-        href: "/desk",
-        icon: Headset,
-        module: "core",
-        badge: "helpDesk",
-        anyOf: ["desk.hr.handle", "desk.accounts.handle", "desk.assets.handle", "desk.confidential"],
-        hideForBoard: true,
-      },
       {
         title: "Settings",
         href: "/settings",

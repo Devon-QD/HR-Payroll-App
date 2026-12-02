@@ -1,5 +1,7 @@
 # Phase F step 4 — Help desk (HR, Accounts, Assets)
 
+> **Round 5 (Dec 2026):** Help & requests and the Help desk now live in **Messages**, one list with direct messages. Old `/help` and `/desk` links redirect. For where each feature moved, see [unified/README.md](unified/README.md).
+
 Branch `claude/phase-f-help-desk-c68eff`, cut from the v0.11.0 deployment commit, with `release/v0.11.0` merged in (tip `0a3e753`: HTTPS v0.11.1, Basic information rows, host-guard build limits), then `release/v0.12.0` (tip `6885fc0`) for the v0.12.2 delete / withdraw work. Scope from IMPLEMENTATION-ROADMAP Phase F order 5 (Q13) and the approved mock-up (screen 10 *Service desk ticket, split view*). **Not released**; target v0.12.0 after staging verification and owner approval.
 
 Staff message HR, Accounts and Assets through **tracked tickets**: confidential to their participants, with response-time targets, in the unified inbox.

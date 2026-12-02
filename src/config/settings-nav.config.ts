@@ -10,6 +10,7 @@ import {
   FileText,
   Gift,
   Hash,
+  Headset,
   HeartPulse,
   ImageIcon,
   KeyRound,
@@ -317,6 +318,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/administration/messages",
         icon: LockKeyhole,
         anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Help desk",
+        description:
+          "Response-time targets per category, when resolved requests close, and the confidential handlers.",
+        href: "/settings/help-desk",
+        icon: Headset,
+        anyOf: ["desk.settings"],
       },
     ],
   },

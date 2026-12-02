@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck, CheckCircle2, Lock, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +25,14 @@ import {
 } from "@/src/modules/communication/helpdesk/actions/help-desk-actions";
 import { PRIORITIES, PRIORITY_LABEL, type TicketPriority } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
+import { composerKeyAction } from "@/src/modules/communication/messages/lib/message-rules";
+
+/** Enter sends, Shift+Enter adds a line (as in direct messages). */
+function enterSends(e: KeyboardEvent<HTMLTextAreaElement>) {
+  if (composerKeyAction({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing }) !== "send") return;
+  e.preventDefault();
+  if (e.currentTarget.value.trim()) e.currentTarget.form?.requestSubmit();
+}
 
 const idle: DeskFormState = { status: "idle", message: "" };
 
@@ -117,7 +125,7 @@ export function DeskComposer({
               mode === "reply" ? "bg-tint text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Reply
+            Reply to {requesterFirstName}
           </button>
           <button
             type="button"
@@ -148,6 +156,8 @@ export function DeskComposer({
         maxLength={5000}
         placeholder={note ? "Add an internal note…" : `Reply to ${requesterFirstName}…`}
         className="bg-card"
+        onKeyDown={enterSends}
+        data-testid="desk-composer-body"
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         {note ? (
@@ -238,7 +248,18 @@ export function DeskTicketControls({
   );
 }
 
-export function ResolveTicketButton({ ticketId, requesterFirstName, autoCloseDays }: { ticketId: string; requesterFirstName: string; autoCloseDays: number }) {
+export function ResolveTicketButton({
+  ticketId,
+  requesterFirstName,
+  autoCloseDays,
+  compact = false,
+}: {
+  ticketId: string;
+  requesterFirstName: string;
+  autoCloseDays: number;
+  /** Header button (Messages) rather than full width. */
+  compact?: boolean;
+}) {
   const [state, action, pending] = useActionState(resolveHelpRequest, idle);
   const confirm = useConfirmSubmit();
   useResult(state);
@@ -252,9 +273,16 @@ export function ResolveTicketButton({ ticketId, requesterFirstName, autoCloseDay
       })}
     >
       <input type="hidden" name="ticketId" value={ticketId} />
-      <Button type="submit" variant="outline" className="w-full" disabled={pending}>
+      <Button
+        type="submit"
+        variant={compact ? "default" : "outline"}
+        size={compact ? "sm" : "default"}
+        className={compact ? undefined : "w-full"}
+        disabled={pending}
+        data-testid={compact ? "resolve-request-header" : "resolve-request"}
+      >
         <CheckCheck />
-        {pending ? "Saving…" : "Mark resolved"}
+        {pending ? "Saving…" : compact ? "Resolve" : "Mark resolved"}
       </Button>
       {confirm.dialog}
     </form>
@@ -270,6 +298,7 @@ export function RequesterActions({
   canDelete,
   canWithdraw,
   withdrawn,
+  showRemoval = true,
 }: {
   ticketId: string;
   number: string;
@@ -278,6 +307,8 @@ export function RequesterActions({
   canDelete: boolean;
   canWithdraw: boolean;
   withdrawn: boolean;
+  /** False when Delete / Withdraw sit in the header instead (Messages). */
+  showRemoval?: boolean;
 }) {
   const [replyState, replyAction, replyPending] = useActionState(replyAsRequester, idle);
   const [confirmState, confirmAction, confirmPending] = useActionState(confirmHelpRequest, idle);
@@ -359,6 +390,8 @@ export function RequesterActions({
         maxLength={5000}
         placeholder={status === "WAITING_ON_STAFF" ? "Answer the desk…" : "Add more information…"}
         className="bg-card"
+        onKeyDown={enterSends}
+        data-testid="requester-composer-body"
       />
       <div className="mt-2 flex justify-end">
         <Button type="submit" disabled={replyPending}>
@@ -367,9 +400,9 @@ export function RequesterActions({
         </Button>
       </div>
     </form>
-    {canDelete || canWithdraw ? (
+    {showRemoval && (canDelete || canWithdraw) ? (
       <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="requester-removal">
-        {canDelete ? <DeleteRequestButton ticketId={ticketId} number={number} redirectTo="/help" /> : null}
+        {canDelete ? <DeleteRequestButton ticketId={ticketId} number={number} redirectTo="/messages" /> : null}
         {canWithdraw ? <WithdrawRequestButton ticketId={ticketId} /> : null}
         <span className="text-xs text-muted-foreground">
           {canDelete ? "Nobody has replied yet, so you can delete it." : "No longer needed? Withdraw it; the desk is told."}
@@ -432,7 +465,7 @@ export function DeleteRequestButton({
 }
 
 /** Requester: withdraw a request the desk has already worked on. */
-export function WithdrawRequestButton({ ticketId }: { ticketId: string }) {
+export function WithdrawRequestButton({ ticketId, size = "default" }: { ticketId: string; size?: "default" | "sm" }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(withdrawHelpRequest, idle);
   useResult(state, () => setOpen(false));
@@ -441,7 +474,7 @@ export function WithdrawRequestButton({ ticketId }: { ticketId: string }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button type="button" variant="outline" data-testid="withdraw-request">
+        <Button type="button" variant="outline" size={size} data-testid="withdraw-request">
           <Undo2 />
           Withdraw request
         </Button>

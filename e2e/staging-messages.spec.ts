@@ -68,10 +68,12 @@ test("messages: off until an administrator switches it on (staging only)", async
   const admin = await signedIn(browser, ADMIN);
   const before = await admin.request.get("/api/messages/badge");
   if (before.status() === 404) {
-    // Off: the page is the not-found screen and the sidebar has no Messages.
+    // Off: Messages still holds help requests, but "Message a person" is not offered.
     await admin.goto("/messages");
-    await expect(admin.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
-    await expect(admin.locator('[data-slot="sidebar-content"] a[href="/messages"]')).toHaveCount(0);
+    await admin.getByTestId("messages-new").filter({ visible: true }).click();
+    await expect(admin.getByTestId("new-request-hr")).toBeVisible({ timeout: SETTLE_MS });
+    await expect(admin.getByTestId("new-message-person")).toHaveCount(0);
+    await admin.keyboard.press("Escape");
   }
   await admin.goto("/administration/messages");
   const form = admin.getByTestId("messages-settings-form").filter({ visible: true });
@@ -91,6 +93,7 @@ test("messages: A messages B", async ({ browser }) => {
   await page.goto("/messages");
   await expect(page.locator('[data-slot="sidebar-content"] a[href="/messages"]').filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("messages-new").filter({ visible: true }).click();
+  await page.getByTestId("new-message-person").click();
   const dialog = page.getByRole("dialog").filter({ visible: true });
   await dialog.getByTestId("new-conversation-search").fill(B_NAME.split(" ").at(-1)!);
   await dialog.getByRole("button", { name: new RegExp(`^${B_NAME.split(" ")[0]}`) }).first().click();
@@ -130,8 +133,15 @@ test("messages: B sees the unread badge, reads and replies", async ({ browser })
   const twoLines = bodies(page).filter({ hasText: REPLY_2 });
   await expect(twoLines).toBeVisible({ timeout: SETTLE_MS });
   expect(await twoLines.innerText()).toBe(`Two lines:\n${REPLY_2}`);
-  // Read: the badge clears.
-  await expect(page.getByTestId("messages-unread-badge").filter({ visible: true })).toHaveCount(0, { timeout: SETTLE_MS });
+  // Read: the conversation's count clears, and the sidebar's Messages count
+  // no longer includes it (what is left is help requests / desk work).
+  await expect(row.getByTestId("conversation-unread")).toHaveCount(0, { timeout: SETTLE_MS });
+  await expect
+    .poll(async () => {
+      const c = (await (await page.request.get("/api/nav-counts")).json()) as Record<string, number | null>;
+      return (c.messages ?? 0) - (c.helpRequests ?? 0) - (c.helpDesk ?? 0);
+    }, { timeout: SETTLE_MS })
+    .toBe(0);
   await shot(page, "messages-conversation-desktop");
   await page.context().close();
 });

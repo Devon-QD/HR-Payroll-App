@@ -4,6 +4,7 @@
  */
 export type NavCounts = {
   inbox: number | null;
+  /** Messages: unread direct messages + my requests with news + my desk-queue work. */
   messages: number | null;
   helpRequests: number | null;
   helpDesk: number | null;

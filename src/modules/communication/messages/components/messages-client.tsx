@@ -3,39 +3,32 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, BellOff, ChevronLeft, Lock, MessageSquare, MessageSquareX, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { Bell, BellOff, ChevronLeft, Lock, MessageSquareX, Search, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/src/components/app/states/states";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { notifyMessagesChanged } from "@/src/modules/communication/messages/hooks/use-messages-badge";
+import { useLiveItem, useMessagesLive } from "@/src/modules/communication/unified/components/live";
 import {
   composerKeyAction,
   daySeparatorLabel,
   groupByDay,
-  listTimeLabel,
   MAX_CONVERSATION_PARTICIPANTS,
   MESSAGE_MAX_LENGTH,
   timeLabel,
 } from "@/src/modules/communication/messages/lib/message-rules";
 import type {
   ConversationDetail,
-  ConversationSummary,
   MessagePerson,
   MessageView,
 } from "@/src/modules/communication/messages/lib/message-types";
 
-/** Live updates: check every 2.5 s while visible; 5 s after a quiet minute; nothing while hidden. */
-const LIVE_FAST_MS = 2_500;
-const LIVE_SLOW_MS = 5_000;
-const LIVE_QUIET_MS = 60_000;
-
-async function api<T>(url: string, init?: { method?: string; body?: unknown }): Promise<{ status: number; data: T | null; error: string | null }> {
+export async function api<T>(url: string, init?: { method?: string; body?: unknown }): Promise<{ status: number; data: T | null; error: string | null }> {
   const response = await fetch(url, {
     method: init?.method ?? "GET",
     cache: "no-store",
@@ -51,75 +44,7 @@ async function api<T>(url: string, init?: { method?: string; body?: unknown }): 
   };
 }
 
-/**
- * Live updates for the open Messages page. Polls the cheap version endpoint
- * (opaque hashes, no text) and calls `onChange` only when something changed:
- * every 2.5 s while the tab is visible, 5 s after a quiet minute, and not at
- * all while it is hidden (an immediate check when it becomes visible again).
- */
-function useLiveVersion(
-  conversationId: string | null,
-  onChange: (changed: { list: boolean; conversation: boolean; gone: boolean }) => void,
-) {
-  const callback = useRef(onChange);
-  useEffect(() => {
-    callback.current = onChange;
-  }, [onChange]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let timer: number | undefined;
-    let last: { list: string; conversation: string | null } | null = null;
-    let lastChangeAt = Date.now();
-    const url = conversationId
-      ? `/api/messages/version?conversation=${encodeURIComponent(conversationId)}`
-      : "/api/messages/version";
-
-    const schedule = () => {
-      window.clearTimeout(timer);
-      if (cancelled || document.visibilityState !== "visible") return;
-      timer = window.setTimeout(tick, Date.now() - lastChangeAt > LIVE_QUIET_MS ? LIVE_SLOW_MS : LIVE_FAST_MS);
-    };
-    const tick = async () => {
-      try {
-        const result = await api<{ list: string; conversation: string | null }>(url);
-        if (cancelled) return;
-        if (result.status === 404) {
-          callback.current({ list: true, conversation: false, gone: true });
-          return;
-        }
-        if (result.data) {
-          const next = result.data;
-          if (last && (next.list !== last.list || next.conversation !== last.conversation)) {
-            lastChangeAt = Date.now();
-            callback.current({ list: next.list !== last.list, conversation: next.conversation !== last.conversation, gone: false });
-          }
-          last = next;
-        }
-      } catch {
-        // Offline for a moment: try again on the next tick.
-      }
-      schedule();
-    };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        lastChangeAt = Date.now();
-        void tick();
-      } else {
-        window.clearTimeout(timer);
-      }
-    };
-    void tick();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [conversationId]);
-}
-
-function Initials({ text, className }: { text: string; className?: string }) {
+export function Initials({ text, className }: { text: string; className?: string }) {
   return (
     <span
       aria-hidden
@@ -133,207 +58,69 @@ function Initials({ text, className }: { text: string; className?: string }) {
   );
 }
 
-export function MessagesClient({
-  initialConversations,
-  initialConversation,
-}: {
-  initialConversations: ConversationSummary[];
-  initialConversation: ConversationDetail | null;
-}) {
+/**
+ * One direct conversation in the Messages pane. Live: the page's single
+ * poller (see unified/components/live.tsx) tells it when this conversation
+ * changed; it then re-fetches it through the participant-only API.
+ */
+export function DirectConversationPane({ initialConversation }: { initialConversation: ConversationDetail }) {
   const router = useRouter();
-  const [conversations, setConversations] = useState(initialConversations);
+  const { refreshList } = useMessagesLive();
   const [conversation, setConversation] = useState(initialConversation);
-  const [filter, setFilter] = useState("");
-  const [newOpen, setNewOpen] = useState(false);
-  const selectedId = initialConversation?.id ?? null;
+  const id = initialConversation.id;
 
   // New server data (navigation, router.refresh) replaces the polled copy.
-  const [source, setSource] = useState({ initialConversations, initialConversation });
-  if (source.initialConversations !== initialConversations || source.initialConversation !== initialConversation) {
-    setSource({ initialConversations, initialConversation });
-    setConversations(initialConversations);
+  const [source, setSource] = useState(initialConversation);
+  if (source !== initialConversation) {
+    setSource(initialConversation);
     setConversation(initialConversation);
   }
 
-  const refreshList = useCallback(async () => {
-    const result = await api<{ conversations: ConversationSummary[] }>("/api/messages/conversations").catch(() => null);
-    if (result?.data) setConversations(result.data.conversations);
-  }, []);
-
   const refreshConversation = useCallback(async () => {
-    if (!selectedId) return;
-    const result = await api<{ conversation: ConversationDetail }>(`/api/messages/conversations/${selectedId}`).catch(() => null);
+    const result = await api<{ conversation: ConversationDetail }>(`/api/messages/conversations/${id}`).catch(() => null);
     if (!result) return;
     if (result.status === 404) {
       router.replace("/messages");
       return;
     }
     if (result.data) setConversation(result.data.conversation);
-  }, [selectedId, router]);
+  }, [id, router]);
 
-  useLiveVersion(selectedId, (changed) => {
-    if (changed.gone) {
-      router.replace("/messages");
-      return;
-    }
-    if (changed.conversation) void refreshConversation();
-    if (changed.list) {
-      void refreshList();
-      notifyMessagesChanged();
-    }
-  });
+  useLiveItem(() => void refreshConversation());
 
   // Reading: mark read whenever the newest message changes while it is on screen.
-  const newestId = conversation?.messages.at(-1)?.id ?? null;
+  const newestId = conversation.messages.at(-1)?.id ?? null;
   useEffect(() => {
-    if (!selectedId || document.visibilityState !== "visible") return;
+    if (document.visibilityState !== "visible") return;
     let cancelled = false;
-    api(`/api/messages/conversations/${selectedId}/read`, { method: "POST", body: {} })
+    api(`/api/messages/conversations/${id}/read`, { method: "POST", body: {} })
       .then(() => {
         if (cancelled) return;
-        setConversations((list) => list.map((c) => (c.id === selectedId ? { ...c, unread: 0 } : c)));
+        void refreshList();
         notifyMessagesChanged();
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [selectedId, newestId]);
-
-  const visible = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    return q ? conversations.filter((c) => c.title.toLowerCase().includes(q)) : conversations;
-  }, [conversations, filter]);
+  }, [id, newestId, refreshList]);
 
   return (
-    <div
-      className="grid min-h-[32rem] overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:h-[calc(100dvh-9.5rem)] lg:grid-cols-[minmax(18rem,24rem)_1fr]"
-      data-testid="messages-split"
-    >
-      {/* List: always on desktop; on phones only when no conversation is open. */}
-      <section
-        aria-label="Conversations"
-        className={cn("flex min-h-0 min-w-0 flex-col border-border lg:border-r", selectedId && "hidden lg:flex")}
-      >
-        <div className="flex items-center justify-between gap-2 px-4 pt-4">
-          <h1 className="font-heading text-lg font-semibold">Messages</h1>
-          <Button size="sm" onClick={() => setNewOpen(true)} data-testid="messages-new">
-            <Plus />
-            New
-          </Button>
-        </div>
-        <div className="relative px-4 py-3">
-          <Search className="pointer-events-none absolute top-1/2 left-7 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Search conversations"
-            aria-label="Search conversations"
-            className="pl-9"
-          />
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
-          {visible.length === 0 ? (
-            <div className="p-4">
-              <EmptyState
-                icon={MessageSquare}
-                title={conversations.length === 0 ? "No conversations yet" : "No matches"}
-                description={conversations.length === 0 ? "Start one with New. Only the people you add can read it." : undefined}
-              />
-            </div>
-          ) : (
-            <ul className="divide-y divide-border" data-testid="messages-list">
-              {visible.map((c) => (
-                <ConversationRow key={c.id} conversation={c} selected={c.id === selectedId} />
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      {/* Conversation: on phones it replaces the list, with a way back. */}
-      <section aria-label="Conversation" className={cn("flex min-h-0 min-w-0 flex-col bg-background/40", !selectedId && "hidden lg:flex")}>
-        {conversation ? (
-          <ConversationPane
-            key={conversation.id}
-            conversation={conversation}
-            onChanged={async () => {
-              await Promise.all([refreshConversation(), refreshList()]);
-              notifyMessagesChanged();
-            }}
-            onLeft={() => {
-              notifyMessagesChanged();
-              router.replace("/messages");
-              router.refresh();
-            }}
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center p-6">
-            <EmptyState
-              variant="dashed"
-              icon={Lock}
-              title="Choose a conversation"
-              description="Conversations are private: only the people in them can read them."
-            />
-          </div>
-        )}
-      </section>
-
-      <NewConversationDialog
-        open={newOpen}
-        onOpenChange={setNewOpen}
-        onStarted={(id) => {
-          setNewOpen(false);
-          notifyMessagesChanged();
-          router.push(`/messages/${id}`);
-          router.refresh();
-        }}
-      />
-    </div>
-  );
-}
-
-function ConversationRow({ conversation: c, selected }: { conversation: ConversationSummary; selected: boolean }) {
-  const preview = c.preview == null ? "" : c.previewFromSelf ? `You: ${c.preview}` : c.previewSender ? `${c.previewSender}: ${c.preview}` : c.preview;
-  return (
-    <li>
-      <Link
-        href={`/messages/${c.id}`}
-        scroll={false}
-        data-conversation-id={c.id}
-        aria-current={selected ? "page" : undefined}
-        className={cn(
-          "flex items-start gap-3 border-l-[3px] border-transparent px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset",
-          selected && "border-l-primary bg-tint/70",
-        )}
-      >
-        <Initials text={c.initials} />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className={cn("truncate text-sm", c.unread > 0 ? "font-semibold" : "font-medium")}>
-              {c.title}
-              {c.kind === "GROUP" ? <span className="font-normal text-muted-foreground"> · {c.participantCount} people</span> : null}
-            </span>
-            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{listTimeLabel(new Date(c.lastMessageAt))}</span>
-          </span>
-          <span className="mt-0.5 flex items-center justify-between gap-2">
-            <span className={cn("truncate text-sm", c.unread > 0 ? "text-foreground" : "text-muted-foreground")}>{preview}</span>
-            <span className="flex shrink-0 items-center gap-1">
-              {c.muted ? <BellOff className="size-3.5 text-muted-foreground" aria-label="Muted" /> : null}
-              {c.unread > 0 ? (
-                <span
-                  className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-primary-foreground tabular-nums"
-                  aria-label={`${c.unread} unread`}
-                  data-testid="conversation-unread"
-                >
-                  {c.unread > 99 ? "99+" : c.unread}
-                </span>
-              ) : null}
-            </span>
-          </span>
-        </span>
-      </Link>
-    </li>
+    <ConversationPane
+      key={conversation.id}
+      conversation={conversation}
+      onChanged={async () => {
+        await Promise.all([refreshConversation(), refreshList()]);
+        notifyMessagesChanged();
+      }}
+      onLeft={() => {
+        notifyMessagesChanged();
+        void refreshList();
+        router.replace("/messages");
+        // Re-render the list from the server (the router's cached copy still has it).
+        router.refresh();
+      }}
+    />
   );
 }
 
@@ -609,13 +396,13 @@ function Composer({
       </form>
       <p className="mt-2 text-xs text-muted-foreground">
         Enter sends, Shift+Enter adds a line. Messages are encrypted and readable only by the people in this conversation:
-        no admin access, not shown in email previews or logs. For HR requests, use the Help desk so they&apos;re tracked.
+        no admin access, not shown in email previews or logs. For HR, Accounts or Assets, use New → Request help so it&apos;s tracked.
       </p>
     </div>
   );
 }
 
-function NewConversationDialog({
+export function NewConversationDialog({
   open,
   onOpenChange,
   onStarted,
