@@ -28,7 +28,8 @@
     "banking:backfill-accounts": "npx tsx scripts/backfill-employee-bank-accounts.ts",
     "banking:backfill-routing": "npx tsx --env-file=.env scripts/backfill-employee-bank-routing.ts",
     "banking:migrate-encrypt": "npx tsx scripts/migrate-encrypt-bank-accounts.ts",
-    "payroll:parallel": "npx tsx scripts/parallel-payroll-compare.ts"
+    "payroll:parallel": "npx tsx scripts/parallel-payroll-compare.ts",
+    "changelog": "tsx scripts/build-changelog.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

@@ -22,7 +22,8 @@
 1. **Prepare**
    - Version bump in `package.json` and the root of `package-lock.json`.
    - Write `release.json` at the repo root: `{"tag": "vX.Y.Z"}`. Portainer builds have no `.git`, so the app shows this tag as its build identifier.
-   - Release notes: what changed, migrations (must be additive), new environment variables, manual steps, rollback.
+   - Release notes: what changed, migrations (must be additive), new environment variables, manual steps, rollback. The **What's in it** section is what users see in Settings → What's new, so write it for them.
+   - Add the `vX.Y.Z (candidate)` row to the release log below, then `npm run changelog` (regenerates `src/modules/admin/data/changelog.generated.json`; `npm test` fails while it is stale).
 2. **Verify in code**
    - `npm test`, `npm run typecheck` and `npm run lint` pass.
    - The migration list is reviewed for anything other than `CREATE` / `ADD COLUMN … DEFAULT` / `INSERT … WHERE NOT EXISTS`.
@@ -40,7 +41,7 @@
 8. **Smoke test**
    - `/api/health` shows the new version and commit.
    - Sign in, open a pay run and the ACH preview, and check one payslip PDF.
-9. **Record.** Add an entry to the release log below.
+9. **Record.** Turn the candidate row in the release log below into the deployed entry, then `npm run changelog` again.
 
 ## Rollback
 

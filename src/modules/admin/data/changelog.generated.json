@@ -1,0 +1,1965 @@
+[
+  {
+    "version": "v0.21.1",
+    "title": "Pay run tabs keep the header",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay run tabs: only the body reloads"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On a pay run, switching between Overview, Paysheet, Payslips, Payments and ACH no longer replays the page entry animation.",
+                "children": []
+              },
+              {
+                "text": "The pay run header (period, status, tabs) stays on screen and only the section below changes.",
+                "children": []
+              },
+              {
+                "text": "The clicked tab shows a small loading bar.",
+                "children": []
+              },
+              {
+                "text": "Print views are unchanged.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.21.0",
+    "title": "Steady Payroll header, away cover for waiting approvals, fuller History",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll: the header stays put"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Moving between Readiness, Runs, Salaries, Board members and Gratuity keeps the Payroll header and buttons still. Only the body changes.",
+                "children": []
+              },
+              {
+                "text": "The clicked button shows a small loading dot.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave: waiting approvals move when the approver goes away later"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New background job `workflow-away-cover`. When a request is waiting with someone who has since gone on leave, it moves to their alternate, else to the next available person up the organisation chart. This is the same rule new requests already follow.",
+                "children": []
+              },
+              {
+                "text": "Only requests routed by the workflow engine are moved. Production switched to the engine on 2 Dec 2026.",
+                "children": []
+              },
+              {
+                "text": "Each move is recorded in the request's history and the audit trail, and the new approver is notified.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "History tab: more of the employee's story"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Training completed, qualifications, certificates and finished appraisals now show on the timeline.",
+                "children": []
+              },
+              {
+                "text": "HR sees them with people management access. Staff see their own, employee-visible items on My Profile.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Tools"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "`scripts/set-leave-routing-mode.ts` switches leave routing the same way the settings switch does. It does a dry run unless `--apply` is given, and refuses to switch to the engine unless the routing check finds 0 unexplained routes. It was used to switch production on 2 Dec 2026, with an audit entry.",
+                "children": []
+              },
+              {
+                "text": "`e2e/staging-payroll-trial.spec.ts` is an opt-in staging year-end trial.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.20.0",
+    "title": "Steady record tabs; delete requests from your side",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Record tabs: the header stays, only the body changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On an employee record and on My Profile, switching tabs no longer replays the whole page:",
+                "children": [
+                  {
+                    "text": "the header (photo, name, chips, tabs) stays on screen",
+                    "children": []
+                  },
+                  {
+                    "text": "only the section below it fades in",
+                    "children": []
+                  },
+                  {
+                    "text": "the clicked tab shows a small loading bar while its page loads",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The employee record's **Payroll** tab now opens inside the People record (`/people/employees/…/payroll`, same payroll page). It keeps the People header, breadcrumb and HR colour. Payroll → Employees still opens it in the Payroll area.",
+                "children": []
+              },
+              {
+                "text": "My Profile keeps the HR colour on every tab, including Payslips, Gratuity and Assets.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Messages: either side can delete a request (confidential included)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Deleting removes it from **your** side only. The other side keeps their copy, and anything new brings it back for you.",
+                "children": []
+              },
+              {
+                "text": "**Requester:**",
+                "children": [
+                  {
+                    "text": "before anyone on the desk has replied, the request is removed completely (as before)",
+                    "children": []
+                  },
+                  {
+                    "text": "if the desk has replied and it is still open, it is withdrawn too, so the desk is told it's no longer needed",
+                    "children": []
+                  },
+                  {
+                    "text": "if it is resolved or closed, it just leaves your list",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Handler:** it leaves your Messages list. While it is still open it stays in the **Desk queue**, so nothing is dropped.",
+                "children": []
+              },
+              {
+                "text": "A **Delete** button sits in the request header. Bulk delete in Messages follows the same rules.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.19.0",
+    "title": "Leave: deduction notice, away cover, routing check",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "HR signs off every leave request (already in place)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every leave type goes to the supervisor first. Then HR verifies it (anyone with leave management rights).",
+                "children": []
+              },
+              {
+                "text": "Sick leave is acknowledged rather than approved, but still goes to HR.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The employee is told what was deducted"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When HR completes the final step, the employee's notice says:",
+                "children": [
+                  {
+                    "text": "how many days were deducted",
+                    "children": []
+                  },
+                  {
+                    "text": "how many days are left",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "It goes to the bell and the To do list, and by email when SMTP is set up.",
+                "children": []
+              },
+              {
+                "text": "SMTP is not set up in production yet, so production sends no email.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Cover when an approver is away (takes effect once the engine decides routing)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If an approver is on leave and has an alternate, the request goes to the alternate.",
+                "children": []
+              },
+              {
+                "text": "If they have no alternate, it goes to the next available person above them on the org chart. Board members and vacant governance seats are skipped.",
+                "children": []
+              },
+              {
+                "text": "The request records who it was meant for and why it moved.",
+                "children": []
+              },
+              {
+                "text": "In production this starts only when leave routing is switched to the engine (see below). Until then, leave routes exactly as today.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave routing check before switching"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New command `npm run check:leave-routing` (read-only; prints employee numbers and codes only).",
+                "children": []
+              },
+              {
+                "text": "It compares today's leave routing with the engine's for every active staff member and leave type.",
+                "children": []
+              },
+              {
+                "text": "The engine may take over only when it shows **0 unexplained**.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.18.0",
+    "title": "A4 payslips, Asset Officer scope, navigation follows access",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslips on A4"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every payslip uses one layout:",
+                "children": [
+                  {
+                    "text": "My Profile, the HR record, payroll and pay runs, and Board members",
+                    "children": []
+                  },
+                  {
+                    "text": "single print and batch print",
+                    "children": []
+                  },
+                  {
+                    "text": "**Download PDF** and the pay-run **ZIP**",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The page is **A4 (210 × 297 mm) with 12 mm margins**.",
+                "children": []
+              },
+              {
+                "text": "The payslip sits in a 186 × 255 mm area, which fits both A4 and **US Letter** at 100%, with no clipping and no blank second page.",
+                "children": []
+              },
+              {
+                "text": "Print buttons now say **A4**.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Download PDF and ZIP work again"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Since the move to HTTPS, the server-made payslip PDF and the pay-run ZIP failed. The app tried to load the payslip through its public address, which it can't reach from inside its container.",
+                "children": []
+              },
+              {
+                "text": "It now loads it from its own internal address, using the same sign-in.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset Officer works in Assets only"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Asset Officer role no longer has the People directory, so they can't open People or anyone's personal record.",
+                "children": []
+              },
+              {
+                "text": "A new **Assets holder page** (`/assets/holders/…`) shows only what asset work needs: name, position, department, the assets held, assign from pool, return and history.",
+                "children": [
+                  {
+                    "text": "It works for staff and Board members.",
+                    "children": []
+                  },
+                  {
+                    "text": "HR and payroll users get an **Open record** link.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Holder links across Assets (register, asset detail, history, asset reports) open the holder page.",
+                "children": []
+              },
+              {
+                "text": "The employee and Board record pages send asset-only viewers to the holder page.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Navigation shows only what you can open"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employee record tabs follow each tab page's own access rule. For example, HR without payroll access no longer sees a Payroll tab.",
+                "children": []
+              },
+              {
+                "text": "In the sidebar:",
+                "children": [
+                  {
+                    "text": "**Contracts** also shows for HR managers, who could already open it.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Reports** shows for anyone allowed at least one report.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.17.0",
+    "title": "Get ready for 2027, Messages resilience, front-door logging",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Get ready for 2027 (Payroll → Readiness)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "From October to March, a checklist for the coming tax year shows what January's payroll needs, each item marked done or to do:",
+                "children": [
+                  {
+                    "text": "**PAYE rates.** Until a 2027 version is added, the 2026 allowance and bands carry forward. **Add 2027 rates** copies 2026 into a new version for you to edit, with the source (budget statement or BIR notice).",
+                    "children": []
+                  },
+                  {
+                    "text": "**Health Surcharge.** **Confirm 2027** copies the 2026 amounts, so the year is on record even if nothing changed.",
+                    "children": []
+                  },
+                  {
+                    "text": "**NIS schedule.** The 2027 schedule is already loaded.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Tax profiles and TD1s:** how many payees have a 2027 profile, and how many have a TD1 recorded.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Start profiles** creates a **draft** 2027 tax profile for every payee who doesn't have one (PAYE-liable staff and Board members):",
+                "children": [
+                  {
+                    "text": "The drafts start on exactly the settings PAYE already uses for someone with no profile, so **pay is unchanged** until HR records each TD1.",
+                    "children": []
+                  },
+                  {
+                    "text": "Existing profiles, for any year, are never changed.",
+                    "children": []
+                  },
+                  {
+                    "text": "Each new profile is audited.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A conversation this server can't decrypt (for example, after restoring a database onto a server with a different key) no longer breaks the whole Messages list. It shows \"Can't be opened on this server\" and everything else works.",
+                "children": []
+              },
+              {
+                "text": "Staging refreshes no longer copy production's direct messages: they're private, and staging couldn't read them anyway.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "HTTPS front door"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Connection problems are now logged with a timestamp: method, path (no query string) and error code only, never content.",
+                "children": []
+              },
+              {
+                "text": "This is to trace the rare \"too many retries\" page loads seen in testing. Background updates cut off when you change page are not logged.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.16.0",
+    "title": "Leave meters, Who's Out calendar, calmer toolbars",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "My leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Leave balances are now **one section of fill meters**, one row per leave type.",
+                "children": []
+              },
+              {
+                "text": "Each meter starts full at the year's allowance and **drains as days are taken**. Days booked but not yet taken are the lighter end of the fill.",
+                "children": []
+              },
+              {
+                "text": "The numbers stay beside it: days left out of the total, taken, booked and the yearly allowance.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Who's Out calendar"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Leave shows as bars across the days taken**, in the leave type's colour with the person's initials. Requests still awaiting approval are dashed.",
+                "children": []
+              },
+              {
+                "text": "**Today** is circled. **Out today** lists who's away, and busy days show \"N away\".",
+                "children": []
+              },
+              {
+                "text": "**Month and Week** views, and **Everyone · My department · My team** filters. The department picker applies as soon as you choose.",
+                "children": []
+              },
+              {
+                "text": "A legend shows the leave types on screen. Reasons and medical documents stay private.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Search bars and Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**List search bars** (People, Salaries, Assets, Audit trail, Reports):",
+                "children": [
+                  {
+                    "text": "There's no Search button: lists search as you type.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Clear** is greyed out until there's something to clear.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Filters** and **Saved views** move into a **⋯** menu, which shows how many filters are on. The filter panel has Apply and Close.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**People:** \"Back to live search\" is gone.",
+                "children": []
+              },
+              {
+                "text": "**Messages:**",
+                "children": [
+                  {
+                    "text": "All, Direct, My requests, Desk queue and Archived move behind a **⋯** beside the search box.",
+                    "children": []
+                  },
+                  {
+                    "text": "The view you pick shows as a chip, with × to go back to All.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Look and feel"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Cards float** on a soft shadow throughout the app, and so does the **nav panel**.",
+                "children": []
+              },
+              {
+                "text": "**The nav panel takes the area colour:** teal-blue on HR pages, emerald on Payroll & Finance, indigo-violet on Assets & Settings. With area colours off, it keeps the organisation theme.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The v0.15.0 release notes are included, so **What's new** shows the right notes.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.15.0",
+    "title": "Notifications and archive, area colours, Board assets",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Notifications and Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No pop-up for the chat you're reading:** a new message or desk reply for the open chat shows in the chat only. If the chat isn't open, you still get the pop-up and the bell count.",
+                "children": []
+              },
+              {
+                "text": "**Inbox is now part of Notifications:**",
+                "children": [
+                  {
+                    "text": "**To do** tab: everything the Inbox had, with the same details and actions.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Notifications** tab: everything else.",
+                    "children": []
+                  },
+                  {
+                    "text": "Inbox leaves the sidebar, and its count moves to the bell. Old Inbox links open the same item in the new place.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Messages opens your latest conversation** on a computer. Phones still show the list first.",
+                "children": []
+              },
+              {
+                "text": "**Archive and Delete** for conversations, your own requests and notifications:",
+                "children": [
+                  {
+                    "text": "Archive hides an item for you only, and you can unarchive it.",
+                    "children": []
+                  },
+                  {
+                    "text": "Select several items at once to archive, unarchive or delete them.",
+                    "children": []
+                  },
+                  {
+                    "text": "Delete asks you to confirm first.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Area colours and large screens"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Each area has its own colour**, applied automatically from the page you're on:",
+                "children": [
+                  {
+                    "text": "HR / People: teal-blue",
+                    "children": []
+                  },
+                  {
+                    "text": "Payroll & Finance: emerald",
+                    "children": []
+                  },
+                  {
+                    "text": "Assets & Settings: indigo-violet Page headers, tabs, links, buttons and the sidebar follow the area colour.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Settings → Appearance → Area colours** turns them on or off and changes each colour, with a live preview. Colours are adjusted automatically so white text stays readable.",
+                "children": []
+              },
+              {
+                "text": "**High-resolution screens:** text and spacing scale up smoothly from 1440 px to 4K. Lists use the full width, record pages show more columns, and the dashboard spreads out. Printing is unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Account menu"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The sidebar account card shows your photo, first name and role.",
+                "children": []
+              },
+              {
+                "text": "The menu has your **email at the top**, then:",
+                "children": [
+                  {
+                    "text": "My profile",
+                    "children": []
+                  },
+                  {
+                    "text": "Settings (**Ctrl+,**)",
+                    "children": []
+                  },
+                  {
+                    "text": "Security & two-step sign-in",
+                    "children": []
+                  },
+                  {
+                    "text": "Change password",
+                    "children": []
+                  },
+                  {
+                    "text": "Notifications",
+                    "children": []
+                  },
+                  {
+                    "text": "Help & requests",
+                    "children": []
+                  },
+                  {
+                    "text": "**What's new**",
+                    "children": []
+                  },
+                  {
+                    "text": "Privacy notice",
+                    "children": []
+                  },
+                  {
+                    "text": "Sign out other devices",
+                    "children": []
+                  },
+                  {
+                    "text": "Log out",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**What's new** shows these release notes for the running version.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Board members can hold company assets"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A Board record has an **Assets** tab: assign from the pool, record a return and see the history. \"Assets held\" is listed in its quick facts.",
+                "children": []
+              },
+              {
+                "text": "Board members appear in the asset assignee picker with a **Board** tag. The asset register, history and reports show them too, with a Staff / Board filter.",
+                "children": []
+              },
+              {
+                "text": "When a Board member's term ends or they leave, the Asset Officer is alerted about any assets still held.",
+                "children": []
+              },
+              {
+                "text": "Everything else about Board members stays payroll-only.",
+                "children": []
+              },
+              {
+                "text": "Asset tables on record pages scroll inside their card on wide screens instead of spilling past it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.14.0",
+    "title": "Unified Messages, Board members payroll-only, HTTPS connection fix",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Unified Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One sidebar item, **Messages**, for everything. **Help & requests** and **Help desk** are folded in, and their old links redirect.",
+                "children": []
+              },
+              {
+                "text": "**One list** of direct messages and help requests, with filters: All · Direct · My requests · **Desk queue**. The desk queue is for handlers, with the HR / Accounts / Assets switch.",
+                "children": []
+              },
+              {
+                "text": "**+ New** offers *Message a person* or *Request help from HR / Accounts / Assets*.",
+                "children": []
+              },
+              {
+                "text": "**Help requests update live**, as direct messages do: replies, notes and status changes appear within about 2 seconds.",
+                "children": []
+              },
+              {
+                "text": "**Every feature is kept:**",
+                "children": [
+                  {
+                    "text": "internal notes (handlers only)",
+                    "children": []
+                  },
+                  {
+                    "text": "assignment and priority",
+                    "children": []
+                  },
+                  {
+                    "text": "response-time targets",
+                    "children": []
+                  },
+                  {
+                    "text": "Generate letter",
+                    "children": []
+                  },
+                  {
+                    "text": "Resolve, then confirm or reopen",
+                    "children": []
+                  },
+                  {
+                    "text": "Withdraw, and Delete before the desk has replied",
+                    "children": []
+                  },
+                  {
+                    "text": "confidential routing",
+                    "children": []
+                  },
+                  {
+                    "text": "automatic closing",
+                    "children": []
+                  },
+                  {
+                    "text": "notifications and inbox items",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Direct messages stay encrypted and readable only by the people in them.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Board members are payroll-only payees"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Hidden** from:",
+                "children": [
+                  {
+                    "text": "People, by default (HR can tick **Include Board members**)",
+                    "children": []
+                  },
+                  {
+                    "text": "the org structure and search",
+                    "children": []
+                  },
+                  {
+                    "text": "dashboard figures and reminders",
+                    "children": []
+                  },
+                  {
+                    "text": "HR and asset reports",
+                    "children": []
+                  },
+                  {
+                    "text": "onboarding, appraisals, leave, announcements and messages",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Payroll → Board members** is their home: a payroll-only record with Payroll and Payslips tabs.",
+                "children": []
+              },
+              {
+                "text": "**Board members can't sign in.** Their existing accounts are deactivated as a separate, owner-approved step after deployment.",
+                "children": []
+              },
+              {
+                "text": "**Pay is unchanged:** a payslip replay gave identical results.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "HTTPS front door"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Fixes occasional \"too many retries\" page failures that came with live updates:",
+                "children": [
+                  {
+                    "text": "browser connections are kept for 65 s",
+                    "children": []
+                  },
+                  {
+                    "text": "connection headers from the app are no longer passed through",
+                    "children": []
+                  },
+                  {
+                    "text": "a page load is retried once if the app closed its connection at that moment",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The app keeps its default connection settings. A longer app-side timeout was tried and backed out, because it slowed responses.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.13.0",
+    "title": "Delete and withdraw, live chat, cleaner record pages",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Delete and withdraw"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Announcements:**",
+                "children": [
+                  {
+                    "text": "**Delete** a draft with a simple confirmation.",
+                    "children": []
+                  },
+                  {
+                    "text": "Deleting a **published** announcement needs the publish permission and the **title typed exactly**. It removes the announcement, its versions, acknowledgements, attachments, reminders and notifications for everyone.",
+                    "children": []
+                  },
+                  {
+                    "text": "The audit log keeps a metadata-only record: what, who and when, never the text.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Archive** remains for hide-but-keep.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Help & requests:**",
+                "children": [
+                  {
+                    "text": "**Delete** a request before anyone from the desk has replied: it's removed completely, along with its notifications.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Withdraw** it after the desk has engaged: it closes as \"Withdrawn\", the desk is told, and the thread is kept, read-only.",
+                    "children": []
+                  },
+                  {
+                    "text": "Confidential requests keep their routing and privacy.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Messages:**",
+                "children": [
+                  {
+                    "text": "Delete your **own** message at **any time**: everyone sees \"Message deleted\", and the encrypted text is erased.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Delete conversation** removes it from your list only. Other people keep theirs. When the last person deletes it, the conversation and its key are deleted entirely.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Live updates and counts"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An open conversation shows new messages, deletions and \"seen\" **without refreshing**. The conversation list and unread counts update live too.",
+                "children": []
+              },
+              {
+                "text": "**Each sidebar item shows its own count:**",
+                "children": [
+                  {
+                    "text": "**Messages:** unread messages",
+                    "children": []
+                  },
+                  {
+                    "text": "**Help & requests:** new desk replies",
+                    "children": []
+                  },
+                  {
+                    "text": "**Help desk:** the desk queue (confidential tickets only for confidential handlers)",
+                    "children": []
+                  },
+                  {
+                    "text": "**Announcements:** waiting for your acknowledgement",
+                    "children": []
+                  },
+                  {
+                    "text": "**Inbox**",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The **notification bell** is larger: it matches \"+ New\", and its count no longer clips.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Cleaner record pages: every fact appears once** (approved mock-up, round 4)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Pages covered:** My Profile, the HR employee record, contract, asset, pay run and leave request.",
+                "children": []
+              },
+              {
+                "text": "**Layout:**",
+                "children": [
+                  {
+                    "text": "**Band:** name, job · department and status. The photo is smaller, and the stray employee number is gone.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Quick facts column:** employee #, hire date and tenure, contact details, manager, and leave balances.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Main area:** details only.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Cleaner presentation:**",
+                "children": [
+                  {
+                    "text": "Plain label-and-value text instead of grey boxes.",
+                    "children": []
+                  },
+                  {
+                    "text": "One \"N details missing · Add\" line instead of rows of \"Not provided\".",
+                    "children": []
+                  },
+                  {
+                    "text": "Calm cards: thin border, no shadow, small icons.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Moved off the front page:** salary to the Pay / Payslips tabs, recent activity to History, \"Need help?\" to the dashboard and Help & requests.",
+                "children": []
+              },
+              {
+                "text": "**Tabs never wrap:** tabs that don't fit go into \"More\", and the current tab stays visible.",
+                "children": []
+              },
+              {
+                "text": "**Manager routing warning:** the internal leave-routing warning under Manager shows to HR only.",
+                "children": []
+              },
+              {
+                "text": "Print documents are unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**HTTPS front door (from v0.12.1):** the container now reports healthy. Its own check goes over HTTPS through the proxy to `/api/health`."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.12.0",
+    "title": "HTTPS, help desk and direct messages",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "HTTPS (from v0.11.1)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The app moves to **`https://10.1.1.40`**. Old `http://10.1.1.40:3002` bookmarks redirect automatically.",
+                "children": []
+              },
+              {
+                "text": "Sign-in cookies are secure-only, and only TLS 1.2 or newer is accepted.",
+                "children": []
+              },
+              {
+                "text": "See `docs/releases/v0.11.1.md` and `deploy/tls/README.md`.",
+                "children": []
+              },
+              {
+                "text": "**Layout fixes (also from v0.11.1):**",
+                "children": [
+                  {
+                    "text": "The version shows once in the sidebar.",
+                    "children": []
+                  },
+                  {
+                    "text": "The copyright line has proper spacing.",
+                    "children": []
+                  },
+                  {
+                    "text": "Basic information is laid out in logical rows.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Image builds are limited to 4 `next build` workers. Builds on this server go through the host guard (one at a time, with a memory check).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Help desk** (Phase F step 4)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Staff open requests to **HR, Accounts or Assets** from **Help & requests**, and follow their status and replies.",
+                "children": []
+              },
+              {
+                "text": "**The desk team works from one view:**",
+                "children": [
+                  {
+                    "text": "The conversation, with replies to the requester kept separate from **internal notes** that the requester never sees.",
+                    "children": []
+                  },
+                  {
+                    "text": "Assignee, priority, and response-time targets: first reply and resolution, in working days.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Generate letter** for letter requests.",
+                    "children": []
+                  },
+                  {
+                    "text": "Resolve: the requester confirms, or the request auto-closes after the number of days set in Settings.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Confidential categories** (grievances, health) go only to the confidential handler. They never appear in shared queues, counts, digests or reports.",
+                "children": []
+              },
+              {
+                "text": "**Who handles each desk:** HR Officer → HR desk (plus confidential); Payroll / Accounts Officer → Accounts desk; Asset Officer → Assets desk; Administrator → desk settings.",
+                "children": []
+              },
+              {
+                "text": "Board members can't open tickets.",
+                "children": []
+              },
+              {
+                "text": "Tickets appear in the Inbox.",
+                "children": []
+              },
+              {
+                "text": "**No file attachments yet.** They come once uploads are virus-scanned.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Direct messages** (Phase F step 7). **Ships switched off.**"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Conversations:** one-to-one and small groups, with unread counts and \"seen\". Enter sends, Shift+Enter adds a line, and you can delete your own message within 15 minutes.",
+                "children": []
+              },
+              {
+                "text": "**Readable only by the people in the conversation:**",
+                "children": [
+                  {
+                    "text": "There is **no admin read path**, for super administrators too.",
+                    "children": []
+                  },
+                  {
+                    "text": "Messages are **encrypted at rest** with `MESSAGES_ENCRYPTION_KEY`.",
+                    "children": []
+                  },
+                  {
+                    "text": "Message text is never put in logs, notifications, email previews or the audit trail. The audit trail records only who wrote, how many people are in the conversation, and when.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Board members are excluded.",
+                "children": []
+              },
+              {
+                "text": "Switch it on in **Settings → Notifications → Direct messages**, only after HTTPS is live.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-02",
+    "live": true
+  },
+  {
+    "version": "v0.11.0",
+    "title": "Leave workflow, inbox, announcements, new record pages",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**New record pages** (employee profile, My Profile, contract, asset, pay run)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A header band in the organisation's theme colour, with the name in large type, the job, status chips and actions.",
+                "children": []
+              },
+              {
+                "text": "**Profile photos:**",
+                "children": [
+                  {
+                    "text": "HR can upload, replace or remove a photo. People without one show their initials.",
+                    "children": []
+                  },
+                  {
+                    "text": "Employees can't upload their own unless an administrator turns that on.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "\"N of M · Previous / Next\" when you open a record from a list.",
+                "children": []
+              },
+              {
+                "text": "Tabs inside the band.",
+                "children": []
+              },
+              {
+                "text": "A summary column: contact details, job, hire date with length of service, manager, leave balance.",
+                "children": []
+              },
+              {
+                "text": "Section cards with icon headings. Hidden fields still need **Reveal**, and each reveal is still logged.",
+                "children": []
+              },
+              {
+                "text": "On phones: a compact header, sideways-scrolling tabs, and a folding summary.",
+                "children": []
+              },
+              {
+                "text": "Print documents are unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Leave and approvals workflow** (new engine)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Routing order: a named person, then the reporting line, then the department head, then HR.",
+                "children": []
+              },
+              {
+                "text": "Delegation between dates, and stand-in approvers.",
+                "children": []
+              },
+              {
+                "text": "**Return for correction:** the employee fixes the request and resubmits it.",
+                "children": []
+              },
+              {
+                "text": "A full route and history on each leave request, and an approvals queue.",
+                "children": []
+              },
+              {
+                "text": "Reminders, then escalation. **Off by default.**",
+                "children": []
+              },
+              {
+                "text": "Nobody can approve their own request. Board members are never routed.",
+                "children": []
+              },
+              {
+                "text": "**Starts in shadow mode:** today's leave rules still decide, and the engine runs alongside and records whether it agrees. Switch it on in Settings → Leave approval routing; this needs a two-step code.",
+                "children": []
+              },
+              {
+                "text": "The double-submit bug in the leave form is fixed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Inbox"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One place for leave approvals, probation reviews and payroll approvals, with To do / Waiting on others / Done tabs and an unread count in the sidebar.",
+                "children": []
+              },
+              {
+                "text": "Approve, reject or return directly from the inbox. Payroll approvals keep their two-person checks.",
+                "children": []
+              },
+              {
+                "text": "Notification preferences per person. A daily digest email is available, **off by default**.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Announcements"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An editor with rich text, PDF and image attachments, and audience by department, location or role. **Board members are always excluded.**",
+                "children": []
+              },
+              {
+                "text": "Publish now or schedule it, and pin announcements to the dashboard.",
+                "children": []
+              },
+              {
+                "text": "**\"Acknowledge by\"** dates with reminders, live progress, a list of who hasn't acknowledged yet, and CSV export.",
+                "children": []
+              },
+              {
+                "text": "Editing after publishing creates a new version. A *material* change asks everyone to acknowledge again.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Faster pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Next.js upgraded from 16.2.10 to 16.4.6. After approving or rejecting leave, the page now updates in under a second instead of about 20 seconds.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Small fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Retire button no longer refuses Leave Approver.",
+                "children": []
+              },
+              {
+                "text": "HR leave-forfeiture alerts now default to HR Officer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-01",
+    "live": true
+  },
+  {
+    "version": "v0.10.1",
+    "title": "Role clean-up support",
+    "sections": [
+      {
+        "heading": "What changed",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Supervisor replaces Leave Approver automatically**",
+                "children": [
+                  {
+                    "text": "Anyone with direct reports (or a position marked as approver) now gets **Supervisor / Team Lead**, which has exactly the same 4 permissions as Leave Approver.",
+                    "children": []
+                  },
+                  {
+                    "text": "The legacy Leave Approver grant stays only while that role is active. Once it's retired on the Role migration screen, the position sync stops granting it and ends those grants.",
+                    "children": []
+                  },
+                  {
+                    "text": "Nobody loses approval rights at any point: the screen refuses to retire Leave Approver while someone holds it without also holding Supervisor.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**\"System Administrator (custom)\" can be retired** from the Role migration screen. Nobody holds it.",
+                "children": [
+                  {
+                    "text": "Retiring marks a role inactive. It is never deleted, and history and audit stay intact.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-01",
+    "live": true
+  },
+  {
+    "version": "v0.10.0",
+    "title": "",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Everything in v0.9.0** (see `docs/releases/v0.9.0.md`):"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "UI foundations: organisation themes, shared dialogs, breadcrumbs.",
+                "children": []
+              },
+              {
+                "text": "Two-step verification.",
+                "children": []
+              },
+              {
+                "text": "No silent admin bypass.",
+                "children": []
+              },
+              {
+                "text": "Board members are payroll only (PAYE).",
+                "children": []
+              },
+              {
+                "text": "Backups to USB, staging, and the release process.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Modern look (visual refresh rounds 1 and 2)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Sidebar**",
+                "children": [
+                  {
+                    "text": "Tinted in the organisation's theme colour; the current page is a raised pill.",
+                    "children": []
+                  },
+                  {
+                    "text": "Grouped into People, Finance and Organisation.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Your account card sits at the bottom of the sidebar** (it moved from the top-right of the header).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Header**",
+                "children": [
+                  {
+                    "text": "Breadcrumbs on the left; the search box sizes itself to the space between, with even gaps.",
+                    "children": []
+                  },
+                  {
+                    "text": "On phones, search becomes an icon.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Pages**",
+                "children": [
+                  {
+                    "text": "Every page header is a soft tinted band with an icon and larger titles.",
+                    "children": []
+                  },
+                  {
+                    "text": "The dashboard has a greeting band, \"things that need you today\" and quick actions.",
+                    "children": []
+                  },
+                  {
+                    "text": "The employee profile has a large photo, status chips, and the department and start date shown at the top.",
+                    "children": []
+                  },
+                  {
+                    "text": "Metric cards have coloured icons and larger numbers.",
+                    "children": []
+                  },
+                  {
+                    "text": "Empty pages show an icon.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Throughout**",
+                "children": [
+                  {
+                    "text": "Soft rounded cards and controls.",
+                    "children": []
+                  },
+                  {
+                    "text": "Status chips carry a coloured dot.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Unchanged:** print documents (payslips, letters) are pixel-identical.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Shared list pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A single table design is used on 21 list screens.",
+                "children": []
+              },
+              {
+                "text": "Columns sort, and filters and paging are kept in the page address, so links and the back button work.",
+                "children": []
+              },
+              {
+                "text": "Phones get a card view.",
+                "children": []
+              },
+              {
+                "text": "Your scroll position is kept when you come back from a record.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Role catalogue (not applied until you approve it)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Adds the 5 new roles plus merged versions of the overlapping roles.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Users and roles → Role migration** proposes who moves to which role.",
+                "children": [
+                  {
+                    "text": "Nothing changes until an administrator approves, and approving needs a fresh two-step code.",
+                    "children": []
+                  },
+                  {
+                    "text": "Old roles are retired separately, only once nobody depends on them.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Shows a warning when one person could both prepare and approve payroll.",
+                "children": []
+              },
+              {
+                "text": "Under the new catalogue, **pay-run approval belongs to the Finance Manager role**. Until you approve the migration, everyone keeps their current access.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payroll settings instead of fixed values"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The NIS minimum-earnings threshold and the gratuity tax fallback now come from settings.",
+                "children": []
+              },
+              {
+                "text": "Warnings for employees missing a 2027 TD1, and when no 2027 PAYE configuration exists yet.",
+                "children": []
+              },
+              {
+                "text": "**Payroll → Settings → What-if**: preview draft PAYE, NIS or Health Surcharge settings against a pay period. Nothing is saved.",
+                "children": []
+              },
+              {
+                "text": "A replay of past periods with the restored backup gives results identical to the posted payslips.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-01",
+    "live": true
+  },
+  {
+    "version": "v0.9.0",
+    "title": "",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "UI foundations (Phase B L1–L3)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Themes and type**",
+                "children": [
+                  {
+                    "text": "Six organisation colour themes, chosen by an admin in Settings → Appearance. Trust Blue is the default for new organisations.",
+                    "children": []
+                  },
+                  {
+                    "text": "The existing brand colour is kept as the \"custom\" theme; nothing stored is overwritten.",
+                    "children": []
+                  },
+                  {
+                    "text": "Light mode only. Inter font with tabular figures. Shared motion timings; reduced motion is respected.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Shared components**",
+                "children": [
+                  {
+                    "text": "Shared Modal, Drawer, Popover and ConfirmDialog. The 12 browser `confirm()` pop-ups are replaced.",
+                    "children": []
+                  },
+                  {
+                    "text": "Shared loading, empty, error and not-found states, with error pages for each module.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Breadcrumbs**",
+                "children": [
+                  {
+                    "text": "Shown in the header only, with record names on every record page.",
+                    "children": []
+                  },
+                  {
+                    "text": "Parents you can't open show as plain text. The trail collapses on phones.",
+                    "children": []
+                  },
+                  {
+                    "text": "The old in-page breadcrumbs and back links are removed.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Unchanged:** print documents.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Access foundation (Phase C)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No silent admin bypass.** System administrators get their access through explicit permission grants (an insert-only migration). Overriding someone else's leave approval needs a written reason and is recorded in the audit log.",
+                "children": []
+              },
+              {
+                "text": "**Two-step verification:**",
+                "children": [
+                  {
+                    "text": "Authenticator app plus 10 single-use recovery codes.",
+                    "children": []
+                  },
+                  {
+                    "text": "Required for admin, HR, payroll, finance and audit roles, after a grace period (default 7 days).",
+                    "children": []
+                  },
+                  {
+                    "text": "Admins can reset another user's two-step setup; each reset is audited.",
+                    "children": []
+                  },
+                  {
+                    "text": "A fresh code (within the last 15 minutes) is needed before approving a pay run or ACH batch, changing bank details or roles, and downloading bank files.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Board = payroll only.** Board members are excluded from leave, leave balances, HR reminders and HR counts. New board payroll profiles start as **PAYE only**, and readiness warns about any mismatch. Existing rows are not changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Infrastructure (Phase A)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Backups copy to a USB drive (NAS optional), with admin alerts.",
+                "children": []
+              },
+              {
+                "text": "Isolated, anonymised staging.",
+                "children": []
+              },
+              {
+                "text": "Release runbook and staging browser tests.",
+                "children": []
+              },
+              {
+                "text": "The edge proxy ships in the image, ready for the HTTPS cut-over, which is a separate step.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-01",
+    "live": false
+  }
+]

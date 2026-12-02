@@ -32,6 +32,7 @@ describe("settings hub catalog", () => {
       "notifications",
       "access",
       "system",
+      "about",
     ]);
   });
 
@@ -60,16 +61,16 @@ describe("settings hub catalog", () => {
 
 describe("filterSettingsGroups", () => {
   it("shows only Leave to a leave manager", () => {
-    expect(groupIds(["leave.manage"])).toEqual(["leave"]);
+    expect(groupIds(["leave.manage"])).toEqual(["leave", "about"]);
   });
 
   it("shows payroll and banking to payroll viewers", () => {
-    expect(groupIds(["payroll.view"])).toEqual(["payroll", "banking"]);
+    expect(groupIds(["payroll.view"])).toEqual(["payroll", "banking", "about"]);
   });
 
   it("shows only the contract workflow to a contracts manager", () => {
     const groups = filterSettingsGroups(viewer(["contracts.manage"]));
-    expect(groups.map((group) => group.id)).toEqual(["people"]);
+    expect(groups.map((group) => group.id)).toEqual(["people", "about"]);
     expect(groups[0]?.items.map((item) => item.href)).toEqual([
       "/contracts/workflow",
     ]);
@@ -111,5 +112,15 @@ describe("Settings sidebar item", () => {
 
   it("is hidden otherwise", () => {
     expect(settingsItemVisible(["people.directory.view"])).toBe(false);
+  });
+
+  it("shows What's new to anyone who can open Settings, and to nobody else", () => {
+    const has = (permissions: string[]) =>
+      filterSettingsGroups(viewer(permissions))
+        .flatMap((group) => group.items)
+        .some((item) => item.href === "/settings/changelog");
+    expect(has(["leave.manage"])).toBe(true);
+    expect(has(["payroll.view"])).toBe(true);
+    expect(has(["people.profile.view_own"])).toBe(false);
   });
 });

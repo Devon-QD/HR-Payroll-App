@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRightLeft,
+  Sparkles,
   Banknote,
   Building2,
   CalendarDays,
@@ -43,7 +44,8 @@ export type SettingsGroupId =
   | "banking"
   | "notifications"
   | "access"
-  | "system";
+  | "system"
+  | "about";
 
 export type SettingsItem = {
   label: string;
@@ -56,6 +58,8 @@ export type SettingsItem = {
   systemAdminOnly?: boolean;
   /** Additionally required (every one), e.g. a write permission. */
   allOf?: readonly string[];
+  /** Shown to anyone who can open Settings at all (`anyOf` left empty). */
+  anyoneInSettings?: boolean;
 };
 
 export type SettingsGroup = {
@@ -397,6 +401,21 @@ export const settingsGroups: readonly SettingsGroup[] = [
       },
     ],
   },
+  {
+    id: "about",
+    label: "About",
+    description: "This app's versions and what changed in each.",
+    items: [
+      {
+        label: "What's new",
+        description: "What changed in each version of the app, newest first.",
+        href: "/settings/changelog",
+        icon: Sparkles,
+        anyOf: [],
+        anyoneInSettings: true,
+      },
+    ],
+  },
 ];
 
 /** Union of every permission that unlocks at least one Settings item. */
@@ -416,7 +435,7 @@ export function filterSettingsGroups(viewer: {
       items: group.items.filter(
         (item) =>
           (!item.systemAdminOnly || viewer.isSystemAdmin) &&
-          viewer.canAny(...item.anyOf) &&
+          viewer.canAny(...(item.anyoneInSettings ? SETTINGS_ACCESS_PERMISSIONS : item.anyOf)) &&
           (item.allOf ?? []).every((permission) => viewer.canAny(permission)),
       ),
     }))
