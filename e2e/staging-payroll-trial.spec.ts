@@ -31,7 +31,7 @@ async function signIn(page: Page) {
 test("next year's PAYE, Health Surcharge and draft profiles from the checklist", async ({ page }) => {
   await signIn(page);
   await page.goto("/payroll");
-  const card = page.getByTestId("tax-year-checklist");
+  const card = page.getByTestId("tax-year-checklist").filter({ visible: true }).first();
   await expect(card).toBeVisible();
 
   await card.getByRole("link", { name: `Add ${NEXT} rates` }).click();
