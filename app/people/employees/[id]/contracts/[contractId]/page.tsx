@@ -2,28 +2,19 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import {
-  Banknote,
-  CalendarClock,
-  CalendarDays,
-  Coins,
-  FileSignature,
-  Gift,
-  Hourglass,
-  PackageCheck,
-  PenLine,
-  ScrollText,
-} from "lucide-react";
+import { Coins, FileSignature, Gift, ScrollText } from "lucide-react";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
+import { RecordShell } from "@/src/components/record/record-shell";
 import {
-  RailGroup,
-  RailLine,
-  RailPerson,
-  RailStat,
-  RecordShell,
-  RecordSummaryRail,
-  SectionCard,
-} from "@/src/components/record/record-shell";
+  CalmCard,
+  DetailItem,
+  DetailList,
+  QuickFact,
+  QuickFactPerson,
+  QuickFacts,
+  QuickFactsGroup,
+  SpanBar,
+} from "@/src/components/record/detail";
 import { personInitials } from "@/src/lib/person-initials";
 import {
   canViewProfilePhoto,
@@ -31,7 +22,6 @@ import {
 } from "@/src/modules/hr/data/profile-photo";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { cn } from "@/lib/utils";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { ContractVersionHistoryTabs } from "@/src/modules/hr/components/contract-version-history-tabs";
 import { EmploymentContractDetailActions } from "@/src/modules/hr/components/employment-contract-detail-actions";
@@ -72,23 +62,6 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function Detail({
-  labelText,
-  value,
-  valueClassName,
-}: {
-  labelText: string;
-  value: string;
-  valueClassName?: string;
-}) {
-  return (
-    <div className="nx-field">
-      <p className="nx-field-label">{labelText}</p>
-      <p className={cn("nx-field-value", valueClassName)}>{value}</p>
-    </div>
-  );
-}
-
 const CONTRACT_EXPIRY_WARNING_DAYS = 90;
 const CONTRACT_EXPIRY_CRITICAL_DAYS = 30;
 const CONTINUATION_CHANGE_TYPES = new Set(["RENEWAL", "EXTENSION"]);
@@ -116,12 +89,8 @@ function contractExpiryCountdownClass(days: number): string {
   return "text-warning-foreground";
 }
 
-function formatCollectedDisplay(value: string | null): string {
-  if (!value) {
-    return "Not collected";
-  }
-
-  return value.slice(0, 10);
+function formatCollectedDisplay(value: string): string {
+  return formatDisplayDate(value.slice(0, 10));
 }
 
 export default async function EmploymentContractPage({
@@ -186,9 +155,11 @@ export default async function EmploymentContractPage({
   const employeePhotoSrc = canViewProfilePhoto(access.capabilities, id)
     ? await getProfilePhotoSrc(id)
     : null;
+  // Band subtitle: who the contract is for. The contract number and the
+  // employee # live in the quick facts rail (each fact once).
   const headerDescription = access.isSelfService
-    ? `${employeeDisplayName} · your employment contract`
-    : `${employeeDisplayName} · ${contract.employee.employeeNumber}`;
+    ? "Your employment contract"
+    : employeeDisplayName;
   const canEditInPlace = canEditEmploymentContractInPlace({
     status: contract.status,
     isCurrent: contract.isCurrent,
@@ -237,7 +208,6 @@ export default async function EmploymentContractPage({
   const band = (
     <RecordBand
       title={contract.jobTitle}
-      eyebrow={contract.contractNumber ?? "Contract"}
       subtitle={headerDescription}
       icon={<FileSignature />}
       chips={
@@ -260,12 +230,58 @@ export default async function EmploymentContractPage({
     />
   );
 
+  const money = (value: string | number) =>
+    formatMoney(value, { currency: contract.currency });
   const rail = (
-    <RecordSummaryRail>
-      <RailGroup title="Employee">
-        <RailPerson
+    <QuickFacts>
+      <QuickFactsGroup title="Quick facts">
+        {contract.contractNumber ? (
+          <QuickFact label="Contract #" value={contract.contractNumber} />
+        ) : null}
+        <QuickFact label="Start" value={formatDisplayDate(contract.startDate)} />
+        <QuickFact
+          label="End"
+          value={contract.endDate ? formatDisplayDate(contract.endDate) : "No end date"}
+        />
+        {showExpiryCountdown && daysRemaining !== null ? (
+          <QuickFact
+            label="Remaining"
+            value={
+              <span className={contractExpiryCountdownClass(daysRemaining)}>
+                {formatDaysRemainingBeforeEnd(daysRemaining)}
+              </span>
+            }
+          />
+        ) : null}
+        <QuickFact
+          label="Probation end"
+          value={
+            contract.probationEndDate
+              ? formatDisplayDate(contract.probationEndDate)
+              : "None"
+          }
+        />
+        {showProbationCountdown && probationStatus.daysUntilEnd !== null ? (
+          <QuickFact
+            label="Probation left"
+            value={
+              <span
+                className={
+                  probationStatus.daysUntilEnd <= 7
+                    ? "text-destructive"
+                    : "text-warning-foreground"
+                }
+              >
+                {formatProbationCountdown(probationStatus.daysUntilEnd)}
+              </span>
+            }
+          />
+        ) : null}
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Employee">
+        <QuickFactPerson
           name={employeeDisplayName}
-          subtitle={contract.employee.employeeNumber}
+          subtitle={`#${contract.employee.employeeNumber}`}
           initials={personInitials(
             contract.employee.firstName,
             contract.employee.lastName,
@@ -273,54 +289,35 @@ export default async function EmploymentContractPage({
           photoSrc={employeePhotoSrc}
           href={showPersonLink || access.isSelfService ? employeeHref : null}
         />
-      </RailGroup>
-      <RailGroup title="Dates">
-        <RailLine icon={CalendarDays} note="Start">
-          {formatDisplayDate(contract.startDate)}
-        </RailLine>
-        <RailLine
-          icon={CalendarClock}
-          note={
-            showExpiryCountdown && daysRemaining !== null
-              ? formatDaysRemainingBeforeEnd(daysRemaining)
-              : "End"
-          }
-        >
-          {contract.endDate ? formatDisplayDate(contract.endDate) : "No end date"}
-        </RailLine>
-        <RailLine icon={Hourglass} note="Probation end">
-          {contract.probationEndDate
-            ? formatDisplayDate(contract.probationEndDate)
-            : "No probation"}
-        </RailLine>
-      </RailGroup>
-      <RailGroup title="Pay">
-        <RailStat
-          label="Base salary"
-          value={formatMoney(contract.baseSalary, { currency: contract.currency })}
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Pay">
+        <QuickFact label="Base salary" value={money(contract.baseSalary)} />
+        <QuickFact
+          label="Allowances / mth"
+          value={money(compensation.monthlyRecurringAllowances)}
         />
-        <RailStat
+        <QuickFact
           label="Monthly gross"
-          value={formatMoney(compensation.monthlyGrossCompensation, {
-            currency: contract.currency,
-          })}
+          value={money(compensation.monthlyGrossCompensation)}
         />
-        <RailStat
+        <QuickFact
           label="Annual gross"
-          value={formatMoney(compensation.annualGrossCompensation, {
-            currency: contract.currency,
-          })}
+          value={money(compensation.annualGrossCompensation)}
         />
-      </RailGroup>
-      <RailGroup title="Paperwork">
-        <RailLine icon={PenLine} note="Signed">
-          {contract.signedDate ?? "Not recorded"}
-        </RailLine>
-        <RailLine icon={PackageCheck} note="Collected">
-          {formatCollectedDisplay(contract.collectedAt)}
-        </RailLine>
-      </RailGroup>
-    </RecordSummaryRail>
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Paperwork">
+        <QuickFact
+          label="Signed"
+          value={contract.signedDate ? formatDisplayDate(contract.signedDate) : "Not recorded"}
+        />
+        {contract.collectedAt ? (
+          <QuickFact
+            label="Collected"
+            value={formatCollectedDisplay(contract.collectedAt)}
+          />
+        ) : null}
+      </QuickFactsGroup>
+    </QuickFacts>
   );
 
   return (
@@ -401,97 +398,41 @@ export default async function EmploymentContractPage({
         previousVersions={contract.previousVersions}
       />
 
-      <SectionCard icon={ScrollText} title="Contract information" headingLevel={2}>
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
-          <Detail
-            labelText="Contract action"
-            value={label(contract.changeType)}
-          />
-          <Detail labelText="Position" value={contract.jobTitle} />
-          <Detail
-            labelText="Job description"
-            value={attachedJobDescriptionLabel}
-          />
-          {access.canManage ? (
-            // Facts read first; editing sits in a clearly labelled box.
-            <details className="rounded-xl border bg-muted/20 px-4 py-3 md:col-span-2">
-              <summary className="cursor-pointer text-sm font-medium">
-                Change job description
-              </summary>
-              <div className="mt-3">
-                <JobDescriptionAttachForm
-                  employeeId={id}
-                  contractId={contract.id}
-                  currentJobDescriptionId={contract.jobDescriptionId}
-                  positionId={contract.positionId}
-                  currentJobTitle={contract.jobTitle}
-                  options={jobDescriptions}
-                />
-              </div>
-            </details>
-          ) : null}
-          <Detail
-            labelText="Start date"
-            value={formatDisplayDate(contract.startDate)}
-          />
-          <Detail
-            labelText="End date"
-            value={
-              contract.endDate
-                ? formatDisplayDate(contract.endDate)
-                : "No end date"
-            }
-          />
-          {showExpiryCountdown && daysRemaining !== null ? (
-            <Detail
-              labelText="Time remaining"
-              value={formatDaysRemainingBeforeEnd(daysRemaining)}
-              valueClassName={contractExpiryCountdownClass(daysRemaining)}
-            />
-          ) : null}
-          <Detail
-            labelText="Probation end"
-            value={
-              contract.probationEndDate
-                ? formatDisplayDate(contract.probationEndDate)
-                : "No probation"
-            }
-          />
-          {showProbationCountdown && probationStatus.daysUntilEnd !== null ? (
-            <Detail
-              labelText="Probation remaining"
-              value={formatProbationCountdown(probationStatus.daysUntilEnd)}
-              valueClassName={
-                probationStatus.daysUntilEnd <= 7
-                  ? "text-destructive"
-                  : "text-warning-foreground"
-              }
-            />
-          ) : null}
-          <Detail
-            labelText="Signed date"
-            value={contract.signedDate ?? "Not recorded"}
-          />
-          <Detail
-            labelText="Collected"
-            value={formatCollectedDisplay(contract.collectedAt)}
-          />
-          <Detail
-            labelText="Base salary"
-            value={formatMoney(contract.baseSalary, {
-              currency: contract.currency,
-            })}
-          />
-          <Detail
-            labelText="Document reference"
-            value={contract.documentReference ?? "Not recorded"}
-          />
-          <Detail
-            labelText="Notes"
-            value={contract.notes ?? "No notes recorded"}
-          />
-        </div>
-      </SectionCard>
+      <CalmCard icon={ScrollText} title="Contract">
+        <DetailList>
+          <DetailItem label="Contract action" value={label(contract.changeType)} />
+          <DetailItem label="Job description" value={attachedJobDescriptionLabel} />
+          <DetailItem label="Document reference" value={contract.documentReference} />
+          <DetailItem label="Notes" value={contract.notes} span="full" />
+        </DetailList>
+        {access.canManage ? (
+          // Facts read first; editing sits in a clearly labelled disclosure.
+          <details className="mt-4 rounded-lg border border-border px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Change job description
+            </summary>
+            <div className="mt-3">
+              <JobDescriptionAttachForm
+                employeeId={id}
+                contractId={contract.id}
+                currentJobDescriptionId={contract.jobDescriptionId}
+                positionId={contract.positionId}
+                currentJobTitle={contract.jobTitle}
+                options={jobDescriptions}
+              />
+            </div>
+          </details>
+        ) : null}
+        <SpanBar
+          start={contract.startDate}
+          end={contract.endDate}
+          probationEnd={contract.probationEndDate}
+          startLabel={`Starts ${formatDisplayDate(contract.startDate)}`}
+          endLabel={
+            contract.endDate ? `Ends ${formatDisplayDate(contract.endDate)}` : "No end date"
+          }
+        />
+      </CalmCard>
 
       {contract.leaveYears.length > 0 ? (
         <ContractLeaveYearSummary
@@ -500,36 +441,7 @@ export default async function EmploymentContractPage({
         />
       ) : null}
 
-      <SectionCard icon={Banknote} title="Compensation summary" headingLevel={2}>
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
-          <Detail
-            labelText="Monthly gross compensation"
-            value={formatMoney(compensation.monthlyGrossCompensation, {
-              currency: contract.currency,
-            })}
-          />
-
-          <Detail
-            labelText="Monthly recurring allowances"
-            value={formatMoney(compensation.monthlyRecurringAllowances, {
-              currency: contract.currency,
-            })}
-          />
-
-          <Detail
-            labelText="Annual gross compensation"
-            value={formatMoney(compensation.annualGrossCompensation, {
-              currency: contract.currency,
-            })}
-          />
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Gross = base salary (above) + recurring allowances. Line items are in
-          Allowances; gratuity is in Gratuity.
-        </p>
-      </SectionCard>
-
-      <SectionCard icon={Coins} title="Allowances" headingLevel={2}>
+      <CalmCard icon={Coins} title="Allowances">
 
         {contract.allowances.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -550,14 +462,14 @@ export default async function EmploymentContractPage({
               </p>
             ) : null}
 
-            <div className="divide-y divide-border/70">
+            <div className="divide-y divide-border">
               {contract.allowances.map((allowance) => (
                 <div
                   key={allowance.id}
-                  className="grid gap-4 py-5 md:grid-cols-[1fr_10rem_10rem_8rem]"
+                  className="grid grid-cols-2 gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[1fr_10rem_10rem_8rem]"
                 >
-                  <div>
-                    <p className="text-sm font-medium">
+                  <div className="col-span-2 md:col-span-1">
+                    <p className="text-sm font-medium text-heading">
                       {allowance.categoryName}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -592,9 +504,12 @@ export default async function EmploymentContractPage({
             </div>
           </>
         )}
-      </SectionCard>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Monthly gross in Quick facts = base salary + recurring allowances.
+        </p>
+      </CalmCard>
 
-      <SectionCard icon={Gift} title="Gratuity" headingLevel={2}>
+      <CalmCard icon={Gift} title="Gratuity">
 
         <ContractGratuityPanel
           settlement={gratuitySettlement}
@@ -613,7 +528,7 @@ export default async function EmploymentContractPage({
             currency: contract.currency,
           }}
         />
-      </SectionCard>
+      </CalmCard>
       </RecordShell>
     </PageShell>
     </BreadcrumbLabelOverridesProvider>

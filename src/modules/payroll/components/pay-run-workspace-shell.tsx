@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { CalendarPlus, CalendarRange, CircleCheck, Lock } from "lucide-react";
+import { CalendarRange } from "lucide-react";
 
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -22,13 +22,12 @@ import {
   RecordBandTabs,
   type RecordChipTone,
 } from "@/src/components/record/record-band";
+import { RecordShell } from "@/src/components/record/record-shell";
 import {
-  RailGroup,
-  RailLine,
-  RailStat,
-  RecordShell,
-  RecordSummaryRail,
-} from "@/src/components/record/record-shell";
+  QuickFact,
+  QuickFacts,
+  QuickFactsGroup,
+} from "@/src/components/record/detail";
 import { payRunStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { PayRunWorkspaceChrome } from "@/src/modules/payroll/data/get-pay-run-workspace-chrome";
@@ -40,14 +39,6 @@ import {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
   PAYROLL_SHELL_SIZE,
 } from "@/src/modules/payroll/lib/payroll-shell";
-
-const SECTION_LABEL: Record<PayRunEntityTabId, string> = {
-  overview: "Pay run",
-  paysheet: "Paysheet",
-  payslips: "Payslips",
-  payments: "Payments",
-  ach: "ACH",
-};
 
 const PayRunHeaderActionsSlotContext = createContext<string | null>(null);
 
@@ -84,14 +75,17 @@ function resolveCurrentTab(pathname: string, payRunId: string): PayRunEntityTabI
   return "overview";
 }
 
-/** Muted meta — do not repeat period name (already the identity title). */
+/**
+ * Band subtitle: run kind, payee group and the period dates. The period name
+ * is the title; run # and people are quick facts.
+ */
 function workspaceMeta(chrome: PayRunWorkspaceChrome): string {
   const parts: string[] = [];
   if (chrome.runKind === "CORRECTION") parts.push("Correction");
   else if (chrome.runKind === "OFF_CYCLE") parts.push("Off-cycle");
   if (chrome.payeeGroupLabel) parts.push(chrome.payeeGroupLabel);
   parts.push(
-    `${chrome.employeeCount} ${chrome.employeeCount === 1 ? "person" : "people"}`,
+    `${formatDisplayDate(chrome.periodStart)} – ${formatDisplayDate(chrome.periodEnd)}`,
   );
   return parts.join(" · ");
 }
@@ -119,36 +113,31 @@ function formatStamp(value: string | null): string | null {
   }).format(new Date(value));
 }
 
-/** Overview rail: run totals and key dates (values already on the run). */
+/**
+ * Overview quick facts: run #, people, totals and key dates. The period name
+ * is the band title and its dates the band subtitle, so neither repeats here.
+ */
 function PayRunSummaryRail({ chrome }: { chrome: PayRunWorkspaceChrome }) {
   const money = (value: string) => (
     <MoneyAmount value={Number(value)} currency={chrome.currency} size="sm" />
   );
   return (
-    <RecordSummaryRail>
-      <RailGroup title="Totals">
-        <RailStat label="Gross" value={money(chrome.totalGross)} />
-        <RailStat label="Deductions" value={money(chrome.totalDeductions)} />
-        <RailStat label="Net pay" value={money(chrome.totalNet)} />
-        <RailStat label="People" value={chrome.employeeCount} />
-      </RailGroup>
-      <RailGroup title="Period">
-        <RailLine icon={CalendarRange} note={`${formatDisplayDate(chrome.periodStart)} – ${formatDisplayDate(chrome.periodEnd)}`}>
-          {chrome.periodName}
-        </RailLine>
-      </RailGroup>
-      <RailGroup title="Dates">
-        <RailLine icon={CalendarPlus} note="Created">
-          {formatStamp(chrome.createdAt)}
-        </RailLine>
-        <RailLine icon={CircleCheck} note="Approved">
-          {formatStamp(chrome.approvedAt) ?? "Not yet"}
-        </RailLine>
-        <RailLine icon={Lock} note="Posted">
-          {formatStamp(chrome.postedAt) ?? "Not yet"}
-        </RailLine>
-      </RailGroup>
-    </RecordSummaryRail>
+    <QuickFacts>
+      <QuickFactsGroup title="Quick facts">
+        <QuickFact label="Run #" value={chrome.runNumber} />
+        <QuickFact label="People" value={chrome.employeeCount} />
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Totals">
+        <QuickFact label="Gross" value={money(chrome.totalGross)} />
+        <QuickFact label="Deductions" value={money(chrome.totalDeductions)} />
+        <QuickFact label="Net pay" value={money(chrome.totalNet)} />
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Dates">
+        <QuickFact label="Created" value={formatStamp(chrome.createdAt)} />
+        <QuickFact label="Approved" value={formatStamp(chrome.approvedAt) ?? "Not yet"} />
+        <QuickFact label="Posted" value={formatStamp(chrome.postedAt) ?? "Not yet"} />
+      </QuickFactsGroup>
+    </QuickFacts>
   );
 }
 
@@ -193,7 +182,6 @@ export function PayRunWorkspaceShell({
           band={
             <RecordBand
               title={chrome.periodName}
-              eyebrow={`${chrome.runNumber} · ${SECTION_LABEL[current]}`}
               subtitle={workspaceMeta(chrome)}
               icon={<CalendarRange />}
               chips={
@@ -201,9 +189,6 @@ export function PayRunWorkspaceShell({
                   <RecordBandChip
                     label={chrome.statusLabel}
                     tone={statusTone(chrome.status)}
-                  />
-                  <RecordBandChip
-                    label={`${formatDisplayDate(chrome.periodStart)} – ${formatDisplayDate(chrome.periodEnd)}`}
                   />
                 </>
               }

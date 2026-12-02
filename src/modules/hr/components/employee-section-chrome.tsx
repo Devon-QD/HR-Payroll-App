@@ -6,6 +6,7 @@ import {
   FileSignature,
   FileText,
   FolderOpen,
+  History,
   Laptop,
   Pencil,
   UserRound,
@@ -36,6 +37,7 @@ const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   appraisals: "Appraisals",
   assets: "Assets",
   payroll: "Payroll",
+  history: "History",
 };
 
 const SECTION_ICON: Record<EmployeeEntityTabId, LucideIcon> = {
@@ -46,6 +48,7 @@ const SECTION_ICON: Record<EmployeeEntityTabId, LucideIcon> = {
   appraisals: ClipboardCheck,
   assets: Laptop,
   payroll: Wallet,
+  history: History,
 };
 
 type EmployeeSectionChromeProps = {
@@ -146,14 +149,18 @@ export async function EmployeeSectionChrome({
       </Button>
     ) : null;
 
+  // The Overview tab needs no heading: the band's active tab names it.
+  const showHeading = current !== "profile" || Boolean(section ?? title);
   const body = bandOnly ? null : (
     <>
-      <div className="space-y-1">
-        <RecordSectionHead icon={SECTION_ICON[current] ?? BriefcaseBusiness} title={sectionLabel} />
-        {description ? (
-          <p className="pl-[3.25rem] text-sm text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
+      {showHeading ? (
+        <div className="space-y-1">
+          <RecordSectionHead icon={SECTION_ICON[current] ?? BriefcaseBusiness} title={sectionLabel} />
+          {description ? (
+            <p className="pl-[1.625rem] text-sm text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+      ) : null}
       {children}
     </>
   );

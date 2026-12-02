@@ -2,24 +2,14 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
-import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
-import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
-import { MeEmploymentPulse } from "@/src/modules/hr/components/me-employment-pulse";
 import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
-import { MeOverviewTimeline } from "@/src/modules/hr/components/me-overview-timeline";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
 import { countExpiringEmployeeFileItems } from "@/src/modules/hr/data/get-employee-file-extras";
 import { getSelfServiceProfileExtras } from "@/src/modules/hr/data/get-self-service-profile-extras";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { buildMeOverviewAttentionItems } from "@/src/modules/hr/lib/me-overview-attention-items";
-import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
-import { getMostRecentPostedPayslip } from "@/src/modules/payroll/data/get-pay-runs";
-import {
-  formatPayslipPeriodLabel,
-  resolveDefaultLivePayslipPeriod,
-} from "@/src/modules/payroll/lib/payslip-preview";
 
 export const metadata: Metadata = {
   title: "My Profile",
@@ -28,11 +18,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * My profile Overview — same block order as HR employee Overview:
- * 1. Needs attention (ESS)
- * 2. Current employment pulse
- * 3. Personal information (record)
- * 4. Timeline (span graph + activity)
+ * My Profile Overview (round 4, "every fact once"):
+ * 1. Needs attention (letters to acknowledge, expiring items, forfeiture)
+ * 2. Missing details line, Employment, Personal, Emergency contact,
+ *    Identity & statutory
+ * Leave balances, manager and contact are in the quick facts rail; pay is
+ * on Contracts / Payslips; the timeline is on History; "Need help?" and
+ * announcements are on the dashboard.
  */
 export default async function MyProfilePage() {
   const capabilities = await requireAuthenticatedCapabilities();
@@ -49,83 +41,34 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [
-    employee,
-    extras,
-    postedPayslip,
-    pendingCorrespondenceCount,
-    expiringFileCount,
-  ] = await Promise.all([
-    getEmployeeProfile(employeeId),
-    getSelfServiceProfileExtras(employeeId),
-    getMostRecentPostedPayslip(employeeId),
-    countPendingCorrespondenceAcknowledgements(employeeId),
-    countExpiringEmployeeFileItems(employeeId),
-  ]);
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount] =
+    await Promise.all([
+      getEmployeeProfile(employeeId),
+      getSelfServiceProfileExtras(employeeId),
+      countPendingCorrespondenceAcknowledgements(employeeId),
+      countExpiringEmployeeFileItems(employeeId),
+    ]);
 
   if (!employee) {
     notFound();
   }
 
-  const coverageStartCandidates = [
-    employee.hireDate,
-    employee.currentContract?.startDate,
-  ].filter((value): value is string => Boolean(value));
-  const coverageStartDate =
-    coverageStartCandidates.sort((a, b) => b.localeCompare(a))[0] ?? null;
-  const previewPeriod = resolveDefaultLivePayslipPeriod({
-    coverageStartDate,
-  });
-  const mostRecentPayslipHref = postedPayslip
-    ? "/me/payslip"
-    : `/me/payslip?period=${previewPeriod}&preview=1`;
-  const mostRecentPayslipPeriodLabel = postedPayslip
-    ? `${postedPayslip.periodName} (posted)`
-    : `${formatPayslipPeriodLabel(previewPeriod) ?? "current period"} (preview)`;
-
+  // Balance and payslip rows are left out: the balance is in the rail and
+  // pay is on Payslips, so neither is repeated here.
   const attentionItems = buildMeOverviewAttentionItems({
     pendingCorrespondenceCount,
     expiringFileCount,
-    leaveBalances: extras.leaveBalances,
     vacationForfeitureWarning: extras.vacationForfeitureWarning,
-    canRequestLeave:
-      capabilities.can("leave.request") &&
-      requiresEmployeeFile(employee.workforceCategory),
-    mostRecentPayslipHref,
-    mostRecentPayslipPeriodLabel,
-    mostRecentPayslipIsPosted: Boolean(postedPayslip),
   });
 
   return (
     <>
       <MeOverviewAttention items={attentionItems} />
-      <AnnouncementsDashboardPanel />
-      <ContactHelpCard />
-
-      <MeEmploymentPulse
-        employee={employee}
-        supervisor={extras.supervisor}
-        showPayAmounts
-      />
-
       <EmployeeProfile
         employee={employee}
-        isOwnProfile
         isSelfService
-        embedded
-        recordOnly
-        supervisor={extras.supervisor}
-      />
-
-      <MeOverviewTimeline
-        employment={{
-          hireDate: employee.hireDate,
-          terminationDate: employee.terminationDate,
-          contractStartDate: employee.currentContract?.startDate ?? null,
-          contractEndDate: employee.currentContract?.endDate ?? null,
-          probationEndDate: employee.currentContract?.probationEndDate ?? null,
-          offboardingHref: null,
-        }}
+        payTabsLabel="Contracts and Payslips"
+        hasHistoryTab={employee.workforceCategory !== "BOARD"}
       />
     </>
   );

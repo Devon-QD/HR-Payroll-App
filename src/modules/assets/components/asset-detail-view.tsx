@@ -5,16 +5,10 @@ import Link from "next/link";
 import {
   ArrowLeftRight,
   Barcode,
-  CalendarDays,
   Check,
   Copy,
-  Hash,
   Laptop,
-  MapPin,
-  Receipt,
-  ShieldCheck,
   StickyNote,
-  Tag,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -30,21 +24,20 @@ import {
 import { cn } from "@/lib/utils";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import {
-  RailGroup,
-  RailLine,
-  RailPerson,
-  RailStat,
-  RecordShell,
-  RecordSummaryRail,
-  SectionCard,
-} from "@/src/components/record/record-shell";
+  CalmCard,
+  DetailItem,
+  DetailList,
+  MissingDetails,
+  QuickFact,
+  QuickFactPerson,
+  QuickFacts,
+  QuickFactsGroup,
+} from "@/src/components/record/detail";
+import { RecordShell } from "@/src/components/record/record-shell";
 import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { HubPanel } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { SectionHeading } from "@/src/components/ui/section-heading";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
@@ -126,48 +119,6 @@ function CopyValueButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Property({
-  label,
-  value,
-  href,
-  className,
-  action,
-}: {
-  label: string;
-  value: React.ReactNode;
-  href?: string;
-  className?: string;
-  action?: React.ReactNode;
-}) {
-  const empty =
-    value == null || value === "" || (typeof value === "string" && !value.trim());
-  const display = empty ? null : value;
-
-  return (
-    <div className={cn("nx-field", className)}>
-      <dt className="nx-field-label">{label}</dt>
-      <dd
-        className="nx-field-value flex flex-wrap items-center justify-between gap-2"
-        data-empty={display ? undefined : "true"}
-      >
-        {href && typeof display === "string" ? (
-          <Link
-            href={href}
-            className="font-medium underline-offset-2 hover:underline"
-          >
-            {display}
-          </Link>
-        ) : (
-          <span className={display ? "font-medium" : "text-muted-foreground"}>
-            {display ?? "—"}
-          </span>
-        )}
-        {action}
-      </dd>
-    </div>
-  );
-}
-
 function PropertyGroup({
   title,
   icon,
@@ -181,16 +132,14 @@ function PropertyGroup({
   stackOnWide?: boolean;
 }) {
   return (
-    <SectionCard icon={icon} title={title}>
-      <dl
-        className={cn(
-          "grid gap-x-4 gap-y-3.5 sm:grid-cols-2",
-          stackOnWide ? "xl:grid-cols-1" : "2xl:grid-cols-4",
-        )}
+    <CalmCard icon={icon} title={title}>
+      <DetailList
+        columns={3}
+        className={stackOnWide ? "xl:grid-cols-1" : undefined}
       >
         {children}
-      </dl>
-    </SectionCard>
+      </DetailList>
+    </CalmCard>
   );
 }
 
@@ -393,11 +342,9 @@ export function AssetDetailView({
   const band = (
     <RecordBand
       title={productName}
-      eyebrow={asset.assetNumber}
       subtitle={[
         labelAssetEnum(asset.assetType),
         labelAssetEnum(asset.category),
-        assigneeLabel ? `with ${assigneeLabel}` : "Unassigned",
       ].join(" · ")}
       icon={<Laptop />}
       chips={
@@ -449,11 +396,55 @@ export function AssetDetailView({
     />
   );
 
+  // Quick facts: identifiers, custody, warranty, purchase and place, each
+  // once. The body keeps only what is not here.
+  const custodyNote = openAssignment
+    ? [
+        `Since ${formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}`,
+        daysHeld != null ? `${daysHeld} day${daysHeld === 1 ? "" : "s"}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
   const rail = (
-    <RecordSummaryRail>
-      <RailGroup title="Custodian">
+    <QuickFacts>
+      <QuickFactsGroup title="Quick facts">
+        <QuickFact
+          label="Asset #"
+          value={
+            <span className="inline-flex flex-wrap items-center justify-end gap-1">
+              {asset.assetNumber}
+              <CopyValueButton value={asset.assetNumber} label="Copy" />
+            </span>
+          }
+        />
+        {asset.assetTag ? (
+          <QuickFact
+            label="Tag"
+            value={
+              <span className="inline-flex flex-wrap items-center justify-end gap-1">
+                {asset.assetTag}
+                <CopyValueButton value={asset.assetTag} label="Copy" />
+              </span>
+            }
+          />
+        ) : null}
+        {asset.serialNumber ? (
+          <QuickFact
+            label="Serial"
+            value={
+              <span className="inline-flex flex-wrap items-center justify-end gap-1">
+                {asset.serialNumber}
+                <CopyValueButton value={asset.serialNumber} label="Copy" />
+              </span>
+            }
+          />
+        ) : null}
+        <QuickFact label="Warranty" value={warrantyText} />
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Custodian">
         {asset.assignedEmployee ? (
-          <RailPerson
+          <QuickFactPerson
             name={assigneeLabel ?? ""}
             subtitle={`#${asset.assignedEmployee.employeeNumber}`}
             initials={personInitialsFromDisplayName(assigneeLabel)}
@@ -464,51 +455,29 @@ export function AssetDetailView({
             }
           />
         ) : (
-          <RailLine icon={MapPin}>{assigneeLabel ?? "Unassigned"}</RailLine>
+          <p className="nx-qf-note">{assigneeLabel ?? "Unassigned"}</p>
         )}
-        {openAssignment ? (
-          <RailLine
-            icon={CalendarDays}
-            note={
-              loanDue
-                ? `Due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " (overdue)" : ""}`
-                : daysHeld != null
-                  ? `${daysHeld} day${daysHeld === 1 ? "" : "s"}`
-                  : undefined
+        {custodyNote ? <p className="nx-qf-note">{custodyNote}</p> : null}
+        {loanDue ? (
+          <QuickFact
+            label="Loan due"
+            value={
+              <span className={loanOverdue ? "text-destructive" : undefined}>
+                {formatDisplayDate(loanDue.slice(0, 10))}
+                {loanOverdue ? " · overdue" : ""}
+              </span>
             }
-          >
-            Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
-          </RailLine>
+          />
         ) : null}
-      </RailGroup>
-      <RailGroup title="Identification">
-        <RailLine icon={Hash} note="Asset number">
-          <span className="inline-flex flex-wrap items-center gap-1">
-            {asset.assetNumber}
-            <CopyValueButton value={asset.assetNumber} label="Copy" />
-          </span>
-        </RailLine>
-        {asset.assetTag ? (
-          <RailLine icon={Tag} note="Asset tag">
-            {asset.assetTag}
-          </RailLine>
-        ) : null}
-        {asset.serialNumber ? (
-          <RailLine icon={Barcode} note="Serial">
-            {asset.serialNumber}
-          </RailLine>
-        ) : null}
-      </RailGroup>
-      <RailGroup title="Warranty">
-        <RailLine icon={ShieldCheck}>{warrantyText}</RailLine>
-      </RailGroup>
-      {!isSelfService && (asset.purchaseCost || asset.purchaseDate) ? (
-        <RailGroup title="Purchase">
-          {asset.purchaseDate ? (
-            <RailStat label="Date" value={formatDisplayDate(asset.purchaseDate)} />
+      </QuickFactsGroup>
+      {(!isSelfService && (asset.purchaseCost || asset.purchaseDate)) ||
+      (asset.location && asset.assignedEmployee) ? (
+        <QuickFactsGroup title="Purchase & place">
+          {!isSelfService && asset.purchaseDate ? (
+            <QuickFact label="Purchased" value={formatDisplayDate(asset.purchaseDate)} />
           ) : null}
-          {asset.purchaseCost ? (
-            <RailStat
+          {!isSelfService && asset.purchaseCost ? (
+            <QuickFact
               label="Cost"
               value={
                 <MoneyAmount
@@ -519,14 +488,16 @@ export function AssetDetailView({
               }
             />
           ) : null}
-        </RailGroup>
+          {/* An office custodian already names the place. */}
+          {asset.location && asset.assignedEmployee ? (
+            <QuickFact
+              label="Location"
+              value={`${asset.location.name} (${asset.location.code})`}
+            />
+          ) : null}
+        </QuickFactsGroup>
       ) : null}
-      {asset.location ? (
-        <RailGroup title="Location">
-          <RailLine icon={MapPin}>{asset.location.name}</RailLine>
-        </RailGroup>
-      ) : null}
-    </RecordSummaryRail>
+    </QuickFacts>
   );
 
   return (
@@ -551,29 +522,22 @@ export function AssetDetailView({
       >
       <div
         className={cn(
-          "min-w-0 space-y-5",
+          "min-w-0 space-y-3.5",
           workspace && "xl:border xl:border-border/70 xl:p-4",
           section !== "profile" && "hidden",
           section !== "profile" && workspace && "xl:block",
         )}
       >
-          {openAssignment ? (
-            <SectionCard icon={ArrowLeftRight} title="Custody">
-              <p className="text-sm text-muted-foreground">
-                Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
-                {daysHeld != null
-                  ? ` · ${daysHeld} day${daysHeld === 1 ? "" : "s"}`
-                  : ""}
-                {loanDue
-                  ? ` · due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " (overdue)" : ""}`
-                  : ""}
-              </p>
-            </SectionCard>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Not currently assigned to a person or office.
-            </p>
-          )}
+          {recordGaps.length > 0 ? (
+            <MissingDetails
+              items={recordGaps.map((gap) => gap.label.toLowerCase())}
+              action={
+                canManage
+                  ? { label: "Update record", href: `/assets/${asset.id}/edit` }
+                  : null
+              }
+            />
+          ) : null}
 
           {isPairedChild && asset.parentAsset ? (
             <p className="text-sm text-muted-foreground">
@@ -598,118 +562,31 @@ export function AssetDetailView({
             />
           ) : null}
 
-          <PropertyGroup title="Identification" icon={Barcode} stackOnWide={workspace}>
-            <Property
-              label="Asset tag"
-              value={asset.assetTag}
-              action={
-                asset.assetTag ? (
-                  <CopyValueButton value={asset.assetTag} label="Copy" />
-                ) : null
-              }
-            />
-            <Property
-              label="Serial / service tag"
-              value={asset.serialNumber}
-              action={
-                asset.serialNumber ? (
-                  <CopyValueButton value={asset.serialNumber} label="Copy" />
-                ) : null
-              }
-            />
-            <Property label="Device name" value={asset.computerName} />
-            <Property label="Brand" value={asset.manufacturer} />
-            <Property label="Model" value={asset.modelName} />
-            <Property label="Type" value={labelAssetEnum(asset.assetType)} />
-            <Property label="Category" value={labelAssetEnum(asset.category)} />
-          </PropertyGroup>
-
-          <PropertyGroup title="Procurement" icon={Receipt} stackOnWide={workspace}>
-            <Property
-              label="Purchase date"
-              value={
-                asset.purchaseDate ? formatDisplayDate(asset.purchaseDate) : null
-              }
-            />
-            <Property
-              label="Received date"
+          <PropertyGroup title="Details" icon={Barcode} stackOnWide={workspace}>
+            <DetailItem label="Brand" value={asset.manufacturer} />
+            <DetailItem label="Model" value={asset.modelName} />
+            <DetailItem label="Device name" value={asset.computerName} />
+            <DetailItem
+              label="Received"
               value={
                 asset.receivedDate ? formatDisplayDate(asset.receivedDate) : null
               }
             />
-            <Property label="Warranty" value={warrantyText} />
-            {loanDue ? (
-              <Property
-                label="Loan due"
-                value={`${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " · overdue" : ""}`}
-              />
-            ) : null}
             {isSelfService ? null : (
               <>
-                <Property label="Supplier" value={asset.supplierName} />
-                <Property label="Supplier ref" value={asset.supplierRef} />
-                <Property
-                  label="Purchase cost"
-                  value={
-                    asset.purchaseCost ? (
-                      <MoneyAmount
-                        value={Number(asset.purchaseCost)}
-                        currency={asset.currencyCode}
-                        size="sm"
-                      />
-                    ) : null
-                  }
-                />
+                <DetailItem label="Supplier" value={asset.supplierName} />
+                <DetailItem label="Supplier ref" value={asset.supplierRef} />
               </>
             )}
-            <Property
-              label="Location"
-              value={
-                asset.location
-                  ? `${asset.location.name} (${asset.location.code})`
-                  : null
-              }
-            />
           </PropertyGroup>
 
           {asset.description || (!isSelfService && asset.notes) ? (
             <PropertyGroup title="Notes" icon={StickyNote} stackOnWide={workspace}>
-              <Property
-                label="Description"
-                value={asset.description}
-                className="sm:col-span-2"
-              />
+              <DetailItem label="Description" value={asset.description} span="full" />
               {isSelfService ? null : (
-                <Property
-                  label="Internal notes"
-                  value={asset.notes}
-                  className="sm:col-span-2"
-                />
+                <DetailItem label="Internal notes" value={asset.notes} span="full" />
               )}
             </PropertyGroup>
-          ) : null}
-
-          {recordGaps.length > 0 ? (
-            <HubPanel>
-              <SectionHeading>Not recorded</SectionHeading>
-              <p className="mt-2 text-sm font-medium">
-                {recordGaps.length} detail{recordGaps.length === 1 ? "" : "s"} not
-                recorded
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                {recordGaps.map((gap) => (
-                  <li key={gap.key}>{gap.label}</li>
-                ))}
-              </ul>
-              {canManage ? (
-                <Link
-                  href={`/assets/${asset.id}/edit`}
-                  className="mt-3 inline-flex text-sm font-medium underline-offset-2 hover:underline"
-                >
-                  Update record
-                </Link>
-              ) : null}
-            </HubPanel>
           ) : null}
       </div>
 
@@ -747,36 +624,6 @@ export function AssetDetailView({
             section !== "lifecycle" && workspace && "xl:block",
           )}
         >
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-            <HubPanel>
-              <p className={UI_TYPOGRAPHY.metaLabel}>Current custody</p>
-              <p className="mt-1 text-sm font-medium">
-                {assigneeLabel
-                  ? asset.assignedEmployee
-                    ? `${assigneeLabel} (#${asset.assignedEmployee.employeeNumber})`
-                    : assigneeLabel
-                  : "Unassigned"}
-              </p>
-              {openAssignment ? (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Since {formatDisplayDate(openAssignment.assignedAt.slice(0, 10))}
-                  {loanOverdue ? " · loan overdue" : ""}
-                </p>
-              ) : (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  No open assignment.
-                </p>
-              )}
-            </HubPanel>
-            {daysHeld != null ? (
-              <HubPanel>
-                <p className={UI_TYPOGRAPHY.metaLabel}>Assignment duration</p>
-                <p className="mt-1 text-sm font-medium tabular-nums">
-                  {daysHeld} day{daysHeld === 1 ? "" : "s"}
-                </p>
-              </HubPanel>
-            ) : null}
-          </div>
           <AssetMovementHistory
             assetId={asset.id}
             assignments={asset.assignments}

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { CalendarRange, Scale } from "lucide-react";
 
-import { PageSection } from "@/src/components/layout/page-section";
-import { SectionHeading } from "@/src/components/ui/section-heading";
+import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { cn } from "@/lib/utils";
@@ -30,7 +29,7 @@ function label(value: string): string {
  * Kept dense so it supports the decision CTA without competing with the summary.
  */
 export function LeaveApproverDecisionPanel({
-  request,
+  request: _request,
   overlapHints,
   balance,
 }: {
@@ -38,57 +37,17 @@ export function LeaveApproverDecisionPanel({
   overlapHints: OverlapHint[];
   balance: LeaveApproverBalanceContext | null;
 }) {
-  const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
-  const docsLine = request.documentRequired
-    ? request.documentSatisfied
-      ? [
-          "Docs satisfied",
-          request.hasDigitalAttachment ? "uploaded" : null,
-          request.physicalDocumentReceived ? "physical received" : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : "Supporting documentation still outstanding"
-    : null;
+  // Who's Out is a band action, document status is in the Request card and
+  // the year's entitlement / remaining balance are quick facts.
+  const scoped = Boolean(balance?.scopedToContractYear);
 
   return (
-    <PageSection
-      aria-labelledby="leave-approver-context-heading"
-      className="space-y-3 border-t border-border/60 pt-4"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <SectionHeading id="leave-approver-context-heading">
-          Approver context
-        </SectionHeading>
-        <Link
-          href={calendarHref}
-          className={cn(
-            "text-xs font-medium underline-offset-2 hover:underline",
-            UI_MOTION.interactive,
-          )}
-        >
-          Open Who’s Out
-        </Link>
-      </div>
-
-      {docsLine ? (
-        <p
-          className={cn(
-            "text-xs",
-            request.documentRequired && !request.documentSatisfied
-              ? "font-medium text-foreground"
-              : "text-muted-foreground",
-          )}
-        >
-          {docsLine}
-        </p>
-      ) : null}
-
+    <CalmCard icon={Scale} title="Approver context" id="leave-approver-context">
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>
           <div className="mb-2 flex items-center gap-1.5">
-            <CalendarRange className="size-3.5 text-primary" aria-hidden />
-            <p className="text-xs font-semibold uppercase tracking-wide">
+            <CalendarRange className="size-3.5 text-muted-foreground" aria-hidden />
+            <p className="text-xs font-semibold text-muted-foreground">
               Department overlap
             </p>
           </div>
@@ -121,30 +80,14 @@ export function LeaveApproverDecisionPanel({
 
         <div>
           <div className="mb-2 flex items-center gap-1.5">
-            <Scale className="size-3.5 text-primary" aria-hidden />
-            <p className="text-xs font-semibold uppercase tracking-wide">
+            <Scale className="size-3.5 text-muted-foreground" aria-hidden />
+            <p className="text-xs font-semibold text-muted-foreground">
               Balance forecast
             </p>
           </div>
           {balance ? (
             <dl className="space-y-1.5 text-sm">
-              <p className="text-xs text-muted-foreground">
-                {balance.leaveTypeName}
-                {balance.scopedToContractYear && balance.yearPeriodLabel
-                  ? ` · Year ${balance.yearIndex ?? "—"} (${balance.yearPeriodLabel})`
-                  : null}
-              </p>
-              {balance.scopedToContractYear && balance.yearEntitlement ? (
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-xs text-muted-foreground">
-                    This year’s entitlement
-                  </dt>
-                  <dd className="tabular-nums font-medium">
-                    {balance.yearEntitlement} {balance.unitLabel}
-                  </dd>
-                </div>
-              ) : null}
-              {balance.rolledOverFromPriorYears ? (
+              {!scoped && balance.rolledOverFromPriorYears ? (
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-xs text-muted-foreground">
                     Rolled over (earlier years)
@@ -154,16 +97,14 @@ export function LeaveApproverDecisionPanel({
                   </dd>
                 </div>
               ) : null}
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-xs text-muted-foreground">
-                  {balance.scopedToContractYear
-                    ? "Remaining this year"
-                    : "Available now"}
-                </dt>
-                <dd className="tabular-nums font-medium">
-                  {balance.availableBalance} {balance.unitLabel}
-                </dd>
-              </div>
+              {!scoped ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-xs text-muted-foreground">Available now</dt>
+                  <dd className="tabular-nums font-medium">
+                    {balance.availableBalance} {balance.unitLabel}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-xs text-muted-foreground">
                   Requested (reserved)
@@ -197,6 +138,6 @@ export function LeaveApproverDecisionPanel({
           )}
         </div>
       </div>
-    </PageSection>
+    </CalmCard>
   );
 }

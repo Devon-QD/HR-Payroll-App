@@ -13,7 +13,8 @@ type EmployeeLeaveWorkflowPulseFieldProps = {
 };
 
 /**
- * Current employment pulse row: which leave workflow profile applies.
+ * Employment card detail (DetailList item): which leave workflow profile
+ * applies, with Assign for HR.
  */
 export function EmployeeLeaveWorkflowPulseField({
   assignment,
@@ -28,10 +29,10 @@ export function EmployeeLeaveWorkflowPulseField({
   )?.line;
 
   return (
-    <div>
-      <p className="text-xs text-muted-foreground">Leave workflow</p>
-      <div className="mt-1 flex flex-wrap items-center gap-2">
-        <p className="text-sm font-medium">{assignment.appliesLabel}</p>
+    <div className="nx-dl-item">
+      <dt>Leave workflow</dt>
+      <dd className="flex flex-wrap items-center gap-2">
+        <span>{assignment.appliesLabel}</span>
         {canAssign ? (
           <Button
             type="button"
@@ -43,13 +44,9 @@ export function EmployeeLeaveWorkflowPulseField({
             Assign
           </Button>
         ) : null}
-      </div>
-      {vacationLine ? (
-        <p className="mt-1 text-xs text-muted-foreground">{vacationLine}</p>
-      ) : null}
-      {sickLine ? (
-        <p className="mt-0.5 text-xs text-muted-foreground">{sickLine}</p>
-      ) : null}
+      </dd>
+      {vacationLine ? <dd className="nx-dl-hint">{vacationLine}</dd> : null}
+      {sickLine ? <dd className="nx-dl-hint">{sickLine}</dd> : null}
       {canAssign ? (
         <AssignLeaveWorkflowProfileDialog
           open={open}

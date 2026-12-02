@@ -3,7 +3,7 @@ import { getMeEmployeeTimeline } from "@/src/modules/hr/data/get-employee-timeli
 import type { EmploymentSpanInput } from "@/src/modules/hr/lib/employee-employment-span";
 
 /**
- * `/me` Overview Timeline — horizontal employment span + recent activity.
+ * `/me` History tab — horizontal employment span + every activity event.
  */
 export type MeOverviewTimelineProps = {
   /** ESS-safe span input — `offboardingHref` is always forced null on `/me`. */
@@ -31,6 +31,7 @@ export async function MeOverviewTimeline({
           offboardingHref: null,
         }}
         stickyActions
+        limit={null}
       />
     </div>
   );

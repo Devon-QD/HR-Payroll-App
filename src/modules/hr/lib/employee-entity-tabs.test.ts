@@ -20,6 +20,7 @@ describe("employeeEntityTabs", () => {
       "file",
       "assets",
       "payroll",
+      "history",
     ]);
     expect(primary.map((tab) => tab.label)).toEqual([
       "Overview",
@@ -27,6 +28,7 @@ describe("employeeEntityTabs", () => {
       "Employee file",
       "Assets",
       "Payroll",
+      "History",
     ]);
     expect(primary.find((tab) => tab.id === "profile")?.current).toBe(true);
     expect(more.map((tab) => tab.id)).toEqual([
@@ -34,6 +36,16 @@ describe("employeeEntityTabs", () => {
       "appraisals",
     ]);
     expect(more.every((tab) => !tab.current)).toBe(true);
+  });
+
+  it("leaves History out for board members (payroll-only)", () => {
+    const { primary } = employeeEntityTabs({
+      employeeId: "b1",
+      current: "profile",
+      workforceCategory: "BOARD",
+      isFullEmployee: false,
+    });
+    expect(primary.map((tab) => tab.id)).not.toContain("history");
   });
 
   it("marks More items current on orphan JD / appraisals routes", () => {
@@ -72,6 +84,7 @@ describe("employeeEntityTabs", () => {
       "contracts",
       "assets",
       "payroll",
+      "history",
     ]);
     expect(more).toEqual([]);
   });
@@ -89,6 +102,7 @@ describe("employeeEntityTabs", () => {
       "profile",
       "contracts",
       "file",
+      "history",
     ]);
   });
 });

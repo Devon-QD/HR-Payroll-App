@@ -3,8 +3,7 @@ import { GitBranch, History, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { PageSection } from "@/src/components/layout/page-section";
-import { SectionHeading } from "@/src/components/ui/section-heading";
+import "@/src/components/record/record.css";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
 import type {
@@ -148,13 +147,14 @@ export function LeaveWorkflowTimelineSection({
   ).length;
 
   return (
-    <PageSection aria-labelledby="leave-route-heading" className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <SectionHeading id="leave-route-heading" icon={GitBranch}>
+    <section aria-labelledby="leave-route-heading" className="nx-calm-card space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <GitBranch className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <h2 id="leave-route-heading" className="nx-calm-card-title">
           Route
-        </SectionHeading>
+        </h2>
         {timeline.steps.length > 0 ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="ml-auto text-xs text-muted-foreground">
             {done}/{timeline.steps.length} complete
           </p>
         ) : null}
@@ -193,7 +193,7 @@ export function LeaveWorkflowTimelineSection({
 
       {timeline.events.length > 0 ? (
         <div className="space-y-2 border-t border-border pt-3">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <History className="size-3.5" aria-hidden />
             History
           </p>
@@ -216,7 +216,7 @@ export function LeaveWorkflowTimelineSection({
       ) : null}
 
       {timeline.comparison ? (
-        <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-start gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <div>
             <p>
@@ -239,6 +239,6 @@ export function LeaveWorkflowTimelineSection({
           </div>
         </div>
       ) : null}
-    </PageSection>
+    </section>
   );
 }

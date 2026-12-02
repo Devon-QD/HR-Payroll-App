@@ -13,12 +13,21 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ListFrame, PageSection } from "@/src/components/layout/page-section";
+import { ListFrame } from "@/src/components/layout/page-section";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
-import { SectionHeading } from "@/src/components/ui/section-heading";
+import { RecordBand, RecordBandChip, type RecordChipTone } from "@/src/components/record/record-band";
+import { RecordShell } from "@/src/components/record/record-shell";
+import {
+  CalmCard,
+  DetailItem,
+  DetailList,
+  QuickFact,
+  QuickFactPerson,
+  QuickFacts,
+  QuickFactsGroup,
+} from "@/src/components/record/detail";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
-import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { cn } from "@/lib/utils";
@@ -28,16 +37,12 @@ import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-fo
 import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecycle-actions";
 import { LeavePhysicalDocumentForm } from "@/src/modules/hr/components/leave-physical-document-form";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
 import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
 import type { LeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
-import {
-  PEOPLE_HEADER_ACTIONS_SLOT_CLASS,
-  PEOPLE_SHELL_SIZE,
-} from "@/src/modules/hr/lib/people-shell";
+import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
 
 function label(value: string): string {
   return value
@@ -77,26 +82,17 @@ function formatFileSize(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function Fact({
-  labelText,
-  value,
-  hint,
-}: {
-  labelText: string;
-  value: ReactNode;
-  hint?: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {labelText}
-      </p>
-      <div className="mt-1 text-sm font-medium leading-snug">{value}</div>
-      {hint ? (
-        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
-  );
+function statusTone(status: string): RecordChipTone {
+  switch (leaveStatusBadgeVariant(status)) {
+    case "success":
+      return "success";
+    case "warning":
+      return "warning";
+    case "destructive":
+      return "danger";
+    default:
+      return "neutral";
+  }
 }
 
 type PipelineItem = {
@@ -269,7 +265,7 @@ function DisclosureSection({
   children: ReactNode;
 }) {
   return (
-    <details className="group border-t border-border/60 pt-4">
+    <details className="nx-calm-card group">
       <summary
         className={cn(
           "flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-0.5 outline-none marker:content-none",
@@ -278,18 +274,18 @@ function DisclosureSection({
       >
         <span className="flex min-w-0 items-center gap-2">
           <ChevronRight
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
             aria-hidden
           />
-          <SectionHeading id={id} as="h2">
+          <h2 id={id} className="nx-calm-card-title">
             {title}
-          </SectionHeading>
+          </h2>
         </span>
         {summary ? (
           <span className="text-xs text-muted-foreground">{summary}</span>
         ) : null}
       </summary>
-      <div className="mt-3 space-y-3 pl-6">{children}</div>
+      <div className="mt-3 space-y-3 sm:pl-6">{children}</div>
     </details>
   );
 }
@@ -322,7 +318,6 @@ export function LeaveRequestDetailView({
   const pipeline = buildPipeline(request);
   const needsAction = request.canAcknowledge || request.canDecide;
   const showLifecycle = request.canWithdraw || request.canCancel;
-  const hasNotes = Boolean(request.reason || request.employeeComment);
   const showDocumentation =
     request.documentRequired ||
     request.hasDigitalAttachment ||
@@ -354,278 +349,197 @@ export function LeaveRequestDetailView({
     );
   }).length;
 
-  const headerDescription = [
-    request.leaveTypeName,
-    dateRange,
-    `${formatQuantity(request.requestedQuantity)} ${dayLabel}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const overflowItems = [
+    { key: "employee", label: "Open employee", href: employeeHref },
+    { key: "leave-list", label: "All leave requests", href: "/people/leave" },
+    { key: "calendar", label: "Who’s Out calendar", href: calendarHref },
+  ];
+
+  // Band: leave type, dates, status. Quick facts: request #, days, submitted,
+  // the employee and the balance. Each fact once.
+  const band = (
+    <RecordBand
+      title={request.leaveTypeName}
+      subtitle={dateRange}
+      icon={<CalendarDays />}
+      chips={
+        <RecordBandChip
+          label={label(request.status)}
+          tone={statusTone(request.status)}
+        />
+      }
+      actions={
+        <>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href={calendarHref} />}
+          >
+            <CalendarDays />
+            Who’s Out
+          </Button>
+          {request.canDelete ? (
+            <LeaveRequestDeleteAction
+              leaveRequestId={request.id}
+              requestLabel={
+                request.requestNumber
+                  ? `${request.requestNumber} · ${request.leaveTypeName}`
+                  : `${request.employeeName} · ${request.leaveTypeName}`
+              }
+              leadingItems={overflowItems}
+            />
+          ) : (
+            <OverflowMenu label="Leave request actions" items={overflowItems} />
+          )}
+        </>
+      }
+    />
+  );
+
+  const showBalance = Boolean(balanceContext?.scopedToContractYear);
+  const rail = (
+    <QuickFacts>
+      <QuickFactsGroup title="Quick facts">
+        {request.requestNumber ? (
+          <QuickFact label="Request #" value={request.requestNumber} />
+        ) : null}
+        <QuickFact
+          label="Working days"
+          value={`${formatQuantity(request.requestedQuantity)} ${dayLabel}`}
+        />
+        <QuickFact
+          label="Submitted"
+          value={request.submittedAt ? formatDateTime(request.submittedAt) : "—"}
+        />
+      </QuickFactsGroup>
+      <QuickFactsGroup title="Employee">
+        <QuickFactPerson
+          name={request.employeeName}
+          subtitle={[request.positionTitle, request.employeeNumber ? `#${request.employeeNumber}` : null]
+            .filter(Boolean)
+            .join(" · ")}
+          initials={personInitialsFromDisplayName(request.employeeName)}
+          href={employeeHref}
+        />
+      </QuickFactsGroup>
+      {showBalance && balanceContext ? (
+        <QuickFactsGroup title="Balance">
+          {balanceContext.yearEntitlement != null ? (
+            <QuickFact
+              label="This year"
+              value={`${balanceContext.yearEntitlement} ${balanceContext.unitLabel}`}
+            />
+          ) : null}
+          {balanceContext.rolledOverFromPriorYears ? (
+            <QuickFact
+              label="Rolled over"
+              value={`${balanceContext.rolledOverFromPriorYears} ${balanceContext.unitLabel}`}
+            />
+          ) : null}
+          <QuickFact
+            label="Remaining"
+            value={`${balanceContext.availableBalance} ${balanceContext.unitLabel}`}
+          />
+          <p className="nx-qf-note">
+            {balanceContext.yearPeriodLabel
+              ? `Year ${balanceContext.yearIndex ?? "—"}: ${balanceContext.yearPeriodLabel}. `
+              : null}
+            {balanceContext.rolledOverFromPriorYears
+              ? "Remaining includes days rolled over from earlier years of this contract."
+              : request.leaveTypeCategory.toUpperCase() === "SICK"
+                ? "Sick leave does not roll over between contract years."
+                : null}
+          </p>
+        </QuickFactsGroup>
+      ) : null}
+    </QuickFacts>
+  );
 
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
-      <PeoplePageHeader
-        code={request.requestNumber ?? request.employeeNumber}
-        title={request.employeeName}
-        section="Leave"
-        description={headerDescription}
-        avatar={personInitialsFromDisplayName(request.employeeName)}
-        status={
-          <Badge variant={leaveStatusBadgeVariant(request.status)}>
-            {label(request.status)}
-          </Badge>
-        }
-        actions={
-          <div className={PEOPLE_HEADER_ACTIONS_SLOT_CLASS}>
+      <RecordShell band={band} rail={rail}>
+      <CalmCard
+        icon={CircleCheck}
+        title="What’s next"
+        className={needsAction ? "border-primary/35" : undefined}
+        id="leave-next"
+      >
+        <p className="text-sm font-semibold leading-snug text-heading">
+          {nextAction.title}
+        </p>
+        <p className="mt-1 text-sm leading-snug text-muted-foreground">
+          {nextAction.detail}
+        </p>
+
+        {needsAction ? (
+          <div className="mt-4 space-y-4 border-t border-border pt-4">
+            {request.canAcknowledge ? (
+              <LeaveAcknowledgeForm
+                leaveRequestId={request.id}
+                requiresOverride={request.acknowledgeRequiresOverride}
+              />
+            ) : null}
+            {request.canDecide ? (
+              <LeaveDecisionForm
+                leaveRequestId={request.id}
+                mode={request.decisionMode}
+                requiresOverride={request.decisionRequiresOverride}
+              />
+            ) : null}
+            {request.canReturn ? (
+              <LeaveReturnAction
+                leaveRequestId={request.id}
+                requiresOverride={request.returnRequiresOverride}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {request.canResubmit ? (
+          <div className="mt-4 border-t border-border pt-4">
             <Button
               nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={<Link href={calendarHref} />}
+              render={<Link href={`/me/leave/new?correct=${request.id}`} />}
             >
-              <CalendarDays />
-              Who’s Out
+              <PencilLine />
+              Correct and resubmit
             </Button>
-            {request.canDelete ? (
-              <LeaveRequestDeleteAction
-                leaveRequestId={request.id}
-                requestLabel={
-                  request.requestNumber
-                    ? `${request.requestNumber} · ${request.leaveTypeName}`
-                    : `${request.employeeName} · ${request.leaveTypeName}`
-                }
-                leadingItems={[
-                  {
-                    key: "employee",
-                    label: "Open employee",
-                    href: employeeHref,
-                  },
-                  {
-                    key: "leave-list",
-                    label: "All leave requests",
-                    href: "/people/leave",
-                  },
-                  {
-                    key: "calendar",
-                    label: "Who’s Out calendar",
-                    href: calendarHref,
-                  },
-                ]}
-              />
-            ) : (
-              <OverflowMenu
-                label="Leave request actions"
-                items={[
-                  {
-                    key: "employee",
-                    label: "Open employee",
-                    href: employeeHref,
-                  },
-                  {
-                    key: "leave-list",
-                    label: "All leave requests",
-                    href: "/people/leave",
-                  },
-                  {
-                    key: "calendar",
-                    label: "Who’s Out calendar",
-                    href: calendarHref,
-                  },
-                ]}
-              />
-            )}
           </div>
-        }
-      />
+        ) : null}
+      </CalmCard>
 
-      {/* Glanceable summary + status / next action */}
-      <PageSection
-        aria-labelledby="leave-summary-heading"
-        className="space-y-3"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <SectionHeading id="leave-summary-heading" icon={ClipboardList}>
-            Request
-          </SectionHeading>
-          <p className="text-xs text-muted-foreground">
-            {request.positionTitle || "—"}
-            {request.employeeNumber ? ` · #${request.employeeNumber}` : ""}
-            {request.contractNumber ? ` · ${request.contractNumber}` : ""}
-          </p>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,1fr)] lg:gap-6">
-          <div
-            className="border-l-[3px] pl-3.5"
-            style={{ borderLeftColor: request.leaveTypeColour }}
-          >
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              <Fact
-                labelText="Leave type"
-                value={request.leaveTypeName}
-                hint={`${request.leaveTypeCode} · ${label(request.leaveTypeCategory)}`}
-              />
-              <Fact labelText="Dates" value={dateRange} />
-              <Fact
-                labelText="Working days"
-                value={
-                  <span className="tabular-nums">
-                    {formatQuantity(request.requestedQuantity)} {dayLabel}
-                  </span>
-                }
-              />
-              {showDocumentation ? (
-                <Fact
-                  labelText="Supporting docs"
-                  value={
-                    request.documentRequired
-                      ? request.documentSatisfied
-                        ? "On file"
-                        : "Required"
-                      : "On file"
-                  }
-                  hint={documentationSummary ?? undefined}
-                />
-              ) : null}
-              <Fact
-                labelText="Submitted"
-                value={
-                  request.submittedAt
-                    ? formatDateTime(request.submittedAt)
-                    : "—"
-                }
-              />
-              {balanceContext?.scopedToContractYear &&
-              balanceContext.yearEntitlement != null ? (
-                <Fact
-                  labelText="This year’s entitlement"
-                  value={
-                    <span className="tabular-nums">
-                      {balanceContext.yearEntitlement} {balanceContext.unitLabel}
-                    </span>
-                  }
-                  hint={
-                    balanceContext.yearPeriodLabel
-                      ? `Year ${balanceContext.yearIndex ?? "—"}: ${balanceContext.yearPeriodLabel}`
-                      : undefined
-                  }
-                />
-              ) : null}
-              {balanceContext?.scopedToContractYear ? (
-                <Fact
-                  labelText="Remaining this year"
-                  value={
-                    <span className="tabular-nums">
-                      {balanceContext.availableBalance}{" "}
-                      {balanceContext.unitLabel}
-                    </span>
-                  }
-                  hint={
-                    balanceContext.rolledOverFromPriorYears
-                      ? `Includes ${balanceContext.rolledOverFromPriorYears} rolled over from earlier years of this contract`
-                      : request.leaveTypeCategory.toUpperCase() === "SICK"
-                        ? "Sick leave does not roll over between contract years"
-                        : undefined
-                  }
-                />
-              ) : null}
-            </div>
-            {balanceContext?.rolledOverFromPriorYears ? (
-              <p className="mt-3 text-xs leading-snug text-muted-foreground">
-                Rolled over: {balanceContext.rolledOverFromPriorYears}{" "}
-                {balanceContext.unitLabel} unused from earlier years of this
-                contract — shown separately from this year’s entitlement and
-                already included in remaining.
-              </p>
-            ) : null}
-            <p className="mt-3 text-sm text-muted-foreground">
-              <Link
-                href={employeeHref}
-                className={cn(
-                  "font-medium text-foreground underline-offset-2 hover:underline",
-                  UI_MOTION.interactive,
-                )}
-              >
-                {request.employeeName}
-              </Link>
-              {request.positionTitle ? (
-                <span> · {request.positionTitle}</span>
-              ) : null}
-            </p>
-          </div>
-
-          <aside
-            className={cn(
-              "flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5 sm:p-4",
-              needsAction && "border-primary/35 bg-primary/[0.04]",
-            )}
-            aria-labelledby="leave-next-heading"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p
-                  id="leave-next-heading"
-                  className={UI_TYPOGRAPHY.sectionHeading}
-                >
-                  What’s next
-                </p>
-                <p className="mt-1.5 text-sm font-semibold leading-snug">
-                  {nextAction.title}
-                </p>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                  {nextAction.detail}
-                </p>
-              </div>
-              <Badge variant={leaveStatusBadgeVariant(request.status)}>
-                {label(request.status)}
-              </Badge>
-            </div>
-
-            {needsAction ? (
-              <div className="space-y-4 border-t border-border/60 pt-3">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
-                  <CircleCheck className="size-3.5" aria-hidden />
-                  {request.canAcknowledge && !request.canDecide
-                    ? "Acknowledge"
-                    : request.canDecide && !request.canAcknowledge
-                      ? "Decision"
-                      : "Action required"}
-                </p>
-                {request.canAcknowledge ? (
-                  <LeaveAcknowledgeForm
-                    leaveRequestId={request.id}
-                    requiresOverride={request.acknowledgeRequiresOverride}
-                  />
-                ) : null}
-                {request.canDecide ? (
-                  <LeaveDecisionForm
-                    leaveRequestId={request.id}
-                    mode={request.decisionMode}
-                    requiresOverride={request.decisionRequiresOverride}
-                  />
-                ) : null}
-                {request.canReturn ? (
-                  <LeaveReturnAction
-                    leaveRequestId={request.id}
-                    requiresOverride={request.returnRequiresOverride}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-            {request.canResubmit ? (
-              <div className="border-t border-border/60 pt-3">
-                <Button
-                  nativeButton={false}
-                  render={<Link href={`/me/leave/new?correct=${request.id}`} />}
-                >
-                  <PencilLine />
-                  Correct and resubmit
-                </Button>
-              </div>
-            ) : null}
-          </aside>
-        </div>
-      </PageSection>
+      <CalmCard icon={ClipboardList} title="Request">
+        <DetailList>
+          <DetailItem
+            label="Leave type"
+            value={`${request.leaveTypeCode} · ${label(request.leaveTypeCategory)}`}
+          />
+          {request.contractNumber ? (
+            <DetailItem label="Contract" value={request.contractNumber} />
+          ) : null}
+          {showDocumentation ? (
+            <DetailItem
+              label="Supporting documents"
+              value={
+                request.documentRequired
+                  ? request.documentSatisfied
+                    ? "On file"
+                    : "Required — missing"
+                  : "On file"
+              }
+            />
+          ) : null}
+          {request.reason ? (
+            <DetailItem label="Reason" value={request.reason} span="full" />
+          ) : null}
+          {request.employeeComment ? (
+            <DetailItem
+              label="Comment for approver"
+              value={request.employeeComment}
+              span="full"
+            />
+          ) : null}
+        </DetailList>
+      </CalmCard>
 
       {approverContext ? (
         <LeaveApproverDecisionPanel
@@ -647,20 +561,13 @@ export function LeaveRequestDetailView({
           }
         />
       ) : (
-      <PageSection
-        aria-labelledby="leave-pipeline-heading"
-        className="space-y-3"
+      <CalmCard
+        icon={GitBranch}
+        title="Workflow"
+        meta={
+          pipeline.length > 0 ? `${completedSteps}/${pipeline.length} complete` : undefined
+        }
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <SectionHeading id="leave-pipeline-heading" icon={GitBranch}>
-            Workflow
-          </SectionHeading>
-          {pipeline.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {completedSteps}/{pipeline.length} complete
-            </p>
-          ) : null}
-        </div>
 
         {pipeline.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -727,46 +634,8 @@ export function LeaveRequestDetailView({
               : ""}
           </p>
         ) : null}
-      </PageSection>
+      </CalmCard>
       )}
-
-      {hasNotes ? (
-        <DisclosureSection
-          id="leave-notes-heading"
-          title="Request notes"
-          summary={
-            [
-              request.reason ? "Reason" : null,
-              request.employeeComment ? "Comment" : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || undefined
-          }
-        >
-          <div className="grid gap-3 sm:grid-cols-2">
-            {request.reason ? (
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Reason
-                </p>
-                <p className="mt-1 text-sm whitespace-pre-wrap">
-                  {request.reason}
-                </p>
-              </div>
-            ) : null}
-            {request.employeeComment ? (
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Comment for approver
-                </p>
-                <p className="mt-1 text-sm whitespace-pre-wrap">
-                  {request.employeeComment}
-                </p>
-              </div>
-            ) : null}
-          </div>
-        </DisclosureSection>
-      ) : null}
 
       {showDocumentation ? (
         <DisclosureSection
@@ -775,9 +644,9 @@ export function LeaveRequestDetailView({
           summary={documentationSummary ?? undefined}
         >
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Fact
-                labelText="Policy"
+            <DetailList columns={2}>
+              <DetailItem
+                label="Policy"
                 value={
                   request.documentRequired
                     ? "Documentation required"
@@ -789,8 +658,8 @@ export function LeaveRequestDetailView({
                     : undefined
                 }
               />
-              <Fact
-                labelText="Status"
+              <DetailItem
+                label="Status"
                 value={
                   request.documentSatisfied
                     ? "Satisfied"
@@ -811,11 +680,11 @@ export function LeaveRequestDetailView({
                     .join(" · ") || undefined
                 }
               />
-            </div>
+            </DetailList>
 
             {request.physicalDocumentReceived ? (
-              <div className="rounded-xl border border-border/70 px-3 py-2.5">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div className="rounded-lg border border-border px-3 py-2.5">
+                <p className="text-xs text-muted-foreground">
                   Physical document
                 </p>
                 <p className="mt-1 text-sm font-medium">
@@ -920,6 +789,7 @@ export function LeaveRequestDetailView({
           />
         </DisclosureSection>
       ) : null}
+      </RecordShell>
     </PageShell>
   );
 }

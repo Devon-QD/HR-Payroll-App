@@ -32,3 +32,52 @@ export function redactIdentityFieldsInRecord(
   }
   return next;
 }
+
+/** Identity fields that show masked on the record with an audited Reveal. */
+export const REVEALABLE_IDENTITY_FIELDS = [
+  "nisNumber",
+  "birNumber",
+  "idNumber",
+] as const;
+
+export type RevealableIdentityField = (typeof REVEALABLE_IDENTITY_FIELDS)[number];
+
+export function isRevealableIdentityField(
+  value: unknown,
+): value is RevealableIdentityField {
+  return (
+    typeof value === "string" &&
+    (REVEALABLE_IDENTITY_FIELDS as readonly string[]).includes(value)
+  );
+}
+
+/**
+ * Display mask for the record page: "•••• 5849". Short values (4 characters
+ * or fewer) show only dots so the mask never equals the full value.
+ */
+export function maskIdentityForDisplay(
+  value: string | null | undefined,
+): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (trimmed.length <= 4) {
+    return "••••";
+  }
+  return `•••• ${trimmed.slice(-4)}`;
+}
+
+/**
+ * Who may reveal a masked identity value: exactly the viewers who could read
+ * it in full before masking (own record with `people.profile.view_own`, or
+ * people directory / manage access).
+ */
+export function canRevealEmployeeIdentity(input: {
+  isOwnProfile: boolean;
+  canViewOwnProfile: boolean;
+  canViewPeople: boolean;
+}): boolean {
+  if (input.canViewPeople) return true;
+  return input.isOwnProfile && input.canViewOwnProfile;
+}

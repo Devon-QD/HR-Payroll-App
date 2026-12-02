@@ -7,7 +7,8 @@ export type EmployeeEntityTabId =
   | "job-description"
   | "appraisals"
   | "assets"
-  | "payroll";
+  | "payroll"
+  | "history";
 
 export type EmployeeEntityTab = {
   id: EmployeeEntityTabId;
@@ -17,7 +18,7 @@ export type EmployeeEntityTab = {
 };
 
 export type EmployeeEntityTabModel = {
-  /** Primary strip: Overview · Contracts · File · Assets · Payroll */
+  /** Primary strip: Overview · Contracts · File · Assets · Payroll · History */
   primary: EmployeeEntityTab[];
   /**
    * More overflow — Job description + Appraisals stay on dedicated routes
@@ -93,6 +94,14 @@ export function employeeEntityTabs(input: {
       current: input.current === "payroll",
     });
   }
+
+  // Board members are payroll-only: no HR history tab for them.
+  if (input.workforceCategory !== "BOARD") primary.push({
+    id: "history",
+    href: `${base}/history`,
+    label: "History",
+    current: input.current === "history",
+  });
 
   const more: EmployeeEntityTab[] = [];
   if (fullEmployee || showFile) {
