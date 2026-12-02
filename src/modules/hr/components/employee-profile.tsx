@@ -311,18 +311,26 @@ function PersonalAndIdentitySections({
   return (
     <>
       <SectionCard icon={IdCard} title="Basic information">
-        <FieldGrid>
-          <Field label="Employee #" value={employee.employeeNumber} />
-          <Field label="Status" value={label(employee.employmentStatus)} />
-          <Field label="First name" value={employee.firstName} />
-          <Field label="Middle name" value={employee.middleName} empty="—" />
-          <Field label="Last name" value={employee.lastName} />
-          <Field label="Preferred name" value={employee.preferredName} />
-          <Field label="Date of birth" value={dateOfBirth} />
-          <Field label="Phone" value={employee.phone} />
-          <Field label="Work email" value={employee.workEmail} span={2} />
-          <Field label="Personal email" value={employee.personalEmail} span={2} />
-        </FieldGrid>
+        {/* Grouped rows so related fields stay together: the name is never
+            split across two rows by the 4-column flow. */}
+        <div className="flex flex-col gap-3.5">
+          <FieldGrid>
+            <Field label="Employee #" value={employee.employeeNumber} />
+            <Field label="Status" value={label(employee.employmentStatus)} />
+            <Field label="Date of birth" value={dateOfBirth} />
+            <Field label="Phone" value={employee.phone} />
+          </FieldGrid>
+          <FieldGrid>
+            <Field label="First name" value={employee.firstName} />
+            <Field label="Middle name" value={employee.middleName} empty="—" />
+            <Field label="Last name" value={employee.lastName} />
+            <Field label="Preferred name" value={employee.preferredName} />
+          </FieldGrid>
+          <FieldGrid>
+            <Field label="Work email" value={employee.workEmail} span={2} />
+            <Field label="Personal email" value={employee.personalEmail} span={2} />
+          </FieldGrid>
+        </div>
       </SectionCard>
 
       <div className="grid min-w-0 gap-5 xl:grid-cols-2">

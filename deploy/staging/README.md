@@ -7,7 +7,7 @@ Staging is an isolated copy of the application on the same server, with anonymis
 | URL | **https://10.1.1.40:3443** (http://10.1.1.40:3080 redirects to it) |
 | Sign-in | `~/.config/hr-staging/credentials.txt` on the server (mode 600). Every staging account uses the same staging password; the file names an administrator login. |
 | Refresh | `deploy/staging/refresh-staging.sh` (about 15 s). Rebuilds staging from the newest nightly backup. |
-| Image | `turhc-connect-app:staging`. Build from the branch under test: `docker build -t turhc-connect-app:staging .` |
+| Image | `turhc-connect-app:staging`. Build from the branch under test with `~/.local/lib/host-guard/safe-build.sh -- -t turhc-connect-app:staging .` (never a plain `docker build`; see deploy/host-guard/README.md) |
 
 ## Isolation
 

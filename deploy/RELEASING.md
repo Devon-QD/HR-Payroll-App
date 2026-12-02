@@ -27,7 +27,7 @@
    - `npm test`, `npm run typecheck` and `npm run lint` pass.
    - The migration list is reviewed for anything other than `CREATE` / `ADD COLUMN … DEFAULT` / `INSERT … WHERE NOT EXISTS`.
 3. **Verify on staging**
-   - Build the candidate image: `docker build -t turhc-connect-app:staging .`
+   - Build the candidate image through the host guard (one build at a time, memory check, logged): `~/.local/lib/host-guard/safe-build.sh -- -t turhc-connect-app:staging .` (see deploy/host-guard/README.md). Never run a plain `docker build` on this server.
    - Refresh staging: `deploy/staging/refresh-staging.sh` (fresh anonymised copy; migrations run on start).
    - `deploy/staging/run-e2e.sh`: all critical-path tests pass.
    - For payroll or statutory changes: replay a recent period on the restored copy and compare with the posted payslips.
@@ -59,3 +59,4 @@
 | v0.10.0 | 2026-12-01 | `bb9d37e` | Includes v0.9.0 (MFA, no admin bypass, board payroll-only, UI foundations), plus the modern look, shared list pages, the role catalogue (approval-gated, not yet applied) and payroll settings. 5 additive migrations applied; 19 employees intact. Backup taken first (local only; USB not yet connected). **Deployed 2026-12-01 ~19:10 UTC.** The first deploy lacked the MFA key (the compose file didn't pass it through: fixed in bb9d37e, and the Portainer variable needed saving and then redeploying); the key was confirmed in the app at 19:17 UTC. |
 | v0.10.1 | 2026-12-01 | `482cdc4` | Position sync grants Supervisor (same rights as Leave Approver); the unused custom admin role is retirable. Unblocks the role clean-up. No migrations. Backup taken first. **Deployed 2026-12-01 ~20:00 UTC**; MFA key confirmed, 19 employees and 24 role assignments unchanged. |
 | v0.11.0 | 2026-12-01 | `f49769a` | Leave workflow engine (shadow mode), inbox, announcements, record page v2 with profile photos, Next.js 16.4.6. 3 additive migrations applied; 19 employees, 7 pay runs and 31 role assignments intact; MFA key confirmed. Backup taken first (local only). **Deployed 2026-12-01 ~23:00 UTC.** |
+| v0.11.1 (candidate) | 2026-12-01 | `release/v0.11.0` | HTTPS through the edge proxy; `:3002` and `http://` redirect. No migrations. Needs the office CA on PCs and two Portainer variables. See docs/releases/v0.11.1.md and deploy/tls/README.md. |
