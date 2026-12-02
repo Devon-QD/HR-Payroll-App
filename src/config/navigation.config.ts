@@ -14,6 +14,27 @@ import {
 
 import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
 
+/**
+ * Every permission that opens at least one report (plus reports.view).
+ * Literal here so the client nav does not import server report modules.
+ */
+export const REPORTS_NAV_PERMISSIONS = [
+  "reports.view",
+  "administration.view",
+  "assets.view",
+  "assets.manage",
+  "contracts.view",
+  "contracts.manage",
+  "leave.approve",
+  "leave.manage",
+  "payroll.manage",
+  "payroll.prior_employment.verify",
+  "payroll.setup",
+  "payroll.view",
+  "people.directory.view",
+  "people.manage",
+] as const;
+
 export type NavSectionId = "platform" | "people" | "finance" | "organisation";
 
 /** Sidebar count shown beside an item (from /api/nav-counts). */
@@ -136,7 +157,8 @@ export const navigationConfig: NavSection[] = [
         href: "/contracts",
         icon: Briefcase,
         module: "hr",
-        anyOf: ["contracts.view", "contracts.manage"],
+        // Same as requireContractViewAccess.
+        anyOf: ["contracts.view", "contracts.manage", "people.manage"],
       },
     ],
   },
@@ -164,7 +186,9 @@ export const navigationConfig: NavSection[] = [
         href: "/reports",
         icon: ClipboardList,
         module: "core",
-        anyOf: ["reports.view"],
+        // The hub opens for anyone allowed at least one report
+        // (canAccessReport); kept equal by navigation.config.test.ts.
+        anyOf: [...REPORTS_NAV_PERMISSIONS],
       },
     ],
   },

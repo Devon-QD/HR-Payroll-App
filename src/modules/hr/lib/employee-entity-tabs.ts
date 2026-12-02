@@ -46,6 +46,11 @@ export function employeeEntityTabs(input: {
   assetsEnabled?: boolean;
   /** When false, hide the Payroll tab (module feature off). */
   payrollEnabled?: boolean;
+  /**
+   * Viewer access per tab (see employee-tab-access.ts). A tab the viewer
+   * cannot open is not shown. The current tab always stays visible.
+   */
+  allowed?: (tab: EmployeeEntityTabId) => boolean;
 }): EmployeeEntityTabModel {
   const base = `/people/employees/${input.employeeId}`;
   const showFile = requiresEmployeeFile(input.workforceCategory);
@@ -121,7 +126,9 @@ export function employeeEntityTabs(input: {
     });
   }
 
-  return { primary, more };
+  const visible = (tab: EmployeeEntityTab) =>
+    tab.current || !input.allowed || input.allowed(tab.id);
+  return { primary: primary.filter(visible), more: more.filter(visible) };
 }
 
 /** True when `current` is a More-overflow destination (JD / appraisals). */

@@ -28,6 +28,8 @@ import {
   employeeEntityTabs,
   type EmployeeEntityTabId,
 } from "@/src/modules/hr/lib/employee-entity-tabs";
+import { employeeTabAllowed } from "@/src/modules/hr/lib/employee-tab-access";
+import { resolveEmployeeSupervisor } from "@/src/modules/hr/data/resolve-employee-supervisor";
 
 const SECTION_LABEL: Record<EmployeeEntityTabId, string> = {
   profile: "Overview",
@@ -127,6 +129,12 @@ export async function EmployeeSectionChrome({
       })
     : false;
 
+  // Reporting officers see the employee file: only look up the line when
+  // nothing else already decides it.
+  const isSupervisor =
+    !canManage && !isOwn && capabilities.employeeId && capabilities.can("people.profile.view_own")
+      ? (await resolveEmployeeSupervisor(chrome.id))?.supervisorEmployeeId === capabilities.employeeId
+      : false;
   const { primary, more } = employeeEntityTabs({
     employeeId: chrome.id,
     current,
@@ -134,6 +142,14 @@ export async function EmployeeSectionChrome({
     isFullEmployee: chrome.isFullEmployee,
     assetsEnabled: assetsFeature,
     payrollEnabled: payrollFeature,
+    allowed: (tab) =>
+      employeeTabAllowed(tab, {
+        can: (code) => capabilities.can(code as Parameters<typeof capabilities.can>[0]),
+        canAny: (...codes) =>
+          capabilities.canAny(...(codes as Parameters<typeof capabilities.canAny>)),
+        isOwn,
+        isSupervisor,
+      }),
   });
 
   const sectionLabel = section ?? title ?? SECTION_LABEL[current];
