@@ -1,0 +1,122 @@
+# Board members are payroll-only payees
+
+Owner decision, 2 Dec 2026. The Board is the company's central authority. The app only **pays** Board members (PAYE only; they are already exempt from NIS and Health Surcharge). It does no HR work for them.
+
+- **No app login.** A user linked to a Board employee cannot sign in, and an existing session stops working. Accounts are **not** changed by code: deactivating them is a separate, owner-approved step (see [Accounts the deactivation step will affect](#accounts-the-deactivation-step-will-affect)).
+- **Hidden from People by default.** HR (`people.manage`) gets an **Include Board members** chip, kept in the URL (`includeBoard=1`) like the other filters.
+- **Home: Payroll → Board members** (`/payroll/board`), with a payroll-only Board record.
+- **Pay is unchanged.** Pay runs include Board members exactly as before. The payslip replay below shows identical figures.
+- **No data changes.** No migrations; no existing row is changed or deleted.
+
+## One rule
+
+`src/modules/hr/lib/staff-only.ts`:
+
+| Helper | Use |
+|---|---|
+| `staffOnlyEmployeeWhere()` | Spread into an employee where, or use as a relation filter. Keeps everyone but the Board. `{ includeBoard: true }` returns `{}` (People chip). |
+| `staffOnlyUserWhere()` | Users not linked to an employee, plus users linked to staff. |
+| `boardOnlyEmployeeWhere()` | Payroll → Board members only. |
+| `isBoardMember()` / `isStaffMember()` | The same rule for one record. |
+
+The older `hrManagedEmployeeWhere` / `isHrManagedWorkforce` (leave, accruals, inbox) are now thin aliases of this rule, and their 20 call sites use `staffOnlyEmployeeWhere()` directly.
+
+### Guard test
+
+`src/modules/hr/lib/staff-only-guard.test.ts` scans every data loader (`src/modules/**/data`, `src/core/dashboard`) for Prisma reads of `hr.employees`:
+
+- employee list reads (`findMany`, `findFirst`, `count`, `groupBy`, `aggregate`)
+- `employees` relation reads and `_count`s (departments, positions, workflow profiles)
+- user reads that go through the employee
+
+Each must apply the staff filter or carry `// board-allowed: <reason>` in the call or on the three lines above it. Point lookups by key (`findUnique`) are exempt. Payroll loaders say `// board-allowed: payroll pays Board members (PAYE only)`. Single-record-by-id reads say so too. The test also checks the scan still finds more than 40 reads, so it cannot pass by matching nothing.
+
+## Where Board members appear now
+
+| Screen / job | Board members | How |
+|---|---|---|
+| **Sign-in** (`/login`, two-step) | Refused: "This account has no access. Board members are paid through payroll only and do not sign in to the app." | `login.ts` after the correct password (like other status messages); audit `LOGIN_FAILED`, outcome `board_no_access` |
+| **Existing sessions** | Treated as signed out on the next request | `getCurrentUser()` returns null; one audit event per refused session (outcome `board_no_access_session`); the session row is not changed |
+| New user accounts | Never created | `provisionEmployeeUser` throws `BoardMemberNoLoginError`; saving a new Board member keeps the personal email as contact only; `seed-employee-users.ts` skips Board |
+| Position role sync | No roles granted or revoked | `syncEmployeeAccessRoles` returns early for Board |
+| Administration → Access: link a user to an employee | Board members not offered; linking refused | `getLinkableEmployees`, `save-user-access` (an existing link can still be saved, e.g. to disable it) |
+| **People** (`/people`) | Hidden by default. HR's **Include Board members** chip shows them (and a Board members segment) | `getEmployees({ includeBoard })`; the page honours the chip only for `people.manage` |
+| People live search, **command palette** (`/api/people/search`) | Hidden | `searchEmployeeDirectoryLive` |
+| HR employee record `/people/employees/[id]` and its HR tabs (documents, history, assets, appraisals, lifecycle, job description, qualifications, training, credentials, assignments, contracts list, payroll tab) | Redirect to `/payroll/board/[id]` | `redirectBoardMemberRecord()` |
+| Engagement contract pages, edit form | Still reachable (the Board engagement sets the fee) | unchanged |
+| **Structure**: departments, positions (counts and holders), department and position pages | Hidden | `get-people-structure.ts` |
+| **Org chart** | Names hidden; the Board stays as one governance unit with no names | `get-organization-chart.ts` (assignment holders) |
+| Position assignment picker | Hidden | `get-employee-assignments.ts` |
+| **Dashboard** headcount tile | Staff only ("Staff"; no "+ n board members") | `get-dashboard-summary.ts` |
+| Dashboard "Needs you": leave, contracts ending, probation ending, on leave today | Hidden (kept) | `get-operational-home.ts` |
+| Dashboard birthdays / work anniversaries | Not shown by the dashboard today | — |
+| Team space, team documents, leave calendar (manager views) | Hidden | `get-manager-team-space.ts`, `get-team-documents.ts`, `get-leave-calendar.ts` |
+| Leave: requests, approvals, balances, accruals, carry-forward, forfeiture, routing preview, new request | Hidden / refused (kept) | existing exclusion, now through the one rule |
+| Leave workflow profiles (member counts) | Staff only | `get-leave-workflow-profiles.ts` |
+| **Workflow routing** | Board never routes or approves (kept) | `route-resolver.ts` excludes Board itself; its loader carries `board-allowed` so the resolver can explain it |
+| Reporting line / supervisor / pipeline assignee resolution | Board holders skipped | `resolve-employee-supervisor.ts`, `resolve-leave-reporting-line.ts`, `resolve-leave-category-pipeline-assignees.ts` |
+| Employee file completeness | Staff only (was already `EMPLOYEE` only) | `get-org-employee-file-completeness.ts` |
+| **Onboarding / offboarding** queue (`/people/lifecycle`) | Hidden | `getOrgLifecycleQueue` |
+| Start onboarding / offboarding | Refused with the Board message | `manage-employee-lifecycle.ts` |
+| Lifecycle task reminders (job) | Skipped | `notify-lifecycle-task-reminders.ts` |
+| Probation-ending, contract-expiry, appraisal reminders (jobs) | Skipped (kept) | existing exclusion |
+| Gratuity-ending reminders (job) | Skipped | `notify-gratuity-ending.ts` |
+| Appraisals: supervisor picker | Staff only | `get-performance-appraisals.ts` |
+| **Contracts** monitoring (`/contracts`) | Hidden | `getContractMonitoringDashboard` |
+| **Asset** assignment pickers and the asset register's person filter | Hidden | `getAssetAssignEmployees` |
+| Asset register rows | Unchanged (an asset row is about the asset; Board members hold none) | — |
+| **HR reports**: headcount, starters and leavers, contract type mix, contract expiry, leave balances, leave register | Hidden | report loaders |
+| Payroll reports: prior-employment exceptions, NIS detail, payment exceptions, payslip delivery | Included (PAYE payees) | `board-allowed` |
+| Announcements audience, help desk, messages | Excluded (already; verified) | `announcement-audience.ts`, `help-desk-directory.ts`, `messages-service.ts` |
+| **Inbox** | Hidden (leave items, decisions, digest) | `get-inbox.ts`, `send-inbox-digest.ts` |
+| Audit log labels | Names still resolve for ids already in the log | `board-allowed` |
+| **Payroll → Board members** (`/payroll/board`) | **Listed**: name, fee, PAYE status, last payslip | new `get-board-members.ts`, CollectionTemplate + DataTable |
+| **Board record** (`/payroll/board/[id]`, `/payslips`) | Band with name and a "Board member" chip; quick facts (contact, bank masked, payroll profile); tabs **Payroll** and **Payslips** only | new `board-member-record.tsx` |
+| Payroll setup `/payroll/employees/[id]` | Included; uses the Board band instead of the HR employee tabs | unchanged forms |
+| Readiness, salaries, pay runs, paysheets, payslips, ACH, remittance, what-if, gratuity accruals | Included exactly as before | `board-allowed` |
+| **Posted payroll register** (Reports → Posted payroll, screen and Excel) | Included, with **Staff subtotal** and **Board fees** subtotal rows above the unchanged grand total | `payroll-register-document.ts` |
+
+## Proof
+
+All on 2 Dec 2026, branch `claude/board-payroll-only-9f7b59`, image `turhc-connect-app:board-payroll-only` (built with `safe-build.sh`).
+
+| Check | Result |
+|---|---|
+| Unit tests (`vitest run`) | **287 files, 1,848 tests passed**, including the guard test and new tests for the rule, the sign-in check and the register subtotal |
+| Typecheck (`tsc --noEmit`) | 0 errors |
+| Lint (`eslint .`) | 0 errors (44 warnings, all already there) |
+| Staging E2E, full suite after a fresh refresh (`deploy/staging/run-e2e.sh --baseline`) | **49 passed**, then messages phase 2 **3 passed** |
+| New spec `e2e/staging-board.spec.ts` | 5/5: Board sign-in refused; absent from People by default and present with the chip (kept in the URL across a reload); absent from the structure chart and page, people search and the dashboard headcount (equals the staff count from the database); listed on Payroll → Board members (8); the Board record has exactly the Payroll and Payslips tabs, and the HR record and its tabs redirect to it |
+
+### Payslip replay: identical
+
+`scripts/replay-statutory-settings.ts` (read-only) run twice against the freshly refreshed staging database: once with the v0.13.0 code (`9977d15`) and once with this branch. Compared item by item (amounts stay in a private temp folder; counts only here):
+
+| Replayed | Entries | Identical | Board entries identical |
+|---|---|---|---|
+| Posted payslips recomputed as a draft pay-run recalculation | 67 | **67** | **24 / 24** |
+| Live previews, Dec 2026 (active payroll payees) | 19 | **19** | **8 / 8** |
+| Live previews, Jan 2027 | 19 | **19** | **8 / 8** |
+| Contract gratuity estimates | 10 | **10** | 0 (no Board contract is gratuity-eligible) |
+| What-if (draft = current) equals the live figures | 67 rows, 4 periods | 67 on both builds | — |
+
+Recompute equal to the stored posted snapshot: 65 / 67 on **both** builds (the same 2 pre-existing differences recorded in Phase E). The previews include all 8 Board members, so pay runs still pick them up.
+
+### Screenshots (staging, fictional names)
+
+| | |
+|---|---|
+| ![Sign-in refused](board-login-refused.png) | ![People, default](board-people-default.png) |
+| ![People with the chip](board-people-included.png) | ![Dashboard](board-dashboard.png) |
+| ![Payroll → Board members](board-payroll-list.png) | ![Board record, Payroll](board-record-payroll.png) |
+| ![Board record, Payslips](board-record-payslips.png) | ![Structure chart](board-structure-chart.png) |
+
+### Test harness note
+
+The staging help-desk spec picked an HR Officer who enrolled an authenticator app in production on 1 Dec 2026, so it stopped at the second sign-in step. `run-e2e.sh` now prefers a qualifying user without an authenticator (the same pick as before when nobody has one). Not related to the Board change.
+
+## Accounts the deactivation step will affect
+
+**6 user accounts**, all `ACTIVE` and enabled, are linked to Board members. Not in the repository: the list (user id, status, active flag, linked employee id; **ids only, no names or emails**) is in `~/.config/hr-staging/board-user-accounts.txt` (mode 600) on the server. It was taken from the staging copy of last night's production backup, so the ids are production's. Production itself was not queried.
+
+These accounts are blocked at sign-in now. Nothing in this change deactivates them: that is the main session's step, with the owner's approval.

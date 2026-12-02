@@ -58,13 +58,33 @@ desk_hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_stagin
   join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code in ('desk.hr.handle', 'desk.confidential')
   left join hr.employees e on e.id = u.\"employeeId\"
   where u.\"isActive\" and u.email not in ('$employee', '$admin') and coalesce(e.\"workforceCategory\"::text, '') <> 'BOARD'
-  group by u.email having count(distinct pm.code) = 2 order by 1 limit 1")"
+  group by u.id, u.email having count(distinct pm.code) = 2
+  -- The browser tests cannot pass a second sign-in step: prefer someone
+  -- without an authenticator app (same pick as before when nobody has one).
+  order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email
+  limit 1")"
 # Display names (as Messages shows them) for the messages spec.
 display_name() {
   docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
     select coalesce(nullif(trim(e.\"preferredName\"), ''), u.\"firstName\") || ' ' || u.\"lastName\"
     from core.users u left join hr.employees e on e.id = u.\"employeeId\" where u.email = '$1'"
 }
+# Board members (payroll-only, no login): one active Board login to check the
+# sign-in is refused, their ids and display names, and the staff headcount.
+board_email="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from core.users u join hr.employees e on e.id = u.\"employeeId\"
+  where e.\"workforceCategory\" = 'BOARD' and u.\"isActive\" and u.status in ('ACTIVE', 'INVITED')
+    and u.\"passwordHash\" is not null order by 1 limit 1")"
+board_ids="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select string_agg(id, ',' order by \"lastName\", \"firstName\") from hr.employees
+  where \"workforceCategory\" = 'BOARD' and not \"isArchived\"")"
+board_names="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select string_agg(coalesce(nullif(trim(\"preferredName\"), ''), \"firstName\") || ' ' || \"lastName\", '|'
+    order by \"lastName\", \"firstName\") from hr.employees
+  where \"workforceCategory\" = 'BOARD' and not \"isArchived\"")"
+staff_active="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select count(*) from hr.employees where not \"isArchived\"
+    and \"employmentStatus\" in ('ACTIVE', 'ON_LEAVE') and \"workforceCategory\" <> 'BOARD'")"
 employee_name="$(display_name "$employee")"
 approver_name="$(display_name "$approver")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
@@ -77,6 +97,8 @@ playwright() {
     -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
     -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
+    -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
+    -e E2E_STAFF_ACTIVE="$staff_active" \
     -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
@@ -88,7 +110,7 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-baseline.spec.ts}
 
 # Direct messages, phase 2 (deleting). The phase-1 spec saved its test
 # conversation's id. Make that conversation an hour old (staging test data

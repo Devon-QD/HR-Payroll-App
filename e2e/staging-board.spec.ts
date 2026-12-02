@@ -1,0 +1,215 @@
+import { expect, test, type Browser, type Page } from "playwright/test";
+
+/**
+ * Board members are payroll-only payees (owner decision, 2 Dec 2026).
+ * Read-only against STAGING (anonymised data). run-e2e.sh passes the admin
+ * login, one Board member's login (an existing account the owner will
+ * deactivate separately), the Board members' ids and display names, and the
+ * active staff count from the staging database.
+ *
+ *   1. A Board member's sign-in is refused with a clear message.
+ *   2. People hides Board members by default; HR's chip shows them.
+ *   3. They are absent from the structure chart, people search and the
+ *      dashboard headcount.
+ *   4. Payroll → Board members lists them.
+ *   5. A Board record shows only the Payroll and Payslips tabs, and the HR
+ *      employee record redirects to it.
+ */
+const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const BOARD_EMAIL = process.env.E2E_BOARD_EMAIL ?? "";
+const BOARD_IDS = (process.env.E2E_BOARD_IDS ?? "").split(",").filter(Boolean);
+const BOARD_NAMES = (process.env.E2E_BOARD_NAMES ?? "").split("|").filter(Boolean);
+const STAFF_ACTIVE = process.env.E2E_STAFF_ACTIVE ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const ALLOW_LOCAL = process.env.E2E_ALLOW_LOCAL === "1";
+const SETTLE_MS = 45_000;
+
+test.skip(
+  (!/:3443\b/.test(BASE) && !ALLOW_LOCAL) ||
+    !ADMIN ||
+    !PASSWORD ||
+    BOARD_IDS.length === 0 ||
+    BOARD_NAMES.length === 0,
+  "Board checks run against staging (:3443) with the admin login and Board members on file",
+);
+test.use({ ignoreHTTPSErrors: true });
+test.describe.configure({ mode: "serial", timeout: 180_000 });
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+}
+
+async function signedIn(browser: Browser, email: string): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: BASE });
+  const page = await context.newPage();
+  await signIn(page, email);
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+  return page;
+}
+
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return;
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+}
+
+function expectNoBoardNames(text: string, where: string) {
+  for (const name of BOARD_NAMES) {
+    expect(text.includes(name), `${name} should not appear on ${where}`).toBe(false);
+  }
+}
+
+test("a Board member's sign-in is refused", async ({ browser }) => {
+  test.skip(!BOARD_EMAIL, "no Board member with an active login on staging");
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: BASE });
+  const page = await context.newPage();
+  await signIn(page, BOARD_EMAIL);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "This account has no access." }),
+  ).toBeVisible({
+    timeout: SETTLE_MS,
+  });
+  expect(new URL(page.url()).pathname).toBe("/login");
+  // No session cookie came back: the dashboard still sends them to sign in.
+  await page.goto("/");
+  await page.waitForURL((url) => url.pathname.startsWith("/login"), { timeout: 30_000 });
+  await shot(page, "board-login-refused");
+  await context.close();
+});
+
+test.describe("as HR / administrator", () => {
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    page = await signedIn(browser, ADMIN);
+  });
+
+  test.afterAll(async () => {
+    await page.context().close();
+  });
+
+  test("People hides Board members by default and shows them with the chip", async () => {
+    await page.goto("/people?show=all");
+    const table = page.getByRole("table", { name: "People directory" });
+    await expect(table).toBeVisible({ timeout: SETTLE_MS });
+    expectNoBoardNames(await table.innerText(), "People (default)");
+    await expect(page.getByRole("tab", { name: /Board members/ })).toHaveCount(0);
+    await shot(page, "board-people-default");
+
+    const chip = page.getByTestId("include-board-chip");
+    await expect(chip).toHaveAttribute("aria-checked", "false");
+    await chip.click();
+    await page.waitForURL((url) => url.searchParams.get("includeBoard") === "1", {
+      timeout: SETTLE_MS,
+    });
+    await expect(page.getByTestId("include-board-chip")).toHaveAttribute("aria-checked", "true", {
+      timeout: SETTLE_MS,
+    });
+    // With the chip on, the Board members segment appears; it lists them all.
+    await page.getByRole("tab", { name: /Board members/ }).click();
+    await page.waitForURL((url) => url.searchParams.get("workforceCategory") === "BOARD", {
+      timeout: SETTLE_MS,
+    });
+    const withBoard = await page.getByRole("table", { name: "People directory" }).innerText();
+    for (const name of BOARD_NAMES) {
+      expect(withBoard.includes(name), `${name} listed with the chip`).toBe(true);
+    }
+    await shot(page, "board-people-included");
+
+    // The chip is kept in the URL: reload keeps Board members listed.
+    await page.reload();
+    await expect(page.getByTestId("include-board-chip")).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("Board members are absent from structure, search and dashboard counts", async () => {
+    await page.goto("/people/structure/chart");
+    await page.waitForLoadState("networkidle");
+    expectNoBoardNames(await page.locator("main").innerText(), "the structure chart");
+    await shot(page, "board-structure-chart");
+
+    await page.goto("/people/structure");
+    await page.waitForLoadState("networkidle");
+    expectNoBoardNames(await page.locator("main").innerText(), "the structure page");
+
+    for (const name of BOARD_NAMES) {
+      const lastName = name.split(" ").slice(-1)[0] ?? name;
+      const response = await page.request.get(
+        `/api/people/search?query=${encodeURIComponent(lastName)}`,
+      );
+      expect(response.ok()).toBe(true);
+      const payload = (await response.json()) as { employees: Array<{ id: string }> };
+      const ids = payload.employees.map((employee) => employee.id);
+      for (const boardId of BOARD_IDS) {
+        expect(ids, `search "${lastName}" returns no Board member`).not.toContain(boardId);
+      }
+    }
+
+    await page.goto("/");
+    const tile = page.locator("a[href='/people']").filter({ hasText: "Active people" }).first();
+    await expect(tile).toBeVisible({ timeout: SETTLE_MS });
+    const tileText = await tile.innerText();
+    expect(tileText.toLowerCase()).not.toContain("board");
+    if (STAFF_ACTIVE) {
+      expect(tileText).toContain(STAFF_ACTIVE);
+    }
+    await shot(page, "board-dashboard");
+  });
+
+  test("Payroll → Board members lists them", async () => {
+    await page.goto("/payroll/board");
+    const table = page.getByRole("table", { name: "Board members" });
+    await expect(table).toBeVisible({ timeout: SETTLE_MS });
+    const text = await table.innerText();
+    for (const name of BOARD_NAMES) {
+      expect(text.includes(name), `${name} on Payroll → Board members`).toBe(true);
+    }
+    await expect(
+      page.getByTestId("board-members-count").filter({ visible: true }),
+    ).toContainText(
+      `${BOARD_NAMES.length} Board member`,
+    );
+    await expect(
+      page.getByRole("navigation", { name: "Payroll navigation" }).getByRole("link", {
+        name: "Board members",
+      }),
+    ).toBeVisible();
+    await shot(page, "board-payroll-list");
+  });
+
+  test("a Board record shows only payroll tabs; the HR record redirects to it", async () => {
+    const id = BOARD_IDS[0]!;
+    await page.goto(`/people/employees/${id}`);
+    await page.waitForURL((url) => url.pathname === `/payroll/board/${id}`, {
+      timeout: SETTLE_MS,
+    });
+
+    const tabs = page.getByRole("navigation", { name: "Board member sections" });
+    await expect(tabs).toBeVisible({ timeout: SETTLE_MS });
+    const labels = (await tabs.getByRole("link").allInnerTexts()).map((label) => label.trim());
+    expect(labels).toEqual(["Payroll", "Payslips"]);
+    await expect(
+      page.locator("[data-slot='record-band']").filter({ visible: true }),
+    ).toContainText("Board member");
+    for (const absent of ["Leave", "Contracts", "Assets", "Documents", "Lifecycle"]) {
+      await expect(tabs.getByRole("link", { name: absent, exact: true })).toHaveCount(0);
+    }
+    await shot(page, "board-record-payroll");
+
+    await tabs.getByRole("link", { name: "Payslips" }).click();
+    await page.waitForURL((url) => url.pathname === `/payroll/board/${id}/payslips`, {
+      timeout: SETTLE_MS,
+    });
+    await expect(page.getByRole("heading", { name: "Payslips" })).toBeVisible();
+    await shot(page, "board-record-payslips");
+
+    // HR tabs of the old record redirect too.
+    await page.goto(`/people/employees/${id}/documents`);
+    await page.waitForURL((url) => url.pathname === `/payroll/board/${id}`, {
+      timeout: SETTLE_MS,
+    });
+  });
+});
