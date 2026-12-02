@@ -308,3 +308,37 @@ html[data-area-colours="on"]
 .nx-account-menu [data-slot="dropdown-menu-separator"] {
   margin: 0.3125rem 0.25rem;
 }
+
+/*
+ * Area colours reach the nav panel (owner request, Dec 2026): on an HR,
+ * Payroll or Assets page the panel takes a light tint of that area's colour,
+ * and its border and hover wash follow. Server-rendered through
+ * [data-nav-area] on the sidebar wrapper; the phone drawer portals to <body>,
+ * so it reads body[data-portal-area] instead.
+ */
+html[data-area-colours="on"] [data-nav-area="hr"] .nx-sidebar,
+html[data-area-colours="on"] body[data-portal-area="hr"] .nx-sidebar[data-mobile="true"] {
+  --nav-accent: var(--area-hr-accent);
+  --nav-tint: var(--area-hr-tint);
+}
+html[data-area-colours="on"] [data-nav-area="payroll"] .nx-sidebar,
+html[data-area-colours="on"] body[data-portal-area="payroll"] .nx-sidebar[data-mobile="true"] {
+  --nav-accent: var(--area-payroll-accent);
+  --nav-tint: var(--area-payroll-tint);
+}
+html[data-area-colours="on"] [data-nav-area="assets"] .nx-sidebar,
+html[data-area-colours="on"] body[data-portal-area="assets"] .nx-sidebar[data-mobile="true"] {
+  --nav-accent: var(--area-assets-accent);
+  --nav-tint: var(--area-assets-tint);
+}
+html[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
+html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
+  --sidebar: color-mix(in srgb, var(--nav-accent) 6%, var(--nav-tint));
+  --sidebar-border: color-mix(in srgb, var(--nav-accent) 18%, #e3e8f0);
+  --sidebar-accent: color-mix(in srgb, var(--nav-accent) 11%, transparent);
+}
+[data-slot="sidebar-inner"].nx-sidebar {
+  transition:
+    background-color 300ms var(--motion-ease),
+    box-shadow 300ms var(--motion-ease);
+}

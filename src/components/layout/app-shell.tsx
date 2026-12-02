@@ -18,8 +18,9 @@ import { AnnouncementBanner } from "@/src/modules/communication/announcements/co
 /**
  * Area colours: the page region carries `data-area` from the route (rendered
  * on the server, so the first paint is right). Dialogs and menus portal to
- * <body>, so the area is mirrored there for them. The sidebar and header keep
- * the organisation theme.
+ * <body>, so the area is mirrored there for them. The sidebar is tinted with
+ * the area too (data-nav-area, see nx-sidebar.css); the header keeps the
+ * organisation theme.
  */
 function usePortalArea(area: string | null) {
   useEffect(() => {
@@ -41,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider data-nav-area={area ?? undefined}>
         <BreadcrumbLabelRegistryProvider>
           <AppSidebar />
           <SidebarInset>
