@@ -160,6 +160,8 @@ const nextConfig: NextConfig = {
       "./node_modules/playwright/**/*",
       "./node_modules/playwright-core/**/*",
     ],
+    // Account menu → What's new reads the release notes at request time.
+    "/whats-new": ["./docs/releases/*.md"],
   },
   experimental: {
     // Build-time worker cap (Dockerfile ARG NEXT_BUILD_CPUS; 0/unset = Next default).

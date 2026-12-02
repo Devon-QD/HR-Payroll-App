@@ -1,13 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  Bell,
   ChevronsUpDown,
   KeyRound,
+  LifeBuoy,
   LogOut,
   MonitorSmartphone,
+  Settings,
   ShieldCheck,
+  ShieldQuestion,
+  Sparkles,
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -28,11 +35,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import "@/components/ui/nx-profile-badge.css";
-import {
-  PROFILE_BADGE_DEFAULT_ROLE,
-  resolveProfileBadgeRole,
-} from "@/src/config/profile-badge";
-import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
+import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
+import { accountRoleCode, accountRoleLabel } from "@/src/components/layout/account-role";
+import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
 import { ChangePasswordDialog } from "@/src/modules/auth/components/change-password-dialog";
 import { logout } from "@/src/modules/auth/actions/login";
 import { signOutOtherSessions } from "@/src/modules/auth/actions/manage-own-sessions";
@@ -43,44 +48,63 @@ function initials(firstName: string, lastName: string): string {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 }
 
-/** "HR_PAYROLL_ADMINISTRATOR" → "HR payroll administrator". */
-function roleLabel(code: string): string {
-  const words = code.toLowerCase().split("_");
-  return words
-    .map((word, index) =>
-      word === "hr"
-        ? "HR"
-        : index === 0
-          ? word.charAt(0).toUpperCase() + word.slice(1)
-          : word,
-    )
-    .join(" ");
+/** "Ctrl+," on Windows/Linux, "⌘," on a Mac. */
+function settingsShortcutLabel(): string {
+  if (typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)) {
+    return "⌘,";
+  }
+  return "Ctrl+,";
+}
+
+/** Ctrl+, (⌘, on a Mac) opens Settings for people who can see it. */
+function useSettingsShortcut(enabled: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!enabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "," || event.altKey || event.shiftKey) return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      router.push("/settings");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [enabled, router]);
 }
 
 /**
- * Signed-in user card at the foot of the sidebar: avatar, name and role, with
- * the account menu opening upward. Collapsed sidebar shows the avatar only;
- * on phones it sits at the bottom of the navigation drawer.
+ * Signed-in account card at the foot of the sidebar: avatar, first name and
+ * a muted "· role", with the account menu opening upward. The collapsed
+ * rail shows the avatar only; on phones it sits at the bottom of the
+ * navigation drawer. Styles: `nx-sidebar.css` (.nx-user-card, .nx-account-menu).
  */
 export function SidebarUserCard() {
-  const { user, capabilities } = useAuth();
-  const chrome = useApplicationChrome();
+  const { user, capabilities, canAny } = useAuth();
   const { isMobile, state, setOpenMobile } = useSidebar();
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [shortcut, setShortcut] = useState("Ctrl+,");
 
   const displayName = user ? `${user.firstName} ${user.lastName}` : "Signed out";
+  const shortName = user?.firstName?.trim() || displayName;
   const email = user?.email ?? "";
-  const role = resolveProfileBadgeRole(capabilities?.roleCodes);
+  const badgeRole = resolveProfileBadgeRole(capabilities?.roleCodes);
+  const roleCode = accountRoleCode(capabilities?.roleCodes);
+  const role = roleCode ? accountRoleLabel(roleCode) : null;
+  const isBoard = user?.employee?.workforceCategory === "BOARD";
+  const canOpenSettings = canAny(...SETTINGS_ACCESS_PERMISSIONS);
   const photoVersion = user?.employee?.profilePhoto?.storedFileId;
   const photoSrc =
     user?.employeeId && photoVersion
       ? profilePhotoUrl(user.employeeId, photoVersion)
       : null;
-  const organisation =
-    chrome.organizationName?.trim() || chrome.displayName?.trim() || "";
-  const subtitle =
-    role === PROFILE_BADGE_DEFAULT_ROLE ? organisation : roleLabel(role);
+
+  useSettingsShortcut(canOpenSettings);
+  useEffect(() => {
+    // After hydration only, so the server and first client render match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- platform label
+    setShortcut(settingsShortcutLabel());
+  }, []);
 
   const closeMenus = () => {
     setMenuOpen(false);
@@ -96,7 +120,7 @@ export function SidebarUserCard() {
               <SidebarMenuButton
                 size="lg"
                 className="nx-user-card"
-                tooltip={displayName}
+                tooltip={role ? `${displayName} · ${role}` : displayName}
                 aria-label={`Account menu for ${displayName}`}
                 data-testid="profile-badge"
               />
@@ -104,7 +128,7 @@ export function SidebarUserCard() {
           >
             <span
               className="nx-profile-badge nx-user-card-avatar"
-              data-role={role}
+              data-role={badgeRole}
               aria-hidden
             >
               {photoSrc ? (
@@ -122,97 +146,104 @@ export function SidebarUserCard() {
                 "?"
               )}
             </span>
-            <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate text-sm font-semibold text-heading">
-                {displayName}
-              </span>
-              <span
-                className="truncate text-xs text-muted-foreground"
-                title={organisation || undefined}
-              >
-                {subtitle}
-              </span>
+            <span className="nx-user-card-text" title={role ? `${displayName} · ${role}` : displayName}>
+              <span className="nx-user-card-name">{shortName}</span>
+              {role ? <span className="nx-user-card-role"> · {role}</span> : null}
             </span>
-            <ChevronsUpDown
-              className="ml-auto size-4 text-muted-foreground"
-              aria-hidden
-            />
+            <ChevronsUpDown className="nx-user-card-chevron" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             side={isMobile ? "top" : state === "collapsed" ? "right" : "top"}
             align={isMobile ? "start" : "end"}
             sideOffset={8}
-            className="w-60 max-w-[calc(100vw-1rem)]"
+            className="nx-account-menu"
+            data-testid="account-menu"
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[0.9375rem] font-semibold text-heading">
-                    {displayName}
-                  </span>
-                  {email ? (
-                    <span className="text-sm break-all text-muted-foreground">
-                      {email}
-                    </span>
-                  ) : null}
-                  {organisation ? (
-                    <span className="text-xs text-muted-foreground">
-                      {organisation}
-                    </span>
-                  ) : null}
-                </div>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            {user?.employeeId ? (
-              <DropdownMenuItem
-                render={<Link href="/me" />}
-                onClick={closeMenus}
-              >
-                <UserRound className="size-4" aria-hidden />
-                My profile
-              </DropdownMenuItem>
+            {email ? (
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="nx-account-menu-email">{email}</DropdownMenuLabel>
+              </DropdownMenuGroup>
             ) : null}
-            <DropdownMenuItem
-              render={<Link href="/account/security" />}
-              onClick={closeMenus}
-            >
-              <ShieldCheck className="size-4" aria-hidden />
-              Security &amp; MFA
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                setMenuOpen(false);
-                setChangePasswordOpen(true);
-              }}
-            >
-              <KeyRound className="size-4" aria-hidden />
-              Change password
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                setMenuOpen(false);
-                void signOutOtherSessions()
-                  .then((result) => toast.success(result.message))
-                  .catch(() =>
-                    toast.error("Couldn't sign out other sessions. Try again."),
-                  );
-              }}
-            >
-              <MonitorSmartphone className="size-4" aria-hidden />
-              Sign out other devices
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <form action={logout}>
-              <DropdownMenuItem
-                variant="destructive"
-                nativeButton
-                render={<button type="submit" className="w-full" />}
-              >
-                <LogOut className="size-4" aria-hidden />
-                Log out
+
+            <DropdownMenuGroup>
+              {user?.employeeId ? (
+                <DropdownMenuItem render={<Link href="/me" />} onClick={closeMenus}>
+                  <UserRound aria-hidden />
+                  My profile
+                </DropdownMenuItem>
+              ) : null}
+              {canOpenSettings ? (
+                <DropdownMenuItem render={<Link href="/settings" />} onClick={closeMenus}>
+                  <Settings aria-hidden />
+                  Settings
+                  <DropdownMenuShortcut aria-label={`Shortcut ${shortcut}`}>
+                    {shortcut}
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem render={<Link href="/account/security" />} onClick={closeMenus}>
+                <ShieldCheck aria-hidden />
+                Security &amp; two-step sign-in
               </DropdownMenuItem>
-            </form>
+              <DropdownMenuItem
+                onClick={() => {
+                  setMenuOpen(false);
+                  setChangePasswordOpen(true);
+                }}
+              >
+                <KeyRound aria-hidden />
+                Change password
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/notifications" />} onClick={closeMenus}>
+                <Bell aria-hidden />
+                Notifications
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuGroup>
+              {!isBoard ? (
+                <DropdownMenuItem render={<Link href="/messages/r/new" />} onClick={closeMenus}>
+                  <LifeBuoy aria-hidden />
+                  Help &amp; requests
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem render={<Link href="/whats-new" />} onClick={closeMenus}>
+                <Sparkles aria-hidden />
+                What&apos;s new
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/privacy" />} onClick={closeMenus}>
+                <ShieldQuestion aria-hidden />
+                Privacy notice
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                onClick={() => {
+                  setMenuOpen(false);
+                  void signOutOtherSessions()
+                    .then((result) => toast.success(result.message))
+                    .catch(() => toast.error("Couldn't sign out other sessions. Try again."));
+                }}
+              >
+                <MonitorSmartphone aria-hidden />
+                Sign out other devices
+              </DropdownMenuItem>
+              <form action={logout}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  nativeButton
+                  render={<button type="submit" className="w-full" />}
+                >
+                  <LogOut aria-hidden />
+                  Log out
+                </DropdownMenuItem>
+              </form>
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
         <ChangePasswordDialog

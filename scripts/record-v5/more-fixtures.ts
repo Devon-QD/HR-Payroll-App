@@ -34,7 +34,7 @@ const PEOPLE: Array<[string, string, "PERMANENT" | "CONTRACT", string]> = [
   ["Leo", "Thomas", "CONTRACT", "2026-02-02"],
 ];
 
-const ASSETS: Array<[string, string, string, "LAPTOP" | "MONITOR" | "PHONE" | "DESKTOP", string]> = [
+const ASSETS: Array<[string, string, string, "LAPTOP" | "MONITOR" | "PHONE" | "DESKTOP", "COMPUTER_EQUIPMENT"]> = [
   ["AST-2026-0032", "Dell", "Latitude 7450", "LAPTOP", "COMPUTER_EQUIPMENT"],
   ["AST-2026-0033", "Lenovo", "ThinkPad T14", "LAPTOP", "COMPUTER_EQUIPMENT"],
   ["AST-2026-0034", "HP", "EliteDesk 800", "DESKTOP", "COMPUTER_EQUIPMENT"],

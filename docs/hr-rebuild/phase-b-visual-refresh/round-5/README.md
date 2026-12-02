@@ -1,4 +1,4 @@
-# Round 5: area colours and high-resolution displays
+# Round 5: area colours, high-resolution displays and the account menu
 
 Owner requests from 2 Dec 2026, built on `release/v0.14.0` (`017d34d`).
 
@@ -97,6 +97,39 @@ Below 1440px nothing changes.
 - **Phones.** No horizontal scroll at 390px on any of the seven pages
   captured.
 
+## 3. Sidebar account card and menu
+
+Restyled to the owner's reference (a dark app menu), kept in our light theme and tokens.
+The code is `src/components/layout/sidebar-user-card.tsx` and the styles are in `nx-sidebar.css`.
+
+- **Card:** avatar (photo or initials), the **first name**, a muted "· role" (for example
+  "Devon · System Administrator") and an up/down chevron. The full name and role are in the
+  tooltip. The collapsed rail shows the avatar only.
+  - The role is the badge role, falling back to the first role the person holds, in
+    title case ("HR Payroll Administrator").
+- **Menu** (opens upward; 260px wide, 12px radius, soft shadow, 36px rows with 18px icons
+  and a rounded tint on hover or keyboard focus):
+  1. The email, small and muted, not clickable.
+  2. My profile (only for people with an employee record) · Settings (only for people who
+     can open Settings; hint **Ctrl+,**, or **⌘,** on a Mac) · Security & two-step sign-in ·
+     Change password · Notifications.
+  3. Help & requests (opens Messages → New request; hidden for Board members) ·
+     What's new · Privacy notice.
+  4. Sign out other devices · Log out.
+- **Ctrl+, / ⌘,** opens Settings from anywhere, for people who can see Settings.
+- **What's new** (`/whats-new`) shows the "What's in it" section of
+  `docs/releases/v<running version>.md`. With no notes for this version, it shows the newest notes instead.
+  Deployment, rollback and verification sections stay internal. The notes are traced into the
+  standalone image (`outputFileTracingIncludes`).
+- **Keyboard and roles** (checked in Chromium): the menu has `role="menu"` and each row is a
+  `menuitem`; arrow keys move focus and Escape closes the menu.
+
+| Sheet | What |
+|---|---|
+| `08-account-menu-1440.jpg` | Before closed · Before open · After closed · After open; Trust Blue and Warm Terracotta |
+| `08-account-menu-2560.jpg` | The same at 2560 (the menu scales with the root size: 293px wide, 41px rows) |
+| `09-whats-new-1440.jpg` | The What's new page on v0.14.0 |
+
 ## Sheets
 
 Taken on 2 Dec 2026 with Playwright 1.65.1 (Chromium) against `next dev`,
@@ -129,6 +162,7 @@ Settings.
 | Asset register (Assets) | `/assets` | `05-asset-register-1440.jpg` | `05-asset-register-2560.jpg` | `05-asset-register-3840.jpg` |
 | Settings (Settings) | `/settings` | `06-settings-1440.jpg` | `06-settings-2560.jpg` | `06-settings-3840.jpg` |
 | Settings → Appearance | `/administration/appearance` | `07-appearance-1440.jpg` | `07-appearance-2560.jpg` | `07-appearance-3840.jpg` |
+| Account card and menu | sidebar | `08-account-menu-1440.jpg` | `08-account-menu-2560.jpg` | — |
 
 Measured on the after build:
 
@@ -143,6 +177,8 @@ To reproduce:
 
 1. Run `scripts/record-v5/capture.mjs <before|after> <url> <out> <ids.json>`.
 2. Then run `python3 scripts/record-v5/make-sheets.py <out> <this folder>`.
+3. For the account menu, run `scripts/record-v5/account-menu.mjs <before|after> <url> <out>`,
+   then `python3 scripts/record-v5/make-account-sheets.py <out> <this folder>`.
 
 ## Verification
 

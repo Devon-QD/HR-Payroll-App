@@ -11,6 +11,7 @@ export type BreadcrumbCrumb = {
 };
 
 const STATIC_SEGMENT_LABELS: Record<string, string> = {
+  "whats-new": "What's new",
   access: "Users and roles",
   ach: "ACH",
   allowances: "Allowances",
