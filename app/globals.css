@@ -472,6 +472,24 @@ html:has([data-print-document]) body {
     --sidebar-accent: color-mix(in srgb, var(--nav-accent) 20%, transparent);
   }
 
+  /*
+   * Record band (record.css) in dark: a deep tint of the area colour with
+   * light ink instead of a large pastel block. Its solid pills keep dark
+   * ink on the light fill.
+   */
+  html.dark .nx-record-band {
+    --band-deep: color-mix(in srgb, var(--area-accent) 45%, #1c1d21);
+    --primary-foreground: #f2f4f7;
+    background: var(--band-deep);
+  }
+  html.dark
+    .nx-record-band-actions
+    [data-slot="button"]:not([data-variant="outline"], [data-variant="ghost"], [data-variant="secondary"]),
+  html.dark .nx-record-band-actions [data-slot="dropdown-menu-trigger"][data-variant="default"],
+  html.dark .nx-record-band-actions [role="group"] button[aria-pressed="true"] {
+    color: var(--band-deep);
+  }
+
   /* Area accents in dark: the same mix-toward-white rule. */
   html.dark[data-area-colours="on"] [data-area]:not([data-area="none"]),
   html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
