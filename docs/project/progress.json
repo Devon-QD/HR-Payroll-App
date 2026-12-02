@@ -1034,9 +1034,10 @@
       "note": "Built; payslip replay identical; releasing in v0.14.0, then owner-approved login deactivation (6 accounts)."
     },
     "Additions agreed during delivery > Edge proxy keep-alive fix (connection drops under live polling)": {
-      "pct": 50,
-      "start": "2026-12-01",
-      "note": "Found in v0.14.0 testing; fix in progress, not yet proven."
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "Proxy keeps browser connections 65 s, strips hop-by-hop headers, retries GET/HEAD once; app keeps Node default. Full staging suite 53/53 twice in 1.7 min (v0.14.0)."
     }
   }
 }
