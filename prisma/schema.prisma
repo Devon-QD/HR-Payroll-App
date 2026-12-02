@@ -5557,3 +5557,130 @@ model UserNotificationPreference {
   @@map("user_notification_preferences")
   @@schema("core")
 }
+
+// ── Communication (Phase F step 4): Help desk (HR, Accounts, Assets) ──
+
+enum HelpDeskDesk {
+  HR
+  ACCOUNTS
+  ASSETS
+
+  @@schema("core")
+}
+
+enum HelpDeskTicketStatus {
+  /// New, nobody from the desk has replied yet.
+  OPEN
+  IN_PROGRESS
+  /// The desk asked the requester something.
+  WAITING_ON_STAFF
+  /// Desk marked it resolved; the requester confirms or it auto-closes.
+  RESOLVED
+  CLOSED
+
+  @@schema("core")
+}
+
+enum HelpDeskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@schema("core")
+}
+
+enum HelpDeskMessageKind {
+  /// Written by the requester.
+  REQUEST
+  /// Desk reply, visible to the requester.
+  REPLY
+  /// Desk-only note, never shown to the requester.
+  NOTE
+  /// System line (assigned, resolved, reopened…).
+  EVENT
+
+  @@schema("core")
+}
+
+/// A request from a member of staff to the HR, Accounts or Assets desk.
+/// Confidential categories are visible only to the requester and the
+/// assigned confidential handler, and are kept out of shared queues,
+/// counts, digests, reports and audit payloads.
+model HelpDeskTicket {
+  id                   String               @id @default(cuid())
+  organizationId       String
+  /// e.g. HR-2026-0041 (per organisation, desk and year).
+  number               String
+  desk                 HelpDeskDesk
+  /// Category code (see help-desk-catalogue.ts).
+  category             String
+  /// Snapshot of the category's confidentiality at creation.
+  confidential         Boolean              @default(false)
+  subject              String
+  requesterUserId      String
+  requesterEmployeeId  String?
+  assigneeUserId       String?
+  priority             HelpDeskPriority     @default(NORMAL)
+  status               HelpDeskTicketStatus @default(OPEN)
+  /// Targets in working days at creation (settings may change later).
+  firstReplyTargetDays Int
+  resolutionTargetDays Int
+  firstReplyDueAt      DateTime
+  resolutionDueAt      DateTime
+  firstRepliedAt       DateTime?
+  resolvedAt           DateTime?
+  resolvedByUserId     String?
+  closedAt             DateTime?
+  /// CONFIRMED (requester) or AUTO (no reply after the setting's days).
+  closeReason          String?
+  reopenCount          Int                  @default(0)
+  lastActivityAt       DateTime             @default(now())
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @default(now()) @updatedAt
+
+  messages HelpDeskMessage[]
+  reads    HelpDeskTicketRead[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, desk, status])
+  @@index([requesterUserId])
+  @@index([assigneeUserId, status])
+  @@index([status, resolvedAt])
+  @@map("help_desk_tickets")
+  @@schema("core")
+}
+
+model HelpDeskMessage {
+  id                 String              @id @default(cuid())
+  ticketId           String
+  kind               HelpDeskMessageKind
+  authorUserId       String?
+  body               String
+  /// EVENT only: ASSIGNED, PRIORITY, RESOLVED, REOPENED, CONFIRMED, AUTO_CLOSED…
+  eventType          String?
+  /// EVENT only: shown to the requester too (resolved, reopened, closed).
+  visibleToRequester Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("help_desk_messages")
+  @@schema("core")
+}
+
+/// When each person last read a ticket (unread dots and badges).
+model HelpDeskTicketRead {
+  id         String   @id @default(cuid())
+  ticketId   String
+  userId     String
+  lastReadAt DateTime @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@unique([ticketId, userId])
+  @@index([userId])
+  @@map("help_desk_ticket_reads")
+  @@schema("core")
+}

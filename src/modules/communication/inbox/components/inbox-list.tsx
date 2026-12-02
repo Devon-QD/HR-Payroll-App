@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   CircleDollarSign,
   FileClock,
+  Headset,
   Landmark,
   Megaphone,
   UserRoundCheck,
@@ -22,6 +23,7 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   contract: FileClock,
   probation: UserRoundCheck,
   announcement: Megaphone,
+  desk: Headset,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

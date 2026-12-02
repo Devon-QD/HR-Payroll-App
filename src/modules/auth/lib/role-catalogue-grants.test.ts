@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   announcementPermissionCodes,
   catalogueRoleTemplates,
+  deskPermissionCodes,
   payrollApprovalCodes,
   permissions,
   roleTemplates,
@@ -222,8 +223,8 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
 
   it("grants exactly the catalogue template permissions", () => {
     const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/).sort();
-    // Grants added by later migrations (announcements.*) are not in this one.
-    const later = new Set<string>(announcementPermissionCodes);
+    // Grants added by later migrations (announcements.*, desk.*) are not in this one.
+    const later = new Set<string>([...announcementPermissionCodes, ...deskPermissionCodes]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
         t.permissionCodes
@@ -300,6 +301,68 @@ describe("migration 20261203090000_communication_inbox_announcements", () => {
     expect(statements).not.toContain("DO UPDATE");
     for (const match of statements.matchAll(/ALTER TABLE "(\w+)"\."(\w+)"/g)) {
       // Only foreign keys on tables this migration creates.
+      expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
+    }
+    expect(statements).not.toMatch(/ALTER TYPE/);
+  });
+});
+
+describe("migration 20261204090000_communication_help_desk", () => {
+  const sql = readFileSync(
+    path.join(REPO_ROOT, "prisma/migrations/20261204090000_communication_help_desk/migration.sql"),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("grants desk.* to exactly the catalogue templates that hold them", () => {
+    const body = sql.match(/-- 2\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)?.[1] ?? "";
+    const fromSql = [...body.matchAll(/\('([^']+)', '([^']+)'\)/g)].map((m) => `${m[1]}|${m[2]}`).sort();
+    const codes = new Set<string>(deskPermissionCodes);
+    const fromCatalog = catalogueRoleTemplates
+      .flatMap((t) => t.permissionCodes.filter((code) => codes.has(code)).map((code) => `${t.code}|${code}`))
+      .sort();
+    expect(fromSql).toEqual(fromCatalog);
+    expect(fromCatalog).toEqual(
+      expect.arrayContaining([
+        "HR_OFFICER|desk.hr.handle",
+        "HR_OFFICER|desk.confidential",
+        "PAYROLL_ACCOUNTS_OFFICER|desk.accounts.handle",
+        "ASSET_OFFICER|desk.assets.handle",
+        "ADMINISTRATOR|desk.settings",
+      ]),
+    );
+  });
+
+  it("never gives confidential cases to administrators automatically", () => {
+    for (const code of ["ADMINISTRATOR", "SUPER_ADMINISTRATOR", "AUDITOR", "EXECUTIVE"]) {
+      expect(grants(code), code).not.toContain("desk.confidential");
+    }
+    const sysadmin = sql.match(/-- 3\.[\s\S]*$/)?.[0] ?? "";
+    expect(sysadmin).toContain("SYSTEM_ADMINISTRATOR");
+    expect(sysadmin).not.toContain("'desk.confidential'");
+  });
+
+  it("creates every desk permission listed in the catalogue", () => {
+    const catalogCodes = new Set<string>(allPermissionCodes);
+    for (const code of deskPermissionCodes) {
+      expect(catalogCodes.has(code), code).toBe(true);
+      expect(sql).toContain(`('${code}', '`);
+    }
+  });
+
+  it("legacy role grants stay frozen", () => {
+    for (const template of roleTemplates.filter((t) => t.legacy)) {
+      for (const code of deskPermissionCodes) expect(template.permissionCodes).not.toContain(code);
+    }
+  });
+
+  it("is additive only: new tables and inserts, no update, delete or change to an existing table", () => {
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
+    for (const match of statements.matchAll(/ALTER TABLE "(\w+)"\."(\w+)"/g)) {
       expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
     }
     expect(statements).not.toMatch(/ALTER TYPE/);

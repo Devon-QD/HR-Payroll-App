@@ -26,6 +26,7 @@ import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary"
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
+import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
 import { NeedsYouStream } from "@/src/core/dashboard/needs-you-stream";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
@@ -339,6 +340,7 @@ export async function DashboardPage() {
 
         <aside className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <AnnouncementsDashboardPanel />
+          <ContactHelpCard />
           <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
             <h2 id="quick-actions" className="text-base font-semibold text-heading">
               Quick actions

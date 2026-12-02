@@ -174,7 +174,10 @@ export const ModelName = {
   AnnouncementReminder: 'AnnouncementReminder',
   EmployeeWorkLocation: 'EmployeeWorkLocation',
   InboxItemState: 'InboxItemState',
-  UserNotificationPreference: 'UserNotificationPreference'
+  UserNotificationPreference: 'UserNotificationPreference',
+  HelpDeskTicket: 'HelpDeskTicket',
+  HelpDeskMessage: 'HelpDeskMessage',
+  HelpDeskTicketRead: 'HelpDeskTicketRead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2854,6 +2857,61 @@ export const UserNotificationPreferenceScalarFieldEnum = {
 } as const
 
 export type UserNotificationPreferenceScalarFieldEnum = (typeof UserNotificationPreferenceScalarFieldEnum)[keyof typeof UserNotificationPreferenceScalarFieldEnum]
+
+
+export const HelpDeskTicketScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  number: 'number',
+  desk: 'desk',
+  category: 'category',
+  confidential: 'confidential',
+  subject: 'subject',
+  requesterUserId: 'requesterUserId',
+  requesterEmployeeId: 'requesterEmployeeId',
+  assigneeUserId: 'assigneeUserId',
+  priority: 'priority',
+  status: 'status',
+  firstReplyTargetDays: 'firstReplyTargetDays',
+  resolutionTargetDays: 'resolutionTargetDays',
+  firstReplyDueAt: 'firstReplyDueAt',
+  resolutionDueAt: 'resolutionDueAt',
+  firstRepliedAt: 'firstRepliedAt',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  closedAt: 'closedAt',
+  closeReason: 'closeReason',
+  reopenCount: 'reopenCount',
+  lastActivityAt: 'lastActivityAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HelpDeskTicketScalarFieldEnum = (typeof HelpDeskTicketScalarFieldEnum)[keyof typeof HelpDeskTicketScalarFieldEnum]
+
+
+export const HelpDeskMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  kind: 'kind',
+  authorUserId: 'authorUserId',
+  body: 'body',
+  eventType: 'eventType',
+  visibleToRequester: 'visibleToRequester',
+  createdAt: 'createdAt'
+} as const
+
+export type HelpDeskMessageScalarFieldEnum = (typeof HelpDeskMessageScalarFieldEnum)[keyof typeof HelpDeskMessageScalarFieldEnum]
+
+
+export const HelpDeskTicketReadScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  userId: 'userId',
+  lastReadAt: 'lastReadAt'
+} as const
+
+export type HelpDeskTicketReadScalarFieldEnum = (typeof HelpDeskTicketReadScalarFieldEnum)[keyof typeof HelpDeskTicketReadScalarFieldEnum]
 
 
 export const SortOrder = {

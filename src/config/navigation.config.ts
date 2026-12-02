@@ -2,7 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
   ClipboardList,
+  Headset,
   Inbox,
+  LifeBuoy,
   LayoutDashboard,
   Megaphone,
   Package,
@@ -35,6 +37,8 @@ export type NavItem = {
   alsoMatchPrefixes?: string[];
   /** Live count shown beside the item (polled by the sidebar). */
   badge?: "inbox";
+  /** Not offered to Board members (payroll-only; e.g. the help desk). */
+  hideForBoard?: boolean;
 };
 
 /** Every path prefix owned by a nav item, primary prefix first. */
@@ -95,6 +99,13 @@ export const navigationConfig: NavSection[] = [
         href: "/announcements",
         icon: Megaphone,
         module: "core",
+      },
+      {
+        title: "Help & requests",
+        href: "/help",
+        icon: LifeBuoy,
+        module: "core",
+        hideForBoard: true,
       },
       {
         title: "My Profile",
@@ -159,6 +170,14 @@ export const navigationConfig: NavSection[] = [
     showLabel: true,
     items: [
       {
+        title: "Help desk",
+        href: "/desk",
+        icon: Headset,
+        module: "core",
+        anyOf: ["desk.hr.handle", "desk.accounts.handle", "desk.assets.handle", "desk.confidential"],
+        hideForBoard: true,
+      },
+      {
         title: "Settings",
         href: "/settings",
         alsoMatchPrefixes: ["/administration"],
@@ -172,11 +191,16 @@ export const navigationConfig: NavSection[] = [
 
 export function filterNavigationForCapabilities(
   canAny: (...permissions: string[]) => boolean,
+  options: { isBoard?: boolean } = {},
 ): NavSection[] {
   return navigationConfig
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
+        if (item.hideForBoard && options.isBoard) {
+          return false;
+        }
+
         if (!item.anyOf || item.anyOf.length === 0) {
           return true;
         }

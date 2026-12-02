@@ -48,6 +48,17 @@ hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At
   join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
   join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'leave.manage'
   where u.\"isActive\" and u.email not in ('$employee', '$approver') order by 1 limit 1")"
+# Help desk: an HR desk handler who also handles confidential requests (HR
+# Officer), not the employee. The admin login works the HR desk too but has
+# no confidential permission — the spec checks it never sees those tickets.
+desk_hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from core.users u
+  join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+  join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
+  join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code in ('desk.hr.handle', 'desk.confidential')
+  left join hr.employees e on e.id = u.\"employeeId\"
+  where u.\"isActive\" and u.email not in ('$employee', '$admin') and coalesce(e.\"workforceCategory\"::text, '') <> 'BOARD'
+  group by u.email having count(distinct pm.code) = 2 order by 1 limit 1")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
@@ -55,9 +66,9 @@ chmod 700 "$HOME/hr-baselines"
 docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
   -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
-  -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" \
+  -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
   -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
   mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-baseline.spec.ts \
+  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-baseline.spec.ts \
     --output /out/test-results --reporter=list
 echo "results and screenshots: $OUT"

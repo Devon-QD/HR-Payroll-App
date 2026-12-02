@@ -7,6 +7,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
+import { deskInboxItems } from "@/src/modules/communication/helpdesk/data/desk-inbox-items";
 import {
   applyInboxState,
   countInbox,
@@ -414,6 +415,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     payrollItems(user.id, organizationId, permissions),
     reminderItems(),
     announcementItems(user.id, organizationId),
+    deskInboxItems(),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

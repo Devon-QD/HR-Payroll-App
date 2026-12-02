@@ -287,6 +287,7 @@ export function openCommandPalette(): void {
 export function CommandPalette() {
   const router = useRouter();
   const { user, capabilities, canAny } = useAuth();
+  const isBoard = user?.employee?.workforceCategory === "BOARD";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [recents, setRecents] = useState<PaletteRecentItem[]>([]);
@@ -453,6 +454,7 @@ export function CommandPalette() {
     const items: PaletteCommand[] = [];
     for (const section of navigationConfig) {
       for (const item of section.items) {
+        if (item.hideForBoard && isBoard) continue;
         items.push({
           id: `nav-${item.href}`,
           label: item.title,
@@ -464,7 +466,7 @@ export function CommandPalette() {
       }
     }
     return items;
-  }, []);
+  }, [isBoard]);
 
   const settingsCommands = useMemo(() => {
     const groups = filterSettingsGroups({

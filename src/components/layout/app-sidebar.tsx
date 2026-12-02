@@ -73,9 +73,11 @@ function SidebarCollapseControl() {
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { canAny } = useAuth();
+  const { canAny, user } = useAuth();
   const chrome = useApplicationChrome();
-  const sections = filterNavigationForCapabilities(canAny);
+  const sections = filterNavigationForCapabilities(canAny, {
+    isBoard: user?.employee?.workforceCategory === "BOARD",
+  });
   const inboxUnread = useInboxBadge();
 
   /** Prefer live org name; fall back to product name. */

@@ -20,7 +20,8 @@ export type InboxItemType =
   | "ach"
   | "contract"
   | "probation"
-  | "announcement";
+  | "announcement"
+  | "desk";
 
 export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   leave: "Leave",
@@ -29,6 +30,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   contract: "Contracts",
   probation: "Probation",
   announcement: "Announcements",
+  desk: "Help desk",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";
@@ -126,7 +128,8 @@ export function applyInboxState(
       ...item,
       tab: done ? "done" : item.tab,
       at: done && state?.doneAt ? state.doneAt.toISOString() : item.at,
-      unread: item.tab === "todo" && !done && !state?.readAt,
+      // Help-desk tickets carry their own read state (new replies make them unread again).
+      unread: item.tab === "todo" && !done && (item.type === "desk" ? item.unread : !state?.readAt),
     };
   });
 }
