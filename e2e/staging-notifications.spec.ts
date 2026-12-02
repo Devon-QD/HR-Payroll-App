@@ -222,7 +222,7 @@ test("delete: bulk delete asks first, then removes the conversation for me only"
   await row.click();
   await visible(b, '[data-testid="bulk-delete"]').click();
   const dialog = b.getByRole("dialog").filter({ visible: true });
-  await expect(dialog).toContainText("deleted for you only");
+  await expect(dialog).toContainText("deleted from your side only");
   await shot(b, "bulk-delete-confirm-desktop");
   // Cancel first: nothing happens.
   await dialog.getByRole("button", { name: "Cancel" }).click();
