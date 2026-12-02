@@ -124,6 +124,9 @@
 }
 
 /*
+ * Base UI renders the active state as a bare `data-active` attribute (no
+ * "true" value), so match on its presence.
+ *
  * Selected: a soft accent fill, heading-coloured label, accent icon, and a
  * 3px indicator on the leading edge that grows in from the middle when the
  * selection moves (transform only; instant with reduced motion).
@@ -141,21 +144,21 @@
   pointer-events: none;
 }
 
-.nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] {
+.nx-sidebar [data-slot="sidebar-menu-button"][data-active] {
   background: var(--state-selected);
   color: var(--heading);
   font-weight: 600;
 }
 
-.nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"]::before {
+.nx-sidebar [data-slot="sidebar-menu-button"][data-active]::before {
   transform: scaleY(1);
 }
 
-.nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"]:hover {
+.nx-sidebar [data-slot="sidebar-menu-button"][data-active]:hover {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
-.nx-sidebar [data-slot="sidebar-menu-button"][data-active="true"] svg {
+.nx-sidebar [data-slot="sidebar-menu-button"][data-active] svg {
   color: var(--primary);
 }
 
@@ -167,7 +170,7 @@
 
 /* Brand row is a link home, not a nav item — no pill, no wash. */
 .nx-sidebar [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"]:hover,
-.nx-sidebar [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"][data-active="true"] {
+.nx-sidebar [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"][data-active] {
   background: transparent;
   box-shadow: none;
 }
@@ -251,7 +254,7 @@
 html[data-area-colours="on"]
   .nx-sidebar
   [data-area]
-  [data-slot="sidebar-menu-button"]:not([data-active="true"])
+  [data-slot="sidebar-menu-button"]:not([data-active])
   svg {
   color: color-mix(in srgb, var(--area-accent) 72%, var(--sidebar-foreground));
 }
