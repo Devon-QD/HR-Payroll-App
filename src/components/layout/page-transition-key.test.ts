@@ -27,6 +27,14 @@ describe("pageTransitionKey", () => {
     expect(pageTransitionKey("/payroll/settings")).toBe("/payroll/settings");
   });
 
+  it("keeps one key across a pay run's tabs; print and new stand alone", () => {
+    for (const path of ["/payroll/runs/r1", "/payroll/runs/r1/paysheet", "/payroll/runs/r1/payslips", "/payroll/runs/r1/payments", "/payroll/runs/r1/ach"]) {
+      expect(pageTransitionKey(path), path).toBe("/payroll/runs/r1");
+    }
+    expect(pageTransitionKey("/payroll/runs/r1/print")).toBe("/payroll/runs/r1/print");
+    expect(pageTransitionKey("/payroll/runs/new")).toBe("/payroll/runs/new");
+  });
+
   it("animates other pages per path", () => {
     expect(pageTransitionKey("/people/employees/new")).toBe("/people/employees/new");
     expect(pageTransitionKey("/people")).toBe("/people");

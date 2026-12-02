@@ -98,3 +98,19 @@ test("My Profile: band stays and HR colour holds across tabs", async ({ page }) 
     ),
   ).toBe(true);
 });
+
+test("pay run: band stays across its tabs", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/payroll/runs");
+  await page.locator('a[href^="/payroll/runs/"]:not([href$="/new"])').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/payroll\/runs\/[^/]+$/);
+  await expect(page.locator(".nx-record-band").filter({ visible: true }).first()).toBeVisible();
+  await watchBand(page);
+
+  await openTab(page, /^paysheet$/i, /\/paysheet$/);
+  await openTab(page, /^payslips$/i, /\/payslips$/);
+  await openTab(page, /^ach$/i, /\/ach$/);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/record-tabs-pay-run-ach.png` });
+
+  expect((await bandState(page)).gone, "the band never left the screen").toBe(false);
+});
