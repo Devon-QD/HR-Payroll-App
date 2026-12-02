@@ -55,9 +55,10 @@ describe("buildVacationApprovedNotification", () => {
       cycleEnd: "2026-06-30",
     });
 
-    expect(copy.title).toBe("Vacation approved");
-    expect(copy.message).toContain("was approved");
-    expect(copy.message).toContain("5 day(s)");
+    expect(copy.title).toBe("Vacation approved · 5 day(s) deducted");
+    expect(copy.message).toContain("was approved and verified by HR");
+    expect(copy.message).toContain("5 day(s) deducted from your");
+    expect(copy.emailSubject).toContain("5 day(s) deducted");
     expect(copy.message).toContain("Remaining balance: 9.5 day(s)");
     expect(copy.message).toContain("1 Jul 2025 – 30 Jun 2026");
     expect(copy.emailSubject).toMatch(/^Approved ·/);

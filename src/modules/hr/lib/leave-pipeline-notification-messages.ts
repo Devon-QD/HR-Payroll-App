@@ -70,10 +70,10 @@ function balanceSentence(input: LeavePipelineBalanceMessageInput): string {
   const period = formatPeriod(input.cycleStart, input.cycleEnd);
 
   if (remaining != null && period) {
-    return ` Remaining balance: ${remaining} day(s) for the entitlement period ${period}.`;
+    return ` Remaining balance: ${remaining} day(s) left for the entitlement period ${period}.`;
   }
   if (remaining != null) {
-    return ` Remaining balance: ${remaining} day(s).`;
+    return ` Remaining balance: ${remaining} day(s) left.`;
   }
   if (period) {
     return ` Entitlement period: ${period}.`;
@@ -115,9 +115,10 @@ export function buildVacationApprovedNotification(
     !input.leaveTypeCategory || input.leaveTypeCategory === "VACATION";
 
   return {
-    title: isVacation ? "Vacation approved" : "Leave request approved",
-    message: `Your ${input.leaveTypeName} request (${label}) for ${range} (${days} day(s)) was approved.${balanceSentence(input)}`,
-    emailSubject: `Approved · ${label}`,
+    title: `${isVacation ? "Vacation approved" : "Leave request approved"} · ${days} day(s) deducted`,
+    // Sent once HR has verified (the last step): the balance is now final.
+    message: `Your ${input.leaveTypeName} request (${label}) for ${range} was approved and verified by HR. ${days} day(s) deducted from your ${input.leaveTypeName} balance.${balanceSentence(input)}`,
+    emailSubject: `Approved · ${days} day(s) deducted · ${label}`,
     actionLabel: "View leave request",
   };
 }
