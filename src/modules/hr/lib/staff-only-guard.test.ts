@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Board guard (owner decision, 2 Dec 2026). Board members are payroll-only
- * payees and stay out of every people list, count, search and report.
+ * payees and stay out of every people list, count, search and report, except
+ * assets: Board members may hold company assets, so asset loaders are
+ * Board-inclusive and say `// board-allowed: assets are tracked for Board
+ * members (owner decision 2 Dec 2026)`.
  *
  * Scans data loaders (`src/modules/**\/data`, `src/core/dashboard`) for
  * Prisma reads of `hr.employees` — direct employee list reads, `employees`
@@ -166,6 +169,31 @@ describe("Board staff-only guard", () => {
       true,
       false,
     ]);
+  });
+
+  it("asset loaders stay Board-inclusive (Board members may hold assets)", () => {
+    // Owner decision, 2 Dec 2026: assets are tracked for Board members. The
+    // asset pickers, register and asset reports must not apply the staff
+    // filter, and each asset loader that reads employees says why.
+    const assetLoaders = [
+      "src/modules/assets/data/get-assets.ts",
+      "src/modules/assets/data/get-board-asset-holders.ts",
+      "src/modules/reports/data/get-asset-reports.ts",
+    ];
+    for (const relative of assetLoaders) {
+      const source = readFileSync(path.join(REPO_ROOT, relative), "utf8");
+      expect(source, `${relative} must not hide Board holders`).not.toMatch(
+        /\bstaffOnly(?:Employee|User)Where\s*\(/,
+      );
+      for (const call of findEmployeeReads(source)) {
+        if (call.reason !== "employee-list") continue;
+        const lines = source.split("\n").slice(Math.max(0, call.line - 4), call.line).join("\n");
+        expect(
+          /board-allowed:[ \t]*assets are tracked for Board members/.test(lines + call.args),
+          `${relative}:${call.line} should say "board-allowed: assets are tracked for Board members (owner decision 2 Dec 2026)"`,
+        ).toBe(true);
+      }
+    }
   });
 
   it("every data loader that reads hr.employees applies the staff filter or says why not", () => {

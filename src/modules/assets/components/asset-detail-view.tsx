@@ -73,6 +73,10 @@ import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import {
+  assetHolderAssetsHref,
+  isBoardHolder,
+} from "@/src/modules/assets/lib/asset-holder";
+import {
   canAcknowledgeAssetReceipt,
   canReportAssetDamage,
 } from "@/src/modules/assets/lib/ess-asset-actions-policy";
@@ -341,6 +345,10 @@ export function AssetDetailView({
           ? "danger"
           : "neutral";
 
+  // Board members hold assets too; they have no login, so receipt is never
+  // acknowledged in the app and the Asset Officer follows up returns.
+  const heldByBoard = isBoardHolder(asset.assignedEmployee);
+
   const band = (
     <RecordBand
       title={productName}
@@ -354,6 +362,7 @@ export function AssetDetailView({
           <RecordBandChip label={labelAssetEnum(asset.status)} tone={statusTone} />
           <RecordBandChip label={labelAssetEnum(asset.condition)} />
           {loanOverdue ? <RecordBandChip label="Loan overdue" tone="danger" /> : null}
+          {heldByBoard ? <RecordBandChip label="Held by Board member" /> : null}
         </>
       }
       actions={
@@ -448,18 +457,24 @@ export function AssetDetailView({
         {asset.assignedEmployee ? (
           <QuickFactPerson
             name={assigneeLabel ?? ""}
-            subtitle={`#${asset.assignedEmployee.employeeNumber}`}
-            initials={personInitialsFromDisplayName(assigneeLabel)}
-            href={
-              isSelfService
-                ? null
-                : `/people/employees/${asset.assignedEmployee.id}/assets`
+            subtitle={
+              heldByBoard
+                ? `#${asset.assignedEmployee.employeeNumber} · Board member`
+                : `#${asset.assignedEmployee.employeeNumber}`
             }
+            initials={personInitialsFromDisplayName(assigneeLabel)}
+            href={isSelfService ? null : assetHolderAssetsHref(asset.assignedEmployee)}
           />
         ) : (
           <p className="nx-qf-note">{assigneeLabel ?? "Unassigned"}</p>
         )}
         {custodyNote ? <p className="nx-qf-note">{custodyNote}</p> : null}
+        {heldByBoard ? (
+          <p className="nx-qf-note">
+            Board member: no app login, so no receipt acknowledgement. The Asset Officer
+            follows up returns.
+          </p>
+        ) : null}
         {loanDue ? (
           <QuickFact
             label="Loan due"

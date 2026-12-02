@@ -834,23 +834,38 @@ export function buildMissingDocumentsExportTable(
   };
 }
 
+function holderTypeExport(person: { workforceCategory?: string | null } | null): string {
+  if (!person) return "";
+  return person.workforceCategory === "BOARD" ? "Board" : "Staff";
+}
+
+function holderTypeMetadata(holderType: "all" | "staff" | "board") {
+  return {
+    label: "Holder type",
+    value: holderType === "board" ? "Board" : holderType === "staff" ? "Staff" : "All",
+  };
+}
+
 function assetCustodianExport(row: AssetRegisterReportRow): {
   assigneeNumber: string;
   assigneeName: string;
+  holderType: string;
 } {
   if (row.assignedEmployee) {
     return {
       assigneeNumber: row.assignedEmployee.employeeNumber,
       assigneeName: employeeDisplayName(row.assignedEmployee),
+      holderType: holderTypeExport(row.assignedEmployee),
     };
   }
   if (row.location) {
     return {
       assigneeNumber: row.location.code,
       assigneeName: row.location.name,
+      holderType: "",
     };
   }
-  return { assigneeNumber: "", assigneeName: "" };
+  return { assigneeNumber: "", assigneeName: "", holderType: "" };
 }
 
 const ASSET_REGISTER_COLUMNS: ReportExportColumn[] = [
@@ -866,6 +881,7 @@ const ASSET_REGISTER_COLUMNS: ReportExportColumn[] = [
   { header: "Condition", key: "condition", width: 12 },
   { header: "Assignee #", key: "assigneeNumber", width: 12 },
   { header: "Assignee", key: "assigneeName", width: 22 },
+  { header: "Holder type", key: "holderType", width: 12 },
   { header: "Location", key: "location", width: 18 },
   { header: "Warranty ends", key: "warrantyEndsOn", kind: "date", width: 14 },
   { header: "Purchase date", key: "purchaseDate", kind: "date", width: 14 },
@@ -886,6 +902,7 @@ function mapAssetRegisterExportRow(row: AssetRegisterReportRow) {
     condition: labelAssetEnum(row.condition),
     assigneeNumber: custodian.assigneeNumber,
     assigneeName: custodian.assigneeName,
+    holderType: custodian.holderType,
     location: row.location?.name ?? "",
     warrantyEndsOn: row.warrantyEndsOn ?? "",
     purchaseDate: row.purchaseDate ?? "",
@@ -897,6 +914,7 @@ export function buildAssetRegisterExportTable(
 ): ReportExportTable {
   const metadata: Array<{ label: string; value: string }> = [
     { label: "Assets", value: String(data.rows.length) },
+    holderTypeMetadata(data.holderType),
   ];
   if (data.category) {
     metadata.push({
@@ -945,6 +963,7 @@ export function buildAssetWarrantyExportTable(
     metadata: [
       { label: "Window", value: windowLabel },
       { label: "Assets", value: String(data.rows.length) },
+      holderTypeMetadata(data.holderType),
     ],
     columns: [
       { header: "Asset number", key: "assetNumber", width: 16 },
@@ -955,6 +974,7 @@ export function buildAssetWarrantyExportTable(
       { header: "Status", key: "status", width: 12 },
       { header: "Assignee #", key: "assigneeNumber", width: 12 },
       { header: "Assignee", key: "assigneeName", width: 22 },
+      { header: "Holder type", key: "holderType", width: 12 },
       { header: "Location", key: "location", width: 18 },
       {
         header: "Warranty ends",
@@ -975,6 +995,7 @@ export function buildAssetWarrantyExportTable(
         status: labelAssetEnum(row.status),
         assigneeNumber: custodian.assigneeNumber,
         assigneeName: custodian.assigneeName,
+        holderType: custodian.holderType,
         location: row.location?.name ?? "",
         warrantyEndsOn: row.warrantyEndsOn ?? "",
         expiryLabel: expiryLabel(row.expiryCategory),
@@ -992,6 +1013,8 @@ export function buildAssetOutstandingReturnsExportTable(
     metadata: [
       { label: "Outstanding", value: String(data.summary.total) },
       { label: "Overdue", value: String(data.summary.overdue) },
+      { label: "Board term flags", value: String(data.summary.boardFlagged) },
+      holderTypeMetadata(data.holderType),
     ],
     columns: [
       { header: "Asset number", key: "assetNumber", width: 16 },
@@ -1001,6 +1024,8 @@ export function buildAssetOutstandingReturnsExportTable(
       { header: "Assignment type", key: "assignmentType", width: 14 },
       { header: "Custodian #", key: "custodianNumber", width: 12 },
       { header: "Custodian", key: "custodianName", width: 22 },
+      { header: "Holder type", key: "holderType", width: 12 },
+      { header: "Board flag", key: "boardFlag", width: 26 },
       { header: "Assigned at", key: "assignedAt", kind: "datetime", width: 18 },
       {
         header: "Expected return",
@@ -1027,13 +1052,17 @@ export function buildAssetOutstandingReturnsExportTable(
       custodianName: row.employee
         ? employeeDisplayName(row.employee)
         : (row.location?.name ?? ""),
+      holderType: holderTypeExport(row.employee),
+      boardFlag: row.boardFlag ?? "",
       assignedAt: row.assignedAt,
       expectedReturnAt: row.expectedReturnAt ?? "",
       returnStatus: row.isOverdue
         ? "Overdue"
         : row.expectedReturnAt
           ? "Due"
-          : "Open loan",
+          : row.assignmentType === "LOAN"
+            ? "Open loan"
+            : "Open",
       daysOverdue: row.daysOverdue ?? "",
     })),
   };

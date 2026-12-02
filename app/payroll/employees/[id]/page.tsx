@@ -81,6 +81,10 @@ export default async function EmployeePayrollPage({
       record={boardRecord}
       current="payroll"
       canSetup
+      access={{
+        payroll: true,
+        assets: assetsEnabled && capabilities.canAny("assets.view", "assets.manage"),
+      }}
       bandOnly
     />
   ) : entityChrome ? (

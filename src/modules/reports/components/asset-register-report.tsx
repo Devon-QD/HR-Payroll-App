@@ -6,7 +6,12 @@ import {
   ASSET_CATEGORIES,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
-import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import { assigneeOptionLabel } from "@/src/modules/assets/lib/employee-label";
+import { ASSET_HOLDER_TYPE_OPTIONS } from "@/src/modules/assets/lib/asset-holder";
+import {
+  AssetHolderCell,
+  holderTypeParam,
+} from "@/src/modules/reports/components/asset-holder-report-ui";
 import {
   groupAssetRegisterRows,
   type AssetRegisterReport,
@@ -31,25 +36,14 @@ function buildQuery(data: AssetRegisterReport): string {
   if (data.category) params.set("category", data.category);
   if (data.locationId) params.set("locationId", data.locationId);
   if (data.employeeId) params.set("employeeId", data.employeeId);
+  if (data.holderType !== "all") params.set("holderType", data.holderType);
   const query = params.toString();
   return query ? `?${query}` : "";
 }
 
 function custodianCell(row: AssetRegisterReport["rows"][number]) {
   if (row.assignedEmployee) {
-    return (
-      <>
-        <Link
-          href={`/people/employees/${row.assignedEmployee.id}/assets`}
-          className="font-medium hover:underline"
-        >
-          {employeeDisplayName(row.assignedEmployee)}
-        </Link>
-        <div className="mt-0.5 text-xs text-muted-foreground">
-          {row.assignedEmployee.employeeNumber}
-        </div>
-      </>
-    );
+    return <AssetHolderCell person={row.assignedEmployee} />;
   }
   if (row.location) {
     return (
@@ -77,7 +71,7 @@ export function AssetRegisterReportView({
   return (
     <ReportLayout
       title="Asset register"
-      description="Org-wide asset register. Filter by category, location, or employee, and optionally group the list."
+      description="Org-wide asset register, including assets held by Board members. Filter by category, location, person or holder type, and optionally group the list."
       actions={
         <ReportOverflowActions
           printHref={reportPrintHref("/reports/assets/register", {
@@ -85,6 +79,7 @@ export function AssetRegisterReportView({
             category: data.category ?? undefined,
             locationId: data.locationId ?? undefined,
             employeeId: data.employeeId ?? undefined,
+            holderType: holderTypeParam(data.holderType),
             })}
           exportHref={`/reports/assets/register/export${query}`}
         />
@@ -126,17 +121,31 @@ export function AssetRegisterReportView({
             </select>
           </label>
           <label className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">Employee</span>
+            <span className="text-muted-foreground">Person</span>
             <select
               name="employeeId"
               defaultValue={data.employeeId ?? ""}
               className="h-9 min-w-[14rem] rounded-md border border-input bg-transparent px-3"
             >
-              <option value="">All employees</option>
+              <option value="">All people</option>
               {data.filterOptions.employees.map((employee) => (
                 <option key={employee.id} value={employee.id}>
-                  {employee.employeeNumber} —{" "}
-                  {employeeDisplayName(employee)}
+                  {assigneeOptionLabel(employee)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1.5 text-sm">
+            <span className="text-muted-foreground">Holder type</span>
+            <select
+              name="holderType"
+              defaultValue={data.holderType}
+              data-testid="asset-holder-type-select"
+              className="h-9 min-w-[8rem] rounded-md border border-input bg-transparent px-3"
+            >
+              {ASSET_HOLDER_TYPE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
@@ -151,7 +160,7 @@ export function AssetRegisterReportView({
               <option value="none">None</option>
               <option value="category">Category</option>
               <option value="location">Location</option>
-              <option value="employee">Employee</option>
+              <option value="employee">Person</option>
             </select>
           </label>
           <ReportGenerateButton />

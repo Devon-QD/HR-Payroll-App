@@ -27,7 +27,8 @@ export default async function EmployeeAssetsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  await redirectBoardMemberRecord(id);
+  // Board members' assets are tracked on their Board record's Assets tab.
+  await redirectBoardMemberRecord(id, "/assets");
   const canManagePromise = requireAssetsViewAccess();
   const chromePromise = getEmployeeEntityChrome(id);
   const dataPromise = getAssetRegister({

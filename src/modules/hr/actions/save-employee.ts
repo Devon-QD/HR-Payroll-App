@@ -31,6 +31,7 @@ import {
 import { redactIdentityForAudit } from "@/src/modules/hr/lib/redact-identity";
 import { sendAccountLinkEmail } from "@/src/modules/auth/services/auth-tokens";
 import { syncHireAccessRoles } from "@/src/modules/hr/services/sync-hire-access-roles";
+import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
 
 export type EmployeeFormState = {
   status: "idle" | "error" | "conflict";
@@ -837,6 +838,10 @@ export async function updateEmployee(
         message: "This employee changed while being saved. Refresh the page.",
       };
     }
+
+    // A Board member marked as left (or past their term) who still holds
+    // assets: alert the Asset Officer. No-op for staff.
+    await alertBoardAssetReturnsAfterChange(id);
 
     revalidatePath("/people");
     revalidatePath(`/people/employees/${id}`);

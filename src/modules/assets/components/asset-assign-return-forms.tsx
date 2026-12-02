@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,12 @@ import {
   ASSET_CONDITIONS,
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
-import { employeeLabel } from "@/src/modules/assets/lib/employee-label";
+import {
+  assigneeOptionLabel,
+  filterAssigneeOptions,
+} from "@/src/modules/assets/lib/employee-label";
+import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
+import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -75,6 +80,15 @@ export function AssetAssignForm({
   );
   const [employeesLoading, setEmployeesLoading] = useState(false);
   const [employeesError, setEmployeesError] = useState<string | null>(null);
+  const [employeeQuery, setEmployeeQuery] = useState("");
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
+  const formId = useId();
+  const filteredEmployees = useMemo(
+    () => filterAssigneeOptions(employees, employeeQuery, selectedEmployeeId),
+    [employees, employeeQuery, selectedEmployeeId],
+  );
+  const selectedEmployee =
+    employees.find((employee) => employee.id === selectedEmployeeId) ?? null;
   const [state, formAction, pending] = useActionState(assignAsset, initialState);
   const today = todayInputValue();
   const title = isAssigned ? "Transfer / reassign" : "Assign asset";
@@ -218,30 +232,53 @@ export function AssetAssignForm({
       )}
 
       {lockedEmployeeId ? null : assigneeKind === "employee" ? (
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Employee</span>
+        <div className="grid gap-1.5 text-sm">
+          <label htmlFor={`${formId}-employee`} className="font-medium">
+            Person
+          </label>
+          <input
+            type="search"
+            value={employeeQuery}
+            onChange={(event) => setEmployeeQuery(event.target.value)}
+            placeholder="Search name, number or “board”"
+            aria-label="Search people to assign to"
+            data-testid="asset-assignee-search"
+            disabled={employeesLoading}
+            className="h-9 rounded-md border border-input bg-transparent px-3"
+          />
           <select
+            id={`${formId}-employee`}
             name="employeeId"
             required
-            defaultValue=""
+            value={selectedEmployeeId}
+            onChange={(event) => setSelectedEmployeeId(event.target.value)}
             disabled={employeesLoading}
+            data-testid="asset-assignee-select"
             className="h-9 rounded-md border border-input bg-transparent px-3"
           >
             <option value="" disabled>
               {employeesLoading
-                ? "Loading employees…"
-                : "Select employee…"}
+                ? "Loading people…"
+                : filteredEmployees.length === 0 && employees.length > 0
+                  ? "No match"
+                  : "Select person…"}
             </option>
-            {employees.map((employee) => (
+            {filteredEmployees.map((employee) => (
               <option key={employee.id} value={employee.id}>
-                {employeeLabel(employee)}
+                {assigneeOptionLabel(employee)}
               </option>
             ))}
           </select>
+          {selectedEmployee && isBoardHolder(selectedEmployee) ? (
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <BoardHolderChip holder={selectedEmployee} />
+              Board member: no app login, so no receipt acknowledgement.
+            </span>
+          ) : null}
           {employeesError ? (
             <span className="text-xs text-destructive">{employeesError}</span>
           ) : null}
-        </label>
+        </div>
       ) : (
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Location</span>

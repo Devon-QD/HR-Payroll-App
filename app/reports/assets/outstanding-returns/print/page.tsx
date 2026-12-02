@@ -12,9 +12,16 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AssetOutstandingReturnsPrintPage() {
+export default async function AssetOutstandingReturnsPrintPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ holderType?: string }>;
+}) {
   await requireReportAccess(findReportDefinition("asset-outstanding-returns")!);
-  const data = await getAssetOutstandingReturnsReport();
+  const params = await searchParams;
+  const data = await getAssetOutstandingReturnsReport({
+    holderType: typeof params.holderType === "string" ? params.holderType : undefined,
+  });
 
   return (
     <ReportPrintPage title="Outstanding returns">

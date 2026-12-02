@@ -32,6 +32,11 @@ import {
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
+import {
+  assetHolderAssetsHref,
+  isBoardHolder,
+} from "@/src/modules/assets/lib/asset-holder";
+import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 
 function productLabel(row: {
   manufacturer: string | null;
@@ -134,16 +139,25 @@ function AssigneeCell({
         </span>
       </>
     );
+    const chip = <BoardHolderChip holder={employee} className="mt-1" />;
     if (!linkAssignees) {
-      return <span>{body}</span>;
+      return (
+        <span>
+          {body}
+          {chip}
+        </span>
+      );
     }
     return (
-      <Link
-        href={`/people/employees/${employee.id}/assets`}
-        className="underline-offset-2 hover:underline"
-      >
-        {body}
-      </Link>
+      <span>
+        <Link
+          href={assetHolderAssetsHref(employee)}
+          className="underline-offset-2 hover:underline"
+        >
+          {body}
+        </Link>
+        {chip}
+      </span>
     );
   }
 
@@ -173,7 +187,7 @@ function StatusBadges({
       <Badge variant={assetStatusBadgeVariant(row.status)}>
         {labelAssetEnum(row.status)}
       </Badge>
-      {showEssReceiptBadges ? (
+      {showEssReceiptBadges && !isBoardHolder(row.openAssignment?.employee) ? (
         row.openAssignment?.receiptAcknowledgedAt ? (
           <Badge variant="secondary">Receipt ok</Badge>
         ) : (

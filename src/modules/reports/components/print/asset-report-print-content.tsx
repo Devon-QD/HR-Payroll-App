@@ -40,11 +40,15 @@ function custodianText(row: {
     firstName: string;
     lastName: string;
     employeeNumber: string;
+    workforceCategory?: string | null;
   } | null;
   location: { name: string; code: string } | null;
 }): string {
   if (row.assignedEmployee) {
-    return `${employeeDisplayName(row.assignedEmployee)} (${row.assignedEmployee.employeeNumber})`;
+    const board = row.assignedEmployee.workforceCategory === "BOARD";
+    return `${employeeDisplayName(row.assignedEmployee)} (${row.assignedEmployee.employeeNumber})${
+      board ? " · Board" : ""
+    }`;
   }
   if (row.location) {
     return `${row.location.name} (${row.location.code})`;
@@ -287,7 +291,9 @@ export function AssetOutstandingReturnsPrintContent({
               </ReportPrintTableCell>
               <ReportPrintTableCell>
                 {row.employee
-                  ? `${employeeDisplayName(row.employee)} (${row.employee.employeeNumber})`
+                  ? `${employeeDisplayName(row.employee)} (${row.employee.employeeNumber})${
+                      row.employee.workforceCategory === "BOARD" ? " · Board" : ""
+                    }`
                   : row.location
                     ? `${row.location.name} (${row.location.code})`
                     : "—"}
@@ -301,11 +307,14 @@ export function AssetOutstandingReturnsPrintContent({
                   : "—"}
               </ReportPrintTableCell>
               <ReportPrintTableCell>
+                {row.boardFlag ? `${row.boardFlag}. ` : ""}
                 {row.isOverdue
                   ? `Overdue${row.daysOverdue != null ? ` (${row.daysOverdue}d)` : ""}`
                   : row.expectedReturnAt
                     ? "Due"
-                    : "Open loan"}
+                    : row.assignmentType === "LOAN"
+                      ? "Open loan"
+                      : "Open"}
               </ReportPrintTableCell>
             </ReportPrintTableRow>
           ))}
@@ -318,6 +327,9 @@ export function AssetOutstandingReturnsPrintContent({
 export function assetRegisterMetaLines(data: AssetRegisterReport): string[] {
   const parts: string[] = [];
   if (data.category) parts.push(`Category: ${labelAssetEnum(data.category)}`);
+  if (data.holderType !== "all") {
+    parts.push(`Holder type: ${data.holderType === "board" ? "Board" : "Staff"}`);
+  }
   if (data.locationId) {
     const location = data.filterOptions.locations.find(
       (item) => item.id === data.locationId,
@@ -349,5 +361,9 @@ export function assetWarrantyMetaLines(data: AssetWarrantyReport): string[] {
       : data.window === "expired"
         ? "Expired"
         : `${data.window}-day window`;
-  return [`Warranty window: ${windowLabel}`];
+  const lines = [`Warranty window: ${windowLabel}`];
+  if (data.holderType !== "all") {
+    lines.push(`Holder type: ${data.holderType === "board" ? "Board" : "Staff"}`);
+  }
+  return lines;
 }

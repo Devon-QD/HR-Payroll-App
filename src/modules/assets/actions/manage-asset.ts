@@ -203,6 +203,9 @@ function revalidateAssetPaths(assetId?: string, employeeId?: string | null) {
     revalidatePath(`/people/employees/${employeeId}`);
     revalidatePath(`/people/employees/${employeeId}/assets`);
     revalidatePath(`/people/employees/${employeeId}/lifecycle`);
+    // Board members' assets live on their Board record.
+    revalidatePath(`/payroll/board/${employeeId}`);
+    revalidatePath(`/payroll/board/${employeeId}/assets`);
   }
 }
 

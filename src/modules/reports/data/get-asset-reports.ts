@@ -14,6 +14,15 @@ import {
 } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import {
+  assetHolderTypeWhere,
+  assignmentHolderTypeWhere,
+  boardTermFlagLabel,
+  isBoardHolder,
+  parseAssetHolderType,
+  type AssetHolderType,
+} from "@/src/modules/assets/lib/asset-holder";
+import { getBoardTermStates } from "@/src/modules/assets/data/get-board-asset-holders";
+import {
   getAssetAssignEmployees,
   getAssetLocations,
   getDefaultOrganizationId,
@@ -38,6 +47,7 @@ const assetPersonSelect = {
   firstName: true,
   lastName: true,
   preferredName: true,
+  workforceCategory: true,
 } as const;
 
 const assetLocationSelect = {
@@ -52,6 +62,7 @@ export type AssetReportPerson = {
   firstName: string;
   lastName: string;
   preferredName: string | null;
+  workforceCategory?: string | null;
 };
 
 export type AssetReportLocation = {
@@ -82,6 +93,8 @@ export type AssetRegisterGroupBy = "none" | "category" | "location" | "employee"
 
 export type AssetRegisterReport = {
   groupBy: AssetRegisterGroupBy;
+  /** Staff / Board holder filter (default all). */
+  holderType: AssetHolderType;
   category: AssetCategoryValue | null;
   locationId: string | null;
   employeeId: string | null;
@@ -116,6 +129,7 @@ export type AssetWarrantyReportRow = AssetRegisterReportRow & {
 };
 
 export type AssetWarrantyReport = {
+  holderType: AssetHolderType;
   window: AssetWarrantyWindow;
   rows: AssetWarrantyReportRow[];
   summary: {
@@ -142,15 +156,20 @@ export type AssetOutstandingReturnRow = {
   daysOverdue: number | null;
   employee: AssetReportPerson | null;
   location: AssetReportLocation | null;
+  /** Board holders whose term ended, is ending, or who left (else null). */
+  boardFlag: string | null;
 };
 
 export type AssetOutstandingReturnsReport = {
+  holderType: AssetHolderType;
   rows: AssetOutstandingReturnRow[];
   summary: {
     total: number;
     overdue: number;
     dueSoon: number;
     noDueDate: number;
+    /** Rows held by Board members who left or whose term ended / is ending. */
+    boardFlagged: number;
   };
 };
 
@@ -325,9 +344,11 @@ export async function getAssetRegisterReport(input?: {
   category?: string;
   locationId?: string;
   employeeId?: string;
+  holderType?: string;
 }): Promise<AssetRegisterReport> {
   const organizationId = await getDefaultOrganizationId();
   const groupBy = parseGroupBy(input?.groupBy);
+  const holderType = parseAssetHolderType(input?.holderType);
   const category = parseAssetCategory(input?.category ?? undefined);
   const locationId = input?.locationId?.trim() || null;
   const employeeId = input?.employeeId?.trim() || null;
@@ -340,6 +361,7 @@ export async function getAssetRegisterReport(input?: {
   if (!organizationId) {
     return {
       groupBy,
+      holderType,
       category,
       locationId,
       employeeId,
@@ -363,6 +385,9 @@ export async function getAssetRegisterReport(input?: {
   if (employeeId) {
     and.push({ assignedEmployeeId: employeeId });
   }
+  if (holderType !== "all") {
+    and.push(assetHolderTypeWhere(holderType));
+  }
 
   const rows = await prisma.asset.findMany({
     where: { AND: and },
@@ -378,6 +403,7 @@ export async function getAssetRegisterReport(input?: {
 
   return {
     groupBy,
+    holderType,
     category,
     locationId,
     employeeId,
@@ -419,8 +445,10 @@ export async function getAssetUnassignedReport(): Promise<AssetUnassignedReport>
 /** Assets with warranty end dates, filtered by expiry window. */
 export async function getAssetWarrantyReport(input?: {
   window?: string;
+  holderType?: string;
 }): Promise<AssetWarrantyReport> {
   const window = parseAssetWarrantyWindow(input?.window);
+  const holderType = parseAssetHolderType(input?.holderType);
   const organizationId = await getDefaultOrganizationId();
   const today = startOfToday();
 
@@ -433,7 +461,7 @@ export async function getAssetWarrantyReport(input?: {
   };
 
   if (!organizationId) {
-    return { window, rows: [], summary: emptySummary };
+    return { window, holderType, rows: [], summary: emptySummary };
   }
 
   const allWithWarranty = await prisma.asset.findMany({
@@ -441,6 +469,7 @@ export async function getAssetWarrantyReport(input?: {
       organizationId,
       archivedAt: null,
       warrantyEndsOn: { not: null },
+      ...assetHolderTypeWhere(holderType),
     },
     orderBy: [{ warrantyEndsOn: "asc" }, { assetNumber: "asc" }],
     select: registerSelect,
@@ -506,16 +535,24 @@ export async function getAssetWarrantyReport(input?: {
       rows = enriched;
   }
 
-  return { window, rows, summary };
+  return { window, holderType, rows, summary };
 }
 
-/** Open loan / timed custody rows that still need return. */
-export async function getAssetOutstandingReturnsReport(): Promise<AssetOutstandingReturnsReport> {
+/**
+ * Open custody rows that still need return: loans and timed custody, plus
+ * anything held by a Board member who left or whose term ended or ends
+ * soon (flagged).
+ */
+export async function getAssetOutstandingReturnsReport(input?: {
+  holderType?: string;
+}): Promise<AssetOutstandingReturnsReport> {
+  const holderType = parseAssetHolderType(input?.holderType);
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
     return {
+      holderType,
       rows: [],
-      summary: { total: 0, overdue: 0, dueSoon: 0, noDueDate: 0 },
+      summary: { total: 0, overdue: 0, dueSoon: 0, noDueDate: 0, boardFlagged: 0 },
     };
   }
 
@@ -527,9 +564,12 @@ export async function getAssetOutstandingReturnsReport(): Promise<AssetOutstandi
       organizationId,
       returnedAt: null,
       asset: { archivedAt: null },
+      ...assignmentHolderTypeWhere(holderType),
       OR: [
         { expectedReturnAt: { not: null } },
         { assignmentType: "LOAN" },
+        // Board holders: kept only when their term ended / ends or they left.
+        { employee: { workforceCategory: "BOARD" } },
       ],
     },
     orderBy: [
@@ -557,7 +597,24 @@ export async function getAssetOutstandingReturnsReport(): Promise<AssetOutstandi
     },
   });
 
-  const rows: AssetOutstandingReturnRow[] = assignments.map((assignment) => {
+  const boardTerms = await getBoardTermStates(
+    organizationId,
+    assignments
+      .filter((assignment) => isBoardHolder(assignment.employee))
+      .map((assignment) => assignment.employee!.id),
+  );
+
+  const rows: AssetOutstandingReturnRow[] = assignments.flatMap((assignment) => {
+    const term =
+      assignment.employee && isBoardHolder(assignment.employee)
+        ? boardTerms.get(assignment.employee.id)
+        : undefined;
+    const boardFlag = term ? boardTermFlagLabel(term) : null;
+    const timed =
+      assignment.expectedReturnAt != null || assignment.assignmentType === "LOAN";
+    if (!timed && !boardFlag) {
+      return [];
+    }
     const expected = assignment.expectedReturnAt;
     const isOverdue = expected != null && expected.getTime() < now.getTime();
     const daysOverdue =
@@ -585,10 +642,12 @@ export async function getAssetOutstandingReturnsReport(): Promise<AssetOutstandi
       daysOverdue,
       employee: assignment.employee,
       location: assignment.location,
+      boardFlag,
     };
   });
 
   return {
+    holderType,
     rows,
     summary: {
       total: rows.length,
@@ -600,6 +659,7 @@ export async function getAssetOutstandingReturnsReport(): Promise<AssetOutstandi
           new Date(row.expectedReturnAt).getTime() <= soonCutoff.getTime(),
       ).length,
       noDueDate: rows.filter((row) => row.expectedReturnAt == null).length,
+      boardFlagged: rows.filter((row) => row.boardFlag != null).length,
     },
   };
 }

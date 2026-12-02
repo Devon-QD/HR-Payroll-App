@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ window?: string }>;
+type SearchParams = Promise<{ window?: string; holderType?: string }>;
 
 export default async function AssetWarrantyPrintPage({
   searchParams,
@@ -35,6 +35,7 @@ export default async function AssetWarrantyPrintPage({
 
   const data = await getAssetWarrantyReport({
     window: parseAssetWarrantyWindow(params.window),
+    holderType: typeof params.holderType === "string" ? params.holderType : undefined,
   });
 
   return (

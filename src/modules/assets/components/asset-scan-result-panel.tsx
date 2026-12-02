@@ -10,6 +10,7 @@ import type { AssetFormOptions } from "@/src/modules/assets/data/get-assets";
 import type { AssetScanCard } from "@/src/modules/assets/data/get-verifications";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeLabel } from "@/src/modules/assets/lib/employee-label";
+import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 
 export function AssetScanResultPanel({
   asset,
@@ -59,7 +60,10 @@ export function AssetScanResultPanel({
               "—"}
             {asset.serialNumber ? ` · S/N ${asset.serialNumber}` : ""}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">Custodian: {custodian}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Custodian: {custodian}{" "}
+            <BoardHolderChip holder={asset.assignedEmployee} />
+          </p>
         </div>
         <Button
           nativeButton={false}

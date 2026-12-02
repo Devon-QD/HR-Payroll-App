@@ -9,8 +9,12 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   await requireReportAccess(findReportDefinition("asset-warranty")!);
 
-  const window = new URL(request.url).searchParams.get("window") ?? undefined;
-  const data = await getAssetWarrantyReport({ window });
+  const searchParams = new URL(request.url).searchParams;
+  const window = searchParams.get("window") ?? undefined;
+  const data = await getAssetWarrantyReport({
+    window,
+    holderType: searchParams.get("holderType") ?? undefined,
+  });
 
   return respondWithReportExport({
     request,

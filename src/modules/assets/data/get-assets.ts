@@ -11,7 +11,6 @@ import type {
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
-import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type AssetRegisterFilters = {
   query?: string;
@@ -57,6 +56,8 @@ export type AssetRegisterRow = {
     firstName: string;
     lastName: string;
     preferredName: string | null;
+    /** Board members hold assets too (owner decision, 2 Dec 2026). */
+    workforceCategory?: string | null;
   } | null;
   location: {
     id: string;
@@ -71,6 +72,8 @@ export type AssetRegisterRow = {
       firstName: string;
       lastName: string;
       preferredName: string | null;
+      /** Board members hold assets too (owner decision, 2 Dec 2026). */
+      workforceCategory?: string | null;
     } | null;
     location: {
       id: string;
@@ -222,6 +225,7 @@ const assetRegisterSelect = {
       firstName: true,
       lastName: true,
       preferredName: true,
+      workforceCategory: true,
     },
   },
   location: {
@@ -243,6 +247,7 @@ const assetRegisterSelect = {
           firstName: true,
           lastName: true,
           preferredName: true,
+          workforceCategory: true,
         },
       },
       location: {
@@ -445,6 +450,8 @@ export type AssetDetail = {
     firstName: string;
     lastName: string;
     preferredName: string | null;
+    /** Board members hold assets too (owner decision, 2 Dec 2026). */
+    workforceCategory?: string | null;
   } | null;
   location: {
     id: string;
@@ -471,6 +478,8 @@ export type AssetDetail = {
       firstName: string;
       lastName: string;
       preferredName: string | null;
+      /** Board members hold assets too (owner decision, 2 Dec 2026). */
+      workforceCategory?: string | null;
     } | null;
     location: {
       id: string;
@@ -590,6 +599,7 @@ const assetDetailInclude = {
       firstName: true,
       lastName: true,
       preferredName: true,
+      workforceCategory: true,
     },
   },
   location: {
@@ -623,6 +633,7 @@ const assetDetailInclude = {
           firstName: true,
           lastName: true,
           preferredName: true,
+          workforceCategory: true,
         },
       },
       location: {
@@ -779,6 +790,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
           firstName: true,
           lastName: true,
           preferredName: true,
+          workforceCategory: true,
         },
       },
       location: {
@@ -837,6 +849,8 @@ export type AssetEmployeeOption = {
   firstName: string;
   lastName: string;
   preferredName: string | null;
+  /** Board members hold assets too (owner decision, 2 Dec 2026). */
+  workforceCategory?: string | null;
 };
 
 export type AssetPairOption = {
@@ -909,19 +923,19 @@ export const getAssetLocations = cache(async function getAssetLocations(): Promi
   });
 });
 
-/** Employees for assign UI — call only when the assign form opens. */
+/** Staff and Board members for the assign UI — call only when the assign form opens. */
 export async function getAssetAssignEmployees(): Promise<AssetEmployeeOption[]> {
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) {
     return [];
   }
 
-  // Board members are payroll-only: never offered for asset custody.
+  // Board members hold company assets too: offered here with a "Board" chip.
+  // board-allowed: assets are tracked for Board members (owner decision 2 Dec 2026)
   return prisma.employee.findMany({
     where: {
       organizationId,
       isArchived: false,
-      ...staffOnlyEmployeeWhere(),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     select: {
@@ -930,6 +944,7 @@ export async function getAssetAssignEmployees(): Promise<AssetEmployeeOption[]> 
       firstName: true,
       lastName: true,
       preferredName: true,
+      workforceCategory: true,
     },
   });
 }

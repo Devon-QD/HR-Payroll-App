@@ -12,13 +12,17 @@ import {
  * (Engagement contract pages and the edit form stay reachable from the
  * Board record for whoever maintains the payee.)
  */
-export async function redirectBoardMemberRecord(employeeId: string): Promise<void> {
+export async function redirectBoardMemberRecord(
+  employeeId: string,
+  /** Board record tab to land on (e.g. "/assets"); default the Payroll tab. */
+  section: "" | "/assets" = "",
+): Promise<void> {
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
     select: { workforceCategory: true },
   });
 
   if (employee && isBoardMember(employee.workforceCategory)) {
-    redirect(boardMemberRecordHref(employeeId));
+    redirect(`${boardMemberRecordHref(employeeId)}${section}`);
   }
 }

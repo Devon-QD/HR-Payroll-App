@@ -3,6 +3,7 @@ import { purgeStaleUserSessions } from "@/src/modules/auth/services/user-session
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
 import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
+import { notifyBoardAssetReturns } from "@/src/modules/assets/services/notify-board-asset-returns";
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
@@ -134,6 +135,12 @@ const jobs: ScheduledJob[] = [
   {
     name: "asset-warranty-expiry-reminders",
     run: () => notifyAssetWarrantyExpiryReminders(),
+  },
+  {
+    // Board members holding assets when their term ends or they leave:
+    // alert the Asset Officer (runs after contract expiry above).
+    name: "board-asset-return-alerts",
+    run: () => notifyBoardAssetReturns(),
   },
   {
     name: "correspondence-retention-archive",
