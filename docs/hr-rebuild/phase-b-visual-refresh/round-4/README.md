@@ -12,7 +12,31 @@ main area holds only the remaining details.
 
 ## Sheets
 
-SHEETS_PLACEHOLDER
+Taken on 2 Dec 2026 with Playwright 1.65.1 (Chromium) against two `next dev`
+servers sharing one **throwaway Postgres** (`record_v4_shots`): `prisma/seed.ts`,
+access roles, leave types and the fictional people in
+`scripts/record-v4/screenshot-fixtures.ts` (it refuses to run on any other
+database). No staging or production data was used. Pages were fully hydrated
+(captured from `localhost` inside the server's network).
+
+- **Before**: `2f4e72c` (v0.12.1 line, the base of this branch).
+- **After**: this branch.
+
+Each sheet is a 2×2 grid: Before | After across, **Trust Blue** and **Modern
+Emerald** down. Desktop 1440px wide at 50%; phone 390px at 75%. Phone pages
+were checked for horizontal scroll: none at 390px on any of the six pages.
+
+| Sheet | Route | Signed in as |
+|---|---|---|
+| `01-my-profile-{desktop,phone}.jpg` | `/me` | employee-only account |
+| `02-employee-record-{desktop,phone}.jpg` | `/people/employees/[id]` | HR administrator |
+| `03-contract-{desktop,phone}.jpg` | `/people/employees/[id]/contracts/[contractId]` | HR administrator |
+| `04-asset-{desktop,phone}.jpg` | `/assets/[id]` | HR administrator |
+| `05-pay-run-{desktop,phone}.jpg` | `/payroll/runs/[id]` | HR administrator |
+| `06-leave-request-{desktop,phone}.jpg` | `/people/leave/[id]` | HR administrator |
+
+Reproduce: `scripts/record-v4/capture.mjs <before|after> <url> <out> <ids.json>`
+then `python3 scripts/record-v4/make-sheets.py <out> <this folder>`.
 
 ## Shared components (`src/components/record/`)
 
@@ -66,7 +90,8 @@ Same frame for both (`EmployeeRecordFrame`).
   1. Needs-attention strip (unchanged rules; the self-service balance and
      payslip rows were dropped because the rail / Payslips already show them).
   2. `MissingDetails` line.
-  3. **Employment**: contract (type · length, e.g. "Contract · 3 years"),
+  3. **Employment**: contract (the contract's type · length, e.g.
+     "Fixed-term · 3 years"),
      term, probation ("Ends 1 Jan 2027" + days badge), category for
      non-employee payees, termination date when set, HR-only **Leave
      workflow** with Assign; `SpanBar`. HR action: Change / Assign position.
@@ -107,8 +132,8 @@ only the mask to the browser; **Reveal** calls the server action
 - **Band**: job title; "employee name" (self-service: "Your employment
   contract"); chips for status, type, collected, amended-after-collection,
   probation. The contract-number eyebrow moved to the rail.
-- **Rail**: contract #, start, end, time remaining (when near), probation end
-  and probation left; employee (photo, #); pay (base, allowances / month,
+- **Rail**: contract #, start, end, time remaining (when near), probation
+  end (the countdown is the band chip); employee (photo, #); pay (base, allowances / month,
   monthly gross, annual gross); paperwork (signed, collected date).
 - **Body**: **Contract** card with contract action, job description (+ HR
   "Change job description"), document reference, notes and the `SpanBar`;
@@ -124,8 +149,8 @@ only the mask to the browser; **Reveal** calls the server action
 - **Rail**: asset #, tag and serial (each with Copy), warranty; custodian
   (person, since · days held, loan due); purchased, cost (not for
   self-service) and location when a person holds it.
-- **Body**: one **Details** card (brand, model, device name, received,
-  supplier, supplier ref), notes, and the "N details missing · Update record"
+- **Body**: one **Details** card (device name, received, supplier, supplier
+  ref; brand and model are the band title), notes, and the "N details missing · Update record"
   line in place of the old "Not recorded" panel. The Custody card and the
   lifecycle tab's "Current custody" / "Assignment duration" tiles are gone
   (rail facts).
@@ -182,7 +207,7 @@ it).
 | Department | band subtitle, rail Job group, Employment information, pulse | **band subtitle** |
 | Manager | band subtitle ("reports to"), rail Manager card, Employment information, pulse | **rail · Manager** |
 | Status | band chip, Basic information, Employment information | **band chip** |
-| Employment type | band chip, rail note, Employment information | band chip; Employment card states it once with the term length ("Contract · 3 years", as in the approved mock-up) |
+| Employment type | band chip, rail note, Employment information | **band chip** (the Employment card shows the *contract's* type and length, e.g. "Fixed-term · 3 years") |
 | Hire date + tenure | rail, Employment information | **rail · Quick facts** |
 | Phone | rail, Basic information | **rail · Quick facts** |
 | Work email | rail, Basic information | **rail · Quick facts** (or listed as missing) |
@@ -273,8 +298,31 @@ it).
 - **Print documents** (payslip, paysheet, contract, job description, labels,
   reports) are separate routes outside the record shell and were not edited.
 
-RESULTS_PLACEHOLDER
+## Verification (2 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Typecheck (`tsc --noEmit`) | clean |
+| Lint (`eslint app src components`) | **0 errors** (44 warnings, none in files added or changed by this round) |
+| Unit tests (`vitest run`) | **282 files, 1,811 tests passed**, including the new `detail.test.ts`, `read-only-boxes.test.ts`, `employee-overview-facts.test.ts`, `redact-identity-display.test.ts` and the updated tab tests |
+| Production build | `safe-build.sh -- -q -t turhc-connect-app:record-v4 .` ok (166 s, and 183 s for the final commit) |
+| Staging E2E (`deploy/staging/run-e2e.sh --baseline` equivalent, fresh anonymised copy, image `turhc-connect-app:record-v4`) | **38 passed, 2 skipped** (1.1 min), on both commits of this branch (`a6e4f2b` and `63fff2a`). Staging was left running this image. |
 
 ## What's left
 
-LEFT_PLACEHOLDER
+- **Request a change** (self-service) is still the disabled "Coming soon"
+  button; the missing-details line points employees to Help & requests
+  instead. When change requests exist, wire both to it.
+- **Other tabs' bodies** (Employee file, Contracts list, Assets list, Job
+  description, Appraisals, Payroll setup) keep their own layouts; they got
+  the calm section heading, not a DetailList rewrite. Same for the contract
+  lifecycle / version panels and the pay run close checklist.
+- **Help-desk ticket** gets the calm card through `SectionCard`; its file was
+  not edited because the help-desk session is changing it for v0.12.2. After
+  that merges, switch it to `CalmCard` / `DetailList` and drop the
+  deprecated `SectionCard`.
+- **Leave balance in the leave rail** only shows when the balance is scoped
+  to a contract year (otherwise the approver panel shows "Available now").
+- **Missing details rules** count preferred name (as the mock-up does);
+  confirm with the owner whether that should be optional.
+- **Owner review** of the sheets, then release as v0.13.0 after v0.12.2.
