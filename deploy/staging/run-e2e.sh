@@ -71,13 +71,48 @@ OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
 
-docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
-  -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
-  -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
-  -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
-  -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
-  mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts \
-    --output /out/test-results --reporter=list
+playwright() {
+  docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
+    -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
+    -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
+    -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
+    -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" \
+    mcr.microsoft.com/playwright:v1.65.1-noble \
+    node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
+}
+staging_sql() {
+  docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -v ON_ERROR_STOP=1 -At -c "$1"
+}
+BASELINE_FLAG="${1:-}"
+
+# E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
+# shellcheck disable=SC2086
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts}
+
+# Direct messages, phase 2 (deleting). The phase-1 spec saved its test
+# conversation's id. Make that conversation an hour old (staging test data
+# only: this conversation was created by the spec a minute ago), so phase 2
+# deletes a message well past the old 15-minute window; then check by id
+# that deleting it on both sides erased every row.
+conv_file="$OUT/messages-conversation-id.txt"
+if [ -s "$conv_file" ]; then
+  conv="$(tr -cd 'a-f0-9-' < "$conv_file")"
+  [ ${#conv} -eq 36 ] || { echo "bad conversation id in $conv_file"; exit 1; }
+  staging_sql "
+    update core.direct_messages set \"createdAt\" = \"createdAt\" - interval '1 hour' where \"conversationId\" = '$conv';
+    update core.message_participants set \"joinedAt\" = \"joinedAt\" - interval '1 hour',
+      \"lastReadAt\" = \"lastReadAt\" - interval '1 hour' where \"conversationId\" = '$conv';
+    update core.message_conversations set \"createdAt\" = \"createdAt\" - interval '1 hour',
+      \"lastMessageAt\" = \"lastMessageAt\" - interval '1 hour' where id = '$conv';" >/dev/null
+  echo "messages: test conversation $conv made 1 hour old"
+  playwright e2e/staging-messages-delete.spec.ts
+  left="$(staging_sql "
+    select (select count(*) from core.message_conversations where id = '$conv')
+         + (select count(*) from core.message_conversation_keys where \"conversationId\" = '$conv')
+         + (select count(*) from core.message_participants where \"conversationId\" = '$conv')
+         + (select count(*) from core.direct_messages where \"conversationId\" = '$conv')")"
+  echo "messages: rows left for $conv after both deleted it: $left"
+  [ "$left" = "0" ] || { echo "FAILED: conversation rows still in the database"; exit 1; }
+fi
 echo "results and screenshots: $OUT"

@@ -9,8 +9,12 @@ Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0 and merged with
 - **Conversation list**: name (or group name · N people), last message preview (`You: …`, `Morgan: …`), time, unread count, mute icon. A search box filters the list.
 - **Conversation**: day separators (*Today*, *Yesterday*, dates on the Trinidad clock), bubbles with times, **seen** under your latest message (groups: *Seen by 2*, *Seen by everyone*), and the lock line in the header: **"Only the N of you can read this conversation."**
 - **Composer**: **Enter sends, Shift+Enter adds a line**; up to 4,000 characters. Footer: *Messages are encrypted and readable only by the people in this conversation: no admin access, not shown in email previews or logs. For HR requests, use the Help desk so they're tracked.*
-- **Delete your own message within 15 minutes**: everyone then sees *Message deleted* (a tombstone; the text is gone).
-- **Mute** (no notifications, not counted in the sidebar badge; still marked in the list) and **Leave** a group (the others see *X left the conversation*; the conversation disappears for you).
+- **Delete your own message, at any time** (v0.12.2, owner request of 2 Dec 2026; the original 15-minute window is gone): everyone then sees *Message deleted*. The ciphertext is erased, not hidden; previews, notifications and email never held the text. Only the sender can delete a message — nobody else, administrators included.
+- **Delete conversation** (header button, every conversation; v0.12.2): removes it **for you only** — your participant row is marked left; nothing of anyone else's is touched.
+  - *Group*: you leave; the others keep their copy and see *X left the conversation*.
+  - *One-to-one*: the other person keeps their copy and is not told. If either of you writes again (a new message from them, or **+ New** to them from you), it comes back for you **with the new messages only** — the old history never returns for you.
+  - **When the last person deletes it, it is erased**: the wrapped data key is deleted first (crypto-shredding: the ciphertext can never be decrypted again, even from a backup taken before), then the messages, participant rows and the conversation row, in one transaction. A later message between the same people starts a brand-new conversation.
+- **Mute** (no notifications, not counted in the sidebar badge; still marked in the list).
 - **Refresh**: the open conversation polls every 4 s, the list every 12 s and the sidebar badge every 30 s, only while the tab is visible. Opening a conversation marks it read (and its notifications).
 - **Phone**: the list, then the conversation full-width with a back arrow.
 - **No attachments** (they need malware scanning first, Phase F step 6).
@@ -25,7 +29,7 @@ Owner decision: **messages are readable only by the people they were sent to.**
 | **No admin read path at all** | No page, report, export, search, audit view or support tool reads `direct_messages`. No permission grants access: the only messages permission is `messages.use` (use your own messages), and the service never looks at roles beyond it. **Super administrators and system administrators are treated like anyone else**; there is no bypass (the app has had no admin bypass since 20261201130000). Settings → *Direct messages* has only the switch and retention, never content. A test checks there is exactly one `messages.*` permission. |
 | People who join later or have left | You see only messages sent while you were in the conversation (from when you joined); after leaving a group you lose access entirely. |
 | Encrypted at rest | Message bodies **and group names** are stored only as AES-256-GCM ciphertext (`dm1:<key version>:<base64>`). See *Key handling* below. The database, its backups and the staging copy hold ciphertext only. |
-| Bodies never in the audit trail | Audit events (`moduleKey = messages`: `CREATE`, `SEND`, `DELETE`, `LEAVE`; `UPDATE` of the setting) record **metadata only**: conversation id, message id, sender (the event's user), participant count, kind. Never the text, a preview or a group name. |
+| Bodies never in the audit trail | Audit events (`moduleKey = messages`: `CREATE`, `SEND`, `DELETE` (own message), `LEAVE` (conversation deleted for yourself), `SHRED` (erased after the last person deleted it); `UPDATE` of the setting) record **metadata only**: conversation id, message id, sender (the event's user), participant count, kind. Never the text, a preview or a group name. |
 | Bodies never in notifications, email or the digest | A new message creates one **in-app** notification per burst: title **"New message from X"**, message **"Open Messages to read it."** It is never emailed (`sendEmail: false`, no email body), so nothing reaches the email outbox. Muted conversations send nothing. Messages are not part of the daily digest. |
 | Bodies never in logs | Route handlers never log requests; on an error they log only the error's *name*. Encryption happens before Prisma sees the data, so even a database error can only echo ciphertext. |
 | Board is payroll-only | Board members cannot use Messages and cannot be added (same rule as announcements: `isCommunicationEligible`). Former staff and inactive accounts are excluded too. |
@@ -137,6 +141,21 @@ Staging (anonymised data), from the E2E run of 2 Dec 2026:
 | [Non-participant administrator: Page not found (desktop)](screens/17-messages-admin-not-found-desktop.png) | [Settings → Direct messages, on (desktop)](screens/18-messages-settings-desktop.png) |
 
 Known cosmetic nit: on a conversation the breadcrumb reads *Messages › Messages* (the shared breadcrumb resolver has no label for the conversation id; left alone to keep shell edits minimal).
+
+## v0.12.2: deleting (owner request, 2 Dec 2026)
+
+Built on `release/v0.12.0` (merged at `6885fc0`). **No migration**: the existing `leftAt` / `joinedAt` columns carry it.
+
+| Check | Result |
+|---|---|
+| Unit tests | **1,793 passed** (278 files), messages 43 (was 37). New: only the sender deletes, at any age (a 90-day-old message), the ciphertext is erased and the other person gets a tombstone; nobody else (another participant: refused; an administrator: 404); deleting a one-to-one hides it for you only, the other keeps every message, and writing again (by either side) brings it back with the new messages only; the last person to delete erases the conversation, its messages, participant rows and data key — and nothing else; groups: leaving shows the line, the last one out erases it; a non-participant administrator gets 404 from `DELETE /api/messages/conversations/<id>` and changes nothing; audit `LEAVE` / `SHRED` are metadata only |
+| Typecheck, lint | pass; 0 lint errors, none in changed files |
+| Staging E2E | Image `turhc-connect-app:phase-f-dm` (`safe-build.sh`), fresh `refresh-staging.sh`, then `run-e2e.sh` with `E2E_SPECS=e2e/staging-messages.spec.ts` under the staging lock (2 Dec 2026 02:05 UTC). **Phase 1: 6 / 6.** Then `run-e2e.sh` made that test conversation an hour old in the staging database (staging test data only) and ran **phase 2, `e2e/staging-messages-delete.spec.ts`: 3 / 3** — A deletes their hour-old first message → B sees *Message deleted* (and the API gives B `body: null, deleted: true`); A deletes the conversation → gone from A's list and 404 for A, still in B's list with the replies and "Only the 2 of you"; B deletes it → gone for B. **Database check by id afterwards: 0 rows** left in `message_conversations`, `message_conversation_keys`, `message_participants` and `direct_messages`. Its audit trail: `CREATE`, 3 × `SEND`, 2 × `DELETE`, `LEAVE`, `SHRED` — ids and counts only. |
+| Full staging run on the same build | 37 / 39: every messages test passed; 2 failures in other specs — *announcements: a never-published draft can be deleted* (from `release/v0.12.0`; it expects HTTP 404 from a page, but with the root `loading.tsx` a page's `notFound()` streams with status 200 — the same nuance described above) and *pay runs … ACH preview* (`net::ERR_TOO_MANY_RETRIES`, a browser network error). Neither touches messages; reported to the release session. |
+
+`run-e2e.sh` now takes `E2E_SPECS="…"` to run a subset (default: all).
+
+Screenshots (staging): [B sees A's hour-old message deleted](screens/19-messages-delete-old-message-b-desktop.png) · [B still has the conversation after A deleted it](screens/20-messages-after-a-deleted-b-desktop.png).
 
 ## Bugs found and fixed during verification
 

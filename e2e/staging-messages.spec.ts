@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+
 import { expect, test, type Browser, type Page } from "playwright/test";
 
 /**
@@ -9,10 +11,12 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  *      production stays off until the HTTPS cut-over.
  *   1. A messages B → B sees the unread badge, reads and replies
  *      (Enter sends, Shift+Enter is a new line) → A sees the reply and "seen".
- *   2. A deletes a message within 15 minutes → tombstone.
+ *   2. A deletes a message → tombstone.
  *   3. An administrator who is not a participant gets not-found for the
  *      conversation page and 404 from every API on it.
  *   4. Phone: list → conversation → back.
+ * Saves the conversation id for staging-messages-delete.spec.ts (phase 2:
+ * deleting an old message and the conversation; run-e2e.sh runs it).
  */
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? "";
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -53,7 +57,7 @@ async function shot(page: Page, name: string) {
 const RUN = Date.now().toString(36);
 const FIRST = `E2E ${RUN}: is the onboarding pack for Monday's starter ready? I need the bank form before cut-off.`;
 const REPLY_1 = `E2E ${RUN} reply: yes, it's in their record under Documents.`;
-const REPLY_2 = `The bank form is the second page.`;
+const REPLY_2 = `The bank form is the second page (${RUN}).`;
 const TO_DELETE = `E2E ${RUN}: sent by mistake`;
 let conversationId = "";
 
@@ -94,6 +98,7 @@ test("messages: A messages B", async ({ browser }) => {
   await dialog.getByTestId("new-conversation-send").click();
   await page.waitForURL(/\/messages\/[0-9a-f-]{36}$/, { timeout: SETTLE_MS });
   conversationId = new URL(page.url()).pathname.split("/").pop()!;
+  if (SHOTS) writeFileSync(`${SHOTS}/messages-conversation-id.txt`, conversationId);
   await expect(pane(page)).toBeVisible({ timeout: SETTLE_MS });
   await expect(pane(page).getByTestId("conversation-lock")).toHaveText("Only the 2 of you can read this conversation");
   await expect(bodies(page).filter({ hasText: FIRST })).toBeVisible();
@@ -131,7 +136,7 @@ test("messages: B sees the unread badge, reads and replies", async ({ browser })
   await page.context().close();
 });
 
-test("messages: A sees the reply and 'seen'; deletes a message within 15 minutes", async ({ browser }) => {
+test("messages: A sees the reply and 'seen'; deletes a message", async ({ browser }) => {
   const page = await signedIn(browser, A);
   await page.goto(`/messages/${conversationId}`);
   await expect(bodies(page).filter({ hasText: REPLY_1 })).toBeVisible({ timeout: SETTLE_MS });

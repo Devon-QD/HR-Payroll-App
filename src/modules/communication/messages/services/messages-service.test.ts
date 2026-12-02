@@ -85,6 +85,13 @@ function matches(row: Row, where: Row | undefined): boolean {
   return true;
 }
 
+function remove(rows: Row[], where: Row): { count: number } {
+  const keep = rows.filter((r) => !matches(r, where));
+  const count = rows.length - keep.length;
+  rows.splice(0, rows.length, ...keep);
+  return { count };
+}
+
 function withConversation(p: Row, include: Row | undefined): Row {
   if (!include?.conversation) return { ...p };
   const conv = db.conversations.find((c) => c.id === p.conversationId)!;
@@ -143,6 +150,12 @@ vi.mock("@/lib/prisma", () => {
         Object.assign(p, data);
         return p;
       }),
+      updateMany: vi.fn(async ({ where, data }: { where: Row; data: Row }) => {
+        const rows = db.participants.filter((p) => matches(p, where));
+        for (const p of rows) Object.assign(p, data);
+        return { count: rows.length };
+      }),
+      deleteMany: vi.fn(async ({ where }: { where: Row }) => remove(db.participants, where)),
       createMany: vi.fn(async ({ data }: { data: Row[] }) => {
         for (const d of data) db.participants.push({ id: `p${db.participants.length + 1}`, leftAt: null, mutedAt: null, ...d });
         return { count: data.length };
@@ -155,6 +168,11 @@ vi.mock("@/lib/prisma", () => {
         return data;
       }),
       findUnique: vi.fn(async ({ where }: { where: Row }) => db.conversations.find((c) => matches(c, where)) ?? null),
+      delete: vi.fn(async ({ where }: { where: { id: string } }) => {
+        const c = db.conversations.find((x) => x.id === where.id)!;
+        remove(db.conversations, { id: where.id });
+        return c;
+      }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Row }) => {
         const c = db.conversations.find((x) => x.id === where.id)!;
         Object.assign(c, data);
@@ -162,6 +180,7 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     messageConversationKey: {
+      deleteMany: vi.fn(async ({ where }: { where: Row }) => remove(db.keys, where)),
       create: vi.fn(async ({ data }: { data: Row }) => {
         db.keys.push({ ...data });
         return data;
@@ -185,6 +204,7 @@ vi.mock("@/lib/prisma", () => {
         Object.assign(m, data);
         return m;
       }),
+      deleteMany: vi.fn(async ({ where }: { where: Row }) => remove(db.messages, where)),
       updateMany: vi.fn(async ({ where, data }: { where: Row; data: Row }) => {
         const rows = db.messages.filter((m) => matches(m, where));
         for (const m of rows) Object.assign(m, data);
@@ -253,6 +273,7 @@ vi.mock("@/src/modules/auth/data/get-user-capabilities", () => ({
 
 import {
   countUnreadMessages,
+  deleteConversation,
   deleteOwnMessage,
   getConversation,
   getMessagingViewer,
@@ -269,6 +290,7 @@ import { GET as getConversationRoute } from "@/app/api/messages/conversations/[i
 import { POST as sendRoute } from "@/app/api/messages/conversations/[id]/messages/route";
 import { GET as badgeRoute } from "@/app/api/messages/badge/route";
 import { DELETE as deleteRoute } from "@/app/api/messages/conversations/[id]/messages/[messageId]/route";
+import { DELETE as deleteConversationRoute } from "@/app/api/messages/conversations/[id]/route";
 
 const ORG = "org-1";
 const ALL_PERMISSIONS = ["messages.use", "administration.manage", "audit.view", "audit.export", "people.manage", "identity.role.manage"];
@@ -489,10 +511,11 @@ describe("conversations", () => {
     expect((await getConversation(viewer("a"), conversationId))?.seen?.label).toBe("Seen");
   });
 
-  it("deleting your own message within 15 minutes leaves a tombstone; later or others' is refused", async () => {
+  it("only the sender deletes their own message, at any age; a tombstone remains and the ciphertext is erased", async () => {
     const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "oops" });
     const id = db.messages[0]!.id as string;
-    await expect(deleteOwnMessage(viewer("b"), conversationId, id)).rejects.toThrow(/15 minutes/);
+    await expect(deleteOwnMessage(viewer("b"), conversationId, id)).rejects.toThrow(/only messages you sent/);
+    await expect(deleteOwnMessage(viewer("admin"), conversationId, id)).rejects.toMatchObject({ status: 404 });
     await deleteOwnMessage(viewer("a"), conversationId, id);
     expect(db.messages[0]).toMatchObject({ bodyCiphertext: "" });
     expect((await getConversation(viewer("b"), conversationId))?.messages[0]).toMatchObject({ body: null, deleted: true });
@@ -511,11 +534,101 @@ describe("conversations", () => {
     });
     expect(crossSite.status).toBe(403);
 
+    // Months old: still the sender's to delete.
     await sendMessage(viewer("a"), conversationId, "old one");
     const old = db.messages.at(-1)!;
-    old.createdAt = new Date(Date.now() - 16 * 60 * 1000);
-    for (const p of db.participants) p.joinedAt = new Date(Date.now() - 60 * 60 * 1000);
-    await expect(deleteOwnMessage(viewer("a"), conversationId, old.id as string)).rejects.toThrow(/15 minutes/);
+    old.createdAt = new Date(Date.now() - 90 * 86_400_000);
+    for (const p of db.participants) p.joinedAt = new Date(Date.now() - 100 * 86_400_000);
+    await deleteOwnMessage(viewer("a"), conversationId, old.id as string);
+    expect(old).toMatchObject({ bodyCiphertext: "" });
+    expect(old.deletedAt).toBeInstanceOf(Date);
+    const seenByB = await getConversation(viewer("b"), conversationId);
+    expect(seenByB?.messages.find((m) => m.id === old.id)).toMatchObject({ body: null, deleted: true });
+    expect(seenByB?.messages.map((m) => m.body)).not.toContain("old one");
+  });
+
+  it("deleting a one-to-one removes it for you only; writing again brings it back without the old history", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "old history" });
+    await sendMessage(viewer("b"), conversationId, "reply");
+
+    db.session.userId = "a";
+    const response = await deleteConversationRoute(new Request("https://x", { method: "DELETE" }), {
+      params: Promise.resolve({ id: conversationId }),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, shredded: false });
+    expect(await getConversation(viewer("a"), conversationId)).toBeNull();
+    expect(await listConversations(viewer("a"))).toEqual([]);
+    // B keeps everything, and still sees A's name and "the 2 of you".
+    const b = await getConversation(viewer("b"), conversationId);
+    expect(b?.messages.map((m) => m.body)).toEqual(["old history", "reply"]);
+    expect(b).toMatchObject({ title: "Avery Test", lockLine: "Only the 2 of you can read this conversation" });
+    expect(db.messages).toHaveLength(2);
+
+    // B writes again: it comes back for A with the new message only.
+    await new Promise((r) => setTimeout(r, 2));
+    await sendMessage(viewer("b"), conversationId, "are you there?");
+    const a = await getConversation(viewer("a"), conversationId);
+    expect(a?.messages.map((m) => m.body)).toEqual(["are you there?"]);
+    expect(await countUnreadMessages(viewer("a"))).toBe(1);
+
+    // A deleting and then starting a new one with B also starts fresh.
+    await deleteConversation(viewer("a"), conversationId);
+    await new Promise((r) => setTimeout(r, 2));
+    const again = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "fresh start" });
+    expect(again.conversationId).toBe(conversationId);
+    expect((await getConversation(viewer("a"), conversationId))?.messages.map((m) => m.body)).toEqual(["fresh start"]);
+  });
+
+  it("when the last person deletes it, the conversation, its messages and its data key are erased", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "to be shredded" });
+    const other = await startConversation(viewer("a"), { participantUserIds: ["c"], body: "unrelated" });
+    expect(await deleteConversation(viewer("a"), conversationId)).toEqual({ shredded: false });
+    expect(db.keys.filter((k) => k.conversationId === conversationId)).toHaveLength(1);
+    expect(await deleteConversation(viewer("b"), conversationId)).toEqual({ shredded: true });
+    for (const rows of [db.conversations, db.keys, db.participants, db.messages]) {
+      expect(rows.filter((r) => r.id === conversationId || r.conversationId === conversationId)).toEqual([]);
+    }
+    // Nothing else touched.
+    expect(db.conversations.map((c) => c.id)).toEqual([other.conversationId]);
+    expect(db.messages.filter((m) => m.conversationId === other.conversationId)).toHaveLength(1);
+    // Audit: metadata only.
+    expect(db.audit.slice(-2).map((x) => [x.action, x.entityId])).toEqual([
+      ["LEAVE", conversationId],
+      ["SHRED", conversationId],
+    ]);
+    expect(ALL_STORED()).not.toContain("to be shredded");
+    // A new message between them starts a brand-new conversation.
+    const next = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "new" });
+    expect(next).toMatchObject({ created: true });
+    expect(next.conversationId).not.toBe(conversationId);
+  });
+
+  it("groups: deleting leaves the group (others keep it and see the line); the last one out erases it", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b", "c"], body: "group" });
+    await deleteConversation(viewer("a"), conversationId);
+    expect(await getConversation(viewer("a"), conversationId)).toBeNull();
+    expect((await getConversation(viewer("b"), conversationId))?.messages.at(-1)).toMatchObject({
+      kind: "SYSTEM",
+      body: "Avery Test left the conversation",
+    });
+    await deleteConversation(viewer("b"), conversationId);
+    expect(db.conversations).toHaveLength(1);
+    await deleteConversation(viewer("c"), conversationId);
+    expect(db.conversations).toHaveLength(0);
+    expect(db.messages).toHaveLength(0);
+    expect(db.keys).toHaveLength(0);
+  });
+
+  it("nobody can delete a conversation they are not in (administrators included)", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "private" });
+    await expect(deleteConversation(viewer("admin"), conversationId)).rejects.toMatchObject({ status: 404 });
+    db.session.userId = "admin";
+    const response = await deleteConversationRoute(new Request("https://x", { method: "DELETE" }), {
+      params: Promise.resolve({ id: conversationId }),
+    });
+    expect(response.status).toBe(404);
+    expect(db.participants.filter((p) => p.conversationId === conversationId && p.leftAt)).toEqual([]);
   });
 
   it("retention clears old bodies only when an administrator set a period (default keep)", async () => {
