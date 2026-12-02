@@ -164,7 +164,7 @@ export async function listMyRequests(viewer: DeskViewer): Promise<TicketListItem
  * only to its assignee (or, unassigned, to confidential handlers). Never
  * the viewer's own requests (those are under "My requests").
  */
-function deskWhere(viewer: DeskViewer, desk: DeskCode): Prisma.HelpDeskTicketWhereInput {
+export function deskWhere(viewer: DeskViewer, desk: DeskCode): Prisma.HelpDeskTicketWhereInput {
   const shared: Prisma.HelpDeskTicketWhereInput = { confidential: false };
   const confidential: Prisma.HelpDeskTicketWhereInput[] = viewer.isConfidentialHandler
     ? [{ confidential: true, OR: [{ assigneeUserId: viewer.userId }, { assigneeUserId: null }] }]

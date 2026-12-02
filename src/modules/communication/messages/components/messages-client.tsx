@@ -30,8 +30,10 @@ import type {
   MessageView,
 } from "@/src/modules/communication/messages/lib/message-types";
 
-const LIST_POLL_MS = 12_000;
-const CONVERSATION_POLL_MS = 4_000;
+/** Live updates: check every 2.5 s while visible; 5 s after a quiet minute; nothing while hidden. */
+const LIVE_FAST_MS = 2_500;
+const LIVE_SLOW_MS = 5_000;
+const LIVE_QUIET_MS = 60_000;
 
 async function api<T>(url: string, init?: { method?: string; body?: unknown }): Promise<{ status: number; data: T | null; error: string | null }> {
   const response = await fetch(url, {
@@ -49,24 +51,72 @@ async function api<T>(url: string, init?: { method?: string; body?: unknown }): 
   };
 }
 
-/** Runs `fn` now and every `ms` while the tab is visible. */
-function useVisiblePoll(fn: () => void, ms: number, enabled = true) {
-  const ref = useRef(fn);
+/**
+ * Live updates for the open Messages page. Polls the cheap version endpoint
+ * (opaque hashes, no text) and calls `onChange` only when something changed:
+ * every 2.5 s while the tab is visible, 5 s after a quiet minute, and not at
+ * all while it is hidden (an immediate check when it becomes visible again).
+ */
+function useLiveVersion(
+  conversationId: string | null,
+  onChange: (changed: { list: boolean; conversation: boolean; gone: boolean }) => void,
+) {
+  const callback = useRef(onChange);
   useEffect(() => {
-    ref.current = fn;
-  }, [fn]);
+    callback.current = onChange;
+  }, [onChange]);
+
   useEffect(() => {
-    if (!enabled) return;
-    const tick = () => {
-      if (document.visibilityState === "visible") ref.current();
+    let cancelled = false;
+    let timer: number | undefined;
+    let last: { list: string; conversation: string | null } | null = null;
+    let lastChangeAt = Date.now();
+    const url = conversationId
+      ? `/api/messages/version?conversation=${encodeURIComponent(conversationId)}`
+      : "/api/messages/version";
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (cancelled || document.visibilityState !== "visible") return;
+      timer = window.setTimeout(tick, Date.now() - lastChangeAt > LIVE_QUIET_MS ? LIVE_SLOW_MS : LIVE_FAST_MS);
     };
-    const timer = window.setInterval(tick, ms);
-    document.addEventListener("visibilitychange", tick);
+    const tick = async () => {
+      try {
+        const result = await api<{ list: string; conversation: string | null }>(url);
+        if (cancelled) return;
+        if (result.status === 404) {
+          callback.current({ list: true, conversation: false, gone: true });
+          return;
+        }
+        if (result.data) {
+          const next = result.data;
+          if (last && (next.list !== last.list || next.conversation !== last.conversation)) {
+            lastChangeAt = Date.now();
+            callback.current({ list: next.list !== last.list, conversation: next.conversation !== last.conversation, gone: false });
+          }
+          last = next;
+        }
+      } catch {
+        // Offline for a moment: try again on the next tick.
+      }
+      schedule();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        lastChangeAt = Date.now();
+        void tick();
+      } else {
+        window.clearTimeout(timer);
+      }
+    };
+    void tick();
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
+      cancelled = true;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [ms, enabled]);
+  }, [conversationId]);
 }
 
 function Initials({ text, className }: { text: string; className?: string }) {
@@ -121,8 +171,17 @@ export function MessagesClient({
     if (result.data) setConversation(result.data.conversation);
   }, [selectedId, router]);
 
-  useVisiblePoll(refreshList, LIST_POLL_MS);
-  useVisiblePoll(refreshConversation, CONVERSATION_POLL_MS, Boolean(selectedId));
+  useLiveVersion(selectedId, (changed) => {
+    if (changed.gone) {
+      router.replace("/messages");
+      return;
+    }
+    if (changed.conversation) void refreshConversation();
+    if (changed.list) {
+      void refreshList();
+      notifyMessagesChanged();
+    }
+  });
 
   // Reading: mark read whenever the newest message changes while it is on screen.
   const newestId = conversation?.messages.at(-1)?.id ?? null;

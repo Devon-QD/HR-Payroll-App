@@ -1,0 +1,85 @@
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getAnnouncementHighlights } from "@/src/modules/communication/announcements/data/get-announcements";
+import { deskWhere, getDeskViewer } from "@/src/modules/communication/helpdesk/data/get-help-desk";
+import { DESKS } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
+import { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
+import {
+  countUnreadMessages,
+  getMessagingViewer,
+} from "@/src/modules/communication/messages/services/messages-service";
+import {
+  countsForHandler,
+  countsForRequester,
+  EMPTY_NAV_COUNTS,
+  type NavCounts,
+} from "@/src/modules/communication/nav-counts/nav-count-rules";
+
+/** A failing source shows no badge instead of breaking the others. */
+async function safe(fn: () => Promise<number | null>): Promise<number | null> {
+  try {
+    return await fn();
+  } catch (error) {
+    console.error("nav-counts: a count failed:", error instanceof Error ? error.name : "unknown");
+    return null;
+  }
+}
+
+async function readMap(userId: string, ticketIds: string[]): Promise<Map<string, Date>> {
+  if (ticketIds.length === 0) return new Map();
+  const reads = await prisma.helpDeskTicketRead.findMany({
+    where: { userId, ticketId: { in: ticketIds } },
+    select: { ticketId: true, lastReadAt: true },
+  });
+  return new Map(reads.map((r) => [r.ticketId, r.lastReadAt]));
+}
+
+/**
+ * Every sidebar count for the signed-in person in one call (polled about
+ * every 30 s). Counts only — no titles, names or message text.
+ */
+export async function getNavCounts(): Promise<NavCounts | null> {
+  const user = await getCurrentUser();
+  if (!user?.isActive) return null;
+  const isBoard = user.employee?.workforceCategory === "BOARD";
+
+  const [inbox, messages, helpRequests, helpDesk, announcements] = await Promise.all([
+    safe(async () => (await getInbox()).counts.unread),
+    safe(async () => {
+      const viewer = await getMessagingViewer();
+      return viewer ? countUnreadMessages(viewer) : null;
+    }),
+    safe(async () => {
+      if (isBoard) return null;
+      const tickets = await prisma.helpDeskTicket.findMany({
+        where: { organizationId: user.organizationId, requesterUserId: user.id, status: { not: "CLOSED" } },
+        select: { id: true, status: true, lastActivityAt: true },
+        take: 300,
+      });
+      const reads = await readMap(user.id, tickets.map((t) => t.id));
+      return tickets.filter((t) => countsForRequester(t, reads.get(t.id))).length;
+    }),
+    safe(async () => {
+      if (isBoard) return null;
+      const viewer = await getDeskViewer();
+      if (viewer.desks.length === 0 && !viewer.isConfidentialHandler) return null;
+      const desks = viewer.isConfidentialHandler ? DESKS.map((d) => d.code) : viewer.desks;
+      const tickets = await prisma.helpDeskTicket.findMany({
+        where: {
+          OR: desks.map((desk) => deskWhere(viewer, desk)),
+          status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_STAFF"] },
+        },
+        select: { id: true, status: true, assigneeUserId: true, lastActivityAt: true },
+        take: 500,
+      });
+      const reads = await readMap(user.id, tickets.map((t) => t.id));
+      return tickets.filter((t) => countsForHandler(t, user.id, reads.get(t.id))).length;
+    }),
+    safe(async () => {
+      if (isBoard) return null;
+      return (await getAnnouncementHighlights(user.id, user.organizationId)).needsAck.length;
+    }),
+  ]);
+
+  return { ...EMPTY_NAV_COUNTS, inbox, messages, helpRequests, helpDesk, announcements };
+}

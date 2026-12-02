@@ -142,8 +142,14 @@ vi.mock("@/lib/prisma", () => {
         );
         return p ? withConversation(p, include) : null;
       }),
-      findMany: vi.fn(async ({ where, include }: { where: Row; include?: Row }) =>
-        db.participants.filter((p) => matches(p, where)).map((p) => withConversation(p, include)),
+      findMany: vi.fn(async ({ where, include, select }: { where: Row; include?: Row; select?: Row }) =>
+        db.participants
+          .filter((p) => matches(p, where))
+          .map((p) =>
+            select?.conversation
+              ? { ...p, conversation: { ...db.conversations.find((c) => c.id === p.conversationId)! } }
+              : withConversation(p, include),
+          ),
       ),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Row }) => {
         const p = db.participants.find((x) => x.id === where.id)!;
@@ -164,7 +170,7 @@ vi.mock("@/lib/prisma", () => {
     messageConversation: {
       create: vi.fn(async ({ data }: { data: Row }) => {
         if (data.directKey && db.conversations.some((c) => c.directKey === data.directKey)) throw new Error("unique");
-        db.conversations.push({ ...data });
+        db.conversations.push({ updatedAt: new Date(), ...data });
         return data;
       }),
       findUnique: vi.fn(async ({ where }: { where: Row }) => db.conversations.find((c) => matches(c, where)) ?? null),
@@ -175,7 +181,9 @@ vi.mock("@/lib/prisma", () => {
       }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Row }) => {
         const c = db.conversations.find((x) => x.id === where.id)!;
-        Object.assign(c, data);
+        // @updatedAt: always moves forward (1 ms at least, like a real write).
+        const prev = (c.updatedAt as Date | undefined)?.getTime() ?? 0;
+        Object.assign(c, data, { updatedAt: new Date(Math.max(Date.now(), prev + 1)) });
         return c;
       }),
     },
@@ -234,7 +242,9 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
   };
-  prisma.$transaction = vi.fn(async (fn: (tx: Row) => Promise<unknown>) => fn(prisma));
+  prisma.$transaction = vi.fn(async (arg: ((tx: Row) => Promise<unknown>) | Promise<unknown>[]) =>
+    Array.isArray(arg) ? Promise.all(arg) : arg(prisma),
+  );
   return { prisma };
 });
 
@@ -274,6 +284,7 @@ vi.mock("@/src/modules/auth/data/get-user-capabilities", () => ({
 import {
   countUnreadMessages,
   deleteConversation,
+  getMessagesVersion,
   deleteOwnMessage,
   getConversation,
   getMessagingViewer,
@@ -289,6 +300,7 @@ import {
 import { GET as getConversationRoute } from "@/app/api/messages/conversations/[id]/route";
 import { POST as sendRoute } from "@/app/api/messages/conversations/[id]/messages/route";
 import { GET as badgeRoute } from "@/app/api/messages/badge/route";
+import { GET as versionRoute } from "@/app/api/messages/version/route";
 import { DELETE as deleteRoute } from "@/app/api/messages/conversations/[id]/messages/[messageId]/route";
 import { DELETE as deleteConversationRoute } from "@/app/api/messages/conversations/[id]/route";
 
@@ -640,5 +652,54 @@ describe("conversations", () => {
     db.settings[0]!.value = { enabled: true, retentionDays: 730 };
     expect(await purgeExpiredMessages()).toEqual({ purged: 1 });
     expect((await getConversation(viewer("b"), conversationId))?.messages[0]).toMatchObject({ body: null, purged: true });
+  });
+});
+
+describe("live updates (version markers)", () => {
+  it("changes when a message arrives, is deleted or is read; never carries text", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "secret one" });
+    const v0 = (await getMessagesVersion(viewer("a"), conversationId))!;
+    expect(v0.conversation).toMatch(/^[0-9a-f]{16}$/);
+    expect(v0.list).toMatch(/^[0-9a-f]{16}$/);
+
+    // B reading A's message changes A's view ("seen").
+    await markConversationRead(viewer("b"), conversationId);
+    const v1 = (await getMessagesVersion(viewer("a"), conversationId))!;
+    expect(v1.conversation).not.toBe(v0.conversation);
+
+    // A new message from B changes it again, and A's list.
+    await sendMessage(viewer("b"), conversationId, "secret two");
+    const v2 = (await getMessagesVersion(viewer("a"), conversationId))!;
+    expect(v2.conversation).not.toBe(v1.conversation);
+    expect(v2.list).not.toBe(v1.list);
+
+    // A deleting their message changes B's view (tombstone).
+    const bBefore = (await getMessagesVersion(viewer("b"), conversationId))!;
+    await deleteOwnMessage(viewer("a"), conversationId, db.messages[0]!.id as string);
+    const bAfter = (await getMessagesVersion(viewer("b"), conversationId))!;
+    expect(bAfter.conversation).not.toBe(bBefore.conversation);
+
+    // Nothing changed → same markers.
+    expect(await getMessagesVersion(viewer("b"), conversationId)).toEqual(bAfter);
+    expect(JSON.stringify([v0, v1, v2, bAfter])).not.toContain("secret");
+  });
+
+  it("non-participants get 404 (administrators included); no conversation → list only", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "private" });
+    expect(await getMessagesVersion(viewer("admin"), conversationId)).toBeNull();
+    db.session.userId = "admin";
+    const denied = await versionRoute(new Request(`https://x/api/messages/version?conversation=${conversationId}`));
+    expect(denied.status).toBe(404);
+    const own = await versionRoute(new Request("https://x/api/messages/version"));
+    expect(own.status).toBe(200);
+    expect(await own.json()).toMatchObject({ conversation: null });
+    db.session.userId = "a";
+    expect((await versionRoute(new Request(`https://x/api/messages/version?conversation=${conversationId}`))).status).toBe(200);
+  });
+
+  it("is 404 while Messages is off", async () => {
+    db.settings.length = 0;
+    db.session.userId = "a";
+    expect((await versionRoute(new Request("https://x/api/messages/version"))).status).toBe(404);
   });
 });

@@ -19,6 +19,9 @@ import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
 
 export type NavSectionId = "platform" | "people" | "finance" | "organisation";
 
+/** Sidebar count shown beside an item (from /api/nav-counts). */
+export type NavBadge = "inbox" | "messages" | "helpRequests" | "helpDesk" | "announcements";
+
 export type NavItem = {
   title: string;
   href: string;
@@ -37,7 +40,7 @@ export type NavItem = {
    */
   alsoMatchPrefixes?: string[];
   /** Live count shown beside the item (polled by the sidebar). */
-  badge?: "inbox" | "messages";
+  badge?: NavBadge;
   /**
    * Shown only while this organisation feature is on (the sidebar asks the
    * server; the command palette leaves such items out).
@@ -114,12 +117,14 @@ export const navigationConfig: NavSection[] = [
         href: "/announcements",
         icon: Megaphone,
         module: "core",
+        badge: "announcements",
       },
       {
         title: "Help & requests",
         href: "/help",
         icon: LifeBuoy,
         module: "core",
+        badge: "helpRequests",
         hideForBoard: true,
       },
       {
@@ -189,6 +194,7 @@ export const navigationConfig: NavSection[] = [
         href: "/desk",
         icon: Headset,
         module: "core",
+        badge: "helpDesk",
         anyOf: ["desk.hr.handle", "desk.accounts.handle", "desk.assets.handle", "desk.confidential"],
         hideForBoard: true,
       },
