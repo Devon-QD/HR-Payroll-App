@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -24,6 +25,8 @@ import {
   confirmTicket,
   createTicket,
   type DeskActor,
+  deleteTicket,
+  withdrawTicket,
   markTicketRead,
   reopenTicket,
   resolveTicket,
@@ -166,6 +169,32 @@ export async function reopenHelpRequest(_prev: DeskFormState, formData: FormData
   if (!result.ok) return { status: "error", message: result.error };
   revalidateTicket(id);
   return { status: "success", message: "Reopened. The desk will pick it up again.", id };
+}
+
+/** Requester: delete a request nobody on the desk has replied to or acted on. */
+export async function deleteHelpRequest(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
+  const auth = await deskActor();
+  if (!auth.ok) return { status: "error", message: auth.message };
+  const id = text(formData, "ticketId");
+  const result = await deleteTicket(auth.actor, id);
+  if (!result.ok) return { status: "error", message: result.error };
+  revalidateTicket(id);
+  // From the ticket page (which no longer exists): go back to My requests on
+  // the server; a client-side redirect would never run, because the page
+  // re-renders as "not found" and unmounts the button first.
+  if (text(formData, "returnTo") === "/help") redirect(`/help?deleted=${encodeURIComponent(result.data.number)}`);
+  return { status: "success", message: `Request ${result.data.number} deleted.`, id };
+}
+
+/** Requester: withdraw a request the desk has worked on (closes it, thread kept). */
+export async function withdrawHelpRequest(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
+  const auth = await deskActor();
+  if (!auth.ok) return { status: "error", message: auth.message };
+  const id = text(formData, "ticketId");
+  const result = await withdrawTicket(auth.actor, id, text(formData, "reason").trim() || null);
+  if (!result.ok) return { status: "error", message: result.error };
+  revalidateTicket(id);
+  return { status: "success", message: "Request withdrawn. The desk has been told it is no longer needed.", id };
 }
 
 /** Opening a ticket marks it read for the viewer (only if they may see it). */

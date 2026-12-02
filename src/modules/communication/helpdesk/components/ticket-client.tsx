@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCheck, CheckCircle2, Lock, RotateCcw, Send } from "lucide-react";
+import { CheckCheck, CheckCircle2, Lock, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Drawer } from "@/src/components/app/overlays/drawer";
 import {
   assignHelpRequest,
   confirmHelpRequest,
+  deleteHelpRequest,
   type DeskFormState,
   markHelpRequestRead,
   reopenHelpRequest,
@@ -20,6 +21,7 @@ import {
   replyAsRequester,
   resolveHelpRequest,
   setHelpRequestPriority,
+  withdrawHelpRequest,
 } from "@/src/modules/communication/helpdesk/actions/help-desk-actions";
 import { PRIORITIES, PRIORITY_LABEL, type TicketPriority } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
@@ -262,12 +264,20 @@ export function ResolveTicketButton({ ticketId, requesterFirstName, autoCloseDay
 /** Requester: reply while open; Confirm resolved / Reopen once resolved. */
 export function RequesterActions({
   ticketId,
+  number,
   status,
   autoCloseDays,
+  canDelete,
+  canWithdraw,
+  withdrawn,
 }: {
   ticketId: string;
+  number: string;
   status: "OPEN" | "IN_PROGRESS" | "WAITING_ON_STAFF" | "RESOLVED" | "CLOSED";
   autoCloseDays: number;
+  canDelete: boolean;
+  canWithdraw: boolean;
+  withdrawn: boolean;
 }) {
   const [replyState, replyAction, replyPending] = useActionState(replyAsRequester, idle);
   const [confirmState, confirmAction, confirmPending] = useActionState(confirmHelpRequest, idle);
@@ -281,7 +291,7 @@ export function RequesterActions({
   if (status === "CLOSED") {
     return (
       <p className="text-sm text-muted-foreground" data-testid="requester-closed">
-        This request is closed. If you need more help, start a new request.
+        {withdrawn ? "You withdrew this request." : "This request is closed."} If you need more help, start a new request.
       </p>
     );
   }
@@ -335,6 +345,7 @@ export function RequesterActions({
   }
 
   return (
+    <>
     <form ref={replyForm} action={replyAction} className="rounded-xl border border-border bg-card p-3" data-testid="requester-composer">
       <input type="hidden" name="ticketId" value={ticketId} />
       <label htmlFor={`reply-${ticketId}`} className="sr-only">
@@ -356,5 +367,100 @@ export function RequesterActions({
         </Button>
       </div>
     </form>
+    {canDelete || canWithdraw ? (
+      <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="requester-removal">
+        {canDelete ? <DeleteRequestButton ticketId={ticketId} number={number} redirectTo="/help" /> : null}
+        {canWithdraw ? <WithdrawRequestButton ticketId={ticketId} /> : null}
+        <span className="text-xs text-muted-foreground">
+          {canDelete ? "Nobody has replied yet, so you can delete it." : "No longer needed? Withdraw it; the desk is told."}
+        </span>
+      </div>
+    ) : null}
+    </>
+  );
+}
+
+/**
+ * Requester: delete a request nobody on the desk has replied to or acted
+ * on. The server checks again and refuses once the desk has engaged.
+ */
+export function DeleteRequestButton({
+  ticketId,
+  number,
+  size = "default",
+  redirectTo,
+}: {
+  ticketId: string;
+  number: string;
+  size?: "default" | "sm";
+  /** Where to go afterwards (the ticket page no longer exists). */
+  redirectTo?: string;
+}) {
+  const router = useRouter();
+  const [state, action, pending] = useActionState(deleteHelpRequest, idle);
+  const confirm = useConfirmSubmit();
+  const last = useRef<DeskFormState | null>(null);
+  useEffect(() => {
+    if (state === last.current || state.status === "idle") return;
+    last.current = state;
+    if (state.status === "error") toast.error(state.message);
+    if (state.status === "success") {
+      toast.success(state.message);
+      notifyInboxChanged();
+      router.refresh();
+    }
+  }, [state, router]);
+  return (
+    <form
+      action={action}
+      onSubmit={confirm.handler({
+        title: `Delete request ${number}?`,
+        description: "Nobody has replied yet; it will be removed completely, with its messages and notifications. This cannot be undone.",
+        confirmLabel: "Delete request",
+        tone: "destructive",
+      })}
+    >
+      <input type="hidden" name="ticketId" value={ticketId} />
+      {redirectTo ? <input type="hidden" name="returnTo" value={redirectTo} /> : null}
+      <Button type="submit" variant="outline" size={size} disabled={pending} data-testid="delete-request">
+        <Trash2 />
+        {pending ? "Deleting…" : "Delete request"}
+      </Button>
+      {confirm.dialog}
+    </form>
+  );
+}
+
+/** Requester: withdraw a request the desk has already worked on. */
+export function WithdrawRequestButton({ ticketId }: { ticketId: string }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(withdrawHelpRequest, idle);
+  useResult(state, () => setOpen(false));
+  return (
+    <Drawer
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button type="button" variant="outline" data-testid="withdraw-request">
+          <Undo2 />
+          Withdraw request
+        </Button>
+      }
+      title="Withdraw this request"
+      description="Tell the desk you no longer need it. It closes; the conversation is kept, read-only."
+      footer={
+        <Button type="submit" form={`withdraw-${ticketId}`} disabled={pending}>
+          {pending ? "Withdrawing…" : "Withdraw request"}
+        </Button>
+      }
+    >
+      <form id={`withdraw-${ticketId}`} action={action} className="space-y-2">
+        <input type="hidden" name="ticketId" value={ticketId} />
+        <label htmlFor={`withdraw-reason-${ticketId}`} className="text-sm font-medium">
+          Reason (optional)
+        </label>
+        <Textarea id={`withdraw-reason-${ticketId}`} name="reason" rows={4} maxLength={5000} placeholder="e.g. Sorted it out with my manager." />
+      </form>
+    </Drawer>
   );
 }

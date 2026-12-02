@@ -13,8 +13,10 @@ import {
   handledDesks,
 } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import {
+  deskHasEngaged,
   type DeskTab,
   DESK_TABS,
+  requesterRemoval,
   handlerInboxTab,
   inDeskTab,
   isUnread,
@@ -86,6 +88,7 @@ const listSelect = {
   resolutionDueAt: true,
   firstRepliedAt: true,
   resolvedAt: true,
+  closeReason: true,
 } satisfies Prisma.HelpDeskTicketSelect;
 
 type ListRow = Prisma.HelpDeskTicketGetPayload<{ select: typeof listSelect }>;
@@ -108,6 +111,11 @@ export type TicketListItem = {
   unread: boolean;
   /** Resolution target while active; null once resolved. */
   progress: TargetProgress | null;
+  /** Closed by the requester as no longer needed. */
+  withdrawn: boolean;
+  /** Requester only: delete (nobody on the desk has replied or acted) / withdraw. */
+  canDelete: boolean;
+  canWithdraw: boolean;
 };
 
 function progressFor(row: ListRow, now: Date, holidays: ReadonlySet<string>): TargetProgress | null {
@@ -115,19 +123,44 @@ function progressFor(row: ListRow, now: Date, holidays: ReadonlySet<string>): Ta
   return targetProgress({ from: row.createdAt, due: row.resolutionDueAt, now, holidays });
 }
 
+/** Desk replies, notes and person-authored events per ticket (for delete / withdraw). */
+async function engagementMessages(ticketIds: string[]) {
+  if (ticketIds.length === 0) return new Map<string, { kind: "REQUEST" | "REPLY" | "NOTE" | "EVENT"; authorUserId: string | null }[]>();
+  const rows = await prisma.helpDeskMessage.findMany({
+    where: { ticketId: { in: ticketIds }, kind: { in: ["REPLY", "NOTE", "EVENT"] } },
+    select: { ticketId: true, kind: true, authorUserId: true },
+  });
+  const map = new Map<string, { kind: "REQUEST" | "REPLY" | "NOTE" | "EVENT"; authorUserId: string | null }[]>();
+  for (const r of rows) map.set(r.ticketId, [...(map.get(r.ticketId) ?? []), { kind: r.kind, authorUserId: r.authorUserId }]);
+  return map;
+}
+
 async function toListItems(rows: ListRow[], viewerId: string, organizationId: string): Promise<TicketListItem[]> {
   if (rows.length === 0) return [];
-  const [names, reads, holidays] = await Promise.all([
+  const own = rows.filter((r) => r.requesterUserId === viewerId).map((r) => r.id);
+  const [names, reads, holidays, engagement] = await Promise.all([
     userNames(rows.flatMap((r) => [r.requesterUserId, r.assigneeUserId])),
     prisma.helpDeskTicketRead.findMany({
       where: { userId: viewerId, ticketId: { in: rows.map((r) => r.id) } },
       select: { ticketId: true, lastReadAt: true },
     }),
     loadHolidaySet(organizationId, new Date()),
+    engagementMessages(own),
   ]);
   const readAt = new Map(reads.map((r) => [r.ticketId, r.lastReadAt]));
   const now = new Date();
-  return rows.map((r) => ({
+  return rows.map((r) => {
+    const removal = requesterRemoval({
+      viewerIsRequester: r.requesterUserId === viewerId,
+      status: r.status as TicketStatus,
+      engaged: deskHasEngaged({
+        status: r.status as TicketStatus,
+        firstRepliedAt: r.firstRepliedAt,
+        requesterUserId: r.requesterUserId,
+        messages: engagement.get(r.id) ?? [],
+      }),
+    });
+    return {
     id: r.id,
     number: r.number,
     desk: r.desk as DeskCode,
@@ -144,7 +177,11 @@ async function toListItems(rows: ListRow[], viewerId: string, organizationId: st
     lastActivityAt: r.lastActivityAt.toISOString(),
     unread: isUnread(r.lastActivityAt, readAt.get(r.id)),
     progress: progressFor(r, now, holidays),
-  }));
+    withdrawn: r.closeReason === "WITHDRAWN",
+    canDelete: removal.canDelete,
+    canWithdraw: removal.canWithdraw,
+    };
+  });
 }
 
 /** The requester's own tickets, newest activity first. */
@@ -263,6 +300,8 @@ function eventText(type: string | null, body: string, names: Map<string, string>
       return "Confirmed resolved — closed";
     case "REOPENED":
       return "Reopened";
+    case "WITHDRAWN":
+      return `Withdrawn by ${actorName ?? "the requester"} — no longer needed`;
     case "AUTO_CLOSED":
       return `Closed automatically after ${body} days without a reply`;
     default:

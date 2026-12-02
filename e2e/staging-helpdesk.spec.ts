@@ -12,7 +12,10 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  *   1. Employee opens an HR ticket → HR replies and adds an internal note
  *      (never shown to the employee) → employee sees the reply and answers
  *      → HR resolves → employee confirms → closed.
- *   2. Confidential: employee opens a grievance for the HR lead → the HR
+ *   2. Requester takes a request back: delete before any reply (gone for
+ *      everyone); after a desk reply delete is refused by the server and no
+ *      longer offered → withdraw with a reason → the desk sees it withdrawn.
+ *   3. Confidential: employee opens a grievance for the HR lead → the HR
  *      Officer sees it (Restricted); the administrator, who works the HR
  *      desk, does not see it in the queue, the inbox, or by direct link.
  *
@@ -199,7 +202,110 @@ test("help desk: phone — My requests, then the desk list → detail → back",
   await hr.context().close();
 });
 
-// ── 2. Confidential visibility ──────────────────────────────────────────
+// ── 2. Requester: delete before any reply, withdraw after ───────────────
+
+test("delete: the employee deletes a request before any reply; it is gone for everyone", async ({ browser }) => {
+  const employee = await signedIn(browser, EMPLOYEE);
+  const id = await openRequest(employee, {
+    category: /Leave question/,
+    subject: `E2E delete me ${RUN}`,
+    body: "E2E: sent by mistake.",
+  });
+  const detail = employee.getByTestId("ticket-detail").filter({ visible: true });
+  await expect(detail.getByTestId("withdraw-request")).toHaveCount(0);
+  await detail.getByTestId("delete-request").click();
+  const dialog = employee.getByRole("dialog");
+  await expect(dialog).toContainText("Nobody has replied yet; it will be removed completely");
+  await dialog.getByRole("button", { name: "Delete request" }).click();
+  await employee.waitForURL((url) => url.pathname === "/help", { timeout: SETTLE_MS });
+  await expect(employee.getByTestId("request-deleted").filter({ visible: true })).toBeVisible();
+  await expect(employee.locator(`[data-ticket-id="${id}"]`)).toHaveCount(0);
+  await employee.goto(`/help/${id}`);
+  await expect(employee.getByText("Request not found").filter({ visible: true })).toBeVisible();
+  await employee.goto("/inbox?tab=waiting");
+  await expect(employee.locator(`[data-item-key="desk:${id}"]`)).toHaveCount(0);
+  await employee.context().close();
+
+  const hr = await signedIn(browser, DESK_HR);
+  for (const tab of ["open", "resolved"]) {
+    await hr.goto(`/desk?desk=HR&tab=${tab}`);
+    await expect(hr.getByTestId("desk-split").filter({ visible: true })).toBeVisible();
+    await expect(hr.locator(`[data-ticket-id="${id}"]`)).toHaveCount(0);
+  }
+  await hr.goto(`/desk?desk=HR&ticket=${id}`);
+  await expect(hr.getByText("Request not found").filter({ visible: true })).toBeVisible();
+  await hr.goto("/inbox");
+  await expect(hr.locator(`[data-item-key="desk:${id}"]`)).toHaveCount(0);
+  await hr.context().close();
+});
+
+const WITHDRAW_SUBJECT = `E2E withdraw me ${RUN}`;
+let withdrawId = "";
+
+test("withdraw: once the desk replied, delete is refused (server) and no longer offered", async ({ browser }) => {
+  const employee = await signedIn(browser, EMPLOYEE);
+  withdrawId = await openRequest(employee, {
+    category: /Personal details/,
+    subject: WITHDRAW_SUBJECT,
+    body: "E2E: please update my emergency contact.",
+  });
+  const stale = employee.getByTestId("ticket-detail").filter({ visible: true });
+  // This page still shows Delete; HR replies before the employee clicks it.
+  await expect(stale.getByTestId("delete-request")).toBeVisible();
+
+  const hr = await signedIn(browser, DESK_HR);
+  const desk = await openOnDesk(hr, withdrawId);
+  await desk.getByTestId("desk-composer").getByLabel(/^Reply to/).fill(`E2E reply ${RUN}: who is the new contact?`);
+  await desk.getByTestId("desk-composer").getByRole("button", { name: "Send" }).click();
+  await expect(desk.getByTestId("thread-reply")).toBeVisible({ timeout: SETTLE_MS });
+  await hr.context().close();
+
+  // The stale button: the server refuses and the request stays.
+  await stale.getByTestId("delete-request").click();
+  await employee.getByRole("dialog").getByRole("button", { name: "Delete request" }).click();
+  await expect(employee.getByText(/can no longer be deleted/).first()).toBeVisible({ timeout: SETTLE_MS });
+  await employee.goto(`/help/${withdrawId}`);
+  const detail = employee.getByTestId("ticket-detail").filter({ visible: true });
+  await expect(detail.getByTestId("ticket-subject")).toHaveText(WITHDRAW_SUBJECT);
+  await expect(detail.getByTestId("delete-request")).toHaveCount(0);
+  await expect(detail.getByTestId("withdraw-request")).toBeVisible();
+  await employee.goto("/help");
+  await expect(employee.locator(`[data-ticket-id="${withdrawId}"]`).filter({ visible: true })).toBeVisible();
+  await expect(employee.getByTestId("delete-request").filter({ visible: true })).toHaveCount(0);
+  await employee.context().close();
+});
+
+test("withdraw: the employee withdraws with a reason; the desk sees it closed as withdrawn", async ({ browser }) => {
+  const employee = await signedIn(browser, EMPLOYEE);
+  await employee.goto(`/help/${withdrawId}`);
+  const detail = employee.getByTestId("ticket-detail").filter({ visible: true });
+  await detail.getByTestId("withdraw-request").click();
+  await employee.getByLabel("Reason (optional)").fill("E2E: sorted it out myself.");
+  await employee.getByRole("dialog").getByRole("button", { name: "Withdraw request" }).click();
+  await expect(detail.getByTestId("ticket-status")).toHaveText("Withdrawn", { timeout: SETTLE_MS });
+  await expect(detail.getByTestId("requester-closed")).toContainText("You withdrew this request");
+  await expect(detail.getByTestId("requester-composer")).toHaveCount(0);
+  await expect(detail.getByText(/Withdrawn by .* no longer needed/)).toBeVisible();
+  await shot(employee, "helpdesk-withdrawn-employee-desktop");
+  await employee.context().close();
+
+  const hr = await signedIn(browser, DESK_HR);
+  await hr.goto("/desk?desk=HR&tab=resolved");
+  const row = visible(hr, `[data-testid="desk-list"] [data-ticket-id="${withdrawId}"]`);
+  await expect(row).toBeVisible();
+  await expect(row.getByTestId("ticket-status")).toHaveText("Withdrawn");
+  await row.click();
+  const desk = hr.getByTestId("ticket-detail").filter({ visible: true });
+  await expect(desk.getByTestId("ticket-status")).toHaveText("Withdrawn", { timeout: 20_000 });
+  await expect(desk.getByText(/Withdrawn by .* no longer needed/)).toBeVisible();
+  await expect(desk.getByText("E2E: sorted it out myself.")).toBeVisible();
+  // Read-only: no reply box on a closed request.
+  await expect(desk.getByTestId("desk-composer")).toHaveCount(0);
+  await shot(hr, "helpdesk-withdrawn-desk-desktop");
+  await hr.context().close();
+});
+
+// ── 3. Confidential visibility ──────────────────────────────────────────
 
 const SECRET = `E2E confidential concern ${RUN}`;
 let confidentialId = "";

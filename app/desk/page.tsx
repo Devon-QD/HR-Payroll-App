@@ -167,7 +167,7 @@ export default async function DeskPage({
                         {item.progress && !item.confidential ? <TargetMeter progress={item.progress} compact label="Resolution target" /> : null}
                         <span className="mt-1.5 flex flex-wrap items-center gap-2">
                           {item.confidential ? <ConfidentialBadge /> : null}
-                          {item.status !== "OPEN" && item.status !== "IN_PROGRESS" ? <TicketStatusBadge status={item.status} /> : null}
+                          {item.status !== "OPEN" && item.status !== "IN_PROGRESS" ? <TicketStatusBadge status={item.status} withdrawn={item.withdrawn} /> : null}
                           {item.priority === "HIGH" || item.priority === "URGENT" ? (
                             <Badge variant={item.priority === "URGENT" ? "destructive" : "warning"}>{item.priority === "URGENT" ? "Urgent" : "High"}</Badge>
                           ) : null}

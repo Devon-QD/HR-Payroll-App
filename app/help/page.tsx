@@ -7,6 +7,7 @@ import { CollectionTemplate, DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { HelpDeskNotForBoard } from "@/src/modules/communication/helpdesk/components/board-notice";
 import { TargetMeter, TicketStatusBadge } from "@/src/modules/communication/helpdesk/components/ticket-parts";
+import { DeleteRequestButton } from "@/src/modules/communication/helpdesk/components/ticket-client";
 import { getDeskViewer, listMyRequests } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { DESK_BY_CODE } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import { whenLabel } from "@/src/modules/communication/inbox/components/inbox-list";
@@ -17,8 +18,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function MyRequestsPage() {
-  const viewer = await getDeskViewer();
+export default async function MyRequestsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const [viewer, params] = await Promise.all([getDeskViewer(), searchParams]);
+  const deleted = params.deleted && /^[A-Z]+-\d{4}-\d{4}$/.test(params.deleted) ? params.deleted : null;
   if (viewer.isBoard) return <HelpDeskNotForBoard />;
   const rows = await listMyRequests(viewer);
   const handlesADesk = viewer.desks.length > 0 || viewer.isConfidentialHandler;
@@ -40,6 +42,13 @@ export default async function MyRequestsPage() {
             Contact HR / Accounts / Assets
           </Button>
         </div>
+      }
+      above={
+        deleted ? (
+          <p className="rounded-xl border border-success/40 bg-success-bg px-4 py-3 text-sm text-foreground" role="status" data-testid="request-deleted">
+            Request {deleted} was deleted, with its messages and notifications.
+          </p>
+        ) : null
       }
       summary={`${rows.length} request${rows.length === 1 ? "" : "s"}`}
     >
@@ -85,7 +94,7 @@ export default async function MyRequestsPage() {
             id: "status",
             header: "Status",
             card: "badges",
-            cell: (row) => <TicketStatusBadge status={row.status} requester />,
+            cell: (row) => <TicketStatusBadge status={row.status} requester withdrawn={row.withdrawn} />,
           },
           {
             id: "target",
@@ -100,6 +109,16 @@ export default async function MyRequestsPage() {
               ) : (
                 <span className="text-xs text-muted-foreground">—</span>
               ),
+          },
+          {
+            id: "actions",
+            header: <span className="sr-only">Actions</span>,
+            label: "Actions",
+            interactive: true,
+            align: "end",
+            card: "field",
+            cell: (row) =>
+              row.canDelete ? <DeleteRequestButton ticketId={row.id} number={row.number} size="sm" /> : null,
           },
           {
             id: "updated",
