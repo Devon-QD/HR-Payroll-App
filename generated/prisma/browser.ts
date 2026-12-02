@@ -708,6 +708,13 @@ export type MessageParticipant = Prisma.MessageParticipantModel
  */
 export type UserArchive = Prisma.UserArchiveModel
 /**
+ * Model UserDeletedItem
+ * "Deleted for me": hides an item (a help request) from one person's
+ * Messages only. Never touches the item or anyone else's view. The item
+ * comes back for that person when there is new activity after deletedAt.
+ */
+export type UserDeletedItem = Prisma.UserDeletedItemModel
+/**
  * Model DirectMessage
  * 
  */

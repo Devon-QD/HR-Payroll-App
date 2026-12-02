@@ -182,6 +182,7 @@ export const ModelName = {
   MessageConversationKey: 'MessageConversationKey',
   MessageParticipant: 'MessageParticipant',
   UserArchive: 'UserArchive',
+  UserDeletedItem: 'UserDeletedItem',
   DirectMessage: 'DirectMessage'
 } as const
 
@@ -2969,6 +2970,17 @@ export const UserArchiveScalarFieldEnum = {
 } as const
 
 export type UserArchiveScalarFieldEnum = (typeof UserArchiveScalarFieldEnum)[keyof typeof UserArchiveScalarFieldEnum]
+
+
+export const UserDeletedItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  itemId: 'itemId',
+  deletedAt: 'deletedAt'
+} as const
+
+export type UserDeletedItemScalarFieldEnum = (typeof UserDeletedItemScalarFieldEnum)[keyof typeof UserDeletedItemScalarFieldEnum]
 
 
 export const DirectMessageScalarFieldEnum = {
