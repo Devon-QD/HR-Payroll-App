@@ -114,18 +114,19 @@ function endUse(state: PdfRuntime): void {
   state.idleTimer.unref?.();
 }
 
-/** Resolve public origin for headless print navigation (proxy-aware). */
-export function resolvePayslipPdfOrigin(request: Request): string {
-  const url = new URL(request.url);
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const forwardedProto = request.headers.get("x-forwarded-proto");
-  if (forwardedHost) {
-    const proto =
-      forwardedProto?.split(",")[0]?.trim() ||
-      (url.protocol === "https:" ? "https" : "http");
-    return `${proto}://${forwardedHost}`;
-  }
-  return url.origin;
+/**
+ * Origin the headless browser uses to load the print page: the app itself on
+ * its internal address, not the public one. Behind the HTTPS edge the public
+ * address (e.g. https://10.1.1.40) is not reachable from inside the app
+ * container and its certificate is not trusted there, so PDF rendering
+ * failed. The signed-in user's cookie is passed as a header, which works on
+ * the internal address. PAYSLIP_PDF_ORIGIN overrides it when needed.
+ */
+export function resolvePayslipPdfOrigin(_request?: Request): string {
+  const override = process.env.PAYSLIP_PDF_ORIGIN?.trim();
+  if (override) return override.replace(/\/+$/, "");
+  const port = process.env.PORT?.trim() || "3000";
+  return `http://127.0.0.1:${port}`;
 }
 
 /**
