@@ -17,35 +17,78 @@ const origin = `https://${publicHost}${publicPort === "443" ? "" : `:${publicPor
 
 const agent = new http.Agent({ keepAlive: true, maxSockets: 64 });
 
+// Hop-by-hop headers describe one connection only and must not be passed
+// through (RFC 9110 §7.6.1). Forwarding the app's "Connection"/"Keep-Alive"
+// told browsers the wrong idle timeout for *this* proxy.
+const HOP_BY_HOP = new Set([
+  "connection", "keep-alive", "proxy-connection", "transfer-encoding",
+  "te", "trailer", "upgrade", "proxy-authenticate", "proxy-authorization",
+]);
+const stripHopByHop = (headers) => {
+  const listed = String(headers.connection ?? "")
+    .split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const out = {};
+  for (const [name, value] of Object.entries(headers)) {
+    const key = name.toLowerCase();
+    if (!HOP_BY_HOP.has(key) && !listed.includes(key)) out[name] = value;
+  }
+  return out;
+};
+
+// A pooled upstream socket can be closed by the app at the moment we reuse it
+// (ECONNRESET/EPIPE before any response). GET/HEAD carry no body, so retry
+// those once on a fresh connection instead of failing the browser's request.
+const RETRYABLE = new Set(["ECONNRESET", "EPIPE", "ECONNREFUSED"]);
+
 const forward = (req, res) => {
   const headers = {
-    ...req.headers,
+    ...stripHopByHop(req.headers),
     "x-forwarded-proto": "https",
     "x-forwarded-host": req.headers.host ?? "",
     "x-forwarded-for": [req.headers["x-forwarded-for"], req.socket.remoteAddress].filter(Boolean).join(", "),
   };
-  const upstream = http.request(
-    { agent, hostname: target.hostname, port: target.port, method: req.method, path: req.url, headers },
-    (up) => {
-      const out = { ...up.headers };
-      if (hsts) out["strict-transport-security"] = "max-age=31536000";
-      res.writeHead(up.statusCode ?? 502, out);
-      up.pipe(res);
-    },
-  );
-  upstream.on("error", () => {
-    if (!res.headersSent) res.writeHead(502, { "content-type": "text/plain" });
-    res.end("The application is starting or unavailable. Try again in a moment.");
-  });
-  req.pipe(upstream);
+  const idempotent = req.method === "GET" || req.method === "HEAD";
+
+  const attempt = (retry) => {
+    const upstream = http.request(
+      { agent: retry ? false : agent, hostname: target.hostname, port: target.port, method: req.method, path: req.url, headers },
+      (up) => {
+        const out = stripHopByHop(up.headers);
+        if (hsts) out["strict-transport-security"] = "max-age=31536000";
+        res.writeHead(up.statusCode ?? 502, out);
+        up.pipe(res);
+        up.on("error", () => res.destroy());
+      },
+    );
+    upstream.on("error", (error) => {
+      if (!retry && idempotent && !res.headersSent && RETRYABLE.has(error.code)) {
+        attempt(true);
+        return;
+      }
+      if (!res.headersSent) {
+        res.writeHead(502, { "content-type": "text/plain" });
+        res.end("The application is starting or unavailable. Try again in a moment.");
+      } else {
+        res.destroy();
+      }
+    });
+    if (idempotent) upstream.end();
+    else req.pipe(upstream);
+  };
+  attempt(false);
 };
 
-https
-  .createServer(
-    { key: fs.readFileSync(`${certDir}/server.key`), cert: fs.readFileSync(`${certDir}/server.crt`), minVersion: "TLSv1.2" },
-    forward,
-  )
-  .listen(httpsPort, () => console.log(`edge proxy https :${httpsPort} → ${target.href} (public ${origin})`));
+const server = https.createServer(
+  { key: fs.readFileSync(`${certDir}/server.key`), cert: fs.readFileSync(`${certDir}/server.crt`), minVersion: "TLSv1.2" },
+  forward,
+);
+// Node's default idle timeout (5 s) collides with the app's 2.5–5 s live
+// polling: browsers reuse a connection just as we close it, retry, and fail
+// with ERR_TOO_MANY_RETRIES. Keep idle client connections for 65 s (the app
+// keeps its side for 70 s via KEEP_ALIVE_TIMEOUT, so ours expires first).
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+server.listen(httpsPort, () => console.log(`edge proxy https :${httpsPort} → ${target.href} (public ${origin})`));
 
 http
   .createServer((req, res) => {

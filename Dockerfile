@@ -65,6 +65,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV UPLOADS_DIR=/app/uploads
+# Idle keep-alive for the app server, longer than the edge proxy's (65 s), so
+# the proxy never reuses a connection the app has just closed.
+ENV KEEP_ALIVE_TIMEOUT=70000
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ENV PLAYWRIGHT_DOCKER=true
 
