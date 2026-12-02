@@ -81,6 +81,7 @@ export async function loadRoutingDirectory(input: {
   const hrCapabilityCode = input.hrCapabilityCode ?? DEFAULT_HR_CAPABILITY;
   const today = dayBounds(asOf);
 
+  // board-allowed: the routing subject by id; route-resolver refuses Board subjects
   const subject = await prisma.employee.findFirst({
     where: { id: input.subjectEmployeeId, organizationId: input.organizationId },
     select: {
@@ -106,6 +107,7 @@ export async function loadRoutingDirectory(input: {
 
   const [positions, users, personOverrides, delegations, awayRequests, ...holders] =
     await Promise.all([
+      // board-allowed: route-resolver drops Board holders itself (workforceCategory in holderEmployeeSelect) and explains why
       prisma.position.findMany({
         where: { department: { organizationId: input.organizationId } },
         select: {
@@ -128,6 +130,7 @@ export async function loadRoutingDirectory(input: {
           },
         },
       }),
+      // board-allowed: route-resolver skips Board-linked users itself (existing exclusion)
       prisma.user.findMany({
         where: { organizationId: input.organizationId },
         select: {

@@ -23,6 +23,7 @@ import {
   parseLeaveWorkflowProfilePipelines,
   resolveLeaveWorkflowPipeline,
 } from "@/src/modules/hr/lib/leave-workflow-profile";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 const PREVIEW_CATEGORIES: LeaveCategoryPipelineKey[] = [
   "SICK",
@@ -50,6 +51,7 @@ async function resolveSubjectEmployeeIdForPosition(
         where: {
           isArchived: false,
           employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] },
+          ...staffOnlyEmployeeWhere(),
         },
         take: 1,
         select: { id: true },
@@ -70,6 +72,7 @@ async function loadWorkflowContext(input: {
   const orgPipelines = await getLeaveCategoryPipelines(input.organizationId);
 
   if (input.employeeId) {
+    // board-allowed: one record by id; leave routing itself refuses Board members
     const employee = await prisma.employee.findFirst({
       where: { id: input.employeeId, organizationId: input.organizationId },
       select: {

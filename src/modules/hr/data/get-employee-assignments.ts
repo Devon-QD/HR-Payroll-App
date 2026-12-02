@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import type { EmployeeFormDepartment } from "./get-employee-form-data";
 import { getEmployeeFormOptions } from "./get-employee-form-data";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type EmployeeAssignmentRecord = {
   id: string;
@@ -228,6 +229,8 @@ export async function getPositionAssignmentFormData(
     where: {
       organizationId: position.department.organizationId,
       isArchived: false,
+      // Board members hold no seat in the structure.
+      ...staffOnlyEmployeeWhere(),
       employmentStatus: {
         in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"],
       },

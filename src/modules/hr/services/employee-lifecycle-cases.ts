@@ -19,6 +19,7 @@ import {
   resolveTasksForOffboardingCase,
   resolveTasksForOnboardingCase,
 } from "@/src/modules/hr/services/employee-lifecycle-templates";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export { lifecycleTaskProgress };
 
@@ -770,6 +771,8 @@ export async function getOrgLifecycleQueue(
       where: {
         organizationId,
         status: { in: ["OPEN", "READY"] },
+        // Board members have no onboarding/offboarding (payroll-only).
+        employee: staffOnlyEmployeeWhere(),
       },
       orderBy: { openedAt: "asc" },
       take: limit,
@@ -798,6 +801,7 @@ export async function getOrgLifecycleQueue(
       where: {
         organizationId,
         status: { in: ["OPEN", "CLEARED"] },
+        employee: staffOnlyEmployeeWhere(),
       },
       orderBy: { openedAt: "asc" },
       take: limit,

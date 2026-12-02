@@ -113,6 +113,7 @@ export async function getEmployeePayrollSetups(
     return result;
   }
 
+  // board-allowed: payroll pays Board members (PAYE only)
   const employees = await prisma.employee.findMany({
     where: {
       id: { in: employeeIds },

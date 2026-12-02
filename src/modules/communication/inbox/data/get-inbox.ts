@@ -15,7 +15,7 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
 
@@ -100,7 +100,7 @@ async function leaveWaitingAndDone(userId: string, employeeId: string | null, or
       where: {
         approverUserId: userId,
         decidedAt: { gte: since },
-        leaveRequest: { organizationId, employee: hrManagedEmployeeWhere },
+        leaveRequest: { organizationId, employee: staffOnlyEmployeeWhere() },
       },
       select: { leaveRequestId: true, stepNumber: true, status: true, decidedAt: true },
     }),
@@ -108,7 +108,7 @@ async function leaveWaitingAndDone(userId: string, employeeId: string | null, or
       where: {
         acknowledgerUserId: userId,
         acknowledgedAt: { gte: since },
-        leaveRequest: { organizationId, employee: hrManagedEmployeeWhere },
+        leaveRequest: { organizationId, employee: staffOnlyEmployeeWhere() },
       },
       select: { leaveRequestId: true, sequenceNumber: true, status: true, acknowledgedAt: true },
     }),
@@ -158,7 +158,11 @@ async function leaveWaitingAndDone(userId: string, employeeId: string | null, or
 
   if (decided.size > 0) {
     const requests = await prisma.leaveRequest.findMany({
-      where: { id: { in: [...decided.keys()] }, organizationId },
+      where: {
+        id: { in: [...decided.keys()] },
+        organizationId,
+        employee: staffOnlyEmployeeWhere(),
+      },
       select: {
         id: true,
         status: true,

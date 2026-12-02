@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CorrespondenceDetailView } from "@/src/modules/hr/components/correspondence-detail-view";
 import { getCorrespondenceDetail } from "@/src/modules/hr/data/get-employee-correspondence";
 import { resolveEmployeeCorrespondenceAccess } from "@/src/modules/hr/data/require-people-access";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Correspondence",
@@ -20,6 +21,7 @@ export default async function EmployeeCorrespondenceDetailPage({
   }>;
 }) {
   const { id, correspondenceId } = await params;
+  await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeCorrespondenceAccess(id);
 
   if (access.isSelfService) {

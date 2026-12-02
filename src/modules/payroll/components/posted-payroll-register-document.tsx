@@ -25,6 +25,48 @@ const nisTotalTdClass =
  * On-screen paysheet register for the Posted payroll report —
  * same columns, totals, and document sizing as a pay-run paysheet.
  */
+function RegisterMoneyCells({
+  totals,
+  currency,
+}: {
+  totals: PayrollRegisterDocument["totals"];
+  currency: string;
+}) {
+  return (
+    <>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.baseSalary, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.allowancesTotal, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.grossPay, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.paye, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.nisEmployee, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.healthSurcharge, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.otherDeductions, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.totalDeductions, currency)}
+      </td>
+      <td className="px-3 py-2.5 text-right tabular-nums">
+        {money(totals.netPay, currency)}
+      </td>
+      <td className={employerTdClass}>{money(totals.nisEmployer, currency)}</td>
+      <td className={nisTotalTdClass}>{money(totals.nisPayment, currency)}</td>
+    </>
+  );
+}
+
 export function PostedPayrollRegisterDocument({
   register,
   periodLabel,
@@ -220,6 +262,22 @@ export function PostedPayrollRegisterDocument({
             ))}
           </tbody>
           <tfoot>
+            {register.subtotals ? (
+              <>
+                <tr className="border-t" data-testid="register-staff-subtotal">
+                  <td className="px-3 py-2.5 font-medium" colSpan={showSlipMeta ? 5 : 3}>
+                    Staff subtotal · {register.subtotals.staff.employeeCount}
+                  </td>
+                  <RegisterMoneyCells totals={register.subtotals.staff.totals} currency={currency} />
+                </tr>
+                <tr className="border-t" data-testid="register-board-subtotal">
+                  <td className="px-3 py-2.5 font-medium" colSpan={showSlipMeta ? 5 : 3}>
+                    Board fees · {register.subtotals.board.employeeCount}
+                  </td>
+                  <RegisterMoneyCells totals={register.subtotals.board.totals} currency={currency} />
+                </tr>
+              </>
+            ) : null}
             <tr className="border-t bg-muted/30 font-semibold">
               <td
                 className="px-3 py-2.5"

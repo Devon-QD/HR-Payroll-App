@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { buildCorrespondenceFromTemplate } from "@/src/modules/hr/actions/manage-employee-correspondence";
 import { getCorrespondenceTemplates } from "@/src/modules/hr/data/get-correspondence-templates";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "New Correspondence",
@@ -30,6 +31,8 @@ export default async function NewEmployeeCorrespondencePage({
   await requirePeopleManageAccess();
 
   const { id } = await params;
+
+  await redirectBoardMemberRecord(id);
   const query = await searchParams;
 
   const employee = await prisma.employee.findUnique({

@@ -21,6 +21,7 @@ import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type GetNewLeaveRequestDataOptions = {
   /** Employee the leave request is for. */
@@ -42,6 +43,8 @@ export async function getNewLeaveRequestData(
       id: options.employeeId,
       organizationId: options.organizationId,
       isArchived: false,
+      // Board members have no leave.
+      ...staffOnlyEmployeeWhere(),
     },
     select: {
       id: true,

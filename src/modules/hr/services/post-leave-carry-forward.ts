@@ -9,7 +9,7 @@ import {
   LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
   planCarryForward,
 } from "@/src/modules/hr/lib/leave-accrual";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveCarryForwardPostResult = {
   considered: number;
@@ -58,7 +58,7 @@ export async function postLeaveCarryForwards(input?: {
       cycleEnd: { lt: asOfDay },
       // Board members are payroll-only: no carry-forward (rows ignored).
       employee: {
-        ...hrManagedEmployeeWhere,
+        ...staffOnlyEmployeeWhere(),
         ...(input?.organizationId
           ? { organizationId: input.organizationId }
           : {}),
@@ -289,7 +289,7 @@ export async function postLeaveCarryForwards(input?: {
       cycleEnd: { gte: asOfDay },
       // Board members are payroll-only: no carry-forward (rows ignored).
       employee: {
-        ...hrManagedEmployeeWhere,
+        ...staffOnlyEmployeeWhere(),
         ...(input?.organizationId
           ? { organizationId: input.organizationId }
           : {}),

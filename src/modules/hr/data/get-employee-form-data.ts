@@ -99,6 +99,7 @@ export async function getEmployeeById(
     return null;
   }
 
+  // board-allowed: one record by id (the HR record redirects Board members to payroll)
   const employee = await prisma.employee.findFirst({
     where: {
       id,
@@ -236,6 +237,7 @@ export async function getEmployeeProfile(
 
   await reconcileEmploymentContractsForEmployee(id);
 
+  // board-allowed: one record by id (the HR record redirects Board members to payroll)
   const employee = await prisma.employee.findFirst({
     where: {
       id,

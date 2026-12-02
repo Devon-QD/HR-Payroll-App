@@ -136,10 +136,7 @@ export async function DashboardPage() {
       key: "headcount",
       label: "Active people",
       value: String(summary.headcount.employees),
-      hint:
-        summary.headcount.board > 0
-          ? `+ ${summary.headcount.board} board members`
-          : "Employees",
+      hint: "Staff",
       href: "/people",
       icon: Users,
       tone: "default",

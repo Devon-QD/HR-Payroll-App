@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 import {
   assembleMonthlyPayrollSummary,
   extractEmployerContributionFromSnapshot,
@@ -210,6 +211,7 @@ async function getEmployeeMatches(
     return [];
   }
 
+  // board-allowed: payroll pays Board members (PAYE only)
   const employees = await prisma.employee.findMany({
     where: {
       id: { in: employeeIds },
@@ -375,6 +377,7 @@ export async function getMonthlyPayrollSummary(input?: {
       totalDeductions: true,
       netPay: true,
       snapshot: true,
+      employee: { select: { workforceCategory: true } },
       payrollPeriod: {
         select: {
           periodKey: true,
@@ -394,7 +397,10 @@ export async function getMonthlyPayrollSummary(input?: {
   });
 
   const rows = payslips.map(mapPostedRow);
-  const registerSource = payslips.map(mapPayslipToRegisterSource);
+  const registerSource = payslips.map((payslip) => ({
+    ...mapPayslipToRegisterSource(payslip),
+    isBoard: isBoardMember(payslip.employee.workforceCategory),
+  }));
   const summary = assembleMonthlyPayrollSummary({
     startPeriodKey: period.startPeriodKey,
     endPeriodKey: period.endPeriodKey,

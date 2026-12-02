@@ -8,7 +8,7 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { WorkLocationSelect } from "@/src/modules/communication/announcements/components/work-location-select";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export const metadata: Metadata = {
   title: "Work locations",
@@ -31,7 +31,7 @@ export default async function WorkLocationsPage() {
         organizationId: user.organizationId,
         isArchived: false,
         employmentStatus: { notIn: ["TERMINATED", "RETIRED", "INACTIVE"] },
-        ...hrManagedEmployeeWhere,
+        ...staffOnlyEmployeeWhere(),
       },
       select: { id: true, firstName: true, lastName: true, employeeNumber: true, department: { select: { name: true } } },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],

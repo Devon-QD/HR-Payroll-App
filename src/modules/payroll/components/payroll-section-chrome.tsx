@@ -40,6 +40,11 @@ const HUB_META: Record<string, { section: string; description: string }> = {
     description:
       "Current contract pay for active employees, board members, and other payees. Filter by payee group to match how pay runs are split. Master pay data — not posted payroll history.",
   },
+  "/payroll/board": {
+    section: "Board members",
+    description:
+      "Board members are paid through payroll only (PAYE). Fees, PAYE status and payslips; pay runs include them as before.",
+  },
   "/payroll/gratuity": {
     section: "Gratuity",
     description:

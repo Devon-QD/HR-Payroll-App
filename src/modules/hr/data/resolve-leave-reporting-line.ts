@@ -5,6 +5,7 @@ import {
   type ReportingLineNode,
   type ReportingLinePosition,
 } from "@/src/modules/hr/lib/leave-reporting-line";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 type PositionHolderRow = {
   isActing: boolean;
@@ -126,6 +127,7 @@ export async function resolveFinalApproverByPosition(
         where: {
           isArchived: false,
           employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] },
+          ...staffOnlyEmployeeWhere(),
         },
         select: {
           id: true,
@@ -260,6 +262,7 @@ export async function resolveLeaveReportingLine(input: {
           where: {
             isArchived: false,
             employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] },
+            ...staffOnlyEmployeeWhere(),
           },
           select: {
             id: true,

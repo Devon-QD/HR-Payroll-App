@@ -6,6 +6,7 @@ import {
   type EmploymentType,
   type WorkforceCategory,
 } from "@/generated/prisma/client";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 const HEADCOUNT_STATUSES = [
   EmploymentStatus.ACTIVE,
@@ -79,6 +80,8 @@ export async function getHeadcountReport(): Promise<HeadcountReport> {
     where: {
       isArchived: false,
       employmentStatus: { in: [...HEADCOUNT_STATUSES] },
+      // Board members are payroll-only and not part of HR headcount.
+      ...staffOnlyEmployeeWhere(),
     },
     orderBy: [
       { department: { name: "asc" } },

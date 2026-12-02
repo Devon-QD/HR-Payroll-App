@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type DirectReportSummary = {
   employeeId: string;
@@ -37,6 +38,7 @@ export async function getDirectReportsForSupervisor(
       isArchived: false,
       employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
       id: { not: supervisorEmployeeId },
+      ...staffOnlyEmployeeWhere(),
     },
     select: {
       id: true,
@@ -114,6 +116,7 @@ export async function getDirectReportsForSupervisor(
         where: {
           isArchived: false,
           employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] },
+          ...staffOnlyEmployeeWhere(),
         },
         select: {
           id: true,

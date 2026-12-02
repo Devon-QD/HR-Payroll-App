@@ -9,7 +9,7 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { AddDelegationDrawer } from "@/src/modules/workflow/components/routing-controls";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
@@ -60,7 +60,7 @@ export default async function LeaveApprovalsPage({
       where: {
         organizationId: user.organizationId,
         isActive: true,
-        OR: [{ employee: null }, { employee: hrManagedEmployeeWhere }],
+        OR: [{ employee: null }, { employee: staffOnlyEmployeeWhere() }],
       },
       select: { id: true, firstName: true, lastName: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],

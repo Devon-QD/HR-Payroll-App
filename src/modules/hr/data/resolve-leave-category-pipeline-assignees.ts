@@ -19,6 +19,7 @@ import {
   resolveLeaveAuthorityAlongReportingLine,
   type LeaveAuthoritySeat,
 } from "@/src/modules/hr/lib/leave-authority-holder";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type ResolvedPipelineAssignee = {
   sequenceNumber: number;
@@ -115,6 +116,7 @@ async function resolveReportingLineManager(input: {
           where: {
             isArchived: false,
             employmentStatus: { in: ["ACTIVE", "ON_LEAVE", "SUSPENDED"] },
+            ...staffOnlyEmployeeWhere(),
           },
           select: {
             id: true,

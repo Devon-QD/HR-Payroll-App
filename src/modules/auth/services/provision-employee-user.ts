@@ -13,6 +13,7 @@ import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import { planPositionRoleSync } from "@/src/modules/auth/lib/position-role-sync";
 import { canSyncPositionRoleCode } from "@/src/modules/auth/lib/position-system-roles";
+import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 
 export {
   buildEmployeeUserEmail,
@@ -20,6 +21,14 @@ export {
 } from "@/src/modules/auth/lib/employee-login-email";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
+
+/** Board members are payroll-only: they never get a user account. */
+export class BoardMemberNoLoginError extends Error {
+  constructor() {
+    super("Board members are paid through payroll only and do not get an app login.");
+    this.name = "BoardMemberNoLoginError";
+  }
+}
 
 export class EmployeeLoginEmailConflictError extends Error {
   constructor(message: string) {
@@ -208,6 +217,7 @@ export async function provisionEmployeeUser(
       firstName: true,
       lastName: true,
       personalEmail: true,
+      workforceCategory: true,
       user: {
         select: {
           id: true,
@@ -219,6 +229,12 @@ export async function provisionEmployeeUser(
 
   if (!employee) {
     throw new Error("The employee record could not be found.");
+  }
+
+  // Owner decision (2 Dec 2026): no logins for Board members. Neither create
+  // one nor touch an existing one (deactivation is a separate approved step).
+  if (isBoardMember(employee.workforceCategory)) {
+    throw new BoardMemberNoLoginError();
   }
 
   if (employee.user) {
@@ -319,6 +335,7 @@ export async function syncEmployeeAccessRoles(
     select: {
       organizationId: true,
       positionId: true,
+      workforceCategory: true,
       position: {
         select: {
           id: true,
@@ -338,6 +355,13 @@ export async function syncEmployeeAccessRoles(
   });
 
   if (!employee) {
+    return;
+  }
+
+  // Board members get no roles at all (no login). Existing grants are left
+  // as they are: the account is blocked at sign-in, and deactivating it is a
+  // separate, owner-approved step.
+  if (isBoardMember(employee.workforceCategory)) {
     return;
   }
 

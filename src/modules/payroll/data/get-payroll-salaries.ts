@@ -58,6 +58,7 @@ export async function getPayrollSalaries(
   };
 
   const [employees, categoryGroups] = await Promise.all([
+    // board-allowed: payroll pays Board members (PAYE only)
     prisma.employee.findMany({
       where: {
         ...activePayeeWhere,
@@ -177,6 +178,7 @@ export async function getPayrollSalaries(
         },
       },
     }),
+    // board-allowed: payroll pays Board members (PAYE only)
     prisma.employee.groupBy({
       by: ["workforceCategory"],
       where: activePayeeWhere,

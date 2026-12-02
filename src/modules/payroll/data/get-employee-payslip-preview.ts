@@ -342,6 +342,7 @@ async function loadPayslipPreviewInputs(
     options?.organizationName != null
       ? Promise.resolve(null)
       : getOrganizationProfile(),
+    // board-allowed: payroll pays Board members (PAYE only)
     prisma.employee.findMany({
       where: { id: { in: ids } },
       select: {

@@ -33,6 +33,7 @@ export async function getPriorEmploymentExceptionsReport(): Promise<PriorEmploym
   const taxYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   const taxYearStart = new Date(`${taxYear}-01-01T00:00:00.000Z`);
 
+  // board-allowed: payroll PAYE report; Board members are PAYE payees
   const employees = await prisma.employee.findMany({
     where: {
       isArchived: false,

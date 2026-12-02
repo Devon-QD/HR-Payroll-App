@@ -1,7 +1,9 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { isSignInAllowed } from "@/src/modules/auth/lib/account-status";
+import { isBoardLinkedUser } from "@/src/modules/auth/lib/board-no-access";
 import { readSessionToken } from "@/src/modules/auth/lib/session-cookie";
 import { touchUserSession } from "@/src/modules/auth/services/user-sessions";
 
@@ -88,6 +90,14 @@ export const getCurrentUser = cache(async () => {
     return null;
   }
 
+  // Board members have no app access: a session made before the rule (or
+  // by any other path) is treated as signed out. Read-only: the session row
+  // is left alone and simply expires.
+  if (isBoardLinkedUser(user)) {
+    noteBoardSessionRefused(token.sessionId, user.id, user.organizationId);
+    return null;
+  }
+
   touchUserSession(token.sessionId, session.lastSeenAt);
 
   const { _count: counts, ...rest } = user;
@@ -100,6 +110,33 @@ export const getCurrentUser = cache(async () => {
     sessionMfaVerifiedAt: session.mfaVerifiedAt,
   };
 });
+
+const boardRefusalsNoted = new Set<string>();
+
+/**
+ * One audit event per refused Board session (per server process), so the
+ * log shows the block without an event on every request.
+ */
+function noteBoardSessionRefused(
+  sessionId: string,
+  userId: string,
+  organizationId: string,
+): void {
+  if (boardRefusalsNoted.has(sessionId)) return;
+  boardRefusalsNoted.add(sessionId);
+  void recordAuditEvent(prisma, {
+    userId,
+    organizationId,
+    moduleKey: "auth",
+    action: "LOGIN_FAILED",
+    entityType: "User",
+    entityId: userId,
+    description: "Session refused (Board member: no app access).",
+    newValues: { outcome: "board_no_access_session" },
+  }).catch(() => {
+    // Best-effort; the session is refused either way.
+  });
+}
 
 /** Current session id (for "this device" in session lists / sign-out-others). */
 export async function getCurrentSessionId(): Promise<string | null> {

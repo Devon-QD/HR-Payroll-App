@@ -4,7 +4,7 @@ import {
   leaveCycleNeedsContractRealignment,
 } from "@/src/modules/hr/lib/leave-cycle-contract-alignment";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type StaleLeaveCycleRow = {
   balanceId: string;
@@ -61,7 +61,7 @@ export async function findStaleLeaveCyclesVsContractPeriod(options?: {
           isCurrent: true,
           endDate: { not: null },
           employee: {
-            ...hrManagedEmployeeWhere,
+            ...staffOnlyEmployeeWhere(),
             ...(options?.organizationId
               ? { organizationId: options.organizationId }
               : {}),

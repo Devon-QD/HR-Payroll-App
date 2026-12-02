@@ -214,6 +214,7 @@ export async function getAnnouncementForManager(id: string, organizationId: stri
       ...(a.updatedByUserId ? [a.updatedByUserId] : []),
     ]),
   ];
+  // board-allowed: names for recipient/author ids already chosen (audience excludes Board)
   const users = await prisma.user.findMany({
     where: { id: { in: userIds } },
     select: { id: true, firstName: true, lastName: true, employee: { select: { department: { select: { name: true } } } } },

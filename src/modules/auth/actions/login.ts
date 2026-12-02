@@ -12,6 +12,8 @@ import {
   verifyPasswordAsync,
 } from "@/src/modules/auth/lib/password";
 import { isSignInAllowed } from "@/src/modules/auth/lib/account-status";
+import { isBoardLinkedUser } from "@/src/modules/auth/lib/board-no-access";
+import { BOARD_NO_ACCESS_MESSAGE } from "@/src/modules/hr/lib/staff-only";
 import { getCurrentSessionId } from "@/src/modules/auth/data/get-current-user";
 import {
   clearRateLimit,
@@ -157,6 +159,7 @@ export async function login(
         lockedUntil: true,
         failedLoginAttempts: true,
         mustChangePassword: true,
+        employee: { select: { workforceCategory: true } },
       },
     });
   } catch (error) {
@@ -283,6 +286,22 @@ export async function login(
       "This account is not allowed to sign in. Contact your administrator.",
       email,
     );
+  }
+
+  // Board members are payroll-only and have no app access (owner decision,
+  // 2 Dec 2026). Told only after the correct password, like the status
+  // messages above. The account itself is left as it is.
+  if (isBoardLinkedUser(user)) {
+    await recordAuthAuditEvent({
+      formData,
+      userId: user.id,
+      organizationId: user.organizationId,
+      action: "LOGIN_FAILED",
+      description: `Sign-in refused for ${email} (Board member: no app access).`,
+      email,
+      outcome: "board_no_access",
+    });
+    return loginError(BOARD_NO_ACCESS_MESSAGE, email);
   }
 
   await prisma.user.update({
@@ -493,8 +512,23 @@ export async function verifyLoginMfa(
       status: true,
       lockedUntil: true,
       mustChangePassword: true,
+      employee: { select: { workforceCategory: true } },
     },
   });
+
+  if (user && isBoardLinkedUser(user)) {
+    await clearMfaChallengeCookie();
+    await recordAuthAuditEvent({
+      formData,
+      userId: user.id,
+      organizationId: user.organizationId,
+      action: "LOGIN_FAILED",
+      description: `Sign-in refused for ${user.email} (Board member: no app access).`,
+      email: user.email,
+      outcome: "board_no_access",
+    });
+    return { status: "error", expired: true, message: BOARD_NO_ACCESS_MESSAGE };
+  }
 
   if (
     !user ||

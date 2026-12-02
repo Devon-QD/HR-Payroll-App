@@ -254,6 +254,7 @@ export async function runStatutoryWhatIf(
       },
     );
 
+  // board-allowed: payroll pays Board members (PAYE only)
   const workforce = await prisma.employee.findMany({
     where: { id: { in: employees.map((employee) => employee.employeeId) } },
     select: { id: true, workforceCategory: true },

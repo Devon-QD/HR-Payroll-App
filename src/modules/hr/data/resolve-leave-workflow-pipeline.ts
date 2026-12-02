@@ -49,6 +49,7 @@ export async function resolveLeaveCategoryPipelineForEmployee(input: {
   } as const;
 
   const [employee, orgPipelines] = await Promise.all([
+    // board-allowed: one record by id; Board leave is refused before routing
     prisma.employee.findFirst({
       where: {
         id: input.employeeId,

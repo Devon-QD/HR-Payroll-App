@@ -24,6 +24,7 @@ import {
 import { getPerformanceAppraisalProfile } from "@/src/modules/hr/data/get-performance-appraisals";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Performance Appraisal",
@@ -49,6 +50,8 @@ export default async function PerformanceAppraisalPage({
   await requirePeopleManageAccess();
 
   const { id, appraisalId } = await params;
+
+  await redirectBoardMemberRecord(id);
 
   const appraisal = await getPerformanceAppraisalProfile(id, appraisalId);
 

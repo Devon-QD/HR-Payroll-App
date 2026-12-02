@@ -19,6 +19,8 @@ async function main() {
   const employees = await prisma.employee.findMany({
     where: {
       user: null,
+      // Board members are payroll-only: no login (owner decision, 2 Dec 2026).
+      workforceCategory: { not: "BOARD" },
     },
     select: {
       id: true,

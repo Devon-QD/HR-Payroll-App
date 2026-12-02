@@ -13,7 +13,7 @@ import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/g
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
-import { hrManagedEmployeeWhere } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 function startOfUtcDay(value = new Date()): Date {
   return new Date(
@@ -194,7 +194,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   // Board members are payroll-only and excluded from HR counts and queues.
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
-    employee: hrManagedEmployeeWhere,
+    employee: staffOnlyEmployeeWhere(),
     ...(capabilities.can("leave.manage")
       ? {
           status: {
@@ -224,7 +224,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       lte: in90Days,
     },
     employee: {
-      ...hrManagedEmployeeWhere,
+      ...staffOnlyEmployeeWhere(),
       ...(organizationId ? { organizationId } : {}),
     },
   };
@@ -235,7 +235,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     status: "ACTIVE",
     probationEndDate: { gte: today },
     employee: {
-      ...hrManagedEmployeeWhere,
+      ...staffOnlyEmployeeWhere(),
       ...(organizationId ? { organizationId } : {}),
     },
   };
@@ -367,7 +367,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         by: ["employeeId"],
         where: {
           organizationId,
-          employee: hrManagedEmployeeWhere,
+          employee: staffOnlyEmployeeWhere(),
           status: "APPROVED",
           startDate: { lte: today },
           endDate: { gte: today },

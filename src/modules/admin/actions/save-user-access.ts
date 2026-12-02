@@ -18,6 +18,7 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { buildEmployeeUserEmail } from "@/src/modules/auth/lib/employee-login-email";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 
 export type UserAccessFormState = {
   status: "idle" | "success" | "error" | "conflict";
@@ -184,6 +185,7 @@ export async function saveUserAccess(
           select: {
             id: true,
             personalEmail: true,
+            workforceCategory: true,
             user: {
               select: {
                 id: true,
@@ -195,6 +197,17 @@ export async function saveUserAccess(
         if (!employee) {
           return {
             outcome: "invalid-employee" as const,
+          };
+        }
+
+        // Board members are payroll-only: never link a login to one. An
+        // existing link may still be saved (e.g. to disable the account).
+        if (
+          isBoardMember(employee.workforceCategory) &&
+          current.employeeId !== employee.id
+        ) {
+          return {
+            outcome: "board-no-login" as const,
           };
         }
 
@@ -385,6 +398,17 @@ export async function saveUserAccess(
         message: "The selected employee record is invalid.",
         errors: {
           employeeId: "Select a valid employee.",
+        },
+      };
+    }
+
+    if (result.outcome === "board-no-login") {
+      return {
+        status: "error",
+        message:
+          "Board members are paid through payroll only and cannot have an app login.",
+        errors: {
+          employeeId: "Choose a staff member.",
         },
       };
     }

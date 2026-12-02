@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { TrainingForm } from "@/src/modules/hr/components/training-form";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Add Training",
@@ -18,6 +19,7 @@ export default async function NewTrainingPage({
 }) {
   await requirePeopleManageAccess();
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
 
   const employee = await prisma.employee.findUnique({
     where: { id },

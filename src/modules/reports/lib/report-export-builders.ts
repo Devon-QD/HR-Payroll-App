@@ -262,7 +262,32 @@ export function buildMonthlyPayrollExportTable(
     columns,
     rows:
       rows.length > 0
-        ? rows
+        ? [
+            ...rows,
+            // Board fees as their own subtotal (grand total unchanged).
+            ...(register?.subtotals
+              ? (
+                  [
+                    ["STAFF SUBTOTAL", register.subtotals.staff],
+                    ["BOARD FEES SUBTOTAL", register.subtotals.board],
+                  ] as const
+                ).map(([label, group]) => ({
+                  employeeName: label,
+                  baseSalary: group.totals.baseSalary,
+                  allowancesTotal: group.totals.allowancesTotal,
+                  grossPay: group.totals.grossPay,
+                  paye: group.totals.paye,
+                  nisEmployee: group.totals.nisEmployee,
+                  healthSurcharge: group.totals.healthSurcharge,
+                  otherDeductions: group.totals.otherDeductions,
+                  totalDeductions: group.totals.totalDeductions,
+                  netPay: group.totals.netPay,
+                  nisEmployer: group.totals.nisEmployer,
+                  nisPayment: group.totals.nisPayment,
+                  payslipCount: group.payslipCount,
+                }))
+              : []),
+          ]
         : [
             {
               employeeName: "No posted payments in this period.",

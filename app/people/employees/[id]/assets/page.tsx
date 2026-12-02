@@ -13,6 +13,7 @@ import {
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
+import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
   title: "Employee assets",
@@ -26,6 +27,7 @@ export default async function EmployeeAssetsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await redirectBoardMemberRecord(id);
   const canManagePromise = requireAssetsViewAccess();
   const chromePromise = getEmployeeEntityChrome(id);
   const dataPromise = getAssetRegister({
