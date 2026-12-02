@@ -19,6 +19,7 @@ test("Settings → What's new lists the versions, newest first, with the running
   await page.getByRole("link", { name: /What's new/ }).first().click();
   await page.waitForURL(/\/settings\/changelog$/);
   const entries = page.getByTestId("changelog-entry");
+  await expect(entries.first()).toBeVisible({ timeout: 20_000 });
   expect(await entries.count()).toBeGreaterThan(5);
   const health = (await (await page.request.get("/api/health")).json()) as { build?: { version?: string } };
   const running = health.build?.version;
