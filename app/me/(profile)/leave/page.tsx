@@ -5,11 +5,9 @@ import { CalendarDays, ClipboardList, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
-import { UI_ELEVATION } from "@/src/config/ui-elevation";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -27,6 +25,7 @@ import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usa
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
+import { LeaveBalanceCard } from "@/src/modules/hr/components/leave-balance-card";
 import { formatDisplayDate } from "@/src/lib/format";
 
 export const metadata: Metadata = {
@@ -111,37 +110,6 @@ function selectCurrentYearBalances(
 
   return [...byType.values()].sort((a, b) =>
     a.leaveTypeName.localeCompare(b.leaveTypeName),
-  );
-}
-
-function BalanceStat({
-  label: statLabel,
-  value,
-  emphasize = false,
-  hint,
-}: {
-  label: string;
-  value: string;
-  emphasize?: boolean;
-  hint?: string;
-}) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{statLabel}</dt>
-      <dd
-        className={cn(
-          "mt-0.5 tabular-nums",
-          emphasize ? "text-base font-semibold" : "text-sm font-medium",
-        )}
-      >
-        {value}
-      </dd>
-      {hint ? (
-        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -253,15 +221,11 @@ export default async function MyLeavePage({
             </p>
           ) : null}
         </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Entitlements for this contract year, with vacation carry-forward shown
-          separately when present. Sick leave does not roll over.
-        </p>
 
         {displayBalances.length === 0 ? (
           <HubEmptyState message="No leave balances on your current employment contract yet." />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {displayBalances.map((balance) => {
               const vacation = isVacationLeave(balance);
               const sick = isSickLeave(balance);
@@ -313,127 +277,67 @@ export default async function MyLeavePage({
                 : null;
 
               return (
-                <article
+                <LeaveBalanceCard
                   key={balance.id}
-                  className={cn(
-                    UI_ELEVATION.surface,
-                    "px-4 py-4",
-                    highlightVac && "border-warning/40 bg-warning/10",
-                  )}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-medium leading-tight">
-                        {balance.leaveTypeName}
-                      </h3>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <Badge variant="outline">{balance.leaveTypeCode}</Badge>
-                        <Badge variant="secondary">
-                          {label(balance.leaveTypeCategory)}
-                        </Badge>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">
-                        Available this year
-                      </p>
-                      <p
-                        className={cn(
-                          "text-xl font-semibold tabular-nums",
-                          highlightVac &&
-                            "text-warning-foreground",
-                        )}
-                      >
-                        {formatQuantity(availableDisplay)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3">
-                    <BalanceStat
-                      label="This year’s entitlement"
-                      value={
-                        grantTotal != null && Number.isFinite(grantTotal)
-                          ? formatQuantity(grantTotal)
-                          : "—"
-                      }
-                      hint={
-                        useYearScoped && yearDisplay?.additionalDays != null
-                          ? `Includes ${formatQuantity(yearDisplay.additionalDays)} additional`
-                          : !useYearScoped
-                            ? "Whole-contract balance (no year grant set)"
-                            : undefined
-                      }
-                    />
-                    <BalanceStat
-                      label="Reserved"
-                      value={formatQuantity(reservedDisplay)}
-                      hint={
-                        !useYearScoped && Number(balance.approved) > 0
-                          ? `${formatQuantity(balance.approved)} approved, not yet started`
-                          : undefined
-                      }
-                    />
-                    <BalanceStat
-                      label="Taken"
-                      value={formatQuantity(takenDisplay)}
-                    />
-                    <BalanceStat
-                      label="Remaining this year"
-                      value={formatQuantity(availableDisplay)}
-                      emphasize
-                      hint={
-                        vacation
-                          ? "Unused vacation can roll into later years of this contract"
-                          : sick
-                            ? "Sick leave does not roll over between contract years"
-                            : undefined
-                      }
-                    />
-                  </dl>
-
-                  {showYearRollover ? (
-                    <div className="mt-3 rounded-xl border border-border/80 bg-muted/30 px-3 py-2">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Rolled over
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold tabular-nums">
-                        {formatQuantity(rolledOver)}{" "}
-                        <span className="font-normal text-muted-foreground">
-                          unused from earlier years of this contract
-                        </span>
-                      </p>
-                      <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                        Shown separately from this year’s entitlement — already
-                        included in available this year.
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {showLedgerCarry ? (
-                    <div className="mt-3 rounded-xl border border-border/80 bg-muted/30 px-3 py-2">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Carried forward
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold tabular-nums">
-                        {formatQuantity(ledgerCarriedForward)}{" "}
-                        <span className="font-normal text-muted-foreground">
-                          rolled over from a prior cycle
-                        </span>
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {personal ? (
-                    <p className="mt-3 text-xs leading-snug text-muted-foreground">
-                      {personalSlicesVacation
-                        ? "Personal leave draws from your vacation balance when used (year personal days are set)."
+                  name={balance.leaveTypeName}
+                  kind={
+                    vacation
+                      ? "vacation"
+                      : sick
+                        ? "sick"
+                        : personal
+                          ? "personal"
+                          : "other"
+                  }
+                  available={availableDisplay}
+                  entitlement={
+                    grantTotal != null && Number.isFinite(grantTotal)
+                      ? grantTotal
+                      : null
+                  }
+                  reserved={reservedDisplay}
+                  taken={takenDisplay}
+                  highlight={highlightVac}
+                  entitlementNote={
+                    useYearScoped && yearDisplay?.additionalDays != null
+                      ? `Includes ${formatQuantity(yearDisplay.additionalDays)} additional`
+                      : !useYearScoped
+                        ? "Whole-contract balance (no year grant set)"
+                        : undefined
+                  }
+                  reservedNote={
+                    !useYearScoped && Number(balance.approved) > 0
+                      ? `${formatQuantity(balance.approved)} approved, not yet started`
+                      : undefined
+                  }
+                  extra={
+                    showYearRollover
+                      ? {
+                          label: "rolled over from earlier years",
+                          value: rolledOver,
+                          hint: "included in days left",
+                        }
+                      : showLedgerCarry
+                        ? {
+                            label: "carried forward from a prior cycle",
+                            value: ledgerCarriedForward,
+                          }
+                        : undefined
+                  }
+                  footnote={
+                    personal
+                      ? personalSlicesVacation
+                        ? "Draws from your vacation balance when used."
                         : personalMode
                           ? `Personal mode: ${personalMode.label.toLowerCase()}.`
-                          : "Personal leave on this contract."}
-                    </p>
-                  ) : null}
-                </article>
+                          : undefined
+                      : vacation
+                        ? "Unused vacation can roll into later years of this contract."
+                        : sick
+                          ? "Sick leave does not roll over between contract years."
+                          : undefined
+                  }
+                />
               );
             })}
           </div>
@@ -473,7 +377,7 @@ export default async function MyLeavePage({
             }
           />
         ) : (
-          <div className="divide-y divide-border/70 rounded-xl border border-border">
+          <div className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card">
             {requests.map((request) => (
               <Link
                 key={request.id}

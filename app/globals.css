@@ -129,7 +129,9 @@
    * Elevation — three restrained steps of soft grey, never a coloured glow.
    * 1 resting card · 2 hover lift / menus · 3 dialogs and drawers.
    */
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.05);
+  /* Resting cards float slightly: a hairline contact shadow plus a soft,
+     offset drop underneath (owner request, Dec 2026). */
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 16px -6px rgba(16, 24, 40, 0.12);
   --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.1), 0 2px 6px rgba(16, 24, 40, 0.06);
   --shadow-3: 0 24px 48px rgba(16, 24, 40, 0.18);
   --elevation-float: var(--shadow-1);
@@ -1809,5 +1811,24 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   .nx-dashboard-aside > * {
     break-inside: avoid;
     margin-bottom: 1.25rem;
+  }
+}
+
+/*
+ * Floating surfaces (owner request, Dec 2026): every resting card and the
+ * nav panel sit on a soft shadow. In the components layer, so a card that
+ * opts out with `shadow-none` (nested or inline cards) still wins.
+ */
+@layer components {
+  .nx-calm-card,
+  .nx-section-card,
+  .bg-card.border.rounded-xl,
+  .bg-card.border.rounded-2xl {
+    box-shadow: var(--shadow-1);
+  }
+
+  [data-variant="floating"] .nx-sidebar {
+    border: 1px solid var(--sidebar-border);
+    box-shadow: var(--shadow-1);
   }
 }

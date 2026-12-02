@@ -11,19 +11,22 @@ import {
   type FormEvent,
 } from "react";
 import type * as React from "react";
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { MoreHorizontal, Search, X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FilterChips } from "@/src/components/app/collection/filter-chips";
+import {
+  SavedViews,
+  useSavedViewCount,
+} from "@/src/components/app/collection/saved-views";
+import { OverflowMenu } from "@/src/components/overflow-menu";
 import {
   buildListFilterUrl,
   countActiveFilters,
   normalizeFilterValues,
   type FilterParams,
 } from "@/src/lib/list-filter-url";
-import { cn } from "@/lib/utils";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -61,8 +64,10 @@ type ListSearchFiltersProps = {
   fields: ListFilterField[];
   values: FilterParams;
   chips?: ActiveFilterChip[];
-  /** Extra controls at the end of the search row (views, density…). */
+  /** Extra controls at the end of the search row. */
   trailing?: React.ReactNode;
+  /** Offer "Saved views" in the ⋯ menu for this list. */
+  savedViews?: { listId: string; currentHref: string };
 };
 
 function FilterCheckbox({
@@ -102,6 +107,7 @@ export function ListSearchFilters({
   values,
   chips = [],
   trailing,
+  savedViews,
 }: ListSearchFiltersProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -109,6 +115,8 @@ export function ListSearchFilters({
 
   const [query, setQuery] = useState(searchValue);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [viewsOpen, setViewsOpen] = useState(false);
+  const savedViewCount = useSavedViewCount(savedViews?.listId ?? "");
 
   useEffect(() => {
     valuesRef.current = values;
@@ -200,46 +208,69 @@ export function ListSearchFilters({
             />
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {fields.length > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                aria-expanded={filtersOpen}
-                aria-controls="list-search-filters-panel"
-                onClick={() => setFiltersOpen((open) => !open)}
-              >
-                <SlidersHorizontal />
-                Filters
-                {activeFilterCount > 0 && (
-                  <Badge variant="secondary" className="ml-0.5">
-                    {activeFilterCount}
-                  </Badge>
-                )}
-                <ChevronDown
-                  className={cn(
-                    "transition-transform",
-                    filtersOpen && "rotate-180",
-                  )}
-                />
-              </Button>
-            )}
-
-            <Button type="submit">
-              <Search />
-              Search
-            </Button>
-
-            {hasClearableState && (
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Search runs as you type; Clear wakes up once there is
+                something to clear. */}
+            {hasClearableState ? (
               <Button
                 nativeButton={false}
                 variant="outline"
                 render={<Link href={clearHref} />}
+                onClick={() => setQuery("")}
               >
+                <X />
+                Clear
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" disabled>
+                <X />
                 Clear
               </Button>
             )}
             {trailing}
+            {fields.length > 0 || savedViews ? (
+              <OverflowMenu
+                label={
+                  activeFilterCount > 0
+                    ? `List options (${activeFilterCount} filter${activeFilterCount === 1 ? "" : "s"} on)`
+                    : "List options"
+                }
+                testId="list-options"
+                trigger={
+                  <span className="relative inline-flex">
+                    <MoreHorizontal className="size-4" aria-hidden />
+                    {activeFilterCount > 0 ? (
+                      <span
+                        aria-hidden
+                        className="absolute -top-1.5 -right-2 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground"
+                      >
+                        {activeFilterCount}
+                      </span>
+                    ) : null}
+                  </span>
+                }
+                items={[
+                  ...(fields.length > 0
+                    ? [
+                        {
+                          key: "filters",
+                          label: `${filtersOpen ? "Hide filters" : "Filters"}${activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}`,
+                          onSelect: () => setFiltersOpen((open) => !open),
+                        },
+                      ]
+                    : []),
+                  ...(savedViews
+                    ? [
+                        {
+                          key: "views",
+                          label: `Saved views${savedViewCount > 0 ? ` (${savedViewCount})` : ""}`,
+                          onSelect: () => setViewsOpen(true),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            ) : null}
           </div>
         </div>
 
@@ -295,9 +326,29 @@ export function ListSearchFilters({
                 );
               })}
             </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setFiltersOpen(false)}
+              >
+                Close
+              </Button>
+              <Button type="submit">Apply filters</Button>
+            </div>
           </div>
         )}
       </form>
+
+      {savedViews ? (
+        <SavedViews
+          listId={savedViews.listId}
+          basePath={basePath}
+          currentHref={savedViews.currentHref}
+          open={viewsOpen}
+          onOpenChange={setViewsOpen}
+        />
+      ) : null}
 
       {visibleChips.length > 0 && (
         <div className="mt-3">

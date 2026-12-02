@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Undo2, Users, X } from "lucide-react";
+import { Plus, Users, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +13,6 @@ import {
   DataTable,
   DensityToggle,
   Pagination,
-  SavedViews,
 } from "@/src/components/app/collection";
 import { listHref, type ListUrlState } from "@/src/lib/collection-url";
 import { SectionHeading } from "@/src/components/ui/section-heading";
@@ -416,13 +415,10 @@ export function EmployeeDirectory({
               searchValue={filters.query ?? ""}
               values={filterValues}
               chips={buildFilterChips(filters, data.departments)}
-              trailing={
-                <SavedViews
-                  listId="people"
-                  basePath="/people"
-                  currentHref={listHref(listUrl)}
-                />
-              }
+              savedViews={{
+                listId: "people",
+                currentHref: listHref(listUrl),
+              }}
               fields={[
                 {
                   type: "checkbox",
@@ -480,18 +476,6 @@ export function EmployeeDirectory({
                 },
               ]}
             />
-
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              <Button
-                nativeButton={false}
-                variant="outline"
-                size="sm"
-                render={<Link href="/people" />}
-              >
-                <Undo2 />
-                Back to live search
-              </Button>
-            </div>
           </div>
 
           <section className="mt-6 space-y-3">

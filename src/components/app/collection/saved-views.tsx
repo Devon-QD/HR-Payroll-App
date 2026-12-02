@@ -2,12 +2,12 @@
 
 import { useCallback, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
-import { Bookmark, Check, Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Popover, PopoverClose } from "@/src/components/app/overlays/popover";
+import { Modal } from "@/src/components/app/overlays/modal";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 
 import { readJson, savedViewsKey, writeJson } from "./collection-storage";
@@ -52,20 +52,23 @@ function snapshot(key: string): SavedView[] {
 /**
  * Named filter/sort combinations for one list, kept in this browser per
  * signed-in user (localStorage for now; server-side views can replace the
- * store later without changing the UI).
+ * store later without changing the UI). Opened from a list's ⋯ menu, so it
+ * is a controlled dialog with no trigger of its own.
  */
 export function SavedViews({
   listId,
   basePath,
   currentHref,
-  className,
+  open,
+  onOpenChange,
 }: {
   /** Stable id for the list, e.g. `people`. */
   listId: string;
   basePath: string;
   /** Current list URL (filters + sort, no page). */
   currentHref: string;
-  className?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const { user } = useAuth();
   const key = savedViewsKey(user?.id, listId);
@@ -86,9 +89,11 @@ export function SavedViews({
 
   const isDefault = currentHref === basePath;
   const alreadySaved = views.some((view) => view.href === currentHref);
+  const close = () => onOpenChange(false);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    event.stopPropagation();
     const trimmed = name.trim();
     if (!trimmed || isDefault) return;
     save([
@@ -99,28 +104,14 @@ export function SavedViews({
   }
 
   return (
-    <Popover
-      align="end"
-      title="Saved views"
-      className="w-72"
-      trigger={
-        <Button type="button" variant="outline" className={className}>
-          <Bookmark aria-hidden />
-          Views
-          {views.length > 0 ? (
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {views.length}
-            </span>
-          ) : null}
-        </Button>
-      }
-    >
-      <ul className="-mx-1 mb-3 space-y-0.5" role="list">
+    <Modal open={open} onOpenChange={onOpenChange} title="Saved views" size="sm">
+      <ul className="-mx-1 space-y-0.5" role="list">
         <li>
-          <PopoverClose
-            render={<Link href={basePath} />}
+          <Link
+            href={basePath}
+            onClick={close}
             className={cn(
-              "flex min-h-9 items-center gap-2 px-2 text-sm hover:bg-muted",
+              "flex min-h-9 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted",
               isDefault && "font-medium",
             )}
           >
@@ -129,16 +120,17 @@ export function SavedViews({
               aria-hidden
             />
             Default
-          </PopoverClose>
+          </Link>
         </li>
         {views.map((view) => {
           const active = view.href === currentHref;
           return (
             <li key={view.id} className="flex items-center">
-              <PopoverClose
-                render={<Link href={view.href} />}
+              <Link
+                href={view.href}
+                onClick={close}
                 className={cn(
-                  "flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-sm hover:bg-muted",
+                  "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted",
                   active && "font-medium",
                 )}
               >
@@ -147,10 +139,10 @@ export function SavedViews({
                   aria-hidden
                 />
                 <span className="truncate">{view.name}</span>
-              </PopoverClose>
+              </Link>
               <button
                 type="button"
-                className="inline-flex size-9 items-center justify-center text-muted-foreground hover:bg-muted hover:text-destructive"
+                className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
                 aria-label={`Delete view ${view.name}`}
                 onClick={() => save(views.filter((item) => item.id !== view.id))}
               >
@@ -182,6 +174,17 @@ export function SavedViews({
           </Button>
         </form>
       )}
-    </Popover>
+    </Modal>
   );
+}
+
+/** How many views are saved for a list (for a count beside "Saved views"). */
+export function useSavedViewCount(listId: string): number {
+  const { user } = useAuth();
+  const key = savedViewsKey(user?.id, listId);
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot(key),
+    () => EMPTY,
+  ).length;
 }

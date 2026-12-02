@@ -10,7 +10,7 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { MoneyAmount } from "@/src/components/money-amount";
-import { DataTable, SavedViews } from "@/src/components/app/collection";
+import { DataTable } from "@/src/components/app/collection";
 import {
   listHref,
   parseSortOrder,
@@ -190,13 +190,10 @@ export function PayrollSalariesDirectory({
         searchValue={filters.query ?? ""}
         values={filterValues}
         chips={chips}
-        trailing={
-          <SavedViews
-            listId="payroll-salaries"
-            basePath="/payroll/salaries"
-            currentHref={listHref(listUrl)}
-          />
-        }
+        savedViews={{
+          listId: "payroll-salaries",
+          currentHref: listHref(listUrl),
+        }}
         fields={[
           {
             type: "checkbox",
