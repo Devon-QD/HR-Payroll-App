@@ -243,17 +243,14 @@ const PAGE_AREA_ROUTES: Array<{ prefix: string; area: AppArea }> = (
     { prefix: "/contracts", area: "hr" },
     { prefix: "/documents", area: "hr" },
     { prefix: "/reports/people", area: "hr" },
+    // My Profile keeps the HR colour on every tab (payslips, gratuity, assets too).
     { prefix: "/me", area: "hr" },
     // Payroll & Finance (Board members live under /payroll/board)
     { prefix: "/payroll", area: "payroll" },
     { prefix: "/reports/payroll", area: "payroll" },
-    { prefix: "/me/payslips", area: "payroll" },
-    { prefix: "/me/payslip", area: "payroll" },
-    { prefix: "/me/gratuity", area: "payroll" },
     // Assets & Settings
     { prefix: "/assets", area: "assets" },
     { prefix: "/reports/assets", area: "assets" },
-    { prefix: "/me/assets", area: "assets" },
     { prefix: "/settings", area: "assets" },
     { prefix: "/administration", area: "assets" },
   ] satisfies Array<{ prefix: string; area: AppArea }>

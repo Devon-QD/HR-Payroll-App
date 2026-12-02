@@ -43,12 +43,17 @@ describe("resolvePageArea", () => {
       "/me",
       "/me/leave",
       "/me/job-description",
+      "/me/payslips",
+      "/me/payslip/123",
+      "/me/gratuity",
+      "/me/assets",
+      "/people/employees/abc/payroll",
     ]) {
       expect(resolvePageArea(path), path).toBe("hr");
     }
   });
 
-  it("maps Payroll & Finance routes, including Board members and My payslips", () => {
+  it("maps Payroll & Finance routes, including Board members", () => {
     for (const path of [
       "/payroll",
       "/payroll/runs/1",
@@ -56,9 +61,6 @@ describe("resolvePageArea", () => {
       "/payroll/board/abc/payslips",
       "/payroll/settings/paye",
       "/reports/payroll/monthly",
-      "/me/payslips",
-      "/me/payslip/123",
-      "/me/gratuity",
     ]) {
       expect(resolvePageArea(path), path).toBe("payroll");
     }
@@ -69,7 +71,6 @@ describe("resolvePageArea", () => {
       "/assets",
       "/assets/abc",
       "/reports/assets/register",
-      "/me/assets",
       "/settings",
       "/settings/help-desk",
       "/administration/appearance",

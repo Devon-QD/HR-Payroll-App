@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
@@ -81,6 +81,12 @@ export function RecordBandPager() {
       )}
     </nav>
   );
+}
+
+/** Loading cue on the clicked tab while its page loads (the band stays). */
+function TabPendingHint() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden className="nx-record-tab-pending" data-pending={pending ? "true" : "false"} />;
 }
 
 /**
@@ -167,6 +173,7 @@ export function RecordBandTabs({
           aria-current={tab.current ? "page" : undefined}
         >
           {tab.label}
+          <TabPendingHint />
         </Link>
       ))}
       {menu.length > 0 ? (

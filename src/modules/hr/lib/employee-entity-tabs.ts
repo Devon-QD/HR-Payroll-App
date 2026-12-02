@@ -94,7 +94,8 @@ export function employeeEntityTabs(input: {
   if (payrollEnabled) {
     primary.push({
       id: "payroll",
-      href: `/payroll/employees/${input.employeeId}`,
+      // Inside the People record so the header and HR colour stay put.
+      href: `${base}/payroll`,
       label: "Payroll",
       current: input.current === "payroll",
     });

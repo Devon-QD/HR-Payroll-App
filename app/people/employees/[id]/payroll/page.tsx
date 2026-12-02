@@ -1,16 +1,29 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+import EmployeePayrollPage from "@/app/payroll/employees/[id]/page";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
-type EmployeePayrollRedirectProps = {
+export const metadata: Metadata = {
+  title: "Payroll Setup",
+};
+
+export const dynamic = "force-dynamic";
+
+type EmployeeRecordPayrollProps = {
   params: Promise<{
     id: string;
   }>;
 };
 
-export default async function EmployeePayrollRedirect({
+/**
+ * The employee record's Payroll tab. Same page as Payroll → Employees, but
+ * served under the People record so the header stays and the HR colour
+ * holds while switching tabs. Access is the payroll page's own guard.
+ */
+export default async function EmployeeRecordPayroll({
   params,
-}: EmployeePayrollRedirectProps) {
+}: EmployeeRecordPayrollProps) {
   const { id } = await params;
   await redirectBoardMemberRecord(id);
-  redirect(`/payroll/employees/${id}`);
+  return <EmployeePayrollPage params={Promise.resolve({ id })} />;
 }

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { AppArea } from "@/src/lib/theme/area-colours";
 
 import "./record.css";
+import { RecordBodyTransition } from "@/src/components/layout/page-transition";
 
 /**
  * Record page frame: band on top, then a 232px sticky quick facts rail beside
@@ -41,9 +42,10 @@ export function RecordShell({
       {band}
       <div className="nx-record-body">
         {rail}
-        <div className="nx-record-main" data-slot="record-main">
+        {/* Only the body animates on a tab change; the band stays still. */}
+        <RecordBodyTransition className="nx-record-main" slot="record-main">
           {children}
-        </div>
+        </RecordBodyTransition>
       </div>
     </div>
   );

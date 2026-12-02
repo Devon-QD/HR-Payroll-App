@@ -353,6 +353,39 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   }
 }
 
+.nx-record-tab {
+  position: relative;
+}
+
+/* Thin bar under the clicked tab while its page loads. Always rendered so
+   nothing shifts; only its opacity changes. */
+.nx-record-tab-pending {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.25rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nx-record-tab-pending[data-pending="true"] {
+  animation: nx-record-tab-pending 0.9s ease-in-out infinite;
+}
+
+@keyframes nx-record-tab-pending {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-record-tab-pending[data-pending="true"] {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
 .nx-record-tab:hover {
   background: color-mix(in srgb, var(--primary-foreground) 12%, transparent);
   color: var(--primary-foreground);
