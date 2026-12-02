@@ -140,6 +140,7 @@ export function MeProfileChrome({
       moreTabs={more.map(toTab)}
       tabsLabel="My profile sections"
       canChangePhoto={canChangePhoto}
+      canSeeRoutingIssues={canAny("people.manage")}
       actions={<RequestChangeAction />}
     >
       {/* The Overview tab needs no heading: the band's active tab names it. */}

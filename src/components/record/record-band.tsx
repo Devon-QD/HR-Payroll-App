@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useListReturnContext } from "@/src/components/app/collection/list-context";
 
+import { fitBandTabs } from "./band-tabs-fit";
 import "./record.css";
 
 export type RecordTab = {
@@ -84,8 +85,9 @@ export function RecordBandPager() {
 
 /**
  * Route-based section tabs inside the band. The active tab takes the canvas
- * colour so it reads as joined to the page below. Secondary destinations go
- * into a "More" menu.
+ * colour so it reads as joined to the page below. The row never wraps: it
+ * measures itself and moves primary tabs that do not fit into "More"
+ * (secondary destinations always live there). The active tab stays visible.
  */
 export function RecordBandTabs({
   tabs,
@@ -99,12 +101,64 @@ export function RecordBandTabs({
   /** Pass false to keep the scroll position when switching tabs. */
   scroll?: boolean;
 }) {
-  const moreActive = more.some((item) => item.current);
+  const navRef = useRef<HTMLElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  // null until measured: render every primary tab (server / first paint).
+  const [shown, setShown] = useState<number[] | null>(null);
+
+  const activeIndex = tabs.findIndex((tab) => tab.current);
   const activeMore = more.find((item) => item.current);
+  const triggerLabel = activeMore ? activeMore.label : "More";
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const measure = measureRef.current;
+    if (!nav || !measure) return;
+
+    const compute = () => {
+      const items = Array.from(measure.children) as HTMLElement[];
+      const trigger = items.pop();
+      const style = getComputedStyle(nav);
+      const available =
+        nav.clientWidth -
+        parseFloat(style.paddingLeft || "0") -
+        parseFloat(style.paddingRight || "0");
+      if (available <= 0) return;
+      const next = fitBandTabs({
+        widths: items.map((item) => item.getBoundingClientRect().width),
+        moreWidth: trigger ? trigger.getBoundingClientRect().width : 0,
+        available: Math.floor(available) - 1,
+        gap: parseFloat(style.columnGap || "0") || 0,
+        activeIndex,
+        hasFixedMore: more.length > 0,
+      });
+      setShown((previous) =>
+        previous &&
+        previous.length === next.length &&
+        previous.every((value, index) => value === next[index])
+          ? previous
+          : next,
+      );
+    };
+
+    compute();
+    const observer = new ResizeObserver(compute);
+    observer.observe(nav);
+    // Web fonts change tab widths once they load.
+    document.fonts?.ready.then(compute).catch(() => {});
+    return () => observer.disconnect();
+  }, [tabs, more.length, activeIndex, triggerLabel]);
+
+  const visible = shown ? shown.map((index) => tabs[index]) : tabs;
+  const overflow = shown
+    ? tabs.filter((_, index) => !shown.includes(index))
+    : [];
+  const menu = [...overflow, ...more];
+  const menuActive = menu.some((item) => item.current);
 
   return (
-    <nav className="nx-record-tabs" aria-label={ariaLabel}>
-      {tabs.map((tab) => (
+    <nav ref={navRef} className="nx-record-tabs" aria-label={ariaLabel}>
+      {visible.map((tab) => (
         <Link
           key={tab.id}
           href={tab.href}
@@ -115,18 +169,18 @@ export function RecordBandTabs({
           {tab.label}
         </Link>
       ))}
-      {more.length > 0 ? (
+      {menu.length > 0 ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             className="nx-record-tab"
             aria-label="More sections"
-            aria-current={moreActive ? "true" : undefined}
+            aria-current={menuActive ? "true" : undefined}
           >
-            {activeMore ? activeMore.label : "More"}
+            {triggerLabel}
             <ChevronDown className="size-3.5 opacity-80" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-44">
-            {more.map((item) => (
+            {menu.map((item) => (
               <DropdownMenuItem
                 key={item.id}
                 nativeButton={false}
@@ -139,6 +193,18 @@ export function RecordBandTabs({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
+      {/* Invisible copy of every primary tab + the trigger, for measuring. */}
+      <div ref={measureRef} className="nx-record-tabs-measure" aria-hidden>
+        {tabs.map((tab) => (
+          <span key={tab.id} className="nx-record-tab">
+            {tab.label}
+          </span>
+        ))}
+        <span className="nx-record-tab">
+          {triggerLabel}
+          <ChevronDown className="size-3.5" />
+        </span>
+      </div>
     </nav>
   );
 }

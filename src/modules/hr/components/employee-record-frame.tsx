@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import {
   RecordBand,
@@ -82,6 +83,7 @@ export function EmployeeRecordFrame({
   canChangePhoto,
   extraChips,
   showRail = true,
+  canSeeRoutingIssues = false,
   children,
 }: {
   identity: EmployeeRecordIdentity;
@@ -95,6 +97,8 @@ export function EmployeeRecordFrame({
   extraChips?: ReactNode;
   /** Wide form tabs (payroll setup) leave the rail out. */
   showRail?: boolean;
+  /** HR (`people.manage`): show "No leave approver set · HR settings". */
+  canSeeRoutingIssues?: boolean;
   children?: ReactNode;
 }) {
   const isBoard = identity.workforceCategory === "BOARD";
@@ -203,8 +207,18 @@ export function EmployeeRecordFrame({
                 : "Not assigned"}
             </p>
           )}
-          {!supervisor.employeeName && supervisor.issueMessage ? (
-            <p className="nx-qf-note">{supervisor.issueMessage}</p>
+          {/* The resolver's routing message is internal: HR gets one short
+              line with a link, employees see nothing. */}
+          {!supervisor.employeeName && supervisor.issueMessage && canSeeRoutingIssues ? (
+            <p className="nx-qf-note">
+              No leave approver set ·{" "}
+              <Link
+                href="/people/leave/workflow/routing"
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                HR settings
+              </Link>
+            </p>
           ) : null}
         </QuickFactsGroup>
       ) : null}

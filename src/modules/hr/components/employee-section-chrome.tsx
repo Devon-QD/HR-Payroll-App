@@ -188,6 +188,7 @@ export async function EmployeeSectionChrome({
             tabsLabel="Employee sections"
             canChangePhoto={canChangePhoto}
             showRail={!bandOnly}
+            canSeeRoutingIssues={canManage}
             actions={
               editAction || actions ? (
                 <>

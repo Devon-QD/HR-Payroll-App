@@ -297,6 +297,7 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: nowrap; /* never a second row: overflow goes into "More" */
   gap: 0.125rem;
   margin-top: auto;
   margin-inline: -1rem;
@@ -311,11 +312,23 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
 
 @media (min-width: 768px) {
   .nx-record-tabs {
-    margin-inline: 0;
-    padding: 1.375rem 0 0;
-    flex-wrap: wrap;
-    overflow: visible;
+    /* Small inline padding so focus rings are not clipped. */
+    margin-inline: -0.25rem;
+    padding: 1.375rem 0.25rem 0;
   }
+}
+
+/* Hidden copy of the tabs, measured to decide what fits. */
+.nx-record-tabs-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 0; /* adds nothing to the row's scroll width; children keep theirs */
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .nx-record-tab {

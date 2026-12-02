@@ -27,9 +27,17 @@ export default async function MeProfileLayout({
     requireAuthenticatedCapabilities(),
   ]);
 
-  const summary = chrome.employeeId
+  const loadedSummary = chrome.employeeId
     ? await getEmployeeRecordSummary(chrome.employeeId, true)
     : null;
+  // The leave-routing message is internal: only HR receives it.
+  const summary =
+    loadedSummary?.supervisor?.issueMessage && !capabilities.can("people.manage")
+      ? {
+          ...loadedSummary,
+          supervisor: { ...loadedSummary.supervisor, issueMessage: null },
+        }
+      : loadedSummary;
   const canChangePhoto =
     summary && chrome.employeeId
       ? await canChangeProfilePhoto({
