@@ -1,6 +1,6 @@
 # Phase F step 4 — Help desk (HR, Accounts, Assets)
 
-Branch `claude/phase-f-help-desk-c68eff`, cut from the v0.11.0 deployment commit. Scope from IMPLEMENTATION-ROADMAP Phase F order 5 (Q13) and the approved mock-up (screen 10 *Service desk ticket, split view*). **Not released**; target v0.12.0 after staging verification and owner approval.
+Branch `claude/phase-f-help-desk-c68eff`, cut from the v0.11.0 deployment commit, with `release/v0.11.0` merged in (tip `0a3e753`: HTTPS v0.11.1, Basic information rows, host-guard build limits). Scope from IMPLEMENTATION-ROADMAP Phase F order 5 (Q13) and the approved mock-up (screen 10 *Service desk ticket, split view*). **Not released**; target v0.12.0 after staging verification and owner approval.
 
 Staff message HR, Accounts and Assets through **tracked tickets**: confidential to their participants, with response-time targets, in the unified inbox.
 
@@ -89,10 +89,11 @@ The 10 grants: `desk.hr.handle` + `desk.confidential` (HR Officer), `desk.accoun
 
 | Check | Result |
 |---|---|
-| Unit tests (`vitest run`) | **1,741 passed** (273 files), incl. new: catalogue, settings parsing, working days on the Trinidad clock with holidays, target progress / overdue, numbering, **who sees a ticket** (confidential: requester + assignee only; not the desk, the other handler or administrators), assignment (requester's choice never re-routed by a delegation; lead's engine delegate), status flow, auto-close, desk tabs and inbox placement; a privacy scan (audit metadata never includes subject or text; requesters never get notes; confidential notifications carry no subject; shared queues exclude confidential); migration tests in `role-catalogue-grants.test.ts`; token lint and the permission-catalogue scan pass |
+| Unit tests (`vitest run`) | **1,744 passed** (274 files, after merging `release/v0.11.0`), incl. new: catalogue, settings parsing, working days on the Trinidad clock with holidays, target progress / overdue, numbering, **who sees a ticket** (confidential: requester + assignee only; not the desk, the other handler or administrators), assignment (requester's choice never re-routed by a delegation; lead's engine delegate), status flow, auto-close, desk tabs and inbox placement; a privacy scan (audit metadata never includes subject or text; requesters never get notes; confidential notifications carry no subject; shared queues exclude confidential); migration tests in `role-catalogue-grants.test.ts`; token lint and the permission-catalogue scan pass |
 | Typecheck (`tsc --noEmit`) | passes (the Docker `next build` typechecks too) |
 | Lint (`eslint .`) | **0 errors**; 43 warnings, the same count as the branch base, none in changed files |
-| Staging E2E (`deploy/staging/run-e2e.sh --baseline`) | **32 / 32 passed** in one run (2 Dec 2026, 00:04 UTC, fresh anonymised copy, this build): help desk 9, communication 8, critical 6, workflow 5, write 2, baseline 2 |
+| Staging E2E (`deploy/staging/run-e2e.sh --baseline`) | **32 / 32 passed** in one run on the merged build (2 Dec 2026, 01:18 UTC, fresh anonymised copy): help desk 9, communication 8, critical 6, workflow 5, write 2, baseline 2. The same 32 also passed before the merge (00:04 UTC). |
+| Image build | Through `~/.local/lib/host-guard/safe-build.sh` (capped builder, 8 GiB hard limit, 4 `next build` workers): OK in 223 s, lowest available memory 7.3 GiB, 0 OOM kills |
 
 New spec `e2e/staging-helpdesk.spec.ts` (write paths): employee opens an HR *Letters & certificates* request (no attach button) → it is in their inbox under *Waiting on others* → the HR Officer replies, then adds an **internal note** (amber, "internal note · HR only"; replying assigns it to them) → the employee sees the reply and **not the note** (not in the page HTML either) and answers → HR **marks it resolved** (confirm dialog) → the employee finds it in **To do** with the unread badge, sees *Resolved · please confirm* and *Reopen*, and **confirms** → *Closed*. Phone: My requests, ticket, desk list → detail → back. **Confidential:** employee opens a grievance for the HR lead (handler choice shown) → the HR Officer sees it under *Assigned to me* marked **Restricted** → the administrator, who works the HR desk, does **not** see it in any desk tab, by direct link (`/desk?ticket=…` and `/help/…` both say *Request not found*), or in any inbox tab.
 
@@ -102,7 +103,7 @@ Also fixed in passing: `e2e/staging-write.spec.ts` looked for "20 Sept 2027" whi
 
 ## Screenshots
 
-Staging (anonymised data), from the final E2E run:
+Staging (anonymised data), from the E2E run on the merged build:
 
 | | |
 |---|---|
