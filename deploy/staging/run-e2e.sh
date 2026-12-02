@@ -86,7 +86,9 @@ staging_sql() {
 }
 BASELINE_FLAG="${1:-}"
 
-playwright e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts
+# E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
+# shellcheck disable=SC2086
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts}
 
 # Direct messages, phase 2 (deleting). The phase-1 spec saved its test
 # conversation's id. Make that conversation an hour old (staging test data

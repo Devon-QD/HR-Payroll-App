@@ -57,7 +57,7 @@ async function shot(page: Page, name: string) {
 const RUN = Date.now().toString(36);
 const FIRST = `E2E ${RUN}: is the onboarding pack for Monday's starter ready? I need the bank form before cut-off.`;
 const REPLY_1 = `E2E ${RUN} reply: yes, it's in their record under Documents.`;
-const REPLY_2 = `The bank form is the second page.`;
+const REPLY_2 = `The bank form is the second page (${RUN}).`;
 const TO_DELETE = `E2E ${RUN}: sent by mistake`;
 let conversationId = "";
 

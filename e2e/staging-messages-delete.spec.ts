@@ -71,9 +71,12 @@ test("delete: A deletes an hour-old message; B sees 'Message deleted'", async ({
 
   const b = await signedIn(browser, B);
   await b.goto(`/messages/${conversationId}`);
-  await expect(bodies(b).filter({ hasText: REPLY_TEXT })).toBeVisible({ timeout: SETTLE_MS });
+  await expect(bodies(b).filter({ hasText: REPLY_TEXT }).first()).toBeVisible({ timeout: SETTLE_MS });
+  // That message is a tombstone for B, and its text is not in B's copy.
   await expect(pane(b).locator(`[data-message-id="${first!.id}"]`).getByTestId("message-body")).toHaveText("Message deleted");
-  await expect(bodies(b).filter({ hasText: FIRST_TEXT })).toHaveCount(0);
+  const bView = await b.request.get(`/api/messages/conversations/${conversationId}`);
+  const deletedForB = ((await bView.json()).conversation.messages as ApiMessage[]).find((m) => m.id === first!.id);
+  expect(deletedForB).toMatchObject({ body: null, deleted: true });
   await shot(b, "messages-delete-old-message-b-desktop");
   await b.context().close();
 });
@@ -97,7 +100,7 @@ test("delete: A deletes the conversation; it is gone for A and still there for B
   await b.goto("/messages");
   await expect(listRow(b)).toBeVisible({ timeout: SETTLE_MS });
   await listRow(b).click();
-  await expect(bodies(b).filter({ hasText: REPLY_TEXT })).toBeVisible({ timeout: SETTLE_MS });
+  await expect(bodies(b).filter({ hasText: REPLY_TEXT }).first()).toBeVisible({ timeout: SETTLE_MS });
   await expect(pane(b).getByTestId("conversation-lock")).toHaveText("Only the 2 of you can read this conversation");
   await shot(b, "messages-after-a-deleted-b-desktop");
   await b.context().close();
