@@ -20,6 +20,7 @@ import type { DeskViewer, ThreadEntry, TicketDetail } from "@/src/modules/commun
 import { DESK_BY_CODE } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import { whenLabel } from "@/src/modules/communication/inbox/components/inbox-list";
 import {
+  ArchiveItemButton,
   DetailsPanel,
   DetailsProvider,
   DetailsToggle,
@@ -229,6 +230,7 @@ export async function RequestPane({ t, viewer }: { t: TicketDetail; viewer: Desk
             {asDesk && active ? (
               <ResolveTicketButton ticketId={t.id} requesterFirstName={requester} autoCloseDays={t.autoCloseDays} compact />
             ) : null}
+            {!asDesk ? <ArchiveItemButton type="request" id={t.id} /> : null}
             {!asDesk && t.canDelete ? <DeleteRequestButton ticketId={t.id} number={t.number} size="sm" redirectTo="/messages" /> : null}
             {!asDesk && t.canWithdraw ? <WithdrawRequestButton ticketId={t.id} size="sm" /> : null}
             {asDesk ? <DetailsToggle /> : null}

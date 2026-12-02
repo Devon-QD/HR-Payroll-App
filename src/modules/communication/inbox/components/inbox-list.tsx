@@ -32,7 +32,7 @@ export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; i
   if (params.type) q.set("type", params.type);
   if (params.item) q.set("item", params.item);
   const s = q.toString();
-  return s ? `/inbox?${s}` : "/inbox";
+  return s ? `/notifications?${s}` : "/notifications";
 }
 
 /** "9:12", "Yesterday", "Fri", "12 Jan 2027" — on the business clock. */

@@ -33,6 +33,7 @@ type Ticket = {
 const db = vi.hoisted(() => ({
   tickets: [] as Ticket[],
   reads: [] as { ticketId: string; userId: string; lastReadAt: Date }[],
+  archives: [] as { userId: string; kind: string; itemId: string; archivedAt: Date }[],
   session: { userId: "hr", desks: ["HR"] as string[], confidential: false },
 }));
 
@@ -72,6 +73,9 @@ vi.mock("@/lib/prisma", () => ({
       ),
     },
     helpDeskMessage: { findMany: vi.fn(async () => []) },
+    userArchive: {
+      findMany: vi.fn(async ({ where }: { where?: Record<string, unknown> }) => db.archives.filter((r) => matches(r, where))),
+    },
   },
 }));
 vi.mock("@/src/modules/communication/helpdesk/services/help-desk-directory", () => ({
@@ -150,6 +154,7 @@ function as(userId: string, desks: string[], confidential = false) {
 
 beforeEach(() => {
   db.reads.length = 0;
+  db.archives.length = 0;
   db.tickets.length = 0;
   db.tickets.push(
     ticket({ id: "shared", number: "HR-2027-0041" }),
@@ -255,5 +260,40 @@ describe("unified Messages: desk queues", () => {
     const after = await getUnifiedVersion(viewer, { requestId: "shared" });
     expect(after?.item).not.toBe(before?.item);
     expect(after?.list).not.toBe(before?.list);
+  });
+});
+
+describe("unified Messages: archive", () => {
+  it("archiving my request hides it under Archived for me only; the desk still sees it", async () => {
+    db.archives.push({ userId: "staff", kind: "REQUEST", itemId: "shared", archivedAt: new Date(T0.getTime() + 1_000) });
+    as("staff", []);
+    const mine = await rowsFor();
+    expect(mine.rows.find((r) => r.id === "shared")).toMatchObject({ role: "requester", archived: true });
+
+    as("hr", ["HR"]);
+    const desk = await rowsFor();
+    expect(desk.rows.find((r) => r.id === "shared")).toMatchObject({ role: "handler", archived: false });
+  });
+
+  it("new activity brings an archived request back", async () => {
+    db.archives.push({ userId: "staff", kind: "REQUEST", itemId: "shared", archivedAt: new Date(T0.getTime() + 1_000) });
+    db.tickets.find((t) => t.id === "shared")!.lastActivityAt = new Date(T0.getTime() + 5_000);
+    as("staff", []);
+    const { rows } = await rowsFor();
+    expect(rows.find((r) => r.id === "shared")).toMatchObject({ archived: false });
+  });
+
+  it("archiving moves the list hash (other tabs update), only for that person", async () => {
+    as("staff", []);
+    const viewer = (await getUnifiedViewer())!;
+    const before = await getUnifiedVersion(viewer, {});
+    as("hr", ["HR"]);
+    const hrViewer = (await getUnifiedViewer())!;
+    const hrBefore = await getUnifiedVersion(hrViewer, {});
+    db.archives.push({ userId: "staff", kind: "REQUEST", itemId: "shared", archivedAt: new Date(T0.getTime() + 1_000) });
+    as("staff", []);
+    expect(await getUnifiedVersion(viewer, {})).not.toEqual(before);
+    as("hr", ["HR"]);
+    expect(await getUnifiedVersion(hrViewer, {})).toEqual(hrBefore);
   });
 });

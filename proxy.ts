@@ -6,6 +6,7 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/src/modules/auth/lib/session"
 import { legacyHelpDeskTarget } from "@/src/modules/communication/unified/lib/unified-rules"
+import { legacyInboxTarget } from "@/src/modules/notifications/lib/notifications-page"
 
 const PUBLIC_PATHS = ["/login", "/privacy", "/api/health"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
@@ -130,7 +131,10 @@ export async function proxy(request: NextRequest) {
 
   // Help & requests and the Help desk now live in Messages: old links
   // (bookmarks, notifications, emails) land on the same request or view.
-  const legacy = legacyHelpDeskTarget(pathname, request.nextUrl.searchParams)
+  // The Inbox is now the To do tab of Notifications.
+  const legacy =
+    legacyHelpDeskTarget(pathname, request.nextUrl.searchParams) ??
+    legacyInboxTarget(pathname, request.nextUrl.searchParams)
   if (legacy) {
     return NextResponse.redirect(new URL(legacy, request.url))
   }

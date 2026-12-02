@@ -2,11 +2,56 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { PanelRight } from "lucide-react";
+import { Archive, ArchiveRestore, PanelRight } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/src/components/app/overlays/drawer";
+import { notifyMessagesChanged } from "@/src/modules/communication/messages/hooks/use-messages-badge";
+import { setMessagesArchived } from "@/src/modules/communication/unified/actions/unified-actions";
 import { useLiveItem, useMessagesLive } from "@/src/modules/communication/unified/components/live";
+
+/**
+ * Archive (or unarchive) the open conversation or my own request, for me
+ * only. Archived items wait under the Archived filter; anything new brings
+ * them back.
+ */
+export function ArchiveItemButton({ type, id, size = "sm" }: { type: "direct" | "request"; id: string; size?: "sm" | "icon-sm" }) {
+  const router = useRouter();
+  const { refreshList, archived } = useMessagesLive();
+  const [pending, setPending] = useState(false);
+  const isArchived = archived.has(`${type === "direct" ? "d" : "r"}:${id}`);
+  const label = isArchived ? "Unarchive" : "Archive";
+  return (
+    <Button
+      type="button"
+      variant={size === "icon-sm" ? "ghost" : "outline"}
+      size={size}
+      disabled={pending}
+      aria-label={size === "icon-sm" ? label : undefined}
+      title={label}
+      data-testid={isArchived ? "item-unarchive" : "item-archive"}
+      onClick={async () => {
+        setPending(true);
+        const selection = type === "direct" ? { direct: [id], requests: [] } : { direct: [], requests: [id] };
+        const result = await setMessagesArchived(selection, !isArchived);
+        setPending(false);
+        if (result.status === "error" || result.done === 0) {
+          toast.error(result.status === "error" ? result.message : "This could not be archived.");
+          return;
+        }
+        toast.success(isArchived ? "Moved back to your list." : "Archived. Find it under Archived; anything new brings it back.");
+        notifyMessagesChanged();
+        await refreshList();
+        if (!isArchived) router.replace("/messages");
+        router.refresh();
+      }}
+    >
+      {isArchived ? <ArchiveRestore /> : <Archive />}
+      {size === "icon-sm" ? null : label}
+    </Button>
+  );
+}
 
 /**
  * The open request follows the page's live poller: when its marker changes

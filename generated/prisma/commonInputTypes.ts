@@ -2618,6 +2618,23 @@ export type EnumMessageConversationKindWithAggregatesFilter<$PrismaModel = never
   _max?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
 }
 
+export type EnumArchivedItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ArchivedItemKind | Prisma.EnumArchivedItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel> | $Enums.ArchivedItemKind
+}
+
+export type EnumArchivedItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ArchivedItemKind | Prisma.EnumArchivedItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumArchivedItemKindWithAggregatesFilter<$PrismaModel> | $Enums.ArchivedItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel>
+}
+
 export type EnumDirectMessageKindFilter<$PrismaModel = never> = {
   equals?: $Enums.DirectMessageKind | Prisma.EnumDirectMessageKindFieldRefInput<$PrismaModel>
   in?: $Enums.DirectMessageKind[] | Prisma.ListEnumDirectMessageKindFieldRefInput<$PrismaModel>
@@ -5196,6 +5213,23 @@ export type NestedEnumMessageConversationKindWithAggregatesFilter<$PrismaModel =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMessageConversationKindFilter<$PrismaModel>
+}
+
+export type NestedEnumArchivedItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ArchivedItemKind | Prisma.EnumArchivedItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel> | $Enums.ArchivedItemKind
+}
+
+export type NestedEnumArchivedItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ArchivedItemKind | Prisma.EnumArchivedItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ArchivedItemKind[] | Prisma.ListEnumArchivedItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumArchivedItemKindWithAggregatesFilter<$PrismaModel> | $Enums.ArchivedItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumArchivedItemKindFilter<$PrismaModel>
 }
 
 export type NestedEnumDirectMessageKindFilter<$PrismaModel = never> = {

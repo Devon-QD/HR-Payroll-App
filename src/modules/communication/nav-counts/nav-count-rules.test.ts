@@ -43,3 +43,12 @@ describe("nav counts", () => {
     expect(countsForHandler({ ...ticket, status: "RESOLVED" }, "me", null)).toBe(false);
   });
 });
+
+describe("bell To do count", () => {
+  it("parses separately from the sidebar counts", async () => {
+    const { parseTodoExtra } = await import("@/src/modules/communication/nav-counts/nav-count-rules");
+    expect(parseTodoExtra({ todoExtra: 2 })).toBe(2);
+    expect(parseTodoExtra({ todoExtra: -1 })).toBeNull();
+    expect(parseTodoExtra(null)).toBeNull();
+  });
+});

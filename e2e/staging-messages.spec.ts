@@ -112,13 +112,17 @@ test("messages: B sees the unread badge, reads and replies", async ({ browser })
   const page = await signedIn(browser, B);
   await page.goto("/");
   await expect(page.getByTestId("messages-unread-badge").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
+  // Unread before B opens Messages (on desktop, Messages opens the newest
+  // conversation at once, which reads it).
+  const listed = (await (await page.request.get("/api/messages/inbox")).json()) as { rows: { id: string; unread: number }[] };
+  expect(listed.rows.find((r) => r.id === conversationId)?.unread).toBeGreaterThan(0);
   await page.goto("/messages");
   const row = page.locator(`a[data-conversation-id="${conversationId}"]`).filter({ visible: true });
   await expect(row).toBeVisible();
-  await expect(row.getByTestId("conversation-unread")).toBeVisible();
   if (A_NAME) await expect(row).toContainText(A_NAME);
-  await row.click();
-  await page.waitForURL(new RegExp(`/messages/${conversationId}$`));
+  // The newest conversation opens by itself on desktop.
+  await page.waitForURL(new RegExp(`/messages/${conversationId}$`), { timeout: SETTLE_MS });
+  await shot(page, "messages-landing-opens-newest-desktop");
   await expect(bodies(page).filter({ hasText: FIRST })).toBeVisible({ timeout: SETTLE_MS });
 
   const composer = pane(page).getByTestId("message-composer");
@@ -201,7 +205,7 @@ test("messages: live — A sees B's new message, the 'seen' marker and a deletio
 
   // Every sidebar count comes from one endpoint (Messages on → a number, not null).
   const counts = (await (await b.request.get("/api/nav-counts")).json()) as Record<string, number | null>;
-  expect(Object.keys(counts).sort()).toEqual(["announcements", "helpDesk", "helpRequests", "inbox", "messages"]);
+  expect(Object.keys(counts).sort()).toEqual(["announcements", "helpDesk", "helpRequests", "inbox", "messages", "todoExtra"]);
   expect(typeof counts.messages).toBe("number");
   await a.context().close();
   await b.context().close();

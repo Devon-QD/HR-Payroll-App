@@ -37,6 +37,8 @@ export type GetAttentionInboxOptions = {
   notificationLimit?: number;
   unreadOnly?: boolean;
   moduleKey?: string;
+  /** Archived notifications only (the Archived filter). */
+  archivedOnly?: boolean;
   /** Skip operational home when the caller only needs alerts. */
   includeOperational?: boolean;
 };
@@ -55,6 +57,7 @@ export async function getAttentionInbox(
     getUserNotifications(options.notificationLimit ?? 250, {
       ...(options.unreadOnly ? { unreadOnly: true } : {}),
       ...(options.moduleKey ? { moduleKey: options.moduleKey } : {}),
+      ...(options.archivedOnly ? { archivedOnly: true } : {}),
     }),
   ]);
 

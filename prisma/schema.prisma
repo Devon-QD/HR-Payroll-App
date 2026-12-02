@@ -5768,6 +5768,35 @@ model MessageParticipant {
   @@schema("core")
 }
 
+// ---------------------------------------------------------------------------
+// Archive (per person): hides a conversation, one of my help requests or a
+// notification from that person's own lists only. Nothing else changes: the
+// desk, the other participants and the notification itself are untouched.
+// A conversation or request with new activity after `archivedAt` shows again.
+// Plain ids, no foreign keys (the items live in several schemas).
+// ---------------------------------------------------------------------------
+
+enum ArchivedItemKind {
+  CONVERSATION
+  REQUEST
+  NOTIFICATION
+
+  @@schema("core")
+}
+
+model UserArchive {
+  id         String           @id @default(cuid())
+  userId     String
+  kind       ArchivedItemKind
+  itemId     String
+  archivedAt DateTime         @default(now())
+
+  @@unique([userId, kind, itemId])
+  @@index([userId, kind])
+  @@map("user_archives")
+  @@schema("core")
+}
+
 model DirectMessage {
   id             String            @id @default(cuid())
   conversationId String

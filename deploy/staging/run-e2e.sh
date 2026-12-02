@@ -137,4 +137,11 @@ if [ -s "$conv_file" ]; then
   echo "messages: rows left for $conv after both deleted it: $left"
   [ "$left" = "0" ] || { echo "FAILED: conversation rows still in the database"; exit 1; }
 fi
+
+# Notifications and archive (no pop-up while the chat is open; archive and
+# delete for each kind). After the direct-message phases, so the two test
+# users start a fresh conversation of their own. Part of the default run.
+if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_NOTIFICATIONS:-}" = "1" ]; then
+  playwright e2e/staging-notifications.spec.ts
+fi
 echo "results and screenshots: $OUT"

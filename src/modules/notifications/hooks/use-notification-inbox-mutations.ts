@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   clearReadNotifications,
   dismissNotification,
+  setNotificationsArchived,
   markAllNotificationsRead,
   markNotificationReadById,
   markNotificationUnread,
@@ -86,6 +87,17 @@ export function useNotificationInboxMutations() {
     [run],
   );
 
+  const archive = useCallback(
+    (notificationId: string, archived: boolean) => {
+      run(async () => {
+        const result = await setNotificationsArchived([notificationId], archived);
+        if (result.status === "error") throw new Error(result.message);
+        toast.success(archived ? "Archived." : "Moved back to Notifications.");
+      }, archived ? "Could not archive." : "Could not unarchive.");
+    },
+    [run],
+  );
+
   /**
    * Deep-link open: mark seen when `unread`, then navigate when a safe URL exists.
    * When there is no URL, marks read (if unread) and refreshes the inbox.
@@ -127,6 +139,7 @@ export function useNotificationInboxMutations() {
     markRead,
     markUnread,
     dismiss,
+    archive,
     openAndMarkSeen,
     safeInternalUrl,
   };

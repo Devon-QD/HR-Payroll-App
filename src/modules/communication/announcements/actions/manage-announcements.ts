@@ -97,7 +97,7 @@ async function actorFor(...permissions: string[]) {
 
 function revalidateAnnouncement(id?: string) {
   revalidatePath("/announcements");
-  revalidatePath("/inbox");
+  revalidatePath("/notifications");
   revalidatePath("/");
   if (id) revalidatePath(`/announcements/${id}`);
 }

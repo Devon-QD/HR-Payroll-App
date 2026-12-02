@@ -16,6 +16,8 @@ import {
 import type { DeskCode } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import { ticketAccess } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { loadConfidentialHandlers } from "@/src/modules/communication/helpdesk/services/help-desk-directory";
+import { archivedAtMap, archiveMarkers } from "@/src/modules/communication/archive/archive-service";
+import { stillArchived } from "@/src/modules/communication/archive/archive-rules";
 import type { ConversationSummary } from "@/src/modules/communication/messages/lib/message-types";
 import {
   getMessagesVersion,
@@ -92,7 +94,7 @@ const QUEUE_LIMIT = 300;
 
 // ── List ─────────────────────────────────────────────────────────────────
 
-function toDirectRow(c: ConversationSummary): DirectRow {
+function toDirectRow(c: ConversationSummary, archivedAt?: Date): DirectRow {
   return {
     type: "direct",
     id: c.id,
@@ -107,10 +109,11 @@ function toDirectRow(c: ConversationSummary): DirectRow {
     previewSender: c.previewSender,
     unread: c.unread,
     muted: c.muted,
+    archived: stillArchived(archivedAt, c.lastMessageAt),
   };
 }
 
-function toRequestRow(item: TicketListItem, role: RequestRow["role"], unread: number): RequestRow {
+function toRequestRow(item: TicketListItem, role: RequestRow["role"], unread: number, archivedAt?: Date): RequestRow {
   return {
     type: "request",
     role,
@@ -130,6 +133,8 @@ function toRequestRow(item: TicketListItem, role: RequestRow["role"], unread: nu
     unread,
     progress: item.progress,
     withdrawn: item.withdrawn,
+    // Archive is the requester's own view only; the desk queue never hides.
+    archived: role === "requester" && stillArchived(archivedAt, item.lastActivityAt),
   };
 }
 
@@ -185,14 +190,21 @@ export async function listUnifiedRows(viewer: UnifiedViewer): Promise<UnifiedRow
     toListItems(own, viewer.userId, viewer.organizationId),
     toListItems(queued, viewer.userId, viewer.organizationId),
   ]);
-  const unread = await ticketUnreadCounts(viewer.userId, [
-    ...ownItems.map((i) => ({ id: i.id, unread: i.unread, role: "requester" as const })),
-    ...queueItems.map((i) => ({ id: i.id, unread: i.unread, role: "handler" as const })),
+  const [unread, archivedConversations, archivedRequests] = await Promise.all([
+    ticketUnreadCounts(viewer.userId, [
+      ...ownItems.map((i) => ({ id: i.id, unread: i.unread, role: "requester" as const })),
+      ...queueItems.map((i) => ({ id: i.id, unread: i.unread, role: "handler" as const })),
+    ]),
+    archivedAtMap(viewer.userId, "CONVERSATION", conversations.map((c) => c.id)),
+    archivedAtMap(viewer.userId, "REQUEST", ownItems.map((i) => i.id)),
   ]);
-  return mergeRows(conversations.map(toDirectRow), [
-    ...ownItems.map((i) => toRequestRow(i, "requester", unread.get(i.id) ?? 0)),
-    ...queueItems.map((i) => toRequestRow(i, "handler", unread.get(i.id) ?? 0)),
-  ]);
+  return mergeRows(
+    conversations.map((c) => toDirectRow(c, archivedConversations.get(c.id))),
+    [
+      ...ownItems.map((i) => toRequestRow(i, "requester", unread.get(i.id) ?? 0, archivedRequests.get(i.id))),
+      ...queueItems.map((i) => toRequestRow(i, "handler", unread.get(i.id) ?? 0)),
+    ],
+  );
 }
 
 // ── Live version (opaque hashes; never text) ─────────────────────────────
@@ -264,7 +276,8 @@ export async function getUnifiedVersion(
       item = shortHash([ticketMarker(t, role, read?.lastReadAt)]);
     }
   }
-  return { list: shortHash([direct?.list ?? "-", ...markers]), item };
+  const archives = await archiveMarkers(viewer.userId, ["CONVERSATION", "REQUEST"]);
+  return { list: shortHash([direct?.list ?? "-", ...markers, ...archives]), item };
 }
 
 /** requester / handler / null (may not open it) — the same rule as the ticket page. */

@@ -680,6 +680,12 @@ export async function markTicketRead(userId: string, ticketId: string): Promise<
     create: { ticketId, userId, lastReadAt: now },
     update: { lastReadAt: now },
   });
+  // Reading the request reads its notifications too (as for conversations),
+  // so the bell and the pop-ups never repeat what is already on screen.
+  await prisma.notificationRecipient.updateMany({
+    where: { userId, status: "UNREAD", notification: { relatedType: HELPDESK_ENTITY, relatedId: ticketId } },
+    data: { status: "READ", readAt: now },
+  });
 }
 
 // ── Background job: auto-close resolved tickets ──────────────────────────

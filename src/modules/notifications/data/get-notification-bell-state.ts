@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { archivedAtMap } from "@/src/modules/communication/archive/archive-service";
 import type {
   AppNotification,
   NotificationModuleSource,
@@ -75,6 +76,8 @@ export async function getNotificationBellState(
   };
 
   const inboxLimit = Math.max(1, Math.min(limit, 50));
+  // Archived ones are read and filed away: not in the bell's list.
+  const archivedIds = [...(await archivedAtMap(user.id, "NOTIFICATION")).keys()];
 
   const [unreadCount, recipients] = await Promise.all([
     prisma.notificationRecipient.count({ where: unreadWhere }),
@@ -83,6 +86,7 @@ export async function getNotificationBellState(
         userId: user.id,
         status: { not: "DISMISSED" },
         notification: notExpired,
+        ...(archivedIds.length > 0 ? { notificationId: { notIn: archivedIds } } : {}),
       },
       orderBy: { notification: { createdAt: "desc" } },
       take: inboxLimit,

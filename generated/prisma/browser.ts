@@ -703,6 +703,11 @@ export type MessageConversationKey = Prisma.MessageConversationKeyModel
  */
 export type MessageParticipant = Prisma.MessageParticipantModel
 /**
+ * Model UserArchive
+ * 
+ */
+export type UserArchive = Prisma.UserArchiveModel
+/**
  * Model DirectMessage
  * 
  */

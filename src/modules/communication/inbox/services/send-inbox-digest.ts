@@ -172,8 +172,8 @@ export async function sendInboxDigests(now = new Date()) {
             .map((l) => `<li>${escapeHtml(l.label)}: <strong>${l.count}</strong></li>`)
             .join("")}</ul>`,
           brandName: chrome?.organizationName ?? "",
-          actionLabel: "Open inbox",
-          actionUrl: `${base}/inbox`,
+          actionLabel: "Open To do",
+          actionUrl: `${base}/notifications`,
         }),
       });
       result.queued += 1;

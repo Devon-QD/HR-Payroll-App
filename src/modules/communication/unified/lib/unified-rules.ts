@@ -25,6 +25,8 @@ export type DirectRow = {
   previewSender: string | null;
   unread: number;
   muted: boolean;
+  /** Archived by this person (and nothing new since). */
+  archived: boolean;
 };
 
 export type RequestRow = {
@@ -48,21 +50,29 @@ export type RequestRow = {
   unread: number;
   progress: TargetProgress | null;
   withdrawn: boolean;
+  /** My own requests only: archived by me (and nothing new since). Never for queue rows. */
+  archived: boolean;
 };
 
 export type UnifiedRow = DirectRow | RequestRow;
 
-export type UnifiedFilter = "all" | "direct" | "mine" | "queue";
+export type UnifiedFilter = "all" | "direct" | "mine" | "queue" | "archived";
 
 export const UNIFIED_FILTERS: { id: UnifiedFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "direct", label: "Direct" },
   { id: "mine", label: "My requests" },
   { id: "queue", label: "Desk queue" },
+  { id: "archived", label: "Archived" },
 ];
 
 export function parseFilter(value: string | null | undefined): UnifiedFilter {
-  return value === "direct" || value === "mine" || value === "queue" ? value : "all";
+  return value === "direct" || value === "mine" || value === "queue" || value === "archived" ? value : "all";
+}
+
+/** Conversations and my own requests can be archived; desk-queue rows never (archive never affects the desk). */
+export function canArchive(row: UnifiedRow): boolean {
+  return row.type === "direct" || row.role === "requester";
 }
 
 export function requestHref(id: string): string {
@@ -132,6 +142,9 @@ export type ListView = {
 };
 
 export function rowInView(row: UnifiedRow, view: ListView): boolean {
+  // Archived rows live only under "Archived".
+  if (view.filter === "archived") return row.archived;
+  if (row.archived) return false;
   switch (view.filter) {
     case "all":
       return inAllView(row, view.viewerId);
@@ -166,6 +179,7 @@ export function visibleRows(rows: readonly UnifiedRow[], view: ListView, query: 
 
 /** What a row contributes to the Messages count (same rules as /api/nav-counts). */
 export function countedUnread(row: UnifiedRow, viewerId: string): number {
+  if (row.archived) return 0;
   if (row.type === "direct") return row.unread;
   if (row.unread === 0) return 0;
   if (row.role === "requester") return row.status === "CLOSED" ? 0 : 1;
@@ -176,7 +190,7 @@ export type FilterCounts = Record<UnifiedFilter, number>;
 
 /** Unread per filter chip; "all" is the sidebar's Messages count. */
 export function filterCounts(rows: readonly UnifiedRow[], viewerId: string): FilterCounts {
-  const counts: FilterCounts = { all: 0, direct: 0, mine: 0, queue: 0 };
+  const counts: FilterCounts = { all: 0, direct: 0, mine: 0, queue: 0, archived: 0 };
   for (const row of rows) {
     const n = countedUnread(row, viewerId);
     if (n === 0) continue;

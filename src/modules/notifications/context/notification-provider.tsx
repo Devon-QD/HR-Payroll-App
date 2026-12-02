@@ -6,10 +6,15 @@ import { usePathname } from "next/navigation";
 import {
   markAllNotificationsRead,
   markNotificationReadById,
+  markNotificationsReadQuietly,
 } from "@/src/modules/notifications/actions/manage-user-notifications";
 import type { NotificationBellState } from "@/src/modules/notifications/data/get-notification-bell-state";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { incomingNotificationsToAnnounce } from "@/src/modules/notifications/lib/incoming-notification-limit";
+import {
+  applyOpenChatSuppression,
+  type OpenChatState,
+} from "@/src/modules/notifications/lib/open-chat-suppression";
 import { showIncomingNotificationToast } from "@/src/modules/notifications/lib/show-incoming-notification-toast";
 import type { AppNotification } from "@/src/types/notifications";
 
@@ -136,6 +141,37 @@ export function NotificationProvider({
   const notificationsRef = React.useRef(notifications);
   /** Set when the server reports no session, to stop the poll from retrying. */
   const isSignedOut = React.useRef(false);
+  /**
+   * The chat on screen (see open-chat-suppression.ts): its new messages show
+   * in the chat, not as a pop-up or on the bell.
+   */
+  const openChat = React.useRef<OpenChatState>({
+    pathname: null,
+    visible: false,
+    openSince: null,
+  });
+
+  React.useEffect(() => {
+    const visible = document.visibilityState === "visible";
+    openChat.current = {
+      pathname,
+      visible,
+      openSince: visible ? Date.now() : null,
+    };
+  }, [pathname]);
+
+  React.useEffect(() => {
+    const onVisibility = () => {
+      const visible = document.visibilityState === "visible";
+      openChat.current = {
+        ...openChat.current,
+        visible,
+        openSince: visible ? Date.now() : null,
+      };
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   React.useEffect(() => {
     notificationsRef.current = notifications;
@@ -194,11 +230,34 @@ export function NotificationProvider({
       }
 
       const { state } = result;
-      setNotifications(state.notifications);
-      setUnreadCount(state.unreadCount);
-      setUnreadActionUrls(
-        Array.isArray(state.unreadActionUrls) ? state.unreadActionUrls : [],
+      // New messages for the chat on screen: shown there, so marked read
+      // quietly (no pop-up, no bump on the bell). The rows stay as history.
+      const quiet = applyOpenChatSuppression(
+        state.notifications,
+        state.unreadCount,
+        openChat.current,
       );
+      for (const id of quiet.suppressedIds) {
+        seenNotificationIds.current.add(id);
+      }
+      if (quiet.suppressedIds.length > 0) {
+        void markNotificationsReadQuietly(quiet.suppressedIds).catch(() => {});
+      }
+      const quietHrefs = quiet.notifications
+        .filter((n) => quiet.suppressedIds.includes(n.id))
+        .map((n) => n.href ?? null);
+      let actionUrls = Array.isArray(state.unreadActionUrls)
+        ? state.unreadActionUrls
+        : [];
+      for (const href of quietHrefs) {
+        const index = actionUrls.indexOf(href);
+        if (index >= 0) {
+          actionUrls = [...actionUrls.slice(0, index), ...actionUrls.slice(index + 1)];
+        }
+      }
+      setNotifications(quiet.notifications);
+      setUnreadCount(quiet.unreadCount);
+      setUnreadActionUrls(actionUrls);
       hasLoadedOnce.current = true;
     } catch (error) {
       if (isAbortError(error) || isTransientNetworkError(error)) {

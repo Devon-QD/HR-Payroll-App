@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  canArchive,
   combinedMessagesCount,
   countedUnread,
   type DirectRow,
@@ -34,6 +35,7 @@ function dm(over: Partial<DirectRow> = {}): DirectRow {
     previewSender: null,
     unread: 0,
     muted: false,
+    archived: false,
     ...over,
   };
 }
@@ -58,11 +60,12 @@ function req(over: Partial<RequestRow> = {}): RequestRow {
     unread: 0,
     progress: null,
     withdrawn: false,
+    archived: false,
     ...over,
   };
 }
 
-const view = (filter: "all" | "direct" | "mine" | "queue", extra: Partial<{ desk: "HR" | "ACCOUNTS" | "ASSETS" | null; tab: "open" | "mine" | "waiting" | "resolved" }> = {}) => ({
+const view = (filter: "all" | "direct" | "mine" | "queue" | "archived", extra: Partial<{ desk: "HR" | "ACCOUNTS" | "ASSETS" | null; tab: "open" | "mine" | "waiting" | "resolved" }> = {}) => ({
   filter,
   desk: extra.desk ?? null,
   tab: extra.tab ?? "open",
@@ -157,7 +160,7 @@ describe("unified counts", () => {
       req({ id: "resolved", role: "handler", unread: 1, status: "RESOLVED", assigneeUserId: ME }),
     ];
     // A request counts once however many messages are new (like the old badges).
-    expect(filterCounts(rows, ME)).toEqual({ all: 5, direct: 3, mine: 1, queue: 1 });
+    expect(filterCounts(rows, ME)).toEqual({ all: 5, direct: 3, mine: 1, queue: 1, archived: 0 });
     expect(countedUnread(rows[5]!, ME)).toBe(0);
   });
 
@@ -224,5 +227,26 @@ describe("old Help & requests / Help desk links", () => {
     expect(go("/desktop")).toBeNull();
     expect(go("/messages")).toBeNull();
     expect(go("/help/a/b")).toBeNull();
+  });
+});
+
+describe("archived rows", () => {
+  it("show only under Archived, never in other views or counts", () => {
+    const rows = [dm({ id: "c9", unread: 2, archived: true }), req({ id: "t9", archived: true }), dm({ id: "c1" })];
+    expect(visibleRows(rows, view("all"), "").map((r) => r.id)).toEqual(["c1"]);
+    expect(visibleRows(rows, view("direct"), "").map((r) => r.id)).toEqual(["c1"]);
+    expect(visibleRows(rows, view("mine"), "")).toEqual([]);
+    expect(visibleRows(rows, view("archived"), "").map((r) => r.id).sort()).toEqual(["c9", "t9"]);
+    expect(filterCounts(rows, ME).all).toBe(0);
+  });
+
+  it("can be applied to conversations and my own requests, never to desk-queue rows", () => {
+    expect(canArchive(dm())).toBe(true);
+    expect(canArchive(req())).toBe(true);
+    expect(canArchive(req({ role: "handler" }))).toBe(false);
+  });
+
+  it("the filter parses", () => {
+    expect(parseFilter("archived")).toBe("archived");
   });
 });
