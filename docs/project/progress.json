@@ -1,182 +1,1042 @@
 {
-  "_about": "Progress against TURHC-Connect-Overhaul.xml. Keys are exact task names from source/wbs.py; for names used more than once, the key is 'Parent > Task'. pct = percent complete (0-100). status 'cancelled' marks the task inactive in MS Project. Regenerate with: python3 -I source/build_mspdi.py (reads this file).",
-  "updated": "2026-12-01",
+  "_about": "Progress against TURHC-Connect-Overhaul.xml. Keys are task names from source/wbs.py; for names used more than once the key is 'Parent > Task'. pct = percent complete; status 'cancelled' marks the task inactive. Regenerate with: python3 -I source/build_mspdi.py source TURHC-Connect-Overhaul-progress.xml (reads progress.json).",
+  "updated": "2026-12-02",
   "tasks": {
     "Kick-off: confirm goals, scope and success measures": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Master spec v1.0 approved; owner decisions recorded in docs/hr-rebuild/DISCOVERY-REPORT.md §0.2."
+      "note": "Master spec approved; owner decisions recorded (DISCOVERY-REPORT §0.2)."
     },
     "Decide visual direction (trust blue vs brand colour, frost level, motion)": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Light mode only; organisation selects one of 6 palettes, Trust Blue default; frost on overlays only; motion tokens set. Mock-ups in docs/hr-rebuild/mockups/."
+      "note": "Light mode only; organisation selects 1 of 6 palettes, Trust Blue default."
     },
     "Decide messaging scope (HR inbox, announcements, comments; staff DMs optional)": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "All six modules approved incl. staff DMs (participants-only, released last)."
+      "note": "All approved incl. participant-only staff DMs; later unified into one Messages window (2 Dec)."
     },
     "Confirm NIS 2027 table (voluntary vs employed-person classes)": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Employed-person + Class Z schedules from 4 Jan 2027 verified against official NIBTT PDFs (32/32 rows). Live in production as v0.8.1 (1 Dec 2026)."
+      "note": "Verified against NIBTT (32/32 rows); live since v0.8.1."
     },
     "Prioritise new-feature backlog with HR and payroll": {
-      "pct": 50,
+      "pct": 75,
       "start": "2026-12-01",
-      "note": "Roadmap drafted (docs/hr-rebuild/IMPLEMENTATION-ROADMAP.md); HR/Accounts priority order still open (Q17)."
+      "note": "Owner set priorities during delivery (messaging, help desk, profile clean-up, Board handling); HR/Accounts ranking still open (Q17)."
     },
     "Set up staging stack in Portainer (separate DB copy)": {
-      "pct": 90,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "Staging live at https://10.1.1.40:3443 (compose project hr-staging, internal network, no internet), refreshed from encrypted backups with verified anonymisation. Remaining: import into Portainer UI as a managed stack (optional)."
+      "finish": "2026-12-01",
+      "note": "Isolated anonymised staging at https://10.1.1.40:3443, refreshed from encrypted backups; used for every release."
     },
     "Automate nightly DB backups and test a restore": {
       "pct": 95,
       "start": "2026-12-01",
-      "note": "Nightly encrypted backup + monthly restore drill + morning stale-backup check; USB copy (label HRBACKUP) and optional NAS; admin alerts in-app. Remaining: plug in and label the USB drive, first USB copy."
+      "note": "Nightly encrypted backup, monthly restore drill, morning check and admin alerts. Remaining: connect and label the HRBACKUP USB drive."
     },
     "Branching and release process (feature branch → staging → deploy branch)": {
       "pct": 100,
       "start": "2026-12-01",
-      "note": "deploy/RELEASING.md; v0.8.1 tagged, deployed and verified 1 Dec 2026; staging E2E gate and screenshot baseline in place.",
-      "finish": "2026-12-01"
+      "finish": "2026-12-01",
+      "note": "deploy/RELEASING.md; 9 releases tagged and logged (v0.8.1 → v0.13.0)."
+    },
+    "Milestone: decisions signed off": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Owner sign-offs recorded 1 Dec 2026."
     },
     "Page inventory: all 228 routes grouped by module": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "docs/hr-rebuild/DISCOVERY-REPORT.md §3 and §12.1."
+      "note": "DISCOVERY-REPORT §3 and §12.1."
+    },
+    "Information architecture and navigation map": {
+      "pct": 80,
+      "start": "2026-12-01",
+      "note": "Sidebar regrouped (Home / People / Finance / Organisation), one Messages entry replaces Help & requests + Help desk; Board moved under Payroll."
     },
     "Breadcrumb rules (section › record › tab) for every page type": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "DISCOVERY-REPORT §13.3: header-only, record names, permission-aware, responsive."
+      "note": "Header-only, record names, permission-aware."
     },
-    "Motion guidelines (durations, easing, enter/exit, hover lift, reduce-motion)": {
+    "In-page navigation rules (tabs, counts, sticky behaviour)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Tabs inside the record band, overflow to More (never wraps), per-item sidebar counts."
+    },
+    "Keep / merge / remove decisions > Fold Administration pages into Settings (single settings home)": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Settings hub with Users & Access, role migration, messages and help-desk settings."
+    },
+    "Keep / merge / remove decisions > Remove duplicate leave entry points (/leave redirects, old bookmarks)": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Tokens defined in mock-ups and DISCOVERY-REPORT §13.5."
+      "note": "/leave redirects to /people/leave; leave form double-submit fixed."
+    },
+    "Design tokens > Primary palette and brand colour handling": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Six organisation themes; existing brand kept as custom."
+    },
+    "Design tokens > Semantic colours (success, warning, danger, info)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Status tokens + token lint."
+    },
+    "Design tokens > Area accent colours (People, Payroll, Leave, Assets, Reports)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Page accents in config."
+    },
+    "Design tokens > Type scale and font pairing": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Inter, tabular figures; larger titles (rounds 2–4)."
+    },
+    "Design tokens > Spacing scale and layout grid": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared shell, record layout and detail grid."
+    },
+    "Design tokens > Corner radii and elevation/shadow scale": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Soft radii; calm cards without shadow (round 4)."
+    },
+    "Design tokens > Frosted-glass surfaces (blur, opacity, fallbacks)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Frost on overlays only."
     },
     "Dark mode token set": {
       "pct": 0,
       "status": "cancelled",
       "note": "Owner decision 1 Dec 2026: light mode only."
     },
-    "Design tokens > Primary palette and brand colour handling": {
+    "Motion guidelines (durations, easing, enter/exit, hover lift, reduce-motion)": {
       "pct": 100,
       "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Six organisation themes, Trust Blue default; existing brand colour kept as 'custom'. In v0.9.0 candidate."
-    },
-    "Design tokens > Semantic colours (success, warning, danger, info)": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Status tokens shared by all themes; token lint test blocks raw palette classes."
-    },
-    "Design tokens > Type scale and font pairing": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Inter with tabular figures."
-    },
-    "Design tokens > Frosted-glass surfaces (blur, opacity, fallbacks)": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Frost on drawers/overlays only (spec)."
+      "note": "Motion tokens; reduced motion respected."
     },
     "High-fidelity mock-ups for approval > Dashboard": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "docs/hr-rebuild/mockups (round 1)."
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "High-fidelity mock-ups for approval > List page (People directory)": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Mock-up round 1."
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "High-fidelity mock-ups for approval > Record page (employee profile)": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Mock-up round 1."
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "High-fidelity mock-ups for approval > Form page": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Mock-up round 1 (leave form in drawer, wizard)."
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "High-fidelity mock-ups for approval > Modal and slide-over drawer": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Mock-up round 1."
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "High-fidelity mock-ups for approval > Mobile layouts": {
       "pct": 100,
       "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Mock-up round 1."
-    },
-    "Top bar > Breadcrumbs on every page": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Header-only breadcrumbs with record names, permission-aware, responsive. v0.9.0 candidate."
-    },
-    "Modal > Animated enter/exit": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Shared Modal (v0.9.0 candidate)."
-    },
-    "Modal > Focus trap and Esc to close": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Shared Modal."
-    },
-    "Slide-over drawer > Right drawer for quick view/edit": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Shared Drawer."
-    },
-    "Slide-over drawer > Animated enter/exit": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "Shared Drawer."
-    },
-    "Confirm dialog (replaces browser confirm) > Destructive variant": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "finish": "2026-12-01",
-      "note": "ConfirmDialog replaced all 12 window.confirm uses."
-    },
-    "Two-factor sign-in (TOTP) for admin and payroll": {
-      "pct": 100,
-      "start": "2026-12-01",
-      "note": "TOTP + recovery codes, step-up for sensitive actions. Live in production with v0.10.0 (1 Dec 2026); key confirmed in the app.",
-      "finish": "2026-12-01"
+      "finish": "2026-12-02",
+      "note": "Mock-ups rounds 1–5 approved (21 screens incl. help desk, announcements, messages, record v2/v4, unified Messages)."
     },
     "Milestone: visual design approved": {
       "pct": 100,
       "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Rounds 1–5 approved by the owner."
+    },
+    "App shell > Frosted sidebar (expanded/collapsed)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "App shell > Mobile navigation drawer": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "App shell > Page transition animation": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "App shell > Keyboard shortcuts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Top bar > Breadcrumbs on every page": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Top bar > Global search button (Ctrl K)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Top bar > + New quick-create menu": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Top bar > Notification bell": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Top bar > Profile menu (theme, password, sign out other devices)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Page header > Title, record code and avatar": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Page header > Status chips": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Page header > Primary action + overflow menu": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Page header > Back link to list": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "In-page navigation > Tabs with counts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "In-page navigation > Sticky on scroll": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "In-page navigation > Overflow for many tabs": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Modal > Animated enter/exit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Modal > Focus trap and Esc to close": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Modal > Sizes (sm–xl, full)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Modal > Unsaved-changes guard": {
+      "pct": 25,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Slide-over drawer > Right drawer for quick view/edit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Slide-over drawer > Animated enter/exit": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Confirm dialog (replaces browser confirm) > Destructive variant": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Confirm dialog (replaces browser confirm) > Typed confirmation for risky actions": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Toasts > Success/error/info": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Data table > Sortable columns": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Data table > Filters and saved views": {
+      "pct": 75,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Data table > Pagination / infinite scroll": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Data table > Row click opens record": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Data table > Bulk select and actions": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Data table > Sticky header": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Data table > CSV/XLSX export": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Data table > Empty and loading states": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Form kit > Field layout and validation messages": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Form kit > Sticky save bar": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Form kit > Inline help hints": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Form kit > Multi-step wizard": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "File upload > Drag-and-drop zone": {
+      "pct": 25,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "File upload > Progress and type checks": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Cards and KPI tiles > Hover lift": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Cards and KPI tiles > Trend arrows and sparklines": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Chips, badges and avatars > Status chips": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Chips, badges and avatars > Avatar with photo upload": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "States > Skeleton loaders": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "States > Empty states with next step": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "States > Error and 404 pages": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Shared component (v0.9–v0.13)."
+    },
+    "Command palette restyle > Recent items": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Command palette restyle > Actions in palette": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Partly in place; finish in the remaining component work."
+    },
+    "Accessibility pass on the kit (keyboard, contrast, screen reader)": {
+      "pct": 25,
+      "start": "2026-12-01",
+      "note": "Focus rings, aria labels, contrast per theme checked in rounds 2–4; full pass outstanding."
+    },
+    "Greeting, date and organisation context": {
+      "pct": 100,
+      "start": "2026-12-01",
       "finish": "2026-12-01",
-      "note": "Owner approved mock-ups rounds 1 and 2 (15 screens incl. help desk, announcements, staff messages, report page, contract detail, asset intake) on 1 Dec 2026. docs/hr-rebuild/mockups/. Round 3 (record page v2: bold band, profile photo, summary rail) approved the same day; build started."
+      "note": "Greeting band (round 2)."
+    },
+    "KPI tiles: headcount, latest pay run, leave awaiting you, contracts ending, assets attention": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Metric cards with coloured icons."
+    },
+    "Needs-you inbox with inline approve/decline in a drawer": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Unified Inbox + Needs you (v0.11)."
+    },
+    "Upcoming: probation ends, contract ends, birthdays, work anniversaries": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Probation and contract reminders; birthdays not yet."
+    },
+    "Announcements panel": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Dashboard announcement panel with acknowledge."
+    },
+    "Quick actions panel": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Quick actions with icon tiles."
+    },
+    "Role-based layouts (employee, manager, HR, payroll, admin)": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Self-service vs admin layouts; finer role layouts outstanding."
+    },
+    "Loading, empty and error states": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Shared states."
+    },
+    "Performance: parallel loads and caching": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Next 16.4.6 fixed 20 s action stall; further caching outstanding."
+    },
+    "Deploy dashboard to staging and production": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Live since v0.10.0."
+    },
+    "People directory > List view with sorting": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "People directory > Filters: status, type, category, department": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "People directory > Search": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "People directory > Board members tab": {
+      "pct": 90,
+      "start": "2026-12-01",
+      "note": "Board members hidden from People by default with an 'Include Board members' filter; home under Payroll → Board members (built, releasing in v0.14.0)."
+    },
+    "People directory > Export": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Employee record shell > Header with avatar, number, role, status": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Employee record shell > Tabs: Overview, Contracts, File, Job description, Appraisals, Assets, Payroll, Lifecycle": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Employee record shell > Breadcrumb People › Name › Tab": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Employee record shell > Actions menu (edit, request leave, new contract, manage access)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Current employment card": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Personal information": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Identity and statutory (NIS, BIR, ID)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Emergency contacts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Leave workflow assignment": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Attention items": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Employment span graph": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Overview tab > Timeline panel": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave workspace > Queues: HR confirmation, manager approval, assigned to me": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave workspace > All caught up state": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave workspace > KPIs": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave request detail > Approve/decline": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave request detail > Acknowledge": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave request detail > Withdraw": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave request detail > Cancel": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Leave request detail > Routing trail": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Workflow settings > Org default approval chain": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Contracts > List and board views": {
+      "pct": 75,
+      "start": "2026-12-01",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Contracts > Active/expired filters": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Contracts > Needs attention (watch 90 days)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Pay runs list > Status filters": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Pay runs list > Workforce filters": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Pay run overview > KPI tiles": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Pay run overview > Approve (maker-checker)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Payroll settings > PAYE configuration versions": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Payroll settings > NIS classes": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Payroll settings > NIS Class Z rates and eligibility": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Payroll settings > Health surcharge": {
+      "pct": 75,
+      "start": "2026-12-01",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Payroll settings > Gratuity policy": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Asset register > Standard and advanced views": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Asset register > Filters": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Asset detail > Assignment history": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Asset detail > Documents": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "My profile > Overview": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "My profile > Edit requests": {
+      "pct": 25,
+      "start": "2026-12-01",
+      "note": "'Request a change' placeholder; change-request workflow is a later Phase D step."
+    },
+    "Users and roles > Assign/revoke roles": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Users and roles > Roles list": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Notifications > Bell dropdown": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Notifications > Inbox with filters": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Sign-in and account > Change password": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "Sign-in and account > Privacy notice": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
+    },
+    "HR inbox (cases) > Data model and permissions": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Employee raises a request/question": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Categories and routing": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Assign owner": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Statuses and due dates": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Threaded replies": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Attachments": {
+      "pct": 0,
+      "note": "Deferred until uploads are virus-scanned."
+    },
+    "HR inbox (cases) > Internal notes": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Privacy rules (sensitive cases)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Email and in-app notifications": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Dashboard widget": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "HR inbox (cases) > Case reports": {
+      "pct": 0,
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Create and schedule": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Audiences (all, department, role)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Pin": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Read receipts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Dashboard panel": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Announcements > Email digest": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Staff direct messages (optional, feature flag) > 1:1 and group threads": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Staff direct messages (optional, feature flag) > Retention policy": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Built and live (help desk v0.12–v0.13, announcements v0.11, messages v0.12–v0.13; unified Messages in v0.14.0)."
+    },
+    "Staff direct messages (optional, feature flag) > Mute and block": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Mute done; block not built."
+    },
+    "Employee timeline > Hire, moves, contracts, leave, appraisals on one history": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "History tab on records (round 4); not yet a full unified timeline."
+    },
+    "Staff direct messages (optional, feature flag) > Admin export for investigations": {
+      "pct": 0,
+      "status": "cancelled",
+      "note": "Owner decision: messages readable only by participants; no admin read or export path."
+    },
+    "Trinidad & Tobago compliance > Load NIS 2027 earnings classes (effective 1 Jan 2027)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Live since v0.8.1 (from 4 Jan 2027 contribution weeks)."
+    },
+    "Trinidad & Tobago compliance > Health surcharge 2027 review": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Settings-driven; 2027 readiness warnings in place; national figures awaited."
+    },
+    "Security > Two-factor sign-in (TOTP) for admin and payroll": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "TOTP + recovery codes + step-up; live, key confirmed in production."
+    },
+    "Security > Store keys in a password manager": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Keys generated on the server (MFA, messages, backup passphrase); owner to copy into a password manager."
+    },
+    "Quality and operations > End-to-end tests: leave flow": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Staging E2E: wizard, workflow, return/correct, inbox approve."
+    },
+    "Quality and operations > End-to-end tests: pay run flow": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Read-only pay run/ACH checks; write path pending (MFA step-up)."
+    },
+    "Quality and operations > Restore drill from backup": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Monthly automated restore drill; manual restore verified."
+    },
+    "Quality and operations > Clear remaining lint warnings": {
+      "pct": 10,
+      "start": "2026-12-01",
+      "note": "0 errors; 44 warnings remain."
+    },
+    "Additions agreed during delivery > Production HTTPS at https://10.1.1.40 (edge proxy, office CA)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "Live in v0.12.0; :3002 and http redirect; edge healthcheck fixed in v0.12.1/v0.13.0."
+    },
+    "Additions agreed during delivery > Host build safety (shared build lock, 8 GiB gate, capped builder, hook)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "deploy/host-guard; enforced for every Claude Code session on the host."
+    },
+    "Additions agreed during delivery > Role catalogue clean-up (22 → 13 active roles)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-01",
+      "note": "Owner-approved; Finance Manager, Super Administrator assigned; legacy roles retired with audit."
+    },
+    "Additions agreed during delivery > Record pages round 4: every fact once, calm cards": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "My Profile, employee, contract, asset, pay run, leave request (v0.13.0)."
+    },
+    "Additions agreed during delivery > Delete and withdraw (announcements, help-desk requests, messages)": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "v0.13.0."
+    },
+    "Additions agreed during delivery > Live chat updates and per-item sidebar counts": {
+      "pct": 100,
+      "start": "2026-12-01",
+      "finish": "2026-12-02",
+      "note": "v0.13.0; ~1–2 s updates measured."
+    },
+    "Additions agreed during delivery > Unified Messages window (DMs + requests + desk queue)": {
+      "pct": 90,
+      "start": "2026-12-01",
+      "note": "Built and tested (help desk updates in 0.2–1.8 s); releasing in v0.14.0."
+    },
+    "Additions agreed during delivery > Board members as payroll-only payees": {
+      "pct": 90,
+      "start": "2026-12-01",
+      "note": "Built; payslip replay identical; releasing in v0.14.0, then owner-approved login deactivation (6 accounts)."
+    },
+    "Additions agreed during delivery > Edge proxy keep-alive fix (connection drops under live polling)": {
+      "pct": 50,
+      "start": "2026-12-01",
+      "note": "Found in v0.14.0 testing; fix in progress, not yet proven."
     }
   }
 }
