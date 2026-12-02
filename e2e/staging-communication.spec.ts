@@ -324,7 +324,8 @@ test("announcements: a never-published draft can be deleted", async ({ browser }
   await page.getByTestId("announcement-delete").filter({ visible: true }).click();
   await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Delete draft" }).click();
   await page.waitForURL((url) => url.pathname === "/announcements", { timeout: SETTLE_MS });
-  expect((await page.goto(draftPath))?.status()).toBe(404);
+  await page.goto(draftPath);
+  await expect(page.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
   await page.context().close();
 });
 
@@ -342,7 +343,8 @@ test("announcements: a published announcement is deleted only after typing its t
   await shot(admin, "announcement-delete-confirm-desktop");
   await submit.click();
   await admin.waitForURL((url) => url.pathname === "/announcements", { timeout: SETTLE_MS });
-  expect((await admin.goto(announcementPath))?.status()).toBe(404);
+  await admin.goto(announcementPath);
+  await expect(admin.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
   await admin.context().close();
 
   const page = await signedIn(browser, EMPLOYEE);
@@ -351,6 +353,7 @@ test("announcements: a published announcement is deleted only after typing its t
   await expect(page.locator(`[data-item-key="announcement:${id}"]`)).toHaveCount(0);
   await page.goto("/announcements?view=feed");
   await expect(page.locator(`a[href="${announcementPath}"]`)).toHaveCount(0);
-  expect((await page.goto(announcementPath))?.status()).toBe(404);
+  await page.goto(announcementPath);
+  await expect(page.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE_MS });
   await page.context().close();
 });
