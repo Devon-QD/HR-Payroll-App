@@ -491,7 +491,7 @@ export function NewConversationDialog({
                 <button
                   type="button"
                   onClick={() => toggle(p)}
-                  className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-tint px-2.5 py-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-tint px-2.5 py-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   aria-label={`Remove ${p.name}`}
                 >
                   {p.name}
@@ -526,7 +526,7 @@ export function NewConversationDialog({
                   disabled={!isSelected(p.userId) && full}
                   data-person-id={p.userId}
                   className={cn(
-                    "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset disabled:opacity-50",
+                    "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset disabled:opacity-50",
                     isSelected(p.userId) && "bg-tint/70",
                   )}
                 >

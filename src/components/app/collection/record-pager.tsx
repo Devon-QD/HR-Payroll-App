@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { ListReturnContext } from "./list-context";
 
 const PAGER_BUTTON =
-  "inline-flex size-8 items-center justify-center rounded-none text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+  "inline-flex size-8 items-center justify-center rounded-none text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none";
 
 /**
  * Previous / next record within the list the record was opened from

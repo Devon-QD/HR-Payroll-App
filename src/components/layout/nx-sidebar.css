@@ -100,7 +100,7 @@
 }
 
 .nx-sidebar [data-slot="sidebar-menu-button"]:focus-visible {
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 /* Active: raised white pill, theme-coloured label and icon. */
@@ -262,7 +262,8 @@ html[data-area-colours="on"]
   white-space: nowrap;
 }
 
-.nx-account-menu [data-slot="dropdown-menu-item"] {
+.nx-account-menu [data-slot="dropdown-menu-item"],
+.nx-account-menu [data-slot="dropdown-menu-radio-item"] {
   min-height: 2.25rem;
   gap: 0.75rem;
   padding: 0.4375rem 0.625rem;
@@ -271,14 +272,17 @@ html[data-area-colours="on"]
   color: var(--foreground);
 }
 
-.nx-account-menu [data-slot="dropdown-menu-item"] svg {
+.nx-account-menu [data-slot="dropdown-menu-item"] svg,
+.nx-account-menu [data-slot="dropdown-menu-radio-item"] > svg {
   width: 1.125rem;
   height: 1.125rem;
   color: var(--muted-foreground);
 }
 
 .nx-account-menu [data-slot="dropdown-menu-item"]:hover,
-.nx-account-menu [data-slot="dropdown-menu-item"][data-highlighted] {
+.nx-account-menu [data-slot="dropdown-menu-item"][data-highlighted],
+.nx-account-menu [data-slot="dropdown-menu-radio-item"]:hover,
+.nx-account-menu [data-slot="dropdown-menu-radio-item"][data-highlighted] {
   background: color-mix(in srgb, var(--primary) 8%, var(--card));
   color: var(--heading);
 }

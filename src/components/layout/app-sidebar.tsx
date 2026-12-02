@@ -64,7 +64,7 @@ function SidebarCollapseControl() {
       className={cn(
         "nx-sidebar-collapse hidden size-9 shrink-0 items-center justify-center rounded-lg border border-transparent md:inline-flex",
         "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
-        "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
         "transition-colors duration-150",
       )}
     >

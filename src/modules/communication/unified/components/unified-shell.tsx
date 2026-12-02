@@ -362,7 +362,7 @@ export function UnifiedShell({
                     setFilter("all");
                     setPicked(new Set());
                   }}
-                  className="inline-flex size-5 items-center justify-center rounded-full hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+                  className="inline-flex size-5 items-center justify-center rounded-full hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   aria-label="Show all"
                   data-testid="messages-filter-clear"
                 >
@@ -384,7 +384,7 @@ export function UnifiedShell({
                       aria-pressed={code === desk}
                       data-testid={`messages-desk-${code.toLowerCase()}`}
                       className={cn(
-                        "rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+                        "rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                         code === desk ? "bg-tint text-primary" : "text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -402,7 +402,7 @@ export function UnifiedShell({
                     aria-pressed={t.id === tab}
                     data-testid={`desk-tab-${t.id}`}
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+                      "rounded-md px-2 py-0.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                       t.id === tab ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -567,7 +567,7 @@ function RowLink({
 
 const rowClass = (selected: boolean) =>
   cn(
-    "flex items-start gap-3 border-l-[3px] border-transparent px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset",
+    "flex items-start gap-3 border-l-[3px] border-transparent px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-inset",
     selected && "border-l-primary bg-tint/70",
   );
 

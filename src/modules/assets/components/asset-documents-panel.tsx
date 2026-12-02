@@ -157,7 +157,7 @@ export function AssetDocumentsPanel({
                 id="asset-document-kind"
                 name="kind"
                 defaultValue="OTHER"
-                className="mt-1 flex h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="mt-1 flex h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 {ASSET_DOCUMENT_KINDS.map((kind) => (
                   <option key={kind} value={kind}>

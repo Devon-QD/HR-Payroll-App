@@ -135,7 +135,7 @@ export function EmployeeDirectoryLiveSearch({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Name, number, position, or department"
-          className="h-11 w-full min-w-0 rounded-lg border border-input bg-transparent py-2 pr-12 pl-9 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9 sm:text-sm"
+          className="h-11 w-full min-w-0 rounded-lg border border-input bg-transparent py-2 pr-12 pl-9 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:h-9 sm:text-sm"
           aria-label="Search people"
           autoComplete="off"
           autoFocus

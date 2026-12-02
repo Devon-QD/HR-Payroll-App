@@ -110,7 +110,7 @@ export function HeaderBreadcrumbs({ crumbs }: { crumbs: HeaderCrumb[] }) {
             <BreadcrumbItem>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none"
                   aria-label={`Show ${hidden.length} more level${hidden.length === 1 ? "" : "s"}`}
                 >
                   <BreadcrumbEllipsis className="size-7" />

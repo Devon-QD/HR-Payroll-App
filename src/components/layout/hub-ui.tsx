@@ -144,7 +144,7 @@ export function HubMetricTile({
     href
       ? cn(
           UI_MOTION.interactive,
-          "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] motion-safe:hover:-translate-y-0.5",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] motion-safe:hover:-translate-y-0.5",
           active ? "border-primary/40 bg-tint/50" : null,
         )
       : null,
@@ -353,7 +353,7 @@ export function HubShortcutLink({
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
         "motion-safe:hover:-translate-y-0.5",
-        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
       )}
     >
       <span className="nx-icon-badge size-9" data-tone="default">
@@ -416,7 +416,7 @@ export function DirectoryListCard({
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
         "hover:bg-tint/30",
-        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
         "min-h-14 touch-manipulation",
       )}
     >

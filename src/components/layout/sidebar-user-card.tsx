@@ -35,6 +35,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import "@/components/ui/nx-profile-badge.css";
+import { ColorSchemeMenuGroup } from "@/src/components/layout/color-scheme-menu";
 import { resolveProfileBadgeRole } from "@/src/config/profile-badge";
 import { accountRoleCode, accountRoleLabel } from "@/src/components/layout/account-role";
 import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
@@ -199,6 +200,10 @@ export function SidebarUserCard() {
                 Notifications
               </DropdownMenuItem>
             </DropdownMenuGroup>
+
+            <DropdownMenuSeparator />
+
+            <ColorSchemeMenuGroup />
 
             <DropdownMenuSeparator />
 

@@ -644,7 +644,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/30 px-4 pt-[12vh] supports-backdrop-filter:backdrop-blur-xs"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-[var(--scrim)] px-4 pt-[12vh] supports-backdrop-filter:backdrop-blur-xs"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
@@ -661,7 +661,7 @@ export function CommandPalette() {
           return value.toLowerCase().includes(q) ? 1 : 0;
         }}
         className={cn(
-          "w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-overlay",
+          "w-full max-w-xl nx-acrylic overflow-hidden rounded-2xl border border-[var(--acrylic-border)] bg-popover text-popover-foreground shadow-overlay",
         )}
       >
         <Command.Input

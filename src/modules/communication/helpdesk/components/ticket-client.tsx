@@ -37,7 +37,7 @@ function enterSends(e: KeyboardEvent<HTMLTextAreaElement>) {
 const idle: DeskFormState = { status: "idle", message: "" };
 
 export const selectClass =
-  "h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]";
+  "h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]";
 
 /** Toast the result, refresh the page and the sidebar badge. */
 function useResult(state: DeskFormState, onSuccess?: () => void) {
@@ -121,7 +121,7 @@ export function DeskComposer({
             disabled={!canReply}
             onClick={() => setMode("reply")}
             className={cn(
-              "rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50",
+              "rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50",
               mode === "reply" ? "bg-tint text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -133,7 +133,7 @@ export function DeskComposer({
             aria-checked={mode === "note"}
             onClick={() => setMode("note")}
             className={cn(
-              "inline-flex items-center gap-1 rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+              "inline-flex items-center gap-1 rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
               mode === "note" ? "bg-warning-bg text-warning-ink" : "text-muted-foreground hover:text-foreground",
             )}
           >

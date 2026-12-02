@@ -107,7 +107,7 @@ export function LoginForm({
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-neutral-600 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-neutral-600 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label={passwordVisible ? "Hide password" : "Show password"}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >
