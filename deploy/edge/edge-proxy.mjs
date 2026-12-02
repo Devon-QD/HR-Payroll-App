@@ -84,8 +84,10 @@ const server = https.createServer(
 );
 // Node's default idle timeout (5 s) collides with the app's 2.5–5 s live
 // polling: browsers reuse a connection just as we close it, retry, and fail
-// with ERR_TOO_MANY_RETRIES. Keep idle client connections for 65 s (the app
-// keeps its side for 70 s via KEEP_ALIVE_TIMEOUT, so ours expires first).
+// with ERR_TOO_MANY_RETRIES. Keep idle *browser* connections for 65 s.
+// The app keeps Node's default (5 s) on its side: raising it above the 60 s
+// headers timeout stalled reused connections (tested 2 Dec 2026); stale
+// upstream sockets are covered by the single GET/HEAD retry above.
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 66_000;
 server.listen(httpsPort, () => console.log(`edge proxy https :${httpsPort} → ${target.href} (public ${origin})`));
