@@ -16,8 +16,10 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { PayrollNav } from "@/src/modules/payroll/components/payroll-nav";
 import {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
+  PAYROLL_HUB_PATHS,
   PAYROLL_SHELL_SIZE,
 } from "@/src/modules/payroll/lib/payroll-shell";
+import { RecordBodyTransition } from "@/src/components/layout/page-transition";
 
 export {
   PAYROLL_HEADER_ACTIONS_SLOT_CLASS,
@@ -58,7 +60,7 @@ const HUB_META: Record<string, { section: string; description: string }> = {
  * their headers; AppHeader crumbs root under Payroll.
  */
 export function isPayrollHubPath(pathname: string): boolean {
-  return Object.prototype.hasOwnProperty.call(HUB_META, pathname);
+  return (PAYROLL_HUB_PATHS as readonly string[]).includes(pathname);
 }
 
 const PayrollHubActionsSlotContext = createContext<string | null>(null);
@@ -118,7 +120,8 @@ export function PayrollSectionChrome({ children }: PayrollSectionChromeProps) {
           }
         />
         <PayrollNav />
-        {children}
+        {/* Only the body animates between hub pages; the header stays. */}
+        <RecordBodyTransition className="flex min-w-0 flex-col gap-[inherit]">{children}</RecordBodyTransition>
       </PageShell>
     </PayrollHubActionsSlotContext.Provider>
   );

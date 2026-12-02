@@ -17,6 +17,9 @@ const KIND_LABEL: Record<EmployeeTimelineEvent["kind"], string> = {
   asset: "Asset",
   lifecycle: "Lifecycle",
   correspondence: "Document",
+  training: "Training",
+  qualification: "Qualification",
+  appraisal: "Appraisal",
   termination: "Exit",
 };
 

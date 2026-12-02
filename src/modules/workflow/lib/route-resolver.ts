@@ -439,6 +439,26 @@ export function applyDelegation(
   return { assignee, delegationId: null, delegationKind: null, note: null };
 }
 
+/**
+ * A step already waiting with someone who is now away (they went on leave
+ * after it was routed): where it should move to, by the same rule as a new
+ * route (alternate, else the next available person up). Null to leave it.
+ */
+export function awayCoverTarget(
+  assigneeUserId: string,
+  assigneePositionId: string | null,
+  directory: RoutingDirectory,
+): ReturnType<typeof applyDelegation> | null {
+  if (!directory.unavailableUserIds.has(assigneeUserId)) return null;
+  const current = userAsAssignee(assigneeUserId, directory);
+  if (!current) return null;
+  const moved = applyDelegation(
+    { ...current, positionId: assigneePositionId ?? seatOfUser(assigneeUserId, directory) },
+    directory,
+  );
+  return moved.assignee.userId === assigneeUserId ? null : moved;
+}
+
 export function resolveRouteStep(
   step: WorkflowDefinitionStepSpec,
   directory: RoutingDirectory,

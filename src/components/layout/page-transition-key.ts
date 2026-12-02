@@ -1,9 +1,11 @@
 /**
  * Which part of a path the page enter animation follows. Tabs inside one
- * record (My Profile, an employee record) share a key, so switching tabs does
+ * record (My Profile, an employee record), and the Payroll hub pages, share a key, so switching tabs does
  * not replay the animation on the whole page: only the record body animates
  * (RecordBodyTransition). Every other route animates on each navigation.
  */
+import { PAYROLL_HUB_PATHS } from "@/src/modules/payroll/lib/payroll-shell";
+
 export function pageTransitionKey(pathname: string): string {
   const path = (pathname.split(/[?#]/)[0] ?? "").trim() || "/";
 
@@ -14,6 +16,11 @@ export function pageTransitionKey(pathname: string): string {
   const record = /^\/(?:people|payroll)\/employees\/([^/]+)(?:\/|$)/.exec(path);
   if (record && record[1] !== "new") {
     return `/people/employees/${record[1]}`;
+  }
+
+  // Payroll hub pages share their header (PayrollSectionChrome).
+  if ((PAYROLL_HUB_PATHS as readonly string[]).includes(path)) {
+    return "/payroll:hub";
   }
 
   return path;

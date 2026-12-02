@@ -26,6 +26,7 @@ import {
 import { purgeArchivedPriorEmploymentYtd } from "@/src/modules/payroll/services/purge-archived-prior-employment-ytd";
 import { notifyGratuityEndingReminders } from "@/src/modules/payroll/services/notify-gratuity-ending";
 import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/gratuity-accruals";
+import { rerouteAwayApprovers } from "@/src/modules/workflow/services/reroute-away-approvers";
 import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
 import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
@@ -96,6 +97,12 @@ const jobs: ScheduledJob[] = [
   {
     name: "leave-carry-forward",
     run: () => postLeaveCarryForwards(),
+  },
+  {
+    // Waiting leave steps whose approver has since gone away move to the
+    // alternate, else the next person up (engine-routed requests only).
+    name: "workflow-away-cover",
+    run: () => rerouteAwayApprovers(),
   },
   {
     // Off unless an organisation enables it (workflow.engine setting).
