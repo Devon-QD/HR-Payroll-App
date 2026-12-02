@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   chunkWeeks,
   endOfWeekSunday,
+  layoutWeekSegments,
   monthGridRange,
   resolveCalendarWindow,
   shiftCalendarAnchor,
@@ -66,5 +67,43 @@ describe("leave-calendar-grid", () => {
     });
     expect(week.anchor).toBe("2026-11-23");
     expect(week.to).toBe("2026-11-29");
+  });
+});
+
+describe("layoutWeekSegments", () => {
+  const week = [
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+  ];
+
+  it("clips bars to the week and marks the clipped ends", () => {
+    const [segment] = layoutWeekSegments(week, [
+      { startDate: "2026-12-03", endDate: "2026-12-08" },
+    ]);
+    expect(segment).toMatchObject({ startCol: 0, endCol: 1, startsHere: false, endsHere: true });
+  });
+
+  it("stacks overlapping bars and reuses free lanes", () => {
+    const segments = layoutWeekSegments(week, [
+      { startDate: "2026-12-07", endDate: "2026-12-09" },
+      { startDate: "2026-12-08", endDate: "2026-12-08" },
+      { startDate: "2026-12-11", endDate: "2026-12-12" },
+    ]);
+    expect(segments.map((s) => [s.startCol, s.lane])).toEqual([
+      [0, 0],
+      [1, 1],
+      [4, 0],
+    ]);
+  });
+
+  it("skips ranges outside the week", () => {
+    expect(
+      layoutWeekSegments(week, [{ startDate: "2026-12-14", endDate: "2026-12-20" }]),
+    ).toEqual([]);
   });
 });

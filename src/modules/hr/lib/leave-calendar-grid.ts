@@ -113,3 +113,63 @@ export function shiftCalendarAnchor(
 }
 
 export const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+/** One entry's bar inside a Mon–Sun week row (0-based columns, inclusive). */
+export type WeekSegment<T> = {
+  item: T;
+  startCol: number;
+  endCol: number;
+  lane: number;
+  /** The entry starts / ends inside this week (round that end). */
+  startsHere: boolean;
+  endsHere: boolean;
+};
+
+/**
+ * Lay date ranges out as bars in one week: each bar is clipped to the week
+ * and placed in the first lane where it does not overlap another bar.
+ * Longer, earlier bars go first so lanes stay stable and compact.
+ */
+export function layoutWeekSegments<T extends { startDate: string; endDate: string }>(
+  week: string[],
+  items: T[],
+): WeekSegment<T>[] {
+  if (week.length === 0) return [];
+  const first = week[0];
+  const last = week[week.length - 1];
+  const col = (day: string) =>
+    Math.round((parseIsoDay(day).getTime() - parseIsoDay(first).getTime()) / 86_400_000);
+
+  const segments = items
+    .filter((item) => item.startDate <= last && item.endDate >= first)
+    .map((item) => {
+      const start = item.startDate < first ? first : item.startDate;
+      const end = item.endDate > last ? last : item.endDate;
+      return {
+        item,
+        startCol: col(start),
+        endCol: col(end),
+        lane: 0,
+        startsHere: item.startDate >= first,
+        endsHere: item.endDate <= last,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.startCol - b.startCol ||
+        b.endCol - b.startCol - (a.endCol - a.startCol),
+    );
+
+  const laneEnds: number[] = [];
+  for (const segment of segments) {
+    let lane = laneEnds.findIndex((end) => end < segment.startCol);
+    if (lane === -1) {
+      lane = laneEnds.length;
+      laneEnds.push(segment.endCol);
+    } else {
+      laneEnds[lane] = segment.endCol;
+    }
+    segment.lane = lane;
+  }
+  return segments;
+}
