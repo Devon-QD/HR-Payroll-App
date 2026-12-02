@@ -453,8 +453,8 @@ export function CommandPalette() {
   const navCommands = useMemo(() => {
     const items: PaletteCommand[] = [];
     for (const section of navigationConfig) {
-        if (item.feature) continue; // feature-flagged (e.g. Messages): sidebar only
       for (const item of section.items) {
+        if (item.feature) continue; // feature-flagged (e.g. Messages): sidebar only
         if (item.hideForBoard && isBoard) continue;
         items.push({
           id: `nav-${item.href}`,
