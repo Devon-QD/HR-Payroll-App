@@ -82,9 +82,14 @@ export function contractLengthLabel(
   return `${months} month${months === 1 ? "" : "s"}`;
 }
 
-/** "PART_TIME" → "Part-time"; other enum values in sentence case. */
+const HYPHENATED: Record<string, string> = {
+  "part time": "part-time",
+  "fixed term": "fixed-term",
+};
+
+/** "FIXED_TERM" → "Fixed-term"; other enum values in sentence case. */
 export function enumSentence(value: string): string {
   const words = value.replaceAll("_", " ").toLowerCase();
-  const text = words === "part time" ? "part-time" : words;
+  const text = HYPHENATED[words] ?? words;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

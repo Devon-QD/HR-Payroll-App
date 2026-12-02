@@ -207,7 +207,13 @@ export function QuickFactsGroup({
   children: ReactNode;
 }) {
   return (
-    <div className="nx-qf-group" role="group" aria-label={title}>
+    <div
+      className="nx-qf-group"
+      role="group"
+      aria-label={title}
+      // The phone card's summary already says "Quick facts".
+      data-echo={title === "Quick facts" ? "true" : undefined}
+    >
       <h2 className="nx-qf-heading">{title}</h2>
       {children}
     </div>

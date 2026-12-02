@@ -39,8 +39,6 @@ import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-desc
 import { formatJobDescriptionOptionLabel } from "@/src/modules/hr/lib/attached-job-description";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
 import {
-  formatProbationCountdown,
-  PROBATION_WARNING_DAYS,
   resolveProbationStatus,
 } from "@/src/modules/hr/lib/contract-probation";
 import { getGratuitySettlementForContract } from "@/src/modules/payroll/data/get-gratuity-settlements";
@@ -135,10 +133,6 @@ export default async function EmploymentContractPage({
     ? daysUntilExpiry(new Date(`${contract.endDate}T00:00:00.000Z`))
     : null;
   const probationStatus = resolveProbationStatus(contract.probationEndDate);
-  const showProbationCountdown =
-    contract.isCurrent &&
-    probationStatus.daysUntilEnd !== null &&
-    probationStatus.daysUntilEnd <= PROBATION_WARNING_DAYS;
   const hasContinuationContract = contract.amendments.some(
     (successor) =>
       CONTINUATION_CHANGE_TYPES.has(successor.changeType) &&
@@ -261,22 +255,6 @@ export default async function EmploymentContractPage({
               : "None"
           }
         />
-        {showProbationCountdown && probationStatus.daysUntilEnd !== null ? (
-          <QuickFact
-            label="Probation left"
-            value={
-              <span
-                className={
-                  probationStatus.daysUntilEnd <= 7
-                    ? "text-destructive"
-                    : "text-warning-foreground"
-                }
-              >
-                {formatProbationCountdown(probationStatus.daysUntilEnd)}
-              </span>
-            }
-          />
-        ) : null}
       </QuickFactsGroup>
       <QuickFactsGroup title="Employee">
         <QuickFactPerson
@@ -360,11 +338,8 @@ export default async function EmploymentContractPage({
       contract.isCurrent &&
       probationStatus.phase === "upcoming" ? (
         <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
-          {probationStatus.label}
-          {contract.probationEndDate
-            ? ` (${formatDisplayDate(contract.probationEndDate)})`
-            : ""}
-          . If the employee should not continue after probation,{" "}
+          {/* The probation countdown is the band chip; the date is a quick fact. */}
+          If the employee should not continue after probation,{" "}
           <Link
             href={closeHref}
             className="font-medium underline underline-offset-4"
@@ -502,11 +477,11 @@ export default async function EmploymentContractPage({
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Monthly gross in Quick facts = base salary + recurring allowances.
+            </p>
           </>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          Monthly gross in Quick facts = base salary + recurring allowances.
-        </p>
       </CalmCard>
 
       <CalmCard icon={Gift} title="Gratuity">

@@ -81,6 +81,7 @@ describe("contractLengthLabel", () => {
 describe("enumSentence", () => {
   it("sentence-cases enum values", () => {
     expect(enumSentence("PART_TIME")).toBe("Part-time");
+    expect(enumSentence("FIXED_TERM")).toBe("Fixed-term");
     expect(enumSentence("ON_LEAVE")).toBe("On leave");
     expect(enumSentence("PERMANENT")).toBe("Permanent");
   });

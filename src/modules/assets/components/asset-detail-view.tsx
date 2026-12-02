@@ -94,6 +94,7 @@ function custodyDays(outDate: string, nowMs: number): number | null {
   return Math.floor(ms / (1000 * 60 * 60 * 24)) + 1;
 }
 
+/** Icon-only copy button for quick facts (the label is for screen readers). */
 function CopyValueButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -102,7 +103,9 @@ function CopyValueButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="ghost"
       size="sm"
-      className="h-7 gap-1.5 px-2 text-xs"
+      className="h-6 w-6 shrink-0 p-0"
+      aria-label={copied ? "Copied" : `${label} ${value}`}
+      title={copied ? "Copied" : label}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
@@ -114,7 +117,6 @@ function CopyValueButton({ value, label }: { value: string; label: string }) {
       }}
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      {copied ? "Copied" : label}
     </Button>
   );
 }
@@ -412,9 +414,9 @@ export function AssetDetailView({
         <QuickFact
           label="Asset #"
           value={
-            <span className="inline-flex flex-wrap items-center justify-end gap-1">
+            <span className="inline-flex items-center justify-end gap-0.5">
               {asset.assetNumber}
-              <CopyValueButton value={asset.assetNumber} label="Copy" />
+              <CopyValueButton value={asset.assetNumber} label="Copy asset number" />
             </span>
           }
         />
@@ -422,9 +424,9 @@ export function AssetDetailView({
           <QuickFact
             label="Tag"
             value={
-              <span className="inline-flex flex-wrap items-center justify-end gap-1">
+              <span className="inline-flex items-center justify-end gap-0.5">
                 {asset.assetTag}
-                <CopyValueButton value={asset.assetTag} label="Copy" />
+                <CopyValueButton value={asset.assetTag} label="Copy asset tag" />
               </span>
             }
           />
@@ -433,9 +435,9 @@ export function AssetDetailView({
           <QuickFact
             label="Serial"
             value={
-              <span className="inline-flex flex-wrap items-center justify-end gap-1">
+              <span className="inline-flex items-center justify-end gap-0.5">
                 {asset.serialNumber}
-                <CopyValueButton value={asset.serialNumber} label="Copy" />
+                <CopyValueButton value={asset.serialNumber} label="Copy serial" />
               </span>
             }
           />
@@ -563,8 +565,7 @@ export function AssetDetailView({
           ) : null}
 
           <PropertyGroup title="Details" icon={Barcode} stackOnWide={workspace}>
-            <DetailItem label="Brand" value={asset.manufacturer} />
-            <DetailItem label="Model" value={asset.modelName} />
+            {/* Brand and model are the band title. */}
             <DetailItem label="Device name" value={asset.computerName} />
             <DetailItem
               label="Received"

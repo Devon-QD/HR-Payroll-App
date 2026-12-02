@@ -29,7 +29,7 @@ export function EmployeeLeaveWorkflowPulseField({
   )?.line;
 
   return (
-    <div className="nx-dl-item">
+    <div className="nx-dl-item" data-span="2">
       <dt>Leave workflow</dt>
       <dd className="flex flex-wrap items-center gap-2">
         <span>{assignment.appliesLabel}</span>

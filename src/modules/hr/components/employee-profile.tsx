@@ -112,7 +112,11 @@ function EmploymentCard({
   const length = contract
     ? contractLengthLabel(contract.startDate, contract.endDate)
     : null;
-  const type = enumSentence(employee.employmentType);
+  // The contract's own type (Fixed-term, Permanent…), not the employment
+  // type that is already a band chip.
+  const type = contract
+    ? enumSentence(contract.contractType)
+    : enumSentence(employee.employmentType);
 
   const probationValue = !contract?.probationEndDate ? (
     "None"

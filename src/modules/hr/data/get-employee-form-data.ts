@@ -206,6 +206,8 @@ export type EmployeeProfileRecord = EmployeeFormRecord & {
   currentContract: {
     id: string;
     status: string;
+    /** EmploymentContractType, e.g. FIXED_TERM. */
+    contractType: string;
     isCurrent: boolean;
     positionTitle: string;
     startDate: string;
@@ -336,6 +338,7 @@ export async function getEmployeeProfile(
         select: {
           id: true,
           status: true,
+          contractType: true,
           jobTitle: true,
           jobDescription: {
             select: {
@@ -442,6 +445,7 @@ export async function getEmployeeProfile(
       ? {
           id: currentContract.id,
           status: currentContract.status,
+          contractType: currentContract.contractType,
           isCurrent: currentContract.isCurrent,
           positionTitle:
             resolveEmployeePositionTitle({

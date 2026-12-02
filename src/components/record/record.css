@@ -807,6 +807,12 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   letter-spacing: 0.06em;
 }
 
+@media (max-width: 1023px) {
+  .nx-qf-group[data-echo="true"] > .nx-qf-heading {
+    display: none;
+  }
+}
+
 .nx-qf-row {
   display: flex;
   min-width: 0;
