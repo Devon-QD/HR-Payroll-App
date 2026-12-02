@@ -63,6 +63,13 @@ async function shot(page: Page, name: string) {
 }
 
 const visible = (page: Page, selector: string) => page.locator(selector).filter({ visible: true });
+
+// The Messages views (All, Direct, My requests, Desk queue, Archived) sit
+// behind the ⋯ menu beside the search box.
+async function pickView(page: Page, id: string) {
+  await visible(page, '[data-testid="messages-filter-menu"]').click();
+  await visible(page, `[data-testid="messages-filter-${id}"]`).click();
+}
 const detailOf = (page: Page) => page.getByTestId("ticket-detail").filter({ visible: true });
 const listRow = (page: Page, id: string) => visible(page, `[data-testid="messages-list"] [data-ticket-id="${id}"]`);
 
@@ -159,9 +166,11 @@ test("help desk: employee opens an HR request from New → Request help", async 
   await expect(detail.getByTestId("thread-opened")).toContainText("You opened this request");
   // In the one list, under All and My requests.
   await expect(listRow(page, ticketId)).toBeVisible({ timeout: SETTLE_MS });
-  await visible(page, '[data-testid="messages-filter-mine"]').click();
+  await pickView(page, "mine");
   await expect(listRow(page, ticketId)).toBeVisible();
   // "Direct" (only while direct messages are on) never lists requests.
+  await visible(page, '[data-testid="messages-filter-menu"]').click();
+  await expect(visible(page, '[data-testid="messages-filter-all"]')).toBeVisible();
   if ((await visible(page, '[data-testid="messages-filter-direct"]').count()) > 0) {
     await visible(page, '[data-testid="messages-filter-direct"]').click();
     await expect(listRow(page, ticketId)).toHaveCount(0);
@@ -174,7 +183,7 @@ test("help desk: employee opens an HR request from New → Request help", async 
 test("help desk: HR finds it in the Desk queue, replies, then adds an internal note", async ({ browser }) => {
   const page = await signedIn(browser, DESK_HR);
   await page.goto("/messages?filter=queue&desk=HR");
-  await expect(visible(page, '[data-testid="messages-filter-queue"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(visible(page, '[data-testid="messages-filter-menu"]')).toHaveAttribute("data-filter", "queue");
   const row = listRow(page, ticketId);
   await expect(row).toBeVisible({ timeout: SETTLE_MS });
   await expect(row).toHaveAttribute("data-role", "handler");
@@ -492,7 +501,7 @@ test("confidential: an administrator on the HR desk cannot see it anywhere", asy
     await visible(page, `[data-testid="desk-tab-${tab}"]`).click();
     await expect(page.locator(`[data-ticket-id="${confidentialId}"]`)).toHaveCount(0);
   }
-  await visible(page, '[data-testid="messages-filter-all"]').click();
+  await pickView(page, "all");
   await expect(page.locator(`[data-ticket-id="${confidentialId}"]`)).toHaveCount(0);
   await visible(page, '[data-testid="messages-search"]').fill(RUN);
   await expect(page.locator(`[data-ticket-id="${confidentialId}"]`)).toHaveCount(0);

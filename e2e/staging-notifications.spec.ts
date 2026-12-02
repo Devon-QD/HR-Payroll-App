@@ -57,6 +57,13 @@ async function shot(page: Page, name: string) {
 }
 
 const visible = (page: Page, selector: string) => page.locator(selector).filter({ visible: true });
+
+// The Messages views (All, Direct, My requests, Desk queue, Archived) sit
+// behind the ⋯ menu beside the search box.
+async function pickView(page: Page, id: string) {
+  await visible(page, '[data-testid="messages-filter-menu"]').click();
+  await visible(page, `[data-testid="messages-filter-${id}"]`).click();
+}
 const pane = (page: Page) => page.getByTestId("conversation-pane").filter({ visible: true });
 const toasts = (page: Page) => visible(page, '[data-testid="incoming-notification-toast"]');
 
@@ -161,9 +168,9 @@ test("archive: a conversation moves to Archived and back, for me only", async ({
   await pane(b).getByTestId("item-archive").click();
   await b.waitForURL((url) => !url.pathname.endsWith(conversationId), { timeout: SETTLE_MS });
   const row = (page: Page) => visible(page, `[data-testid="messages-list"] [data-conversation-id="${conversationId}"]`);
-  await visible(b, '[data-testid="messages-filter-all"]').click();
+  await pickView(b, "all");
   await expect(row(b)).toHaveCount(0, { timeout: SETTLE_MS });
-  await visible(b, '[data-testid="messages-filter-archived"]').click();
+  await pickView(b, "archived");
   await expect(row(b)).toBeVisible({ timeout: SETTLE_MS });
   await shot(b, "archive-conversation-archived-desktop");
 
@@ -186,20 +193,20 @@ test("archive: a conversation moves to Archived and back, for me only", async ({
 
   // Bulk: select it under All, archive, then unarchive from Archived.
   await b.goto("/messages");
-  await visible(b, '[data-testid="messages-filter-direct"]').click();
+  await pickView(b, "direct");
   await visible(b, '[data-testid="messages-select"]').click();
   await row(b).click();
   await expect(visible(b, '[data-testid="bulk-count"]')).toHaveText("1 selected");
   await shot(b, "bulk-select-messages-desktop");
   await visible(b, '[data-testid="bulk-archive"]').click();
   await expect(row(b)).toHaveCount(0, { timeout: SETTLE_MS });
-  await visible(b, '[data-testid="messages-filter-archived"]').click();
+  await pickView(b, "archived");
   await expect(row(b)).toBeVisible({ timeout: SETTLE_MS });
   await visible(b, '[data-testid="messages-select"]').click();
   await row(b).click();
   await visible(b, '[data-testid="bulk-unarchive"]').click();
   await expect(row(b)).toHaveCount(0, { timeout: SETTLE_MS });
-  await visible(b, '[data-testid="messages-filter-direct"]').click();
+  await pickView(b, "direct");
   await expect(row(b)).toBeVisible({ timeout: SETTLE_MS });
   await a.context().close();
   await b.context().close();
@@ -208,7 +215,7 @@ test("archive: a conversation moves to Archived and back, for me only", async ({
 test("delete: bulk delete asks first, then removes the conversation for me only", async ({ browser }) => {
   const b = await signedIn(browser, B);
   await b.goto("/messages");
-  await visible(b, '[data-testid="messages-filter-direct"]').click();
+  await pickView(b, "direct");
   const row = visible(b, `[data-testid="messages-list"] [data-conversation-id="${conversationId}"]`);
   await expect(row).toBeVisible({ timeout: SETTLE_MS });
   await visible(b, '[data-testid="messages-select"]').click();
@@ -250,9 +257,9 @@ test("archive: a help request is hidden in my view only; the desk still has it; 
   // Archive from the request's header.
   await visible(a, '[data-testid="item-archive"]').click();
   await a.waitForURL((url) => !url.pathname.endsWith(requestId), { timeout: SETTLE_MS });
-  await visible(a, '[data-testid="messages-filter-mine"]').click();
+  await pickView(a, "mine");
   await expect(row(a)).toHaveCount(0, { timeout: SETTLE_MS });
-  await visible(a, '[data-testid="messages-filter-archived"]').click();
+  await pickView(a, "archived");
   await expect(row(a)).toBeVisible({ timeout: SETTLE_MS });
 
   // The desk is unaffected: still in the HR queue, not archived there.
@@ -266,7 +273,7 @@ test("archive: a help request is hidden in my view only; the desk still has it; 
   await visible(a, '[data-testid="item-unarchive"]').click();
   await expect(visible(a, '[data-testid="item-archive"]')).toBeVisible({ timeout: SETTLE_MS });
   await a.goto("/messages");
-  await visible(a, '[data-testid="messages-filter-mine"]').click();
+  await pickView(a, "mine");
   await expect(row(a)).toBeVisible({ timeout: SETTLE_MS });
   await visible(a, '[data-testid="messages-select"]').click();
   await row(a).click();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { Archive, BellOff, CheckSquare, ChevronDown, Lock, MessageSquare, MessagesSquare, Plus, Search } from "lucide-react";
+import { Archive, BellOff, Check, CheckSquare, ChevronDown, Lock, MessageSquare, MessagesSquare, MoreHorizontal, Plus, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -289,48 +289,88 @@ export function UnifiedShell({
             </DropdownMenu>
           </div>
 
-          <div className="relative px-4 pt-3">
-            <Search className="pointer-events-none absolute top-1/2 left-7 mt-1.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search people, requests…"
-              aria-label="Search people, requests and request numbers"
-              className="pl-9"
-              data-testid="messages-search"
-            />
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search people, requests…"
+                aria-label="Search people, requests and request numbers"
+                className="pl-9"
+                data-testid="messages-search"
+              />
+            </div>
+            {/* The views (All, Direct, My requests, Desk queue, Archived)
+                live behind ⋯; the current one shows as a chip below. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className={cn("relative shrink-0", filter !== "all" && "border-primary/40 bg-tint text-primary")}
+                    aria-label={`Show: ${filters.find((f) => f.id === filter)?.label ?? "All"}`}
+                    data-testid="messages-filter-menu"
+                    data-filter={filter}
+                  />
+                }
+              >
+                <MoreHorizontal className="size-4" aria-hidden />
+                {filters.some((f) => f.id !== filter && f.id !== "all" && counts[f.id] > 0) ? (
+                  <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary" />
+                ) : null}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-48">
+                {filters.map((f) => {
+                  const active = f.id === filter;
+                  const n = counts[f.id];
+                  return (
+                    <DropdownMenuItem
+                      key={f.id}
+                      onClick={() => {
+                        setFilter(f.id);
+                        setPicked(new Set());
+                      }}
+                      data-testid={`messages-filter-${f.id}`}
+                      data-active={active ? "true" : undefined}
+                      className={cn(active && "font-semibold text-primary")}
+                    >
+                      <Check className={cn("size-4", active ? "opacity-100" : "opacity-0")} aria-hidden />
+                      {f.id === "archived" ? <Archive className="size-3.5" aria-hidden /> : null}
+                      <span className="flex-1">{f.label}</span>
+                      {n > 0 ? (
+                        <span className="tabular-nums text-xs text-primary" aria-label={`${n} unread`}>
+                          {n > 99 ? "99+" : n}
+                        </span>
+                      ) : null}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
-          <nav aria-label="Show" className="flex flex-wrap gap-1.5 px-4 pt-3">
-            {filters.map((f) => {
-              const active = f.id === filter;
-              const n = counts[f.id];
-              return (
+          {filter !== "all" ? (
+            <div className="px-4 pt-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-tint py-0.5 pr-1 pl-2.5 text-xs font-medium text-primary">
+                {filters.find((f) => f.id === filter)?.label}
                 <button
-                  key={f.id}
                   type="button"
                   onClick={() => {
-                    setFilter(f.id);
+                    setFilter("all");
                     setPicked(new Set());
                   }}
-                  aria-pressed={active}
-                  data-testid={`messages-filter-${f.id}`}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
-                    active ? "border-primary/40 bg-tint text-primary" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
+                  className="inline-flex size-5 items-center justify-center rounded-full hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+                  aria-label="Show all"
+                  data-testid="messages-filter-clear"
                 >
-                  {f.id === "archived" ? <Archive className="size-3.5" aria-hidden /> : null}
-                  {f.label}
-                  {n > 0 ? (
-                    <span className="tabular-nums text-primary" aria-label={`${n} unread`}>
-                      {n > 99 ? "99+" : n}
-                    </span>
-                  ) : null}
+                  <X className="size-3" aria-hidden />
                 </button>
-              );
-            })}
-          </nav>
+              </span>
+            </div>
+          ) : null}
 
           {filter === "queue" && isHandler ? (
             <div className="space-y-2 px-4 pt-3">
