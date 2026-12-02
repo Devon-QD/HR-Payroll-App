@@ -243,6 +243,24 @@ function dataKeyFor(conversationId: string, keys: KeyRow[], keyVersion = CURRENT
   return unwrapDataKey(keys, conversationId, keyVersion);
 }
 
+/** Shown in place of text this server cannot decrypt (wrong or missing key). */
+export const UNREADABLE_MESSAGE = "This message can't be opened with this server's encryption key.";
+
+/**
+ * The conversation's data key, or null when no configured master key opens
+ * it (e.g. a database restored onto a server with a different key). One
+ * unreadable conversation must never take down the whole Messages list.
+ * Logs the conversation id only, never content.
+ */
+function dataKeyOrNull(conversationId: string, keys: KeyRow[]): Buffer | null {
+  try {
+    return dataKeyFor(conversationId, keys);
+  } catch (error) {
+    console.warn(`Messages: cannot open the data key for conversation ${conversationId}:`, (error as Error).message);
+    return null;
+  }
+}
+
 function decryptMessage(conversationId: string, messageId: string, ciphertext: string, dataKey: Buffer): string {
   return decryptWithDataKey(ciphertext, dataKey, { kind: "message", conversationId, messageId });
 }
@@ -323,14 +341,15 @@ export async function listConversations(viewer: MessagingViewer): Promise<Conver
 
   return mine.map((p, index) => {
     const c = p.conversation;
-    const dataKey = dataKeyFor(c.id, c.keys);
+    const dataKey = dataKeyOrNull(c.id, c.keys);
     const others = directOthers(c, viewer.userId, people) ?? c.participants.filter((x) => x.userId !== viewer.userId).map((x) => people.get(x.userId)!);
-    const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), others);
+    const header = conversationHeader(c.kind, dataKey ? decryptTitle(c.id, c.titleCiphertext, dataKey) : null, others);
     const last = c.messages[0] && c.messages[0].createdAt >= p.joinedAt ? c.messages[0] : null;
     let preview: string | null = null;
     if (last) {
       if (last.deletedAt) preview = "Message deleted";
       else if (last.purgedAt) preview = "Message removed (retention)";
+      else if (!dataKey) preview = "Can't be opened on this server";
       else preview = previewLine(decryptMessage(c.id, last.id, last.bodyCiphertext, dataKey));
     }
     return {
@@ -391,7 +410,7 @@ export async function getConversation(viewer: MessagingViewer, conversationId: s
   const me = await activeParticipation(viewer, conversationId);
   if (!me) return null;
   const c = me.conversation;
-  const dataKey = dataKeyFor(c.id, c.keys);
+  const dataKey = dataKeyOrNull(c.id, c.keys);
 
   const recent = await prisma.directMessage.findMany({
     // Participants read what was sent to them: nothing from before they joined.
@@ -409,7 +428,7 @@ export async function getConversation(viewer: MessagingViewer, conversationId: s
   ]);
   const others = c.participants.filter((p) => p.userId !== viewer.userId);
   const otherPeople = directOthers(c, viewer.userId, people) ?? others.map((o) => people.get(o.userId)!);
-  const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), otherPeople);
+  const header = conversationHeader(c.kind, dataKey ? decryptTitle(c.id, c.titleCiphertext, dataKey) : null, otherPeople);
 
   const messages: MessageView[] = recent.map((m) => {
     const sender = people.get(m.senderUserId)!;
@@ -421,7 +440,7 @@ export async function getConversation(viewer: MessagingViewer, conversationId: s
       senderName: sender.name,
       senderInitials: sender.initials,
       mine: m.senderUserId === viewer.userId,
-      body: hidden ? null : decryptMessage(c.id, m.id, m.bodyCiphertext, dataKey),
+      body: hidden ? null : dataKey ? decryptMessage(c.id, m.id, m.bodyCiphertext, dataKey) : UNREADABLE_MESSAGE,
       deleted: m.deletedAt != null,
       purged: m.purgedAt != null,
       createdAt: m.createdAt.toISOString(),

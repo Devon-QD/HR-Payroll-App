@@ -189,6 +189,12 @@ DELETE FROM notifications.email_deliveries;
 DELETE FROM core.user_sessions;
 DELETE FROM core.user_auth_tokens;
 DELETE FROM core.auth_rate_limits;
+-- Direct messages are private and encrypted with production's key, which
+-- staging never has: they could not be read here and must not be copied.
+-- Deleting the conversations removes their keys, participants and messages
+-- (ON DELETE CASCADE); per-person archive marks for them go too.
+DELETE FROM core.message_conversations;
+DELETE FROM core.user_archives WHERE kind = 'CONVERSATION';
 -- SMTP password and other sensitive settings must not carry over.
 DELETE FROM core.domain_settings WHERE "settingCode" = 'notifications.smtp' OR "isSensitive" = true;
 

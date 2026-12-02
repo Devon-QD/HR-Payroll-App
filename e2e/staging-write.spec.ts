@@ -89,8 +89,9 @@ test("year-end: payroll starts next year's draft tax profiles from the readiness
   if ((await start.count()) > 0) {
     await start.click();
     await page.getByRole("button", { name: "Start profiles" }).click();
-    await expect(card.getByRole("status")).toContainText(new RegExp(`draft ${taxYear} tax profile`));
-    // Running it again creates nothing more: everyone now has a profile.
+    // The card refreshes: everyone has a profile, so the button is gone, and
+    // a reload offers nothing more to start.
+    await expect(card.getByTestId("start-tax-year-profiles")).toHaveCount(0, { timeout: 15_000 });
     await page.reload();
     await expect(card.getByTestId("start-tax-year-profiles")).toHaveCount(0);
   }
