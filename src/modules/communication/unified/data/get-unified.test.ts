@@ -34,6 +34,7 @@ const db = vi.hoisted(() => ({
   tickets: [] as Ticket[],
   reads: [] as { ticketId: string; userId: string; lastReadAt: Date }[],
   archives: [] as { userId: string; kind: string; itemId: string; archivedAt: Date }[],
+  deletions: [] as { userId: string; kind: string; itemId: string; deletedAt: Date }[],
   session: { userId: "hr", desks: ["HR"] as string[], confidential: false },
 }));
 
@@ -75,6 +76,9 @@ vi.mock("@/lib/prisma", () => ({
     helpDeskMessage: { findMany: vi.fn(async () => []) },
     userArchive: {
       findMany: vi.fn(async ({ where }: { where?: Record<string, unknown> }) => db.archives.filter((r) => matches(r, where))),
+    },
+    userDeletedItem: {
+      findMany: vi.fn(async ({ where }: { where?: Record<string, unknown> }) => db.deletions.filter((r) => matches(r, where))),
     },
   },
 }));
@@ -155,6 +159,7 @@ function as(userId: string, desks: string[], confidential = false) {
 beforeEach(() => {
   db.reads.length = 0;
   db.archives.length = 0;
+  db.deletions.length = 0;
   db.tickets.length = 0;
   db.tickets.push(
     ticket({ id: "shared", number: "HR-2027-0041" }),
@@ -260,6 +265,34 @@ describe("unified Messages: desk queues", () => {
     const after = await getUnifiedVersion(viewer, { requestId: "shared" });
     expect(after?.item).not.toBe(before?.item);
     expect(after?.list).not.toBe(before?.list);
+  });
+});
+
+describe("unified Messages: deleted from my side", () => {
+  it("the requester deleting hides it for them only; the handler keeps it", async () => {
+    db.deletions.push({ userId: "staff", kind: "REQUEST", itemId: "shared", deletedAt: new Date(T0.getTime() + 1_000) });
+    as("staff", []);
+    const mine = await rowsFor();
+    expect(mine.rows.find((r) => r.id === "shared")).toMatchObject({ role: "requester", deletedForMe: true });
+
+    as("hr", ["HR"]);
+    const desk = await rowsFor();
+    expect(desk.rows.find((r) => r.id === "shared")).toMatchObject({ role: "handler", deletedForMe: false });
+  });
+
+  it("the handler deleting hides it for the handler only; the requester keeps it", async () => {
+    db.deletions.push({ userId: "hr", kind: "REQUEST", itemId: "shared", deletedAt: new Date(T0.getTime() + 1_000) });
+    as("hr", ["HR"]);
+    expect((await rowsFor()).rows.find((r) => r.id === "shared")).toMatchObject({ role: "handler", deletedForMe: true });
+    as("staff", []);
+    expect((await rowsFor()).rows.find((r) => r.id === "shared")).toMatchObject({ role: "requester", deletedForMe: false });
+  });
+
+  it("new activity brings it back", async () => {
+    db.deletions.push({ userId: "staff", kind: "REQUEST", itemId: "shared", deletedAt: new Date(T0.getTime() + 1_000) });
+    db.tickets.find((t) => t.id === "shared")!.lastActivityAt = new Date(T0.getTime() + 5_000);
+    as("staff", []);
+    expect((await rowsFor()).rows.find((r) => r.id === "shared")).toMatchObject({ deletedForMe: false });
   });
 });
 

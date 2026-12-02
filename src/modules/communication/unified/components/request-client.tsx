@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Archive, ArchiveRestore, PanelRight } from "lucide-react";
+import { Archive, ArchiveRestore, PanelRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { notifyMessagesChanged } from "@/src/modules/communication/messages/hooks/use-messages-badge";
-import { setMessagesArchived } from "@/src/modules/communication/unified/actions/unified-actions";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
+import { deleteRequestForMe, setMessagesArchived } from "@/src/modules/communication/unified/actions/unified-actions";
 import { useLiveItem, useMessagesLive } from "@/src/modules/communication/unified/components/live";
 
 /**
@@ -50,6 +51,73 @@ export function ArchiveItemButton({ type, id, size = "sm" }: { type: "direct" | 
       {isArchived ? <ArchiveRestore /> : <Archive />}
       {size === "icon-sm" ? null : label}
     </Button>
+  );
+}
+
+/**
+ * Delete the open request from my side (requester or handler, confidential
+ * included). The other side keeps their copy; an open request of mine is
+ * withdrawn first so the desk knows. New activity brings it back.
+ */
+export function DeleteForMeButton({
+  ticketId,
+  number,
+  asDesk,
+  willWithdraw,
+  otherName,
+}: {
+  ticketId: string;
+  number: string;
+  asDesk: boolean;
+  /** Desk view: the requester's first name. */
+  otherName: string;
+  /** Requester, still open after the desk engaged: deleting withdraws it. */
+  willWithdraw: boolean;
+}) {
+  const router = useRouter();
+  const { refreshList } = useMessagesLive();
+  const [confirm, dialog] = useConfirm();
+  const [pending, setPending] = useState(false);
+  const description = asDesk
+    ? `It leaves your Messages list. ${otherName} keeps their copy, and while it is open it stays in the Desk queue. Anything new brings it back.`
+    : willWithdraw
+      ? "It leaves your Messages list and is withdrawn, so the desk knows it is no longer needed. The desk keeps its copy."
+      : "It leaves your Messages list. The desk keeps its copy. Anything new brings it back.";
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={pending}
+        data-testid="request-delete-for-me"
+        onClick={async () => {
+          const ok = await confirm({
+            title: `Delete ${number} from your side?`,
+            description,
+            confirmLabel: willWithdraw ? "Withdraw and delete" : "Delete",
+            tone: "destructive",
+          });
+          if (!ok) return;
+          setPending(true);
+          const result = await deleteRequestForMe(ticketId);
+          setPending(false);
+          if (result.status === "error") {
+            toast.error(result.message);
+            return;
+          }
+          toast.success(result.message);
+          notifyMessagesChanged();
+          await refreshList();
+          router.replace("/messages");
+          router.refresh();
+        }}
+      >
+        <Trash2 />
+        Delete
+      </Button>
+      {dialog}
+    </>
   );
 }
 

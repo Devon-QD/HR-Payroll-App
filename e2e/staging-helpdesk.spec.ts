@@ -521,6 +521,55 @@ test("confidential: an administrator on the HR desk cannot see it anywhere", asy
   await page.context().close();
 });
 
+// ── 4b. Delete from my side (both parties, confidential included) ───────
+
+test("delete from my side: the HR handler deletes the confidential request; the employee keeps it", async ({ browser }) => {
+  const hr = await signedIn(browser, DESK_HR);
+  const desk = await openAsDesk(hr, confidentialId);
+  await desk.getByTestId("desk-composer").getByLabel(/^Reply to/).fill(`E2E reply ${RUN}: thank you, we will be in touch.`);
+  await desk.getByTestId("desk-composer").getByRole("button", { name: "Send" }).click();
+  await expect(desk.getByTestId("thread-reply")).toBeVisible({ timeout: SETTLE_MS });
+  await desk.getByTestId("request-delete-for-me").click();
+  await hr.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await hr.waitForURL((url) => url.pathname === "/messages", { timeout: SETTLE_MS });
+  await shot(hr, "request-deleted-for-me-desk");
+  await pickView(hr, "all");
+  await expect(hr.locator(`[data-ticket-id="${confidentialId}"]`)).toHaveCount(0);
+  // Still open, so it stays in the Desk queue: nothing is dropped.
+  await hr.goto("/messages?filter=queue&desk=HR&tab=mine");
+  await expect(listRow(hr, confidentialId)).toBeVisible({ timeout: SETTLE_MS });
+  await hr.context().close();
+
+  const employee = await signedIn(browser, EMPLOYEE);
+  await employee.goto("/messages");
+  await expect(listRow(employee, confidentialId)).toBeVisible({ timeout: SETTLE_MS });
+  await employee.context().close();
+});
+
+test("delete from my side: the employee deletes the open request; it is withdrawn, gone for them, kept by HR", async ({ browser }) => {
+  const employee = await signedIn(browser, EMPLOYEE);
+  await employee.goto(`/messages/r/${confidentialId}`);
+  const detail = detailOf(employee);
+  await expect(detail.getByTestId("ticket-subject")).toHaveText(SECRET, { timeout: 20_000 });
+  // The desk replied, so a full delete is no longer offered; deleting from my side is.
+  await expect(detail.getByTestId("delete-request")).toHaveCount(0);
+  await detail.getByTestId("request-delete-for-me").click();
+  await employee.getByRole("dialog").getByRole("button", { name: "Withdraw and delete" }).click();
+  await employee.waitForURL((url) => url.pathname === "/messages", { timeout: SETTLE_MS });
+  for (const view of ["all", "mine", "archived"]) {
+    await pickView(employee, view);
+    await expect(employee.locator(`[data-ticket-id="${confidentialId}"]`)).toHaveCount(0);
+  }
+  await employee.context().close();
+
+  const hr = await signedIn(browser, DESK_HR);
+  await hr.goto("/messages?filter=queue&desk=HR&tab=resolved");
+  const row = listRow(hr, confidentialId);
+  await expect(row).toBeVisible({ timeout: SETTLE_MS });
+  await expect(row.getByTestId("ticket-status")).toHaveText("Withdrawn");
+  await hr.context().close();
+});
+
 // ── 5. Old links ────────────────────────────────────────────────────────
 
 test("old /help and /desk links land on the same place in Messages", async ({ browser }) => {

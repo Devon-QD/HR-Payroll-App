@@ -52,6 +52,12 @@ export type RequestRow = {
   withdrawn: boolean;
   /** My own requests only: archived by me (and nothing new since). Never for queue rows. */
   archived: boolean;
+  /**
+   * Deleted from my side (and nothing new since). Hidden everywhere, except
+   * that a handler still finds it in the Desk queue while it is active, so
+   * no open request is dropped.
+   */
+  deletedForMe: boolean;
 };
 
 export type UnifiedRow = DirectRow | RequestRow;
@@ -141,7 +147,19 @@ export type ListView = {
   viewerId: string;
 };
 
+/** A request deleted from my side: still in the Desk queue while active (handlers). */
+export function deletedRowInView(row: RequestRow, view: ListView): boolean {
+  return (
+    view.filter === "queue" &&
+    row.role === "handler" &&
+    ACTIVE.has(row.status) &&
+    (view.desk === null || row.desk === view.desk) &&
+    inQueueTab(row, view.tab, view.viewerId)
+  );
+}
+
 export function rowInView(row: UnifiedRow, view: ListView): boolean {
+  if (row.type === "request" && row.deletedForMe) return deletedRowInView(row, view);
   // Archived rows live only under "Archived".
   if (view.filter === "archived") return row.archived;
   if (row.archived) return false;
@@ -180,6 +198,7 @@ export function visibleRows(rows: readonly UnifiedRow[], view: ListView, query: 
 /** What a row contributes to the Messages count (same rules as /api/nav-counts). */
 export function countedUnread(row: UnifiedRow, viewerId: string): number {
   if (row.archived) return 0;
+  if (row.type === "request" && row.deletedForMe) return 0;
   if (row.type === "direct") return row.unread;
   if (row.unread === 0) return 0;
   if (row.role === "requester") return row.status === "CLOSED" ? 0 : 1;

@@ -5797,6 +5797,22 @@ model UserArchive {
   @@schema("core")
 }
 
+/// "Deleted for me": hides an item (a help request) from one person's
+/// Messages only. Never touches the item or anyone else's view. The item
+/// comes back for that person when there is new activity after deletedAt.
+model UserDeletedItem {
+  id        String           @id @default(cuid())
+  userId    String
+  kind      ArchivedItemKind
+  itemId    String
+  deletedAt DateTime         @default(now())
+
+  @@unique([userId, kind, itemId])
+  @@index([userId, kind])
+  @@map("user_deleted_items")
+  @@schema("core")
+}
+
 model DirectMessage {
   id             String            @id @default(cuid())
   conversationId String

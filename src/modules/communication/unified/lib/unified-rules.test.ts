@@ -61,6 +61,7 @@ function req(over: Partial<RequestRow> = {}): RequestRow {
     progress: null,
     withdrawn: false,
     archived: false,
+    deletedForMe: false,
     ...over,
   };
 }
@@ -248,5 +249,23 @@ describe("archived rows", () => {
 
   it("the filter parses", () => {
     expect(parseFilter("archived")).toBe("archived");
+  });
+});
+
+describe("requests deleted from my side", () => {
+  it("are hidden from every view and count", () => {
+    const rows = [req({ id: "t9", deletedForMe: true, unread: 2 }), dm({ id: "c1" })];
+    for (const f of ["all", "mine", "archived", "direct"] as const) {
+      expect(visibleRows(rows, view(f), "").map((r) => r.id), f).not.toContain("t9");
+    }
+    expect(filterCounts(rows, ME).all).toBe(0);
+  });
+
+  it("a handler still finds an active one in the Desk queue, never a closed one", () => {
+    const open = req({ id: "t8", role: "handler", status: "OPEN", deletedForMe: true });
+    const closed = req({ id: "t7", role: "handler", status: "CLOSED", deletedForMe: true });
+    expect(visibleRows([open, closed], view("queue", { tab: "open" }), "").map((r) => r.id)).toEqual(["t8"]);
+    expect(visibleRows([open, closed], view("queue", { tab: "resolved" }), "")).toEqual([]);
+    expect(visibleRows([open], view("all"), "")).toEqual([]);
   });
 });

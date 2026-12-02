@@ -21,6 +21,7 @@ import { DESK_BY_CODE } from "@/src/modules/communication/helpdesk/lib/help-desk
 import { whenLabel } from "@/src/modules/communication/inbox/components/inbox-list";
 import {
   ArchiveItemButton,
+  DeleteForMeButton,
   DetailsPanel,
   DetailsProvider,
   DetailsToggle,
@@ -233,6 +234,15 @@ export async function RequestPane({ t, viewer }: { t: TicketDetail; viewer: Desk
             {!asDesk ? <ArchiveItemButton type="request" id={t.id} /> : null}
             {!asDesk && t.canDelete ? <DeleteRequestButton ticketId={t.id} number={t.number} size="sm" redirectTo="/messages" /> : null}
             {!asDesk && t.canWithdraw ? <WithdrawRequestButton ticketId={t.id} size="sm" /> : null}
+            {asDesk || !t.canDelete ? (
+              <DeleteForMeButton
+                ticketId={t.id}
+                number={t.number}
+                asDesk={asDesk}
+                willWithdraw={!asDesk && t.canWithdraw}
+                otherName={requester}
+              />
+            ) : null}
             {asDesk ? <DetailsToggle /> : null}
           </div>
         </header>

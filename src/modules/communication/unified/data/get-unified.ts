@@ -16,7 +16,12 @@ import {
 import type { DeskCode } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import { ticketAccess } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { loadConfidentialHandlers } from "@/src/modules/communication/helpdesk/services/help-desk-directory";
-import { archivedAtMap, archiveMarkers } from "@/src/modules/communication/archive/archive-service";
+import {
+  archivedAtMap,
+  archiveMarkers,
+  deletedAtMap,
+  deletedMarkers,
+} from "@/src/modules/communication/archive/archive-service";
 import { stillArchived } from "@/src/modules/communication/archive/archive-rules";
 import type { ConversationSummary } from "@/src/modules/communication/messages/lib/message-types";
 import {
@@ -113,7 +118,13 @@ function toDirectRow(c: ConversationSummary, archivedAt?: Date): DirectRow {
   };
 }
 
-function toRequestRow(item: TicketListItem, role: RequestRow["role"], unread: number, archivedAt?: Date): RequestRow {
+function toRequestRow(
+  item: TicketListItem,
+  role: RequestRow["role"],
+  unread: number,
+  archivedAt?: Date,
+  deletedAt?: Date,
+): RequestRow {
   return {
     type: "request",
     role,
@@ -135,6 +146,8 @@ function toRequestRow(item: TicketListItem, role: RequestRow["role"], unread: nu
     withdrawn: item.withdrawn,
     // Archive is the requester's own view only; the desk queue never hides.
     archived: role === "requester" && stillArchived(archivedAt, item.lastActivityAt),
+    // Deleted from my side, and nothing new since (new activity brings it back).
+    deletedForMe: stillArchived(deletedAt, item.lastActivityAt),
   };
 }
 
@@ -190,19 +203,22 @@ export async function listUnifiedRows(viewer: UnifiedViewer): Promise<UnifiedRow
     toListItems(own, viewer.userId, viewer.organizationId),
     toListItems(queued, viewer.userId, viewer.organizationId),
   ]);
-  const [unread, archivedConversations, archivedRequests] = await Promise.all([
+  const [unread, archivedConversations, archivedRequests, deletedRequests] = await Promise.all([
     ticketUnreadCounts(viewer.userId, [
       ...ownItems.map((i) => ({ id: i.id, unread: i.unread, role: "requester" as const })),
       ...queueItems.map((i) => ({ id: i.id, unread: i.unread, role: "handler" as const })),
     ]),
     archivedAtMap(viewer.userId, "CONVERSATION", conversations.map((c) => c.id)),
     archivedAtMap(viewer.userId, "REQUEST", ownItems.map((i) => i.id)),
+    deletedAtMap(viewer.userId, "REQUEST", [...ownItems, ...queueItems].map((i) => i.id)),
   ]);
   return mergeRows(
     conversations.map((c) => toDirectRow(c, archivedConversations.get(c.id))),
     [
-      ...ownItems.map((i) => toRequestRow(i, "requester", unread.get(i.id) ?? 0, archivedRequests.get(i.id))),
-      ...queueItems.map((i) => toRequestRow(i, "handler", unread.get(i.id) ?? 0)),
+      ...ownItems.map((i) =>
+        toRequestRow(i, "requester", unread.get(i.id) ?? 0, archivedRequests.get(i.id), deletedRequests.get(i.id)),
+      ),
+      ...queueItems.map((i) => toRequestRow(i, "handler", unread.get(i.id) ?? 0, undefined, deletedRequests.get(i.id))),
     ],
   );
 }
@@ -276,12 +292,15 @@ export async function getUnifiedVersion(
       item = shortHash([ticketMarker(t, role, read?.lastReadAt)]);
     }
   }
-  const archives = await archiveMarkers(viewer.userId, ["CONVERSATION", "REQUEST"]);
-  return { list: shortHash([direct?.list ?? "-", ...markers, ...archives]), item };
+  const [archives, deletions] = await Promise.all([
+    archiveMarkers(viewer.userId, ["CONVERSATION", "REQUEST"]),
+    deletedMarkers(viewer.userId, ["REQUEST"]),
+  ]);
+  return { list: shortHash([direct?.list ?? "-", ...markers, ...archives, ...deletions]), item };
 }
 
 /** requester / handler / null (may not open it) — the same rule as the ticket page. */
-async function requestRole(viewer: UnifiedViewer, ticketId: string): Promise<"requester" | "handler" | null> {
+export async function requestRole(viewer: UnifiedViewer, ticketId: string): Promise<"requester" | "handler" | null> {
   if (!viewer.desk) return null;
   const ticket = await prisma.helpDeskTicket.findFirst({
     where: { id: ticketId, organizationId: viewer.organizationId },

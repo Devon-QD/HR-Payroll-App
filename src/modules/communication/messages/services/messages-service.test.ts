@@ -114,6 +114,7 @@ function withConversation(p: Row, include: Row | undefined): Row {
 vi.mock("@/lib/prisma", () => {
   const prisma: Row = {
     userArchive: { findMany: vi.fn(async () => []) },
+    userDeletedItem: { findMany: vi.fn(async () => []) },
     user: {
       findMany: vi.fn(async ({ where }: { where: Row }) =>
         db.users.filter((u) => {

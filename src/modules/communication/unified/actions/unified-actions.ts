@@ -6,13 +6,19 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { archiveFor, unarchiveFor } from "@/src/modules/communication/archive/archive-service";
+import { archiveFor, deleteFor, unarchiveFor } from "@/src/modules/communication/archive/archive-service";
 import { bulkSummary, cleanIds } from "@/src/modules/communication/archive/archive-rules";
 import {
   type DeskActor,
   deleteTicket,
   markTicketRead,
+  withdrawTicket,
 } from "@/src/modules/communication/helpdesk/services/help-desk-service";
+import {
+  getUnifiedViewer,
+  requestRole,
+  type UnifiedViewer,
+} from "@/src/modules/communication/unified/data/get-unified";
 import {
   deleteConversation,
   getMessagingViewer,
@@ -104,15 +110,63 @@ export async function setMessagesArchived(raw: unknown, archived: boolean): Prom
   return done(bulkSummary(archived ? "archived" : "moved back", count, skipped > 0 ? { count: skipped, reason: "could not be archived" } : null), count);
 }
 
+type RemoveOutcome = "deleted" | "withdrawn" | "hidden";
+
 /**
- * Delete, with the usual rules: a conversation is deleted for me only; a
- * request only before the desk has replied or acted (otherwise it can only
- * be withdrawn, which needs its own confirmation in the request).
+ * Delete a request from my side (owner decision, 2 Dec 2026: both parties,
+ * confidential requests included). The other party keeps their copy.
+ *   * Requester, before the desk has replied or acted: removed completely
+ *     (as before).
+ *   * Requester, still open after the desk engaged: withdrawn (the desk is
+ *     told it is no longer needed), then gone from my list.
+ *   * Anything else (resolved, closed; or I handle it): gone from my list
+ *     only. A handler still finds an active one in the Desk queue.
+ * New activity afterwards brings it back to my list.
+ */
+async function removeRequestForMe(actor: DeskActor, viewer: UnifiedViewer, id: string): Promise<RemoveOutcome | null> {
+  const role = await requestRole(viewer, id);
+  if (!role) return null;
+  let outcome: RemoveOutcome = "hidden";
+  if (role === "requester") {
+    const removed = await deleteTicket(actor, id);
+    if (removed.ok) {
+      await unarchiveFor(actor.userId, "REQUEST", [id]);
+      return "deleted";
+    }
+    const withdrawn = await withdrawTicket(actor, id, null);
+    if (withdrawn.ok) outcome = "withdrawn";
+  }
+  await deleteFor(actor.userId, "REQUEST", [id]);
+  await markTicketRead(actor.userId, id);
+  return outcome;
+}
+
+const REMOVE_MESSAGE: Record<RemoveOutcome, string> = {
+  deleted: "Request deleted.",
+  withdrawn: "Request withdrawn and deleted from your list. The desk has been told it is no longer needed.",
+  hidden: "Deleted from your list. The other side keeps their copy.",
+};
+
+/** One request, from its own page: delete it from my side. */
+export async function deleteRequestForMe(ticketId: unknown): Promise<{ status: "success" | "error"; message: string }> {
+  const id = typeof ticketId === "string" ? ticketId.trim() : "";
+  const [actor, viewer] = await Promise.all([deskActor(), getUnifiedViewer()]);
+  if (!id || !actor || !viewer) return { status: "error", message: "That request could not be found." };
+  const outcome = await removeRequestForMe(actor, viewer, id);
+  if (!outcome) return { status: "error", message: "That request could not be found." };
+  revalidatePath("/messages", "layout");
+  revalidatePath("/notifications");
+  return { status: "success", message: REMOVE_MESSAGE[outcome] };
+}
+
+/**
+ * Delete from my side: a conversation is deleted for me only; a request as
+ * in removeRequestForMe (an open one I asked for is withdrawn first).
  */
 export async function deleteMessageItems(raw: unknown): Promise<BulkResult> {
   const picked = selection(raw);
   let deleted = 0;
-  let withdrawOnly = 0;
+  let withdrawn = 0;
   let failed = 0;
 
   if (picked.direct.length) {
@@ -129,16 +183,16 @@ export async function deleteMessageItems(raw: unknown): Promise<BulkResult> {
   }
 
   if (picked.requests.length) {
-    const actor = await deskActor();
-    if (!actor) failed += picked.requests.length;
+    const [actor, viewer] = await Promise.all([deskActor(), getUnifiedViewer()]);
+    if (!actor || !viewer) failed += picked.requests.length;
     else {
       for (const id of picked.requests) {
-        const result = await deleteTicket(actor, id);
-        if (result.ok) {
+        const outcome = await removeRequestForMe(actor, viewer, id).catch(() => null);
+        if (!outcome) failed += 1;
+        else {
           deleted += 1;
-          await unarchiveFor(actor.userId, "REQUEST", [id]);
-        } else if (result.error.includes("withdraw")) withdrawOnly += 1;
-        else failed += 1;
+          if (outcome === "withdrawn") withdrawn += 1;
+        }
       }
     }
   }
@@ -148,9 +202,9 @@ export async function deleteMessageItems(raw: unknown): Promise<BulkResult> {
   }
 
   const parts = [bulkSummary("deleted", deleted)];
-  if (withdrawOnly) parts.push(`${withdrawOnly} can only be withdrawn (the desk has replied)`);
+  if (withdrawn) parts.push(`${withdrawn} still open, so withdrawn (the desk is told)`);
   if (failed) parts.push(`${failed} could not be deleted`);
   revalidatePath("/messages", "layout");
   revalidatePath("/notifications");
-  return { status: deleted > 0 || (withdrawOnly === 0 && failed === 0) ? "success" : "error", message: parts.join(" · "), done: deleted };
+  return { status: deleted > 0 || failed === 0 ? "success" : "error", message: parts.join(" · "), done: deleted };
 }

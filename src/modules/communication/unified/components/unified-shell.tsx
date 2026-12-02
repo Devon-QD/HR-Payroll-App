@@ -433,8 +433,8 @@ export function UnifiedShell({
               deleteTitle={`Delete ${pickedRows.length === 1 ? "this item" : `${pickedRows.length} items`}?`}
               deleteDescription={
                 <>
-                  Conversations are deleted for you only; the others keep theirs. A request can be deleted only before the desk has replied;
-                  after that, open it and withdraw it instead. This cannot be undone.
+                  They are deleted from your side only; the other side keeps their copy. A request of yours that is still open is
+                  withdrawn too, so the desk knows it is no longer needed. Anything new brings an item back.
                 </>
               }
             />
