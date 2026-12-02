@@ -58,6 +58,8 @@ desk_hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_stagin
   join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code in ('desk.hr.handle', 'desk.confidential')
   left join hr.employees e on e.id = u.\"employeeId\"
   where u.\"isActive\" and u.email not in ('$employee', '$admin') and coalesce(e.\"workforceCategory\"::text, '') <> 'BOARD'
+    -- Specs cannot answer a two-step prompt: skip anyone with an active MFA factor.
+    and not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE')
   group by u.email having count(distinct pm.code) = 2 order by 1 limit 1")"
 # Display names (as Messages shows them) for the messages spec.
 display_name() {

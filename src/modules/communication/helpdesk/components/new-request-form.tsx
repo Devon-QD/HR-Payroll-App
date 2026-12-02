@@ -54,7 +54,7 @@ export function NewRequestForm({
     if (state.status === "success" && state.id) {
       toast.success(state.message);
       notifyInboxChanged();
-      router.push(`/help/${state.id}`);
+      router.push(`/messages/r/${state.id}`);
     }
   }, [state, router]);
 

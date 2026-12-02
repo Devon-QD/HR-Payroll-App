@@ -274,6 +274,10 @@ vi.mock("@/src/modules/auth/data/get-current-user", () => ({
     };
   }),
 }));
+// Direct messages only here: no help-desk side (see unified/data/get-unified.test.ts).
+vi.mock("@/src/modules/communication/helpdesk/data/get-help-desk", () => ({
+  getDeskViewer: vi.fn(async () => ({ isBoard: true, desks: [], isConfidentialHandler: false, permissions: [] })),
+}));
 vi.mock("@/src/modules/auth/data/get-user-capabilities", () => ({
   getUserCapabilities: vi.fn(async () => {
     const perms = db.capabilities.get(db.session.userId) ?? [];
@@ -692,7 +696,7 @@ describe("live updates (version markers)", () => {
     expect(denied.status).toBe(404);
     const own = await versionRoute(new Request("https://x/api/messages/version"));
     expect(own.status).toBe(200);
-    expect(await own.json()).toMatchObject({ conversation: null });
+    expect(await own.json()).toMatchObject({ item: null });
     db.session.userId = "a";
     expect((await versionRoute(new Request(`https://x/api/messages/version?conversation=${conversationId}`))).status).toBe(200);
   });

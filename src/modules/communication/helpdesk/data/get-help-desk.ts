@@ -71,7 +71,7 @@ export const getDeskViewer = cache(async function getDeskViewer(): Promise<DeskV
   };
 });
 
-const listSelect = {
+export const listSelect = {
   id: true,
   number: true,
   desk: true,
@@ -135,7 +135,7 @@ async function engagementMessages(ticketIds: string[]) {
   return map;
 }
 
-async function toListItems(rows: ListRow[], viewerId: string, organizationId: string): Promise<TicketListItem[]> {
+export async function toListItems(rows: ListRow[], viewerId: string, organizationId: string): Promise<TicketListItem[]> {
   if (rows.length === 0) return [];
   const own = rows.filter((r) => r.requesterUserId === viewerId).map((r) => r.id);
   const [names, reads, holidays, engagement] = await Promise.all([
@@ -221,7 +221,7 @@ export type DeskQueue = {
   counts: Record<DeskTab, number>;
 };
 
-const CLOSED_WINDOW_DAYS = 60;
+export const CLOSED_WINDOW_DAYS = 60;
 
 export async function getDeskQueue(viewer: DeskViewer, desk: DeskCode, tab: DeskTab): Promise<DeskQueue> {
   const since = new Date(Date.now() - CLOSED_WINDOW_DAYS * 86_400_000);
@@ -443,12 +443,12 @@ export async function listDeskInboxRows(viewer: DeskViewer): Promise<DeskInboxRo
     ...i,
     tab: requesterInboxTab(i.status),
     role: "requester",
-    href: `/help/${i.id}`,
+    href: `/messages/r/${i.id}`,
   }));
   for (const i of handlerItems) {
     const tab = handlerInboxTab({ status: i.status, assigneeUserId: i.assigneeUserId }, viewer.userId);
     if (!tab) continue;
-    rows.push({ ...i, tab, role: "handler", href: `/desk?desk=${i.desk}&ticket=${i.id}` });
+    rows.push({ ...i, tab, role: "handler", href: `/messages/r/${i.id}` });
   }
   return rows;
 }

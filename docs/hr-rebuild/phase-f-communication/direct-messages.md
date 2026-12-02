@@ -1,5 +1,7 @@
 # Phase F step 7 — Direct messages
 
+> **Round 5 (Dec 2026):** Help & requests and the Help desk now live in **Messages**, one list with direct messages. Old `/help` and `/desk` links redirect. For where each feature moved, see [unified/README.md](unified/README.md).
+
 Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0 and merged with `release/v0.11.0` at `0a3e753` (v0.11.1 candidate: production HTTPS through the edge proxy, host build guard). Scope: IMPLEMENTATION-ROADMAP Phase F row 7, owner decisions Q8 (encryption at rest + no admin read path) and Q15 (retention), and the approved mock-up (screen 12 *Staff messages, participants only*). Release target **v0.12.0**. **Off by default**: it ships switched off and stays off in production until the HTTPS cut-over is done.
 
 ## What staff get

@@ -5,6 +5,7 @@ import {
   parseSessionTokenEdge,
   SESSION_COOKIE_NAME,
 } from "@/src/modules/auth/lib/session"
+import { legacyHelpDeskTarget } from "@/src/modules/communication/unified/lib/unified-rules"
 
 const PUBLIC_PATHS = ["/login", "/privacy", "/api/health"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
@@ -125,6 +126,13 @@ export async function proxy(request: NextRequest) {
       `${pathname}${request.nextUrl.search}`,
     )
     return NextResponse.redirect(changeUrl)
+  }
+
+  // Help & requests and the Help desk now live in Messages: old links
+  // (bookmarks, notifications, emails) land on the same request or view.
+  const legacy = legacyHelpDeskTarget(pathname, request.nextUrl.searchParams)
+  if (legacy) {
+    return NextResponse.redirect(new URL(legacy, request.url))
   }
 
   return NextResponse.next()

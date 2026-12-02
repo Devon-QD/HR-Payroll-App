@@ -51,7 +51,7 @@ describe("inbox read state for help-desk items", () => {
     title: "t",
     subtitle: "s",
     at: "2027-01-04T10:00:00.000Z",
-    href: "/help/t1",
+    href: "/messages/r/t1",
     urgency: "medium",
     badge: null,
     unread: true,

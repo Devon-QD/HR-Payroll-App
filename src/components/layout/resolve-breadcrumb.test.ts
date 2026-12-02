@@ -21,6 +21,11 @@ function labels(pathname: string): string[] {
 }
 
 describe("administration route breadcrumbs", () => {
+  it("labels a help request in Messages (no bare 'R' crumb)", () => {
+    expect(labels("/messages/r/cmq9x2k7h0001abcdefghijkl")).toEqual(["Messages", "Request"]);
+    expect(labels("/messages/r/new")).toEqual(["Messages", "Request help"]);
+  });
+
   it("roots legacy /administration routes under Settings", () => {
     expect(resolveBreadcrumb("/administration/organization")[1]).toEqual({
       label: "Settings",

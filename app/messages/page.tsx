@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { Lock } from "lucide-react";
 
-import { PageShell } from "@/src/components/layout/page-shell";
-import { MessagesClient } from "@/src/modules/communication/messages/components/messages-client";
-import {
-  getMessagingViewer,
-  listConversations,
-} from "@/src/modules/communication/messages/services/messages-service";
+import { EmptyState } from "@/src/components/app/states/states";
 
 export const metadata: Metadata = {
   title: "Messages",
@@ -14,15 +9,23 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Messages (404 while the feature is off or for anyone without messages.use). */
-export default async function MessagesPage() {
-  const viewer = await getMessagingViewer();
-  if (!viewer) notFound();
-  const conversations = await listConversations(viewer);
-
+/** Nothing open yet (on phones the list shows instead). */
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const params = await searchParams;
+  const deleted = params.deleted && /^[A-Z]+-\d{4}-\d{4}$/.test(params.deleted) ? params.deleted : null;
   return (
-    <PageShell size="xl" className="gap-0">
-      <MessagesClient initialConversations={conversations} initialConversation={null} />
-    </PageShell>
+    <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
+      {deleted ? (
+        <p className="rounded-xl border border-success/40 bg-success-bg px-4 py-3 text-sm text-foreground" role="status" data-testid="request-deleted">
+          Request {deleted} was deleted, with its messages and notifications.
+        </p>
+      ) : null}
+      <EmptyState
+        variant="dashed"
+        icon={Lock}
+        title="Choose a conversation or request"
+        description="Conversations are private to the people in them. A request is read only by you and the desk you asked."
+      />
+    </div>
   );
 }

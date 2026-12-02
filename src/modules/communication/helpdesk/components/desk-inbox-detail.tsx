@@ -10,12 +10,12 @@ export async function DeskInboxDetail({ ticketId }: { ticketId: string }) {
   const viewer = await getDeskViewer();
   const ticket = await getTicketDetail(viewer, ticketId);
   if (!ticket) return <p className="text-sm text-muted-foreground">This request is no longer available to you.</p>;
-  const href = ticket.access.requester ? `/help/${ticket.id}` : `/desk?desk=${ticket.desk}&ticket=${ticket.id}`;
+  const href = `/messages/r/${ticket.id}`;
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button nativeButton={false} variant="outline" size="sm" render={<Link href={href} />}>
-          {ticket.access.requester ? "Open my request" : "Open in the desk"}
+          Open in Messages
           <ArrowUpRight />
         </Button>
       </div>

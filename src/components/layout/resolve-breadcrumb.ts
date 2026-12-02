@@ -92,6 +92,8 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   leave: "Request",
   positions: "Position",
   qualifications: "Qualification",
+  /** Messages → a help request (/messages/r/<id>). */
+  r: "Request",
   roles: "Role",
   runs: "Pay run",
   training: "Training record",
@@ -115,6 +117,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   leave: "Request leave",
   positions: "New position",
   qualifications: "New qualification",
+  r: "Request help",
   roles: "New role",
   runs: "New period",
   training: "New training record",
@@ -129,6 +132,7 @@ const HIDDEN_SEGMENTS = new Set([
   "roles",
   "users",
   "allowances",
+  "r",
 ]);
 
 /** Full-path labels that override the generic segment label. */

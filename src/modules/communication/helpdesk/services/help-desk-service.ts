@@ -52,12 +52,13 @@ export type ServiceResult<T = undefined> = { ok: true; data: T } | { ok: false; 
 
 type Tx = Prisma.TransactionClient;
 
+/** Requests open in Messages, for the requester and the desk alike. */
 export function requesterUrl(id: string) {
-  return `/help/${id}`;
+  return `/messages/r/${id}`;
 }
 
-export function deskUrl(desk: DeskCode, id: string) {
-  return `/desk?desk=${desk}&ticket=${id}`;
+export function deskUrl(_desk: DeskCode, id: string) {
+  return `/messages/r/${id}`;
 }
 
 /**
