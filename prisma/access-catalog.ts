@@ -825,10 +825,11 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
     code: "ASSET_OFFICER",
     name: "Asset Officer",
     description:
-      "Asset register, intake approval, assignments, returns, verification and disposal.",
+      "Asset register, intake approval, assignments, returns, verification and disposal. Sees holders' names and positions on Assets only, never personal records.",
     permissionCodes: [
       ...selfServicePermissionCodes,
-      "people.directory.view",
+      // No people.directory.view: asset work uses the Assets holder page
+      // (owner decision, 2 Dec 2026).
       "assets.view",
       "assets.manage",
       "assets.intake.submit",

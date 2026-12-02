@@ -34,12 +34,12 @@ const board = {
 };
 
 describe("asset holders: staff and Board", () => {
-  it("labels and links Board holders to the Board record", () => {
+  it("labels Board holders and links every holder to the Assets holder page", () => {
     expect(isBoardHolder(board)).toBe(true);
     expect(isBoardHolder(staff)).toBe(false);
     expect(isBoardHolder(null)).toBe(false);
-    expect(assetHolderAssetsHref(board)).toBe("/payroll/board/b1/assets");
-    expect(assetHolderAssetsHref(staff)).toBe("/people/employees/e1/assets");
+    expect(assetHolderAssetsHref(board)).toBe("/assets/holders/b1");
+    expect(assetHolderAssetsHref(staff)).toBe("/assets/holders/e1");
   });
 
   it("parses the holder type filter, defaulting to all", () => {

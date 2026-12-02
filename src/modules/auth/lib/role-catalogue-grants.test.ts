@@ -217,6 +217,28 @@ describe("canApprovePayroll keeps existing roles' behaviour", () => {
   });
 });
 
+describe("migration 20261206090000_asset_officer_no_people_directory", () => {
+  const sql = readFileSync(
+    path.join(
+      REPO_ROOT,
+      "prisma/migrations/20261206090000_asset_officer_no_people_directory/migration.sql",
+    ),
+    "utf8",
+  );
+
+  it("removes only the Asset Officer's People directory grant", () => {
+    expect(sql).toMatch(/DELETE FROM "core"\."role_permissions"/);
+    expect(sql).toContain(`r."code" = 'ASSET_OFFICER'`);
+    expect(sql).toContain(`p."code" = 'people.directory.view'`);
+    expect(sql).not.toMatch(/\b(UPDATE|INSERT|DROP|TRUNCATE)\b/);
+  });
+
+  it("matches the catalogue: Asset Officer has no People directory", () => {
+    expect(grants("ASSET_OFFICER")).not.toContain("people.directory.view");
+    expect(grants("ASSET_OFFICER")).toContain("assets.manage");
+  });
+});
+
 describe("migration 20261201160000_role_catalogue_templates", () => {
   const sql = readFileSync(
     path.join(
@@ -231,7 +253,12 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
   };
 
   it("grants exactly the catalogue template permissions", () => {
-    const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/).sort();
+    // Grants a later migration removed (20261206090000: Asset Officer loses
+    // the People directory).
+    const removedLater = new Set<string>(["ASSET_OFFICER|people.directory.view"]);
+    const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)
+      .filter((pair) => !removedLater.has(pair))
+      .sort();
     // Grants added by later migrations (announcements.*, desk.*) are not in this one.
     const later = new Set<string>([...announcementPermissionCodes, ...deskPermissionCodes]);
     const fromCatalog = catalogueRoleTemplates

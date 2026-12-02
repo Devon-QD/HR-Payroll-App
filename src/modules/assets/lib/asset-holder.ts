@@ -13,7 +13,6 @@
 
 import {
   BOARD_WORKFORCE_CATEGORY,
-  boardMemberRecordHref,
   isBoardMember,
 } from "@/src/modules/hr/lib/staff-only";
 
@@ -41,11 +40,14 @@ export function isBoardHolder(holder: { workforceCategory?: string | null } | nu
   return Boolean(holder) && isBoardMember(holder?.workforceCategory);
 }
 
-/** Where a holder's assets are listed: the Board record or the HR record. */
+/**
+ * Where a holder's assets are listed from Assets: the Assets-only holder
+ * page (name, position and assets; no personal details), for staff and
+ * Board members alike. People with HR or payroll access get a link from
+ * there to the full record.
+ */
 export function assetHolderAssetsHref(holder: HolderLike): string {
-  return isBoardHolder(holder)
-    ? `${boardMemberRecordHref(holder.id)}/assets`
-    : `/people/employees/${holder.id}/assets`;
+  return `/assets/holders/${holder.id}`;
 }
 
 /** Holder filter on an asset's current holder (`Asset.assignedEmployee`). */

@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { countAssetsHeld } from "@/src/modules/assets/data/get-board-asset-holders";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { boardMemberRecordHref } from "@/src/modules/hr/lib/staff-only";
 import {
   BoardMemberPayrollTab,
   BoardMemberRecordFrame,
@@ -27,8 +26,8 @@ export default async function BoardMemberPayrollPage({
     requireBoardRecordAccess(),
   ]);
   if (!access.payroll) {
-    // The Asset Officer lands on the Assets tab.
-    redirect(`${boardMemberRecordHref(id)}/assets`);
+    // Asset-only roles see the holder's assets, not the Board record.
+    redirect(`/assets/holders/${id}`);
   }
   const [record, organizationId] = await Promise.all([
     getBoardMemberRecord(id),

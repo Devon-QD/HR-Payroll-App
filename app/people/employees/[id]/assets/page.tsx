@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,11 @@ export default async function EmployeeAssetsPage({
 
   if (!chrome) {
     notFound();
+  }
+  // This tab sits inside the person's record (contact details, hire date…).
+  // Asset-only roles see the holder's assets on the Assets holder page.
+  if (!capabilities.canAny("people.directory.view", "people.manage")) {
+    redirect(`/assets/holders/${id}`);
   }
 
   const canManage = capabilities.can("assets.manage");
