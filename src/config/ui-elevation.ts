@@ -23,7 +23,7 @@ export const UI_ELEVATION = {
   /**
    * Modal / dialog / sheet elevation above the page.
    */
-  overlay: "rounded-2xl shadow-overlay ring-1 ring-foreground/5",
+  overlay: "rounded-[var(--radius-overlay)] shadow-overlay ring-1 ring-foreground/5",
 
   /**
    * Auth sign-in panel — floating card clearly lifted from the page canvas.

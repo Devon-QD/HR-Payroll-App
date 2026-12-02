@@ -33,7 +33,7 @@ function Input({
       type={type}
       data-slot="input"
       className={cn(
-        "h-10 w-full min-w-0 max-w-full rounded-lg border border-input bg-card px-3 py-1 text-base transition-[border-color,box-shadow] duration-hover ease-motion outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-semibold file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:h-9 md:text-sm",
+        "h-10 w-full min-w-0 max-w-full rounded-lg border border-input border-b-[var(--input-strong)] bg-card hover:not-disabled:not-focus-visible:border-border-strong hover:not-disabled:not-focus-visible:border-b-[var(--input-strong)] px-3 py-1 text-base transition-[border-color,box-shadow] duration-hover ease-motion outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-semibold file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-[var(--state-disabled-opacity)] aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:h-9 md:text-sm",
         className,
       )}
       {...props}

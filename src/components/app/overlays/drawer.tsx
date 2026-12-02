@@ -64,7 +64,7 @@ export function Drawer({
           data-slot="drawer-content"
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex w-full max-w-full flex-col text-sm text-foreground outline-none",
-            "border-l border-[var(--frost-border)] bg-[var(--frost)] shadow-overlay backdrop-blur-[18px] backdrop-saturate-[1.4]",
+            "nx-acrylic border-l border-[var(--acrylic-border)] shadow-overlay",
             "transition-[transform,opacity] duration-drawer ease-motion data-ending-style:translate-x-8 data-ending-style:opacity-0 data-starting-style:translate-x-8 data-starting-style:opacity-0",
             WIDTH_CLASS[width],
             className,

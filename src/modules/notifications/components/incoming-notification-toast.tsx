@@ -33,9 +33,9 @@ export function IncomingNotificationToast({
     <div
       data-testid="incoming-notification-toast"
       className={cn(
-        "relative flex w-[22rem] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl p-3.5",
+        "relative flex w-[22rem] max-w-[calc(100vw-2rem)] items-start gap-3 p-3.5",
         UI_ELEVATION.raised,
-        "rounded-xl border border-border/80 bg-popover/95 text-popover-foreground backdrop-blur-sm",
+        "border border-[var(--acrylic-border)] text-popover-foreground",
       )}
     >
       <span

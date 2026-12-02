@@ -75,6 +75,11 @@
   --border: #e3e8f0;
   --border-strong: #cbd3df;
   --input: #cbd3df;
+  /*
+   * Fluent control edge: light sides, a stronger bottom stroke. The bottom
+   * stroke is what clears 3:1 against the card (WCAG 1.4.11).
+   */
+  --input-strong: #7a8496;
   --ring: var(--palette-primary);
   --canvas: var(--palette-canvas);
   --chart-1: var(--brand);
@@ -171,6 +176,8 @@
   --state-pressed: color-mix(in srgb, var(--foreground) 9%, transparent);
   --state-selected: color-mix(in srgb, var(--primary) 10%, transparent);
   --state-disabled-opacity: 0.45;
+  /* Table header row: a faint neutral step above the card. */
+  --table-head: color-mix(in srgb, var(--foreground) 3%, var(--card));
   /*
    * Focus: a 2px ring in the accent at 85%, which clears 3:1 against both
    * the card and the canvas in every palette and area colour (WCAG 2.4.11).
@@ -337,6 +344,7 @@ html:has([data-print-document]) {
   --border: #d1d5db;
   --border-strong: #d1d5db;
   --input: #d1d5db;
+  --input-strong: #d1d5db;
   --success-bg: color-mix(in srgb, #166534 12%, transparent);
   --warning-bg: color-mix(in srgb, #f59e0b 15%, transparent);
   --destructive-bg: color-mix(in srgb, #b91c1c 10%, transparent);
@@ -413,6 +421,7 @@ html:has([data-print-document]) body {
     --border: #37393e;
     --border-strong: #4a4d54;
     --input: #5d616a;
+    --input-strong: #8a8f99;
     --ring: var(--primary);
     --chart-2: #6ea0ff;
     --chart-3: #4ade80;
@@ -616,6 +625,7 @@ html:has([data-print-document]) body {
   input[type="time"]:not([data-slot]) {
     border-radius: var(--radius-control);
     border: 1px solid var(--input);
+    border-bottom-color: var(--input-strong);
     background: var(--card);
     transition: border-color var(--motion-hover) var(--motion-ease),
       box-shadow var(--motion-hover) var(--motion-ease);
@@ -625,6 +635,20 @@ html:has([data-print-document]) body {
     font-weight: 500;
     color: var(--foreground);
     outline: none;
+  }
+  select:not([data-slot]):hover:not(:disabled),
+  input[type="date"]:not([data-slot]):hover:not(:disabled),
+  input[type="datetime-local"]:not([data-slot]):hover:not(:disabled),
+  input[type="time"]:not([data-slot]):hover:not(:disabled) {
+    border-color: var(--border-strong);
+    border-bottom-color: var(--input-strong);
+  }
+  select:not([data-slot]):disabled,
+  input[type="date"]:not([data-slot]):disabled,
+  input[type="datetime-local"]:not([data-slot]):disabled,
+  input[type="time"]:not([data-slot]):disabled {
+    opacity: var(--state-disabled-opacity);
+    cursor: not-allowed;
   }
   select:not([data-slot]):focus-visible,
   input[type="date"]:not([data-slot]):focus-visible,

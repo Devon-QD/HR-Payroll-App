@@ -88,7 +88,7 @@ export function AppHeader() {
       <Button
         type="button"
         variant="outline"
-        className="hidden h-9 min-w-[17.5rem] max-w-[30rem] flex-[0_1_17.5rem] justify-start xl:flex-[1_1_30rem] gap-2 border-border bg-canvas px-3 text-sm font-normal text-muted-foreground shadow-none hover:border-border-strong hover:bg-card lg:inline-flex"
+        className="hidden h-9 min-w-[17.5rem] max-w-[30rem] flex-[0_1_17.5rem] justify-start xl:flex-[1_1_30rem] gap-2 border-border border-b-[var(--input-strong)] bg-card px-3 text-sm font-normal text-muted-foreground shadow-none hover:border-border-strong hover:border-b-[var(--input-strong)] hover:bg-card lg:inline-flex"
         onClick={openCommandPalette}
         aria-label="Search people, records and actions (Ctrl+K)"
         aria-keyshortcuts="Control+K"

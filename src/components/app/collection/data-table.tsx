@@ -214,7 +214,7 @@ function CardView<T>({
         return (
           <li
             key={id}
-            className="relative rounded-xl border border-border bg-card p-4 shadow-card transition-[background-color,box-shadow] duration-hover hover:bg-tint/40 hover:shadow-lift focus-within:bg-tint/40 group-data-[density=compact]/dt:p-3"
+            className="relative rounded-xl border border-border bg-card p-4 shadow-card transition-[background-color,box-shadow] duration-hover hover:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] hover:shadow-lift focus-within:bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] group-data-[density=compact]/dt:p-3"
           >
             {href ? (
               <Link
@@ -380,6 +380,7 @@ export function DataTable<T>({
       ) : null}
 
       <div
+        data-slot="data-table-frame"
         className={cn(
           cards && "hidden md:block",
           "overflow-x-auto rounded-xl border border-border bg-card shadow-card",
@@ -397,7 +398,7 @@ export function DataTable<T>({
                   scope="col"
                   className={cn(
                     CELL_PADDING,
-                    "w-10 border-b border-border bg-(--canvas)",
+                    "w-10 border-b border-border bg-[var(--table-head)]",
                     stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
                   )}
                 >
@@ -415,7 +416,7 @@ export function DataTable<T>({
                   }
                   className={cn(
                     CELL_PADDING,
-                    "border-b border-border bg-(--canvas) font-semibold",
+                    "border-b border-border bg-[var(--table-head)] font-semibold",
                     stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
                     ALIGN[column.align ?? "start"],
                     column.hideBelow && HIDE_BELOW[column.hideBelow],
@@ -435,7 +436,7 @@ export function DataTable<T>({
                   scope="col"
                   className={cn(
                     CELL_PADDING,
-                    "w-10 border-b border-border bg-(--canvas)",
+                    "w-10 border-b border-border bg-[var(--table-head)]",
                     stickyHeader && "xl:sticky xl:top-14 xl:z-[5]",
                   )}
                 >
@@ -458,7 +459,7 @@ export function DataTable<T>({
                   className={cn(
                     "group/row align-top transition-colors duration-hover",
                     (href || clickable) &&
-                      "hover:bg-tint/60 focus-within:bg-tint/60",
+                      "hover:bg-[var(--state-hover)] focus-within:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]",
                     clickable &&
                       "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     rowClassName?.(row),
