@@ -37,10 +37,10 @@ export const UI_TYPOGRAPHY = {
  * Elevation (shadow vs flat panels) — see `src/config/ui-elevation.ts`.
  */
 export const UI_SURFACE = {
-  /** Solid white header bar over the tinted canvas (mock-up). */
-  appHeader: "border-b border-border bg-card",
+  /** App header on the Mica window tint (globals.css `.nx-app-header`). */
+  appHeader: "nx-app-header",
   /**
-   * Main content canvas behind PageShell — flat canvas (no blue wash).
+   * Main content layer behind PageShell (Fluent content plane over Mica).
    * Applied on the AppShell content region (not the sidebar).
    */
   contentCanvas: "ui-content-canvas",
@@ -55,7 +55,7 @@ export const UI_SURFACE = {
    * Keeps run/employee identity visible while scrolling long pages.
    */
   stickyEntityContext:
-    "sticky top-14 z-10 -mx-4 border-b border-border bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-4 py-2.5 backdrop-blur-md md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
+    "sticky top-14 z-10 -mx-4 border-b border-border bg-[var(--layer)] px-4 py-2.5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
   /** Soft list / inbox frames (no outer border-y). */
   listFrame: "divide-y divide-border/70",
   /** Compact directory rows (desktop-friendly density). */

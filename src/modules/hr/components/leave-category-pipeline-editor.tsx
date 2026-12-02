@@ -217,7 +217,7 @@ export function LeaveCategoryPipelineEditor({
         {leaveCategoryPipelineGuidance(activeCategory)}
       </p>
 
-      <div className="space-y-4 rounded-md border border-border/60 bg-card/60 p-4 supports-backdrop-filter:bg-card/50 backdrop-blur-sm">
+      <div className="space-y-4 rounded-md border border-border/60 bg-card p-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <label

@@ -458,7 +458,7 @@ html:has([data-print-document]) body {
   /* The nav panel's area tint (nx-sidebar.css) in dark: a faint wash. */
   html.dark[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
   html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
-    --sidebar: color-mix(in srgb, var(--nav-accent) 9%, #1b1c1f);
+    --sidebar: color-mix(in srgb, var(--nav-accent) 8%, transparent);
     --sidebar-border: color-mix(in srgb, var(--nav-accent) 22%, #303237);
     --sidebar-accent: color-mix(in srgb, var(--nav-accent) 20%, transparent);
   }
@@ -737,18 +737,6 @@ html:has([data-print-document]) body {
 }
 
 /* Dashboard home — immersive frost hero + attention stream */
-@keyframes nx-attention-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--health-at-risk) 0%, transparent);
-    opacity: 1;
-  }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--health-at-risk) 18%, transparent);
-    opacity: 0.92;
-  }
-}
-
 @keyframes nx-dashboard-row-in {
   from {
     opacity: 0;
@@ -763,67 +751,22 @@ html:has([data-print-document]) body {
 .nx-dashboard-hero {
   position: relative;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  background:
-    linear-gradient(
-      152deg,
-      color-mix(in srgb, var(--primary) 11%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 92%, transparent) 38%,
-      color-mix(in srgb, var(--muted) 28%, var(--card)) 100%
-    );
+  border: 1px solid var(--border);
+  background: var(--card);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-1);
-  padding: 1.55rem 1.3rem 1.85rem;
+  padding: 1.5rem 1.25rem 1.75rem;
 }
 
 @media (min-width: 640px) {
   .nx-dashboard-hero {
-    padding: 1.9rem 1.9rem 2.15rem;
+    padding: 1.75rem 1.75rem 2rem;
   }
 }
 
-.nx-dashboard-hero::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: -22% auto auto -12%;
-  width: min(32rem, 78vw);
-  height: min(32rem, 78vw);
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--primary) 18%, transparent),
-    transparent 74%
-  );
-  opacity: 0.9;
-}
-
-.nx-dashboard-hero::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: auto -15% -35% auto;
-  width: min(24rem, 55vw);
-  height: min(24rem, 55vw);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--muted-foreground) 8%, transparent),
-    transparent 70%
-  );
-  opacity: 0.55;
-}
-
+/* Fluent refresh: no decorative glows or sheen on the hero. */
 .nx-dashboard-hero-sheen {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, white 14%, transparent) 0%,
-    transparent 42%,
-    transparent 100%
-  );
-  opacity: 0.55;
+  display: none;
 }
 
 .nx-dashboard-brand {
@@ -863,7 +806,8 @@ html:has([data-print-document]) body {
 
 .nx-attention-dot--pulse {
   background: var(--health-at-risk);
-  animation: nx-attention-pulse 2.4s ease-in-out infinite;
+  /* Static ring instead of a looping pulse (no decorative animation). */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--health-at-risk) 22%, transparent);
 }
 
 .nx-dashboard-stream-toolbar {
@@ -962,8 +906,18 @@ html:has([data-print-document]) body {
 }
 
 /* Content canvas — soft canvas, no blue wash */
+/*
+ * Content layer (Fluent): pages sit on a slightly lighter plane than the
+ * Mica window. From md up it has a hairline edge and a rounded top-left
+ * corner where it meets the sidebar and header, like a Windows 11 app.
+ */
 @utility ui-content-canvas {
-  background-color: var(--canvas);
+  background-color: var(--layer);
+  @media (min-width: 768px) {
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-top-left-radius: var(--radius-overlay);
+  }
 }
 
 @utility ui-section-heading {
@@ -1136,42 +1090,6 @@ html:has([data-print-document]) body {
 }
 
 /* Today meeting-point: calm expand/fade breath (halo + core). Only loop. */
-@keyframes nx-employment-today-halo {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(0.72, 0.85);
-  }
-  50% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(2.15, 1.35);
-  }
-}
-
-@keyframes nx-employment-today-core {
-  0%,
-  100% {
-    opacity: 0.78;
-    transform: translateX(-50%) scaleX(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-50%) scaleX(1.55);
-  }
-}
-
-@keyframes nx-employment-today-pin {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--foreground) 28%, transparent);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.22);
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--foreground) 0%, transparent);
-  }
-}
-
 .nx-employment-span {
   display: flex;
   flex-direction: column;
@@ -1190,16 +1108,7 @@ html:has([data-print-document]) body {
   min-width: 36rem;
   padding: 0.45rem 1.15rem 0.45rem;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--primary) 10%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 90%, transparent) 44%,
-      color-mix(in srgb, var(--muted) 18%, var(--card)) 100%
-    );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 50%, transparent);
-  backdrop-filter: blur(14px) saturate(1.08);
-  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  background: var(--card);
 }
 
 .nx-employment-span__label-row {
@@ -1286,12 +1195,7 @@ html:has([data-print-document]) body {
   border: 0;
   padding: 0;
   cursor: pointer;
-  background: linear-gradient(
-    90deg,
-    var(--nx-span-tenure),
-    color-mix(in srgb, #14b8a6 46%, transparent)
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+  background: var(--nx-span-tenure);
 }
 
 .nx-employment-span__tenure:hover,
@@ -1386,8 +1290,7 @@ html:has([data-print-document]) body {
   height: 140%;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--foreground) 12%, transparent);
-  animation: nx-employment-today-halo 3.2s ease-in-out infinite;
+  box-shadow: none;
 }
 
 .nx-employment-span__today-core {
@@ -1395,7 +1298,6 @@ html:has([data-print-document]) body {
   inset: 0 auto 0 0;
   width: 2px;
   background: var(--foreground);
-  animation: nx-employment-today-core 3.2s ease-in-out infinite;
 }
 
 .nx-employment-span__pin {
@@ -1421,7 +1323,6 @@ html:has([data-print-document]) body {
   height: 0.58rem;
   z-index: 4;
   background: var(--foreground);
-  animation: nx-employment-today-pin 3.2s ease-in-out infinite;
 }
 
 .nx-employment-span__legend {
@@ -1884,31 +1785,15 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
  * mock-ups. Phones keep the same band with tighter padding.
  */
 @layer components {
+  /*
+   * Fluent refresh: the page header sits directly on the content layer —
+   * no card, gradient or shadow — with the same title / description /
+   * command bar row on every page and a hairline under it.
+   */
   .nx-page-band {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
-    border-radius: var(--radius-card);
-    padding: 1rem;
-    background:
-      radial-gradient(
-        120% 140% at 100% 0%,
-        color-mix(in srgb, var(--primary) 9%, transparent) 0%,
-        transparent 55%
-      ),
-      linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--tint) 92%, var(--card)) 0%,
-        var(--card) 78%
-      );
-    box-shadow: var(--shadow-1);
-  }
-
-  @media (min-width: 640px) {
-    .nx-page-band {
-      padding: 1.375rem 1.5rem;
-    }
+    padding: 0.25rem 0 1rem;
+    border-bottom: 1px solid var(--border);
   }
 
   /* Headers already inside a card or dialog stay flat. */
@@ -1926,36 +1811,23 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: 0.125rem;
     border-radius: var(--radius-card);
-    background: var(--card);
+    background: var(--tint);
     color: var(--primary);
-    box-shadow:
-      0 1px 2px rgb(16 24 40 / 0.06),
-      0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
   }
 
   .nx-page-band-avatar {
-    box-shadow:
-      0 0 0 3px var(--card),
-      0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent),
-      0 6px 16px -6px color-mix(in srgb, var(--primary) 35%, transparent);
+    box-shadow: 0 0 0 1px var(--border);
   }
 }
 
 /* Empty-state illustration: icon on a theme-tinted disc with soft halos. */
 .nx-empty-illustration {
-  background: radial-gradient(
-    circle at 30% 25%,
-    var(--card) 0%,
-    color-mix(in srgb, var(--tint) 85%, var(--card)) 60%,
-    var(--tint) 100%
-  );
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--tint) 55%, transparent),
-    0 0 0 12px color-mix(in srgb, var(--tint) 25%, transparent),
-    0 8px 20px -10px color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--tint);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 45%, transparent);
 }
 
 /* Framed tables: header row follows the card's rounded corners. */
@@ -2030,8 +1902,26 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     box-shadow: var(--shadow-1);
   }
 
-  [data-variant="floating"] .nx-sidebar {
-    border: 1px solid var(--sidebar-border);
-    box-shadow: var(--shadow-1);
+}
+
+/*
+ * Shell (Fluent refresh, stage 2).
+ * - The inset and header sit on Mica (transparent inset; the header repeats
+ *   the window tint so content scrolling under it stays hidden).
+ * - Icons: one lucide stroke weight everywhere, lighter like Fluent icons.
+ */
+@layer components {
+  [data-slot="sidebar-inset"]:has(> [data-slot="area-scope"]) {
+    background: transparent;
+  }
+
+  .nx-app-header {
+    background-color: var(--mica);
+    background-image: linear-gradient(160deg, var(--mica-wash) 0%, transparent 38rem);
+    background-attachment: fixed;
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
   }
 }

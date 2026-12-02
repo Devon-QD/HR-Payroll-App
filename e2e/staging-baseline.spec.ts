@@ -40,6 +40,12 @@ for (const [label, viewport, scheme] of RUNS) {
       const name = route === "/" ? "home" : route.slice(1).replaceAll("/", "_");
       await page.screenshot({ path: `${DIR}/${label}-${name}.png`, fullPage: true });
     }
+    // One employee record (record band, tabs, detail cards).
+    await page.goto("/people", { waitUntil: "networkidle" });
+    await page.locator('a[href^="/people/employees/"]').filter({ visible: true }).first().click();
+    await page.waitForURL(/\/people\/employees\/[^/]+/);
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `${DIR}/${label}-employee-record.png`, fullPage: true });
     await context.close();
   });
 }

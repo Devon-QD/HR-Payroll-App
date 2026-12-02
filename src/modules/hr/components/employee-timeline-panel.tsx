@@ -45,7 +45,7 @@ export function EmployeeTimelinePanel({
         className={cn(
           "mb-4 flex flex-wrap items-end justify-between gap-3",
           stickyActions &&
-            "sticky top-14 z-10 -mx-1 border-b border-border/50 bg-card/85 px-1 py-2.5 backdrop-blur supports-backdrop-filter:bg-card/75",
+            "sticky top-14 z-10 -mx-1 border-b border-border/50 bg-card px-1 py-2.5",
         )}
       >
         <div>
