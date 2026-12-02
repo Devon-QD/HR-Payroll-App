@@ -42,9 +42,9 @@ for (const [label, viewport, scheme] of RUNS) {
     }
     // One employee record (record band, tabs, detail cards).
     await page.goto("/people", { waitUntil: "networkidle" });
-    // A real record, not the "New person" link.
+    // A real record (table on desktop, cards on phones), not "New person".
     await page
-      .locator('table a[href^="/people/employees/"]:not([href$="/new"])')
+      .locator('main a[href^="/people/employees/"]:not([href$="/new"])')
       .filter({ visible: true })
       .first()
       .click();
