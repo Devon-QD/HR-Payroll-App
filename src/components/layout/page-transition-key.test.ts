@@ -20,6 +20,13 @@ describe("pageTransitionKey", () => {
     }
   });
 
+  it("keeps one key across the Payroll hub pages (shared header)", () => {
+    for (const path of ["/payroll", "/payroll/runs", "/payroll/salaries", "/payroll/board", "/payroll/gratuity"]) {
+      expect(pageTransitionKey(path), path).toBe("/payroll:hub");
+    }
+    expect(pageTransitionKey("/payroll/settings")).toBe("/payroll/settings");
+  });
+
   it("animates other pages per path", () => {
     expect(pageTransitionKey("/people/employees/new")).toBe("/people/employees/new");
     expect(pageTransitionKey("/people")).toBe("/people");

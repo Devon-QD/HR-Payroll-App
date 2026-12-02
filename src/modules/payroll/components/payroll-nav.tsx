@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarRange,
@@ -49,6 +49,20 @@ const items = [
   },
 ];
 
+/** Loading cue on the clicked item while its page loads (the header stays). */
+function NavPendingHint() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-1.5 shrink-0 rounded-full bg-current opacity-0 transition-opacity",
+        pending && "animate-pulse opacity-70 motion-reduce:animate-none",
+      )}
+    />
+  );
+}
+
 export function PayrollNav() {
   const pathname = usePathname();
   const { canAny } = useAuth();
@@ -85,6 +99,7 @@ export function PayrollNav() {
           >
             <Icon className="size-3.5 shrink-0" />
             {item.title}
+            <NavPendingHint />
           </Link>
         );
       })}

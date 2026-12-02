@@ -11,3 +11,15 @@ export const PAYROLL_SHELL_SIZE = "xl" as const;
  */
 export const PAYROLL_HEADER_ACTIONS_SLOT_CLASS =
   "flex w-full min-h-10 min-w-0 max-w-full flex-wrap items-center justify-end gap-2 lg:w-auto lg:min-w-[9rem]";
+
+/**
+ * Payroll hub pages: they share one header and the Payroll nav (layout
+ * chrome), so moving between them changes only the body.
+ */
+export const PAYROLL_HUB_PATHS = [
+  "/payroll",
+  "/payroll/runs",
+  "/payroll/salaries",
+  "/payroll/board",
+  "/payroll/gratuity",
+] as const;
