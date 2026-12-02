@@ -376,6 +376,14 @@ export const permissions = [
     name: "Publish, schedule and remind on announcements",
     moduleKey: "announcements",
   },
+  // --- Direct messages (Phase F step 7). Added by migration
+  // 20261204120000_direct_messages. Using messages only: there is no
+  // permission that reads anyone else's conversations.
+  {
+    code: "messages.use",
+    name: "Send and read your own direct messages (no access to anyone else's)",
+    moduleKey: "messages",
+  },
 ] as const
 
 /** Announcement authoring grants (HR Officer, Administrator, Super Administrator). */
@@ -383,6 +391,12 @@ export const announcementPermissionCodes = [
   "announcements.manage",
   "announcements.publish",
 ] as const
+
+/**
+ * Direct messages: granted additively to EMPLOYEE (every staff login) by
+ * 20261204120000_direct_messages; usable only while `messages.enabled` is on.
+ */
+export const messagesPermissionCodes = ["messages.use"] as const
 
 export const selfServicePermissionCodes = [
   "notification.view_own",
@@ -409,7 +423,7 @@ export const roleTemplates: RoleTemplate[] = [
     name: "Employee",
     description:
       "Self-service: own profile, own leave requests, own payslip via /me. No org-wide HR or payroll directories.",
-    permissionCodes: selfServicePermissionCodes,
+    permissionCodes: [...selfServicePermissionCodes, ...messagesPermissionCodes],
   },
   {
     code: "LEAVE_APPROVER",

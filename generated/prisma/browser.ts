@@ -667,3 +667,25 @@ export type InboxItemState = Prisma.InboxItemStateModel
  * Per-user notification channels per type, and the daily digest opt-in.
  */
 export type UserNotificationPreference = Prisma.UserNotificationPreferenceModel
+/**
+ * Model MessageConversation
+ * 
+ */
+export type MessageConversation = Prisma.MessageConversationModel
+/**
+ * Model MessageConversationKey
+ * The conversation's data key, wrapped (AES-256-GCM) by a master key.
+ * Rotating the master key ADDS a row for the new master (same keyVersion);
+ * message rows are never re-encrypted.
+ */
+export type MessageConversationKey = Prisma.MessageConversationKeyModel
+/**
+ * Model MessageParticipant
+ * 
+ */
+export type MessageParticipant = Prisma.MessageParticipantModel
+/**
+ * Model DirectMessage
+ * 
+ */
+export type DirectMessage = Prisma.DirectMessageModel

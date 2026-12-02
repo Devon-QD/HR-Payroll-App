@@ -1,0 +1,138 @@
+# Phase F step 7 — Direct messages
+
+Branch `claude/phase-f-direct-messages-26c1f2`, cut from v0.11.0. Scope: IMPLEMENTATION-ROADMAP Phase F row 7, owner decisions Q8 (encryption at rest + no admin read path) and Q15 (retention), and the approved mock-up (screen 12 *Staff messages, participants only*). Release target **v0.12.0**. **Off by default**: it ships switched off and stays off in production until the HTTPS cut-over is done.
+
+## What staff get
+
+- **Messages** in the sidebar (Home group, under Inbox) with an unread count. It appears only while Messages is switched on; Board members never see it.
+- **One-to-one and small group conversations** (up to 12 people, including whoever starts it), started with **+ New**: search people, pick one or more, optionally name the group, write the first message. Starting a one-to-one with someone you already talk to reopens that conversation.
+- **Conversation list**: name (or group name · N people), last message preview (`You: …`, `Morgan: …`), time, unread count, mute icon. A search box filters the list.
+- **Conversation**: day separators (*Today*, *Yesterday*, dates on the Trinidad clock), bubbles with times, **seen** under your latest message (groups: *Seen by 2*, *Seen by everyone*), and the lock line in the header: **"Only the N of you can read this conversation."**
+- **Composer**: **Enter sends, Shift+Enter adds a line**; up to 4,000 characters. Footer: *Messages are encrypted and readable only by the people in this conversation: no admin access, not shown in email previews or logs. For HR requests, use the Help desk so they're tracked.*
+- **Delete your own message within 15 minutes**: everyone then sees *Message deleted* (a tombstone; the text is gone).
+- **Mute** (no notifications, not counted in the sidebar badge; still marked in the list) and **Leave** a group (the others see *X left the conversation*; the conversation disappears for you).
+- **Refresh**: the open conversation polls every 4 s, the list every 12 s and the sidebar badge every 30 s, only while the tab is visible. Opening a conversation marks it read (and its notifications).
+- **Phone**: the list, then the conversation full-width with a back arrow.
+- **No attachments** (they need malware scanning first, Phase F step 6).
+
+## Privacy guarantees and how they are enforced
+
+Owner decision: **messages are readable only by the people they were sent to.**
+
+| Guarantee | How it is enforced |
+|---|---|
+| Only current participants can read a conversation | Every read and write goes through one check, `activeParticipation(viewer, conversationId)` in `src/modules/communication/messages/services/messages-service.ts`: the caller must have a participant row for that conversation, not have left it, and be in the same organisation. Anything else is **not found**, the same answer as for a conversation that does not exist, so nobody can probe which conversations exist. |
+| **No admin read path at all** | No page, report, export, search, audit view or support tool reads `direct_messages`. No permission grants access: the only messages permission is `messages.use` (use your own messages), and the service never looks at roles beyond it. **Super administrators and system administrators are treated like anyone else**; there is no bypass (the app has had no admin bypass since 20261201130000). Settings → *Direct messages* has only the switch and retention, never content. A test checks there is exactly one `messages.*` permission. |
+| People who join later or have left | You see only messages sent while you were in the conversation (from when you joined); after leaving a group you lose access entirely. |
+| Encrypted at rest | Message bodies **and group names** are stored only as AES-256-GCM ciphertext (`dm1:<key version>:<base64>`). See *Key handling* below. The database, its backups and the staging copy hold ciphertext only. |
+| Bodies never in the audit trail | Audit events (`moduleKey = messages`: `CREATE`, `SEND`, `DELETE`, `LEAVE`; `UPDATE` of the setting) record **metadata only**: conversation id, message id, sender (the event's user), participant count, kind. Never the text, a preview or a group name. |
+| Bodies never in notifications, email or the digest | A new message creates one **in-app** notification per burst: title **"New message from X"**, message **"Open Messages to read it."** It is never emailed (`sendEmail: false`, no email body), so nothing reaches the email outbox. Muted conversations send nothing. Messages are not part of the daily digest. |
+| Bodies never in logs | Route handlers never log requests; on an error they log only the error's *name*. Encryption happens before Prisma sees the data, so even a database error can only echo ciphertext. |
+| Board is payroll-only | Board members cannot use Messages and cannot be added (same rule as announcements: `isCommunicationEligible`). Former staff and inactive accounts are excluded too. |
+| CSRF / caching | Write APIs accept JSON only and refuse `Sec-Fetch-Site: cross-site`; every response is `Cache-Control: no-store, private`. |
+
+**What an administrator *can* see:** that conversations exist through the audit trail (conversation id, who sent a message, how many participants, when). This is the metadata the owner allowed. A database administrator with the master key *and* database access could decrypt — that is the limit of encryption at rest (true end-to-end encryption was considered in Q8 and declined). The key lives only in the server environment (Portainer), never in the database or the repository.
+
+**HTTP status of the page:** the APIs answer a real HTTP **404**. The pages (`/messages`, `/messages/<id>`) show the app's standard *Page not found* screen (with `noindex`); because the app's root `loading.tsx` streams, the HTTP status line of that page is 200 (Next.js documents this). The content is identical to a non-existent conversation and contains nothing from it.
+
+## Key handling and rotation
+
+**Envelope encryption** (`src/modules/communication/messages/lib/message-crypto.ts`):
+
+```
+MESSAGES_ENCRYPTION_KEY (env, ≥ 32 chars)
+  └─ key-encryption key = SHA-256("messages-kek:" + key); fingerprint = SHA-256("messages-kid:" + key)[0..16]
+       └─ wraps one random 256-bit data key per conversation   → core.message_conversation_keys ("wk1:…", masterKeyId = fingerprint)
+            └─ encrypts every message body and the group name   → core.direct_messages.bodyCiphertext / message_conversations.titleCiphertext ("dm1:1:…")
+```
+
+- AES-256-GCM everywhere, fresh 96-bit IV per value. The authenticated data binds each value to its place (conversation, message id, key version), so a ciphertext copied to another row or conversation fails to decrypt rather than showing someone else's text.
+- **Fails closed in production**: without `MESSAGES_ENCRYPTION_KEY` (or with one shorter than 32 characters) Messages is unavailable and cannot be switched on. There is no fallback to `AUTH_SECRET` in production. Outside production a development key derived from `AUTH_SECRET` is used (same pattern as `MFA_ENCRYPTION_KEY`).
+- Passed through in `docker-compose.production.yml` (`${MESSAGES_ENCRYPTION_KEY:-}`, `${MESSAGES_ENCRYPTION_KEY_PREVIOUS:-}`) and documented in `.env.production.example` / `.env.example`. Staging: `refresh-staging.sh` adds a random `MESSAGES_ENCRYPTION_KEY` to `~/.config/hr-staging/staging.env` once (never replaces an existing one; the staging compose reads that file).
+- **Losing the key loses every message.** Keep a copy in the password manager, like the other keys.
+
+**Rotation (master key)** — per-conversation data keys mean no message is ever re-encrypted:
+
+1. Generate a new key: `openssl rand -base64 48`.
+2. In Portainer, set it as `MESSAGES_ENCRYPTION_KEY` and move the old value to `MESSAGES_ENCRYPTION_KEY_PREVIOUS`; redeploy. Reading keeps working (the app tries the current key, then the previous one); new conversations use the new key.
+3. Copy `scripts/messages/rewrap-message-keys.mjs` into the app container and run it (plain Node + pg):
+   `node rewrap-message-keys.mjs` (dry run, counts only), then `node rewrap-message-keys.mjs --apply`. For every conversation it **adds** a row holding the same data key wrapped by the new key. Existing rows are never changed or deleted; one transaction; safe to re-run; prints counts and key fingerprints only.
+4. Remove `MESSAGES_ENCRYPTION_KEY_PREVIOUS`, redeploy, and destroy the old key.
+
+The data-key `keyVersion` (1 today) leaves room for rotating a conversation's data key later; not needed for master-key rotation.
+
+## Settings, retention and the feature flag
+
+**Settings → Notifications → Direct messages** (`/administration/messages`, visible with `administration.view`; changes need `administration.manage_domain_setting` or `administration.manage`):
+
+- **Turn on direct messages for staff** — organisation setting `messages.enabled` in `core.domain_settings`. **No row exists until someone saves the page; no row = off.** While off, Messages does not exist for anyone: the sidebar item is hidden, the pages show *Page not found* and every API answers 404. Existing conversations are kept.
+- Switching on is refused unless **the encryption key is set** and **the app is served over HTTPS** (`APP_BASE_URL` starts with `https://`). The page shows the status of both.
+- **Keep messages for**: *Keep (default)*, 1, 2 or 5 years. With a period set, the background job `messages-retention` clears the text of older messages (a *Message removed (retention)* marker stays). With the default nothing is ever cleared. Q15 suggested 2 years; the owner chose *keep* as the default for now.
+- Changes are audited (`messages` / `UPDATE` / `DomainSetting`, old and new values — on/off and the retention period only).
+
+## Owner's steps to switch it on (after HTTPS)
+
+1. **Finish the HTTPS cut-over first** (edge proxy + local CA), so the app address is `https://…`. Messages cannot be switched on before that.
+2. Generate a key on the server: `openssl rand -base64 48`. Save it in the password manager (and, like the MFA key, under `~/.config/hr-secrets/production-MESSAGES_ENCRYPTION_KEY`).
+3. **Portainer → Stacks → hr-app → Environment**: add `MESSAGES_ENCRYPTION_KEY` with that value. Make sure `APP_BASE_URL` is the `https://` address. **Update the stack** (redeploy).
+4. Sign in as an administrator → **Settings → Direct messages**. Check *Encryption key: set* and *HTTPS: yes*, tick **Turn on direct messages for staff**, choose retention (default keep), **Save**. Status shows **On**.
+5. Staff see **Messages** in the sidebar within 30 seconds (or on their next page load).
+
+To switch it off again, untick and save: Messages disappears immediately; conversations are kept (encrypted) for when it is switched back on.
+
+## Permissions
+
+- New permission **`messages.use`** — *Send and read your own direct messages (no access to anyone else's)*. Granted **additively** to the built-in **EMPLOYEE** role (matched by code *and* `isSystem`, so a hand-made role is never touched); every staff login holds EMPLOYEE (18 of 18 active users on staging). Also to SYSTEM_ADMINISTRATOR, which holds every permission explicitly — that lets an administrator *use* messages as a participant and nothing more.
+- Legacy role grants stay frozen (the v0.9.0 digest test now ignores only this one EMPLOYEE addition); no catalogue role besides EMPLOYEE gets it.
+- Using Messages needs: the setting on, the key configured, `messages.use`, and not being a Board member.
+
+## Data model and migration (additive only)
+
+`prisma/migrations/20261204120000_direct_messages/migration.sql`
+
+- `CREATE TYPE` × 2: `core."MessageConversationKind"` (DIRECT, GROUP), `core."DirectMessageKind"` (MESSAGE, SYSTEM)
+- `CREATE TABLE` × 4: `core.message_conversations`, `message_conversation_keys`, `message_participants`, `direct_messages` (+ indexes; foreign keys only between these new tables; user ids are plain columns)
+- **No `ALTER` of any existing table** and no setting row.
+- `INSERT … ON CONFLICT DO NOTHING / WHERE NOT EXISTS`: 1 permission, 2 grants (EMPLOYEE, SYSTEM_ADMINISTRATOR).
+- `role-catalogue-grants.test.ts` checks: only EMPLOYEE gets `messages.use`; exactly one `messages.*` permission; no `UPDATE` / `DELETE` / `DROP` / `ALTER TYPE`; `ALTER TABLE` only on tables it creates; no `domain_settings` insert.
+
+**Proof that no existing row changed** (`scripts/workflow/row-fingerprint.sh` before and after `prisma migrate deploy`; `row-fingerprint-diff.sh` exits 1 on any change or deletion):
+
+| Database | Existing rows checked | Changed | Deleted | Inserted |
+|---|---|---|---|---|
+| Scratch Postgres restored from a `pg_dump` of staging (`hr-staging`, 1 Dec 2026 23:26 UTC) | 5,794 | 0 | 0 | 1 `core.permissions`, 2 `core.role_permissions` (EMPLOYEE, SYSTEM_ADMINISTRATOR) |
+| Staging (`hr-staging`, applied by the app entrypoint on deploy) | STAGING_ROWS | 0 | 0 | STAGING_INSERTED |
+
+`prisma migrate diff` (migrated database → `schema.prisma`): *empty migration*.
+
+**Rollback:** the v0.11.0 image ignores the new tables; nothing to undo. The tables and the permission stay (harmless).
+
+## Files
+
+- `src/modules/communication/messages/` — `lib/message-crypto.ts` (envelope encryption), `lib/message-rules.ts` (pure rules: limits, setting, seen, day separators, composer keys), `lib/messages-transport.ts` (HTTPS check), `lib/message-types.ts`, `services/messages-service.ts` (the only read path), `api/route-helpers.ts` (404 / CSRF / no-store wrapper), `components/messages-client.tsx`, `components/messages-settings-form.tsx`, `actions/messages-settings-actions.ts`, `hooks/use-messages-badge.ts`.
+- Pages `app/messages/page.tsx`, `app/messages/[id]/page.tsx`, `app/administration/messages/page.tsx`; APIs under `app/api/messages/` (`badge`, `people`, `conversations`, `conversations/[id]`, `…/messages`, `…/messages/[messageId]` DELETE, `…/read`, `…/mute`, `…/leave`).
+- `scripts/messages/rewrap-message-keys.mjs` — master-key rotation.
+- Shell edits (minimal, for the Help desk merge): `src/config/navigation.config.ts` (Messages item, `badge: "messages"`, `feature: "messages"`), `src/components/layout/app-sidebar.tsx` (hide while off + badge), `src/components/command-palette.tsx` (one line: feature-flagged items stay out of the palette), `src/config/settings-nav.config.ts` (Settings item), `src/modules/jobs/scheduled-jobs.ts` (retention job).
+- Built from shared components and tokens (PageShell, Modal, ConfirmDialog, EmptyState, Badge, PageAlert, Button, Input, Textarea; `bg-tint`, `text-primary`, `border-border`, …); token lint passes.
+
+## Tests
+
+| Check | Result |
+|---|---|
+| Unit tests (`vitest run`) | **1,746 passed** (274 files), incl. 37 new: crypto (fails closed in production, ciphertext not plaintext, fresh IVs, ciphertext bound to its conversation / message, wrong key or conversation cannot decrypt, rotation script ↔ app agree), rules (setting off by default, HTTPS gate, limits, Enter / Shift+Enter, 15-minute delete window, seen, day separators on the Trinidad clock), and the **service + route handlers against an in-memory database**: a super administrator who is not a participant gets not-found from the service and **404 from the API** for read, send, read-marker, mute, leave and delete (the same answer as an unknown id); a third colleague and someone who left get nothing; Board members and people without `messages.use` cannot use or be added; **bodies and group names are ciphertext in the stored rows**; **audit rows, notifications and the email outbox contain no body or group name** (notifications say only "New message from X"; nothing is emailed); one nudge per burst; muted = no nudge and no badge; one-to-one reuse; tombstones; retention only when set |
+| Typecheck (`tsc --noEmit`) | passes |
+| Lint (`eslint .`) | **0 errors**; no warnings in new or changed files (the remaining warnings are pre-existing) |
+| Token lint, permission-catalogue scan, server-action auth audit | pass |
+| Staging E2E | STAGING_E2E |
+| Ciphertext in the staging database | STAGING_CIPHERTEXT |
+
+## Screenshots
+
+SCREENSHOTS
+
+## Not in this step
+
+- Attachments (after upload malware scanning, Phase F step 6).
+- Adding people to an existing group, renaming a group, reactions, editing, message search.
+- Server-sent events (polling is enough at this size).
+- A data-key rotation per conversation (the key version is stored, so it can be added later without a migration).

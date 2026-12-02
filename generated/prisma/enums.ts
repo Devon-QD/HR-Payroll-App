@@ -1328,3 +1328,19 @@ export const AnnouncementAudienceKind = {
 } as const
 
 export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]
+
+
+export const MessageConversationKind = {
+  DIRECT: 'DIRECT',
+  GROUP: 'GROUP'
+} as const
+
+export type MessageConversationKind = (typeof MessageConversationKind)[keyof typeof MessageConversationKind]
+
+
+export const DirectMessageKind = {
+  MESSAGE: 'MESSAGE',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type DirectMessageKind = (typeof DirectMessageKind)[keyof typeof DirectMessageKind]

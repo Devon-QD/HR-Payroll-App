@@ -5,6 +5,7 @@ import {
   Inbox,
   LayoutDashboard,
   Megaphone,
+  MessageSquare,
   Package,
   Settings,
   Users,
@@ -34,7 +35,12 @@ export type NavItem = {
    */
   alsoMatchPrefixes?: string[];
   /** Live count shown beside the item (polled by the sidebar). */
-  badge?: "inbox";
+  badge?: "inbox" | "messages";
+  /**
+   * Shown only while this organisation feature is on (the sidebar asks the
+   * server; the command palette leaves such items out).
+   */
+  feature?: "messages";
 };
 
 /** Every path prefix owned by a nav item, primary prefix first. */
@@ -89,6 +95,15 @@ export const navigationConfig: NavSection[] = [
         icon: Inbox,
         module: "core",
         badge: "inbox",
+      },
+      {
+        title: "Messages",
+        href: "/messages",
+        icon: MessageSquare,
+        module: "core",
+        anyOf: ["messages.use"],
+        badge: "messages",
+        feature: "messages",
       },
       {
         title: "Announcements",

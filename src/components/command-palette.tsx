@@ -453,6 +453,7 @@ export function CommandPalette() {
     const items: PaletteCommand[] = [];
     for (const section of navigationConfig) {
       for (const item of section.items) {
+        if (item.feature) continue; // feature-flagged (e.g. Messages): sidebar only
         items.push({
           id: `nav-${item.href}`,
           label: item.title,

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   announcementPermissionCodes,
   catalogueRoleTemplates,
+  messagesPermissionCodes,
   payrollApprovalCodes,
   permissions,
   roleTemplates,
@@ -53,10 +54,18 @@ describe("role catalogue §2.4 templates", () => {
   });
 
   it("legacy template grants are frozen (same as release v0.9.0)", () => {
+    // EMPLOYEE (not legacy) later gained messages.use additively
+    // (20261204120000_direct_messages); everything else is unchanged.
+    const later = new Set<string>(messagesPermissionCodes);
     const digest = createHash("sha256")
       .update(
         JSON.stringify(
-          roleTemplates.map((t) => [t.code, t.name, t.description, t.permissionCodes]),
+          roleTemplates.map((t) => [
+            t.code,
+            t.name,
+            t.description,
+            t.code === "EMPLOYEE" ? t.permissionCodes.filter((code) => !later.has(code)) : t.permissionCodes,
+          ]),
         ),
       )
       .digest("hex");
@@ -303,6 +312,43 @@ describe("migration 20261203090000_communication_inbox_announcements", () => {
       expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
     }
     expect(statements).not.toMatch(/ALTER TYPE/);
+  });
+});
+
+describe("migration 20261204120000_direct_messages", () => {
+  const sql = readFileSync(
+    path.join(REPO_ROOT, "prisma/migrations/20261204120000_direct_messages/migration.sql"),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("grants messages.use to EMPLOYEE (every staff login) and no other template", () => {
+    expect(grants("EMPLOYEE")).toContain("messages.use");
+    for (const template of [...roleTemplates, ...catalogueRoleTemplates]) {
+      if (template.code === "EMPLOYEE") continue;
+      expect(template.permissionCodes, template.code).not.toContain("messages.use");
+    }
+    expect(statements).toMatch(/r\."code" = 'EMPLOYEE'\s+AND r\."isSystem" = true/);
+  });
+
+  it("adds no permission that could read other people's messages", () => {
+    const messageCodes = permissions.map((p) => p.code).filter((code) => code.startsWith("messages."));
+    expect(messageCodes).toEqual(["messages.use"]);
+    expect([...statements.matchAll(/\('(messages\.[a-z_.]+)'/g)].map((m) => m[1])).toEqual(["messages.use"]);
+  });
+
+  it("is additive only: new tables and inserts, no update, delete or change to an existing table", () => {
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
+    for (const match of statements.matchAll(/ALTER TABLE "(\w+)"\."(\w+)"/g)) {
+      expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
+    }
+    expect(statements).not.toMatch(/ALTER TYPE/);
+    // No setting row: a missing messages.enabled row means OFF.
+    expect(statements).not.toContain("domain_settings");
   });
 });
 

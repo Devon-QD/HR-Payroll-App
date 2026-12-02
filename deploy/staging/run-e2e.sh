@@ -48,6 +48,14 @@ hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At
   join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
   join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'leave.manage'
   where u.\"isActive\" and u.email not in ('$employee', '$approver') order by 1 limit 1")"
+# Display names (as Messages shows them) for the messages spec.
+display_name() {
+  docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+    select coalesce(nullif(trim(e.\"preferredName\"), ''), u.\"firstName\") || ' ' || u.\"lastName\"
+    from core.users u left join hr.employees e on e.id = u.\"employeeId\" where u.email = '$1'"
+}
+employee_name="$(display_name "$employee")"
+approver_name="$(display_name "$approver")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
@@ -56,8 +64,9 @@ docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
   -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
   -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" \
+  -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
   -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${1:-}" \
   mcr.microsoft.com/playwright:v1.65.1-noble \
-  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-baseline.spec.ts \
+  node node_modules/playwright/cli.js test e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-messages.spec.ts e2e/staging-baseline.spec.ts \
     --output /out/test-results --reporter=list
 echo "results and screenshots: $OUT"

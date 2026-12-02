@@ -1,0 +1,746 @@
+import { randomUUID } from "node:crypto";
+
+import { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { personInitials, personInitialsFromDisplayName } from "@/src/lib/person-initials";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
+import { isCommunicationEligible } from "@/src/modules/communication/announcements/lib/announcement-rules";
+import {
+  decryptWithDataKey,
+  encryptWithDataKey,
+  generateDataKey,
+  isMessagesKeyConfigured,
+  unwrapDataKey,
+  wrapDataKey,
+} from "@/src/modules/communication/messages/lib/message-crypto";
+import {
+  canDeleteMessage,
+  checkNewConversationParticipants,
+  directKeyFor,
+  lockLine,
+  MESSAGES_SETTING_CODE,
+  type MessagesSettings,
+  normaliseGroupTitle,
+  normaliseMessageBody,
+  parseMessagesSettings,
+  previewLine,
+  seenLabel,
+} from "@/src/modules/communication/messages/lib/message-rules";
+import type {
+  ConversationDetail,
+  ConversationSummary,
+  MessagePerson,
+  MessageView,
+} from "@/src/modules/communication/messages/lib/message-types";
+import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+
+/**
+ * Direct messages: the ONLY read path for message content.
+ *
+ * Every read goes through `activeParticipation(viewer, conversationId)`: a
+ * conversation the viewer is not a current participant of does not exist for
+ * them (callers answer 404). There is no administrator, export or support
+ * path, and no permission grants one; super administrators are treated like
+ * anyone else.
+ *
+ * Plaintext exists only in memory, between the request and the cipher. It
+ * is never logged, audited, put in a notification or queued as email.
+ */
+
+export const MESSAGES_MODULE_KEY = "messages";
+const CURRENT_KEY_VERSION = 1;
+const MESSAGE_PAGE = 300;
+
+export type MessagingViewer = {
+  userId: string;
+  organizationId: string;
+  name: string;
+};
+
+export type MessagesAvailability = {
+  settings: MessagesSettings;
+  keyConfigured: boolean;
+  /** Setting on AND key configured: the feature is live. */
+  active: boolean;
+};
+
+export class MessagesError extends Error {
+  constructor(
+    message: string,
+    readonly status: 400 | 404 = 400,
+  ) {
+    super(message);
+    this.name = "MessagesError";
+  }
+}
+
+const notFound = () => new MessagesError("Not found", 404);
+
+export async function getMessagesSettings(organizationId: string): Promise<MessagesSettings> {
+  const row = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode: MESSAGES_SETTING_CODE } },
+    select: { value: true, status: true },
+  });
+  return parseMessagesSettings(row?.status === "ACTIVE" ? row.value : null);
+}
+
+export async function getMessagesAvailability(organizationId: string): Promise<MessagesAvailability> {
+  const settings = await getMessagesSettings(organizationId);
+  const keyConfigured = isMessagesKeyConfigured();
+  return { settings, keyConfigured, active: settings.enabled && keyConfigured };
+}
+
+/**
+ * The signed-in person, when they may use messages right now: the feature is
+ * on (setting + key), they hold `messages.use`, and they are not a Board
+ * member (Board is payroll-only). Otherwise null → 404.
+ */
+export async function getMessagingViewer(): Promise<MessagingViewer | null> {
+  const user = await getCurrentUser();
+  if (!user?.isActive || user.mustChangePassword) return null;
+  if (user.employee?.workforceCategory === "BOARD") return null;
+  const [capabilities, availability] = await Promise.all([
+    getUserCapabilities(),
+    getMessagesAvailability(user.organizationId),
+  ]);
+  if (!availability.active || !capabilities?.can("messages.use")) return null;
+  return {
+    userId: user.id,
+    organizationId: user.organizationId,
+    name: `${user.firstName} ${user.lastName}`.trim(),
+  };
+}
+
+// ── People ───────────────────────────────────────────────────────────────
+
+type PersonRow = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  isActive: boolean;
+  employee: {
+    preferredName: string | null;
+    workforceCategory: string | null;
+    employmentStatus: string | null;
+    isArchived: boolean;
+    position: { title: string } | null;
+    department: { name: string } | null;
+  } | null;
+};
+
+const personSelect = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  isActive: true,
+  employee: {
+    select: {
+      preferredName: true,
+      workforceCategory: true,
+      employmentStatus: true,
+      isArchived: true,
+      position: { select: { title: true } },
+      department: { select: { name: true } },
+    },
+  },
+} as const;
+
+function toPerson(row: PersonRow): MessagePerson {
+  const first = row.employee?.preferredName?.trim() || row.firstName;
+  const subtitle = [row.employee?.position?.title, row.employee?.department?.name].filter(Boolean).join(" · ");
+  return {
+    userId: row.id,
+    name: `${first} ${row.lastName}`.trim(),
+    initials: personInitials(first, row.lastName),
+    subtitle: subtitle || null,
+  };
+}
+
+const unknownPerson = (userId: string): MessagePerson => ({
+  userId,
+  name: "Former user",
+  initials: "?",
+  subtitle: null,
+});
+
+function isMessageable(row: PersonRow): boolean {
+  return isCommunicationEligible({
+    userId: row.id,
+    isActive: row.isActive,
+    employeeId: row.employee ? "employee" : null,
+    workforceCategory: row.employee?.workforceCategory ?? null,
+    employmentStatus: row.employee?.employmentStatus ?? null,
+    isArchived: row.employee?.isArchived ?? false,
+    departmentId: null,
+    locationId: null,
+    roleIds: [],
+  });
+}
+
+/**
+ * People the viewer may message: same organisation, active, not Board, not
+ * former staff, and holding `messages.use`. Never the viewer.
+ */
+export async function findMessageablePeople(
+  viewer: MessagingViewer,
+  options: { query?: string; ids?: string[]; limit?: number } = {},
+): Promise<MessagePerson[]> {
+  const q = options.query?.trim().slice(0, 60);
+  const words = q ? q.split(/\s+/).filter(Boolean).slice(0, 3) : [];
+  const rows = await prisma.user.findMany({
+    where: {
+      organizationId: viewer.organizationId,
+      isActive: true,
+      archivedAt: null,
+      id: options.ids ? { in: options.ids, not: viewer.userId } : { not: viewer.userId },
+      roles: {
+        some: {
+          ...effectiveUserRoleWhere(),
+          role: {
+            isActive: true,
+            permissions: { some: { permission: { code: "messages.use", isActive: true } } },
+          },
+        },
+      },
+      AND: words.map((word) => ({
+        OR: [
+          { firstName: { contains: word, mode: "insensitive" as const } },
+          { lastName: { contains: word, mode: "insensitive" as const } },
+          { employee: { preferredName: { contains: word, mode: "insensitive" as const } } },
+        ],
+      })),
+    },
+    select: personSelect,
+    orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+    take: options.ids ? undefined : 200,
+  });
+  return rows
+    .filter(isMessageable)
+    .slice(0, options.limit ?? 20)
+    .map(toPerson);
+}
+
+async function loadPeople(userIds: string[]): Promise<Map<string, MessagePerson>> {
+  const unique = [...new Set(userIds)];
+  if (unique.length === 0) return new Map();
+  const rows = await prisma.user.findMany({ where: { id: { in: unique } }, select: personSelect });
+  const map = new Map(rows.map((r) => [r.id, toPerson(r)]));
+  for (const id of unique) if (!map.has(id)) map.set(id, unknownPerson(id));
+  return map;
+}
+
+// ── Keys ─────────────────────────────────────────────────────────────────
+
+type KeyRow = { keyVersion: number; masterKeyId: string; wrappedKey: string };
+
+function dataKeyFor(conversationId: string, keys: KeyRow[], keyVersion = CURRENT_KEY_VERSION): Buffer {
+  return unwrapDataKey(keys, conversationId, keyVersion);
+}
+
+function decryptMessage(conversationId: string, messageId: string, ciphertext: string, dataKey: Buffer): string {
+  return decryptWithDataKey(ciphertext, dataKey, { kind: "message", conversationId, messageId });
+}
+
+function decryptTitle(conversationId: string, ciphertext: string | null, dataKey: Buffer): string | null {
+  if (!ciphertext) return null;
+  return decryptWithDataKey(ciphertext, dataKey, { kind: "title", conversationId });
+}
+
+// ── Participation (the access check) ─────────────────────────────────────
+
+/** The viewer's current participation, or null (→ 404 for everyone else). */
+async function activeParticipation(viewer: MessagingViewer, conversationId: string) {
+  if (typeof conversationId !== "string" || conversationId.length === 0 || conversationId.length > 64) return null;
+  const row = await prisma.messageParticipant.findUnique({
+    where: { conversationId_userId: { conversationId, userId: viewer.userId } },
+    include: {
+      conversation: {
+        include: {
+          keys: { select: { keyVersion: true, masterKeyId: true, wrappedKey: true } },
+          participants: { where: { leftAt: null } },
+        },
+      },
+    },
+  });
+  if (!row || row.leftAt || row.conversation.organizationId !== viewer.organizationId) return null;
+  return row;
+}
+
+type ReadMarker = { lastReadAt: Date | null; joinedAt: Date };
+
+/** After the last read; before any read, everything since joining (inclusive). */
+function unreadSince(p: ReadMarker): Prisma.DateTimeFilter {
+  return p.lastReadAt ? { gt: p.lastReadAt } : { gte: p.joinedAt };
+}
+
+function unreadWhere(conversationId: string, userId: string, p: ReadMarker): Prisma.DirectMessageWhereInput {
+  return {
+    conversationId,
+    kind: "MESSAGE",
+    senderUserId: { not: userId },
+    deletedAt: null,
+    createdAt: unreadSince(p),
+  };
+}
+
+// ── Reads ────────────────────────────────────────────────────────────────
+
+export async function listConversations(viewer: MessagingViewer): Promise<ConversationSummary[]> {
+  const mine = await prisma.messageParticipant.findMany({
+    where: { userId: viewer.userId, leftAt: null, conversation: { organizationId: viewer.organizationId } },
+    include: {
+      conversation: {
+        include: {
+          keys: { select: { keyVersion: true, masterKeyId: true, wrappedKey: true } },
+          participants: { where: { leftAt: null }, select: { userId: true } },
+          messages: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
+        },
+      },
+    },
+    orderBy: { conversation: { lastMessageAt: "desc" } },
+  });
+
+  const people = await loadPeople(
+    mine.flatMap((p) => [
+      ...p.conversation.participants.map((x) => x.userId),
+      ...p.conversation.messages.map((m) => m.senderUserId),
+    ]),
+  );
+
+  const unreadCounts = await Promise.all(
+    mine.map((p) => prisma.directMessage.count({ where: unreadWhere(p.conversationId, viewer.userId, p) })),
+  );
+
+  return mine.map((p, index) => {
+    const c = p.conversation;
+    const dataKey = dataKeyFor(c.id, c.keys);
+    const others = c.participants.filter((x) => x.userId !== viewer.userId).map((x) => people.get(x.userId)!);
+    const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), others);
+    const last = c.messages[0] && c.messages[0].createdAt >= p.joinedAt ? c.messages[0] : null;
+    let preview: string | null = null;
+    if (last) {
+      if (last.deletedAt) preview = "Message deleted";
+      else if (last.purgedAt) preview = "Message removed (retention)";
+      else preview = previewLine(decryptMessage(c.id, last.id, last.bodyCiphertext, dataKey));
+    }
+    return {
+      id: c.id,
+      kind: c.kind,
+      title: header.title,
+      initials: header.initials,
+      participantCount: c.participants.length,
+      lastMessageAt: (last?.createdAt ?? c.createdAt).toISOString(),
+      preview,
+      previewFromSelf: last?.senderUserId === viewer.userId,
+      previewSender: last && last.kind === "MESSAGE" && c.kind === "GROUP" && last.senderUserId !== viewer.userId
+        ? (people.get(last.senderUserId)?.name.split(" ")[0] ?? null)
+        : null,
+      unread: unreadCounts[index] ?? 0,
+      muted: p.mutedAt != null,
+    };
+  });
+}
+
+function conversationHeader(
+  kind: "DIRECT" | "GROUP",
+  title: string | null,
+  others: MessagePerson[],
+): { title: string; initials: string; subtitle: string | null } {
+  if (kind === "DIRECT") {
+    const other = others[0];
+    return {
+      title: other?.name ?? "Just you",
+      initials: other?.initials ?? "?",
+      subtitle: other?.subtitle ?? null,
+    };
+  }
+  const names = others.map((o) => o.name.split(" ")[0]).join(", ");
+  const name = title ?? (names || "Group");
+  return {
+    title: name,
+    initials: personInitialsFromDisplayName(name),
+    subtitle: `${others.length + 1} people`,
+  };
+}
+
+export async function getConversation(viewer: MessagingViewer, conversationId: string): Promise<ConversationDetail | null> {
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) return null;
+  const c = me.conversation;
+  const dataKey = dataKeyFor(c.id, c.keys);
+
+  const recent = await prisma.directMessage.findMany({
+    // Participants read what was sent to them: nothing from before they joined.
+    where: { conversationId: c.id, createdAt: { gte: me.joinedAt } },
+    orderBy: { createdAt: "desc" },
+    take: MESSAGE_PAGE,
+  });
+  recent.reverse();
+
+  const people = await loadPeople([...c.participants.map((p) => p.userId), ...recent.map((m) => m.senderUserId)]);
+  const others = c.participants.filter((p) => p.userId !== viewer.userId);
+  const header = conversationHeader(c.kind, decryptTitle(c.id, c.titleCiphertext, dataKey), others.map((o) => people.get(o.userId)!));
+
+  const messages: MessageView[] = recent.map((m) => {
+    const sender = people.get(m.senderUserId)!;
+    const hidden = m.deletedAt != null || m.purgedAt != null || m.bodyCiphertext === "";
+    return {
+      id: m.id,
+      kind: m.kind,
+      senderUserId: m.senderUserId,
+      senderName: sender.name,
+      senderInitials: sender.initials,
+      mine: m.senderUserId === viewer.userId,
+      body: hidden ? null : decryptMessage(c.id, m.id, m.bodyCiphertext, dataKey),
+      deleted: m.deletedAt != null,
+      purged: m.purgedAt != null,
+      createdAt: m.createdAt.toISOString(),
+    };
+  });
+
+  const lastMine = [...recent].reverse().find((m) => m.senderUserId === viewer.userId && m.kind === "MESSAGE" && !m.deletedAt);
+  const seen = lastMine ? seenLabel(lastMine.createdAt, others.map((o) => o.lastReadAt)) : null;
+
+  return {
+    id: c.id,
+    kind: c.kind,
+    title: header.title,
+    initials: header.initials,
+    subtitle: header.subtitle,
+    participants: [
+      people.get(viewer.userId) ?? { userId: viewer.userId, name: viewer.name, initials: personInitialsFromDisplayName(viewer.name), subtitle: null },
+      ...others.map((o) => people.get(o.userId)!),
+    ],
+    lockLine: lockLine(c.participants.length),
+    muted: me.mutedAt != null,
+    canLeave: c.kind === "GROUP",
+    messages,
+    seen: lastMine && seen ? { messageId: lastMine.id, label: seen } : null,
+  };
+}
+
+/** Unread messages across the viewer's conversations, muted ones excluded. */
+export async function countUnreadMessages(viewer: MessagingViewer): Promise<number> {
+  const mine = await prisma.messageParticipant.findMany({
+    where: { userId: viewer.userId, leftAt: null, mutedAt: null, conversation: { organizationId: viewer.organizationId } },
+    select: { conversationId: true, lastReadAt: true, joinedAt: true },
+  });
+  const counts = await Promise.all(
+    mine.map((p) => prisma.directMessage.count({ where: unreadWhere(p.conversationId, viewer.userId, p) })),
+  );
+  return counts.reduce((a, b) => a + b, 0);
+}
+
+// ── Writes ───────────────────────────────────────────────────────────────
+
+/**
+ * Message times strictly increase within a conversation, so order, unread
+ * counts and "seen" never depend on two rows sharing a millisecond.
+ */
+function nextMessageTime(conversation: { lastMessageAt: Date }): Date {
+  return new Date(Math.max(Date.now(), conversation.lastMessageAt.getTime() + 1));
+}
+
+async function audit(
+  tx: Prisma.TransactionClient,
+  viewer: MessagingViewer,
+  input: { action: string; conversationId: string; description: string; metadata: Prisma.InputJsonObject },
+) {
+  // Metadata only: never a body, preview or group name.
+  await recordAuditEvent(tx, {
+    ...(await getAuditRequestMetadata().catch(() => ({}))),
+    userId: viewer.userId,
+    organizationId: viewer.organizationId,
+    moduleKey: MESSAGES_MODULE_KEY,
+    action: input.action,
+    entityType: "MessageConversation",
+    entityId: input.conversationId,
+    description: input.description,
+    newValues: input.metadata,
+  });
+}
+
+/**
+ * "New message from X" to the other participants who are not muted and had
+ * nothing unread in this conversation before (one nudge per burst). In-app
+ * only: no email, and never the text.
+ */
+async function notifyRecipients(viewer: MessagingViewer, conversationId: string, messageId: string, createdAt: Date) {
+  try {
+    const others = await prisma.messageParticipant.findMany({
+      where: { conversationId, leftAt: null, mutedAt: null, userId: { not: viewer.userId } },
+      select: { userId: true, lastReadAt: true, joinedAt: true },
+    });
+    const due: string[] = [];
+    for (const o of others) {
+      const earlier = await prisma.directMessage.count({
+        where: {
+          ...unreadWhere(conversationId, o.userId, o),
+          id: { not: messageId },
+          createdAt: { ...unreadSince(o), lte: createdAt },
+        },
+      });
+      if (earlier === 0) due.push(o.userId);
+    }
+    if (due.length === 0) return;
+    await createSystemNotification({
+      title: `New message from ${viewer.name}`,
+      message: "Open Messages to read it.",
+      moduleKey: MESSAGES_MODULE_KEY,
+      actionUrl: `/messages/${conversationId}`,
+      relatedType: "MessageConversation",
+      relatedId: conversationId,
+      recipients: due.map((userId) => ({ userId, sendEmail: false })),
+    });
+  } catch (error) {
+    // Never log the error object: keep request content out of logs.
+    console.error("messages: notification failed", error instanceof Error ? error.name : "unknown");
+  }
+}
+
+export async function sendMessage(
+  viewer: MessagingViewer,
+  conversationId: string,
+  rawBody: unknown,
+): Promise<{ messageId: string }> {
+  const check = normaliseMessageBody(rawBody);
+  if (!check.ok) throw new MessagesError(check.message);
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) throw notFound();
+  const c = me.conversation;
+  if (c.participants.length < 2) throw new MessagesError("Everyone else has left this conversation.");
+
+  const dataKey = dataKeyFor(c.id, c.keys);
+  const messageId = randomUUID();
+  const now = nextMessageTime(c);
+  await prisma.$transaction(async (tx) => {
+    await tx.directMessage.create({
+      data: {
+        id: messageId,
+        conversationId: c.id,
+        senderUserId: viewer.userId,
+        kind: "MESSAGE",
+        bodyCiphertext: encryptWithDataKey(check.body, dataKey, CURRENT_KEY_VERSION, { kind: "message", conversationId: c.id, messageId }),
+        createdAt: now,
+      },
+    });
+    await tx.messageConversation.update({ where: { id: c.id }, data: { lastMessageAt: now } });
+    await tx.messageParticipant.update({ where: { id: me.id }, data: { lastReadAt: now } });
+    await audit(tx, viewer, {
+      action: "SEND",
+      conversationId: c.id,
+      description: `Message sent (${c.participants.length} participants)`,
+      metadata: { conversationId: c.id, messageId, senderUserId: viewer.userId, participantCount: c.participants.length },
+    });
+  });
+  await notifyRecipients(viewer, c.id, messageId, now);
+  return { messageId };
+}
+
+export async function startConversation(
+  viewer: MessagingViewer,
+  input: { participantUserIds: unknown; title?: unknown; body: unknown },
+): Promise<{ conversationId: string; created: boolean }> {
+  const requested = Array.isArray(input.participantUserIds) ? input.participantUserIds.slice(0, 50) : [];
+  const ids = requested.filter((id): id is string => typeof id === "string" && id.length <= 64);
+  const messageable = new Set((await findMessageablePeople(viewer, { ids })).map((p) => p.userId));
+  const check = checkNewConversationParticipants({ viewerId: viewer.userId, requested: ids, messageable });
+  if (!check.ok) throw new MessagesError(check.message);
+  const body = normaliseMessageBody(input.body);
+  if (!body.ok) throw new MessagesError(body.message);
+
+  // One DIRECT conversation per pair: reuse it when it exists.
+  if (check.kind === "DIRECT") {
+    const directKey = directKeyFor(viewer.userId, check.others[0]!);
+    const existing = await prisma.messageConversation.findUnique({ where: { directKey }, select: { id: true } });
+    if (existing) {
+      await sendMessage(viewer, existing.id, body.body);
+      return { conversationId: existing.id, created: false };
+    }
+  }
+
+  const conversationId = randomUUID();
+  const messageId = randomUUID();
+  const now = new Date();
+  const dataKey = generateDataKey();
+  const wrapped = wrapDataKey(dataKey, { conversationId, keyVersion: CURRENT_KEY_VERSION });
+  const title = check.kind === "GROUP" ? normaliseGroupTitle(input.title) : null;
+  const participantCount = check.others.length + 1;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.messageConversation.create({
+        data: {
+          id: conversationId,
+          organizationId: viewer.organizationId,
+          kind: check.kind,
+          directKey: check.kind === "DIRECT" ? directKeyFor(viewer.userId, check.others[0]!) : null,
+          titleCiphertext: title
+            ? encryptWithDataKey(title, dataKey, CURRENT_KEY_VERSION, { kind: "title", conversationId })
+            : null,
+          createdByUserId: viewer.userId,
+          lastMessageAt: now,
+          createdAt: now,
+        },
+      });
+      await tx.messageConversationKey.create({
+        data: { conversationId, keyVersion: CURRENT_KEY_VERSION, masterKeyId: wrapped.masterKeyId, wrappedKey: wrapped.wrappedKey },
+      });
+      await tx.messageParticipant.createMany({
+        data: [viewer.userId, ...check.others].map((userId) => ({
+          conversationId,
+          userId,
+          joinedAt: now,
+          lastReadAt: userId === viewer.userId ? now : null,
+          addedByUserId: viewer.userId,
+        })),
+      });
+      await tx.directMessage.create({
+        data: {
+          id: messageId,
+          conversationId,
+          senderUserId: viewer.userId,
+          kind: "MESSAGE",
+          bodyCiphertext: encryptWithDataKey(body.body, dataKey, CURRENT_KEY_VERSION, { kind: "message", conversationId, messageId }),
+          createdAt: now,
+        },
+      });
+      await audit(tx, viewer, {
+        action: "CREATE",
+        conversationId,
+        description: `${check.kind === "DIRECT" ? "Conversation" : "Group conversation"} started (${participantCount} participants)`,
+        metadata: { conversationId, kind: check.kind, senderUserId: viewer.userId, participantCount, messageId },
+      });
+    });
+  } catch (error) {
+    // Two people opening the same DIRECT conversation at once: use theirs.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && check.kind === "DIRECT") {
+      const existing = await prisma.messageConversation.findUnique({
+        where: { directKey: directKeyFor(viewer.userId, check.others[0]!) },
+        select: { id: true },
+      });
+      if (existing) {
+        await sendMessage(viewer, existing.id, body.body);
+        return { conversationId: existing.id, created: false };
+      }
+    }
+    throw error;
+  }
+  await notifyRecipients(viewer, conversationId, messageId, now);
+  return { conversationId, created: true };
+}
+
+/** The sender deletes their own message within 15 minutes; a tombstone remains. */
+export async function deleteOwnMessage(viewer: MessagingViewer, conversationId: string, messageId: string): Promise<void> {
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) throw notFound();
+  const message = await prisma.directMessage.findFirst({ where: { id: messageId, conversationId } });
+  if (!message || message.createdAt < me.joinedAt) throw notFound();
+  if (!canDeleteMessage(message, viewer.userId)) {
+    throw new MessagesError("You can delete your own messages for 15 minutes after sending them.");
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.directMessage.update({ where: { id: message.id }, data: { bodyCiphertext: "", deletedAt: new Date() } });
+    await audit(tx, viewer, {
+      action: "DELETE",
+      conversationId,
+      description: "Own message deleted (tombstone kept)",
+      metadata: { conversationId, messageId, senderUserId: viewer.userId, participantCount: me.conversation.participants.length },
+    });
+  });
+}
+
+export async function markConversationRead(viewer: MessagingViewer, conversationId: string): Promise<void> {
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) throw notFound();
+  const now = new Date();
+  // Read up to the newest message (not "now"): a message sent in the same
+  // millisecond as the read still counts as unread.
+  const readUpTo = me.conversation.lastMessageAt;
+  if (!me.lastReadAt || me.lastReadAt < readUpTo) {
+    await prisma.messageParticipant.update({ where: { id: me.id }, data: { lastReadAt: readUpTo } });
+  }
+  // Read the conversation → its "New message from …" nudges are read too.
+  await prisma.notificationRecipient.updateMany({
+    where: {
+      userId: viewer.userId,
+      status: "UNREAD",
+      notification: { relatedType: "MessageConversation", relatedId: conversationId },
+    },
+    data: { status: "READ", readAt: now },
+  });
+}
+
+export async function setConversationMuted(viewer: MessagingViewer, conversationId: string, muted: boolean): Promise<void> {
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) throw notFound();
+  await prisma.messageParticipant.update({ where: { id: me.id }, data: { mutedAt: muted ? new Date() : null } });
+}
+
+/** Leave a group: a "left" line for the others; the conversation disappears for the leaver. */
+export async function leaveConversation(viewer: MessagingViewer, conversationId: string): Promise<void> {
+  const me = await activeParticipation(viewer, conversationId);
+  if (!me) throw notFound();
+  const c = me.conversation;
+  if (c.kind !== "GROUP") throw new MessagesError("You can leave group conversations only.");
+  const dataKey = dataKeyFor(c.id, c.keys);
+  const messageId = randomUUID();
+  const now = nextMessageTime(c);
+  await prisma.$transaction(async (tx) => {
+    await tx.directMessage.create({
+      data: {
+        id: messageId,
+        conversationId: c.id,
+        senderUserId: viewer.userId,
+        kind: "SYSTEM",
+        bodyCiphertext: encryptWithDataKey(`${viewer.name} left the conversation`, dataKey, CURRENT_KEY_VERSION, {
+          kind: "message",
+          conversationId: c.id,
+          messageId,
+        }),
+        createdAt: now,
+      },
+    });
+    await tx.messageConversation.update({ where: { id: c.id }, data: { lastMessageAt: now } });
+    await tx.messageParticipant.update({ where: { id: me.id }, data: { leftAt: now, lastReadAt: now } });
+    await audit(tx, viewer, {
+      action: "LEAVE",
+      conversationId: c.id,
+      description: `Left a group conversation (${c.participants.length - 1} remain)`,
+      metadata: { conversationId: c.id, senderUserId: viewer.userId, participantCount: c.participants.length - 1 },
+    });
+  });
+}
+
+// ── Retention (background job) ───────────────────────────────────────────
+
+/**
+ * Clears message bodies older than each organisation's retention setting
+ * (default keep: nothing happens unless an administrator chose a period).
+ * The row stays as a "removed" marker so the conversation still makes sense.
+ */
+export async function purgeExpiredMessages(now: Date = new Date()): Promise<{ purged: number }> {
+  const rows = await prisma.domainSetting.findMany({
+    where: { settingCode: MESSAGES_SETTING_CODE, status: "ACTIVE" },
+    select: { organizationId: true, value: true },
+  });
+  let purged = 0;
+  for (const row of rows) {
+    const { retentionDays } = parseMessagesSettings(row.value);
+    if (retentionDays == null) continue;
+    const cutoff = new Date(now.getTime() - retentionDays * 86_400_000);
+    const result = await prisma.directMessage.updateMany({
+      where: { purgedAt: null, createdAt: { lt: cutoff }, conversation: { organizationId: row.organizationId } },
+      data: { bodyCiphertext: "", purgedAt: now },
+    });
+    purged += result.count;
+  }
+  return { purged };
+}
