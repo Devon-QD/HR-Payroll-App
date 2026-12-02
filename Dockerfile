@@ -28,7 +28,14 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 # Large Prisma schema + Next typecheck needs more than default ~2GB heap in Docker.
-ENV NODE_OPTIONS="--max-old-space-size=6144"
+# Build limits (deploy/host-guard/safe-build.sh may lower them on a busy host):
+#   BUILD_HEAP_MB   — Node heap cap for prisma generate / next build
+#   NEXT_BUILD_CPUS — parallel workers for `next build` (default 4: on this 16-core host
+#                     Next would start ~15 workers of 200–450 MB each; 0 = Next default)
+ARG BUILD_HEAP_MB=6144
+ARG NEXT_BUILD_CPUS=4
+ENV NODE_OPTIONS="--max-old-space-size=${BUILD_HEAP_MB}"
+ENV NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS}
 # Placeholder only for `next build` page collection (runtime overrides via compose).
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build"
 ENV DATABASE_SSL_ALLOW_INSECURE="true"

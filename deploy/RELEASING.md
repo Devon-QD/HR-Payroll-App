@@ -27,7 +27,7 @@
    - `npm test`, `npm run typecheck` and `npm run lint` pass.
    - The migration list is reviewed for anything other than `CREATE` / `ADD COLUMN … DEFAULT` / `INSERT … WHERE NOT EXISTS`.
 3. **Verify on staging**
-   - Build the candidate image: `docker build -t turhc-connect-app:staging .`
+   - Build the candidate image through the host guard (one build at a time, memory check, logged): `~/.local/lib/host-guard/safe-build.sh -- -t turhc-connect-app:staging .` (see deploy/host-guard/README.md). Never run a plain `docker build` on this server.
    - Refresh staging: `deploy/staging/refresh-staging.sh` (fresh anonymised copy; migrations run on start).
    - `deploy/staging/run-e2e.sh`: all critical-path tests pass.
    - For payroll or statutory changes: replay a recent period on the restored copy and compare with the posted payslips.
