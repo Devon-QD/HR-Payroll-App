@@ -147,11 +147,6 @@ export default async function AssetsPage({
   for (const [key, value] of Object.entries({ ...listFilters, page: params.page })) {
     if (value) keep.set(key, value);
   }
-  const previewHref = (row: { id: string }) => {
-    const query = new URLSearchParams(keep);
-    query.set("asset", row.id);
-    return `/assets?${query.toString()}`;
-  };
   const closeHref = `/assets${keep.toString() ? `?${keep.toString()}` : ""}`;
   const totalActive =
     !params.status &&
@@ -264,7 +259,7 @@ export default async function AssetsPage({
               attention: attentionRequiredOnly ? "required" : undefined,
               page: params.page,
             }}
-            previewHref={previewHref}
+            previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
           />
         }

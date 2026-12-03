@@ -302,7 +302,7 @@ export function AssetRegisterDirectory({
   showFilters = true,
   linkAssignees = true,
   showEssReceiptBadges = false,
-  previewHref,
+  previewQuery,
   selectedId = null,
 }: {
   data: AssetRegisterData;
@@ -324,8 +324,11 @@ export function AssetRegisterDirectory({
   linkAssignees?: boolean;
   /** ESS list: show receipt-ack pending/done badges. */
   showEssReceiptBadges?: boolean;
-  /** Register: open the asset in the side panel instead of its page. */
-  previewHref?: (row: AssetRegisterRow) => string;
+  /**
+   * Register: open the asset in the side panel instead of its page. The
+   * list's own query string (filters, page) is kept: `/assets?<query>&asset=`.
+   */
+  previewQuery?: string;
   /** Asset shown in the side panel (highlighted). */
   selectedId?: string | null;
 }) {
@@ -472,7 +475,11 @@ export function AssetRegisterDirectory({
           caption="Asset register"
           rows={data.rows}
           getRowId={(row) => row.id}
-          rowHref={(row) => (previewHref ? previewHref(row) : `${detailBasePath}/${row.id}`)}
+          rowHref={(row) =>
+            previewQuery === undefined
+              ? `${detailBasePath}/${row.id}`
+              : `${basePath}?${previewQuery ? `${previewQuery}&` : ""}asset=${encodeURIComponent(row.id)}`
+          }
           rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
