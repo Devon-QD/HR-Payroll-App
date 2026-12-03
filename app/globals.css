@@ -1967,3 +1967,11 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     stroke-width: 1.75;
   }
 }
+
+/* Compact layout (account menu → Layout): every rem-based size tightens
+   together. Print keeps the normal size. */
+@media screen {
+  html[data-density="compact"] {
+    font-size: 87.5%;
+  }
+}

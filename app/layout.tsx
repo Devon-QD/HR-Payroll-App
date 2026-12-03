@@ -17,6 +17,7 @@ import {
 } from "@/src/lib/theme/color-scheme";
 
 import "./globals.css";
+import { DENSITY_COOKIE, parseDensity } from "@/src/lib/theme/density";
 
 // Variable fonts — omit `weight` (arrays break Turbopack: "exactly one entry").
 // Inter is the UI typeface (owner decision Q10) for body and headings. It
@@ -82,6 +83,7 @@ export default async function RootLayout({
     cookies(),
   ]);
   const colorScheme = parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
+  const density = parseDensity(cookieStore.get(DENSITY_COOKIE)?.value);
 
   // The organisation palette and the user's light/dark choice are rendered
   // on the server, so the first paint already has the right colours.
@@ -93,6 +95,7 @@ export default async function RootLayout({
       data-theme={orgTheme.palette}
       data-area-colours={areaColours.enabled ? "on" : "off"}
       data-color-scheme={colorScheme}
+      data-density={density}
       suppressHydrationWarning
       className={cn(
         inter.variable,
