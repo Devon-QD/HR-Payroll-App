@@ -108,6 +108,14 @@
   --sidebar-accent: color-mix(in srgb, var(--palette-primary) 10%, transparent);
   --sidebar-accent-foreground: var(--palette-heading);
   --sidebar-border: color-mix(in srgb, var(--palette-primary) 20%, #e3e8f0);
+  /* Balanced sidebar (light): edge, labels and a white selected pill. */
+  --sidebar-edge: inset -1px 0 0 var(--sidebar-border);
+  --sidebar-label: color-mix(in srgb, var(--palette-primary) 50%, var(--sidebar-foreground));
+  --sidebar-active-bg: var(--card);
+  --sidebar-active-bg-hover: var(--card);
+  --sidebar-active-ink: color-mix(in srgb, var(--primary) 70%, var(--heading));
+  --sidebar-active-shadow: 0 1px 2px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
   --sidebar-ring: var(--palette-primary);
 
   /* Status / health */
@@ -436,6 +444,13 @@ html:has([data-print-document]) body {
     --sidebar-accent-foreground: #f7f8fa;
     --sidebar-border: #303237;
     --sidebar-ring: var(--primary);
+    /* Dark keeps the soft selected fill; no extra edge or pill. */
+    --sidebar-edge: none;
+    --sidebar-label: var(--muted-foreground);
+    --sidebar-active-bg: var(--state-selected);
+    --sidebar-active-bg-hover: color-mix(in srgb, var(--primary) 14%, transparent);
+    --sidebar-active-ink: var(--heading);
+    --sidebar-active-shadow: none;
 
     --status-not-started: #8b95a5;
     --status-in-progress: #6ea0ff;
