@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
+import { submitRecordDraft } from "@/src/modules/admin/actions/record-drafts";
 import {
-  createAsset,
   updateAsset,
   type AssetFormState,
 } from "@/src/modules/assets/actions/manage-asset";
@@ -37,11 +37,16 @@ const initialState: AssetFormState = {
 export function AssetForm({
   asset,
   locations,
+  draftId,
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
+  /** Resubmitting a returned draft (new asset only). */
+  draftId?: string;
 }) {
-  const action = asset ? updateAsset : createAsset;
+  // A new asset is entered for review; a second person approves it, which
+  // creates the record (owner decision, 3 Dec 2026).
+  const action = asset ? updateAsset : (submitRecordDraft as unknown as typeof updateAsset);
   const [state, formAction, pending] = useActionState(action, initialState);
   const [assetType, setAssetType] = useState<AssetTypeValue>(
     asset?.assetType ?? "LAPTOP",
@@ -57,8 +62,10 @@ export function AssetForm({
     <form
       action={formAction}
       className={pageShellClassName("md")}
+      data-testid="asset-form"
     >
-      {asset ? <input type="hidden" name="id" value={asset.id} /> : null}
+      {asset ? <input type="hidden" name="id" value={asset.id} /> : <input type="hidden" name="draftKind" value="ASSET" />}
+      {!asset && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       {asset?.updatedAt ? (
         <input
           type="hidden"
@@ -69,14 +76,18 @@ export function AssetForm({
 
       <PageHeader
         title={asset ? `Edit ${asset.assetNumber}` : "New asset"}
-        description="Register company hardware and property. Assign to an employee from the asset detail page."
+        description={
+          asset
+            ? "Register company hardware and property. Assign to an employee from the asset detail page."
+            : "Enter company hardware or property. Someone else on the assets team reviews and approves it, which adds it to the register."
+        }
         actions={
           <FormPageActions
             cancelHref={asset ? `/assets/${asset.id}` : "/assets"}
           >
             <Button type="submit" disabled={pending}>
               <Save />
-              {pending ? "Saving…" : asset ? "Save asset" : "Create asset"}
+              {pending ? "Saving…" : asset ? "Save asset" : "Submit for review"}
             </Button>
           </FormPageActions>
         }

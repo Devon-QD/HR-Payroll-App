@@ -2686,6 +2686,40 @@ export type EnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaModel = n
   _max?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
 }
 
+export type EnumRecordDraftKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftKind | Prisma.EnumRecordDraftKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel> | $Enums.RecordDraftKind
+}
+
+export type EnumRecordDraftStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftStatus | Prisma.EnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel> | $Enums.RecordDraftStatus
+}
+
+export type EnumRecordDraftKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftKind | Prisma.EnumRecordDraftKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftKindWithAggregatesFilter<$PrismaModel> | $Enums.RecordDraftKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel>
+}
+
+export type EnumRecordDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftStatus | Prisma.EnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.RecordDraftStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -5315,6 +5349,40 @@ export type NestedEnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaMod
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumRecordDraftKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftKind | Prisma.EnumRecordDraftKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel> | $Enums.RecordDraftKind
+}
+
+export type NestedEnumRecordDraftStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftStatus | Prisma.EnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel> | $Enums.RecordDraftStatus
+}
+
+export type NestedEnumRecordDraftKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftKind | Prisma.EnumRecordDraftKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftKind[] | Prisma.ListEnumRecordDraftKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftKindWithAggregatesFilter<$PrismaModel> | $Enums.RecordDraftKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordDraftKindFilter<$PrismaModel>
+}
+
+export type NestedEnumRecordDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordDraftStatus | Prisma.EnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordDraftStatus[] | Prisma.ListEnumRecordDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.RecordDraftStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
 }
 
 

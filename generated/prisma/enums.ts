@@ -1411,3 +1411,21 @@ export const EmployeeChangeRequestStatus = {
 } as const
 
 export type EmployeeChangeRequestStatus = (typeof EmployeeChangeRequestStatus)[keyof typeof EmployeeChangeRequestStatus]
+
+
+export const RecordDraftKind = {
+  EMPLOYEE: 'EMPLOYEE',
+  ASSET: 'ASSET'
+} as const
+
+export type RecordDraftKind = (typeof RecordDraftKind)[keyof typeof RecordDraftKind]
+
+
+export const RecordDraftStatus = {
+  SUBMITTED: 'SUBMITTED',
+  RETURNED: 'RETURNED',
+  APPROVED: 'APPROVED',
+  DISCARDED: 'DISCARDED'
+} as const
+
+export type RecordDraftStatus = (typeof RecordDraftStatus)[keyof typeof RecordDraftStatus]

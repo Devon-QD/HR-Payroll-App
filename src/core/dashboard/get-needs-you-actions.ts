@@ -150,6 +150,39 @@ export async function getNeedsYouActions(
     });
   }
 
+  const drafts = dashboard.draftsWaiting ?? { employee: 0, asset: 0 };
+  if (drafts.employee > 0) {
+    actions.push({
+      id: "drafts-employee",
+      title: "New people to approve",
+      reason: `${drafts.employee} entered by someone else, waiting for a second HR person`,
+      href: "/people/drafts",
+      urgency: "medium",
+      category: "changes",
+    });
+  }
+  if (drafts.asset > 0) {
+    actions.push({
+      id: "drafts-asset",
+      title: "New assets to approve",
+      reason: `${drafts.asset} entered by someone else, waiting for approval`,
+      href: "/assets/drafts",
+      urgency: "medium",
+      category: "changes",
+    });
+  }
+
+  if (dashboard.accessReviewDue) {
+    actions.push({
+      id: "access-review-due",
+      title: "Access review due",
+      reason: "Check who can sign in and what they can do (every 90 days)",
+      href: "/administration/access/review",
+      urgency: "medium",
+      category: "changes",
+    });
+  }
+
   if (dashboard.vacationForfeitureWarning) {
     actions.push({
       id: "vacation-forfeiture",

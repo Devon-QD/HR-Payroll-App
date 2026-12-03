@@ -1,6 +1,9 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { getLastAccessReview } from "@/src/modules/admin/data/get-access-review";
+import { countWaitingDrafts } from "@/src/modules/admin/data/get-record-drafts";
+import { isReviewDue } from "@/src/modules/admin/lib/access-review";
 import type { Prisma } from "@/generated/prisma/client";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import {
@@ -77,6 +80,10 @@ export type OperationalHomeDashboard = {
   vacationForfeitureWarning: VacationForfeitureWarning | null;
   /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
   changeRequestsWaiting: { personal: number; bank: number };
+  /** Role managers: the quarterly access review is due (never done, or 90+ days ago). */
+  accessReviewDue: boolean;
+  /** New people / assets entered by someone else, waiting for this approver. */
+  draftsWaiting: { employee: number; asset: number };
 };
 
 type PendingLeaveRow = {
@@ -252,6 +259,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   let probationsEndingSoonCount = 0;
   let currentlyOnLeaveCount = 0;
   const changeRequestsWaiting = { personal: 0, bank: 0 };
+  let accessReviewDue = false;
+  const draftsWaiting = { employee: 0, asset: 0 };
   const canDecidePersonalChanges = capabilities.can("people.manage");
   const canDecideBankChanges = capabilities.canAny("payroll.bank_accounts.update", "payroll.manage");
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
@@ -381,6 +390,20 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       currentlyOnLeaveCount = onLeaveGroups.length;
     })(),
     (async () => {
+      if (!organizationId) return;
+      const [employee, asset] = await Promise.all([
+        capabilities.can("people.manage") ? countWaitingDrafts(organizationId, "EMPLOYEE", user.id) : 0,
+        capabilities.can("assets.manage") ? countWaitingDrafts(organizationId, "ASSET", user.id) : 0,
+      ]);
+      draftsWaiting.employee = employee;
+      draftsWaiting.asset = asset;
+    })(),
+    (async () => {
+      if (!organizationId || !capabilities.can("identity.role.manage")) return;
+      const last = await getLastAccessReview(organizationId);
+      accessReviewDue = isReviewDue(last?.createdAt ?? null, new Date());
+    })(),
+    (async () => {
       if (!organizationId || (!canDecidePersonalChanges && !canDecideBankChanges)) return;
       // Not your own: someone else decides changes to your record.
       const notMine = user.employeeId ? { employeeId: { not: user.employeeId } } : {};
@@ -463,5 +486,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       }),
     vacationForfeitureWarning,
     changeRequestsWaiting,
+    accessReviewDue,
+    draftsWaiting,
   };
 });

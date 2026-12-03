@@ -28,12 +28,12 @@ async function signIn(page: Page, email: string) {
 test("employee updates contacts and asks for a personal and a bank change", async ({ page }) => {
   await signIn(page, EMPLOYEE);
   await page.goto("/me");
-  const panel = page.getByTestId("my-details-changes");
+  const panel = page.getByTestId("my-details-changes").filter({ visible: true }).first();
   await expect(panel).toBeVisible();
 
   // Withdraw anything left over, so the buttons are free.
   for (let i = 0; i < 3; i += 1) {
-    const withdraw = page.getByTestId("my-change-requests").getByRole("button", { name: "Withdraw" });
+    const withdraw = page.getByTestId("my-change-requests").filter({ visible: true }).first().getByRole("button", { name: "Withdraw" });
     if ((await withdraw.count()) === 0) break;
     await withdraw.first().click();
     await expect(page.getByText("Request withdrawn.")).toBeVisible();
@@ -63,7 +63,7 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
   await expect(page.getByText("Sent to payroll.", { exact: false })).toBeVisible();
 
   await page.reload();
-  const list = page.getByTestId("my-change-requests");
+  const list = page.getByTestId("my-change-requests").filter({ visible: true }).first();
   await expect(list).toContainText("••••6789");
   await expect(list).toContainText("payroll can approve from");
   await expect(list).not.toContainText("123456789");
@@ -73,7 +73,7 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
 test("HR approves the personal change; it's applied", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/change-requests");
-  const row = page.getByTestId("change-request-row").filter({ hasText: PREFERRED });
+  const row = page.getByTestId("change-request-row").filter({ hasText: PREFERRED, visible: true }).first();
   await expect(row).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-hr.png`, fullPage: true });
   await row.getByRole("button", { name: "Approve" }).click();
@@ -83,7 +83,7 @@ test("HR approves the personal change; it's applied", async ({ page }) => {
 test("payroll can't approve a bank change during the wait, and rejects it", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/payroll/bank-changes");
-  const row = page.getByTestId("change-request-row").filter({ hasText: "••••6789" });
+  const row = page.getByTestId("change-request-row").filter({ hasText: "••••6789", visible: true }).first();
   await expect(row).toBeVisible();
   await expect(row.getByRole("button", { name: "Approve and apply" })).toBeDisabled();
   await expect(row).toContainText("Can be approved from");
@@ -97,9 +97,9 @@ test("payroll can't approve a bank change during the wait, and rejects it", asyn
 test("the employee sees both decisions and the new preferred name", async ({ page }) => {
   await signIn(page, EMPLOYEE);
   await page.goto("/me");
-  const list = page.getByTestId("my-change-requests");
+  const list = page.getByTestId("my-change-requests").filter({ visible: true }).first();
   await expect(list).toContainText("Approved");
   await expect(list).toContainText("Not approved");
   await expect(list).toContainText("E2E check: not a real change.");
-  await expect(page.locator("#record")).toContainText(PREFERRED);
+  await expect(page.locator("#record").filter({ visible: true }).first()).toContainText(PREFERRED);
 });

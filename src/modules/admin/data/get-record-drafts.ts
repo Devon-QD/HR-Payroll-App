@@ -1,0 +1,142 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { type DraftKind, type DraftPayload, draftValue } from "@/src/modules/admin/lib/record-drafts";
+
+export type DraftDetail = { label: string; value: string };
+
+export type DraftRow = {
+  id: string;
+  kind: DraftKind;
+  status: "SUBMITTED" | "RETURNED" | "APPROVED" | "DISCARDED";
+  title: string;
+  createdByUserId: string;
+  createdByName: string;
+  reviewedByName: string | null;
+  submittedAt: string;
+  decidedAt: string | null;
+  returnNote: string | null;
+  resultHref: string | null;
+  details: DraftDetail[];
+};
+
+const EMPLOYEE_FIELDS: Array<[string, string]> = [
+  ["workforceCategory", "Category"],
+  ["employmentType", "Employment type"],
+  ["hireDate", "Start date"],
+  ["personalEmail", "Personal email (sign-in)"],
+  ["workEmail", "Work email"],
+  ["phone", "Phone"],
+];
+
+const ASSET_FIELDS: Array<[string, string]> = [
+  ["category", "Category"],
+  ["assetType", "Type"],
+  ["serialNumber", "Serial number"],
+  ["assetTag", "Tag"],
+  ["purchaseDate", "Purchased"],
+  ["purchaseCost", "Cost"],
+  ["supplierName", "Supplier"],
+];
+
+function pretty(value: string): string {
+  return /^[A-Z_]+$/.test(value) ? value.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase()) : value;
+}
+
+async function lookups(kind: DraftKind, payloads: DraftPayload[]) {
+  const ids = (key: string) => [...new Set(payloads.map((payload) => draftValue(payload, key)).filter(Boolean))];
+  if (kind === "EMPLOYEE") {
+    const [departments, positions] = await Promise.all([
+      prisma.department.findMany({ where: { id: { in: ids("departmentId") } }, select: { id: true, name: true } }),
+      prisma.position.findMany({ where: { id: { in: ids("positionId") } }, select: { id: true, title: true } }),
+    ]);
+    return new Map<string, string>([
+      ...departments.map((row) => [row.id, row.name] as [string, string]),
+      ...positions.map((row) => [row.id, row.title] as [string, string]),
+    ]);
+  }
+  const locations = await prisma.location.findMany({ where: { id: { in: ids("locationId") } }, select: { id: true, name: true } });
+  return new Map(locations.map((row) => [row.id, row.name] as [string, string]));
+}
+
+/** Waiting drafts, the viewer's returned ones, and the last 20 decided. */
+export async function getRecordDrafts(organizationId: string, kind: DraftKind, viewerUserId: string): Promise<{
+  waiting: DraftRow[];
+  returned: DraftRow[];
+  decided: DraftRow[];
+}> {
+  const [open, decided] = await Promise.all([
+    prisma.recordDraft.findMany({
+      where: {
+        organizationId,
+        kind,
+        OR: [{ status: "SUBMITTED" }, { status: "RETURNED", createdByUserId: viewerUserId }],
+      },
+      orderBy: { submittedAt: "asc" },
+    }),
+    prisma.recordDraft.findMany({
+      where: { organizationId, kind, status: { in: ["APPROVED", "DISCARDED"] } },
+      orderBy: { decidedAt: "desc" },
+      take: 20,
+    }),
+  ]);
+  const all = [...open, ...decided];
+  const userIds = [...new Set(all.flatMap((row) => [row.createdByUserId, row.reviewedByUserId]).filter((id): id is string => Boolean(id)))];
+  const [users, names] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, firstName: true, lastName: true } }),
+    lookups(kind, all.map((row) => row.payload as DraftPayload)),
+  ]);
+  const userName = new Map(users.map((user) => [user.id, `${user.firstName} ${user.lastName}`.trim()]));
+
+  const toRow = (row: (typeof all)[number]): DraftRow => {
+    const payload = row.payload as DraftPayload;
+    const details: DraftDetail[] = [];
+    if (kind === "EMPLOYEE") {
+      const department = names.get(draftValue(payload, "departmentId"));
+      const position = names.get(draftValue(payload, "positionId"));
+      if (position || department) details.push({ label: "Job", value: [position, department].filter(Boolean).join(" · ") });
+    } else {
+      const location = names.get(draftValue(payload, "locationId"));
+      if (location) details.push({ label: "Location", value: location });
+    }
+    for (const [key, label] of kind === "EMPLOYEE" ? EMPLOYEE_FIELDS : ASSET_FIELDS) {
+      const value = draftValue(payload, key);
+      if (value) details.push({ label, value: pretty(value) });
+    }
+    return {
+      id: row.id,
+      kind,
+      status: row.status,
+      title: row.title,
+      createdByUserId: row.createdByUserId,
+      createdByName: userName.get(row.createdByUserId) ?? "Someone",
+      reviewedByName: row.reviewedByUserId ? (userName.get(row.reviewedByUserId) ?? null) : null,
+      submittedAt: row.submittedAt.toISOString(),
+      decidedAt: row.decidedAt?.toISOString() ?? null,
+      returnNote: row.returnNote,
+      resultHref: row.resultId ? (kind === "EMPLOYEE" ? `/people/employees/${row.resultId}` : `/assets/${row.resultId}`) : null,
+      details,
+    };
+  };
+
+  return {
+    waiting: open.filter((row) => row.status === "SUBMITTED").map(toRow),
+    returned: open.filter((row) => row.status === "RETURNED").map(toRow),
+    decided: decided.map(toRow),
+  };
+}
+
+/** A returned draft its author is editing (for the prefilled form). */
+export async function getReturnedDraftForEdit(organizationId: string, kind: DraftKind, id: string, userId: string) {
+  const draft = await prisma.recordDraft.findFirst({
+    where: { id, organizationId, kind, status: "RETURNED", createdByUserId: userId },
+    select: { id: true, payload: true, returnNote: true },
+  });
+  return draft ? { id: draft.id, payload: draft.payload as DraftPayload, returnNote: draft.returnNote } : null;
+}
+
+export async function countWaitingDrafts(organizationId: string, kind: DraftKind, excludeUserId: string): Promise<number> {
+  return prisma.recordDraft.count({
+    where: { organizationId, kind, status: "SUBMITTED", createdByUserId: { not: excludeUserId } },
+  });
+}

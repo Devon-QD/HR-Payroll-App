@@ -13,8 +13,8 @@ import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { ageFromDateOfBirth } from "@/src/lib/age";
+import { submitRecordDraft } from "@/src/modules/admin/actions/record-drafts";
 import {
-  createEmployee,
   updateEmployee,
   type EmployeeFormState,
 } from "@/src/modules/hr/actions/save-employee";
@@ -40,6 +40,8 @@ type EmployeeFormProps = {
   leaveWorkflowProfiles?: LeaveWorkflowProfileOption[];
   /** Prefill workforce category on create (e.g. BOARD from ?category=). */
   initialWorkforceCategory?: string;
+  /** Resubmitting a returned draft (new person only). */
+  draftId?: string;
 };
 
 const initialState: EmployeeFormState = {
@@ -65,8 +67,13 @@ export function EmployeeForm({
   departments,
   leaveWorkflowProfiles = [],
   initialWorkforceCategory,
+  draftId,
 }: EmployeeFormProps) {
-  const action = employee ? updateEmployee : createEmployee;
+  // A new person is entered for review; a second HR person approves it,
+  // which creates the record (owner decision, 3 Dec 2026).
+  const action = employee
+    ? updateEmployee
+    : (submitRecordDraft as unknown as typeof updateEmployee);
   const [state, formAction, pending] = useActionState(action, initialState);
 
   const [departmentId, setDepartmentId] = useState(
@@ -106,7 +113,9 @@ export function EmployeeForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form action={formAction} data-testid="employee-form">
+      {employee ? null : <input type="hidden" name="draftKind" value="EMPLOYEE" />}
+      {!employee && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       <PageShell>
         <PeoplePageHeader
           title={
@@ -119,7 +128,7 @@ export function EmployeeForm({
               ? boardMode
                 ? "Manage board payee and contact details."
                 : `Manage ${employee.employeeNumber}.`
-              : "Create an employee or payee (agent, board, contractor). Choose the workforce category below. Personal email becomes their login for self-service."
+              : "Enter an employee or payee (agent, board, contractor). Another HR person reviews and approves it, which creates the record. Personal email becomes their login for self-service."
           }
           icon={boardMode ? Users : undefined}
           titleAccentClassName={boardMode ? BOARD_MEMBER_UI.headerBand : undefined}
@@ -142,7 +151,7 @@ export function EmployeeForm({
                 className={boardMode ? BOARD_MEMBER_UI.button : undefined}
               >
                 <Save />
-                {pending ? "Saving…" : employee ? "Save" : "Create"}
+                {pending ? "Saving…" : employee ? "Save" : "Submit for review"}
               </Button>
               {employee && showOrgAssignment ? (
                 <OverflowMenu

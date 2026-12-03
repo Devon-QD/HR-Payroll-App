@@ -27,6 +27,7 @@ const BOARD_EMAIL = process.env.E2E_BOARD_EMAIL ?? "";
 const BOARD_IDS = (process.env.E2E_BOARD_IDS ?? "").split(",").filter(Boolean);
 const BOARD_NAMES = (process.env.E2E_BOARD_NAMES ?? "").split("|").filter(Boolean);
 const STAFF_ACTIVE = process.env.E2E_STAFF_ACTIVE ?? "";
+const ASSET_APPROVER = process.env.E2E_ASSET_APPROVER_EMAIL ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 const ALLOW_LOCAL = process.env.E2E_ALLOW_LOCAL === "1";
 const SETTLE_MS = 45_000;
@@ -222,7 +223,8 @@ test.describe("as HR / administrator", () => {
     });
   });
 
-  test("a Board member can hold an asset: assign, record, reports, return", async () => {
+  test("a Board member can hold an asset: assign, record, reports, return", async ({ browser }) => {
+    test.skip(!ASSET_APPROVER, "Needs a second assets approver on staging");
     const id = BOARD_IDS[0]!;
     const name = BOARD_NAMES[0]!;
     const model = `Board E2E ${Date.now()}`;
@@ -233,15 +235,23 @@ test.describe("as HR / administrator", () => {
     await expect(held).toBeVisible({ timeout: SETTLE_MS });
     const heldBefore = Number((await held.innerText()).trim());
 
-    // A new pool asset (staging only).
+    // A new pool asset (staging only): entered as a draft, approved by a
+    // second person on the assets team, which creates it.
     await page.goto("/assets/new");
     await page.locator('input[name="manufacturer"]').fill("E2E");
     await page.locator('input[name="modelName"]').fill(model);
-    await page.getByRole("button", { name: "Create asset" }).first().click();
-    await page.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith("/new"), {
+    await page.getByRole("button", { name: "Submit for review" }).first().click();
+    await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: SETTLE_MS });
+    const approver = await signedIn(browser, ASSET_APPROVER);
+    await approver.goto("/assets/drafts");
+    const draft = approver.getByTestId("draft-row").filter({ hasText: model, visible: true }).first();
+    await draft.getByRole("button", { name: "Approve and create" }).click();
+    await approver.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !/\/(new|drafts)$/.test(url.pathname), {
       timeout: SETTLE_MS,
     });
-    const assetPath = new URL(page.url()).pathname;
+    const assetPath = new URL(approver.url()).pathname;
+    await approver.context().close();
+    await page.goto(assetPath);
     await expect(page.getByRole("heading", { name: `E2E ${model}` })).toBeVisible({
       timeout: SETTLE_MS,
     });

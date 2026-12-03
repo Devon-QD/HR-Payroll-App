@@ -730,3 +730,11 @@ export type DirectMessage = Prisma.DirectMessageModel
  * number is stored encrypted (`v1:`), never in plain text.
  */
 export type EmployeeChangeRequest = Prisma.EmployeeChangeRequestModel
+/**
+ * Model RecordDraft
+ * A new employee or asset entered for review (owner decision, 3 Dec 2026):
+ * someone on the same team other than the person who entered it approves,
+ * which creates the record through the usual create path. `payload` is the
+ * submitted form, field by field. `resultId` is the record it became.
+ */
+export type RecordDraft = Prisma.RecordDraftModel
