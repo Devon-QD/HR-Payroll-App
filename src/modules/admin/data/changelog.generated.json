@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.27.0",
+    "title": "Hire / exit tasks in To do, asset trends, privacy fix",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Hire and exit tasks in To do"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Onboarding and offboarding tasks assigned to you now show in **To do** and on your dashboard, earliest due first; overdue tasks, and ones due within two days, are marked urgent. Each opens the person's Hire / exit tab.",
+                "children": []
+              },
+              {
+                "text": "HR also sees how many open hire / exit tasks have nobody assigned.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset trends"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Assets tiles now show how each count has changed since the start of the month, for example \"+2 since 1 Dec\". The first comparison point is taken just after this release.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Personal email stays private in search"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Searching People or leave balances by personal email now works for HR only, so others can't confirm someone's private address by searching for it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Returned drafts keep their tick-boxes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A returned entry reopens with its tick-boxes as they were, including \"paired accessories\" on a bulk receive batch.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.26.0",
     "title": "Bulk receive needs a second person; managers see emergency contacts",
     "sections": [
