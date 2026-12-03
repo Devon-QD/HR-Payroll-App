@@ -12,7 +12,7 @@ describe("notification preferences", () => {
     const prefs = parseNotificationPreferences({ leave: { email: false }, bogus: { inApp: false }, payroll: "x" });
     expect(prefs.leave).toEqual({ inApp: true, email: false });
     expect(prefs.payroll).toEqual({ inApp: true, email: true });
-    expect(Object.keys(prefs).sort()).toEqual(["announcements", "helpdesk", "leave", "payroll", "reminders"]);
+    expect(Object.keys(prefs).sort()).toEqual(["announcements", "helpdesk", "leave", "payroll", "profile_changes", "reminders"]);
   });
 
   it("reads unchecked boxes as off", () => {

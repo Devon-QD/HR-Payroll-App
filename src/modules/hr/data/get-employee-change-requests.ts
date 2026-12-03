@@ -1,0 +1,169 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import {
+  type BankRequestValues,
+  FIELD_LABELS,
+  ID_TYPE_LABELS,
+  type IdType,
+  maskForDisplay,
+  type PersonalChanges,
+  type PersonalField,
+} from "@/src/modules/hr/lib/employee-change-request";
+
+export type ChangeLine = { label: string; from: string | null; to: string | null };
+
+export type ChangeRequestRow = {
+  id: string;
+  kind: "PERSONAL" | "BANK";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+  createdAt: string;
+  availableFrom: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  note: string | null;
+  lines: ChangeLine[];
+  employee: { id: string; name: string; number: string };
+  requestedByUserId: string;
+};
+
+function displayValue(field: PersonalField, value: string | null, reveal: boolean): string | null {
+  if (field === "idType" && value) return ID_TYPE_LABELS[value as IdType] ?? value;
+  return reveal ? value : maskForDisplay(field, value);
+}
+
+function linesFor(
+  kind: "PERSONAL" | "BANK",
+  changes: unknown,
+  previousValues: unknown,
+  reveal: boolean,
+): ChangeLine[] {
+  if (kind === "PERSONAL") {
+    return Object.entries((changes ?? {}) as PersonalChanges).map(([field, change]) => ({
+      label: FIELD_LABELS[field as PersonalField] ?? field,
+      from: displayValue(field as PersonalField, change?.from ?? null, reveal),
+      to: displayValue(field as PersonalField, change?.to ?? null, reveal),
+    }));
+  }
+  const values = changes as BankRequestValues;
+  const before = Array.isArray(previousValues)
+    ? (previousValues as Array<{ bankName?: string; last4?: string }>)
+        .map((row) => `${row.bankName ?? "Bank"} ••••${row.last4 ?? "????"}`)
+        .join(", ") || null
+    : null;
+  return [
+    { label: "Pay account", from: before, to: `${values.bankName} ••••${values.accountNumberLastFour}` },
+    { label: "Name on account", from: null, to: values.accountHolderName },
+    { label: "Account type", from: null, to: values.accountType.replaceAll("_", " ").toLowerCase() },
+    ...(values.branchName ? [{ label: "Branch", from: null, to: values.branchName }] : []),
+  ];
+}
+
+type RequestRecord = Awaited<ReturnType<typeof prisma.employeeChangeRequest.findMany>>[number];
+
+async function toRows(requests: RequestRecord[], reveal: boolean): Promise<ChangeRequestRow[]> {
+  // board-allowed: names for the requests listed; Board members are payees and may ask for bank changes
+  const employees = await prisma.employee.findMany({
+    where: { id: { in: [...new Set(requests.map((row) => row.employeeId))] } },
+    select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true },
+  });
+  const byId = new Map(employees.map((row) => [row.id, row]));
+  return requests.map((row) => {
+    const employee = byId.get(row.employeeId);
+    return {
+      id: row.id,
+      kind: row.kind,
+      status: row.status,
+      createdAt: row.createdAt.toISOString(),
+      availableFrom: row.availableFrom?.toISOString() ?? null,
+      decidedAt: row.decidedAt?.toISOString() ?? null,
+      decisionNote: row.decisionNote,
+      note: row.note,
+      lines: linesFor(row.kind, row.changes, row.previousValues, reveal),
+      employee: {
+        id: row.employeeId,
+        name: employee ? `${employee.preferredName || employee.firstName} ${employee.lastName}` : "Employee",
+        number: employee?.employeeNumber ?? "",
+      },
+      requestedByUserId: row.requestedByUserId,
+    };
+  });
+}
+
+export type MyChangeRequests = {
+  requests: ChangeRequestRow[];
+  payAccounts: Array<{ bankName: string; last4: string; isPrimary: boolean }>;
+  contacts: {
+    phone: string | null;
+    emergencyContactName: string | null;
+    emergencyContactRelationship: string | null;
+    emergencyContactPhone: string | null;
+  };
+  personal: Record<PersonalField, string | null>;
+};
+
+/** My Profile: your requests (pending first, then the last few decided) and what's on file now. */
+export async function getMyChangeRequests(employeeId: string): Promise<MyChangeRequests | null> {
+  const employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+  if (!employee) return null;
+  const [requests, accounts] = await Promise.all([
+    prisma.employeeChangeRequest.findMany({
+      where: { employeeId },
+      orderBy: [{ createdAt: "desc" }],
+      take: 10,
+    }),
+    prisma.employeeBankAccount.findMany({
+      where: { employeeId, isActive: true },
+      orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+      select: { bankName: true, accountNumberLastFour: true, isPrimary: true },
+    }),
+  ]);
+  const rows = await toRows(requests, false);
+  rows.sort((a, b) => Number(b.status === "PENDING") - Number(a.status === "PENDING"));
+  return {
+    requests: rows,
+    payAccounts: accounts.map((row) => ({ bankName: row.bankName, last4: row.accountNumberLastFour, isPrimary: row.isPrimary })),
+    contacts: {
+      phone: employee.phone,
+      emergencyContactName: employee.emergencyContactName,
+      emergencyContactRelationship: employee.emergencyContactRelationship,
+      emergencyContactPhone: employee.emergencyContactPhone,
+    },
+    personal: {
+      firstName: employee.firstName,
+      middleName: employee.middleName,
+      lastName: employee.lastName,
+      preferredName: employee.preferredName,
+      dateOfBirth: employee.dateOfBirth ? employee.dateOfBirth.toISOString().slice(0, 10) : null,
+      personalEmail: employee.personalEmail,
+      address: employee.address,
+      nisNumber: maskForDisplay("nisNumber", employee.nisNumber),
+      birNumber: maskForDisplay("birNumber", employee.birNumber),
+      idType: employee.idType,
+      idNumber: maskForDisplay("idNumber", employee.idNumber),
+    },
+  };
+}
+
+/** HR (PERSONAL) or payroll (BANK) queue: pending first, then the last 30 decided. */
+export async function getChangeRequestQueue(organizationId: string, kind: "PERSONAL" | "BANK"): Promise<{
+  pending: ChangeRequestRow[];
+  decided: ChangeRequestRow[];
+}> {
+  const [pending, decided] = await Promise.all([
+    prisma.employeeChangeRequest.findMany({
+      where: { organizationId, kind, status: "PENDING" },
+      orderBy: [{ createdAt: "asc" }],
+    }),
+    prisma.employeeChangeRequest.findMany({
+      where: { organizationId, kind, status: { not: "PENDING" } },
+      orderBy: [{ decidedAt: "desc" }],
+      take: 30,
+    }),
+  ]);
+  return { pending: await toRows(pending, true), decided: await toRows(decided, true) };
+}
+
+export async function countPendingChangeRequests(organizationId: string, kind: "PERSONAL" | "BANK"): Promise<number> {
+  return prisma.employeeChangeRequest.count({ where: { organizationId, kind, status: "PENDING" } });
+}

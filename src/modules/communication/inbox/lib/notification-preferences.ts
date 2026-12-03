@@ -27,6 +27,11 @@ export const NOTIFICATION_TYPES = [
     description: "New announcements, changes that need acknowledging again, and reminders.",
   },
   {
+    key: "profile_changes",
+    label: "Profile and bank changes",
+    description: "Changes to personal or bank details: your own, and ones waiting for your approval.",
+  },
+  {
     key: "helpdesk",
     label: "Help desk",
     description: "Replies to your requests, and new requests for the desks you handle. Confidential requests never show details in email.",

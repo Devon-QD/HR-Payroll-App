@@ -516,7 +516,8 @@ export const ModelName = {
   MessageParticipant: 'MessageParticipant',
   UserArchive: 'UserArchive',
   UserDeletedItem: 'UserDeletedItem',
-  DirectMessage: 'DirectMessage'
+  DirectMessage: 'DirectMessage',
+  EmployeeChangeRequest: 'EmployeeChangeRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -532,7 +533,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -10378,6 +10379,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EmployeeChangeRequest: {
+      payload: Prisma.$EmployeeChangeRequestPayload<ExtArgs>
+      fields: Prisma.EmployeeChangeRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmployeeChangeRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmployeeChangeRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.EmployeeChangeRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmployeeChangeRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        findMany: {
+          args: Prisma.EmployeeChangeRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>[]
+        }
+        create: {
+          args: Prisma.EmployeeChangeRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        createMany: {
+          args: Prisma.EmployeeChangeRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmployeeChangeRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.EmployeeChangeRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        update: {
+          args: Prisma.EmployeeChangeRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmployeeChangeRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmployeeChangeRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmployeeChangeRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmployeeChangeRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeChangeRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.EmployeeChangeRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmployeeChangeRequest>
+        }
+        groupBy: {
+          args: Prisma.EmployeeChangeRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmployeeChangeRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmployeeChangeRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmployeeChangeRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -13212,6 +13287,27 @@ export const DirectMessageScalarFieldEnum = {
 export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
 
 
+export const EmployeeChangeRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  changes: 'changes',
+  previousValues: 'previousValues',
+  note: 'note',
+  requestedByUserId: 'requestedByUserId',
+  availableFrom: 'availableFrom',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeChangeRequestScalarFieldEnum = (typeof EmployeeChangeRequestScalarFieldEnum)[keyof typeof EmployeeChangeRequestScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -15080,6 +15176,34 @@ export type ListEnumDirectMessageKindFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'EmployeeChangeRequestKind'
+ */
+export type EnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeChangeRequestKind'>
+    
+
+
+/**
+ * Reference to a field of type 'EmployeeChangeRequestKind[]'
+ */
+export type ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeChangeRequestKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'EmployeeChangeRequestStatus'
+ */
+export type EnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeChangeRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'EmployeeChangeRequestStatus[]'
+ */
+export type ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeChangeRequestStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -15335,6 +15459,7 @@ export type GlobalOmitConfig = {
   userArchive?: Prisma.UserArchiveOmit
   userDeletedItem?: Prisma.UserDeletedItemOmit
   directMessage?: Prisma.DirectMessageOmit
+  employeeChangeRequest?: Prisma.EmployeeChangeRequestOmit
 }
 
 /* Types for Logging */

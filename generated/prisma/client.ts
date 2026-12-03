@@ -743,3 +743,14 @@ export type UserDeletedItem = Prisma.UserDeletedItemModel
  * 
  */
 export type DirectMessage = Prisma.DirectMessageModel
+/**
+ * Model EmployeeChangeRequest
+ * An employee's request to change their own record (owner decision,
+ * 3 Dec 2026): PERSONAL (legal / preferred name, date of birth, address,
+ * identity numbers) is approved by HR; BANK (pay destination) by payroll,
+ * no sooner than `availableFrom` (3 working days after submission).
+ * Contacts (phone, personal email, emergency contact) are saved directly
+ * and never come here. `changes` holds the proposed values; a bank account
+ * number is stored encrypted (`v1:`), never in plain text.
+ */
+export type EmployeeChangeRequest = Prisma.EmployeeChangeRequestModel

@@ -5834,3 +5834,50 @@ model DirectMessage {
   @@map("direct_messages")
   @@schema("core")
 }
+
+enum EmployeeChangeRequestKind {
+  PERSONAL
+  BANK
+
+  @@schema("hr")
+}
+
+enum EmployeeChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+
+  @@schema("hr")
+}
+
+/// An employee's request to change their own record (owner decision,
+/// 3 Dec 2026): PERSONAL (legal / preferred name, date of birth, address,
+/// identity numbers) is approved by HR; BANK (pay destination) by payroll,
+/// no sooner than `availableFrom` (3 working days after submission).
+/// Contacts (phone, personal email, emergency contact) are saved directly
+/// and never come here. `changes` holds the proposed values; a bank account
+/// number is stored encrypted (`v1:`), never in plain text.
+model EmployeeChangeRequest {
+  id                String                      @id @default(cuid())
+  organizationId    String
+  employeeId        String
+  kind              EmployeeChangeRequestKind
+  status            EmployeeChangeRequestStatus @default(PENDING)
+  changes           Json
+  /// Values when the request was made (display only; bank: masked).
+  previousValues    Json?
+  note              String?
+  requestedByUserId String
+  availableFrom     DateTime?
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+
+  @@index([organizationId, status, kind])
+  @@index([employeeId, status])
+  @@map("employee_change_requests")
+  @@schema("hr")
+}

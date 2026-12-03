@@ -3,9 +3,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
+import { MyDetailsChanges } from "@/src/modules/hr/components/my-details-changes";
 import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
+import { getMyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
 import { countExpiringEmployeeFileItems } from "@/src/modules/hr/data/get-employee-file-extras";
 import { getSelfServiceProfileExtras } from "@/src/modules/hr/data/get-self-service-profile-extras";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
@@ -41,12 +43,13 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getSelfServiceProfileExtras(employeeId),
       countPendingCorrespondenceAcknowledgements(employeeId),
       countExpiringEmployeeFileItems(employeeId),
+      getMyChangeRequests(employeeId),
     ]);
 
   if (!employee) {
@@ -70,6 +73,7 @@ export default async function MyProfilePage() {
         payTabsLabel="Contracts and Payslips"
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
       />
+      {myChanges ? <MyDetailsChanges data={myChanges} /> : null}
     </>
   );
 }

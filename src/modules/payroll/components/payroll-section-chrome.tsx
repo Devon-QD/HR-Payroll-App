@@ -47,6 +47,11 @@ const HUB_META: Record<string, { section: string; description: string }> = {
     description:
       "Board members are paid through payroll only (PAYE). Fees, PAYE status and payslips; pay runs include them as before.",
   },
+  "/payroll/bank-changes": {
+    section: "Bank changes",
+    description:
+      "Employees asking to be paid to a new account. Each can be approved 3 working days after it was asked for, with your authenticator code.",
+  },
   "/payroll/gratuity": {
     section: "Gratuity",
     description:

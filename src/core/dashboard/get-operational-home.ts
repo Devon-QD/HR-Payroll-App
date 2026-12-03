@@ -75,6 +75,8 @@ export type OperationalHomeDashboard = {
   /** Real register counts when `canViewAssets`; otherwise zeros. */
   assetAttention: AssetAttentionMetrics;
   vacationForfeitureWarning: VacationForfeitureWarning | null;
+  /** Employees' change requests waiting for this viewer (HR: personal; payroll: bank). */
+  changeRequestsWaiting: { personal: number; bank: number };
 };
 
 type PendingLeaveRow = {
@@ -249,6 +251,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   let probationsEndingCount = 0;
   let probationsEndingSoonCount = 0;
   let currentlyOnLeaveCount = 0;
+  const changeRequestsWaiting = { personal: 0, bank: 0 };
+  const canDecidePersonalChanges = capabilities.can("people.manage");
+  const canDecideBankChanges = capabilities.canAny("payroll.bank_accounts.update", "payroll.manage");
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
     null;
   let assetAttention: AssetAttentionMetrics = {
@@ -376,6 +381,21 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       currentlyOnLeaveCount = onLeaveGroups.length;
     })(),
     (async () => {
+      if (!organizationId || (!canDecidePersonalChanges && !canDecideBankChanges)) return;
+      // Not your own: someone else decides changes to your record.
+      const notMine = user.employeeId ? { employeeId: { not: user.employeeId } } : {};
+      const [personal, bank] = await Promise.all([
+        canDecidePersonalChanges
+          ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "PERSONAL", status: "PENDING", ...notMine } })
+          : 0,
+        canDecideBankChanges
+          ? prisma.employeeChangeRequest.count({ where: { organizationId, kind: "BANK", status: "PENDING", ...notMine } })
+          : 0,
+      ]);
+      changeRequestsWaiting.personal = personal;
+      changeRequestsWaiting.bank = bank;
+    })(),
+    (async () => {
       if (!user.employeeId) {
         return;
       }
@@ -442,5 +462,6 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         };
       }),
     vacationForfeitureWarning,
+    changeRequestsWaiting,
   };
 });

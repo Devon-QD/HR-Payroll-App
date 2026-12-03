@@ -24,6 +24,7 @@ export type NeedsYouCategoryId =
   | "contracts"
   | "probation"
   | "assets"
+  | "changes"
   | "personal";
 
 export type NeedsYouCategory = {
@@ -127,6 +128,28 @@ export async function getNeedsYouActions(
     }
   }
 
+  const { personal: personalChanges, bank: bankChanges } = dashboard.changeRequestsWaiting ?? { personal: 0, bank: 0 };
+  if (personalChanges > 0) {
+    actions.push({
+      id: "change-requests-personal",
+      title: "Personal details changes to review",
+      reason: `${personalChanges} employee request${personalChanges === 1 ? "" : "s"} waiting for HR`,
+      href: "/people/change-requests",
+      urgency: "medium",
+      category: "changes",
+    });
+  }
+  if (bankChanges > 0) {
+    actions.push({
+      id: "change-requests-bank",
+      title: "Bank account changes to review",
+      reason: `${bankChanges} employee request${bankChanges === 1 ? "" : "s"} waiting for payroll (approve after 3 working days)`,
+      href: "/payroll/bank-changes",
+      urgency: "medium",
+      category: "changes",
+    });
+  }
+
   if (dashboard.vacationForfeitureWarning) {
     actions.push({
       id: "vacation-forfeiture",
@@ -194,6 +217,15 @@ export async function getNeedsYouActions(
               : "/assets?status=IN_REPAIR",
       });
     }
+  }
+
+  if (personalChanges + bankChanges > 0) {
+    categories.push({
+      id: "changes",
+      label: "Change requests",
+      count: personalChanges + bankChanges,
+      href: personalChanges > 0 ? "/people/change-requests" : "/payroll/bank-changes",
+    });
   }
 
   if (dashboard.vacationForfeitureWarning) {

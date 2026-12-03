@@ -183,7 +183,8 @@ export const ModelName = {
   MessageParticipant: 'MessageParticipant',
   UserArchive: 'UserArchive',
   UserDeletedItem: 'UserDeletedItem',
-  DirectMessage: 'DirectMessage'
+  DirectMessage: 'DirectMessage',
+  EmployeeChangeRequest: 'EmployeeChangeRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2995,6 +2996,27 @@ export const DirectMessageScalarFieldEnum = {
 } as const
 
 export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
+
+
+export const EmployeeChangeRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  changes: 'changes',
+  previousValues: 'previousValues',
+  note: 'note',
+  requestedByUserId: 'requestedByUserId',
+  availableFrom: 'availableFrom',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeChangeRequestScalarFieldEnum = (typeof EmployeeChangeRequestScalarFieldEnum)[keyof typeof EmployeeChangeRequestScalarFieldEnum]
 
 
 export const SortOrder = {

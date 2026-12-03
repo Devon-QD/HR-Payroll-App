@@ -1393,3 +1393,21 @@ export const ArchivedItemKind = {
 } as const
 
 export type ArchivedItemKind = (typeof ArchivedItemKind)[keyof typeof ArchivedItemKind]
+
+
+export const EmployeeChangeRequestKind = {
+  PERSONAL: 'PERSONAL',
+  BANK: 'BANK'
+} as const
+
+export type EmployeeChangeRequestKind = (typeof EmployeeChangeRequestKind)[keyof typeof EmployeeChangeRequestKind]
+
+
+export const EmployeeChangeRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const
+
+export type EmployeeChangeRequestStatus = (typeof EmployeeChangeRequestStatus)[keyof typeof EmployeeChangeRequestStatus]

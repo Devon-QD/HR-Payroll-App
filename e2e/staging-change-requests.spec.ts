@@ -1,0 +1,105 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Employee change requests on STAGING (anonymised copy; refreshed every run):
+ * contacts save straight away; a personal change goes to HR and is applied on
+ * approval; a bank change goes to payroll, can't be approved during the
+ * 3-working-day wait, and can be rejected with a reason.
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
+test.describe.configure({ mode: "serial" });
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+
+const PREFERRED = `E2E ${Date.now().toString(36)}`;
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+test("employee updates contacts and asks for a personal and a bank change", async ({ page }) => {
+  await signIn(page, EMPLOYEE);
+  await page.goto("/me");
+  const panel = page.getByTestId("my-details-changes");
+  await expect(panel).toBeVisible();
+
+  // Withdraw anything left over, so the buttons are free.
+  for (let i = 0; i < 3; i += 1) {
+    const withdraw = page.getByTestId("my-change-requests").getByRole("button", { name: "Withdraw" });
+    if ((await withdraw.count()) === 0) break;
+    await withdraw.first().click();
+    await expect(page.getByText("Request withdrawn.")).toBeVisible();
+    await page.reload();
+  }
+
+  await panel.getByRole("button", { name: "Edit contact details" }).click();
+  const contact = page.getByTestId("contact-details-form");
+  await contact.locator("#emergencyContactRelationship").fill("Sibling");
+  await contact.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Contact details saved|Nothing to change/)).toBeVisible();
+
+  await panel.getByRole("button", { name: "Change personal details" }).click();
+  const personal = page.getByTestId("personal-change-form");
+  await personal.locator("#preferredName").fill(PREFERRED);
+  await personal.getByRole("button", { name: "Send to HR" }).click();
+  await expect(page.getByText("Sent to HR.", { exact: false })).toBeVisible();
+
+  await page.reload();
+  await panel.getByRole("button", { name: "Change bank account" }).click();
+  const bank = page.getByTestId("bank-change-form");
+  await bank.locator("#financialInstitutionId").selectOption({ index: 1 });
+  await bank.locator("#accountHolderName").fill("E2E Test");
+  await bank.locator("#accountNumber").fill("123456789");
+  await bank.locator("#accountNumberConfirm").fill("123456789");
+  await bank.getByRole("button", { name: "Send to payroll" }).click();
+  await expect(page.getByText("Sent to payroll.", { exact: false })).toBeVisible();
+
+  await page.reload();
+  const list = page.getByTestId("my-change-requests");
+  await expect(list).toContainText("••••6789");
+  await expect(list).toContainText("payroll can approve from");
+  await expect(list).not.toContainText("123456789");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-me.png`, fullPage: true });
+});
+
+test("HR approves the personal change; it's applied", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/people/change-requests");
+  const row = page.getByTestId("change-request-row").filter({ hasText: PREFERRED });
+  await expect(row).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-hr.png`, fullPage: true });
+  await row.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Approved and applied.")).toBeVisible();
+});
+
+test("payroll can't approve a bank change during the wait, and rejects it", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/payroll/bank-changes");
+  const row = page.getByTestId("change-request-row").filter({ hasText: "••••6789" });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button", { name: "Approve and apply" })).toBeDisabled();
+  await expect(row).toContainText("Can be approved from");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-bank.png`, fullPage: true });
+  await row.getByRole("button", { name: "Reject…" }).click();
+  await row.getByLabel("Reason").fill("E2E check: not a real change.");
+  await row.getByRole("button", { name: "Reject", exact: true }).click();
+  await expect(page.getByText("Rejected; the employee has been told why.")).toBeVisible();
+});
+
+test("the employee sees both decisions and the new preferred name", async ({ page }) => {
+  await signIn(page, EMPLOYEE);
+  await page.goto("/me");
+  const list = page.getByTestId("my-change-requests");
+  await expect(list).toContainText("Approved");
+  await expect(list).toContainText("Not approved");
+  await expect(list).toContainText("E2E check: not a real change.");
+  await expect(page.locator("#record")).toContainText(PREFERRED);
+});

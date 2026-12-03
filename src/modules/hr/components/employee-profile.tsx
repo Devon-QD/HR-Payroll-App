@@ -232,8 +232,8 @@ export function EmployeeProfile({
         action={editHref ? { label: "Add", href: editHref } : null}
         note={
           isSelfService ? (
-            <Link href="/help/new" className="font-medium text-primary underline-offset-2 hover:underline">
-              Ask HR to add them
+            <Link href="#update-details" className="font-medium text-primary underline-offset-2 hover:underline">
+              Add them below
             </Link>
           ) : null
         }

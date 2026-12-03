@@ -22,4 +22,5 @@ export const PAYROLL_HUB_PATHS = [
   "/payroll/salaries",
   "/payroll/board",
   "/payroll/gratuity",
+  "/payroll/bank-changes",
 ] as const;

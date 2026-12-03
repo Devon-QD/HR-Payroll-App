@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Banknote,
   CalendarRange,
   CircleDollarSign,
   Gift,
@@ -46,6 +47,12 @@ const items = [
     href: "/payroll/gratuity",
     icon: Gift,
     anyOf: payrollAccess,
+  },
+  {
+    title: "Bank changes",
+    href: "/payroll/bank-changes",
+    icon: Banknote,
+    anyOf: ["payroll.bank_accounts.update", "payroll.manage"] as const,
   },
 ];
 

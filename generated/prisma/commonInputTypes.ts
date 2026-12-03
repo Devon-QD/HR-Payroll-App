@@ -2652,6 +2652,40 @@ export type EnumDirectMessageKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
 }
 
+export type EnumEmployeeChangeRequestKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestKind | Prisma.EnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel> | $Enums.EmployeeChangeRequestKind
+}
+
+export type EnumEmployeeChangeRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestStatus | Prisma.EnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel> | $Enums.EmployeeChangeRequestStatus
+}
+
+export type EnumEmployeeChangeRequestKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestKind | Prisma.EnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestKindWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeChangeRequestKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel>
+}
+
+export type EnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestStatus | Prisma.EnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeChangeRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -5247,6 +5281,40 @@ export type NestedEnumDirectMessageKindWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDirectMessageKindFilter<$PrismaModel>
+}
+
+export type NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestKind | Prisma.EnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel> | $Enums.EmployeeChangeRequestKind
+}
+
+export type NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestStatus | Prisma.EnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel> | $Enums.EmployeeChangeRequestStatus
+}
+
+export type NestedEnumEmployeeChangeRequestKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestKind | Prisma.EnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestKind[] | Prisma.ListEnumEmployeeChangeRequestKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestKindWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeChangeRequestKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmployeeChangeRequestKindFilter<$PrismaModel>
+}
+
+export type NestedEnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmployeeChangeRequestStatus | Prisma.EnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmployeeChangeRequestStatus[] | Prisma.ListEnumEmployeeChangeRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmployeeChangeRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeChangeRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmployeeChangeRequestStatusFilter<$PrismaModel>
 }
 
 
