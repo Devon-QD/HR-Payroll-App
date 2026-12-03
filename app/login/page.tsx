@@ -39,6 +39,15 @@ export default async function LoginPage() {
   return (
     <div className="flex min-h-svh w-full items-center justify-center bg-background px-4 py-10 sm:px-6">
       <div className="w-full max-w-[420px]">
+        {chrome.logoVersion ? (
+          // eslint-disable-next-line @next/next/no-img-element -- small versioned logo from settings
+          <img
+            src={`/brand-logo?v=${chrome.logoVersion}`}
+            alt={chrome.organizationName}
+            className="mx-auto mb-6 h-16 w-auto object-contain"
+            data-testid="login-logo"
+          />
+        ) : null}
         <Suspense fallback={null}>
           <LoginForm
             shortName={chrome.shortName}

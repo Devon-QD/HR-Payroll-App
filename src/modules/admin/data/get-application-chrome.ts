@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 import { loadBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { ORG_LOGO_SETTING_CODE } from "@/src/modules/appearance/lib/org-logo";
 
 /**
  * Live chrome for sidebar / shell / email branding.
@@ -23,6 +24,8 @@ export type ApplicationChrome = {
   organizationCode: string;
   /** Org brand accent hex (primary / frost sidebar). */
   brandAccent: string;
+  /** Version of the uploaded organisation logo (served at /brand-logo?v=), or null. */
+  logoVersion: number | null;
 };
 
 const organizationIdentitySelect = {
@@ -39,9 +42,21 @@ type OrganizationIdentity = {
   code: string;
 };
 
+/** Logo presence and version only (the image itself is served by /brand-logo). */
+async function loadLogoVersion(organizationId: string): Promise<number | null> {
+  const rows = await prisma.$queryRaw<Array<{ version: number | null }>>`
+    SELECT CASE WHEN (value ? 'data') THEN (value->>'version')::int ELSE NULL END AS version
+    FROM "core"."domain_settings"
+    WHERE "organizationId" = ${organizationId} AND "settingCode" = ${ORG_LOGO_SETTING_CODE}
+    LIMIT 1
+  `;
+  return rows[0]?.version ?? null;
+}
+
 function chromeFromOrganization(
   organization: OrganizationIdentity | null,
   brandAccent: string,
+  logoVersion: number | null = null,
 ): ApplicationChrome {
   const organizationName =
     organization?.name?.trim() ||
@@ -61,13 +76,14 @@ function chromeFromOrganization(
     organizationName,
     organizationCode,
     brandAccent,
+    logoVersion,
   };
 }
 
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
-    const [organization, brandAccent] = await Promise.all([
+    const [organization, brandAccent, logoVersion] = await Promise.all([
       organizationId
         ? prisma.organization.findFirst({
             where: { id: organizationId },
@@ -77,9 +93,10 @@ export const getApplicationChrome = cache(
       organizationId
         ? loadBrandAccent(organizationId)
         : Promise.resolve(DEFAULT_BRAND_ACCENT),
+      organizationId ? loadLogoVersion(organizationId) : Promise.resolve(null),
     ]);
 
-    return chromeFromOrganization(organization, brandAccent);
+    return chromeFromOrganization(organization, brandAccent, logoVersion);
   },
 );
 
@@ -98,9 +115,13 @@ export const getLoginBranding = cache(
     const organization = await prisma.organization.findFirst({
       where: { isActive: true, archivedAt: null },
       orderBy: { createdAt: "asc" },
-      select: organizationIdentitySelect,
+      select: { ...organizationIdentitySelect, id: true },
     });
 
-    return chromeFromOrganization(organization, DEFAULT_BRAND_ACCENT);
+    return chromeFromOrganization(
+      organization,
+      DEFAULT_BRAND_ACCENT,
+      organization ? await loadLogoVersion(organization.id) : null,
+    );
   },
 );

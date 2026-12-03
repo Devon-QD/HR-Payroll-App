@@ -130,9 +130,20 @@ export function AppSidebar() {
                 className="min-w-0 flex-1 gap-2.5 hover:bg-transparent data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-center data-[slot=sidebar-menu-button]:py-2"
                 tooltip={brandName}
               >
-                <span className="nx-sidebar-mark" aria-hidden>
-                  {brandInitials(brandName)}
-                </span>
+                {chrome.logoVersion ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small versioned logo from settings
+                  <img
+                    src={`/brand-logo?v=${chrome.logoVersion}`}
+                    alt=""
+                    aria-hidden
+                    className="nx-sidebar-mark bg-white object-contain p-0.5"
+                    data-testid="org-logo"
+                  />
+                ) : (
+                  <span className="nx-sidebar-mark" aria-hidden>
+                    {brandInitials(brandName)}
+                  </span>
+                )}
                 <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
                   <span className="truncate font-heading text-base font-bold tracking-tight">
                     {brandName}
