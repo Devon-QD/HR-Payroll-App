@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.30.0",
+    "title": "New History page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "History tab (employee record and My Profile)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employment bar:** one section per contract, so earlier contracts and any gap between them show at a glance. Probation and the final three months are marked, each leave appears as a tick with its dates when you point at it, and a line marks today. The colours match the key.",
+                "children": []
+              },
+              {
+                "text": "**Key dates** beside the bar: length of service, when the contract ends (a countdown in the last three months) and vacation left (the same figure as Quick facts).",
+                "children": []
+              },
+              {
+                "text": "**Coming up:** probation ending, vacation days at risk, booked leave and the next service anniversary. HR and the employee's manager also see when the renewal decision is due; the employee sees when the contract ends instead.",
+                "children": []
+              },
+              {
+                "text": "**Activity:** newest first, grouped by year, with an icon and label for each kind. Every entry opens where it lives (leave request, contract, assets, document). Filter by Employment, Leave, Assets, Documents or Development (a dropdown on phones); long histories load more with Show older. Qualifications from before joining are folded away.",
+                "children": []
+              },
+              {
+                "text": "Clearer entries: joining and the first contract are one entry (\"Joined as …\"), renewals say how long (\"Contract renewed · 3 years\"), issuing and returning an asset are separate entries, and approved change requests are listed (without the values).",
+                "children": []
+              },
+              {
+                "text": "Works on phones: key dates become three tiles under the bar, nothing scrolls sideways.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Who sees what"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "No salary or contract figures appear on History for anyone.",
+                "children": []
+              },
+              {
+                "text": "Approved change requests: the employee and HR only.",
+                "children": []
+              },
+              {
+                "text": "Vacation figures: the employee, their manager and HR only.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.29.0",
     "title": "Install kit for new organisations, Inverted Edge copyright",
     "sections": [
