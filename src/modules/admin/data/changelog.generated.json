@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.34.0",
+    "title": "Neutral frame, matched colours",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Neutral frame"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The sidebar, top bar and page background are calm greys in every organisation theme, and headings a neutral ink, so the frame never clashes with any colour. Dark mode likewise.",
+                "children": []
+              },
+              {
+                "text": "The organisation colour still shows on the logo mark, the selected sidebar item, primary buttons on shared pages (Dashboard, Messages) and focus outlines.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Matched area colours"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each area keeps the hue the organisation picked, toned to the same lightness and strength as the organisation colour, so the organisation colour and all areas look like one set. A near-grey choice (e.g. near-black) takes the area's default hue.",
+                "children": []
+              },
+              {
+                "text": "All matched colours keep AA contrast with white text and as text on white.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Settings → Appearance"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A \"Together\" strip shows the organisation colour beside the three matched area colours; each area notes when it is shown as a matched shade.",
+                "children": []
+              },
+              {
+                "text": "A warning appears when two areas are nearly the same hue.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Print documents are unchanged."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.33.0",
     "title": "Simpler profile tabs, steady sidebar",
     "sections": [
