@@ -2720,6 +2720,40 @@ export type EnumRecordDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
 }
 
+export type EnumRecordCommentEntityFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentEntity | Prisma.EnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel> | $Enums.RecordCommentEntity
+}
+
+export type EnumRecordCommentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentVisibility | Prisma.EnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel> | $Enums.RecordCommentVisibility
+}
+
+export type EnumRecordCommentEntityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentEntity | Prisma.EnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentEntityWithAggregatesFilter<$PrismaModel> | $Enums.RecordCommentEntity
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel>
+}
+
+export type EnumRecordCommentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentVisibility | Prisma.EnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.RecordCommentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -5383,6 +5417,40 @@ export type NestedEnumRecordDraftStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumRecordDraftStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumRecordCommentEntityFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentEntity | Prisma.EnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel> | $Enums.RecordCommentEntity
+}
+
+export type NestedEnumRecordCommentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentVisibility | Prisma.EnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel> | $Enums.RecordCommentVisibility
+}
+
+export type NestedEnumRecordCommentEntityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentEntity | Prisma.EnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentEntity[] | Prisma.ListEnumRecordCommentEntityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentEntityWithAggregatesFilter<$PrismaModel> | $Enums.RecordCommentEntity
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordCommentEntityFilter<$PrismaModel>
+}
+
+export type NestedEnumRecordCommentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RecordCommentVisibility | Prisma.EnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RecordCommentVisibility[] | Prisma.ListEnumRecordCommentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRecordCommentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.RecordCommentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRecordCommentVisibilityFilter<$PrismaModel>
 }
 
 

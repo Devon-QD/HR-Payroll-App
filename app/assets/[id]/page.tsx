@@ -10,6 +10,9 @@ import {
   getPairableChildAssets,
 } from "@/src/modules/assets/data/get-assets";
 import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { RecordComments } from "@/src/modules/admin/components/record-comments";
+import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const dynamic = "force-dynamic";
@@ -43,11 +46,19 @@ export default async function AssetDetailPage({
   const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
   const canManage = capabilities.can("assets.manage");
 
-  const [asset, documents, options, pairableChildren] = await Promise.all([
+  const organizationId = await getSessionOrganizationId();
+  const [asset, documents, options, pairableChildren, comments] = await Promise.all([
     getAssetById(id),
     getAssetDocuments(id),
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
+    organizationId
+      ? getRecordComments(organizationId, "ASSET", id, {
+          userId: capabilities.userId,
+          employeeId: capabilities.employeeId ?? null,
+          can: (code) => capabilities.can(code),
+        })
+      : Promise.resolve(null),
   ]);
 
   if (!asset) {
@@ -65,6 +76,11 @@ export default async function AssetDetailPage({
         pairableChildren={pairableChildren}
         initialSection={initialSection}
       />
+      {comments ? (
+        <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+          <RecordComments data={comments} />
+        </div>
+      ) : null}
     </>
   );
 }

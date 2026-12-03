@@ -10,6 +10,9 @@ import { EmployeeOverviewAttention } from "@/src/modules/hr/components/employee-
 import { buildEmployeeOverviewAttentionItems } from "@/src/modules/hr/components/employee-overview-attention-items";
 import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employee-overview-more-actions";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
+import { RecordComments } from "@/src/modules/admin/components/record-comments";
+import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { resolveEmployeeFieldAccess, withFieldTiers } from "@/src/modules/hr/lib/employee-field-access";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
@@ -101,6 +104,14 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     canViewPayroll: access.capabilities.canAny("payroll.view", "payroll.manage"),
   });
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
+  const organizationId = await getSessionOrganizationId();
+  const comments = organizationId
+    ? await getRecordComments(organizationId, "EMPLOYEE", id, {
+        userId: access.capabilities.userId,
+        employeeId: access.capabilities.employeeId ?? null,
+        can: (code) => access.capabilities.can(code),
+      })
+    : null;
 
   const showFileCompleteness =
     access.canManage &&
@@ -251,6 +262,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
         fieldAccess={fieldAccess}
       />
+      {comments ? <RecordComments data={comments} /> : null}
     </>
   );
 

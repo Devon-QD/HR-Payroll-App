@@ -32,6 +32,11 @@ export const NOTIFICATION_TYPES = [
     description: "Changes to personal or bank details: your own, and ones waiting for your approval.",
   },
   {
+    key: "comments",
+    label: "Comments and mentions",
+    description: "Notes on a record that mention you, and replies in your notes with HR.",
+  },
+  {
     key: "helpdesk",
     label: "Help desk",
     description: "Replies to your requests, and new requests for the desks you handle. Confidential requests never show details in email.",

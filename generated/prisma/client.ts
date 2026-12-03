@@ -762,3 +762,10 @@ export type EmployeeChangeRequest = Prisma.EmployeeChangeRequestModel
  * submitted form, field by field. `resultId` is the record it became.
  */
 export type RecordDraft = Prisma.RecordDraftModel
+/**
+ * Model RecordComment
+ * Notes on an employee or asset record (roadmap F3). Internal notes are for
+ * the team that manages the record; employee-visible notes are a thread with
+ * the employee. @mentions notify. Removing a note keeps a tombstone.
+ */
+export type RecordComment = Prisma.RecordCommentModel

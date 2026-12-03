@@ -5923,3 +5923,41 @@ model RecordDraft {
   @@map("record_drafts")
   @@schema("core")
 }
+
+enum RecordCommentEntity {
+  EMPLOYEE
+  ASSET
+
+  @@schema("core")
+}
+
+enum RecordCommentVisibility {
+  /// Staff who can manage the record only.
+  INTERNAL
+  /// Also the employee the record is about (employee records only).
+  EMPLOYEE
+
+  @@schema("core")
+}
+
+/// Notes on an employee or asset record (roadmap F3). Internal notes are for
+/// the team that manages the record; employee-visible notes are a thread with
+/// the employee. @mentions notify. Removing a note keeps a tombstone.
+model RecordComment {
+  id              String                  @id @default(cuid())
+  organizationId  String
+  entity          RecordCommentEntity
+  entityId        String
+  visibility      RecordCommentVisibility @default(INTERNAL)
+  body            String
+  authorUserId    String
+  mentionUserIds  String[]                @default([])
+  createdAt       DateTime                @default(now())
+  editedAt        DateTime?
+  deletedAt       DateTime?
+  deletedByUserId String?
+
+  @@index([organizationId, entity, entityId, createdAt])
+  @@map("record_comments")
+  @@schema("core")
+}

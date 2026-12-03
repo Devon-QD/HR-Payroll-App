@@ -4,6 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
 import { MyDetailsChanges } from "@/src/modules/hr/components/my-details-changes";
+import { RecordComments } from "@/src/modules/admin/components/record-comments";
+import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { countPendingCorrespondenceAcknowledgements } from "@/src/modules/hr/data/get-employee-correspondence";
@@ -56,6 +59,16 @@ export default async function MyProfilePage() {
     notFound();
   }
 
+  const organizationId = await getSessionOrganizationId();
+  const comments = organizationId
+    ? await getRecordComments(organizationId, "EMPLOYEE", employeeId, {
+        userId: capabilities.userId,
+        employeeId,
+        // Own record: the shared thread only, whatever else the viewer holds.
+        can: () => false,
+      })
+    : null;
+
   // Balance and payslip rows are left out: the balance is in the rail and
   // pay is on Payslips, so neither is repeated here.
   const attentionItems = buildMeOverviewAttentionItems({
@@ -74,6 +87,7 @@ export default async function MyProfilePage() {
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
       />
       {myChanges ? <MyDetailsChanges data={myChanges} /> : null}
+      {comments ? <RecordComments data={comments} title="Notes with HR" selfService /> : null}
     </>
   );
 }

@@ -185,7 +185,8 @@ export const ModelName = {
   UserDeletedItem: 'UserDeletedItem',
   DirectMessage: 'DirectMessage',
   EmployeeChangeRequest: 'EmployeeChangeRequest',
-  RecordDraft: 'RecordDraft'
+  RecordDraft: 'RecordDraft',
+  RecordComment: 'RecordComment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3038,6 +3039,24 @@ export const RecordDraftScalarFieldEnum = {
 } as const
 
 export type RecordDraftScalarFieldEnum = (typeof RecordDraftScalarFieldEnum)[keyof typeof RecordDraftScalarFieldEnum]
+
+
+export const RecordCommentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  entity: 'entity',
+  entityId: 'entityId',
+  visibility: 'visibility',
+  body: 'body',
+  authorUserId: 'authorUserId',
+  mentionUserIds: 'mentionUserIds',
+  createdAt: 'createdAt',
+  editedAt: 'editedAt',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId'
+} as const
+
+export type RecordCommentScalarFieldEnum = (typeof RecordCommentScalarFieldEnum)[keyof typeof RecordCommentScalarFieldEnum]
 
 
 export const SortOrder = {

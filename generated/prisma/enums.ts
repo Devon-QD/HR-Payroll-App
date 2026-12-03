@@ -1429,3 +1429,19 @@ export const RecordDraftStatus = {
 } as const
 
 export type RecordDraftStatus = (typeof RecordDraftStatus)[keyof typeof RecordDraftStatus]
+
+
+export const RecordCommentEntity = {
+  EMPLOYEE: 'EMPLOYEE',
+  ASSET: 'ASSET'
+} as const
+
+export type RecordCommentEntity = (typeof RecordCommentEntity)[keyof typeof RecordCommentEntity]
+
+
+export const RecordCommentVisibility = {
+  INTERNAL: 'INTERNAL',
+  EMPLOYEE: 'EMPLOYEE'
+} as const
+
+export type RecordCommentVisibility = (typeof RecordCommentVisibility)[keyof typeof RecordCommentVisibility]
