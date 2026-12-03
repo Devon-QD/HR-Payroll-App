@@ -387,12 +387,42 @@ html[data-area-colours="on"] body[data-portal-area="assets"] .nx-sidebar[data-mo
 }
 html[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
 html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
-  --sidebar: color-mix(in srgb, var(--nav-accent) 5%, transparent);
-  --sidebar-border: color-mix(in srgb, var(--nav-accent) 16%, var(--border));
-  --sidebar-accent: color-mix(in srgb, var(--nav-accent) 11%, transparent);
+  /* Balanced tint (owner choice, 3 Dec 2026): 10% of the area colour. */
+  --sidebar: color-mix(in srgb, var(--nav-accent) 10%, var(--background));
+  --sidebar-border: color-mix(in srgb, var(--nav-accent) 22%, var(--border));
+  --sidebar-accent: color-mix(in srgb, var(--nav-accent) 12%, transparent);
+  --sidebar-label: color-mix(in srgb, var(--nav-accent) 55%, var(--sidebar-foreground));
+}
+
+/*
+ * Balanced sidebar (owner choice, 3 Dec 2026), light mode: a clear edge
+ * against the page, section labels in a muted tone of the colour, and the
+ * selected item as the brightest thing in the panel (a white pill with the
+ * accent bar), so "where am I" reads at a glance.
+ */
+html:not(.dark) [data-slot="sidebar-inner"].nx-sidebar:not([data-mobile="true"]) {
+  box-shadow: inset -1px 0 0 var(--sidebar-border);
+}
+html:not(.dark) .nx-sidebar [data-slot="sidebar-group-label"] {
+  color: var(--sidebar-label, color-mix(in srgb, var(--primary) 50%, var(--sidebar-foreground)));
+  font-weight: 600;
+}
+html:not(.dark) .nx-sidebar [data-slot="sidebar-content"] [data-slot="sidebar-menu-button"][data-active] {
+  background: var(--card);
+  color: color-mix(in srgb, var(--primary) 70%, var(--heading));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+html:not(.dark) .nx-sidebar [data-slot="sidebar-content"] [data-slot="sidebar-menu-button"][data-active]:hover {
+  background: var(--card);
 }
 [data-slot="sidebar-inner"].nx-sidebar {
   transition:
     background-color 300ms var(--motion-ease),
     box-shadow 300ms var(--motion-ease);
+}
+
+/* Dark mode: section labels take a soft tone of the area colour too. */
+html.dark .nx-sidebar [data-slot="sidebar-group-label"] {
+  color: var(--sidebar-label, var(--muted-foreground));
 }

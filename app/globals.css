@@ -101,13 +101,13 @@
   --radius-pill: 999px;
 
   /* Sidebar tinted with the organisation palette (mock-up). */
-  --sidebar: color-mix(in srgb, var(--palette-primary) 5%, var(--palette-tint));
+  --sidebar: color-mix(in srgb, var(--palette-primary) 10%, var(--palette-canvas));
   --sidebar-foreground: #2b3445;
   --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: color-mix(in srgb, var(--palette-primary) 10%, transparent);
   --sidebar-accent-foreground: var(--palette-heading);
-  --sidebar-border: color-mix(in srgb, var(--palette-primary) 12%, #e3e8f0);
+  --sidebar-border: color-mix(in srgb, var(--palette-primary) 20%, #e3e8f0);
   --sidebar-ring: var(--palette-primary);
 
   /* Status / health */
@@ -467,8 +467,9 @@ html:has([data-print-document]) body {
   /* The nav panel's area tint (nx-sidebar.css) in dark: a faint wash. */
   html.dark[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
   html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
-    --sidebar: color-mix(in srgb, var(--nav-accent) 8%, transparent);
-    --sidebar-border: color-mix(in srgb, var(--nav-accent) 22%, #303237);
+    --sidebar: color-mix(in srgb, var(--nav-accent) 11%, var(--background));
+    --sidebar-border: color-mix(in srgb, var(--nav-accent) 26%, #303237);
+    --sidebar-label: color-mix(in srgb, var(--nav-accent) 45%, #c8ccd4);
     --sidebar-accent: color-mix(in srgb, var(--nav-accent) 20%, transparent);
   }
 
