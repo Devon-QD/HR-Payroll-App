@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.26.0",
+    "title": "Bulk receive needs a second person; managers see emergency contacts",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Bulk receive goes to review too"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Assets → Bulk receive** now sends the batch for review instead of adding the items straight away, like a single new asset.",
+                "children": []
+              },
+              {
+                "text": "It shows under **Assets → New assets to review** as \"N × make model\"; someone else on the assets team approves it, which adds the items as Available, or returns it with a note.",
+                "children": []
+              },
+              {
+                "text": "A returned batch reopens in the bulk form with what you entered.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Managers see their team's emergency contacts"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**My Profile → Team** now shows each direct report's emergency contact (name, relationship and phone).",
+                "children": []
+              },
+              {
+                "text": "A manager who can open the People directory also sees the emergency contact on their direct reports' records. Date of birth, personal email and address stay with HR and the employee.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.25.0",
     "title": "A new Assets page",
     "sections": [
