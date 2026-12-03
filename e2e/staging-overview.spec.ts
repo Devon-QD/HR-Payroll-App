@@ -34,6 +34,10 @@ test("the overview shows organisation totals and a Board pack print button", asy
 
 test("an employee can't open the overview", async ({ page }) => {
   await signIn(page, EMPLOYEE);
-  const response = await page.goto("/reports/overview");
-  expect(response?.status()).toBe(404);
+  // Reports streams a loading screen first, so the not-found page arrives
+  // with status 200: check that nothing of the overview is shown.
+  await page.goto("/reports/overview");
+  await expect(page.getByText(/not found|could not be found|doesn.t exist/i).first()).toBeVisible();
+  await expect(page.getByTestId("organisation-overview")).toHaveCount(0);
+  await expect(page.getByText("Print Board pack")).toHaveCount(0);
 });
