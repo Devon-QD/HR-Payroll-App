@@ -1,38 +1,16 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
-import { PositionReportingForm } from "@/src/modules/hr/components/position-reporting-form";
-import { getPositionReportingEditorData } from "@/src/modules/hr/data/get-organization-chart";
-import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
-import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
-
-export const metadata: Metadata = {
-  title: "Edit Position Reporting",
-};
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function PositionReportingPage({
+/**
+ * Reporting lines and cover are edited in one place: the position's panel on
+ * the Organization page. Old links land there.
+ */
+export default async function PositionReportingRedirectPage({
   params,
 }: {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }) {
-  await requirePeopleManageAccess();
-
   const { id } = await params;
-
-  const data = await getPositionReportingEditorData(id);
-
-  if (!data) {
-    notFound();
-  }
-
-  return (
-    <>
-      <BreadcrumbRecordName href={`/people/structure/positions/${id}`} name={data.position.title} />
-      <PositionReportingForm data={data} />
-    </>
-  );
+  redirect(`/people/structure?tab=structure&position=${encodeURIComponent(id)}`);
 }

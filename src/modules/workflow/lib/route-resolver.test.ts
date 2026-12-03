@@ -351,6 +351,15 @@ describe("resolveRoute — delegation and alternates", () => {
     expect(s1!.delegationKind).toBe("ALTERNATE");
   });
 
+  it("passes over an alternate who is away too: next person up", () => {
+    const alt = delegation({ id: "a1", kind: "ALTERNATE", endsOn: null });
+    const [s1] = firstUser(
+      directory({ delegations: [alt], unavailableUserIds: new Set(["u-sup", "u-delegate"]) }),
+    );
+    expect(s1!.assignee?.userId).toBe("u-mgr");
+    expect(s1!.notes.join(" ")).toMatch(/alternate is away too/);
+  });
+
   it("with no alternate, an away approver's step goes to the next person up", () => {
     const [s1] = firstUser(directory({ unavailableUserIds: new Set(["u-sup"]) }));
     expect(s1!.assignee?.userId).toBe("u-mgr");

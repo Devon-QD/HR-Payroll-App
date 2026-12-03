@@ -4,24 +4,32 @@ import { HelpHint } from "@/src/components/ui/help-hint";
 import {
   memo,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { ChevronDown, ChevronRight, Network, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, Minus, Network, Plus, Search, ShieldCheck, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
 import { partitionBoardUnitReports } from "@/src/modules/hr/lib/organization-chart-governance";
+import { coverFor, personName, type CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
 import {
   buildChartColorLegend,
   getChartPositionColor,
+  getDepartmentColor,
   type ChartLegendEntry,
   type DepartmentColor,
 } from "@/src/modules/hr/lib/organization-department-colors";
-import { isGovernanceChartUnitId } from "@/src/modules/hr/lib/position-chart-group";
+import { isGovernanceChartGroup, isGovernanceChartUnitId } from "@/src/modules/hr/lib/position-chart-group";
+
+export type ChartColorMode = "department" | "role";
+
+const MIN_ZOOM = 0.4;
+const MAX_ZOOM = 1.5;
 
 const NODE_WIDTH = 176;
 const NODE_HEIGHT = 76;
@@ -245,6 +253,7 @@ function layoutForest(
   roots: OrganizationChartPosition[],
   expandedOccupantPositionId: string | null,
   collapsedSubtreeIds: ReadonlySet<string>,
+  colorMode: ChartColorMode = "role",
 ): PositionedChart {
   const layoutRoots = roots.map((root) =>
     createLayoutNode(root, expandedOccupantPositionId, collapsedSubtreeIds),
@@ -257,14 +266,29 @@ function layoutForest(
     departmentId: string;
   }> = [];
 
+  const departmentLegend = new Map<string, ChartLegendEntry>();
+
   function collectColorInputs(node: LayoutNode) {
     if (node.kind === "position") {
-      const color = getChartPositionColor({
-        title: node.position.title,
-        chartGroup: node.position.chartGroup,
-        isChartUnit: node.position.isChartUnit,
-        departmentId: node.position.departmentId,
-      });
+      const governance =
+        Boolean(node.position.isChartUnit) || isGovernanceChartGroup(node.position.chartGroup);
+      const color =
+        colorMode === "department" && !governance
+          ? getDepartmentColor(node.position.departmentId)
+          : getChartPositionColor({
+              title: node.position.title,
+              chartGroup: node.position.chartGroup,
+              isChartUnit: node.position.isChartUnit,
+              departmentId: node.position.departmentId,
+            });
+      if (colorMode === "department" && !governance && !departmentLegend.has(node.position.departmentId)) {
+        departmentLegend.set(node.position.departmentId, {
+          key: node.position.departmentId,
+          label: node.position.departmentName,
+          colors: color,
+          kind: "other",
+        });
+      }
       positionColors.set(node.position.id, color);
       legendPositions.push({
         title: node.position.title,
@@ -330,7 +354,10 @@ function layoutForest(
     width: Math.max(maxRight, NODE_WIDTH + CHART_PADDING * 2),
     height: Math.max(maxBottom, NODE_HEIGHT + CHART_PADDING * 2),
     positionColors,
-    legend: buildChartColorLegend(legendPositions),
+    legend:
+      colorMode === "department"
+        ? [...departmentLegend.values()].sort((a, b) => a.label.localeCompare(b.label))
+        : buildChartColorLegend(legendPositions),
   };
 }
 
@@ -360,6 +387,8 @@ function connectorPath(parent: LayoutNode, child: LayoutNode): string {
 }
 
 type ChartPositionNodeProps = {
+  /** Single holder's next in line, shown in place of the department. */
+  coverName?: string | null;
   node: PositionLayoutNode;
   colors: DepartmentColor;
   isSelected: boolean;
@@ -378,6 +407,7 @@ type ChartPositionNodeProps = {
 };
 
 const ChartPositionNode = memo(function ChartPositionNode({
+  coverName = null,
   node,
   colors,
   isSelected,
@@ -537,9 +567,19 @@ const ChartPositionNode = memo(function ChartPositionNode({
               )}
             </span>
 
-            <span className="mt-auto truncate text-xs leading-tight text-muted-foreground">
-              {node.position.departmentName}
-            </span>
+            {coverName ? (
+              <span
+                className="mt-auto flex min-w-0 items-center gap-1 text-xs leading-tight text-muted-foreground"
+                title={`Next in line when away: ${coverName}`}
+              >
+                <ShieldCheck className="size-3 shrink-0" aria-hidden />
+                <span className="truncate">Cover: {coverName}</span>
+              </span>
+            ) : (
+              <span className="mt-auto truncate text-xs leading-tight text-muted-foreground">
+                {node.position.departmentName}
+              </span>
+            )}
           </span>
         )}
       </button>
@@ -609,13 +649,10 @@ const ChartHolderNode = memo(function ChartHolderNode({
   const subtitle = [
     node.holder.isActing ? "Acting" : null,
     node.isOverrideAttachment
-      ? seatTitle
-        ? `Reports here · ${seatTitle}`
-        : "Reports here"
+      ? seatTitle ?? "Reports here"
       : node.holder.reportsToPositionId
-        ? "Override"
+        ? "Reports to someone else"
         : null,
-    node.holder.employeeNumber,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -624,8 +661,13 @@ const ChartHolderNode = memo(function ChartHolderNode({
     <button
       type="button"
       draggable={canEditReporting}
+      title={
+        node.isOverrideAttachment
+          ? `${name} · ${seatTitle ?? "position"} · reports here, not to the usual manager`
+          : name
+      }
       className={[
-        "absolute flex flex-col overflow-hidden rounded-md border border-dashed text-left transition-opacity",
+        "absolute flex flex-col overflow-hidden rounded-md border text-left transition-opacity",
         isDimmed ? "opacity-45" : "opacity-100",
         isSelected ? "ring-2 ring-foreground/40" : "",
         canEditReporting ? "cursor-grab active:cursor-grabbing" : "",
@@ -701,6 +743,8 @@ type OrganizationVisualChartProps = {
   }) => void;
   /** Extra classes for the scroll viewport (e.g. fullscreen min-height). */
   viewportClassName?: string;
+  /** Shows each single-holder manager's next in line on their box. */
+  coverDirectory?: CoverDirectory;
 };
 
 type ChartDragSource =
@@ -764,7 +808,25 @@ export function OrganizationVisualChart({
   onLinkReporting,
   onLinkHolderReporting,
   viewportClassName,
+  coverDirectory,
 }: OrganizationVisualChartProps) {
+  const [colorMode, setColorMode] = useState<ChartColorMode>("department");
+  // Null = fit the chart to the available width (never above 100%).
+  const [manualZoom, setManualZoom] = useState<number | null>(null);
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width) setViewportWidth(width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const [expandedOccupantPositionId, setExpandedOccupantPositionId] =
     useState<string | null>(highlightedPositionId);
   const [collapsedSubtreeIds, setCollapsedSubtreeIds] = useState<Set<string>>(
@@ -835,8 +897,8 @@ export function OrganizationVisualChart({
 
   const chart = useMemo(
     () =>
-      layoutForest(roots, expandedOccupantPositionId, collapsedSubtreeIds),
-    [roots, expandedOccupantPositionId, collapsedSubtreeIds],
+      layoutForest(roots, expandedOccupantPositionId, collapsedSubtreeIds, colorMode),
+    [roots, expandedOccupantPositionId, collapsedSubtreeIds, colorMode],
   );
 
   const toggleSubtree = useCallback((positionId: string) => {
@@ -977,6 +1039,63 @@ export function OrganizationVisualChart({
     [highlightedPositionId, nodeById],
   );
 
+  const fitZoom = viewportWidth
+    ? Math.min(1, Math.max(MIN_ZOOM, (viewportWidth - 2) / chart.width))
+    : 1;
+  const zoom = manualZoom ?? fitZoom;
+
+  const coverNames = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!coverDirectory) return map;
+    for (const node of nodeById.values()) {
+      if (node.position.holders.length !== 1) continue;
+      const userId = coverDirectory.userIdByEmployeeId[node.position.holders[0]!.employeeId];
+      const cover = userId ? coverFor(coverDirectory, userId) : null;
+      if (cover) map.set(node.position.id, personName(coverDirectory, cover.toUserId));
+    }
+    return map;
+  }, [coverDirectory, nodeById]);
+
+  const searchOptions = useMemo(() => {
+    const options: { id: string; label: string }[] = [];
+    const visit = (list: OrganizationChartPosition[]) => {
+      for (const position of list) {
+        if (!position.isChartUnit) {
+          const names = [...position.holders, ...(position.overrideReports ?? [])].map(holderDisplayName);
+          options.push({
+            id: position.id,
+            label: names.length ? `${position.title} · ${names.join(", ")}` : `${position.title} · Vacant`,
+          });
+        }
+        visit(position.directReports);
+      }
+    };
+    visit(roots);
+    return options;
+  }, [roots]);
+
+  // Bring the picked box into view (after zoom and expansion settle).
+  useEffect(() => {
+    if (!highlightedPositionId) return;
+    const node = nodeById.get(highlightedPositionId);
+    const viewport = viewportRef.current;
+    if (!node || !viewport) return;
+    const left = node.centerX * zoom - viewport.clientWidth / 2;
+    const top = node.topY * zoom - viewport.clientHeight / 3;
+    viewport.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: "smooth" });
+  }, [highlightedPositionId, nodeById, zoom]);
+
+  function findAndSelect(text: string): boolean {
+    const needle = text.trim().toLowerCase();
+    if (!needle) return false;
+    const exact = searchOptions.find((option) => option.label.toLowerCase() === needle);
+    const match = exact ?? searchOptions.find((option) => option.label.toLowerCase().includes(needle));
+    if (!match) return false;
+    handleSelectPosition(match.id);
+    setQuery("");
+    return true;
+  }
+
   if (roots.length === 0) {
     return (
       <div className="flex min-h-[20rem] items-center justify-center rounded-xl border border-border py-12 text-center">
@@ -1004,47 +1123,106 @@ export function OrganizationVisualChart({
 
   return (
     <div className="space-y-4">
-      {collapsibleIds.length > 0 ? (
-        <div className="org-chart-print-hide flex flex-wrap items-center gap-2">
+      <div className="org-chart-print-hide flex flex-wrap items-center gap-2">
+        <form
+          role="search"
+          className="relative min-w-0 flex-1 basis-48 sm:max-w-xs"
+          onSubmit={(event) => {
+            event.preventDefault();
+            findAndSelect(query);
+          }}
+        >
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <input
+            type="search"
+            list="org-chart-search-options"
+            aria-label="Find a position or person"
+            placeholder="Find a position or person"
+            className="h-8 w-full rounded-lg border border-input bg-card pr-2 pl-8 text-sm"
+            value={query}
+            onChange={(event) => {
+              const value = event.target.value;
+              // Picking from the suggestions selects straight away.
+              if (searchOptions.some((option) => option.label === value)) {
+                findAndSelect(value);
+                return;
+              }
+              setQuery(value);
+            }}
+          />
+          <datalist id="org-chart-search-options">
+            {searchOptions.map((option) => (
+              <option key={option.id} value={option.label} />
+            ))}
+          </datalist>
+        </form>
+        <div className="flex items-center rounded-lg border border-border" role="group" aria-label="Zoom">
           <Button
             type="button"
-            variant="outline"
-            size="sm"
-            disabled={!anyCollapsed}
-            onClick={expandAllSubtrees}
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom out"
+            disabled={zoom <= MIN_ZOOM + 0.001}
+            onClick={() => setManualZoom(Math.max(MIN_ZOOM, Math.round((zoom - 0.1) * 10) / 10))}
           >
-            Expand all
+            <Minus />
+          </Button>
+          <span className="w-11 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom in"
+            disabled={zoom >= MAX_ZOOM - 0.001}
+            onClick={() => setManualZoom(Math.min(MAX_ZOOM, Math.round((zoom + 0.1) * 10) / 10))}
+          >
+            <Plus />
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
-            disabled={allCollapsed}
-            onClick={collapseAllSubtrees}
+            className="border-l border-border"
+            aria-pressed={manualZoom === null}
+            onClick={() => setManualZoom(null)}
           >
-            Collapse all
+            Fit
           </Button>
-          {boardUnitId ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => toggleSubtree(boardUnitId)}
-            >
-              {boardMinimized ? "Expand Board" : "Minimize Board"}
-            </Button>
-          ) : null}
-          <HelpHint>
-            Minimize Board hides board seats only — GM and staff stay visible.
-            Other chevrons collapse full reporting subtrees. Print uses the
-            current view.
-          </HelpHint>
         </div>
-      ) : null}
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          Colour by
+          <select
+            className="h-8 rounded-lg border border-input bg-card px-2 text-xs"
+            value={colorMode}
+            onChange={(event) => setColorMode(event.target.value as ChartColorMode)}
+          >
+            <option value="department">Department</option>
+            <option value="role">Role level</option>
+          </select>
+        </label>
+        {collapsibleIds.length > 0 ? (
+          <>
+            <Button type="button" variant="outline" size="sm" disabled={!anyCollapsed} onClick={expandAllSubtrees}>
+              Expand all
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={allCollapsed} onClick={collapseAllSubtrees}>
+              Collapse all
+            </Button>
+            {boardUnitId ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => toggleSubtree(boardUnitId)}>
+                {boardMinimized ? "Show Board" : "Hide Board"}
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       <div
+        ref={viewportRef}
         className={[
-          "org-chart-print-viewport overflow-auto overscroll-contain rounded-xl border border-border bg-muted/10",
+          "org-chart-print-viewport max-h-[75dvh] overflow-auto overscroll-contain rounded-xl border border-border bg-muted/10",
           viewportClassName,
         ]
           .filter(Boolean)
@@ -1055,8 +1233,8 @@ export function OrganizationVisualChart({
           style={{
             width: chart.width,
             height: chart.height,
-            minWidth: "100%",
-            minHeight: "100%",
+            // Screen zoom only; print scales the chart itself.
+            zoom,
             // Cards are absolutely positioned: isolate the canvas so a card
             // change never forces layout/paint of the surrounding page.
             contain: "layout paint",
@@ -1126,6 +1304,7 @@ export function OrganizationVisualChart({
             return (
               <ChartPositionNode
                 key={node.position.id}
+                coverName={coverNames.get(node.position.id) ?? null}
                 node={node}
                 colors={colors}
                 isSelected={highlightedPositionId === node.position.id}
@@ -1151,19 +1330,18 @@ export function OrganizationVisualChart({
 
       {canEditReporting ? (
         <HelpHint label="Editing reporting lines" className="org-chart-print-hide">
-          Drag a position card onto a manager for the position default. Drag a
-          person node (expand multi-holder seats, or override attachments) onto
-          a manager to set that employee’s reports-to for leave and chart
-          placement. Click a card for position actions.
+          Drag a position onto its manager to change who it reports to. When
+          several people share a position, click it to show each person, then
+          drag one person onto a different manager. Click any box for details.
         </HelpHint>
       ) : null}
 
       {chart.legend.length > 0 && (
         <div className="org-chart-print-legend space-y-2">
           <p className="text-xs text-muted-foreground">
-            Color by role band (Manager / Senior / BOA); other roles each have a
-            unique color by title. Board / governance stays distinct. Print
-            shows the currently expanded chart.
+            {colorMode === "department"
+              ? "Colours show the department. Board seats keep their own colour."
+              : "Colours show the role level (Manager, Senior, BOA); other roles have a colour each."}
           </p>
           <div className="flex flex-wrap gap-3">
             {chart.legend.map((entry) => (

@@ -28,6 +28,10 @@ export type SelfServiceSupervisorSummary = {
   isActing: boolean;
   issue: ResolvedEmployeeSupervisor["resolutionIssue"];
   issueMessage: string | null;
+  /** Who approves while the manager is away (set on the Organization page). */
+  coverName?: string | null;
+  /** The employee's own position, for "Change in Organization". */
+  employeePositionId?: string | null;
 };
 
 export type SelfServiceLeaveBalanceSummary = {
@@ -185,7 +189,7 @@ export async function getSelfServiceProfileExtras(
   }
 
   return {
-    supervisor: mapSupervisor(supervisor),
+    supervisor: { ...mapSupervisor(supervisor), coverName: await loadCoverName(supervisor) },
     leaveBalances: leaveBalances.map((balance) => {
       const approvedNotYetStarted =
         (approvedNotYetStartedByBalanceId.get(balance.id) ?? 0) +
@@ -225,6 +229,39 @@ export async function getSelfServiceProfileExtras(
   };
 }
 
+/** The manager's standing cover (ALTERNATE), if one is set. */
+async function loadCoverName(
+  supervisor: ResolvedEmployeeSupervisor | null,
+): Promise<string | null> {
+  if (!supervisor?.supervisorUserId) return null;
+  const row = await prisma.workflowDelegation.findFirst({
+    where: {
+      fromUserId: supervisor.supervisorUserId,
+      kind: "ALTERNATE",
+      revokedAt: null,
+      startsOn: { lte: new Date() },
+      OR: [{ workflowKey: null }, { workflowKey: "leave" }],
+      AND: [{ OR: [{ endsOn: null }, { endsOn: { gte: new Date() } }] }],
+    },
+    orderBy: { createdAt: "desc" },
+    select: { toUserId: true },
+  });
+  if (!row) return null;
+  // board-allowed: the cover is checked as non-Board when it is set
+  const user = await prisma.user.findFirst({
+    where: { id: row.toUserId, isActive: true },
+    select: {
+      firstName: true,
+      lastName: true,
+      employee: { select: { preferredName: true, firstName: true, lastName: true } },
+    },
+  });
+  if (!user) return null;
+  return user.employee
+    ? `${user.employee.preferredName ?? user.employee.firstName} ${user.employee.lastName}`
+    : `${user.firstName} ${user.lastName}`;
+}
+
 function mapSupervisor(
   supervisor: ResolvedEmployeeSupervisor | null,
 ): SelfServiceSupervisorSummary {
@@ -242,6 +279,7 @@ function mapSupervisor(
   const hasPerson = Boolean(supervisor.supervisorEmployeeName);
 
   return {
+    employeePositionId: supervisor.employeePositionId,
     positionTitle: supervisor.supervisorPositionTitle || null,
     employeeName: supervisor.supervisorEmployeeName,
     employeeNumber: supervisor.supervisorEmployeeNumber,

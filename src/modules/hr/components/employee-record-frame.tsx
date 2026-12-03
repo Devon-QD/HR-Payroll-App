@@ -207,16 +207,32 @@ export function EmployeeRecordFrame({
                 : "Not assigned"}
             </p>
           )}
+          {supervisor.employeeName ? (
+            <p className="nx-qf-note" data-testid="manager-cover">
+              If away: {supervisor.coverName ?? "the next person up"}
+              {canSeeRoutingIssues && supervisor.employeePositionId ? (
+                <>
+                  {" · "}
+                  <Link
+                    href={`/people/structure?tab=structure&position=${supervisor.employeePositionId}`}
+                    className="font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    Change in Organization
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {/* The resolver's routing message is internal: HR gets one short
               line with a link, employees see nothing. */}
           {!supervisor.employeeName && supervisor.issueMessage && canSeeRoutingIssues ? (
             <p className="nx-qf-note">
               No leave approver set ·{" "}
               <Link
-                href="/people/leave/workflow/routing"
+                href={supervisor.employeePositionId ? `/people/structure?tab=structure&position=${supervisor.employeePositionId}` : "/people/structure?tab=attention"}
                 className="font-medium text-primary underline-offset-2 hover:underline"
               >
-                HR settings
+                Fix in Organization
               </Link>
             </p>
           ) : null}

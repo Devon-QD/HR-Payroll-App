@@ -415,7 +415,8 @@ export function applyDelegation(
     const alternate = activeDelegation(directory, assignee.userId, "ALTERNATE");
     if (alternate) {
       const alt = userAsAssignee(alternate.toUserId, directory);
-      if (alt) {
+      // An alternate who is away too is passed over: next person up instead.
+      if (alt && !directory.unavailableUserIds.has(alt.userId)) {
         return {
           assignee: alt,
           delegationId: alternate.id,
@@ -432,7 +433,7 @@ export function applyDelegation(
         assignee: above,
         delegationId: null,
         delegationKind: null,
-        note: `${assignee.name ?? "The approver"} is away and has no alternate: sent to ${above.name ?? "the next person up"}${above.positionTitle ? ` (${above.positionTitle})` : ""}.`,
+        note: `${assignee.name ?? "The approver"} is away and ${alternate ? "their alternate is away too" : "has no alternate"}: sent to ${above.name ?? "the next person up"}${above.positionTitle ? ` (${above.positionTitle})` : ""}.`,
       };
     }
   }

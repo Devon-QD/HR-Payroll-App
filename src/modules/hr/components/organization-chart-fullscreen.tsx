@@ -7,6 +7,7 @@ import { Maximize2, Minimize2, Plus, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
 import type { OrganizationDiagramView } from "@/src/modules/hr/lib/organization-chart-view";
+import type { CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
 
 type OrganizationChartFullscreenProps = {
   open: boolean;
@@ -17,7 +18,8 @@ type OrganizationChartFullscreenProps = {
   highlightedPositionId: string | null;
   highlightedAssignmentId?: string | null;
   canManage: boolean;
-  /** When true, Escape closes the actions dialog first (not fullscreen). */
+  coverDirectory?: CoverDirectory;
+  /** When true, Escape closes the details panel first (not fullscreen). */
   positionActionsOpen?: boolean;
   onSelectPosition: (positionId: string) => void;
   onSelectHolder?: (input: {
@@ -42,7 +44,7 @@ type OrganizationChartFullscreenProps = {
 
 /**
  * Full-viewport chart workspace for drag-linking reporting lines.
- * Position edits open in OrganizationPositionActionsDialog (parent-owned).
+ * Clicking a box opens the parent's position details panel.
  */
 export function OrganizationChartFullscreen({
   open,
@@ -53,6 +55,7 @@ export function OrganizationChartFullscreen({
   highlightedPositionId,
   highlightedAssignmentId = null,
   canManage,
+  coverDirectory,
   positionActionsOpen = false,
   onSelectPosition,
   onSelectHolder,
@@ -103,10 +106,9 @@ export function OrganizationChartFullscreen({
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
           <HelpHint label="Editing reporting lines" className="mt-1">
-            Drag a position card for the seat default. Drag a person onto a
-            manager for that employee’s reports-to (leave + chart placement).
-            Shared seats use per-person reporting when people report to
-            different managers.
+            Drag a position onto its manager to change who it reports to. Drag
+            one person onto a manager when they report to someone different
+            from the rest of their position.
           </HelpHint>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -179,6 +181,7 @@ export function OrganizationChartFullscreen({
             highlightedPositionId={highlightedPositionId}
             highlightedAssignmentId={highlightedAssignmentId}
             canEditReporting={canManage}
+            coverDirectory={coverDirectory}
             onSelectPosition={onSelectPosition}
             onSelectHolder={onSelectHolder}
             onLinkReporting={onLinkReporting}

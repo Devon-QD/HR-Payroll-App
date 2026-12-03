@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GitBranch, Repeat, ShieldCheck, UserCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,15 +10,11 @@ import { PageSection } from "@/src/components/layout/page-section";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
+import { todayIsoDate } from "@/src/lib/today";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import {
-  AddDelegationDrawer,
-  AddOverrideDrawer,
-  EngineSettingsForm,
-  RevokeButton,
-} from "@/src/modules/workflow/components/routing-controls";
+import { EngineSettingsForm, RevokeButton } from "@/src/modules/workflow/components/routing-controls";
 import { getWorkflowEngineSettings } from "@/src/modules/workflow/services/leave-workflow-engine";
 
 export const metadata: Metadata = {
@@ -38,7 +35,11 @@ export default async function LeaveRoutingPage() {
   const [settings, delegations, overrides, users, employees, instances] = await Promise.all([
     getWorkflowEngineSettings(organizationId),
     prisma.workflowDelegation.findMany({
-      where: { organizationId, revokedAt: null },
+      where: {
+        organizationId,
+        revokedAt: null,
+        OR: [{ endsOn: null }, { endsOn: { gte: new Date(`${todayIsoDate()}T00:00:00.000Z`) } }],
+      },
       orderBy: { startsOn: "desc" },
     }),
     prisma.workflowApproverOverride.findMany({
@@ -74,7 +75,7 @@ export default async function LeaveRoutingPage() {
   return (
     <SettingsSectionChrome
       title="Approval routing"
-      description="The workflow engine behind leave approvals: who routes new requests, reminders and escalation, delegations and person-level overrides."
+      description="The workflow engine behind leave approvals: who routes new requests, reminders and escalation."
     >
       <PageSection aria-labelledby="engine-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -91,7 +92,7 @@ export default async function LeaveRoutingPage() {
             Since it was installed the engine has worked out a route for{" "}
             <strong>{agreeing + differing}</strong> leave request{agreeing + differing === 1 ? "" : "s"}:{" "}
             <strong>{agreeing}</strong> matched the current routing and <strong>{differing}</strong> differed. Routing order:
-            person override → reporting line → department head → HR. Board members are never routed.
+            reporting line → next in line while away → next person up → HR. Board members are never routed.
           </p>
         </div>
         <EngineSettingsForm settings={settings} canEdit />
@@ -100,48 +101,47 @@ export default async function LeaveRoutingPage() {
       <PageSection aria-labelledby="delegations-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="delegations-heading" icon={Repeat}>
-            Delegations and alternates
+            Next in line and hand-overs
           </SectionHeading>
-          <AddDelegationDrawer people={people} canChooseFrom currentUserId={user.id} />
+          <Link
+            href="/people/structure?tab=attention"
+            className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+          >
+            Change on the Organization page
+          </Link>
         </div>
-        <p className="text-xs text-muted-foreground">Used when the engine routes leave (not in shadow).</p>
+        <p className="text-xs text-muted-foreground">
+          Who covers each manager is set on the Organization page (click a manager&apos;s position). Shown here for reference.
+        </p>
         <DataTable
-          caption="Active delegations and alternates"
+          caption="Next in line and hand-overs"
           rows={delegations}
           getRowId={(d) => d.id}
-          empty={<EmptyState title="No delegations" description="Approvers can also delegate their own approvals from the approvals queue." />}
+          empty={<EmptyState title="None set" description="While a manager is away, their team's leave goes to the next person up." />}
           columns={[
-            { id: "from", header: "Approver", card: "title", cell: (d) => nameOf(d.fromUserId) },
+            { id: "from", header: "Manager", card: "title", cell: (d) => nameOf(d.fromUserId) },
             { id: "to", header: "Goes to", cell: (d) => nameOf(d.toUserId) },
             {
               id: "kind",
-              header: "Type",
-              cell: (d) => <Badge variant="outline">{d.kind === "ALTERNATE" ? "Alternate (while away)" : "Delegation"}</Badge>,
-            },
-            { id: "when", header: "When", nowrap: true, cell: (d) => period(d.startsOn, d.endsOn) },
-            { id: "reason", header: "Reason", hideBelow: "lg", cell: (d) => d.reason ?? "—" },
-            {
-              id: "end",
-              header: "",
-              interactive: true,
-              align: "end",
+              header: "When",
               cell: (d) => (
-                <RevokeButton id={d.id} kind="delegation" label={`${nameOf(d.fromUserId)} → ${nameOf(d.toUserId)}`} />
+                <Badge variant="outline">{d.kind === "ALTERNATE" ? "While away" : period(d.startsOn, d.endsOn)}</Badge>
               ),
             },
           ]}
         />
       </PageSection>
 
+      {overrides.length ? (
       <PageSection aria-labelledby="overrides-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="overrides-heading" icon={UserCheck}>
             Person approver overrides
           </SectionHeading>
-          <AddOverrideDrawer employees={employeeOptions} people={people} />
         </div>
         <p className="text-xs text-muted-foreground">
-          Reporting lines follow positions, but not only: a named person can approve one employee&apos;s leave instead.
+          Older settings where a named person approves one employee&apos;s leave. New ones are not added: set the
+          person&apos;s own reporting line on the Organization page instead. End these when no longer needed.
         </p>
         <DataTable
           caption="Active person approver overrides"
@@ -159,16 +159,13 @@ export default async function LeaveRoutingPage() {
               interactive: true,
               align: "end",
               cell: (o) => (
-                <RevokeButton
-                  id={o.id}
-                  kind="override"
-                  label={`${employeeOf(o.subjectEmployeeId)} → ${nameOf(o.approverUserId)}`}
-                />
+                <RevokeButton id={o.id} label={`${employeeOf(o.subjectEmployeeId)} → ${nameOf(o.approverUserId)}`} />
               ),
             },
           ]}
         />
       </PageSection>
+      ) : null}
     </SettingsSectionChrome>
   );
 }

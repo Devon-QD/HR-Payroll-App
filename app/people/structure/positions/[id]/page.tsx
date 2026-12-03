@@ -100,8 +100,8 @@ export default async function PositionPage({
                     ? [
                         {
                           key: "reporting",
-                          label: "Edit reporting line",
-                          href: `/people/structure/positions/${position.id}/reporting`,
+                          label: "Reporting and cover",
+                          href: `/people/structure?tab=structure&position=${position.id}`,
                         },
                         {
                           key: "assign",

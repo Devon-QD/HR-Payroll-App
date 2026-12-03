@@ -1541,6 +1541,8 @@ html:has([data-print-document]) body {
   body.printing-org-chart .org-chart-print-canvas {
     min-width: 0 !important;
     min-height: 0 !important;
+    /* Screen zoom is for the screen; print scales the whole chart. */
+    zoom: 1 !important;
   }
 
   body.printing-org-chart .org-chart-print-legend {

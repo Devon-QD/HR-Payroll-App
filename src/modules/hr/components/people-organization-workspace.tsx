@@ -1,32 +1,29 @@
 "use client";
 
-import { HelpHint } from "@/src/components/ui/help-hint";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import {
+  AlertTriangle,
   BriefcaseBusiness,
   Building2,
+  ListTree,
   Network,
   Pencil,
   Plus,
   Printer,
-  Save,
-  UserPlus,
+  ShieldCheck,
+  UserX,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Drawer } from "@/src/components/app/overlays/drawer";
+import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
-import {
-  HubMetricGrid,
-  HubMetricTile,
-} from "@/src/components/layout/hub-ui";
-import {
-  OverflowMenu,
-  type OverflowMenuItem,
-} from "@/src/components/overflow-menu";
-import { FieldHint, FieldLabel } from "@/src/components/ui/field";
+import { OverflowMenu, type OverflowMenuItem } from "@/src/components/overflow-menu";
 import {
   updateAssignmentReporting,
   type AssignmentReportingFormState,
@@ -37,27 +34,27 @@ import {
 } from "@/src/modules/hr/actions/update-position-reporting";
 import { AttachEmployeeToPositionDialog } from "@/src/modules/hr/components/attach-employee-to-position-dialog";
 import { DeleteDepartmentButton } from "@/src/modules/hr/components/delete-department-button";
-import { DeletePositionButton } from "@/src/modules/hr/components/delete-position-button";
-import { InlineAssignmentReportingForm } from "@/src/modules/hr/components/inline-assignment-reporting-form";
-import { LeaveRoutingPreviewPanel } from "@/src/modules/hr/components/leave-routing-preview-panel";
-import { OrganizationHierarchyHealthPanel } from "@/src/modules/hr/components/organization-hierarchy-health-panel";
-import { OrganizationStructureTree } from "@/src/modules/hr/components/organization-structure-tree";
 import {
-  DepartmentStructureDialog,
-  PositionStructureDialog,
-} from "@/src/modules/hr/components/organization-structure-dialogs";
+  OrganizationAttentionList,
+  organizationAttentionCount,
+} from "@/src/modules/hr/components/organization-attention-list";
 import {
   OrganizationChartFullscreen,
   OrganizationChartFullscreenTrigger,
 } from "@/src/modules/hr/components/organization-chart-fullscreen";
-import { OrganizationPositionActionsDialog } from "@/src/modules/hr/components/organization-position-actions-dialog";
+import { OrganizationPositionDetails } from "@/src/modules/hr/components/organization-position-details";
+import {
+  DepartmentStructureDialog,
+  PositionStructureDialog,
+} from "@/src/modules/hr/components/organization-structure-dialogs";
+import { OrganizationStructureTree } from "@/src/modules/hr/components/organization-structure-tree";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import type { OrganizationChartData } from "@/src/modules/hr/data/get-organization-chart";
 import type { DepartmentRecord } from "@/src/modules/hr/data/get-people-structure";
 import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
-import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import { applyBoardMemberVisibility } from "@/src/modules/hr/lib/organization-chart-governance";
+import { measureOrgChartPrintScale, ORG_CHART_PRINT_PAGE_STYLE } from "@/src/modules/hr/lib/organization-chart-print";
 import {
   buildOrganizationDiagramView,
   flattenOrganizationPositions,
@@ -65,28 +62,18 @@ import {
   type OrganizationDiagramView,
   type OrganizationSelection,
 } from "@/src/modules/hr/lib/organization-chart-view";
-import {
-  measureOrgChartPrintScale,
-  ORG_CHART_PRINT_PAGE_STYLE,
-} from "@/src/modules/hr/lib/organization-chart-print";
+import { managersWithoutCover, type CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
+import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import {
   GOVERNANCE_CHART_UNIT_ID,
   isGovernanceChartGroup,
   isGovernanceChartUnitId,
 } from "@/src/modules/hr/lib/position-chart-group";
 
-function withPrintBoardVisibility(
-  view: OrganizationDiagramView,
-  includeBoardMembers: boolean | null,
-): OrganizationDiagramView {
-  if (includeBoardMembers === null || includeBoardMembers) {
-    return view;
-  }
+export type OrganizationTab = "chart" | "structure" | "attention";
 
-  return {
-    ...view,
-    roots: applyBoardMemberVisibility(view.roots, false),
-  };
+export function parseOrganizationTab(value: string | undefined): OrganizationTab {
+  return value === "structure" || value === "attention" ? value : "chart";
 }
 
 type PeopleOrganizationWorkspaceProps = {
@@ -94,177 +81,70 @@ type PeopleOrganizationWorkspaceProps = {
   chartData: OrganizationChartData;
   canManage: boolean;
   initialSelection?: OrganizationSelection;
+  initialTab: OrganizationTab;
   hierarchyHealth: OrganizationHierarchyHealth;
+  coverDirectory: CoverDirectory;
   leaveRoutingPreview?: LeaveRoutingPreview | null;
 };
 
-const reportingInitialState: PositionReportingFormState = {
-  status: "idle",
-  message: "",
-};
+const reportingInitialState: PositionReportingFormState = { status: "idle", message: "" };
+const assignmentReportingInitialState: AssignmentReportingFormState = { status: "idle", message: "" };
 
-const assignmentReportingInitialState: AssignmentReportingFormState = {
-  status: "idle",
-  message: "",
-};
+function withPrintBoardVisibility(
+  view: OrganizationDiagramView,
+  includeBoardMembers: boolean | null,
+): OrganizationDiagramView {
+  if (includeBoardMembers === null || includeBoardMembers) return view;
+  return { ...view, roots: applyBoardMemberVisibility(view.roots, false) };
+}
 
 function parseInitialSelection(
   departments: DepartmentRecord[],
   initialSelection?: OrganizationSelection,
 ): OrganizationSelection {
-  if (!initialSelection) {
-    return { type: "org" };
+  if (initialSelection?.type === "department") {
+    return departments.some((d) => d.id === initialSelection.departmentId) ? initialSelection : { type: "org" };
   }
-
-  if (initialSelection.type === "department") {
-    const exists = departments.some(
-      (department) => department.id === initialSelection.departmentId,
-    );
-
-    return exists ? initialSelection : { type: "org" };
+  if (initialSelection?.type === "position") {
+    return departments.some((d) => d.positions.some((p) => p.id === initialSelection.positionId))
+      ? initialSelection
+      : { type: "org" };
   }
-
-  if (initialSelection.type === "position") {
-    const exists = departments.some((department) =>
-      department.positions.some(
-        (position) => position.id === initialSelection.positionId,
-      ),
-    );
-
-    return exists ? initialSelection : { type: "org" };
-  }
-
   return { type: "org" };
 }
 
-function InlineReportingForm({
-  positionId,
-  updatedAt,
-  reportsToPositionId,
-  availableManagers,
-}: {
-  positionId: string;
-  updatedAt: string;
-  reportsToPositionId: string | null;
-  availableManagers: {
-    id: string;
-    title: string;
-    code: string | null;
-    departmentName: string;
-    holderNames: string[];
-  }[];
-}) {
-  const router = useRouter();
-  const [state, action, pending] = useActionState(
-    updatePositionReporting,
-    reportingInitialState,
-  );
-
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
-      router.refresh();
-    }
-
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-
-    if (state.status === "conflict") {
-      toast.warning(state.message);
-    }
-  }, [state, router]);
-
-  return (
-    <form
-      key={`${positionId}-${updatedAt}`}
-      action={action}
-      className="space-y-4"
-    >
-      <input type="hidden" name="positionId" value={positionId} />
-      <input type="hidden" name="updatedAt" value={updatedAt} />
-
-      <div>
-        <FieldLabel htmlFor="reportsToPositionId">
-          Reports to position
-        </FieldLabel>
-        <select
-          id="reportsToPositionId"
-          name="reportsToPositionId"
-          defaultValue={reportsToPositionId ?? ""}
-          className="mt-2 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
-        >
-          <option value="">No reporting position — top level</option>
-          {availableManagers.map((manager) => (
-            <option key={manager.id} value={manager.id}>
-              {manager.title}
-              {manager.code ? ` (${manager.code})` : ""}
-              {" · "}
-              {manager.departmentName}
-              {manager.holderNames.length > 0
-                ? ` · ${manager.holderNames.join(", ")}`
-                : " · Vacant"}
-            </option>
-          ))}
-        </select>
-        <FieldHint>
-          Positions below this position are excluded to prevent circular
-          reporting relationships.
-        </FieldHint>
-      </div>
-
-      {(state.status === "error" || state.status === "conflict") && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
-        >
-          {state.message}
-        </div>
-      )}
-
-      <Button type="submit" disabled={pending}>
-        <Save />
-        {pending ? "Saving…" : "Save reporting line"}
-      </Button>
-    </form>
-  );
-}
+const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
+  { value: "chart", label: "Chart", icon: Network },
+  { value: "structure", label: "Departments and positions", icon: ListTree },
+  { value: "attention", label: "Needs attention", icon: AlertTriangle },
+];
 
 export function PeopleOrganizationWorkspace({
   departments,
   chartData,
   canManage,
   initialSelection,
+  initialTab,
   hierarchyHealth,
+  coverDirectory,
   leaveRoutingPreview = null,
 }: PeopleOrganizationWorkspaceProps) {
   const router = useRouter();
+  const [tab, setTab] = useState<OrganizationTab>(initialTab);
   const [selection, setSelection] = useState<OrganizationSelection>(() =>
     parseInitialSelection(departments, initialSelection),
   );
+  // The details panel opens for a position picked anywhere on the page.
+  const [panelOpen, setPanelOpen] = useState(initialSelection?.type === "position");
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
   const [departmentDialogOpen, setDepartmentDialogOpen] = useState(false);
-  const [editingDepartment, setEditingDepartment] =
-    useState<DepartmentRecord | null>(null);
+  const [editingDepartment, setEditingDepartment] = useState<DepartmentRecord | null>(null);
   const [positionDialogOpen, setPositionDialogOpen] = useState(false);
-  const [positionDialogDepartmentId, setPositionDialogDepartmentId] = useState<
-    string | undefined
-  >();
+  const [positionDialogDepartmentId, setPositionDialogDepartmentId] = useState<string | undefined>();
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [chartFullscreenOpen, setChartFullscreenOpen] = useState(false);
-  /**
-   * Print option — when true, print keeps the chart’s Board minimize/expand
-   * state. When false, force-hide governance seats for print (ops stay).
-   */
-  const [printIncludeBoardMembers, setPrintIncludeBoardMembers] =
-    useState(true);
-  /** Non-null while preparing/printing so the chart can collapse board seats. */
-  const [printBoardOverride, setPrintBoardOverride] = useState<boolean | null>(
-    null,
-  );
-  const [positionActionsOpen, setPositionActionsOpen] = useState(false);
-  const [selectedAssignmentId, setSelectedAssignmentId] = useState<
-    string | null
-  >(null);
+  const [printIncludeBoardMembers, setPrintIncludeBoardMembers] = useState(true);
+  const [printBoardOverride, setPrintBoardOverride] = useState<boolean | null>(null);
   const [editingPosition, setEditingPosition] = useState<{
     id: string;
     title: string;
@@ -275,128 +155,126 @@ export function PeopleOrganizationWorkspace({
     updatedAt: string;
     departmentName: string;
   } | null>(null);
-  function updateSelection(
-    nextSelection: OrganizationSelection,
-    options?: { assignmentId?: string | null },
-  ) {
-    setSelection(nextSelection);
-    setAssignDialogOpen(false);
-    if (options && "assignmentId" in options) {
-      setSelectedAssignmentId(options.assignmentId ?? null);
-    } else {
-      setSelectedAssignmentId(null);
-    }
 
+  function writeUrl(nextTab: OrganizationTab, nextSelection: OrganizationSelection) {
     const params = new URLSearchParams();
-
-    if (nextSelection.type === "department") {
-      params.set("department", nextSelection.departmentId);
-    } else if (nextSelection.type === "position") {
-      params.set("position", nextSelection.positionId);
-    }
-
+    if (nextTab !== "chart") params.set("tab", nextTab);
+    if (nextSelection.type === "department") params.set("department", nextSelection.departmentId);
+    if (nextSelection.type === "position") params.set("position", nextSelection.positionId);
     const suffix = params.size > 0 ? `?${params.toString()}` : "";
-
-    router.replace(`/people/structure${suffix}`, {
-      scroll: false,
-    });
+    router.replace(`/people/structure${suffix}`, { scroll: false });
   }
 
-  const selectedDepartment = useMemo(() => {
-    if (selection.type === "department") {
-      return departments.find(
-        (department) => department.id === selection.departmentId,
-      );
+  function chooseTab(next: OrganizationTab) {
+    setTab(next);
+    writeUrl(next, selection);
+  }
+
+  function updateSelection(next: OrganizationSelection, options?: { assignmentId?: string | null }) {
+    setSelection(next);
+    setAssignDialogOpen(false);
+    setSelectedAssignmentId(options?.assignmentId ?? null);
+    writeUrl(tab, next);
+  }
+
+  function openPosition(positionId: string, assignmentId?: string) {
+    if (isGovernanceChartUnitId(positionId)) {
+      updateSelection({ type: "org" });
+      setPanelOpen(false);
+      return;
     }
+    updateSelection({ type: "position", positionId }, { assignmentId: assignmentId ?? null });
+    setPanelOpen(true);
+  }
 
-    if (selection.type === "position") {
-      return departments.find((department) =>
-        department.positions.some(
-          (position) => position.id === selection.positionId,
-        ),
-      );
-    }
+  function closePanel() {
+    setPanelOpen(false);
+    // Keep the department in view on the structure tab; clear on the chart.
+    const department = selectedDepartment;
+    updateSelection(tab === "structure" && department ? { type: "department", departmentId: department.id } : { type: "org" });
+  }
 
-    return undefined;
-  }, [departments, selection]);
+  const chartPositionById = useMemo(() => flattenOrganizationPositions(chartData), [chartData]);
 
-  const selectedPosition = useMemo(() => {
-    if (selection.type !== "position" || !selectedDepartment) {
-      return undefined;
-    }
+  const selectedDepartment =
+    selection.type === "department"
+      ? departments.find((d) => d.id === selection.departmentId)
+      : selection.type === "position"
+        ? departments.find((d) => d.positions.some((p) => p.id === selection.positionId))
+        : undefined;
 
-    const positionId = selection.positionId;
-    const position = selectedDepartment.positions.find(
-      (item) => item.id === positionId,
-    );
-
-    return position
-      ? {
-          ...position,
-          departmentId: selectedDepartment.id,
-          departmentName: selectedDepartment.name,
-        }
+  const selectedPositionRecord =
+    selection.type === "position" && selectedDepartment
+      ? selectedDepartment.positions.find((item) => item.id === selection.positionId)
       : undefined;
-  }, [selectedDepartment, selection]);
+  const selectedPosition =
+    selectedPositionRecord && selectedDepartment
+      ? { ...selectedPositionRecord, departmentId: selectedDepartment.id, departmentName: selectedDepartment.name }
+      : undefined;
 
-  const chartPositionById = useMemo(
-    () => flattenOrganizationPositions(chartData),
-    [chartData],
-  );
+  const selectedChartPosition = selectedPosition ? (chartPositionById.get(selectedPosition.id) ?? null) : null;
 
   const diagramView = useMemo(
     () =>
+      // A picked position is highlighted on the whole chart, not zoomed into.
       buildOrganizationDiagramView(
         chartData,
-        selection.type === "position" &&
-          isGovernanceChartUnitId(selection.positionId)
-          ? { type: "org" }
-          : selection,
+        selection.type === "department" ? selection : { type: "org" },
         selectedDepartment?.name,
       ),
     [chartData, selection, selectedDepartment?.name],
   );
+  const fullscreenDiagramView = useMemo(() => buildOrganizationDiagramView(chartData, { type: "org" }, undefined), [chartData]);
+  const printAwareDiagramView = useMemo(
+    () => withPrintBoardVisibility(diagramView, printBoardOverride),
+    [diagramView, printBoardOverride],
+  );
+  const printAwareFullscreenDiagramView = useMemo(
+    () => withPrintBoardVisibility(fullscreenDiagramView, printBoardOverride),
+    [fullscreenDiagramView, printBoardOverride],
+  );
 
-  async function linkReportingFromChart(input: {
-    positionId: string;
-    reportsToPositionId: string;
-  }) {
+  const withoutCover = useMemo(
+    () => managersWithoutCover(chartPositionById, coverDirectory),
+    [chartPositionById, coverDirectory],
+  );
+  const attentionCount = organizationAttentionCount(hierarchyHealth);
+  const noManagerCount = hierarchyHealth.summary.missingReportsTo + hierarchyHealth.summary.brokenReportsTo;
+  const peopleCount = useMemo(() => {
+    const ids = new Set<string>();
+    for (const position of chartPositionById.values()) {
+      if (isGovernanceChartGroup(position.chartGroup) || position.isChartUnit) continue;
+      for (const holder of position.holders) ids.add(holder.employeeId);
+    }
+    return ids.size;
+  }, [chartPositionById]);
+
+  async function linkReportingFromChart(input: { positionId: string; reportsToPositionId: string }) {
     if (isGovernanceChartUnitId(input.reportsToPositionId)) {
-      toast.error("Drop onto a real position, not the Board unit card.");
+      toast.error("Drop onto a real position, not the Board card.");
       return;
     }
-
     const position = chartPositionById.get(input.positionId);
     if (!position) {
-      toast.error("That position is not available on the chart.");
+      toast.error("That position is not on the chart.");
       return;
     }
-
-    const eligible = getEligibleReportingManagers(
-      input.positionId,
-      chartPositionById,
-    );
-    if (!eligible.some((item) => item.id === input.reportsToPositionId)) {
-      toast.error("That reporting link would create a cycle or is not allowed.");
+    if (!getEligibleReportingManagers(input.positionId, chartPositionById).some((item) => item.id === input.reportsToPositionId)) {
+      toast.error("That would make a position report to someone below it.");
       return;
     }
-
     const formData = new FormData();
     formData.set("positionId", input.positionId);
     formData.set("reportsToPositionId", input.reportsToPositionId);
     formData.set("updatedAt", position.updatedAt);
     formData.set("returnTo", "");
-
-    const result = await updatePositionReporting(
-      reportingInitialState,
-      formData,
-    );
+    const result = await updatePositionReporting(reportingInitialState, formData);
     if (result.status === "success") {
       toast.success(result.message);
       router.refresh();
       return;
     }
-    toast.error(result.message || "Could not update reporting line.");
+    toast.error(result.message || "Could not change who this position reports to.");
   }
 
   async function linkHolderReportingFromChart(input: {
@@ -405,239 +283,63 @@ export function PeopleOrganizationWorkspace({
     reportsToPositionId: string;
   }) {
     if (isGovernanceChartUnitId(input.reportsToPositionId)) {
-      toast.error("Drop onto a real position, not the Board unit card.");
+      toast.error("Drop onto a real position, not the Board card.");
       return;
     }
-
     if (input.seatPositionId === input.reportsToPositionId) {
-      toast.error("An employee cannot report to their own position seat.");
+      toast.error("Someone cannot report to their own position.");
       return;
     }
-
     const manager = chartPositionById.get(input.reportsToPositionId);
     if (!manager || manager.isChartUnit) {
-      toast.error("That reporting position is not available on the chart.");
+      toast.error("That position is not on the chart.");
       return;
     }
-
     const formData = new FormData();
     formData.set("assignmentId", input.assignmentId);
     formData.set("reportsToPositionId", input.reportsToPositionId);
-
-    const result = await updateAssignmentReporting(
-      assignmentReportingInitialState,
-      formData,
-    );
+    const result = await updateAssignmentReporting(assignmentReportingInitialState, formData);
     if (result.status === "success") {
       toast.success(result.message);
       router.refresh();
       return;
     }
-    toast.error(result.message || "Could not update employee reporting.");
-  }
-
-  const reportingOverview = useMemo(() => {
-    return [...chartPositionById.values()]
-      .filter(
-        (position) =>
-          position.isActive &&
-          !position.isChartUnit &&
-          !isGovernanceChartGroup(position.chartGroup),
-      )
-      .map((position) => {
-        const missingReportsTo = !position.reportsToPositionId;
-        const vacant = position.holders.length === 0;
-        const reportsTo = position.reportsToPositionId
-          ? chartPositionById.get(position.reportsToPositionId)
-          : null;
-        return {
-          id: position.id,
-          title: position.title,
-          departmentName: position.departmentName,
-          reportsToTitle: reportsTo?.title ?? null,
-          missingReportsTo,
-          vacant,
-          holderLabel:
-            position.holders.length === 0
-              ? "Vacant"
-              : position.holders
-                  .map((holder) =>
-                    holder.isActing
-                      ? `${holder.employeeName} (acting)`
-                      : holder.employeeName,
-                  )
-                  .join(", "),
-          needsAttention: missingReportsTo || vacant,
-        };
-      })
-      .sort((left, right) => {
-        if (left.needsAttention !== right.needsAttention) {
-          return left.needsAttention ? -1 : 1;
-        }
-        return left.title.localeCompare(right.title);
-      });
-  }, [chartPositionById]);
-
-  const reportingGapCount = useMemo(
-    () => reportingOverview.filter((row) => row.needsAttention).length,
-    [reportingOverview],
-  );
-
-  const fullscreenDiagramView = useMemo(
-    () =>
-      buildOrganizationDiagramView(
-        chartData,
-        { type: "org" },
-        undefined,
-      ),
-    [chartData],
-  );
-
-  const printAwareDiagramView = useMemo(
-    () => withPrintBoardVisibility(diagramView, printBoardOverride),
-    [diagramView, printBoardOverride],
-  );
-
-  const printAwareFullscreenDiagramView = useMemo(
-    () => withPrintBoardVisibility(fullscreenDiagramView, printBoardOverride),
-    [fullscreenDiagramView, printBoardOverride],
-  );
-
-  const selectedChartPosition = selectedPosition
-    ? (chartPositionById.get(selectedPosition.id) ?? null)
-    : null;
-
-  const selectedHolder =
-    selectedChartPosition?.holders.find(
-      (holder) => holder.assignmentId === selectedAssignmentId,
-    ) ??
-    (selectedChartPosition?.holders.length === 1
-      ? selectedChartPosition.holders[0]
-      : null);
-
-  const selectedPositionId = selectedPosition?.id ?? null;
-
-  const availableManagers = useMemo(() => {
-    if (!selectedPositionId) {
-      return [];
-    }
-
-    return getEligibleReportingManagers(
-      selectedPositionId,
-      chartPositionById,
-    ).map((manager) => ({
-      id: manager.id,
-      title: manager.title,
-      code: manager.code,
-      departmentName: manager.departmentName,
-      holderNames: manager.holders.map((holder) => holder.employeeName),
-    }));
-  }, [selectedPositionId, chartPositionById]);
-
-  const positionDefaultReportsToTitle = selectedPosition?.reportsToPositionId
-    ? (chartPositionById.get(selectedPosition.reportsToPositionId)?.title ??
-      null)
-    : null;
-
-  function selectChartPosition(positionId: string) {
-    if (isGovernanceChartUnitId(positionId)) {
-      updateSelection({ type: "org" });
-      setPositionActionsOpen(false);
-      return;
-    }
-    updateSelection({ type: "position", positionId });
-    setPositionActionsOpen(true);
-  }
-
-  function selectChartHolder(input: {
-    positionId: string;
-    assignmentId: string;
-  }) {
-    updateSelection(
-      {
-        type: "position",
-        positionId: input.positionId,
-      },
-      { assignmentId: input.assignmentId },
-    );
-    setPositionActionsOpen(true);
+    toast.error(result.message || "Could not change who this person reports to.");
   }
 
   function printOrganizationChart() {
-    setPositionActionsOpen(false);
+    if (tab !== "chart") {
+      chooseTab("chart");
+    }
+    setPanelOpen(false);
     flushSync(() => {
-      // Checked: leave roots alone so Board chevron/minimize state prints as-is.
-      // Unchecked: strip governance seats for this print only (GM/staff remain).
       setPrintBoardOverride(printIncludeBoardMembers ? null : false);
     });
-
     const runPrint = () => {
       const pageStyle = document.createElement("style");
       pageStyle.setAttribute("data-org-chart-print-page", "");
       pageStyle.textContent = ORG_CHART_PRINT_PAGE_STYLE;
       document.head.appendChild(pageStyle);
-
-      const fit = document.querySelector(
-        ".org-chart-print-root .org-chart-print-fit",
-      ) as HTMLElement | null;
-
+      const fit = document.querySelector(".org-chart-print-root .org-chart-print-fit") as HTMLElement | null;
       document.documentElement.style.removeProperty("--org-chart-print-scale");
-
-      const width = Math.max(
-        fit?.scrollWidth ?? 0,
-        fit?.offsetWidth ?? 0,
-        1,
-      );
-      const height = Math.max(
-        fit?.scrollHeight ?? 0,
-        fit?.offsetHeight ?? 0,
-        1,
-      );
-      const scale = measureOrgChartPrintScale(width, height);
-      document.documentElement.style.setProperty(
-        "--org-chart-print-scale",
-        String(scale),
-      );
-
+      const width = Math.max(fit?.scrollWidth ?? 0, fit?.offsetWidth ?? 0, 1);
+      const height = Math.max(fit?.scrollHeight ?? 0, fit?.offsetHeight ?? 0, 1);
+      document.documentElement.style.setProperty("--org-chart-print-scale", String(measureOrgChartPrintScale(width, height)));
       document.body.classList.add("printing-org-chart");
-
       const cleanup = () => {
         document.body.classList.remove("printing-org-chart");
-        document.documentElement.style.removeProperty(
-          "--org-chart-print-scale",
-        );
+        document.documentElement.style.removeProperty("--org-chart-print-scale");
         pageStyle.remove();
         setPrintBoardOverride(null);
         window.removeEventListener("afterprint", cleanup);
       };
-
       window.addEventListener("afterprint", cleanup);
       window.print();
-      // Fallback if afterprint does not fire in some browsers.
       window.setTimeout(cleanup, 1000);
     };
-
-    // Let layout settle after board visibility change before measuring scale.
     window.requestAnimationFrame(() => {
       window.setTimeout(runPrint, 50);
     });
-  }
-
-  async function savePositionReporting(formData: FormData) {
-    const result = await updatePositionReporting(
-      reportingInitialState,
-      formData,
-    );
-    if (result.status === "success") {
-      toast.success(result.message);
-      router.refresh();
-      return;
-    }
-    if (result.status === "conflict") {
-      toast.warning(result.message);
-      return;
-    }
-    toast.error(result.message || "Could not update reporting line.");
   }
 
   function openNewDepartment() {
@@ -648,25 +350,16 @@ export function PeopleOrganizationWorkspace({
   function openEditDepartment(department: DepartmentRecord) {
     setEditingDepartment(department);
     setDepartmentDialogOpen(true);
-    updateSelection({ type: "department", departmentId: department.id });
   }
 
   function openNewPosition(departmentId?: string) {
     setEditingPosition(null);
-    setPositionDialogDepartmentId(
-      departmentId ??
-        (selection.type === "department"
-          ? selection.departmentId
-          : selectedDepartment?.id),
-    );
+    setPositionDialogDepartmentId(departmentId ?? selectedDepartment?.id);
     setPositionDialogOpen(true);
   }
 
   function openEditPosition() {
-    if (!selectedPosition) {
-      return;
-    }
-
+    if (!selectedPosition) return;
     setEditingPosition({
       id: selectedPosition.id,
       title: selectedPosition.title,
@@ -680,26 +373,55 @@ export function PeopleOrganizationWorkspace({
     setPositionDialogOpen(true);
   }
 
+  function openAssign(positionId: string) {
+    updateSelection({ type: "position", positionId });
+    setPanelOpen(false);
+    setAssignDialogOpen(true);
+  }
+
   function handleStructureSaved(kind: "department" | "position", entityId?: string) {
     router.refresh();
-
-    if (!entityId) {
-      return;
-    }
-
+    if (!entityId) return;
     if (kind === "department") {
       updateSelection({ type: "department", departmentId: entityId });
       return;
     }
-
-    updateSelection({ type: "position", positionId: entityId });
+    openPosition(entityId);
   }
+
+  const overflowItems: OverflowMenuItem[] = [
+    ...(canManage
+      ? ([
+          { key: "new-position", label: "New position", disabled: departments.length === 0, onSelect: () => openNewPosition() },
+          { key: "job-descriptions", label: "Job descriptions", href: "/people/structure/job-descriptions" },
+        ] satisfies OverflowMenuItem[])
+      : []),
+    { key: "print", label: "Print chart", onSelect: printOrganizationChart },
+  ];
+
+  const tile = (input: {
+    label: string;
+    value: number;
+    icon: LucideIcon;
+    target: OrganizationTab;
+    emphasize?: boolean;
+    hint?: string;
+  }) => (
+    <button
+      type="button"
+      onClick={() => chooseTab(input.target)}
+      className="rounded-xl text-left transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:-translate-y-px"
+      aria-label={`${input.label}: ${input.value}. Show ${TABS.find((t) => t.value === input.target)?.label}`}
+    >
+      <HubMetricTile label={input.label} value={input.value} icon={input.icon} emphasize={input.emphasize} hint={input.hint} />
+    </button>
+  );
 
   return (
     <PageShell size="lg">
       <PeoplePageHeader
         title="Organization"
-        description="Tree, visual chart, and reporting lines in one place. Board seats appear as a unit; leave routing skips them."
+        description="Who reports to whom, and who covers when a manager is away."
         actions={
           <>
             {canManage ? (
@@ -708,450 +430,187 @@ export function PeopleOrganizationWorkspace({
                 New department
               </Button>
             ) : null}
-            <OverflowMenu
-              label="Organization actions"
-              items={
-                [
-                  ...(canManage
-                    ? ([
-                        {
-                          key: "job-descriptions",
-                          label: "Job descriptions",
-                          href: "/people/structure/job-descriptions",
-                        },
-                        {
-                          key: "new-position",
-                          label: "New position",
-                          disabled: departments.length === 0,
-                          onSelect: () => openNewPosition(),
-                        },
-                      ] satisfies OverflowMenuItem[])
-                    : []),
-                ] satisfies OverflowMenuItem[]
-              }
-            />
+            <OverflowMenu label="Organization actions" items={overflowItems} />
           </>
         }
       />
 
       <HubMetricGrid columns={5}>
-        <HubMetricTile
-          label="Departments"
-          value={chartData.totals.departments}
-          icon={Building2}
-        />
-        <HubMetricTile
-          label="Positions"
-          value={chartData.totals.positions}
-          icon={BriefcaseBusiness}
-        />
-        <HubMetricTile
-          label="Occupied"
-          value={chartData.totals.occupiedPositions}
-          icon={Network}
-        />
-        <HubMetricTile
-          label="Vacant"
-          value={chartData.totals.vacantPositions}
-          icon={BriefcaseBusiness}
-          emphasize
-        />
-        <HubMetricTile
-          label="Acting assignments"
-          value={chartData.totals.actingAssignments}
-          icon={UserPlus}
-        />
+        {tile({ label: "Departments", value: chartData.totals.departments, icon: Building2, target: "structure" })}
+        {tile({ label: "Positions", value: chartData.totals.positions, icon: BriefcaseBusiness, target: "structure", hint: `${peopleCount} people` })}
+        {tile({ label: "Vacant", value: chartData.totals.vacantPositions, icon: UserX, target: "attention", emphasize: true })}
+        {tile({ label: "No manager set", value: noManagerCount, icon: AlertTriangle, target: "attention", emphasize: true })}
+        {tile({ label: "No next in line", value: withoutCover.length, icon: ShieldCheck, target: "attention" })}
       </HubMetricGrid>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <OrganizationHierarchyHealthPanel
-          health={hierarchyHealth}
-          onSelectPosition={(positionId) =>
-            updateSelection({ type: "position", positionId })
-          }
-        />
-        {selection.type === "position" &&
-        leaveRoutingPreview?.subjectKey ===
-          `position:${selection.positionId}` ? (
-          <LeaveRoutingPreviewPanel preview={leaveRoutingPreview} />
-        ) : (
-          <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-            Select a position to preview leave routing (acting holders and
-            escalation included).
-          </div>
-        )}
+      <div
+        role="tablist"
+        aria-label="Organization views"
+        className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-border/70 bg-muted/30 p-1 print:hidden"
+      >
+        {TABS.map((item) => {
+          const active = tab === item.value;
+          const Icon = item.icon;
+          const count = item.value === "attention" ? attentionCount : null;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              data-testid={`org-tab-${item.value}`}
+              onClick={() => chooseTab(item.value)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+                active
+                  ? "bg-background font-medium text-foreground shadow-xs"
+                  : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+              )}
+            >
+              <Icon className="size-3.5 shrink-0 opacity-70" />
+              {item.label}
+              {count ? (
+                <span className="rounded-full bg-warning/15 px-1.5 text-xs text-warning-ink tabular-nums">{count}</span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
 
-      <section
-        className={
-          chartFullscreenOpen
-            ? "space-y-3"
-            : "org-chart-print-root space-y-3"
-        }
-      >
-        <div className="org-chart-print-hide flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-[0.9375rem] font-semibold text-heading">
-              {diagramView.title}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {diagramView.description}
-            </p>
-            <HelpHint label="Printing" className="mt-1">
-              Print uses legal landscape and scales to fit one page. Browser
-              URL/date footers are controlled in the print dialog.
-            </HelpHint>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {selection.type !== "org" ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => updateSelection({ type: "org" })}
-              >
-                Show whole organization
+      {tab === "chart" ? (
+        <section className={chartFullscreenOpen ? "space-y-3" : "org-chart-print-root space-y-3"} role="tabpanel" aria-label="Chart">
+          <div className="org-chart-print-hide flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-[0.9375rem] font-semibold text-heading">{diagramView.title}</h2>
+              <p className="text-xs text-muted-foreground">Click a box to see its details, reporting and cover.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {selection.type === "department" ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => updateSelection({ type: "org" })}>
+                  Show whole organization
+                </Button>
+              ) : null}
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  className="size-3.5 accent-foreground"
+                  checked={printIncludeBoardMembers}
+                  onChange={(event) => setPrintIncludeBoardMembers(event.target.checked)}
+                />
+                Print Board seats as shown
+              </label>
+              <Button type="button" variant="outline" size="sm" onClick={printOrganizationChart}>
+                <Printer />
+                Print
               </Button>
-            ) : null}
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                className="size-3.5 accent-foreground"
-                checked={printIncludeBoardMembers}
-                onChange={(event) =>
-                  setPrintIncludeBoardMembers(event.target.checked)
-                }
+              <OrganizationChartFullscreenTrigger
+                onClick={() => {
+                  updateSelection({ type: "org" });
+                  setChartFullscreenOpen(true);
+                }}
               />
-              Print Board seats as shown
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={printOrganizationChart}
-            >
-              <Printer />
-              Print chart
-            </Button>
-            <OrganizationChartFullscreenTrigger
-              onClick={() => {
-                updateSelection({ type: "org" });
-                setChartFullscreenOpen(true);
-              }}
+            </div>
+          </div>
+          <div className="org-chart-print-fit space-y-3">
+            <p className="org-chart-print-only mb-1 hidden text-sm font-semibold tracking-wide uppercase">
+              {printAwareDiagramView.title}
+            </p>
+            <OrganizationVisualChart
+              roots={printAwareDiagramView.roots}
+              highlightedPositionId={
+                selection.type === "position" && selection.positionId !== GOVERNANCE_CHART_UNIT_ID
+                  ? selection.positionId
+                  : printAwareDiagramView.highlightedPositionId
+              }
+              highlightedAssignmentId={selectedAssignmentId}
+              canEditReporting={canManage}
+              coverDirectory={coverDirectory}
+              onSelectPosition={(positionId) => openPosition(positionId)}
+              onSelectHolder={(input) => openPosition(input.positionId, input.assignmentId)}
+              onLinkReporting={linkReportingFromChart}
+              onLinkHolderReporting={linkHolderReportingFromChart}
             />
           </div>
-        </div>
-        <div className="org-chart-print-fit space-y-3">
-          <p className="org-chart-print-only mb-1 hidden text-sm font-semibold tracking-wide uppercase">
-            {printAwareDiagramView.title}
-          </p>
-          <OrganizationVisualChart
-            roots={printAwareDiagramView.roots}
-            highlightedPositionId={
-              selection.type === "position" &&
-              selection.positionId !== GOVERNANCE_CHART_UNIT_ID
-                ? selection.positionId
-                : printAwareDiagramView.highlightedPositionId
-            }
-            highlightedAssignmentId={selectedAssignmentId}
-            canEditReporting={canManage}
-            onSelectPosition={selectChartPosition}
-            onSelectHolder={selectChartHolder}
-            onLinkReporting={linkReportingFromChart}
-            onLinkHolderReporting={linkHolderReportingFromChart}
-          />
-        </div>
-      </section>
+        </section>
+      ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside>
-          <p className="mb-2 text-sm font-semibold tracking-wide uppercase">
-            Structure
-          </p>
+      {tab === "structure" ? (
+        <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]" role="tabpanel" aria-label="Departments and positions">
+          <aside>
+            <OrganizationStructureTree
+              departments={departments}
+              selection={selection}
+              onSelect={(next) => (next.type === "position" ? openPosition(next.positionId) : updateSelection(next))}
+              canManage={canManage}
+              onEditDepartment={openEditDepartment}
+            />
+          </aside>
 
-          <OrganizationStructureTree
-            departments={departments}
-            selection={selection}
-            onSelect={updateSelection}
-            canManage={canManage}
-            onEditDepartment={openEditDepartment}
-          />
-        </aside>
-
-        <div className="min-w-0 space-y-6">
-          {selection.type === "org" && (
-            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-[0.9375rem] font-semibold text-heading">
-                    Reporting worklist
-                  </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Browse departments in the left tree. Use this list to fix
-                    missing reports-to lines and vacant seats — click a row to
-                    open the position panel.
-                  </p>
-                  {reportingGapCount > 0 ? (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {reportingGapCount} position
-                      {reportingGapCount === 1 ? "" : "s"} need attention
-                      (missing manager or vacant).
+          <div className="min-w-0">
+            {selectedDepartment ? (
+              <section className="nx-calm-card" data-testid="org-department">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold text-heading">
+                      <Building2 className="size-4 text-muted-foreground" />
+                      {selectedDepartment.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {selectedDepartment.positions.length} position{selectedDepartment.positions.length === 1 ? "" : "s"}
+                      {selectedDepartment.code ? ` · ${selectedDepartment.code}` : ""}
                     </p>
+                    {selectedDepartment.description ? (
+                      <p className="mt-2 text-sm text-muted-foreground">{selectedDepartment.description}</p>
+                    ) : null}
+                  </div>
+                  {canManage ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" size="sm" onClick={() => openNewPosition(selectedDepartment.id)}>
+                        <Plus />
+                        New position
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => openEditDepartment(selectedDepartment)}>
+                        <Pencil />
+                        Edit
+                      </Button>
+                      <DeleteDepartmentButton
+                        departmentId={selectedDepartment.id}
+                        departmentName={selectedDepartment.name}
+                        size="sm"
+                      />
+                    </div>
                   ) : null}
                 </div>
-                {canManage ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" onClick={openNewDepartment}>
-                      <Plus />
-                      New department
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={departments.length === 0}
-                      onClick={() => openNewPosition()}
-                    >
-                      <Plus />
-                      New position
-                    </Button>
-                    <OrganizationChartFullscreenTrigger
-                      onClick={() => {
-                        updateSelection({ type: "org" });
-                        setChartFullscreenOpen(true);
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <OrganizationChartFullscreenTrigger
-                    onClick={() => {
-                      updateSelection({ type: "org" });
-                      setChartFullscreenOpen(true);
-                    }}
-                  />
-                )}
-              </div>
-
-              {departments.length === 0 ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No departments configured yet.
-                  {canManage
-                    ? " Create the first department to get started."
-                    : ""}
-                </p>
-              ) : reportingOverview.length === 0 ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No active operations positions to list yet.
-                </p>
-              ) : (
-                <div className="mt-4 overflow-x-auto rounded-xl border border-border">
-                  <table className="w-full min-w-[36rem] text-left text-sm">
-                    <thead className="border-b border-border bg-muted/40 text-xs tracking-wide text-muted-foreground uppercase">
-                      <tr>
-                        <th className="px-3 py-2.5 font-medium">Position</th>
-                        <th className="px-3 py-2.5 font-medium">Holder</th>
-                        <th className="px-3 py-2.5 font-medium">
-                          Department
-                        </th>
-                        <th className="px-3 py-2.5 font-medium">
-                          Reports to
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {reportingOverview.map((row) => (
-                        <tr
-                          key={row.id}
-                          className={
-                            row.needsAttention
-                              ? "border-b border-border bg-warning/8 last:border-b-0"
-                              : "border-b border-border last:border-b-0"
-                          }
-                        >
-                          <td className="px-3 py-3">
-                            <button
-                              type="button"
-                              className="text-left font-medium hover:underline"
-                              onClick={() =>
-                                updateSelection({
-                                  type: "position",
-                                  positionId: row.id,
-                                })
-                              }
-                            >
-                              {row.title}
-                            </button>
-                          </td>
-                          <td className="px-3 py-3">
-                            <button
-                              type="button"
-                              className={
-                                row.vacant
-                                  ? "text-left text-warning-foreground hover:underline"
-                                  : "text-left text-muted-foreground hover:underline"
-                              }
-                              onClick={() =>
-                                updateSelection({
-                                  type: "position",
-                                  positionId: row.id,
-                                })
-                              }
-                            >
-                              {row.holderLabel}
-                            </button>
-                          </td>
-                          <td className="px-3 py-3 text-muted-foreground">
-                            {row.departmentName}
-                          </td>
-                          <td className="px-3 py-3">
-                            <button
-                              type="button"
-                              className={
-                                row.missingReportsTo
-                                  ? "text-left font-medium text-warning-foreground hover:underline"
-                                  : "text-left hover:underline"
-                              }
-                              onClick={() =>
-                                updateSelection({
-                                  type: "position",
-                                  positionId: row.id,
-                                })
-                              }
-                            >
-                              {row.reportsToTitle ?? "Set reports-to…"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {selectedDepartment && selection.type === "department" && (
-            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-[0.9375rem] font-semibold text-heading">
-                    Department
-                  </p>
-                  <div className="mt-3 flex items-center gap-2">
-                    <Building2 className="size-4 text-muted-foreground" />
-                    <p className="font-medium">{selectedDepartment.name}</p>
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {selectedDepartment.positions.length}
-                    {" "}
-                    position
-                    {selectedDepartment.positions.length === 1 ? "" : "s"}
-                    {selectedDepartment.code
-                      ? ` · ${selectedDepartment.code}`
-                      : ""}
-                  </p>
-                  {selectedDepartment.description ? (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {selectedDepartment.description}
-                    </p>
-                  ) : null}
-                </div>
-
-                {canManage ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditDepartment(selectedDepartment)}
-                    >
-                      <Pencil />
-                      Edit department
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => openNewPosition(selectedDepartment.id)}
-                    >
-                      <Plus />
-                      New position
-                    </Button>
-                    <DeleteDepartmentButton
-                      departmentId={selectedDepartment.id}
-                      departmentName={selectedDepartment.name}
-                      size="sm"
-                    />
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="mt-5">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Positions
-                </p>
 
                 {selectedDepartment.positions.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    No positions in this department yet.
-                    {canManage
-                      ? " Create a position, then set its reporting line."
-                      : ""}
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    No positions yet.{canManage ? " Add one with New position." : ""}
                   </p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+                  <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
                     {selectedDepartment.positions.map((position) => {
                       const chartPosition = chartPositionById.get(position.id);
-                      const vacant =
-                        (chartPosition?.holders.length ??
-                          position.employeeCount) === 0;
-                      const missingReportsTo = !position.reportsToPositionId;
-                      const reportsToTitle = position.reportsToPositionId
-                        ? (chartPositionById.get(position.reportsToPositionId)
-                            ?.title ?? "Unknown position")
-                        : null;
-
+                      const holders = chartPosition?.holders ?? [];
+                      const usual = position.reportsToPositionId ? chartPositionById.get(position.reportsToPositionId) : null;
+                      const ownLines = holders.filter((h) => h.reportsToPositionId && h.reportsToPositionId !== position.reportsToPositionId).length;
                       return (
-                        <li
-                          key={position.id}
-                          className={
-                            vacant || missingReportsTo
-                              ? "bg-warning/8"
-                              : undefined
-                          }
-                        >
+                        <li key={position.id}>
                           <button
                             type="button"
-                            className="flex w-full flex-col gap-1 px-3 py-3 text-left transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between"
-                            onClick={() =>
-                              updateSelection({
-                                type: "position",
-                                positionId: position.id,
-                              })
-                            }
+                            className="flex w-full flex-col gap-1 px-3 py-2.5 text-left transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                            onClick={() => openPosition(position.id)}
                           >
                             <span className="min-w-0">
-                              <span className="flex items-center gap-2">
-                                <BriefcaseBusiness className="size-4 shrink-0 text-muted-foreground" />
-                                <span className="font-medium">
-                                  {position.title}
-                                </span>
-                              </span>
-                              <span className="mt-1 block text-sm text-muted-foreground">
-                                {vacant
-                                  ? "Vacant — assign an employee"
-                                  : `${position.employeeCount} employee${position.employeeCount === 1 ? "" : "s"}`}
+                              <span className="block text-sm font-medium text-heading">{position.title}</span>
+                              <span className={cn("block text-xs", holders.length ? "text-muted-foreground" : "text-warning-ink")}>
+                                {holders.length
+                                  ? holders.map((h) => h.preferredName ?? h.employeeName).join(", ")
+                                  : "Vacant"}
                               </span>
                             </span>
-                            <span
-                              className={
-                                missingReportsTo
-                                  ? "text-sm font-medium text-warning-foreground"
-                                  : "text-sm text-muted-foreground"
-                              }
-                            >
-                              {reportsToTitle
-                                ? `Reports to ${reportsToTitle}`
-                                : "Set reports-to…"}
+                            <span className={cn("text-xs", usual ? "text-muted-foreground" : "font-medium text-warning-ink")}>
+                              {usual ? `Reports to ${usual.title}` : "No manager set"}
+                              {ownLines ? ` · ${ownLines} report to someone else` : ""}
                             </span>
                           </button>
                         </li>
@@ -1159,231 +618,80 @@ export function PeopleOrganizationWorkspace({
                     })}
                   </ul>
                 )}
-              </div>
-            </section>
-          )}
-
-          {selectedPosition && selection.type === "position" && (
-            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-[0.9375rem] font-semibold text-heading">
-                    Position
+              </section>
+            ) : (
+              <section className="nx-calm-card">
+                <h2 className="text-[0.9375rem] font-semibold text-heading">Departments</h2>
+                {departments.length === 0 ? (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    No departments yet.{canManage ? " Create the first one with New department." : ""}
                   </p>
-                  <div className="mt-3 flex items-center gap-2">
-                    <BriefcaseBusiness className="size-4 text-muted-foreground" />
-                    <p className="font-medium">{selectedPosition.title}</p>
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {selectedPosition.departmentName}
-                    {selectedPosition.code
-                      ? ` · ${selectedPosition.code}`
-                      : ""}
-                  </p>
-                  {selectedPosition.description ? (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {selectedPosition.description}
-                    </p>
-                  ) : null}
-                </div>
-
-                {canManage ? (
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPosition.isActive ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => setAssignDialogOpen(true)}
-                      >
-                        <UserPlus />
-                        Assign employee
-                      </Button>
-                    ) : null}
-                    {selectedDepartment ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          openEditDepartment(selectedDepartment)
-                        }
-                      >
-                        <Building2 />
-                        Edit department
-                      </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={openEditPosition}
-                    >
-                      <Pencil />
-                      Edit position
-                    </Button>
-                    {!isGovernanceChartUnitId(selectedPosition.id) &&
-                    !isGovernanceChartGroup(
-                      selectedChartPosition?.chartGroup ?? null,
-                    ) ? (
-                      <DeletePositionButton
-                        positionId={selectedPosition.id}
-                        positionTitle={selectedPosition.title}
-                        size="sm"
-                        onDeleted={() =>
-                          updateSelection({
-                            type: "department",
-                            departmentId: selectedPosition.departmentId,
-                          })
-                        }
-                      />
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-
-              <p className="mt-3 text-sm text-muted-foreground">
-                {selectedPosition.employeeCount}{" "}
-                employee
-                {selectedPosition.employeeCount === 1 ? "" : "s"} currently
-                assigned
-                {canManage && selectedPosition.isActive
-                  ? ". Use Assign employee to attach someone to this seat."
-                  : "."}
-              </p>
-
-              <div className="mt-5 rounded-xl border border-border p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <Network className="size-4 text-muted-foreground" />
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Position reporting default
-                  </p>
-                </div>
-
-                {canManage ? (
-                  <InlineReportingForm
-                    positionId={selectedPosition.id}
-                    updatedAt={selectedPosition.updatedAt}
-                    reportsToPositionId={selectedPosition.reportsToPositionId}
-                    availableManagers={availableManagers}
-                  />
                 ) : (
-                  <p className="text-sm">
-                    {selectedPosition.reportsToPositionId
-                      ? (
-                          <>
-                            Reports to{" "}
-                            <span className="font-medium">
-                              {chartPositionById.get(
-                                selectedPosition.reportsToPositionId,
-                              )?.title ?? "Unknown position"}
-                            </span>
-                          </>
-                        )
-                      : (
-                          <span className="text-muted-foreground">
-                            Top level — no reporting position
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {departments.map((department) => (
+                      <li key={department.id}>
+                        <button
+                          type="button"
+                          onClick={() => updateSelection({ type: "department", departmentId: department.id })}
+                          className="w-full rounded-lg border border-border px-3 py-2 text-left transition-colors hover:bg-muted/40"
+                        >
+                          <span className="block text-sm font-medium text-heading">{department.name}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {department.positions.length} position{department.positions.length === 1 ? "" : "s"} ·{" "}
+                            {department.employeeCount} {department.employeeCount === 1 ? "person" : "people"}
                           </span>
-                        )}
-                  </p>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-
-              {selectedChartPosition &&
-              selectedChartPosition.holders.length > 0 ? (
-                <div className="mt-5 rounded-xl border border-border p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <UserPlus className="size-4 text-muted-foreground" />
-                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                      Employee reporting
-                      {selectedChartPosition.holders.length > 1
-                        ? " (per person)"
-                        : ""}
-                    </p>
-                  </div>
-                  <p className="mb-3 text-xs text-muted-foreground">
-                    Shared seats use per-employee reports-to for leave routing
-                    and chart placement. Drag a person node onto a manager on
-                    the chart, or set it here.
-                  </p>
-
-                  {selectedChartPosition.holders.length > 1 ? (
-                    <div className="mb-3 flex flex-wrap gap-2">
-                      {selectedChartPosition.holders.map((holder) => {
-                        const isSelected =
-                          selectedHolder?.assignmentId === holder.assignmentId;
-                        return (
-                          <Button
-                            key={holder.assignmentId}
-                            type="button"
-                            size="sm"
-                            variant={isSelected ? "default" : "outline"}
-                            onClick={() =>
-                              setSelectedAssignmentId(holder.assignmentId)
-                            }
-                          >
-                            {holder.preferredName ?? holder.employeeName}
-                            {holder.isActing ? " (acting)" : ""}
-                            {holder.reportsToPositionId ? " · override" : ""}
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-
-                  {selectedHolder && canManage ? (
-                    <InlineAssignmentReportingForm
-                      assignmentId={selectedHolder.assignmentId}
-                      employeeName={
-                        selectedHolder.preferredName ??
-                        selectedHolder.employeeName
-                      }
-                      reportsToPositionId={selectedHolder.reportsToPositionId}
-                      positionDefaultReportsToId={
-                        selectedPosition.reportsToPositionId
-                      }
-                      positionDefaultReportsToTitle={
-                        positionDefaultReportsToTitle
-                      }
-                      availableManagers={availableManagers}
-                    />
-                  ) : selectedHolder ? (
-                    <p className="text-sm">
-                      {selectedHolder.reportsToPositionId
-                        ? (
-                            <>
-                              Reports to{" "}
-                              <span className="font-medium">
-                                {chartPositionById.get(
-                                  selectedHolder.reportsToPositionId,
-                                )?.title ?? "Unknown position"}
-                              </span>
-                              <span className="text-muted-foreground">
-                                {" "}
-                                (assignment override)
-                              </span>
-                            </>
-                          )
-                        : (
-                            <span className="text-muted-foreground">
-                              Uses position default
-                              {positionDefaultReportsToTitle
-                                ? ` (${positionDefaultReportsToTitle})`
-                                : ""}
-                            </span>
-                          )}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      Select a person above (or expand the multi-holder card on
-                      the chart) to set their reporting line.
-                    </p>
-                  )}
-                </div>
-              ) : null}
-            </section>
-          )}
+              </section>
+            )}
+          </div>
         </div>
-      </div>
+      ) : null}
+
+      {tab === "attention" ? (
+        <div role="tabpanel" aria-label="Needs attention">
+          <OrganizationAttentionList
+            health={hierarchyHealth}
+            withoutCover={withoutCover}
+            canManage={canManage}
+            onOpenPosition={(positionId) => openPosition(positionId)}
+            onAssign={openAssign}
+          />
+        </div>
+      ) : null}
+
+      <Drawer
+        open={panelOpen && Boolean(selectedChartPosition)}
+        onOpenChange={(open) => {
+          if (!open) closePanel();
+        }}
+        width="lg"
+        title={selectedChartPosition?.title ?? "Position"}
+        description={selectedDepartment?.name}
+      >
+        {selectedChartPosition ? (
+          <OrganizationPositionDetails
+            position={selectedChartPosition}
+            positions={chartPositionById}
+            directory={coverDirectory}
+            canManage={canManage}
+            leaveRoutingPreview={leaveRoutingPreview}
+            onAssign={() => {
+              setPanelOpen(false);
+              setAssignDialogOpen(true);
+            }}
+            onEditPosition={openEditPosition}
+            onDeleted={() => {
+              setPanelOpen(false);
+              updateSelection({ type: "org" });
+            }}
+            onSelectPosition={(positionId) => openPosition(positionId)}
+          />
+        ) : null}
+      </Drawer>
 
       {canManage ? (
         <>
@@ -1391,32 +699,22 @@ export function PeopleOrganizationWorkspace({
             open={departmentDialogOpen}
             onOpenChange={(open) => {
               setDepartmentDialogOpen(open);
-              if (!open) {
-                setEditingDepartment(null);
-              }
+              if (!open) setEditingDepartment(null);
             }}
             department={editingDepartment}
-            onSuccess={(entityId) =>
-              handleStructureSaved("department", entityId)
-            }
+            onSuccess={(entityId) => handleStructureSaved("department", entityId)}
           />
-
           <PositionStructureDialog
             open={positionDialogOpen}
             onOpenChange={(open) => {
               setPositionDialogOpen(open);
-              if (!open) {
-                setEditingPosition(null);
-              }
+              if (!open) setEditingPosition(null);
             }}
             departments={departments}
             defaultDepartmentId={positionDialogDepartmentId}
             position={editingPosition}
-            onSuccess={(entityId) =>
-              handleStructureSaved("position", entityId)
-            }
+            onSuccess={(entityId) => handleStructureSaved("position", entityId)}
           />
-
           {selectedPosition ? (
             <AttachEmployeeToPositionDialog
               open={assignDialogOpen}
@@ -1437,68 +735,21 @@ export function PeopleOrganizationWorkspace({
         description={printAwareFullscreenDiagramView.description}
         diagramView={printAwareFullscreenDiagramView}
         highlightedPositionId={
-          selection.type === "position" &&
-          selection.positionId !== GOVERNANCE_CHART_UNIT_ID
-            ? selection.positionId
-            : null
+          selection.type === "position" && selection.positionId !== GOVERNANCE_CHART_UNIT_ID ? selection.positionId : null
         }
         highlightedAssignmentId={selectedAssignmentId}
         canManage={canManage}
-        positionActionsOpen={positionActionsOpen}
-        onSelectPosition={selectChartPosition}
-        onSelectHolder={selectChartHolder}
+        coverDirectory={coverDirectory}
+        positionActionsOpen={panelOpen}
+        onSelectPosition={(positionId) => openPosition(positionId)}
+        onSelectHolder={(input) => openPosition(input.positionId, input.assignmentId)}
         onLinkReporting={linkReportingFromChart}
         onLinkHolderReporting={linkHolderReportingFromChart}
         onShowWholeOrganization={() => updateSelection({ type: "org" })}
-        onNewPosition={() =>
-          openNewPosition(
-            selectedPosition?.departmentId ?? selectedDepartment?.id,
-          )
-        }
+        onNewPosition={() => openNewPosition(selectedPosition?.departmentId ?? selectedDepartment?.id)}
         onPrintChart={printOrganizationChart}
         printIncludeBoardMembers={printIncludeBoardMembers}
         onPrintIncludeBoardMembersChange={setPrintIncludeBoardMembers}
-      />
-
-      <OrganizationPositionActionsDialog
-        open={positionActionsOpen}
-        onOpenChange={setPositionActionsOpen}
-        canManage={canManage}
-        selectedPosition={
-          selectedPosition
-            ? {
-                id: selectedPosition.id,
-                title: selectedPosition.title,
-                updatedAt: selectedPosition.updatedAt,
-                reportsToPositionId: selectedPosition.reportsToPositionId,
-                departmentName: selectedPosition.departmentName,
-                chartGroup: selectedChartPosition?.chartGroup ?? null,
-              }
-            : null
-        }
-        selectedChartPosition={selectedChartPosition}
-        selectedHolder={selectedHolder}
-        availableManagers={availableManagers}
-        positionDefaultReportsToTitle={positionDefaultReportsToTitle}
-        leaveRoutingPreview={leaveRoutingPreview}
-        onSelectAssignment={(assignmentId) =>
-          setSelectedAssignmentId(assignmentId)
-        }
-        onSaveReporting={savePositionReporting}
-        onAssignEmployee={() => {
-          if (selectedPosition) {
-            setAssignDialogOpen(true);
-          }
-        }}
-        onNewPosition={() =>
-          openNewPosition(
-            selectedPosition?.departmentId ?? selectedDepartment?.id,
-          )
-        }
-        onDeletedPosition={() => {
-          setPositionActionsOpen(false);
-          updateSelection({ type: "org" });
-        }}
       />
     </PageShell>
   );

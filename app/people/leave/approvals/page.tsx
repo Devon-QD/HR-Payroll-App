@@ -6,11 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CollectionTemplate, DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
-import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
-import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import { AddDelegationDrawer } from "@/src/modules/workflow/components/routing-controls";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
   getLeaveApprovalsQueue,
@@ -51,21 +47,7 @@ export default async function LeaveApprovalsPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const [, params] = await Promise.all([requireAuthenticatedCapabilities(), searchParams]);
-  const [queue, user] = await Promise.all([
-    getLeaveApprovalsQueue(params.view === "all" ? "all" : "mine"),
-    requireCurrentUser(),
-  ]);
-  const people = (
-    await prisma.user.findMany({
-      where: {
-        organizationId: user.organizationId,
-        isActive: true,
-        OR: [{ employee: null }, { employee: staffOnlyEmployeeWhere() }],
-      },
-      select: { id: true, firstName: true, lastName: true },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    })
-  ).map((u) => ({ id: u.id, label: `${u.firstName} ${u.lastName}` }));
+  const queue = await getLeaveApprovalsQueue(params.view === "all" ? "all" : "mine");
 
   const tabs = (
     <nav aria-label="Approval views" className="flex flex-wrap items-center gap-2">
@@ -109,7 +91,6 @@ export default async function LeaveApprovalsPage({
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <AddDelegationDrawer people={people} canChooseFrom={false} currentUserId={user.id} />
           <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/people/leave" />}>
             All leave
           </Button>
