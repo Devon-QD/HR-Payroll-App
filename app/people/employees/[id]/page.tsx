@@ -10,6 +10,7 @@ import { EmployeeOverviewAttention } from "@/src/modules/hr/components/employee-
 import { buildEmployeeOverviewAttentionItems } from "@/src/modules/hr/components/employee-overview-attention-items";
 import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employee-overview-more-actions";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
+import { resolveEmployeeFieldAccess, withFieldTiers } from "@/src/modules/hr/lib/employee-field-access";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
@@ -59,7 +60,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   const access = await resolveEmployeeProfileAccess(id);
 
   const [
-    employee,
+    loadedEmployee,
     chrome,
     checklist,
     lifecycle,
@@ -88,9 +89,18 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     isFeatureEnabled("payroll"),
   ]);
 
-  if (!employee || !chrome) {
+  if (!loadedEmployee || !chrome) {
     notFound();
   }
+
+  // Field tiers: personal details for the employee and HR only (in the
+  // loader's output, so hidden values never reach the browser).
+  const fieldAccess = resolveEmployeeFieldAccess({
+    isOwnProfile: access.isOwnProfile,
+    canManagePeople: access.canManage,
+    canViewPayroll: access.capabilities.canAny("payroll.view", "payroll.manage"),
+  });
+  const employee = withFieldTiers(loadedEmployee, fieldAccess);
 
   const showFileCompleteness =
     access.canManage &&
@@ -239,6 +249,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         leaveWorkflowAssignment={leaveWorkflowAssignment}
         payTabsLabel={payTabs.length > 0 ? payTabs.join(" and ") : null}
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
+        fieldAccess={fieldAccess}
       />
     </>
   );

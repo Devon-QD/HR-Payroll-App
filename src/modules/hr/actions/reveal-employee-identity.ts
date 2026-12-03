@@ -42,7 +42,8 @@ export async function revealEmployeeIdentity(
   const allowed = canRevealEmployeeIdentity({
     isOwnProfile: capabilities.employeeId === employeeId,
     canViewOwnProfile: capabilities.can("people.profile.view_own"),
-    canViewPeople: capabilities.canAny("people.directory.view", "people.manage"),
+    canManagePeople: capabilities.can("people.manage"),
+    canViewPayroll: capabilities.canAny("payroll.view", "payroll.manage"),
   });
   const organizationId = await getSessionOrganizationId();
   if (!allowed || !organizationId) {

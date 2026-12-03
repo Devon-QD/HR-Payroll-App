@@ -20,19 +20,17 @@ describe("maskIdentityForDisplay", () => {
 });
 
 describe("canRevealEmployeeIdentity", () => {
-  it("matches who could read the value before masking", () => {
-    expect(
-      canRevealEmployeeIdentity({ isOwnProfile: true, canViewOwnProfile: true, canViewPeople: false }),
-    ).toBe(true);
-    expect(
-      canRevealEmployeeIdentity({ isOwnProfile: false, canViewOwnProfile: true, canViewPeople: false }),
-    ).toBe(false);
-    expect(
-      canRevealEmployeeIdentity({ isOwnProfile: true, canViewOwnProfile: false, canViewPeople: false }),
-    ).toBe(false);
-    expect(
-      canRevealEmployeeIdentity({ isOwnProfile: false, canViewOwnProfile: false, canViewPeople: true }),
-    ).toBe(true);
+  const none = { isOwnProfile: false, canViewOwnProfile: false, canManagePeople: false, canViewPayroll: false };
+  it("lets the employee, HR and payroll reveal", () => {
+    expect(canRevealEmployeeIdentity({ ...none, isOwnProfile: true, canViewOwnProfile: true })).toBe(true);
+    expect(canRevealEmployeeIdentity({ ...none, canManagePeople: true })).toBe(true);
+    expect(canRevealEmployeeIdentity({ ...none, canViewPayroll: true })).toBe(true);
+  });
+
+  it("keeps directory-only viewers and other employees to the masked value", () => {
+    expect(canRevealEmployeeIdentity(none)).toBe(false);
+    expect(canRevealEmployeeIdentity({ ...none, canViewOwnProfile: true })).toBe(false);
+    expect(canRevealEmployeeIdentity({ ...none, isOwnProfile: true })).toBe(false);
   });
 });
 

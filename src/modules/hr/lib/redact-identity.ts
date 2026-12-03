@@ -69,15 +69,17 @@ export function maskIdentityForDisplay(
 }
 
 /**
- * Who may reveal a masked identity value: exactly the viewers who could read
- * it in full before masking (own record with `people.profile.view_own`, or
- * people directory / manage access).
+ * Who may reveal a masked identity value (field tiers, roadmap §2.2): the
+ * employee themselves (`people.profile.view_own`), HR (`people.manage`) and
+ * payroll (`payroll.view` / `payroll.manage`, for NIS and BIR filings).
+ * Directory access alone shows the masked value only.
  */
 export function canRevealEmployeeIdentity(input: {
   isOwnProfile: boolean;
   canViewOwnProfile: boolean;
-  canViewPeople: boolean;
+  canManagePeople: boolean;
+  canViewPayroll: boolean;
 }): boolean {
-  if (input.canViewPeople) return true;
+  if (input.canManagePeople || input.canViewPayroll) return true;
   return input.isOwnProfile && input.canViewOwnProfile;
 }

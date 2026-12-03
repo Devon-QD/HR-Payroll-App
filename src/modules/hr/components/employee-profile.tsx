@@ -22,6 +22,7 @@ import { EmployeeLeaveWorkflowPulseField } from "@/src/modules/hr/components/emp
 import { IdentityReveal } from "@/src/modules/hr/components/identity-reveal";
 import type { EmployeeProfileRecord } from "@/src/modules/hr/data/get-employee-form-data";
 import type { EmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
+import type { EmployeeFieldAccess } from "@/src/modules/hr/lib/employee-field-access";
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import {
   contractLengthLabel,
@@ -49,6 +50,8 @@ type EmployeeOverviewProps = {
   payTabsLabel?: string | null;
   /** Show the "past changes on History" footnote. */
   hasHistoryTab?: boolean;
+  /** Field tiers; default full (own record / HR). */
+  fieldAccess?: EmployeeFieldAccess;
 };
 
 function legalName(employee: EmployeeProfileRecord): string {
@@ -83,9 +86,11 @@ function maskedIdentity(
   field: RevealableIdentityField,
   value: string | null,
   label: string,
+  canReveal = true,
 ) {
   const masked = maskIdentityForDisplay(value);
   if (!masked) return null;
+  if (!canReveal) return masked;
   return (
     <IdentityReveal
       employeeId={employeeId}
@@ -213,6 +218,7 @@ export function EmployeeProfile({
   leaveWorkflowAssignment = null,
   payTabsLabel = null,
   hasHistoryTab = false,
+  fieldAccess = { personal: true, identityReveal: true },
 }: EmployeeOverviewProps) {
   const isBoard = employee.workforceCategory === "BOARD";
   const manage = canManage && !isSelfService;
@@ -222,13 +228,13 @@ export function EmployeeProfile({
   const hasEmergencyContact = Boolean(
     employee.emergencyContactName?.trim() || employee.emergencyContactPhone?.trim(),
   );
-  const showEmergencyCard = !isBoard || hasEmergencyContact;
+  const showEmergencyCard = fieldAccess.personal && (!isBoard || hasEmergencyContact);
   const idLabel = idTypeLabel(employee.idType);
 
   return (
     <div id="record" className="flex scroll-mt-24 flex-col gap-3.5">
       <MissingDetails
-        items={missing}
+        items={fieldAccess.personal ? missing : []}
         action={editHref ? { label: "Add", href: editHref } : null}
         note={
           isSelfService ? (
@@ -253,13 +259,22 @@ export function EmployeeProfile({
           {!isBoard || employee.preferredName ? (
             <DetailItem label="Preferred name" value={employee.preferredName} />
           ) : null}
-          <DetailItem
-            label="Date of birth"
-            value={dateOfBirthValue(employee.dateOfBirth)}
-          />
-          <DetailItem label="Personal email" value={employee.personalEmail} />
-          <DetailItem label="Address" value={employee.address} span={2} />
+          {fieldAccess.personal ? (
+            <>
+              <DetailItem
+                label="Date of birth"
+                value={dateOfBirthValue(employee.dateOfBirth)}
+              />
+              <DetailItem label="Personal email" value={employee.personalEmail} />
+              <DetailItem label="Address" value={employee.address} span={2} />
+            </>
+          ) : null}
         </DetailList>
+        {fieldAccess.personal ? null : (
+          <p className="mt-2 text-xs text-muted-foreground" data-testid="personal-tier-hidden">
+            Date of birth, personal email, address and emergency contact are visible to HR and the employee only.
+          </p>
+        )}
       </CalmCard>
 
       <div className="grid min-w-0 gap-3.5 xl:grid-cols-2">
@@ -298,15 +313,15 @@ export function EmployeeProfile({
           <DetailList columns={2}>
             <DetailItem
               label="NIS number"
-              value={maskedIdentity(employee.id, "nisNumber", employee.nisNumber, "NIS number")}
+              value={maskedIdentity(employee.id, "nisNumber", employee.nisNumber, "NIS number", fieldAccess.identityReveal)}
             />
             <DetailItem
               label="BIR number"
-              value={maskedIdentity(employee.id, "birNumber", employee.birNumber, "BIR number")}
+              value={maskedIdentity(employee.id, "birNumber", employee.birNumber, "BIR number", fieldAccess.identityReveal)}
             />
             <DetailItem
               label={idLabel}
-              value={maskedIdentity(employee.id, "idNumber", employee.idNumber, idLabel)}
+              value={maskedIdentity(employee.id, "idNumber", employee.idNumber, idLabel, fieldAccess.identityReveal)}
             />
           </DetailList>
         </CalmCard>
