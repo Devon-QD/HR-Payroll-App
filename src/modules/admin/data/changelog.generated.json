@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.25.0",
+    "title": "A new Assets page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "The Assets page, redesigned"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Five summary tiles across the top: **Total assets, Assigned, Available, In repair** and **Overdue loans**. Click a tile to filter the list.",
+                "children": []
+              },
+              {
+                "text": "Each asset in the list shows an icon for its type (laptop, monitor, phone and so on).",
+                "children": []
+              },
+              {
+                "text": "**Click an asset to see it beside the list**, without leaving the page: holder, location, purchase and warranty dates (with days left), cost, serial number, when it was last counted, and recent activity, with **Assign** or **Return or move** and **Open record**.",
+                "children": []
+              },
+              {
+                "text": "The panel keeps your filters and page; close it with the ×. On a narrow screen it sits above the list.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.24.0",
     "title": "Self-service changes, second-person approval, notes, overview",
     "sections": [
