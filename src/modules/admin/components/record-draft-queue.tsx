@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
+import { useToastAction } from "@/src/lib/use-toast-action";
 import {
   approveRecordDraft,
   discardRecordDraft,
@@ -41,8 +42,7 @@ function Details({ row }: { row: DraftRow }) {
 }
 
 function DiscardButton({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(discardRecordDraft, idle);
-  useToast(state);
+  const [action, pending] = useToastAction(discardRecordDraft, idle);
   return (
     <form action={action}>
       <input type="hidden" name="draftId" value={id} />
@@ -55,10 +55,9 @@ function DiscardButton({ id }: { id: string }) {
 
 function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
   const [approveState, approve, approving] = useActionState(approveRecordDraft, idle);
-  const [returnState, sendBack, returning] = useActionState(returnRecordDraft, idle);
+  const [sendBack, returning] = useToastAction(returnRecordDraft, idle);
   const [showReturn, setShowReturn] = useState(false);
   useToast(approveState);
-  useToast(returnState);
   if (row.createdByUserId === viewerUserId) {
     return (
       <div className="flex flex-col items-end gap-1">

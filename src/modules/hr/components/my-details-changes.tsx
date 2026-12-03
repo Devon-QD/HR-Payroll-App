@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
+import { useToastAction } from "@/src/lib/use-toast-action";
 import {
   type ChangeRequestFormState,
   submitBankChangeRequest,
@@ -283,8 +284,7 @@ function BankDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open
 }
 
 function WithdrawButton({ requestId }: { requestId: string }) {
-  const [state, action, pending] = useActionState(withdrawChangeRequest, idle);
-  useToastOnResult(state, () => undefined);
+  const [action, pending] = useToastAction(withdrawChangeRequest, idle);
   return (
     <form action={action}>
       <input type="hidden" name="requestId" value={requestId} />

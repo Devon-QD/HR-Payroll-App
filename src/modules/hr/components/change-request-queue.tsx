@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
+import { useToastAction } from "@/src/lib/use-toast-action";
 import { type ChangeRequestFormState, decideChangeRequest } from "@/src/modules/hr/actions/employee-change-requests";
 import { ChangeLines, STATUS_LABEL } from "@/src/modules/hr/components/my-details-changes";
 import type { ChangeRequestRow } from "@/src/modules/hr/data/get-employee-change-requests";
@@ -21,12 +21,8 @@ function DecideForm({ row, viewerUserId, viewerEmployeeId, now }: {
   viewerEmployeeId: string | null;
   now: string;
 }) {
-  const [state, action, pending] = useActionState(decideChangeRequest, idle);
+  const [action, pending] = useToastAction(decideChangeRequest, idle);
   const [rejecting, setRejecting] = useState(false);
-  useEffect(() => {
-    if (state.status === "success") toast.success(state.message);
-    else if (state.status === "error") toast.error(state.message);
-  }, [state]);
 
   const own = row.requestedByUserId === viewerUserId || row.employee.id === viewerEmployeeId;
   if (own) return <p className="text-xs text-muted-foreground">Someone else decides changes to your own record.</p>;
