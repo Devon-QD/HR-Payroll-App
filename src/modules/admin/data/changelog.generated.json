@@ -1,5 +1,102 @@
 [
   {
+    "version": "v0.31.0",
+    "title": "Organization page, per-person reporting and next in line",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Organization page (People → Organization)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Three tabs: **Chart**, **Departments and positions**, and **Needs attention** (with a count). The summary tiles open the matching tab.",
+                "children": []
+              },
+              {
+                "text": "Clicking a position anywhere opens one details panel: who the position reports to, each person in it, who is next in line, and who reports here.",
+                "children": []
+              },
+              {
+                "text": "**Chart:** fits the screen, zoom − / + / Fit, \"Find a position or person\", coloured by department (or role level), and \"Cover: name\" on a manager's box.",
+                "children": []
+              },
+              {
+                "text": "**Needs attention:** no manager set, manager's position empty, contract and position disagree, vacant positions, managers with no next in line — each with the button that fixes it. Board seats are left out.",
+                "children": []
+              },
+              {
+                "text": "\"Departments\" and \"Positions\" links no longer show \"Page not found\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Several people in one position, different supervisors"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each person in a position can report to the usual line or to someone else (\"Different from usual\"). Leave approvals follow it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Next in line when a manager is away"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Set once per manager in the panel (\"When Taylor is away → …\"); it applies to everyone who reports to them. Optional hand-overs for set dates.",
+                "children": []
+              },
+              {
+                "text": "The panel shows the full route (manager → next in line → next person up → HR), with anyone away today highlighted.",
+                "children": []
+              },
+              {
+                "text": "If the next in line is away too, leave now goes to the next person up (before, it went to them anyway).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Edited in one place"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Reporting lines and cover are edited only on the Organization page. The approval routing settings page shows cover read-only; the old \"Edit reporting line\" page and the approvals page's \"Delegate my approvals\" button are gone.",
+                "children": []
+              },
+              {
+                "text": "The employee record's Manager card shows \"If away: name\" (HR also gets \"Change in Organization\").",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.30.1",
     "title": "Faster page loads (proxy fix)",
     "sections": [
