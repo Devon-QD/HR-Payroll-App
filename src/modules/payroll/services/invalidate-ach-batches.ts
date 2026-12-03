@@ -10,8 +10,14 @@ function money(value: { toString(): string }): number {
 }
 
 /**
- * When frozen payroll payment nets diverge from a generated ACH batch control
- * total, mark that batch INVALIDATED so officers must regenerate.
+ * When the payroll payments a generated ACH file pays have changed, mark that
+ * batch INVALIDATED so officers must regenerate.
+ *
+ * Compared line by line: each included detail against the allocation it pays.
+ * A detail whose allocation was cancelled, or whose amount no longer matches,
+ * makes the file stale. Allocations the file never carries (MANUAL settlement,
+ * paid outside ACH) and details excluded from export are not compared, so a
+ * run with a manual payee no longer invalidates every file it generates.
  */
 export async function invalidateAchBatchesIfPayrollChanged(input: {
   payRunId: string;
@@ -19,61 +25,57 @@ export async function invalidateAchBatchesIfPayrollChanged(input: {
   actorUserId?: string | null;
   audit?: AuditRequestMetadata;
 }): Promise<{ invalidatedBatchIds: string[] }> {
-  const [payments, batches] = await Promise.all([
-    prisma.payrollPayment.findMany({
-      where: {
-        payRunId: input.payRunId,
-        paymentStatus: { notIn: ["CANCELLED"] },
-      },
-      select: {
-        netPay: true,
-        allocations: {
-          where: { status: { notIn: ["CANCELLED", "RETURNED"] } },
-          select: { amount: true },
+  const batches = await prisma.achPaymentBatch.findMany({
+    where: {
+      payRunId: input.payRunId,
+      organizationId: input.organizationId,
+      status: { in: ["GENERATED", "EXPORTED", "RELEASED"] },
+      OR: [
+        { exportFormat: FCB_TT_LEGACY_NACHA_NO_HEADER_V1 },
+        { bankExportProfile: { adapterKind: "FIRST_CITIZENS_IMPORT" } },
+      ],
+    },
+    select: {
+      id: true,
+      controlTotalAmount: true,
+      batchNumber: true,
+      details: {
+        where: { excludedFromExport: false },
+        select: {
+          amount: true,
+          payrollPaymentAllocation: { select: { amount: true, status: true } },
         },
       },
-    }),
-    prisma.achPaymentBatch.findMany({
-      where: {
-        payRunId: input.payRunId,
-        organizationId: input.organizationId,
-        status: { in: ["GENERATED", "EXPORTED", "RELEASED"] },
-        OR: [
-          { exportFormat: FCB_TT_LEGACY_NACHA_NO_HEADER_V1 },
-          { bankExportProfile: { adapterKind: "FIRST_CITIZENS_IMPORT" } },
-        ],
-      },
-      select: {
-        id: true,
-        controlTotalAmount: true,
-        batchNumber: true,
-      },
-    }),
-  ]);
+    },
+  });
 
   if (batches.length === 0) {
     return { invalidatedBatchIds: [] };
   }
 
-  const currentTotal = sumMoney(
-    ...payments.flatMap((payment) =>
-      payment.allocations.map((row) => money(row.amount)),
-    ),
-  );
-
   const invalidatedBatchIds: string[] = [];
 
   for (const batch of batches) {
     const batchTotal = money(batch.controlTotalAmount);
-    if (Math.abs(batchTotal - currentTotal) < 0.005) {
+    const changed = batch.details.some(
+      (detail) =>
+        detail.payrollPaymentAllocation.status === "CANCELLED" ||
+        Math.abs(money(detail.amount) - money(detail.payrollPaymentAllocation.amount)) >= 0.005,
+    );
+    if (!changed) {
       continue;
     }
+    const currentTotal = sumMoney(
+      ...batch.details
+        .filter((detail) => detail.payrollPaymentAllocation.status !== "CANCELLED")
+        .map((detail) => money(detail.payrollPaymentAllocation.amount)),
+    );
 
     await prisma.achPaymentBatch.update({
       where: { id: batch.id },
       data: {
         status: "INVALIDATED",
-        notes: `Invalidated: payroll allocation total ${currentTotal.toFixed(2)} no longer matches ACH control total ${batchTotal.toFixed(2)}. Regenerate required.`,
+        notes: `Invalidated: the payments in this file changed (now ${currentTotal.toFixed(2)}, file ${batchTotal.toFixed(2)}). Regenerate required.`,
       },
     });
     invalidatedBatchIds.push(batch.id);
