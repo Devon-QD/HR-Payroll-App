@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 
-function directoryFieldContains(query: string): Prisma.EmployeeWhereInput[] {
+function directoryFieldContains(query: string, includePersonalEmail: boolean): Prisma.EmployeeWhereInput[] {
   return [
     { employeeNumber: { contains: query, mode: "insensitive" } },
     { firstName: { contains: query, mode: "insensitive" } },
@@ -8,7 +8,9 @@ function directoryFieldContains(query: string): Prisma.EmployeeWhereInput[] {
     { lastName: { contains: query, mode: "insensitive" } },
     { preferredName: { contains: query, mode: "insensitive" } },
     { workEmail: { contains: query, mode: "insensitive" } },
-    { personalEmail: { contains: query, mode: "insensitive" } },
+    // Personal email is in the personal tier: only HR may search by it, or
+    // anyone could confirm someone's private address by searching for it.
+    ...(includePersonalEmail ? [{ personalEmail: { contains: query, mode: "insensitive" as const } }] : []),
     { position: { title: { contains: query, mode: "insensitive" } } },
     { position: { code: { contains: query, mode: "insensitive" } } },
     {
@@ -44,17 +46,19 @@ function directoryFieldContains(query: string): Prisma.EmployeeWhereInput[] {
 /** Partial match across name, number, email, position, and department. */
 export function directoryTextSearchWhere(
   query: string,
+  options: { includePersonalEmail?: boolean } = {},
 ): Prisma.EmployeeWhereInput {
+  const personal = options.includePersonalEmail ?? false;
   const tokens = query.trim().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) {
     return {};
   }
 
   if (tokens.length === 1) {
-    return { OR: directoryFieldContains(tokens[0]!) };
+    return { OR: directoryFieldContains(tokens[0]!, personal) };
   }
 
   return {
-    AND: tokens.map((token) => ({ OR: directoryFieldContains(token) })),
+    AND: tokens.map((token) => ({ OR: directoryFieldContains(token, personal) })),
   };
 }

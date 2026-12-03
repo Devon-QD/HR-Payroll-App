@@ -28,6 +28,12 @@ import {
   isBoardMember,
   staffOnlyEmployeeWhere,
 } from "@/src/modules/hr/lib/staff-only";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+
+/** Only HR may search by personal email (personal tier). */
+async function viewerCanSearchPersonalEmail(): Promise<boolean> {
+  return Boolean((await getUserCapabilities())?.can("people.manage"));
+}
 
 const PAGE_SIZE = 25;
 
@@ -310,7 +316,7 @@ export async function getEmployees(
           departmentId: filters.departmentId,
         }
       : {}),
-    ...(queryText ? directoryTextSearchWhere(queryText) : {}),
+    ...(queryText ? directoryTextSearchWhere(queryText, { includePersonalEmail: await viewerCanSearchPersonalEmail() }) : {}),
   };
 
   const [employees, total, departments, active, categoryCounts] =
@@ -438,7 +444,7 @@ export async function searchEmployeeDirectoryLive(
       isArchived: false,
       ...staffOnlyEmployeeWhere(),
       ...(category ? { workforceCategory: category } : {}),
-      ...(search.text ? directoryTextSearchWhere(search.text) : {}),
+      ...(search.text ? directoryTextSearchWhere(search.text, { includePersonalEmail: await viewerCanSearchPersonalEmail() }) : {}),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     take: LIVE_SEARCH_LIMIT,

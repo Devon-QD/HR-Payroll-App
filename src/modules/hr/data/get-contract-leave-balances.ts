@@ -18,6 +18,7 @@ import {
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 25;
 
@@ -76,7 +77,7 @@ export type GetContractLeaveBalancesOptions = {
   employeeId: string;
 };
 
-function employeeTokenWhere(token: string): Prisma.EmployeeWhereInput {
+function employeeTokenWhere(token: string, includePersonalEmail: boolean): Prisma.EmployeeWhereInput {
   return {
     OR: [
       { employeeNumber: { contains: token, mode: "insensitive" } },
@@ -85,7 +86,8 @@ function employeeTokenWhere(token: string): Prisma.EmployeeWhereInput {
       { lastName: { contains: token, mode: "insensitive" } },
       { preferredName: { contains: token, mode: "insensitive" } },
       { workEmail: { contains: token, mode: "insensitive" } },
-      { personalEmail: { contains: token, mode: "insensitive" } },
+      // Personal email is in the personal tier: HR only.
+      ...(includePersonalEmail ? [{ personalEmail: { contains: token, mode: "insensitive" as const } }] : []),
     ],
   };
 }
@@ -93,6 +95,7 @@ function employeeTokenWhere(token: string): Prisma.EmployeeWhereInput {
 function employeeSearchWhere(
   organizationId: string,
   query: string,
+  includePersonalEmail: boolean,
 ): Prisma.EmployeeWhereInput {
   const tokens = query
     .trim()
@@ -111,7 +114,7 @@ function employeeSearchWhere(
   return {
     organizationId,
     isArchived: false,
-    AND: tokens.map((token) => employeeTokenWhere(token)),
+    AND: tokens.map((token) => employeeTokenWhere(token, includePersonalEmail)),
   };
 }
 
@@ -311,7 +314,11 @@ export async function searchEmployeesForLeaveBalances(
   const employees = await prisma.employee.findMany({
     // Board members are payroll-only: not listed on the leave balances screen.
     where: {
-      ...employeeSearchWhere(organization.id, trimmed),
+      ...employeeSearchWhere(
+        organization.id,
+        trimmed,
+        Boolean((await getUserCapabilities())?.can("people.manage")),
+      ),
       ...staffOnlyEmployeeWhere(),
     },
     orderBy: [

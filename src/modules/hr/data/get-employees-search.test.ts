@@ -37,4 +37,11 @@ describe("directoryTextSearchWhere", () => {
       ]),
     );
   });
+
+  it("searches personal email only for HR (personal tier)", () => {
+    const personal = { personalEmail: { contains: "ana@", mode: "insensitive" } };
+    expect(directoryTextSearchWhere("ana@").OR).not.toContainEqual(personal);
+    expect(directoryTextSearchWhere("ana@", { includePersonalEmail: true }).OR).toContainEqual(personal);
+    expect(directoryTextSearchWhere("ana@").OR).toContainEqual({ workEmail: { contains: "ana@", mode: "insensitive" } });
+  });
 });
