@@ -364,36 +364,11 @@ html[data-area-colours="on"]
 }
 
 /*
- * Area colours reach the nav panel (owner request, Dec 2026): on an HR,
- * Payroll or Assets page the panel takes a light tint of that area's colour,
- * and its border and hover wash follow. Server-rendered through
- * [data-nav-area] on the sidebar wrapper; the phone drawer portals to <body>,
- * so it reads body[data-portal-area] instead.
+ * One steady sidebar (owner decision, 3 Dec 2026): the panel keeps the
+ * organisation's colour on every page; the area colour shows in the page
+ * itself and on the selected item (its accent bar and icon follow the item's
+ * [data-area]).
  */
-html[data-area-colours="on"] [data-nav-area="hr"] .nx-sidebar,
-html[data-area-colours="on"] body[data-portal-area="hr"] .nx-sidebar[data-mobile="true"] {
-  --nav-accent: var(--area-hr-accent);
-  --nav-tint: var(--area-hr-tint);
-}
-html[data-area-colours="on"] [data-nav-area="payroll"] .nx-sidebar,
-html[data-area-colours="on"] body[data-portal-area="payroll"] .nx-sidebar[data-mobile="true"] {
-  --nav-accent: var(--area-payroll-accent);
-  --nav-tint: var(--area-payroll-tint);
-}
-html[data-area-colours="on"] [data-nav-area="assets"] .nx-sidebar,
-html[data-area-colours="on"] body[data-portal-area="assets"] .nx-sidebar[data-mobile="true"] {
-  --nav-accent: var(--area-assets-accent);
-  --nav-tint: var(--area-assets-tint);
-}
-html[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
-html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
-  /* Balanced tint (owner choice, 3 Dec 2026): 10% of the area colour. */
-  --sidebar: color-mix(in srgb, var(--nav-accent) 10%, var(--background));
-  --sidebar-border: color-mix(in srgb, var(--nav-accent) 22%, var(--border));
-  --sidebar-accent: color-mix(in srgb, var(--nav-accent) 12%, transparent);
-  --sidebar-label: color-mix(in srgb, var(--nav-accent) 55%, var(--sidebar-foreground));
-}
-
 /*
  * Balanced sidebar (owner choice, 3 Dec 2026): a clear edge against the
  * page, section labels in a muted tone of the colour, and the selected item

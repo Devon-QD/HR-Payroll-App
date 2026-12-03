@@ -479,15 +479,6 @@ html:has([data-print-document]) body {
     --focus-ring: color-mix(in srgb, var(--primary) 90%, transparent);
   }
 
-  /* The nav panel's area tint (nx-sidebar.css) in dark: a faint wash. */
-  html.dark[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
-  html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
-    --sidebar: color-mix(in srgb, var(--nav-accent) 11%, var(--background));
-    --sidebar-border: color-mix(in srgb, var(--nav-accent) 26%, #303237);
-    --sidebar-label: color-mix(in srgb, var(--nav-accent) 45%, #c8ccd4);
-    --sidebar-accent: color-mix(in srgb, var(--nav-accent) 20%, transparent);
-  }
-
   /*
    * Record band (record.css) in dark: a deep tint of the area colour with
    * light ink instead of a large pastel block. Its solid pills keep dark
