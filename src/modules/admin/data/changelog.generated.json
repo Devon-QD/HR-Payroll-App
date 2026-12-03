@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.33.0",
+    "title": "Simpler profile tabs, steady sidebar",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "My Profile tabs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No Gratuity tab.** Gratuity stays with HR and payroll. Old links to My Profile → Gratuity open Contracts.",
+                "children": []
+              },
+              {
+                "text": "**Appraisals only once HR starts one.** The tab (and page) appear only when the person has an appraisal that is not cancelled. When HR starts an appraisal, the employee gets an in-app notification linking to it.",
+                "children": []
+              },
+              {
+                "text": "**Job description is the last tab**, and the More menu is gone: every tab is on one strip.",
+                "children": []
+              },
+              {
+                "text": "HR's employee record uses the same order (… History · Appraisals · Job description). HR always sees Appraisals, where they start one.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sidebar"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One steady colour on every page: a balanced 10% tint of the organisation's colour, with a clear edge, section labels in a soft tone of that colour, and the selected item as a white pill whose bar and icon take the area colour. The pages keep their area colours.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.32.0",
     "title": "Each person's approval path, People chart",
     "sections": [
