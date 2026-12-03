@@ -54,6 +54,8 @@ const forward = (req, res) => {
     "x-forwarded-for": [req.headers["x-forwarded-for"], req.socket.remoteAddress].filter(Boolean).join(", "),
   };
   const idempotent = req.method === "GET" || req.method === "HEAD";
+  // The request to the app that is in flight for this browser request.
+  let current = null;
 
   const attempt = (retry) => {
     const upstream = http.request(
@@ -69,7 +71,11 @@ const forward = (req, res) => {
         });
       },
     );
+    current = upstream;
     upstream.on("error", (error) => {
+      // We cancelled it ourselves because the browser went away.
+      if (res.destroyed && !res.headersSent && error.code === "ECONNRESET") return;
+      if (res.writableEnded && error.code === "ECONNRESET") return;
       log("upstream-error", req.method, pathOf(req.url), error.code ?? error.message, retry ? "after-retry" : "first-try", res.headersSent ? "headers-sent" : "no-headers");
       if (!retry && idempotent && !res.headersSent && RETRYABLE.has(error.code)) {
         attempt(true);
@@ -88,7 +94,13 @@ const forward = (req, res) => {
   // Background polls (/api/…) are cut off on every page change, so only
   // page and action requests are worth a line here.
   res.on("close", () => {
-    if (!res.writableFinished && !pathOf(req.url).startsWith("/api/")) {
+    if (res.writableFinished) return;
+    // The browser cancelled (navigated away, prefetch dropped). Cancel the
+    // request to the app too: otherwise its unread answer keeps the pooled
+    // app connection busy until the app times it out (~5 s), and once all
+    // pooled connections are stuck like that every new request waits.
+    if (current && !current.destroyed) current.destroy();
+    if (!pathOf(req.url).startsWith("/api/")) {
       log("response-not-finished", req.method, pathOf(req.url), res.headersSent ? "headers-sent" : "no-headers");
     }
   });
