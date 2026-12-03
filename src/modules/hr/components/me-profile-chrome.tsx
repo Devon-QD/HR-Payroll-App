@@ -112,6 +112,7 @@ export function MeProfileChrome({
     workforceCategory: user?.employee?.workforceCategory ?? chrome.workforceCategory,
     assetsEnabled,
     hasDirectReports: chrome.hasDirectReports,
+    hasAppraisals: chrome.hasAppraisals,
   });
   const toTab = (tab: (typeof meProfileTabs)[number]) => ({
     id: tab.id,

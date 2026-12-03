@@ -45,7 +45,8 @@ export default async function MyAppraisalsPage() {
 
   const history = await getEmployeeAppraisalHistory(capabilities.employeeId);
 
-  if (!history) {
+  // Appraisals apply only once HR has started one for this person.
+  if (!history || !history.appraisals.some((row) => row.status !== "CANCELLED")) {
     redirect("/me");
   }
 

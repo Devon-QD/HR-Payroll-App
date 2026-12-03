@@ -18,23 +18,19 @@ export type EmployeeEntityTab = {
 };
 
 export type EmployeeEntityTabModel = {
-  /** Primary strip: Overview · Contracts · File · Assets · Payroll · History */
-  primary: EmployeeEntityTab[];
   /**
-   * More overflow — Job description + Appraisals stay on dedicated routes
-   * so chrome keeps an active state without crowding the strip.
+   * One strip: Overview · Contracts · File · Assets · Payroll · History ·
+   * Appraisals · Job description (Job description always last).
    */
+  primary: EmployeeEntityTab[];
+  /** Kept for the shared chrome; empty since every tab is on the strip. */
   more: EmployeeEntityTab[];
 };
 
-const MORE_TAB_IDS: ReadonlySet<EmployeeEntityTabId> = new Set([
-  "job-description",
-  "appraisals",
-]);
-
 /**
  * Shared HR employee workspace tabs (capability / feature gated).
- * Job description + Appraisals live in More — not the primary strip.
+ * HR always sees Appraisals (that is where an appraisal is started); Job
+ * description is the last tab.
  */
 export function employeeEntityTabs(input: {
   employeeId: string;
@@ -110,31 +106,24 @@ export function employeeEntityTabs(input: {
   });
 
   const more: EmployeeEntityTab[] = [];
-  if (fullEmployee || showFile) {
-    more.push({
-      id: "job-description",
-      href: `${base}/job-description`,
-      label: "Job description",
-      current: input.current === "job-description",
-    });
-  }
   if (fullEmployee) {
-    more.push({
+    primary.push({
       id: "appraisals",
       href: `${base}/appraisals`,
       label: "Appraisals",
       current: input.current === "appraisals",
     });
   }
+  if (fullEmployee || showFile) {
+    primary.push({
+      id: "job-description",
+      href: `${base}/job-description`,
+      label: "Job description",
+      current: input.current === "job-description",
+    });
+  }
 
   const visible = (tab: EmployeeEntityTab) =>
     tab.current || !input.allowed || input.allowed(tab.id);
   return { primary: primary.filter(visible), more: more.filter(visible) };
-}
-
-/** True when `current` is a More-overflow destination (JD / appraisals). */
-export function isEmployeeEntityMoreTab(
-  current: EmployeeEntityTabId,
-): boolean {
-  return MORE_TAB_IDS.has(current);
 }

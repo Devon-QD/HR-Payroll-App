@@ -31,6 +31,8 @@ export type MeChromeData = {
   leadershipRole: EmployeeLeadershipRole;
   /** True when the holder’s position has child reporting lines (MSS Team tab). */
   hasDirectReports: boolean;
+  /** True once HR has started an appraisal for this person (Appraisals tab). */
+  hasAppraisals: boolean;
   /** False when the signed-in user has no linked employee record. */
   hasEmployeeRecord: boolean;
 };
@@ -58,6 +60,7 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
       directReportCount: 0,
     }),
     hasDirectReports: false,
+    hasAppraisals: false,
     hasEmployeeRecord: false,
   };
 
@@ -161,6 +164,10 @@ export const getMeChrome = cache(async (): Promise<MeChromeData> => {
       directReportCount,
     }),
     hasDirectReports: directReportCount > 0,
+    hasAppraisals:
+      (await prisma.performanceAppraisal.count({
+        where: { employeeId: capabilities.employeeId, status: { not: "CANCELLED" } },
+      })) > 0,
     hasEmployeeRecord: true,
   };
 });

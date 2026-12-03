@@ -15,7 +15,6 @@ describe("meSectionNavItems", () => {
       "/me/job-description",
       "/me/documents",
       "/me/contracts",
-      "/me/gratuity",
       "/me/assets",
       "/me/leave",
       "/me/appraisals",
@@ -38,7 +37,6 @@ describe("filterMeSectionNavItems", () => {
     expect(visible.map((item) => item.href)).toEqual([
       "/me",
       "/me/contracts",
-      "/me/gratuity",
       "/me/payslips",
     ]);
   });
@@ -54,7 +52,6 @@ describe("filterMeSectionNavItems", () => {
       "/me/job-description",
       "/me/documents",
       "/me/contracts",
-      "/me/gratuity",
       "/me/assets",
       "/me/leave",
       "/me/appraisals",

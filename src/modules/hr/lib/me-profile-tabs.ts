@@ -5,7 +5,6 @@ import {
   FileSignature,
   FileText,
   FolderOpen,
-  Gift,
   History,
   Package,
   UsersRound,
@@ -23,7 +22,6 @@ export type MeProfileTabId =
   | "appraisals"
   | "documents"
   | "contracts"
-  | "gratuity"
   | "assets"
   | "payslips"
   | "history";
@@ -37,6 +35,8 @@ export type MeProfileTab = {
   requiresEmployeeFile?: boolean;
   /** Hide unless the signed-in employee has reporting-line reports. */
   requiresDirectReports?: boolean;
+  /** Hide until HR has started an appraisal for this employee. */
+  requiresAppraisals?: boolean;
   /** Place in More overflow instead of the primary strip. */
   more?: boolean;
   /** Board members are payroll-only: hide HR-only tabs. */
@@ -44,8 +44,9 @@ export type MeProfileTab = {
 };
 
 /**
- * ESS workspace tabs — Overview-first primary strip; JD / Appraisals /
- * Gratuity in More (mirrors HR employee chrome; capability gated).
+ * My Profile tabs, one strip: Overview … History, then Appraisals (only once
+ * HR has started one) and Job description, always last. No gratuity tab:
+ * gratuity stays with HR and payroll.
  */
 export const meProfileTabs: readonly MeProfileTab[] = [
   {
@@ -110,30 +111,21 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     hideForBoard: true,
   },
   {
-    id: "job-description",
-    href: "/me/job-description",
-    label: "Job description",
-    icon: FileText,
-    anyOf: ["people.profile.view_own"],
-    requiresEmployeeFile: true,
-    more: true,
-  },
-  {
     id: "appraisals",
     href: "/me/appraisals",
     label: "Appraisals",
     icon: ClipboardCheck,
     anyOf: ["people.profile.view_own"],
     requiresEmployeeFile: true,
-    more: true,
+    requiresAppraisals: true,
   },
   {
-    id: "gratuity",
-    href: "/me/gratuity",
-    label: "Gratuity",
-    icon: Gift,
+    id: "job-description",
+    href: "/me/job-description",
+    label: "Job description",
+    icon: FileText,
     anyOf: ["people.profile.view_own"],
-    more: true,
+    requiresEmployeeFile: true,
   },
 ];
 
@@ -151,6 +143,8 @@ export function filterMeProfileTabs(
     assetsEnabled?: boolean;
     /** When false, hide the Team tab (no reporting-line reports). */
     hasDirectReports?: boolean;
+    /** When false, hide Appraisals (HR has not started one). */
+    hasAppraisals?: boolean;
   },
 ): MeProfileTabModel {
   const hasEmployeeFile = requiresEmployeeFile(options.workforceCategory);
@@ -166,6 +160,9 @@ export function filterMeProfileTabs(
       return false;
     }
     if (tab.requiresDirectReports && !options.hasDirectReports) {
+      return false;
+    }
+    if (tab.requiresAppraisals && !options.hasAppraisals) {
       return false;
     }
     if (tab.id === "assets" && options.assetsEnabled === false) {

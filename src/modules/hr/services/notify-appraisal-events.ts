@@ -85,6 +85,42 @@ export async function notifyAppraisalSubmitted(input: {
   });
 }
 
+/**
+ * HR started an appraisal: tell the employee, so they know the Appraisals
+ * tab has appeared in My Profile. In-app only (no email).
+ */
+export async function notifyAppraisalStarted(input: {
+  appraisalId: string;
+  employeeId: string;
+  title: string;
+  actorUserId: string;
+}): Promise<void> {
+  await safeNotify("started", async () => {
+    const employee = await prisma.employee.findFirst({
+      where: { id: input.employeeId, ...staffOnlyEmployeeWhere() },
+      select: { user: { select: { id: true, email: true, firstName: true, lastName: true, isActive: true } } },
+    });
+    const recipients = recipientsFromUsers([employee?.user ?? null], {
+      excludeUserIds: [input.actorUserId],
+      sendEmail: false,
+    });
+    if (recipients.length === 0) {
+      return;
+    }
+
+    await createSystemNotification({
+      title: "Your appraisal has started",
+      message: `HR has started your performance appraisal (${input.title}). You can follow it under My Profile → Appraisals.`,
+      severity: NotificationSeverity.INFORMATION,
+      moduleKey: "hr",
+      actionUrl: "/me/appraisals",
+      relatedType: "PerformanceAppraisal",
+      relatedId: input.appraisalId,
+      recipients,
+    });
+  });
+}
+
 export async function notifyAppraisalReviewed(input: {
   appraisalId: string;
   employeeId: string;

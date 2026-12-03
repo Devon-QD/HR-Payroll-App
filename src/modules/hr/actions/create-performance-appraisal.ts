@@ -292,6 +292,15 @@ export async function createPerformanceAppraisal(
     revalidatePath(`/people/employees/${employeeId}/appraisals`);
     revalidatePath(`/people/employees/${employeeId}`);
 
+    // The employee's Appraisals tab appears now; let them know.
+    const { notifyAppraisalStarted } = await import("@/src/modules/hr/services/notify-appraisal-events");
+    await notifyAppraisalStarted({
+      appraisalId: appraisal.id,
+      employeeId,
+      title: appraisal.title,
+      actorUserId: actor.actor.userId,
+    });
+
     redirect(`/people/employees/${employeeId}/appraisals/${appraisal.id}`);
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {

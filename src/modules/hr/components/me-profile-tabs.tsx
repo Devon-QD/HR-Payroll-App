@@ -12,17 +12,19 @@ import {
 
 /**
  * Body tabs for My Profile — shared WorkspaceEntityTabs chrome with HR
- * employee (More holds JD / Gratuity). Sticky on long `/me` bodies.
+ * employee. Sticky on long `/me` bodies.
  */
 export function MeProfileTabs({
   className,
   assetsEnabled = true,
   hasDirectReports = false,
+  hasAppraisals = false,
   sticky = true,
 }: {
   className?: string;
   assetsEnabled?: boolean;
   hasDirectReports?: boolean;
+  hasAppraisals?: boolean;
   sticky?: boolean;
 }) {
   const pathname = usePathname();
@@ -33,6 +35,7 @@ export function MeProfileTabs({
     workforceCategory: user?.employee?.workforceCategory,
     assetsEnabled,
     hasDirectReports,
+    hasAppraisals,
   });
 
   if (primary.length + more.length <= 1) {
