@@ -31,7 +31,7 @@ export default async function OrganizationSetupPage() {
           <h1 className="text-xl font-semibold">Name your organisation</h1>
           <p className="text-sm text-muted-foreground">
             This is a new install. Enter your organisation&apos;s name; it appears on the sidebar, sign-in page,
-            payslips and reports. You can change it later in Settings → Organisation.
+            payslips and reports. You can change it later in Settings → Organization.
           </p>
         </div>
         <OrganizationSetupForm />
