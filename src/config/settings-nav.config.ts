@@ -353,6 +353,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
+        label: "Access review",
+        description: "Every 90 days: who can sign in, what they can do, and what needs a look.",
+        href: "/administration/access/review",
+        icon: ShieldCheck,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
         label: "Role migration",
         description:
           "Review and approve new catalogue roles; retire legacy roles.",
