@@ -57,7 +57,7 @@ test("the author reopens it prefilled, then discards it", async ({ page }) => {
   await page.goto("/people/drafts");
   const row = page.getByTestId("draft-row").filter({ hasText: LAST, visible: true }).first();
   await expect(row).toContainText("E2E check: add the start date.");
-  await row.getByRole("link", { name: "Fix and resubmit" }).click();
+  await row.getByText("Fix and resubmit").click();
   await page.waitForURL(/\/people\/employees\/new\?draft=/);
   await expect(page.getByTestId("employee-form").locator('input[name="lastName"]')).toHaveValue(LAST);
   await page.goto("/people/drafts");
