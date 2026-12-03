@@ -1,57 +1,62 @@
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
+import { getCachedProfileExtras } from "@/src/modules/hr/data/get-employee-record-summary";
 import {
   requireAuthenticatedCapabilities,
   requirePeopleDirectoryAccess,
 } from "@/src/modules/hr/data/require-people-access";
-import {
-  filterTimelineActivityEvents,
-  isCancelledLifecycleStatus,
-  isPlottableLeaveStatus,
-  type EmploymentSpanLeaveInput,
-  type EmploymentSpanLifecycleInput,
-  type EmploymentSpanRenewalInput,
-} from "@/src/modules/hr/lib/employee-employment-span";
+import { isCancelledLifecycleStatus } from "@/src/modules/hr/lib/employee-employment-span";
 import {
   resolveEmployeeTimelineLinks,
   type EmployeeTimelineLinkMode,
 } from "@/src/modules/hr/lib/employee-timeline-links";
+import {
+  contractLength,
+  contractTerms,
+  describeChangedFields,
+  type HistoryContract,
+  type HistoryEvent,
+  type HistoryLeave,
+} from "@/src/modules/hr/lib/employment-history";
+import { VACATION_LEAVE_TYPE_CODE } from "@/src/modules/hr/lib/vacation-forfeiture";
 
-export type EmployeeTimelineEvent = {
-  id: string;
-  at: string;
-  atLabel: string;
-  kind:
-    | "hire"
-    | "contract"
-    | "leave"
-    | "asset"
-    | "lifecycle"
-    | "correspondence"
-    | "training"
-    | "qualification"
-    | "appraisal"
-    | "termination";
-  title: string;
-  detail: string;
-  href: string | null;
-  /** Present for lifecycle / leave rows — used to filter cancelled cases. */
-  status?: string | null;
-};
+export type EmployeeTimelineEvent = HistoryEvent;
 
 export type EmployeeTimelinePayload = {
-  events: EmployeeTimelineEvent[];
-  leaves: EmploymentSpanLeaveInput[];
-  renewals: EmploymentSpanRenewalInput[];
-  lifecycle: EmploymentSpanLifecycleInput[];
+  /** ISO day the history was read (the page's "today"). */
+  today: string;
+  hireDate: string | null;
+  terminationDate: string | null;
+  contracts: HistoryContract[];
+  leaves: HistoryLeave[];
+  events: HistoryEvent[];
+  /** Null unless the viewer may see leave balances. */
+  vacationAvailable: number | null;
+  vacationAtRisk: { availableDays: number; contractEndDateIso: string } | null;
+  links: { contracts: string };
 };
 
-const EMPTY_TIMELINE: EmployeeTimelinePayload = {
-  events: [],
-  leaves: [],
-  renewals: [],
-  lifecycle: [],
+/** What this viewer may see on the History tab (decided by the page). */
+export type TimelineAccess = {
+  /** Training, qualifications, certificates and finished appraisals. */
+  development: boolean;
+  /** Approved change requests (the employee and HR only). */
+  changes: boolean;
+  /** Vacation balance and days at risk (employee, manager, HR). */
+  leaveBalance: boolean;
 };
+
+const emptyTimeline = (): EmployeeTimelinePayload => ({
+  today: new Date().toISOString().slice(0, 10),
+  hireDate: null,
+  terminationDate: null,
+  contracts: [],
+  leaves: [],
+  events: [],
+  vacationAvailable: null,
+  vacationAtRisk: null,
+  links: { contracts: "/me/contracts" },
+});
 
 function isoDay(value: Date | string | null | undefined): string | null {
   if (!value) return null;
@@ -59,16 +64,29 @@ function isoDay(value: Date | string | null | undefined): string | null {
   return value.toISOString().slice(0, 10);
 }
 
-/** Training, qualifications, certificates and appraisals on the timeline. */
-type TimelineExtras = { development: boolean };
+/** Leave shown in the activity list (and as ticks / "Leave booked"). */
+const SHOWN_LEAVE = new Set(["APPROVED", "MANAGER_APPROVED", "RECEIVED", "SUBMITTED", "PENDING_APPROVAL", "AWAITING_ACKNOWLEDGEMENT"]);
+const PENDING_LEAVE = new Set(["SUBMITTED", "PENDING_APPROVAL", "AWAITING_ACKNOWLEDGEMENT", "MANAGER_APPROVED"]);
+const HIDDEN_CONTRACT = new Set(["DRAFT", "CANCELLED", "PENDING_APPROVAL"]);
+
+function days(quantity: unknown): number | null {
+  if (quantity == null) return null;
+  const value = Number(String(quantity));
+  return Number.isFinite(value) && value > 0 ? Math.round(value * 10) / 10 : null;
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${count === 1 ? word : `${word}s`}`;
+}
 
 async function loadEmployeeTimeline(
   employeeId: string,
   linkMode: EmployeeTimelineLinkMode,
-  extras: TimelineExtras = { development: false },
+  access: TimelineAccess,
 ): Promise<EmployeeTimelinePayload> {
   const selfService = linkMode === "self";
   const visibleToSelf = selfService ? { employeeVisible: true } : undefined;
+  const today = new Date().toISOString().slice(0, 10);
 
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
@@ -78,75 +96,51 @@ async function loadEmployeeTimeline(
       terminationDate: true,
       contracts: {
         orderBy: { startDate: "desc" },
-        take: 20,
+        take: 30,
         select: {
           id: true,
-          contractNumber: true,
           status: true,
           changeType: true,
           isCurrent: true,
           startDate: true,
           endDate: true,
+          probationEndDate: true,
           jobTitle: true,
-          activatedAt: true,
-          createdAt: true,
         },
       },
       leaveRequests: {
         orderBy: { startDate: "desc" },
-        take: 40,
+        take: 80,
         select: {
           id: true,
-          requestNumber: true,
           status: true,
           startDate: true,
           endDate: true,
-          submittedAt: true,
-          leaveType: {
-            select: { name: true, code: true, colour: true, category: true },
-          },
+          requestedQuantity: true,
+          leaveType: { select: { name: true } },
         },
       },
       assetAssignments: {
         orderBy: { assignedAt: "desc" },
-        take: 10,
+        take: 20,
         select: {
           id: true,
           assignedAt: true,
           returnedAt: true,
-          asset: {
-            select: {
-              assetNumber: true,
-              assetTag: true,
-              modelName: true,
-              description: true,
-            },
-          },
+          asset: { select: { assetNumber: true, assetTag: true, modelName: true, description: true } },
         },
       },
       onboardingCases: {
         orderBy: { openedAt: "desc" },
         take: 8,
-        select: {
-          id: true,
-          caseType: true,
-          caseNumber: true,
-          status: true,
-          openedAt: true,
-        },
+        select: { id: true, caseNumber: true, status: true, openedAt: true },
       },
       offboardingCases: {
         orderBy: { openedAt: "desc" },
         take: 8,
-        select: {
-          id: true,
-          caseNumber: true,
-          status: true,
-          openedAt: true,
-          reasonCode: true,
-        },
+        select: { id: true, caseNumber: true, status: true, openedAt: true },
       },
-      trainingRecords: extras.development
+      trainingRecords: access.development
         ? {
             where: visibleToSelf,
             orderBy: { completedAt: "desc" },
@@ -154,7 +148,7 @@ async function loadEmployeeTimeline(
             select: { id: true, courseName: true, provider: true, completedAt: true, expiryDate: true },
           }
         : false,
-      qualificationDocuments: extras.development
+      qualificationDocuments: access.development
         ? {
             where: visibleToSelf,
             orderBy: { createdAt: "desc" },
@@ -162,7 +156,7 @@ async function loadEmployeeTimeline(
             select: { id: true, title: true, issuer: true, issueDate: true, year: true, createdAt: true },
           }
         : false,
-      credentials: extras.development
+      credentials: access.development
         ? {
             where: visibleToSelf,
             orderBy: { createdAt: "desc" },
@@ -170,339 +164,273 @@ async function loadEmployeeTimeline(
             select: { id: true, name: true, issuer: true, issueDate: true, expiryDate: true, createdAt: true },
           }
         : false,
-      appraisals: extras.development
+      appraisals: access.development
         ? {
             // Finished appraisals only; drafts and reviews in progress stay on the Appraisals tab.
             where: { status: { in: ["EMPLOYEE_ACKNOWLEDGED", "COMPLETED"] } },
             orderBy: { periodEnd: "desc" },
             take: 20,
-            select: { id: true, title: true, status: true, periodStart: true, periodEnd: true, completedAt: true, employeeAcknowledgedAt: true },
+            select: { id: true, title: true, periodStart: true, periodEnd: true, completedAt: true, employeeAcknowledgedAt: true },
           }
         : false,
       correspondences: {
-        where: selfService
-          ? {
-              employeeVisible: true,
-            }
-          : undefined,
+        where: selfService ? { employeeVisible: true } : undefined,
         orderBy: { effectiveDate: "desc" },
-        take: 10,
-        select: {
-          id: true,
-          title: true,
-          effectiveDate: true,
-          issueDate: true,
-          status: true,
-        },
+        take: 20,
+        select: { id: true, title: true, effectiveDate: true, issueDate: true, status: true },
       },
     },
   });
 
   if (!employee) {
-    return EMPTY_TIMELINE;
+    return emptyTimeline();
   }
 
   const links = resolveEmployeeTimelineLinks(employee.id, linkMode);
-  const events: EmployeeTimelineEvent[] = [];
+  const events: HistoryEvent[] = [];
+  const push = (event: HistoryEvent) => events.push(event);
 
-  {
-    // SoT: prefer earliest current/live contract start when available.
-    const currentContractStart =
-      employee.contracts.find((row) => row.isCurrent)?.startDate ?? null;
-    const startAt =
-      isoDay(currentContractStart) ?? isoDay(employee.hireDate);
-    if (startAt) {
-      events.push({
-        id: `hire-${employee.id}`,
-        at: startAt,
-        atLabel: formatDisplayDate(startAt),
-        kind: "hire",
-        title: currentContractStart ? "Contract start" : "Hired",
-        detail: currentContractStart
-          ? "Employment hire date from contract"
-          : "Employment start",
-        href: links.contracts,
-      });
-    }
+  const contracts: HistoryContract[] = employee.contracts.map((row) => ({
+    id: row.id,
+    startDate: isoDay(row.startDate)!,
+    endDate: isoDay(row.endDate),
+    probationEndDate: isoDay(row.probationEndDate),
+    status: row.status,
+    changeType: row.changeType,
+    isCurrent: row.isCurrent,
+    jobTitle: row.jobTitle,
+  }));
+  const terms = contractTerms(contracts);
+  const firstTerm = terms[0] ?? null;
+  const hireDate = isoDay(employee.hireDate);
+  // Joined: the hire date, or the first contract if it started earlier.
+  const startDate =
+    hireDate && firstTerm ? (hireDate < firstTerm.startDate ? hireDate : firstTerm.startDate) : hireDate ?? firstTerm?.startDate ?? null;
+
+  // Joining: one entry for the hire and the first contract.
+  if (startDate) {
+    push({
+      id: `hire-${employee.id}`,
+      at: startDate,
+      kind: "hire",
+      title: firstTerm ? `Joined as ${firstTerm.jobTitle}` : "Joined",
+      detail: firstTerm
+        ? [
+            firstTerm.startDate !== startDate
+              ? `First contract ${formatDisplayDate(firstTerm.startDate)}${firstTerm.endDate ? ` – ${formatDisplayDate(firstTerm.endDate)}` : ""}`
+              : firstTerm.endDate
+                ? `Initial contract to ${formatDisplayDate(firstTerm.endDate)}`
+                : "Initial contract",
+            firstTerm.probationEndDate ? `probation to ${formatDisplayDate(firstTerm.probationEndDate)}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "Employment start",
+      href: firstTerm ? links.contract(firstTerm.id) : links.profile,
+    });
   }
 
-  if (employee.terminationDate) {
-    const at = isoDay(employee.terminationDate)!;
-    events.push({
+  for (const row of [...contracts].reverse()) {
+    if (HIDDEN_CONTRACT.has(row.status) || row.id === firstTerm?.id) continue;
+    const length = contractLength(row.startDate, row.endDate);
+    let title: string;
+    let detail: string;
+    switch (row.changeType) {
+      case "RENEWAL":
+        title = length ? `Contract renewed · ${length}` : "Contract renewed";
+        detail = [row.jobTitle, row.endDate ? `to ${formatDisplayDate(row.endDate)}` : null].filter(Boolean).join(" · ");
+        break;
+      case "EXTENSION":
+        title = row.endDate ? `Contract extended to ${formatDisplayDate(row.endDate)}` : "Contract extended";
+        detail = row.jobTitle;
+        break;
+      case "POSITION_CHANGE":
+        title = `Position changed to ${row.jobTitle}`;
+        detail = row.endDate ? `Contract to ${formatDisplayDate(row.endDate)}` : "";
+        break;
+      case "TERMINATION":
+        title = "Contract ended early";
+        detail = row.jobTitle;
+        break;
+      default:
+        // Amendments and salary adjustments: no figures on the History tab.
+        title = "Contract updated";
+        detail = row.jobTitle;
+    }
+    if (row.status === "APPROVED" || row.status === "AWAITING_SIGNATURE") {
+      detail = [detail, row.status === "APPROVED" ? "approved, not started" : "awaiting signature"].filter(Boolean).join(" · ");
+    }
+    push({ id: `contract-${row.id}`, at: row.startDate, kind: "contract", title, detail, href: links.contract(row.id) });
+  }
+
+  const terminationDate = isoDay(employee.terminationDate);
+  if (terminationDate) {
+    push({
       id: `term-${employee.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
+      at: terminationDate,
       kind: "termination",
-      title: "Employment ended",
-      detail: "Termination date on employee record",
+      title: "Left the organisation",
+      detail: "Last day of employment",
       href: links.profile,
     });
   }
 
-  const renewals: EmploymentSpanRenewalInput[] = [];
-
-  for (const contract of employee.contracts) {
-    const at =
-      isoDay(contract.activatedAt) ??
-      isoDay(contract.startDate) ??
-      isoDay(contract.createdAt)!;
-    events.push({
-      id: `contract-${contract.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "contract",
-      title: `${contract.status.replaceAll("_", " ")} · ${contract.jobTitle}`,
-      detail: [
-        contract.contractNumber,
-        contract.changeType,
-        contract.endDate ? `Ends ${formatDisplayDate(contract.endDate)}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      href: links.contract(contract.id),
-      status: contract.status,
-    });
-
-    if (
-      (contract.changeType === "RENEWAL" ||
-        contract.changeType === "EXTENSION") &&
-      contract.status !== "CANCELLED" &&
-      contract.status !== "DRAFT"
-    ) {
-      renewals.push({
-        id: contract.id,
-        startDate: isoDay(contract.startDate)!,
-        changeType: contract.changeType,
-        status: contract.status,
-        jobTitle: contract.jobTitle,
-        href: links.contract(contract.id),
-      });
-    }
-  }
-
-  const leaves: EmploymentSpanLeaveInput[] = [];
-
-  for (const leave of employee.leaveRequests) {
-    const startDate = isoDay(leave.startDate)!;
-    const endDate = isoDay(leave.endDate)!;
-    const at = isoDay(leave.submittedAt) ?? startDate;
-    const href = links.leave(leave.id);
-
-    if (isPlottableLeaveStatus(leave.status)) {
-      leaves.push({
-        id: leave.id,
-        startDate,
-        endDate,
-        status: leave.status,
-        leaveTypeName: leave.leaveType.name,
-        leaveTypeCode: leave.leaveType.code,
-        leaveTypeColour: leave.leaveType.colour,
-        leaveTypeCategory: leave.leaveType.category,
-        href,
-      });
-    }
-
-    // Keep non-cancelled leave history in the activity list.
-    if (
-      leave.status === "CANCELLED" ||
-      leave.status === "WITHDRAWN" ||
-      leave.status === "DRAFT"
-    ) {
-      continue;
-    }
-
-    events.push({
-      id: `leave-${leave.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
+  const leaves: HistoryLeave[] = [];
+  for (const row of employee.leaveRequests) {
+    if (!SHOWN_LEAVE.has(row.status)) continue;
+    const leave: HistoryLeave = {
+      id: row.id,
+      startDate: isoDay(row.startDate)!,
+      endDate: isoDay(row.endDate)!,
+      status: row.status,
+      leaveTypeName: row.leaveType.name,
+      days: days(row.requestedQuantity),
+      href: links.leave(row.id),
+    };
+    leaves.push(leave);
+    // Future leave shows under "Coming up", not in the past activity.
+    if (leave.startDate > today) continue;
+    const range = leave.startDate === leave.endDate
+      ? formatDisplayDate(leave.startDate)
+      : `${formatDisplayDate(leave.startDate)} – ${formatDisplayDate(leave.endDate)}`;
+    push({
+      id: `leave-${row.id}`,
+      at: leave.startDate,
       kind: "leave",
-      title: `${leave.leaveType.name} · ${leave.status.replaceAll("_", " ")}`,
-      detail: `${formatDisplayDate(leave.startDate)} – ${formatDisplayDate(leave.endDate)}${
-        leave.requestNumber ? ` · ${leave.requestNumber}` : ""
-      }`,
-      href,
-      status: leave.status,
+      title: leave.days ? `${leave.leaveTypeName} · ${plural(leave.days, "day")}` : leave.leaveTypeName,
+      detail: PENDING_LEAVE.has(row.status) && row.status !== "MANAGER_APPROVED" ? `${range} · waiting for approval` : range,
+      href: leave.href,
     });
   }
 
-  for (const assignment of employee.assetAssignments) {
-    const at = isoDay(assignment.assignedAt)!;
-    events.push({
-      id: `asset-${assignment.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "asset",
-      title: assignment.returnedAt ? "Asset returned" : "Asset assigned",
-      detail: [
-        assignment.asset.assetTag || assignment.asset.assetNumber,
-        assignment.asset.modelName || assignment.asset.description,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      href: links.assets,
-    });
+  for (const row of employee.assetAssignments) {
+    const name = row.asset.modelName || row.asset.description || "Asset";
+    const tag = row.asset.assetTag || row.asset.assetNumber;
+    const assetHref = links.assets;
+    push({ id: `asset-${row.id}`, at: isoDay(row.assignedAt)!, kind: "asset", title: `Issued: ${name}`, detail: tag ?? "", href: assetHref });
+    if (row.returnedAt) {
+      push({ id: `asset-return-${row.id}`, at: isoDay(row.returnedAt)!, kind: "asset", title: `Returned: ${name}`, detail: tag ?? "", href: assetHref });
+    }
   }
-
-  const lifecycle: EmploymentSpanLifecycleInput[] = [];
 
   for (const row of employee.onboardingCases) {
-    if (isCancelledLifecycleStatus(row.status)) continue;
-    const at = isoDay(row.openedAt)!;
-    const href = links.onboarding;
-    const label = [row.caseNumber, row.caseType].filter(Boolean).join(" · ");
-    lifecycle.push({
-      id: row.id,
-      kind: "onboarding",
-      openedAt: at,
-      status: row.status,
-      label,
-      href,
-    });
-    events.push({
-      id: `onboard-${row.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "lifecycle",
-      title: `Onboarding · ${row.status}`,
-      detail: label,
-      href,
-      status: row.status,
-    });
+    if (isCancelledLifecycleStatus(row.status) || !links.onboarding) continue;
+    push({ id: `onboard-${row.id}`, at: isoDay(row.openedAt)!, kind: "lifecycle", title: "Onboarding started", detail: [row.caseNumber, row.status.replaceAll("_", " ").toLowerCase()].filter(Boolean).join(" · "), href: links.onboarding });
   }
-
   for (const row of employee.offboardingCases) {
-    if (isCancelledLifecycleStatus(row.status)) continue;
-    const at = isoDay(row.openedAt)!;
-    const href = links.offboarding;
-    const label = [row.caseNumber, row.reasonCode].filter(Boolean).join(" · ");
-    lifecycle.push({
-      id: row.id,
-      kind: "offboarding",
-      openedAt: at,
-      status: row.status,
-      label,
-      href,
-    });
-    events.push({
-      id: `offboard-${row.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "lifecycle",
-      title: `Offboarding · ${row.status}`,
-      detail: label,
-      href,
-      status: row.status,
-    });
+    if (isCancelledLifecycleStatus(row.status) || !links.offboarding) continue;
+    push({ id: `offboard-${row.id}`, at: isoDay(row.openedAt)!, kind: "lifecycle", title: "Exit process started", detail: [row.caseNumber, row.status.replaceAll("_", " ").toLowerCase()].filter(Boolean).join(" · "), href: links.offboarding });
   }
 
   for (const note of employee.correspondences) {
-    const at = isoDay(note.issueDate) ?? isoDay(note.effectiveDate)!;
-    events.push({
+    if (note.status === "DRAFT") continue;
+    const at = isoDay(note.issueDate) ?? isoDay(note.effectiveDate);
+    if (!at) continue;
+    push({
       id: `corr-${note.id}`,
       at,
-      atLabel: formatDisplayDate(at),
       kind: "correspondence",
-      title: note.title || "Correspondence",
-      detail: note.status.replaceAll("_", " "),
-      href: selfService
-        ? `${links.documents}/${note.id}`
-        : links.documents,
-      status: note.status,
+      title: note.title || "Letter added",
+      detail: "Employee file",
+      href: selfService ? `${links.documents}/${note.id}` : links.documents,
     });
+  }
+
+  if (access.changes) {
+    const changes = await prisma.employeeChangeRequest.findMany({
+      where: { employeeId: employee.id, status: "APPROVED" },
+      orderBy: { decidedAt: "desc" },
+      take: 20,
+      select: { id: true, kind: true, changes: true, decidedAt: true, createdAt: true },
+    });
+    for (const row of changes) {
+      const at = isoDay(row.decidedAt) ?? isoDay(row.createdAt)!;
+      push(
+        row.kind === "BANK"
+          ? { id: `change-${row.id}`, at, kind: "change", title: "Change approved: bank account", detail: "Pay goes to the new account", href: selfService ? "/me#update-details" : null }
+          : { id: `change-${row.id}`, at, kind: "change", title: `Change approved: ${describeChangedFields(row.changes)}`, detail: "Requested by the employee · approved by HR", href: selfService ? "/me#update-details" : null },
+      );
+    }
   }
 
   const developmentHref = selfService ? "/me/qualifications" : links.documents;
-  const range = (from: string | null, to: string | null) =>
-    [from ? formatDisplayDate(from) : null, to ? formatDisplayDate(to) : null].filter(Boolean).join(" – ");
-
   for (const record of employee.trainingRecords ?? []) {
-    const at = isoDay(record.completedAt)!;
+    const at = isoDay(record.completedAt);
+    if (!at) continue;
     const expires = isoDay(record.expiryDate);
-    events.push({
-      id: `training-${record.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "training",
-      title: `Training completed: ${record.courseName}`,
-      detail: [record.provider, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "),
-      href: developmentHref,
-    });
+    push({ id: `training-${record.id}`, at, kind: "training", title: `Training: ${record.courseName}`, detail: [record.provider, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "), href: developmentHref });
   }
-
   for (const doc of employee.qualificationDocuments ?? []) {
     const at = isoDay(doc.issueDate) ?? (doc.year ? `${doc.year}-01-01` : null) ?? isoDay(doc.createdAt)!;
-    events.push({
-      id: `qualification-${doc.id}`,
-      at,
-      atLabel: doc.issueDate ? formatDisplayDate(at) : doc.year ? String(doc.year) : formatDisplayDate(at),
-      kind: "qualification",
-      title: `Qualification: ${doc.title}`,
-      detail: doc.issuer ?? "",
-      href: developmentHref,
-    });
+    push({ id: `qualification-${doc.id}`, at, kind: "qualification", title: doc.title, detail: doc.issuer ?? "", href: developmentHref });
   }
-
   for (const credential of employee.credentials ?? []) {
     const at = isoDay(credential.issueDate) ?? isoDay(credential.createdAt)!;
     const expires = isoDay(credential.expiryDate);
-    events.push({
-      id: `credential-${credential.id}`,
-      at,
-      atLabel: formatDisplayDate(at),
-      kind: "qualification",
-      title: `Certificate: ${credential.name}`,
-      detail: [credential.issuer, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "),
-      href: developmentHref,
-    });
+    push({ id: `credential-${credential.id}`, at, kind: "qualification", title: `Certificate: ${credential.name}`, detail: [credential.issuer, expires ? `valid until ${formatDisplayDate(expires)}` : null].filter(Boolean).join(" · "), href: developmentHref });
   }
-
   for (const appraisal of employee.appraisals ?? []) {
     const at = isoDay(appraisal.completedAt) ?? isoDay(appraisal.employeeAcknowledgedAt) ?? isoDay(appraisal.periodEnd)!;
-    events.push({
+    push({
       id: `appraisal-${appraisal.id}`,
       at,
-      atLabel: formatDisplayDate(at),
       kind: "appraisal",
       title: `Appraisal: ${appraisal.title}`,
-      detail: range(isoDay(appraisal.periodStart), isoDay(appraisal.periodEnd)),
+      detail: [isoDay(appraisal.periodStart), isoDay(appraisal.periodEnd)].filter(Boolean).map((value) => formatDisplayDate(value)).join(" – "),
       href: selfService ? `/me/appraisals/${appraisal.id}` : `/people/employees/${employee.id}/appraisals/${appraisal.id}`,
-      status: appraisal.status,
     });
   }
 
-  const filteredEvents = filterTimelineActivityEvents(events).sort((a, b) =>
-    a.at < b.at ? 1 : a.at > b.at ? -1 : 0,
-  );
+  let vacationAvailable: number | null = null;
+  let vacationAtRisk: EmployeeTimelinePayload["vacationAtRisk"] = null;
+  if (access.leaveBalance) {
+    // Same source as the record's Quick facts: this leave year's balance.
+    const extras = await getCachedProfileExtras(employee.id);
+    const vacation = extras.leaveBalances.find((row) => row.leaveTypeCode === VACATION_LEAVE_TYPE_CODE);
+    vacationAvailable = vacation ? Math.max(0, days(vacation.availableBalance) ?? 0) : null;
+    const warning = extras.vacationForfeitureWarning;
+    vacationAtRisk = warning ? { availableDays: warning.availableDays, contractEndDateIso: warning.contractEndDateIso } : null;
+  }
 
   return {
-    events: filteredEvents,
+    today,
+    hireDate,
+    terminationDate,
+    contracts,
     leaves,
-    renewals,
-    lifecycle,
+    events,
+    vacationAvailable,
+    vacationAtRisk,
+    links: { contracts: links.contracts },
   };
 }
 
-/** HR directory / manage timeline for a specific employee. */
+/** HR directory / manager view of a specific employee. */
 export async function getEmployeeTimeline(
   employeeId: string,
+  options: { isDirectManager: boolean },
 ): Promise<EmployeeTimelinePayload> {
   await requirePeopleDirectoryAccess();
   const capabilities = await requireAuthenticatedCapabilities();
-  // Training, qualifications and appraisals: the employee file and the
-  // Appraisals tab are HR's (people.manage), so only HR sees them here.
-  return loadEmployeeTimeline(employeeId, "people", { development: capabilities.can("people.manage") });
+  const canManage = capabilities.can("people.manage");
+  return loadEmployeeTimeline(employeeId, "people", {
+    // The employee file and the Appraisals tab are HR's, so only HR sees them here.
+    development: canManage,
+    changes: canManage,
+    leaveBalance: canManage || options.isDirectManager,
+  });
 }
 
 /**
- * Self-service timeline for the signed-in user's linked employee.
+ * Self-service history for the signed-in user's linked employee.
  * Resolves employee id from session capabilities (never from route params).
  */
 export async function getMeEmployeeTimeline(): Promise<EmployeeTimelinePayload> {
   const capabilities = await requireAuthenticatedCapabilities();
 
   if (!capabilities.can("people.profile.view_own") || !capabilities.employeeId) {
-    return EMPTY_TIMELINE;
+    return emptyTimeline();
   }
 
-  return loadEmployeeTimeline(capabilities.employeeId, "self", { development: true });
+  return loadEmployeeTimeline(capabilities.employeeId, "self", { development: true, changes: true, leaveBalance: true });
 }

@@ -4,12 +4,12 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { EmployeeQuickActions } from "@/src/modules/hr/components/employee-quick-actions";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
-import { EmployeeTimelinePanel } from "@/src/modules/hr/components/employee-timeline-panel";
+import { EmploymentHistoryView } from "@/src/modules/hr/components/employment-history-view";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { getEmployeeTimeline } from "@/src/modules/hr/data/get-employee-timeline";
 import { resolveEmployeeProfileAccess } from "@/src/modules/hr/data/require-people-access";
-import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
+import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Employee → History: the employment span and every activity event (moved
- * off the Overview in round 4 so the Overview shows each fact once).
+ * Employee → History: employment bar with key dates, what's coming up, and
+ * every activity event, each linking to where it lives.
  */
 export default async function EmployeeHistoryPage({
   params,
@@ -32,10 +32,14 @@ export default async function EmployeeHistoryPage({
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeProfileAccess(id);
 
+  const isDirectManager = access.capabilities.employeeId
+    ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
+    : false;
+
   const [employee, chrome, timeline, currentContract] = await Promise.all([
     getEmployeeProfile(id),
     getEmployeeEntityChrome(id),
-    getEmployeeTimeline(id),
+    getEmployeeTimeline(id, { isDirectManager }),
     access.canManage
       ? prisma.employmentContract.findFirst({
           where: { employeeId: id, isCurrent: true },
@@ -55,23 +59,15 @@ export default async function EmployeeHistoryPage({
 
   return (
     <EmployeeSectionChrome chrome={chrome} current="history">
-      <EmployeeTimelinePanel
-        events={timeline.events}
-        limit={null}
-        employment={{
-          hireDate: employee.hireDate,
-          terminationDate: employee.terminationDate,
-          contractStartDate: employee.currentContract?.startDate ?? null,
-          contractEndDate: employee.currentContract?.endDate ?? null,
-          probationEndDate: employee.currentContract?.probationEndDate ?? null,
-          leaves: timeline.leaves,
-          renewals: timeline.renewals,
-          lifecycle: timeline.lifecycle,
-          offboardingHref: access.canManage
-            ? employeeLifecycleHref(id, "offboarding")
-            : null,
+      <EmploymentHistoryView
+        timeline={timeline}
+        viewer={{
+          isSelf: access.isOwnProfile,
+          seesLeaveBalance: access.canManage || isDirectManager || access.isOwnProfile,
+          seesRenewalDecision:
+            !access.isOwnProfile && (access.canManage || isDirectManager || access.capabilities.can("contracts.manage")),
         }}
-        quickActions={
+        actions={
           <EmployeeQuickActions
             employeeId={id}
             canManage={access.canManage}

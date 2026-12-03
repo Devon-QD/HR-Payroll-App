@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { MeOverviewTimeline } from "@/src/modules/hr/components/me-overview-timeline";
+import { EmploymentHistoryView } from "@/src/modules/hr/components/employment-history-view";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
+import { getMeEmployeeTimeline } from "@/src/modules/hr/data/get-employee-timeline";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** My Profile → History: employment span and every activity event. */
+/** My Profile → History: employment bar, what's coming up, and activity. */
 export default async function MyHistoryPage() {
   const capabilities = await requireAuthenticatedCapabilities();
   if (!capabilities.can("people.profile.view_own") || !capabilities.employeeId) {
@@ -27,16 +28,12 @@ export default async function MyHistoryPage() {
     redirect("/me");
   }
 
+  const timeline = await getMeEmployeeTimeline();
+
   return (
-    <MeOverviewTimeline
-      employment={{
-        hireDate: employee.hireDate,
-        terminationDate: employee.terminationDate,
-        contractStartDate: employee.currentContract?.startDate ?? null,
-        contractEndDate: employee.currentContract?.endDate ?? null,
-        probationEndDate: employee.currentContract?.probationEndDate ?? null,
-        offboardingHref: null,
-      }}
+    <EmploymentHistoryView
+      timeline={timeline}
+      viewer={{ isSelf: true, seesLeaveBalance: true, seesRenewalDecision: false }}
     />
   );
 }

@@ -1129,6 +1129,12 @@ html:has([data-print-document]) body {
   --nx-span-leave-sick: #e11d48;
   --nx-span-leave-personal: #0284c7;
   --nx-span-leave-other: #d97706;
+  /* History tab bar: solid colours, one per section (no overlays). */
+  --nx-history-probation: #f6c76b;
+  --nx-history-earlier: color-mix(in srgb, var(--color-primary) 35%, var(--color-card));
+  --nx-history-current: color-mix(in srgb, var(--color-primary) 75%, var(--color-card));
+  --nx-history-ending: #f0997b;
+  --nx-history-leave: #2f80d1;
 }
 
 /* Today meeting-point: calm expand/fade breath (halo + core). Only loop. */

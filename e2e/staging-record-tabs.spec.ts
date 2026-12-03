@@ -114,3 +114,50 @@ test("pay run: band stays across its tabs", async ({ page }) => {
 
   expect((await bandState(page)).gone, "the band never left the screen").toBe(false);
 });
+
+test("History tab: employment bar, key dates and filterable activity", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/people");
+  await page.locator('a[href^="/people/employees/"]:not([href$="/new"])').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/people\/employees\/[^/]+/);
+  await expect(page.locator(".nx-record-band").filter({ visible: true }).first()).toBeVisible();
+  await openTab(page, /^history$/i, /\/history$/);
+
+  const history = page.getByTestId("employment-history").filter({ visible: true }).first();
+  await expect(history).toBeVisible();
+  await expect(history.getByTestId("history-bar")).toBeVisible();
+  await expect(history.getByTestId("history-key-dates")).toContainText(/Service/);
+  const activity = history.getByTestId("history-activity");
+  const rows = activity.getByTestId("history-event");
+  await expect(rows.first()).toBeVisible();
+  const total = await rows.count();
+
+  // Filtering narrows the list to one kind, and All brings everything back.
+  const chips = activity.getByRole("group", { name: "Show activity" }).getByRole("button");
+  if ((await chips.count()) > 2) {
+    await chips.nth(1).click();
+    await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
+    expect(await rows.count()).toBeLessThanOrEqual(total);
+    await chips.first().click();
+    await expect(rows).toHaveCount(total);
+  }
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/history-employee.png`, fullPage: true });
+});
+
+test("My Profile History: own bar and activity, phone layout", async ({ page }) => {
+  test.skip(!EMPLOYEE, "Set E2E_EMPLOYEE_EMAIL");
+  await signIn(page, EMPLOYEE);
+  await page.goto("/me/history");
+  const history = page.getByTestId("employment-history").filter({ visible: true }).first();
+  await expect(history).toBeVisible();
+  await expect(history.getByTestId("history-activity").getByTestId("history-event").first()).toBeVisible();
+  // Employees never see the renewal decision (that's for HR and the manager).
+  await expect(history).not.toContainText("Renewal decision due");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/history-me.png`, fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(history.getByTestId("history-key-dates")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "no sideways scrolling on a phone").toBeLessThanOrEqual(1);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/history-me-phone.png`, fullPage: true });
+});
