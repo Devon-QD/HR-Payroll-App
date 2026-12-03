@@ -22,7 +22,7 @@ export const appConfig = {
   /** ISO timestamp of when this build was made. */
   buildTime: process.env.NEXT_PUBLIC_BUILD_TIME ?? "",
   /** Copyright holder shown in sidebar footer. */
-  copyrightHolder: "Devon Dumas",
+  copyrightHolder: "Inverted Edge Solutions LTD",
 } as const;
 
 export type AppConfig = typeof appConfig;

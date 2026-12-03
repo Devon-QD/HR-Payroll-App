@@ -130,31 +130,22 @@ const permissions = [
   },
 ];
 
+/**
+ * New installs get one unnamed organisation in DRAFT; the first administrator
+ * names it at first sign-in (/setup). Create-only: an existing organisation is
+ * never renamed or changed by re-running the seed.
+ */
 async function seedOrganization(): Promise<void> {
   await prisma.organization.upsert({
     where: {
       id: organizationId,
     },
-    update: {
-      code: "QNX",
-      name: "Q-NXUS Demo Organization",
-      shortName: "Q-NXUS",
-      legalName: "Q-NXUS Demo Organization",
-      status: OrganizationStatus.ACTIVE,
-      isActive: true,
-      defaultTimeZone: "America/Port_of_Spain",
-      defaultCurrency: "TTD",
-      defaultLanguage: "en",
-      dateFormat: "dd/MM/yyyy",
-      firstDayOfWeek: 1,
-    },
+    update: {},
     create: {
       id: organizationId,
-      code: "QNX",
-      name: "Q-NXUS Demo Organization",
-      shortName: "Q-NXUS",
-      legalName: "Q-NXUS Demo Organization",
-      status: OrganizationStatus.ACTIVE,
+      code: "ORG",
+      name: "New organisation",
+      status: OrganizationStatus.DRAFT,
       isActive: true,
       defaultTimeZone: "America/Port_of_Spain",
       defaultCurrency: "TTD",
@@ -173,10 +164,7 @@ async function seedBusinessUnits(): Promise<void> {
         code: "CORPORATE",
       },
     },
-    update: {
-      name: "Corporate Services",
-      status: ConfigurationStatus.ACTIVE,
-    },
+    update: {},
     create: {
       organizationId,
       code: "CORPORATE",
@@ -193,10 +181,7 @@ async function seedBusinessUnits(): Promise<void> {
         code: "OPERATIONS",
       },
     },
-    update: {
-      name: "Operations",
-      status: ConfigurationStatus.ACTIVE,
-    },
+    update: {},
     create: {
       organizationId,
       code: "OPERATIONS",
@@ -215,11 +200,7 @@ async function seedLocations(): Promise<void> {
         code: "HEAD-OFFICE",
       },
     },
-    update: {
-      name: "Head Office",
-      locationType: "OFFICE",
-      status: ConfigurationStatus.ACTIVE,
-    },
+    update: {},
     create: {
       organizationId,
       code: "HEAD-OFFICE",
@@ -238,11 +219,7 @@ async function seedLocations(): Promise<void> {
         code: "REMOTE",
       },
     },
-    update: {
-      name: "Remote",
-      locationType: "REMOTE",
-      status: ConfigurationStatus.ACTIVE,
-    },
+    update: {},
     create: {
       organizationId,
       code: "REMOTE",
@@ -263,11 +240,7 @@ async function seedReferenceData(): Promise<void> {
         code: "LOCATION_TYPE",
       },
     },
-    update: {
-      name: "Location Types",
-      moduleKey: "administration",
-      status: ConfigurationStatus.ACTIVE,
-    },
+    update: {},
     create: {
       organizationId,
       code: "LOCATION_TYPE",
@@ -295,11 +268,7 @@ async function seedReferenceData(): Promise<void> {
           code,
         },
       },
-      update: {
-        label,
-        sortOrder,
-        status: ConfigurationStatus.ACTIVE,
-      },
+      update: {},
       create: {
         dataSetId: locationTypeSet.id,
         code,
@@ -333,10 +302,7 @@ async function seedFeatureControls(): Promise<void> {
           featureCode,
         },
       },
-      update: {
-        isEnabled,
-        status: ConfigurationStatus.ACTIVE,
-      },
+      update: {},
       create: {
         organizationId,
         featureCode,
@@ -523,12 +489,7 @@ async function seedNumberingSequences(): Promise<void> {
           sequenceCode: sequence.sequenceCode,
         },
       },
-      update: {
-        prefix: sequence.prefix,
-        minimumLength: sequence.minimumLength,
-        resetFrequency: sequence.resetFrequency,
-        isActive: true,
-      },
+      update: {},
       create: {
         organizationId,
         sequenceCode: sequence.sequenceCode,
@@ -570,12 +531,7 @@ async function seedRoles(): Promise<void> {
         code: "SYSTEM_ADMINISTRATOR",
       },
     },
-    update: {
-      name: "System Administrator",
-      description: "Full platform administration access.",
-      isSystem: true,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: administratorRoleId,
       organizationId,
@@ -594,11 +550,7 @@ async function seedRoles(): Promise<void> {
         code: "HR_ADMINISTRATOR",
       },
     },
-    update: {
-      name: "HR Administrator",
-      isSystem: true,
-      isActive: true,
-    },
+    update: {},
     create: {
       organizationId,
       code: "HR_ADMINISTRATOR",
@@ -616,11 +568,7 @@ async function seedRoles(): Promise<void> {
         code: "EMPLOYEE",
       },
     },
-    update: {
-      name: "Employee",
-      isSystem: true,
-      isActive: true,
-    },
+    update: {},
     create: {
       organizationId,
       code: "EMPLOYEE",
@@ -668,36 +616,20 @@ async function seedRolePermissions(): Promise<void> {
   }
 }
 
-async function seedAdministrator(): Promise<void> {
-  const passwordHash = hashPassword("ChangeMe123!");
+/**
+ * Default sign-in for a brand-new install: user name "administrator", password
+ * "Password123456", which must be changed at first sign-in. Only created when
+ * the database has no user accounts yet, so an existing install is untouched.
+ */
+export const DEFAULT_ADMIN_LOGIN = "administrator";
+const DEFAULT_ADMIN_PASSWORD = "Password123456";
 
-  const administrator = await prisma.user.upsert({
-    where: {
-      email: "admin@q-nxus.local",
-    },
-    update: {
-      organizationId,
-      firstName: "Devon",
-      lastName: "Administrator",
-      status: UserAccountStatus.ACTIVE,
-      isActive: true,
-      emailVerifiedAt: new Date(),
-      // Never reset an existing administrator's password on re-seed.
-    },
-    create: {
-      id: administratorUserId,
-      organizationId,
-      email: "admin@q-nxus.local",
-      firstName: "Devon",
-      lastName: "Administrator",
-      status: UserAccountStatus.ACTIVE,
-      isActive: true,
-      emailVerifiedAt: new Date(),
-      passwordHash,
-      // Well-known bootstrap password: must be changed at first sign-in.
-      mustChangePassword: true,
-    },
-  });
+let createdDefaultAdministrator = false;
+
+async function seedAdministrator(): Promise<void> {
+  if ((await prisma.user.count()) > 0) {
+    return;
+  }
 
   const administratorRole = await prisma.role.findUniqueOrThrow({
     where: {
@@ -708,25 +640,29 @@ async function seedAdministrator(): Promise<void> {
     },
   });
 
-  const existingAssignment = await prisma.userRole.findFirst({
-    where: {
-      userId: administrator.id,
-      roleId: administratorRole.id,
-      status: RoleAssignmentStatus.ACTIVE,
+  await prisma.user.create({
+    data: {
+      id: administratorUserId,
+      organizationId,
+      email: DEFAULT_ADMIN_LOGIN,
+      firstName: "System",
+      lastName: "Administrator",
+      status: UserAccountStatus.ACTIVE,
+      isActive: true,
+      passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD),
+      // Well-known default password: must be changed at first sign-in.
+      mustChangePassword: true,
+      roles: {
+        create: {
+          roleId: administratorRole.id,
+          status: RoleAssignmentStatus.ACTIVE,
+          effectiveFrom: new Date(),
+          reason: "Default administrator created at install.",
+        },
+      },
     },
   });
-
-  if (!existingAssignment) {
-    await prisma.userRole.create({
-      data: {
-        userId: administrator.id,
-        roleId: administratorRole.id,
-        status: RoleAssignmentStatus.ACTIVE,
-        effectiveFrom: new Date(),
-        reason: "Initial Q-NXUS system administrator.",
-      },
-    });
-  }
+  createdDefaultAdministrator = true;
 }
 
 async function seedModuleStatuses(): Promise<void> {
@@ -794,8 +730,12 @@ async function main(): Promise<void> {
   }
 
   console.log("Q-NXUS platform foundation seeded successfully.");
-  console.log("Initial administrator: admin@q-nxus.local");
-  console.log("Initial administrator password (new installs only, must be changed at first sign-in): ChangeMe123!");
+  if (createdDefaultAdministrator) {
+    console.log(`Default administrator created. Sign in as "${DEFAULT_ADMIN_LOGIN}" with password "${DEFAULT_ADMIN_PASSWORD}";`);
+    console.log("you will be asked to change the password and name your organisation.");
+  } else {
+    console.log("User accounts already exist; no default administrator created.");
+  }
 }
 
 main()

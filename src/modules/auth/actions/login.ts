@@ -97,7 +97,7 @@ async function recordAuthAuditEvent(input: {
   }
 }
 
-const GENERIC_SIGN_IN_ERROR = "Invalid email or password.";
+const GENERIC_SIGN_IN_ERROR = "Invalid email, user name or password.";
 const LOCKOUT_MINUTES = 15;
 const LOCKOUT_THRESHOLD = 5;
 
@@ -117,7 +117,7 @@ export async function login(
       email: email || null,
       outcome: "missing_credentials",
     });
-    return loginError("Enter your email and password.", email);
+    return loginError("Enter your email or user name and password.", email);
   }
 
   const metadata = await getAuditRequestMetadata(formData);

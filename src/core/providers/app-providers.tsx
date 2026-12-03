@@ -25,6 +25,7 @@ function isShellLessRoute(pathname: string) {
     pathname.startsWith("/privacy/") ||
     pathname === "/account/change-password" ||
     pathname.startsWith("/account/change-password/") ||
+    pathname === "/setup" ||
     isPrintDocumentRoute(pathname)
   );
 }

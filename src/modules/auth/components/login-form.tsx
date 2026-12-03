@@ -66,12 +66,14 @@ export function LoginForm({
         <div className="space-y-4">
           <div>
             <FieldLabel htmlFor="email" className="text-neutral-950">
-              Email
+              Email or user name
             </FieldLabel>
             <Input
               id="email"
               name="email"
-              type="email"
+              type="text"
+              autoCapitalize="none"
+              spellCheck={false}
               autoComplete="username"
               autoFocus
               required

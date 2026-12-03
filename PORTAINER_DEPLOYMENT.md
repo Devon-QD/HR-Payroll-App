@@ -79,7 +79,7 @@ docker run --rm --network turhc-connect-net \
 # ... same command ending with: npx tsx prisma/seed.ts
 ```
 
-Default seeded admin (after full `prisma/seed.ts`): `admin@q-nxus.local` / `ChangeMe123!` — **change immediately**.
+Default admin on a new install (after `prisma/seed.ts` on an empty database): user name `administrator`, password `Password123456`. First sign-in forces a password change, then asks for the organisation's name. Re-running the seed never creates it again or changes existing data.
 
 ---
 
