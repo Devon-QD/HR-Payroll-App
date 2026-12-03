@@ -1,5 +1,72 @@
 [
   {
+    "version": "v0.23.1",
+    "title": "ACH download fix, statutory change flags, name-only account row",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Downloading the ACH file works again"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Downloading an ACH file asks you to confirm it's you with your authenticator code. That step sent the browser to an address it could not open (\"can't reach this page\"). It now stays on the app's own address and returns you to the download once you've entered your code.",
+                "children": []
+              },
+              {
+                "text": "The same fix applies to the pay run and payslip PDF fallbacks and the older ACH export link.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Pay run review flags statutory changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The \"what changed\" summary on a draft or approved pay run now lists employees whose **PAYE, NIS or Health Surcharge started or stopped** since their last posted pay, and anyone whose PAYE moved by 25% and $10 or more.",
+                "children": []
+              },
+              {
+                "text": "Small changes that the net-pay check missed, such as PAYE starting at $37.19 in a new tax year, now show up for review.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sidebar account row: name only"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "At the foot of the sidebar, your account row now shows just your name next to your picture, without your role after it.",
+                "children": []
+              },
+              {
+                "text": "With the sidebar collapsed to icons, hovering your picture still shows your full name and role.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.23.0",
     "title": "A fresh look, with Light and Dark themes",
     "sections": [
