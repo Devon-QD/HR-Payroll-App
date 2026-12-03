@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { assertCleanUpload } from "@/src/lib/virus-scan";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -34,6 +35,11 @@ export async function uploadOrgLogo(_previous: OrgLogoState, formData: FormData)
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mime = detectLogoType(bytes);
   if (!mime) return { status: "error", message: "Use a PNG, JPEG or WebP image." };
+  try {
+    await assertCleanUpload(bytes);
+  } catch (error) {
+    return { status: "error", message: error instanceof Error ? error.message : "The logo could not be checked." };
+  }
 
   const existing = await prisma.domainSetting.findUnique({
     where: { organizationId_settingCode: { organizationId: who.organizationId, settingCode: ORG_LOGO_SETTING_CODE } },

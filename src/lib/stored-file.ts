@@ -1,4 +1,6 @@
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+
+import { assertCleanUpload } from "@/src/lib/virus-scan";
 import path from "node:path";
 
 /** Shared metadata shape for on-disk attachments (leave, credentials, etc.). */
@@ -168,6 +170,9 @@ export async function storeUploadedFile(input: {
       "The file contents don't match its type. Upload the original PDF, Word, or image file.",
     );
   }
+
+  // Scanned before anything is written (fails closed when a scanner is set).
+  await assertCleanUpload(bytes);
 
   await writeFile(absolutePath, bytes);
 
