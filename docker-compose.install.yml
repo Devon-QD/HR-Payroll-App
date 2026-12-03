@@ -1,0 +1,175 @@
+# HR & Payroll app — stack for a NEW organisation's install.
+#
+# One stack per organisation: its own database, uploads, scanner and HTTPS
+# entry point. Nothing is shared between installs. Several installs can run on
+# the same server as long as each has its own INSTANCE_NAME and ports.
+#
+# Set up with deploy/install/new-install.sh, which writes the stack's
+# environment file (secrets + settings) and an HTTPS certificate.
+# Step-by-step guide: deploy/install/README.md.
+#
+# On first start against an empty database the app creates the defaults and
+# a sign-in "administrator" / "Password123456"; the first sign-in must change
+# the password and name the organisation.
+#
+# This file is NOT used by the TURHC production stack
+# (docker-compose.production.yml); changing it does not affect TURHC.
+
+name: hr-${INSTANCE_NAME:?Set INSTANCE_NAME (lowercase letters, digits, dashes)}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hr_app}
+      POSTGRES_USER: ${POSTGRES_USER:-hr_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hr-app-${INSTANCE_NAME}:local
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      APP_BASE_URL: ${APP_BASE_URL:?Set APP_BASE_URL, e.g. https://10.0.0.5}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hr_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-hr_app}
+      DATABASE_SSL_ALLOW_INSECURE: "true"
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      AUTH_COOKIE_SECURE: "true"
+      BANK_ACCOUNT_ENCRYPTION_KEY: ${BANK_ACCOUNT_ENCRYPTION_KEY:?Set BANK_ACCOUNT_ENCRYPTION_KEY}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Set MFA_ENCRYPTION_KEY}
+      MFA_ENROLMENT_GRACE_DAYS: ${MFA_ENROLMENT_GRACE_DAYS:-7}
+      MESSAGES_ENCRYPTION_KEY: ${MESSAGES_ENCRYPTION_KEY:?Set MESSAGES_ENCRYPTION_KEY}
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:?Set SMTP_ENCRYPTION_KEY}
+      PAYROLL_RUN_APPROVAL_REQUIRED: ${PAYROLL_RUN_APPROVAL_REQUIRED:-true}
+      ENABLE_BACKGROUND_JOBS: ${ENABLE_BACKGROUND_JOBS:-true}
+      FIRST_RUN_SETUP: ${FIRST_RUN_SETUP:-true}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-HR}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-3}
+      PAYSLIP_PDF_MAX_CONCURRENT_PAGES: ${PAYSLIP_PDF_MAX_CONCURRENT_PAGES:-2}
+      PLAYWRIGHT_DOCKER: "true"
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      UPLOADS_DIR: /app/uploads
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - internal
+    shm_size: "256mb"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+
+  # Virus scanner for uploads. Needs outbound internet for daily definition
+  # updates; first start downloads ~200 MB and takes a few minutes, and
+  # uploads are refused until it is ready.
+  clamav:
+    image: clamav/clamav:1.4.7
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamav:/var/lib/clamav
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2048M
+
+  # HTTPS entry point. HTTP redirects to HTTPS.
+  edge:
+    image: hr-app-${INSTANCE_NAME}:local
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    entrypoint: ["node", "/app/deploy/edge/edge-proxy.mjs"]
+    environment:
+      UPSTREAM: http://app:3000
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST, the server's address}
+      PUBLIC_HTTPS_PORT: ${HTTPS_PORT:-443}
+      HTTPS_PORT: "8443"
+      HTTP_PORT: "8080"
+      ENABLE_HSTS: ${ENABLE_HSTS:-false}
+    volumes:
+      - ${TLS_CERT_DIR:?Set TLS_CERT_DIR, the folder holding server.crt and server.key}:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSk -o /dev/null https://127.0.0.1:8443/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    ports:
+      - "${HTTPS_PORT:-443}:8443"
+      - "${HTTP_PORT:-80}:8080"
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+# Compose prefixes these with the stack name (hr-<INSTANCE_NAME>_...), so
+# each install has its own.
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  uploads:
+  clamav:

@@ -53,6 +53,8 @@ COPY . .
 # Prisma client is generated into ./generated/prisma (see prisma/schema.prisma).
 RUN npx prisma generate
 RUN npm run build
+# Start-up scripts for a brand-new install (deploy/first-run/first-run.mjs).
+RUN node scripts/build-first-run.mjs
 
 # -----------------------------------------------------------------------------
 # Production runner
@@ -116,7 +118,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/package-lock.json ./package-lock.
 RUN mkdir -p /home/nextjs \
   && chown nextjs:nodejs /home/nextjs \
   && npm install --omit=dev --no-audit --no-fund \
-      prisma@7.8.0 \
+      prisma@7.10.1 \
       dotenv@17.4.2 \
       playwright@1.65.1 \
       playwright-core@1.65.1 \
@@ -126,6 +128,8 @@ RUN mkdir -p /home/nextjs \
 
 # Entrypoint (migrate-once + start)
 COPY --chown=nextjs:nodejs deploy/docker-entrypoint.sh deploy/wait-for-db.mjs ./deploy/
+COPY --from=builder --chown=nextjs:nodejs /app/deploy/first-run/first-run.mjs ./deploy/first-run/
+COPY --from=builder --chown=nextjs:nodejs /app/deploy/first-run/dist ./deploy/first-run/dist
 COPY --chown=nextjs:nodejs deploy/edge/edge-proxy.mjs ./deploy/edge/
 RUN chmod +x /app/deploy/docker-entrypoint.sh
 

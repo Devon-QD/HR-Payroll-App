@@ -44,3 +44,6 @@ CLAUDE.md
 
 # Claude Code local state and worktrees
 .claude
+
+# First-run bundle is rebuilt inside the image
+deploy/first-run/dist

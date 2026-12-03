@@ -1,5 +1,5 @@
 #!/bin/sh
-# TURHC Connect / Q-NXUS production entrypoint.
+# HR & Payroll app production entrypoint.
 # Runs Prisma migrations once under a flock so concurrent app starts cannot race.
 set -eu
 
@@ -17,6 +17,8 @@ run_migrate_once() {
     npx prisma migrate deploy
   fi
   echo "Migrations complete."
+  # Brand-new install: organisation + default administrator (no-op otherwise).
+  node /app/deploy/first-run/first-run.mjs
 }
 
 # flock re-exec path (dash-safe: lock by file path, no FD > 9).
@@ -56,5 +58,5 @@ run_migrations
 export HOSTNAME="${HOSTNAME:-0.0.0.0}"
 export PORT="${PORT:-3000}"
 
-echo "Starting TURHC Connect on ${HOSTNAME}:${PORT}..."
+echo "Starting the HR & Payroll app on ${HOSTNAME}:${PORT}..."
 exec node server.js

@@ -55,3 +55,4 @@ prisma/schema.prisma.backup-*
 /backups
 
 /src/generated/prisma
+deploy/first-run/dist/
