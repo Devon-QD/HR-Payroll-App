@@ -21,6 +21,11 @@ async function signIn(page: Page) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE_MS });
 }
 
+/** Tabs (the people area can briefly keep a second copy of the page). */
+function tab(page: Page, name: string) {
+  return page.getByTestId(`org-tab-${name}`).filter({ visible: true }).first();
+}
+
 async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 }
@@ -28,18 +33,23 @@ async function shot(page: Page, name: string) {
 test("tabs, tiles and the position panel", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/structure");
-  await expect(page.getByTestId("org-tab-chart")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
+  await expect(tab(page, "chart")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
   await shot(page, "org-chart");
 
   // A tile opens the matching tab.
   await page.getByRole("button", { name: /^No manager set:/ }).click();
-  await expect(page.getByTestId("org-tab-attention")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "attention")).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(/tab=attention/);
   await shot(page, "org-attention");
 
-  await page.getByTestId("org-tab-structure").click();
+  await tab(page, "structure").click();
   await expect(page).toHaveURL(/tab=structure/);
-  const department = page.locator('[role="tabpanel"] button').filter({ hasText: /positions? ·/ }).first();
+  // The Board's seats have no reporting line; pick a staff department.
+  const department = page
+    .locator('[role="tabpanel"] button')
+    .filter({ hasText: /(?:^|\D)[1-9]\d* positions? ·/ })
+    .filter({ hasNotText: /board/i })
+    .first();
   await department.click();
   await expect(page.getByTestId("org-department")).toBeVisible();
   await page.getByTestId("org-department").locator("ul button").first().click();
@@ -51,7 +61,7 @@ test("tabs, tiles and the position panel", async ({ page }) => {
 
   // Search on the chart opens the panel for the match.
   await page.keyboard.press("Escape");
-  await page.getByTestId("org-tab-chart").click();
+  await tab(page, "chart").click();
   const search = page.getByLabel("Find a position or person");
   await search.fill("manager");
   await search.press("Enter");
@@ -61,6 +71,7 @@ test("tabs, tiles and the position panel", async ({ page }) => {
 test("set and remove a manager's next in line", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/structure?tab=attention");
+  await expect(tab(page, "attention")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
   const setButton = page.getByRole("button", { name: "Set next in line" }).first();
   test.skip(!(await setButton.count()), "every manager already has a next in line");
   await setButton.click();
@@ -99,7 +110,7 @@ test("old links land on the Organization page", async ({ page }) => {
   for (const path of ["/people/structure/departments", "/people/structure/positions"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/people\/structure\?tab=structure/);
-    await expect(page.getByTestId("org-tab-structure")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
+    await expect(tab(page, "structure")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
   }
   await page.goto("/people/leave/approvals");
   await expect(page.getByRole("button", { name: /Delegate my approvals/ })).toHaveCount(0);
@@ -109,10 +120,10 @@ test("phone width: no sideways scrolling, panel fits", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
   await page.goto("/people/structure?tab=structure");
-  await expect(page.getByTestId("org-tab-structure")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
+  await expect(tab(page, "structure")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  await page.getByTestId("org-tab-chart").click();
+  await tab(page, "chart").click();
   const chartOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(chartOverflow).toBeLessThanOrEqual(1);
   await shot(page, "org-phone");

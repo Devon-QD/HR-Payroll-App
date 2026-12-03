@@ -233,8 +233,18 @@ export function PeopleOrganizationWorkspace({
     () => managersWithoutCover(chartPositionById, coverDirectory),
     [chartPositionById, coverDirectory],
   );
-  const attentionCount = organizationAttentionCount(hierarchyHealth);
-  const noManagerCount = hierarchyHealth.summary.missingReportsTo + hierarchyHealth.summary.brokenReportsTo;
+  // Board seats sit outside the reporting structure: not "needs attention".
+  const staffHealth = useMemo<OrganizationHierarchyHealth>(() => {
+    const issues = hierarchyHealth.issues.filter((issue) => {
+      const position = chartPositionById.get(issue.positionId);
+      return !position || !(isGovernanceChartGroup(position.chartGroup) || position.isChartUnit);
+    });
+    return { ...hierarchyHealth, issues, issueCount: issues.length };
+  }, [hierarchyHealth, chartPositionById]);
+  const attentionCount = organizationAttentionCount(staffHealth);
+  const noManagerCount = staffHealth.issues.filter(
+    (issue) => issue.kind === "MISSING_REPORTS_TO" || issue.kind === "BROKEN_REPORTS_TO",
+  ).length;
   const peopleCount = useMemo(() => {
     const ids = new Set<string>();
     for (const position of chartPositionById.values()) {
@@ -649,7 +659,7 @@ export function PeopleOrganizationWorkspace({
       {tab === "attention" ? (
         <div role="tabpanel" aria-label="Needs attention">
           <OrganizationAttentionList
-            health={hierarchyHealth}
+            health={staffHealth}
             withoutCover={withoutCover}
             canManage={canManage}
             onOpenPosition={(positionId) => openPosition(positionId)}
