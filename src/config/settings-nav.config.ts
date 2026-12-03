@@ -28,7 +28,6 @@ import {
   Shield,
   ShieldCheck,
   Tags,
-  TriangleAlert,
   UserCog,
   Wallet,
   Workflow,
@@ -396,15 +395,6 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/administration/audit",
         icon: FileClock,
         anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Demo data reset",
-        description:
-          "Irreversibly clear demo pay runs, employees, or departments before going live.",
-        href: "/administration/settings#danger-zone",
-        icon: TriangleAlert,
-        anyOf: ADMINISTRATION_VIEW,
-        systemAdminOnly: true,
       },
     ],
   },

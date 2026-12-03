@@ -15,12 +15,10 @@ import {
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
 import { recordStatusBadgeVariant } from "@/src/config/ui-colors";
-import { DemoDataDangerZone } from "@/src/modules/admin/components/demo-data-danger-zone";
 import {
   getDomainSettings,
   type DomainSettingRecord,
 } from "@/src/modules/admin/data/get-domain-settings";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "Advanced Settings",
@@ -134,10 +132,7 @@ export default async function DomainSettingsPage({
   const params = await searchParams;
   const filter = parseFilter(params.filter);
 
-  const [settings, capabilities] = await Promise.all([
-    getDomainSettings(),
-    getUserCapabilities(),
-  ]);
+  const settings = await getDomainSettings();
 
   const inactiveSettings = settings.filter(
     (setting) => !isSettingActive(setting),
@@ -153,7 +148,6 @@ export default async function DomainSettingsPage({
     return groups;
   }, {});
 
-  const canClearDemoData = Boolean(capabilities?.isSystemAdmin);
 
   return (
     <SettingsSectionChrome
@@ -326,11 +320,6 @@ export default async function DomainSettingsPage({
         </section>
       )}
 
-      {canClearDemoData ? (
-        <div className="border-t border-border pt-8">
-          <DemoDataDangerZone />
-        </div>
-      ) : null}
     </SettingsSectionChrome>
   );
 }

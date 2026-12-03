@@ -76,20 +76,9 @@ describe("filterSettingsGroups", () => {
     ]);
   });
 
-  it("hides demo data reset from non-system administrators", () => {
-    const system = filterSettingsGroups(viewer(["administration.view"])).find(
-      (group) => group.id === "system",
-    );
-    expect(system?.items.map((item) => item.label)).not.toContain(
-      "Demo data reset",
-    );
-
-    const adminSystem = filterSettingsGroups(viewer([], true)).find(
-      (group) => group.id === "system",
-    );
-    expect(adminSystem?.items.map((item) => item.label)).toContain(
-      "Demo data reset",
-    );
+  it("no longer offers the demo data reset, even to system administrators", () => {
+    const labels = filterSettingsGroups(viewer([], true)).flatMap((group) => group.items.map((item) => item.label));
+    expect(labels).not.toContain("Demo data reset");
   });
 
   it("returns nothing for users without settings permissions", () => {
