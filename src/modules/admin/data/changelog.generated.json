@@ -1,5 +1,96 @@
 [
   {
+    "version": "v0.29.0",
+    "title": "Install kit for new organisations, Inverted Edge copyright",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Copyright"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The sidebar footer reads **© 2026 Inverted Edge Solutions LTD**.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sign-in"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The sign-in box is labelled **Email or user name**. Existing email sign-ins work as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Installing the app for another organisation"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A separate stack file (`docker-compose.install.yml`) and script (`deploy/install/new-install.sh`) set up a fully separate install: its own database, uploads, virus scanner, HTTPS certificate and encryption keys. Guide: `deploy/install/README.md`.",
+                "children": []
+              },
+              {
+                "text": "On its first start against an empty database, a new install sets itself up: roles, leave types, allowance categories, banks, Trinidad and Tobago tax tables, and one sign-in, **administrator / Password123456**. The first sign-in must change the password, then name the organisation.",
+                "children": []
+              },
+              {
+                "text": "None of this runs on TURHC: setup only happens on an empty database, and TURHC's stack file is unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Safer start-up script"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Re-running the database start-up script can no longer rename the organisation, reset departments, locations, roles, settings or numbering, or add an administrator to an install that already has accounts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Under the hood"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The database tool inside the image is aligned with the app's version (Prisma 7.10.1).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.28.0",
     "title": "Security updates, uptime alerts, guides",
     "sections": [
