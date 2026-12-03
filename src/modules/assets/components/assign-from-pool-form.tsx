@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { todayIsoDate } from "@/src/lib/today";
 import {
   assignAsset,
   type AssetFormState,
@@ -19,14 +20,6 @@ const initialState: AssetFormState = {
   status: "idle",
   message: "",
 };
-
-function todayInputValue(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 /**
  * Onboarding ASSIGN_EQUIPMENT — issue an AVAILABLE pool asset to this employee
@@ -43,7 +36,7 @@ export function AssignFromPoolForm({
 }) {
   const [assignmentType, setAssignmentType] = useState("ISSUE");
   const [state, formAction, pending] = useActionState(assignAsset, initialState);
-  const today = todayInputValue();
+  const today = todayIsoDate();
 
   useEffect(() => {
     if (state.status === "error") {

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { todayIsoDate } from "@/src/lib/today";
 import { Textarea } from "@/components/ui/textarea";
 import {
   assignAsset,
@@ -33,14 +34,6 @@ const initialState: AssetFormState = {
   status: "idle",
   message: "",
 };
-
-function todayInputValue(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 export function AssetAssignForm({
   assetId,
@@ -90,7 +83,7 @@ export function AssetAssignForm({
   const selectedEmployee =
     employees.find((employee) => employee.id === selectedEmployeeId) ?? null;
   const [state, formAction, pending] = useActionState(assignAsset, initialState);
-  const today = todayInputValue();
+  const today = todayIsoDate();
   const title = isAssigned ? "Transfer / reassign" : "Assign asset";
   const formOpen = alwaysOpen || open;
   const showExpectedReturn = assignmentType === "LOAN" || !isAssigned;
@@ -418,7 +411,7 @@ export function AssetReturnForm({
 }) {
   const [open, setOpen] = useState(alwaysOpen);
   const [state, formAction, pending] = useActionState(returnAsset, initialState);
-  const today = todayInputValue();
+  const today = todayIsoDate();
   const formOpen = alwaysOpen || open;
 
   useEffect(() => {

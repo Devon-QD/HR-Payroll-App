@@ -28,6 +28,7 @@ import {
   mergeNarrativeWithCriteria,
   type DutyGroupRow,
 } from "@/src/modules/hr/lib/job-description-form-sections";
+import { todayIsoDate } from "@/src/lib/today";
 
 type JobDescriptionFormProps = {
   position: JobDescriptionPositionOrg;
@@ -50,12 +51,6 @@ function formatOrgPositionLabel(
   const code = option.code ? ` (${option.code})` : "";
 
   return `${option.title}${code} · ${option.departmentName} · ${holders}`;
-}
-
-function todayInputValue() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60_000;
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
 function jobSummaryValue(jobDescription?: JobDescriptionRecord) {
@@ -589,7 +584,7 @@ export function JobDescriptionForm({
                   name="effectiveFrom"
                   type="date"
                   defaultValue={
-                    jobDescription?.effectiveFrom ?? todayInputValue()
+                    jobDescription?.effectiveFrom ?? todayIsoDate()
                   }
                   className="mt-2"
                   required={!retired}

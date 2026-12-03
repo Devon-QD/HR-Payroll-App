@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { todayIsoDate } from "@/src/lib/today";
 import { Textarea } from "@/components/ui/textarea";
 import {
   disposeAsset,
@@ -17,14 +18,6 @@ const initialState: AssetFormState = {
   status: "idle",
   message: "",
 };
-
-function todayInputValue(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 /**
  * Guided disposal / lost / stolen — confirmation + audit; preserves movement history.
@@ -46,7 +39,7 @@ export function AssetDisposeForm({
 }) {
   const [open, setOpen] = useState(alwaysOpen);
   const [state, formAction, pending] = useActionState(disposeAsset, initialState);
-  const today = todayInputValue();
+  const today = todayIsoDate();
   const formOpen = alwaysOpen || open;
 
   useEffect(() => {

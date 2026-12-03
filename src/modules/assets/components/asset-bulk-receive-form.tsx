@@ -19,19 +19,12 @@ import {
   labelAssetEnum,
 } from "@/src/modules/assets/lib/asset-enums";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
+import { todayIsoDate } from "@/src/lib/today";
 
 const initialState: AssetFormState = {
   status: "idle",
   message: "",
 };
-
-function todayInputValue(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 export function AssetBulkReceiveForm({
   locations,
@@ -43,7 +36,7 @@ export function AssetBulkReceiveForm({
     initialState,
   );
   const [pairAccessories, setPairAccessories] = useState(false);
-  const today = todayInputValue();
+  const today = todayIsoDate();
 
   useEffect(() => {
     if (state.status === "error") {
