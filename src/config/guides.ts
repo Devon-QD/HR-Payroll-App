@@ -1,0 +1,210 @@
+/**
+ * Short how-to guides (account menu → Guides). Each section is shown to the
+ * people it applies to: `anyOf` permissions, or everyone with an employee
+ * record. Plain text; keep each step to one sentence.
+ */
+
+export type GuideStep = string;
+
+export type GuideTopic = {
+  id: string;
+  title: string;
+  steps: GuideStep[];
+  /** Where to go to do it. */
+  link?: { label: string; href: string };
+};
+
+export type GuideSection = {
+  id: string;
+  title: string;
+  /** Shown when the viewer holds any of these; omitted = everyone with an employee record. */
+  anyOf?: readonly string[];
+  topics: GuideTopic[];
+};
+
+export const GUIDE_SECTIONS: readonly GuideSection[] = [
+  {
+    id: "everyone",
+    title: "For everyone",
+    topics: [
+      {
+        id: "update-details",
+        title: "Update your details",
+        steps: [
+          "Open My Profile and find Update your details.",
+          "Edit contact details saves your phone and emergency contact straight away.",
+          "Change personal details (name, date of birth, address, sign-in email, ID numbers) goes to HR; your record changes when they approve.",
+          "Your requests are listed underneath; withdraw one while it's waiting if you change your mind.",
+        ],
+        link: { label: "My Profile", href: "/me#update-details" },
+      },
+      {
+        id: "bank-change",
+        title: "Change the account you're paid into",
+        steps: [
+          "On My Profile, choose Change bank account and enter the new account twice.",
+          "Payroll can approve it 3 working days later; you keep being paid to your current account until then.",
+          "You get a notice as soon as it's requested. If you didn't ask for it, withdraw it and tell HR straight away.",
+        ],
+        link: { label: "My Profile", href: "/me#update-details" },
+      },
+      {
+        id: "notes-with-hr",
+        title: "Notes with HR",
+        steps: [
+          "My Profile → Notes with HR is a private thread between you and HR about your record.",
+          "You can reply and attach a file (PDF, Word or image); files are checked for viruses first.",
+        ],
+        link: { label: "My Profile", href: "/me#comments" },
+      },
+      {
+        id: "download-data",
+        title: "Download your data",
+        steps: [
+          "My Profile → Download my data saves a file with your record, leave, payslip totals, assets and requests.",
+          "Bank account numbers show only their last four digits.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "managers",
+    title: "For managers",
+    anyOf: ["leave.approve"],
+    topics: [
+      {
+        id: "team",
+        title: "Your team",
+        steps: [
+          "My Profile → Team lists your direct reports, their open items and their emergency contacts.",
+          "Leave waiting for you shows in To do; when you're away, it moves to your alternate or the next person up.",
+        ],
+        link: { label: "Team", href: "/me/team" },
+      },
+    ],
+  },
+  {
+    id: "hr",
+    title: "For HR",
+    anyOf: ["people.manage", "people.intake.submit"],
+    topics: [
+      {
+        id: "new-people",
+        title: "Adding a new person needs a second HR person",
+        steps: [
+          "New person sends the entry for review instead of creating it.",
+          "Someone else in HR approves it under People → New people to review, which creates the record, or returns it with a note.",
+          "A returned entry reopens with what you typed (Fix and resubmit); you can't approve your own.",
+        ],
+        link: { label: "New people to review", href: "/people/drafts" },
+      },
+      {
+        id: "change-requests",
+        title: "Employees' change requests",
+        steps: [
+          "People → Change requests lists name, date of birth, address, sign-in email and ID changes employees asked for.",
+          "Approve to update the record, or reject with a reason the employee will see.",
+        ],
+        link: { label: "Change requests", href: "/people/change-requests" },
+      },
+      {
+        id: "notes",
+        title: "Notes on a record",
+        steps: [
+          "At the bottom of an employee's record, add a note: HR only, or shared with the employee.",
+          "Choose people to notify; the notice never includes the note's text.",
+        ],
+      },
+      {
+        id: "hire-exit",
+        title: "Hire and exit tasks",
+        steps: [
+          "Tasks assigned to you show in To do, earliest due first.",
+          "HR also sees how many open tasks have nobody assigned; give each an owner on the person's Hire / exit tab.",
+        ],
+        link: { label: "Hire / exit queue", href: "/people/lifecycle" },
+      },
+    ],
+  },
+  {
+    id: "payroll",
+    title: "For payroll",
+    anyOf: ["payroll.bank_accounts.update", "payroll.manage", "payroll.view"],
+    topics: [
+      {
+        id: "bank-changes",
+        title: "Bank changes",
+        steps: [
+          "Payroll → Bank changes lists employees asking to be paid to a new account.",
+          "Approve and apply becomes available 3 working days after the request and needs your authenticator code.",
+          "Reject with a reason if it looks wrong, and check with the employee directly.",
+        ],
+        link: { label: "Bank changes", href: "/payroll/bank-changes" },
+      },
+      {
+        id: "statutory-flags",
+        title: "Statutory changes in pay run review",
+        steps: [
+          "A draft pay run's 'what changed' summary lists PAYE, NIS or Health Surcharge that started, stopped or jumped since the last posted pay.",
+          "Check each before approving the run.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "assets",
+    title: "For the assets team",
+    anyOf: ["assets.manage", "assets.intake.submit"],
+    topics: [
+      {
+        id: "new-assets",
+        title: "Adding assets needs a second person",
+        steps: [
+          "New asset and Bulk receive send the entry for review.",
+          "Someone else on the assets team approves it under Assets → New assets to review, which adds it to the register.",
+        ],
+        link: { label: "New assets to review", href: "/assets/drafts" },
+      },
+      {
+        id: "assets-page",
+        title: "The Assets page",
+        steps: [
+          "Click an asset to see it beside the list: holder, dates, last count and recent activity.",
+          "The tiles show the change since the start of the month.",
+        ],
+        link: { label: "Assets", href: "/assets" },
+      },
+    ],
+  },
+  {
+    id: "admins",
+    title: "For administrators",
+    anyOf: ["administration.view"],
+    topics: [
+      {
+        id: "access-review",
+        title: "Access review, every 90 days",
+        steps: [
+          "Settings → Access review lists every account; flagged ones (no two-step verification on privileged access, no recent sign-in, leavers, expired roles) come first.",
+          "Fix or note each flagged account, then Record this review.",
+        ],
+        link: { label: "Access review", href: "/administration/access/review" },
+      },
+      {
+        id: "system-health",
+        title: "System health",
+        steps: [
+          "The app checks the virus scanner, storage and its background jobs every 15 minutes, and notices when it was down.",
+          "You get a notice when something breaks and when it's fixed; Settings → System health shows the history.",
+        ],
+        link: { label: "System health", href: "/administration/health" },
+      },
+    ],
+  },
+];
+
+export function guideSectionsFor(viewer: { hasEmployee: boolean; canAny: (...codes: string[]) => boolean }): GuideSection[] {
+  return GUIDE_SECTIONS.filter((section) =>
+    section.anyOf ? viewer.canAny(...section.anyOf) : viewer.hasEmployee,
+  );
+}

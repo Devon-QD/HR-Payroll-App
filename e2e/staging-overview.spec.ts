@@ -49,3 +49,11 @@ test("System health opens for an administrator", async ({ page }) => {
   await expect(health).toBeVisible();
   await expect(health).toContainText(/All good|Problem|No recent check|No checks yet/);
 });
+
+test("Guides show the employee their own section only", async ({ page }) => {
+  await signIn(page, EMPLOYEE);
+  await page.goto("/guides");
+  const guides = page.getByTestId("guides").filter({ visible: true }).first();
+  await expect(guides).toContainText("Update your details");
+  await expect(guides).not.toContainText("For HR");
+});

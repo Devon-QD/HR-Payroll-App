@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  BookOpen,
   ChevronsUpDown,
   KeyRound,
   LifeBuoy,
@@ -216,6 +217,10 @@ export function SidebarUserCard() {
                   Help &amp; requests
                 </DropdownMenuItem>
               ) : null}
+              <DropdownMenuItem render={<Link href="/guides" />} onClick={closeMenus} data-testid="menu-guides">
+                <BookOpen aria-hidden />
+                Guides
+              </DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/whats-new" />} onClick={closeMenus}>
                 <Sparkles aria-hidden />
                 What&apos;s new
