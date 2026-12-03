@@ -84,6 +84,17 @@ export type OperationalHomeDashboard = {
   accessReviewDue: boolean;
   /** New people / assets entered by someone else, waiting for this approver. */
   draftsWaiting: { employee: number; asset: number };
+  /** Open onboarding / offboarding tasks assigned to this user (earliest due first). */
+  myLifecycleTasks: Array<{
+    id: string;
+    kind: "onboarding" | "offboarding";
+    label: string;
+    employeeId: string;
+    employeeName: string;
+    dueAt: string | null;
+  }>;
+  /** HR: open tasks on open cases that nobody is assigned to. */
+  unassignedLifecycleTaskCount: number;
 };
 
 type PendingLeaveRow = {
@@ -261,6 +272,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const changeRequestsWaiting = { personal: 0, bank: 0 };
   let accessReviewDue = false;
   const draftsWaiting = { employee: 0, asset: 0 };
+  let myLifecycleTasks: OperationalHomeDashboard["myLifecycleTasks"] = [];
+  let unassignedLifecycleTaskCount = 0;
   const canDecidePersonalChanges = capabilities.can("people.manage");
   const canDecideBankChanges = capabilities.canAny("payroll.bank_accounts.update", "payroll.manage");
   let vacationForfeitureWarning: OperationalHomeDashboard["vacationForfeitureWarning"] =
@@ -391,6 +404,51 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     })(),
     (async () => {
       if (!organizationId) return;
+      // board-allowed: lifecycle cases are staff only; tasks are filtered by assignee and open case
+      const openTask = { status: { in: ["PENDING", "IN_PROGRESS", "BLOCKED"] as ("PENDING" | "IN_PROGRESS" | "BLOCKED")[] } };
+      const employeeSelect = { id: true, firstName: true, lastName: true, preferredName: true } as const;
+      const [onboarding, offboarding, unassignedOn, unassignedOff] = await Promise.all([
+        prisma.employeeOnboardingTask.findMany({
+          where: { ...openTask, assigneeUserId: user.id, case: { organizationId, status: { in: ["OPEN", "READY"] } } },
+          select: { id: true, label: true, dueAt: true, case: { select: { employee: { select: employeeSelect } } } },
+          take: 20,
+        }),
+        prisma.employeeOffboardingTask.findMany({
+          where: { ...openTask, assigneeUserId: user.id, case: { organizationId, status: { in: ["OPEN", "CLEARED"] } } },
+          select: { id: true, label: true, dueAt: true, case: { select: { employee: { select: employeeSelect } } } },
+          take: 20,
+        }),
+        capabilities.can("people.manage")
+          ? prisma.employeeOnboardingTask.count({
+              where: { ...openTask, assigneeUserId: null, case: { organizationId, status: { in: ["OPEN", "READY"] } } },
+            })
+          : 0,
+        capabilities.can("people.manage")
+          ? prisma.employeeOffboardingTask.count({
+              where: { ...openTask, assigneeUserId: null, case: { organizationId, status: { in: ["OPEN", "CLEARED"] } } },
+            })
+          : 0,
+      ]);
+      const name = (person: { firstName: string; lastName: string; preferredName: string | null }) =>
+        `${person.preferredName?.trim() || person.firstName} ${person.lastName}`.trim();
+      myLifecycleTasks = [
+        ...onboarding.map((task) => ({ task, kind: "onboarding" as const })),
+        ...offboarding.map((task) => ({ task, kind: "offboarding" as const })),
+      ]
+        .map(({ task, kind }) => ({
+          id: task.id,
+          kind,
+          label: task.label,
+          employeeId: task.case.employee.id,
+          employeeName: name(task.case.employee),
+          dueAt: task.dueAt?.toISOString() ?? null,
+        }))
+        .sort((a, b) => (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999"))
+        .slice(0, 12);
+      unassignedLifecycleTaskCount = unassignedOn + unassignedOff;
+    })(),
+    (async () => {
+      if (!organizationId) return;
       const [employee, asset] = await Promise.all([
         capabilities.can("people.manage") ? countWaitingDrafts(organizationId, "EMPLOYEE", user.id) : 0,
         capabilities.can("assets.manage") ? countWaitingDrafts(organizationId, "ASSET", user.id) : 0,
@@ -488,5 +546,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     changeRequestsWaiting,
     accessReviewDue,
     draftsWaiting,
+    myLifecycleTasks,
+    unassignedLifecycleTaskCount,
   };
 });

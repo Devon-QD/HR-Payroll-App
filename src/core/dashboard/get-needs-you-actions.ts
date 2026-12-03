@@ -25,6 +25,7 @@ export type NeedsYouCategoryId =
   | "probation"
   | "assets"
   | "changes"
+  | "lifecycle"
   | "personal";
 
 export type NeedsYouCategory = {
@@ -150,6 +151,32 @@ export async function getNeedsYouActions(
     });
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+  for (const task of dashboard.myLifecycleTasks ?? []) {
+    const due = task.dueAt?.slice(0, 10) ?? null;
+    actions.push({
+      id: `lifecycle-${task.id}`,
+      title: `${task.label} · ${task.employeeName}`,
+      reason: `${task.kind === "onboarding" ? "Onboarding" : "Offboarding"} task${
+        due ? (due < today ? ` · overdue since ${formatDisplayDate(due)}` : ` · due ${formatDisplayDate(due)}`) : ""
+      }`,
+      href: `/people/employees/${task.employeeId}/lifecycle`,
+      urgency: due && due <= soon ? "high" : "medium",
+      category: "lifecycle",
+    });
+  }
+  if ((dashboard.unassignedLifecycleTaskCount ?? 0) > 0) {
+    actions.push({
+      id: "lifecycle-unassigned",
+      title: "Hire / exit tasks with no one assigned",
+      reason: `${dashboard.unassignedLifecycleTaskCount} open task${dashboard.unassignedLifecycleTaskCount === 1 ? "" : "s"} need an owner`,
+      href: "/people/lifecycle",
+      urgency: "medium",
+      category: "lifecycle",
+    });
+  }
+
   const drafts = dashboard.draftsWaiting ?? { employee: 0, asset: 0 };
   if (drafts.employee > 0) {
     actions.push({
@@ -250,6 +277,16 @@ export async function getNeedsYouActions(
               : "/assets?status=IN_REPAIR",
       });
     }
+  }
+
+  const lifecycleCount = (dashboard.myLifecycleTasks?.length ?? 0) + (dashboard.unassignedLifecycleTaskCount ?? 0);
+  if (lifecycleCount > 0) {
+    categories.push({
+      id: "lifecycle",
+      label: "Hire / exit tasks",
+      count: lifecycleCount,
+      href: "/people/lifecycle",
+    });
   }
 
   if (personalChanges + bankChanges > 0) {
