@@ -33,7 +33,7 @@ test("tiles, then an asset opens beside the list and closes", async ({ page }) =
   await expect(panel).toContainText("Last verified");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-page-preview.png` });
 
-  await panel.getByRole("link", { name: "Close preview" }).click();
+  await panel.getByLabel("Close preview").click();
   await expect(page).not.toHaveURL(/asset=/);
   await expect(page.getByTestId("asset-preview")).toHaveCount(0);
 });
