@@ -15,7 +15,8 @@ test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !E
 test.describe.configure({ mode: "serial" });
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
-const PREFERRED = `E2E ${Date.now().toString(36)}`;
+// Middle name: other specs look people up by their display name (preferred / first + last).
+const MIDDLE = `Etoe${Date.now().toString(36)}`;
 
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
@@ -48,7 +49,7 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
 
   await panel.getByRole("button", { name: "Change personal details" }).click();
   const personal = page.getByTestId("personal-change-form");
-  await personal.locator("#preferredName").fill(PREFERRED);
+  await personal.locator("#middleName").fill(MIDDLE);
   await personal.getByRole("button", { name: "Send to HR" }).click();
   await expect(page.getByText("Sent to HR.", { exact: false })).toBeVisible();
 
@@ -73,7 +74,7 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
 test("HR approves the personal change; it's applied", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/change-requests");
-  const row = page.getByTestId("change-request-row").filter({ hasText: PREFERRED, visible: true }).first();
+  const row = page.getByTestId("change-request-row").filter({ hasText: MIDDLE, visible: true }).first();
   await expect(row).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-hr.png`, fullPage: true });
   await row.getByRole("button", { name: "Approve" }).click();
@@ -94,12 +95,12 @@ test("payroll can't approve a bank change during the wait, and rejects it", asyn
   await expect(page.getByText("Rejected; the employee has been told why.")).toBeVisible();
 });
 
-test("the employee sees both decisions and the new preferred name", async ({ page }) => {
+test("the employee sees both decisions and the new middle name", async ({ page }) => {
   await signIn(page, EMPLOYEE);
   await page.goto("/me");
   const list = page.getByTestId("my-change-requests").filter({ visible: true }).first();
   await expect(list).toContainText("Approved");
   await expect(list).toContainText("Not approved");
   await expect(list).toContainText("E2E check: not a real change.");
-  await expect(page.locator("#record").filter({ visible: true }).first()).toContainText(PREFERRED);
+  await expect(page.locator("#record").filter({ visible: true }).first()).toContainText(MIDDLE);
 });
