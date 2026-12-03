@@ -74,8 +74,9 @@ function useSettingsShortcut(enabled: boolean) {
 }
 
 /**
- * Signed-in account card at the foot of the sidebar: avatar, first name and
- * a muted "· role", with the account menu opening upward. The collapsed
+ * Signed-in account card at the foot of the sidebar: avatar and first name
+ * (the role shows only in the collapsed rail's tooltip), with the
+ * account menu opening upward. The collapsed
  * rail shows the avatar only; on phones it sits at the bottom of the
  * navigation drawer. Styles: `nx-sidebar.css` (.nx-user-card, .nx-account-menu).
  */
@@ -147,9 +148,8 @@ export function SidebarUserCard() {
                 "?"
               )}
             </span>
-            <span className="nx-user-card-text" title={role ? `${displayName} · ${role}` : displayName}>
+            <span className="nx-user-card-text" title={displayName}>
               <span className="nx-user-card-name">{shortName}</span>
-              {role ? <span className="nx-user-card-role"> · {role}</span> : null}
             </span>
             <ChevronsUpDown className="nx-user-card-chevron" aria-hidden />
           </DropdownMenuTrigger>
