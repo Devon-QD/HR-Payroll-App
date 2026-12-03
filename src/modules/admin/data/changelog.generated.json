@@ -1,5 +1,86 @@
 [
   {
+    "version": "v0.28.0",
+    "title": "Security updates, uptime alerts, guides",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Guides"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Account menu → Guides**: short how-tos for updating your details, bank changes, notes with HR and downloading your data, plus sections for managers, HR, payroll, the assets team and administrators, each shown only to the people it applies to.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The app watches its own health"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every 15 minutes the app checks that the virus scanner answers, that there's room for uploads, and that its background jobs ran. If the app was down or restarted, it notices the gap when it's back.",
+                "children": []
+              },
+              {
+                "text": "Administrators get a notice when something goes wrong and when it's fixed (and an email too, once email is switched on).",
+                "children": []
+              },
+              {
+                "text": "**Settings → System health** shows the last check, the week's record and recent problems.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Security updates"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Libraries the app depends on were updated to fix known security issues, including the email library (ahead of switching email on) and the database toolkit.",
+                "children": []
+              },
+              {
+                "text": "A design-only component tool no longer ships with the app.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Removed"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The **Demo data reset** in Settings, which could clear pay runs, employees or departments, has been removed, as agreed before go-live. The design mock-up page is gone too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.27.0",
     "title": "Hire / exit tasks in To do, asset trends, privacy fix",
     "sections": [
