@@ -209,7 +209,7 @@ export function EmployeeRecordFrame({
           )}
           {supervisor.employeeName ? (
             <p className="nx-qf-note" data-testid="manager-cover">
-              If away: {supervisor.coverName ?? "the next person up"}
+              If {(supervisor.employeeName ?? "").split(" ")[0]} is away: {supervisor.coverName ?? "the next person up"}
               {canSeeRoutingIssues && supervisor.employeePositionId ? (
                 <>
                   {" · "}

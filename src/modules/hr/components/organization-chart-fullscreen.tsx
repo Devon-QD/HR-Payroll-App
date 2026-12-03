@@ -7,7 +7,6 @@ import { Maximize2, Minimize2, Plus, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrganizationVisualChart } from "@/src/modules/hr/components/organization-visual-chart";
 import type { OrganizationDiagramView } from "@/src/modules/hr/lib/organization-chart-view";
-import type { CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
 
 type OrganizationChartFullscreenProps = {
   open: boolean;
@@ -18,7 +17,6 @@ type OrganizationChartFullscreenProps = {
   highlightedPositionId: string | null;
   highlightedAssignmentId?: string | null;
   canManage: boolean;
-  coverDirectory?: CoverDirectory;
   /** When true, Escape closes the details panel first (not fullscreen). */
   positionActionsOpen?: boolean;
   onSelectPosition: (positionId: string) => void;
@@ -55,7 +53,6 @@ export function OrganizationChartFullscreen({
   highlightedPositionId,
   highlightedAssignmentId = null,
   canManage,
-  coverDirectory,
   positionActionsOpen = false,
   onSelectPosition,
   onSelectHolder,
@@ -181,7 +178,6 @@ export function OrganizationChartFullscreen({
             highlightedPositionId={highlightedPositionId}
             highlightedAssignmentId={highlightedAssignmentId}
             canEditReporting={canManage}
-            coverDirectory={coverDirectory}
             onSelectPosition={onSelectPosition}
             onSelectHolder={onSelectHolder}
             onLinkReporting={onLinkReporting}

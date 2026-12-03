@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
+import { buildPeopleTree } from "@/src/modules/hr/lib/organization-people-tree";
 import {
-  buildCoverRoute,
-  managerPositionIds,
-  managersWithoutCover,
+  approverFor,
+  buildApprovalPath,
+  peopleWithoutBackup,
   type CoverDirectory,
 } from "@/src/modules/hr/lib/organization-cover";
 
@@ -66,84 +67,116 @@ function directory(over: Partial<CoverDirectory> = {}): CoverDirectory {
       { userId: "u-taylor", name: "Taylor Reid", employeeId: "e-taylor", positionTitle: "GM" },
       { userId: "u-avery", name: "Avery Lee", employeeId: "e-avery", positionTitle: "OPS" },
       { userId: "u-casey", name: "Casey Hale", employeeId: "e-casey", positionTitle: "ADMIN" },
+      { userId: "u-blake", name: "Blake Moss", employeeId: "e-blake", positionTitle: "CLERK" },
+      { userId: "u-drew", name: "Drew Pine", employeeId: "e-drew", positionTitle: "CLERK" },
     ],
-    userIdByEmployeeId: { "e-taylor": "u-taylor", "e-avery": "u-avery", "e-casey": "u-casey" },
-    alternates: [],
-    handovers: [],
+    userIdByEmployeeId: {
+      "e-taylor": "u-taylor",
+      "e-avery": "u-avery",
+      "e-casey": "u-casey",
+      "e-blake": "u-blake",
+      "e-drew": "u-drew",
+    },
+    backups: {},
     awayUserIds: [],
     ...over,
   };
 }
 
-describe("managerPositionIds", () => {
-  it("includes positions people report to, through their own line too", () => {
-    expect([...managerPositionIds(chart())].sort()).toEqual(["admin", "gm", "ops"]);
-  });
-});
-
-describe("buildCoverRoute", () => {
+describe("approverFor", () => {
   const positions = chart();
-  const avery = positions.get("ops")!.holders[0]!;
+  const clerk = positions.get("clerk")!;
 
-  it("goes manager → next up → HR when no cover is set", () => {
-    const route = buildCoverRoute({ positionId: "ops", holder: avery, positions, directory: directory() });
-    expect(route.map((s) => s.name)).toEqual(["Avery Lee", "Taylor Reid", "HR"]);
-    expect(route[1]!.role).toMatch(/If Avery is away/);
+  it("follows each person's own line in a shared position", () => {
+    expect(approverFor({ position: clerk, holder: clerk.holders[0]!, positions, directory: directory() })?.name).toBe("Avery Lee");
+    expect(approverFor({ position: clerk, holder: clerk.holders[1]!, positions, directory: directory() })?.name).toBe("Casey Hale");
   });
 
-  it("puts the cover before the next person up", () => {
-    const route = buildCoverRoute({
-      positionId: "ops",
-      holder: avery,
-      positions,
-      directory: directory({ alternates: [{ id: "a1", fromUserId: "u-avery", toUserId: "u-casey" }] }),
-    });
-    expect(route.map((s) => s.name)).toEqual(["Avery Lee", "Casey Hale", "Taylor Reid", "HR"]);
-    expect(route[2]!.role).toMatch(/If both are away/);
-  });
-
-  it("a hand-over in force today replaces the usual route", () => {
-    const route = buildCoverRoute({
-      positionId: "ops",
-      holder: avery,
-      positions,
-      directory: directory({
-        handovers: [{ id: "h1", fromUserId: "u-avery", toUserId: "u-casey", startsOn: "2026-12-01", endsOn: "2026-12-10" }],
-      }),
-    });
-    expect(route.map((s) => s.name)).toEqual(["Avery Lee", "Casey Hale", "HR"]);
-    expect(route[1]!.role).toBe("Approving until 2026-12-10");
-  });
-
-  it("ignores a future hand-over and marks who is away", () => {
-    const route = buildCoverRoute({
-      positionId: "ops",
-      holder: avery,
-      positions,
-      directory: directory({
-        awayUserIds: ["u-avery"],
-        handovers: [{ id: "h1", fromUserId: "u-avery", toUserId: "u-casey", startsOn: "2026-12-20", endsOn: "2026-12-24" }],
-      }),
-    });
-    expect(route[0]).toMatchObject({ name: "Avery Lee", away: true });
-    expect(route.map((s) => s.name)).toEqual(["Avery Lee", "Taylor Reid", "HR"]);
-  });
-
-  it("skips Board seats when walking up", () => {
+  it("is HR (null) when the line ends at the Board", () => {
     const positions2 = chart();
     positions2.set("gm", { ...positions2.get("gm")!, reportsToPositionId: "board" });
-    const taylor = positions2.get("gm")!.holders[0]!;
-    const route = buildCoverRoute({ positionId: "gm", holder: taylor, positions: positions2, directory: directory() });
-    expect(route.map((s) => s.name)).toEqual(["Taylor Reid", "HR"]);
+    const gm = positions2.get("gm")!;
+    expect(approverFor({ position: gm, holder: gm.holders[0]!, positions: positions2, directory: directory() })).toBeNull();
+  });
+
+  it("passes over a vacant manager position", () => {
+    const positions2 = chart();
+    positions2.set("ops", { ...positions2.get("ops")!, holders: [] });
+    const clerk2 = positions2.get("clerk")!;
+    expect(approverFor({ position: clerk2, holder: clerk2.holders[0]!, positions: positions2, directory: directory() })?.name).toBe(
+      "Taylor Reid",
+    );
   });
 });
 
-describe("managersWithoutCover", () => {
-  it("lists manager holders with no cover", () => {
-    const rows = managersWithoutCover(
-      chart(),
-      directory({ alternates: [{ id: "a1", fromUserId: "u-avery", toUserId: "u-casey" }] }),
-    );
-    expect(rows.map((r) => r.employeeName)).toEqual(["Casey Hale", "Taylor Reid"]);
+describe("buildApprovalPath", () => {
+  const positions = chart();
+  const clerk = positions.get("clerk")!;
+  const blake = clerk.holders[0]!;
+
+  it("approver → next up → HR when no backup is set", () => {
+    const path = buildApprovalPath({ position: clerk, holder: blake, positions, directory: directory() });
+    expect(path.map((s) => s.name)).toEqual(["Avery Lee", "Taylor Reid", "HR"]);
+    expect(path[1]!.role).toMatch(/If Avery is away/);
+  });
+
+  it("puts the person's own backup before the next person up", () => {
+    const path = buildApprovalPath({
+      position: clerk,
+      holder: blake,
+      positions,
+      directory: directory({ backups: { "e-blake": "u-casey" }, awayUserIds: ["u-avery"] }),
+    });
+    expect(path.map((s) => s.name)).toEqual(["Avery Lee", "Casey Hale", "Taylor Reid", "HR"]);
+    expect(path[0]!.away).toBe(true);
+    expect(path[2]!.role).toMatch(/If both are away/);
+  });
+
+  it("previews a different backup and line from the window", () => {
+    const path = buildApprovalPath({
+      position: clerk,
+      holder: blake,
+      positions,
+      directory: directory(),
+      reportsToPositionId: "admin",
+      backupUserId: "u-taylor",
+    });
+    expect(path.map((s) => s.name)).toEqual(["Casey Hale", "Taylor Reid", "HR"]);
+  });
+});
+
+describe("peopleWithoutBackup", () => {
+  it("lists people with an approver and no backup, leaving out the Board and the top", () => {
+    const names = peopleWithoutBackup(chart(), directory({ backups: { "e-blake": "u-casey" } })).map((e) => e.holder.employeeName);
+    expect(names).toEqual(["Avery Lee", "Casey Hale", "Drew Pine"]);
+  });
+});
+
+describe("buildPeopleTree", () => {
+  it("hangs each person under the person they report to; shared positions split", () => {
+    const roots = buildPeopleTree(chart());
+    const taylor = roots.find((n) => n.holder?.employeeName === "Taylor Reid")!;
+    const avery = taylor.children.find((n) => n.holder?.employeeName === "Avery Lee")!;
+    const casey = taylor.children.find((n) => n.holder?.employeeName === "Casey Hale")!;
+    expect(avery.children.map((n) => n.holder?.employeeName)).toEqual(["Blake Moss"]);
+    expect(casey.children.map((n) => n.holder?.employeeName)).toEqual(["Drew Pine"]);
+    expect(roots.some((n) => n.kind === "vacant")).toBe(false);
+  });
+
+  it("does not show a held position as vacant when its person's line equals the usual line", () => {
+    const positions = chart();
+    const gm = positions.get("gm")!;
+    positions.set("gm", { ...gm, reportsToPositionId: "board", holders: [{ ...gm.holders[0]!, reportsToPositionId: "board" }] });
+    const roots = buildPeopleTree(positions);
+    expect(roots.filter((n) => n.kind === "vacant")).toEqual([]);
+    expect(roots[0]!.holder?.employeeName).toBe("Taylor Reid");
+  });
+
+  it("shows a truly empty position as vacant under its manager", () => {
+    const positions = chart();
+    positions.set("spare", { ...positions.get("admin")!, id: "spare", title: "SPARE", reportsToPositionId: "ops", holders: [] });
+    const roots = buildPeopleTree(positions);
+    const avery = roots[0]!.children.find((n) => n.holder?.employeeName === "Avery Lee")!;
+    expect(avery.children.some((n) => n.kind === "vacant" && n.position.id === "spare")).toBe(true);
   });
 });

@@ -39,8 +39,6 @@ import {
 
 import "./nx-sidebar.css";
 
-const COPYRIGHT_YEAR = new Date().getFullYear();
-
 /** Up to two letters for the brand mark, e.g. "TURHC" → "TU", "Acme Ltd" → "AL". */
 function brandInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -205,10 +203,10 @@ export function AppSidebar() {
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <p
-          className="nx-sidebar-footer px-2.5 text-left text-[11px] leading-4 text-muted-foreground/80 tabular-nums group-data-[collapsible=icon]:hidden"
-          title={`© ${COPYRIGHT_YEAR} ${appConfig.copyrightHolder}`}
+          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
+          title={appConfig.copyrightHolder}
         >
-          © {COPYRIGHT_YEAR} {appConfig.copyrightHolder}
+          {appConfig.copyrightHolder}
         </p>
       </SidebarFooter>
       <SidebarRail />

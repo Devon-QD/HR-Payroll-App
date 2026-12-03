@@ -32,7 +32,7 @@ export default async function LeaveRoutingPage() {
   const user = await requireCurrentUser();
   const organizationId = user.organizationId;
 
-  const [settings, delegations, overrides, users, employees, instances] = await Promise.all([
+  const [settings, delegations, overrides, users, employees, instances, backups] = await Promise.all([
     getWorkflowEngineSettings(organizationId),
     prisma.workflowDelegation.findMany({
       where: {
@@ -60,6 +60,11 @@ export default async function LeaveRoutingPage() {
       by: ["mode", "agreesWithLegacy"],
       where: { organizationId, workflowKey: "leave" },
       _count: { _all: true },
+    }),
+    prisma.workflowBackupApprover.findMany({
+      where: { organizationId, revokedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, subjectEmployeeId: true, backupUserId: true },
     }),
   ]);
 
@@ -92,7 +97,7 @@ export default async function LeaveRoutingPage() {
             Since it was installed the engine has worked out a route for{" "}
             <strong>{agreeing + differing}</strong> leave request{agreeing + differing === 1 ? "" : "s"}:{" "}
             <strong>{agreeing}</strong> matched the current routing and <strong>{differing}</strong> differed. Routing order:
-            reporting line → next in line while away → next person up → HR. Board members are never routed.
+            approver (reporting line) → their backup while the approver is away → next person up → HR. Board members are never routed.
           </p>
         </div>
         <EngineSettingsForm settings={settings} canEdit />
@@ -101,7 +106,7 @@ export default async function LeaveRoutingPage() {
       <PageSection aria-labelledby="delegations-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id="delegations-heading" icon={Repeat}>
-            Next in line and hand-overs
+            Backup approvers
           </SectionHeading>
           <Link
             href="/people/structure?tab=attention"
@@ -111,25 +116,36 @@ export default async function LeaveRoutingPage() {
           </Link>
         </div>
         <p className="text-xs text-muted-foreground">
-          Who covers each manager is set on the Organization page (click a manager&apos;s position). Shown here for reference.
+          Each person&apos;s approval path is set on the Organization page (click the person). Shown here for reference.
         </p>
         <DataTable
-          caption="Next in line and hand-overs"
-          rows={delegations}
-          getRowId={(d) => d.id}
-          empty={<EmptyState title="None set" description="While a manager is away, their team's leave goes to the next person up." />}
+          caption="Backup approvers"
+          rows={backups}
+          getRowId={(b) => b.id}
+          empty={<EmptyState title="None set" description="While someone's approver is away, their leave goes to the next person up." />}
           columns={[
-            { id: "from", header: "Manager", card: "title", cell: (d) => nameOf(d.fromUserId) },
-            { id: "to", header: "Goes to", cell: (d) => nameOf(d.toUserId) },
-            {
-              id: "kind",
-              header: "When",
-              cell: (d) => (
-                <Badge variant="outline">{d.kind === "ALTERNATE" ? "While away" : period(d.startsOn, d.endsOn)}</Badge>
-              ),
-            },
+            { id: "employee", header: "Employee", card: "title", cell: (b) => employeeOf(b.subjectEmployeeId) },
+            { id: "backup", header: "If their approver is away", cell: (b) => nameOf(b.backupUserId) },
           ]}
         />
+        {delegations.length ? (
+          <DataTable
+            caption="Older delegations and alternates"
+            rows={delegations}
+            getRowId={(d) => d.id}
+            columns={[
+              { id: "from", header: "Approver", card: "title", cell: (d) => nameOf(d.fromUserId) },
+              { id: "to", header: "Goes to", cell: (d) => nameOf(d.toUserId) },
+              {
+                id: "kind",
+                header: "When",
+                cell: (d) => (
+                  <Badge variant="outline">{d.kind === "ALTERNATE" ? "While away" : period(d.startsOn, d.endsOn)}</Badge>
+                ),
+              },
+            ]}
+          />
+        ) : null}
       </PageSection>
 
       {overrides.length ? (

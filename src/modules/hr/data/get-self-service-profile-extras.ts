@@ -28,7 +28,7 @@ export type SelfServiceSupervisorSummary = {
   isActing: boolean;
   issue: ResolvedEmployeeSupervisor["resolutionIssue"];
   issueMessage: string | null;
-  /** Who approves while the manager is away (set on the Organization page). */
+  /** This person's backup approver while their manager is away. */
   coverName?: string | null;
   /** The employee's own position, for "Change in Organization". */
   employeePositionId?: string | null;
@@ -189,7 +189,7 @@ export async function getSelfServiceProfileExtras(
   }
 
   return {
-    supervisor: { ...mapSupervisor(supervisor), coverName: await loadCoverName(supervisor) },
+    supervisor: { ...mapSupervisor(supervisor), coverName: supervisor?.supervisorUserId ? await loadBackupName(employeeId) : null },
     leaveBalances: leaveBalances.map((balance) => {
       const approvedNotYetStarted =
         (approvedNotYetStartedByBalanceId.get(balance.id) ?? 0) +
@@ -229,27 +229,21 @@ export async function getSelfServiceProfileExtras(
   };
 }
 
-/** The manager's standing cover (ALTERNATE), if one is set. */
-async function loadCoverName(
-  supervisor: ResolvedEmployeeSupervisor | null,
-): Promise<string | null> {
-  if (!supervisor?.supervisorUserId) return null;
-  const row = await prisma.workflowDelegation.findFirst({
+/** This person's backup approver (while their manager is away), if set. */
+async function loadBackupName(employeeId: string): Promise<string | null> {
+  const row = await prisma.workflowBackupApprover.findFirst({
     where: {
-      fromUserId: supervisor.supervisorUserId,
-      kind: "ALTERNATE",
+      subjectEmployeeId: employeeId,
       revokedAt: null,
-      startsOn: { lte: new Date() },
       OR: [{ workflowKey: null }, { workflowKey: "leave" }],
-      AND: [{ OR: [{ endsOn: null }, { endsOn: { gte: new Date() } }] }],
     },
     orderBy: { createdAt: "desc" },
-    select: { toUserId: true },
+    select: { backupUserId: true },
   });
   if (!row) return null;
-  // board-allowed: the cover is checked as non-Board when it is set
+  // board-allowed: the backup is checked as non-Board when it is set
   const user = await prisma.user.findFirst({
-    where: { id: row.toUserId, isActive: true },
+    where: { id: row.backupUserId, isActive: true },
     select: {
       firstName: true,
       lastName: true,

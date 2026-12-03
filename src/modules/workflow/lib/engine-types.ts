@@ -127,6 +127,8 @@ export type RoutingDirectory = {
   seatsById: Map<string, DirectorySeat>;
   usersById: Map<string, DirectoryUser>;
   personOverrides: DirectoryPersonOverride[];
+  /** The subject's own backup approver (used while their usual approver is away). */
+  subjectBackupUserId?: string | null;
   delegations: DirectoryDelegation[];
   /** capability code → active user ids holding it. */
   capabilityHolders: Map<string, string[]>;

@@ -63,7 +63,9 @@ export async function rerouteAwayApprovers(now = new Date()): Promise<AwayCoverR
       asOf: now,
     });
     if (!directory) continue;
-    const target = awayCoverTarget(task.assigneeUserId!, task.assigneePositionId, directory);
+    const target = awayCoverTarget(task.assigneeUserId!, task.assigneePositionId, directory, {
+      useSubjectBackup: task.assigneeRule === "REPORTING_LINE",
+    });
     if (!target) continue;
 
     const legacyRow = task.action === "APPROVE" ? request.approvalSteps[0] : request.acknowledgements[0];

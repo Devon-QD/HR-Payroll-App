@@ -1,25 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarRange, Pencil, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Pencil, Route, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatDisplayDate } from "@/src/lib/format";
-import {
-  addCoverHandover,
-  endCoverHandover,
-  saveManagerCover,
-  type CoverFormState,
-} from "@/src/modules/hr/actions/manage-manager-cover";
-import {
-  updateAssignmentReporting,
-  type AssignmentReportingFormState,
-} from "@/src/modules/hr/actions/update-assignment-reporting";
 import {
   updatePositionReporting,
   type PositionReportingFormState,
@@ -30,54 +19,24 @@ import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organi
 import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
 import { getEligibleReportingManagers } from "@/src/modules/hr/lib/organization-chart-view";
 import {
-  buildCoverRoute,
-  coverCandidates,
-  coverFor,
-  handoversFor,
-  managerPositionIds,
-  personName,
+  buildApprovalPath,
+  holderName,
+  holderReportsToId,
+  isBoardSeat,
+  type ChartHolder,
   type CoverDirectory,
 } from "@/src/modules/hr/lib/organization-cover";
-import { isGovernanceChartGroup } from "@/src/modules/hr/lib/position-chart-group";
 
-type Holder = OrganizationChartPosition["holders"][number];
 type Positions = Map<string, OrganizationChartPosition>;
 
-const SELECT =
-  "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm disabled:opacity-60";
-const DATE = "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm";
+const SELECT = "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm";
 
-function holderName(holder: Holder): string {
-  return holder.preferredName ?? holder.employeeName;
-}
-
-/** "Operations Manager · Avery Lee" or "… · Vacant". */
+/** "Manager Finance · Joan Paulson-Wilson" or "… · Vacant". */
 function seatLabel(position: OrganizationChartPosition | undefined): string {
   if (!position) return "Unknown position";
   const names = position.holders.map(holderName);
   return `${position.title} · ${names.length ? names.join(", ") : "Vacant"}`;
 }
-
-type ActionState = { status: string; message: string };
-
-function useToastAction<S extends ActionState>(
-  action: (state: Awaited<S>, formData: FormData) => Promise<S>,
-  initial: Awaited<S>,
-) {
-  const router = useRouter();
-  const [state, run, pending] = useActionState<S, FormData>(action, initial);
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
-      router.refresh();
-    } else if (state.status === "error" || state.status === "conflict") {
-      toast.error(state.message);
-    }
-  }, [state, router]);
-  return [run, pending] as const;
-}
-
-const IDLE = { status: "idle" as const, message: "" };
 
 function Section({
   title,
@@ -107,14 +66,20 @@ function Section({
 }
 
 /** The position's usual line (everyone in it follows this unless set per person). */
-function PositionLineForm({
-  position,
-  positions,
-}: {
-  position: OrganizationChartPosition;
-  positions: Positions;
-}) {
-  const [run, pending] = useToastAction<PositionReportingFormState>(updatePositionReporting, IDLE);
+function PositionLineForm({ position, positions }: { position: OrganizationChartPosition; positions: Positions }) {
+  const router = useRouter();
+  const [state, run, pending] = useActionState<PositionReportingFormState, FormData>(updatePositionReporting, {
+    status: "idle",
+    message: "",
+  });
+  useEffect(() => {
+    if (state.status === "success") {
+      toast.success(state.message);
+      router.refresh();
+    } else if (state.status === "error" || state.status === "conflict") {
+      toast.error(state.message);
+    }
+  }, [state, router]);
   const [value, setValue] = useState(position.reportsToPositionId ?? "");
   const options = getEligibleReportingManagers(position.id, positions);
   const changed = value !== (position.reportsToPositionId ?? "");
@@ -145,280 +110,48 @@ function PositionLineForm({
   );
 }
 
-/** One holder's own line: the usual line, or someone different. */
-function HolderLineForm({
+function HolderRow({
   position,
   holder,
   positions,
-  canManage,
+  directory,
+  onOpenPath,
 }: {
   position: OrganizationChartPosition;
-  holder: Holder;
+  holder: ChartHolder;
   positions: Positions;
-  canManage: boolean;
+  directory: CoverDirectory;
+  onOpenPath: () => void;
 }) {
-  const [run, pending] = useToastAction<AssignmentReportingFormState>(updateAssignmentReporting, IDLE);
-  const [value, setValue] = useState(holder.reportsToPositionId ?? "");
-  const usual = position.reportsToPositionId ? positions.get(position.reportsToPositionId) : undefined;
-  const options = getEligibleReportingManagers(position.id, positions);
-  const changed = value !== (holder.reportsToPositionId ?? "");
   const different = Boolean(holder.reportsToPositionId && holder.reportsToPositionId !== position.reportsToPositionId);
-
+  const path = buildApprovalPath({ position, holder, positions, directory });
   return (
     <li className="rounded-lg border border-border p-3" data-testid="org-holder-row">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <Link href={`/people/employees/${holder.employeeId}`} className="text-sm font-medium text-heading hover:underline">
-          {holderName(holder)}
-        </Link>
-        {holder.isActing ? <Badge variant="secondary">Acting</Badge> : null}
-        {different ? <Badge variant="info">Different from usual</Badge> : null}
-      </div>
-      {canManage ? (
-        <form action={run} className="flex flex-col gap-2 sm:flex-row" key={`${holder.assignmentId}-${holder.reportsToPositionId ?? ""}`}>
-          <input type="hidden" name="assignmentId" value={holder.assignmentId} />
-          <select
-            name="reportsToPositionId"
-            aria-label={`${holderName(holder)} reports to`}
-            className={SELECT}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          >
-            <option value="">Usual line{usual ? ` (${seatLabel(usual)})` : " (nobody set)"}</option>
-            {options
-              .filter((option) => option.id !== position.reportsToPositionId)
-              .map((option) => (
-                <option key={option.id} value={option.id}>
-                  {seatLabel(option)}
-                </option>
-              ))}
-          </select>
-          {changed ? (
-            <Button type="submit" size="sm" disabled={pending} className="shrink-0">
-              {pending ? "Saving…" : "Save"}
-            </Button>
-          ) : null}
-        </form>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Reports to{" "}
-          {seatLabel(
-            positions.get(holder.reportsToPositionId ?? position.reportsToPositionId ?? "") ?? undefined,
-          )}
-        </p>
-      )}
-    </li>
-  );
-}
-
-function CoverForm({
-  fromUserId,
-  managerName,
-  directory,
-}: {
-  fromUserId: string;
-  managerName: string;
-  directory: CoverDirectory;
-}) {
-  const [run, pending] = useToastAction<CoverFormState>(saveManagerCover, IDLE);
-  const current = coverFor(directory, fromUserId)?.toUserId ?? "";
-  const [value, setValue] = useState(current);
-  const people = coverCandidates(directory, fromUserId);
-  return (
-    <form action={run} className="flex flex-col gap-2 sm:flex-row" key={`${fromUserId}-${current}`}>
-      <input type="hidden" name="fromUserId" value={fromUserId} />
-      <select
-        name="toUserId"
-        aria-label={`Next in line when ${managerName} is away`}
-        className={SELECT}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      >
-        <option value="">Not set (goes to the next person up)</option>
-        {people.map((person) => (
-          <option key={person.userId} value={person.userId}>
-            {person.name}
-            {person.positionTitle ? ` · ${person.positionTitle}` : ""}
-          </option>
-        ))}
-      </select>
-      {value !== current ? (
-        <Button type="submit" size="sm" disabled={pending} className="shrink-0">
-          {pending ? "Saving…" : value ? "Save" : "Remove"}
-        </Button>
-      ) : null}
-    </form>
-  );
-}
-
-function EndHandoverButton({ id, label }: { id: string; label: string }) {
-  const [run, pending] = useToastAction<CoverFormState>(endCoverHandover, IDLE);
-  return (
-    <form action={run}>
-      <input type="hidden" name="id" value={id} />
-      <Button type="submit" size="sm" variant="ghost" disabled={pending} aria-label={`End hand-over to ${label}`}>
-        {pending ? "Ending…" : "End"}
-      </Button>
-    </form>
-  );
-}
-
-function HandoverForm({
-  fromUserId,
-  directory,
-  onDone,
-}: {
-  fromUserId: string;
-  directory: CoverDirectory;
-  onDone: () => void;
-}) {
-  const router = useRouter();
-  const [state, run, pending] = useActionState(addCoverHandover, IDLE as CoverFormState);
-  const onDoneRef = useRef(onDone);
-  useEffect(() => {
-    onDoneRef.current = onDone;
-  });
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
-      router.refresh();
-      onDoneRef.current();
-    } else if (state.status === "error") {
-      toast.error(state.message);
-    }
-  }, [state, router]);
-  return (
-    <form action={run} className="grid gap-2 rounded-lg border border-dashed border-border p-3 sm:grid-cols-2">
-      <input type="hidden" name="fromUserId" value={fromUserId} />
-      <label className="text-xs text-muted-foreground">
-        First day
-        <input type="date" name="startsOn" required min={directory.today} defaultValue={directory.today} className={cn(DATE, "mt-1")} />
-      </label>
-      <label className="text-xs text-muted-foreground">
-        Last day
-        <input type="date" name="endsOn" required min={directory.today} className={cn(DATE, "mt-1")} />
-      </label>
-      <label className="text-xs text-muted-foreground sm:col-span-2">
-        Hand over to
-        <select name="toUserId" required className={cn(SELECT, "mt-1")} defaultValue="">
-          <option value="" disabled>
-            Choose someone
-          </option>
-          {coverCandidates(directory, fromUserId).map((person) => (
-            <option key={person.userId} value={person.userId}>
-              {person.name}
-              {person.positionTitle ? ` · ${person.positionTitle}` : ""}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Adding…" : "Add hand-over"}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-          Cancel
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-function ManagerCover({
-  position,
-  holder,
-  positions,
-  directory,
-  canManage,
-}: {
-  position: OrganizationChartPosition;
-  holder: Holder;
-  positions: Positions;
-  directory: CoverDirectory;
-  canManage: boolean;
-}) {
-  const [adding, setAdding] = useState(false);
-  const name = holderName(holder);
-  const firstName = name.split(" ")[0] ?? name;
-  const userId = directory.userIdByEmployeeId[holder.employeeId] ?? null;
-  const route = buildCoverRoute({ positionId: position.id, holder, positions, directory });
-  const handovers = userId ? handoversFor(directory, userId) : [];
-  const cover = userId ? coverFor(directory, userId) : null;
-
-  return (
-    <div className="space-y-3 rounded-lg border border-border p-3" data-testid="org-cover">
-      <p className="text-sm font-medium text-heading">When {firstName} is away</p>
-      {!userId ? (
-        <p className="text-xs text-muted-foreground">
-          {name} has no user account, so leave for their team goes straight to the next person up.
-        </p>
-      ) : canManage ? (
-        <CoverForm fromUserId={userId} managerName={name} directory={directory} />
-      ) : (
-        <p className="text-sm">{cover ? personName(directory, cover.toUserId) : "Not set: goes to the next person up"}</p>
-      )}
-
-      {userId && (handovers.length || canManage) ? (
-        <div className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <CalendarRange className="size-3.5" aria-hidden />
-            Hand-overs for set dates
-          </p>
-          {handovers.length ? (
-            <ul className="space-y-1">
-              {handovers.map((row) => {
-                const who = personName(directory, row.toUserId);
-                return (
-                  <li key={row.id} className="flex items-center justify-between gap-2 rounded-md bg-muted/50 px-2.5 py-1 text-sm">
-                    <span className="min-w-0">
-                      {who}
-                      <span className="text-muted-foreground">
-                        {" · "}
-                        {formatDisplayDate(row.startsOn)}
-                        {row.endsOn ? ` – ${formatDisplayDate(row.endsOn)}` : ""}
-                      </span>
-                    </span>
-                    {canManage ? <EndHandoverButton id={row.id} label={who} /> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-          {canManage ? (
-            adding ? (
-              <HandoverForm fromUserId={userId} directory={directory} onDone={() => setAdding(false)} />
-            ) : (
-              <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}>
-                Hand over for set dates
-              </Button>
-            )
-          ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Link href={`/people/employees/${holder.employeeId}`} className="text-sm font-medium text-heading hover:underline">
+            {holderName(holder)}
+          </Link>
+          {holder.isActing ? <Badge variant="secondary">Acting</Badge> : null}
+          {different ? <Badge variant="info">Own reporting line</Badge> : null}
         </div>
-      ) : null}
-
-      <div>
-        <p className="mb-1.5 text-xs font-medium text-muted-foreground">Leave from {firstName}&apos;s team goes to</p>
-        <ol className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="org-cover-route">
-          {route.map((step, index) => (
-            <li key={`${step.name}-${index}`} className="flex items-center gap-1.5">
-              {index > 0 ? <ArrowRight className="size-3 text-muted-foreground" aria-hidden /> : null}
-              <span
-                className={cn(
-                  "rounded-md border px-2 py-0.5",
-                  step.away ? "border-warning/40 bg-warning/10" : "border-border bg-card",
-                )}
-                title={step.role}
-              >
-                <span className="font-medium text-heading">{step.name}</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  {step.role}
-                  {step.away ? " · away today" : ""}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <Button type="button" size="sm" variant="outline" onClick={onOpenPath}>
+          <Route />
+          Approval path
+        </Button>
       </div>
-    </div>
+      <ol className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Leave goes to">
+        {path.map((step, index) => (
+          <li key={`${step.kind}-${index}`} className="flex items-center gap-1">
+            {index > 0 ? <span aria-hidden>→</span> : null}
+            <span className={cn(step.kind === "approver" && "font-medium text-heading", step.away && "text-warning-ink")}>
+              {step.name}
+              {step.kind === "backup" ? " (if away)" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </li>
   );
 }
 
@@ -432,11 +165,12 @@ export type OrganizationPositionDetailsProps = {
   onEditPosition: () => void;
   onDeleted: () => void;
   onSelectPosition: (positionId: string) => void;
+  onOpenPath: (assignmentId: string) => void;
 };
 
 /**
- * Everything about one position in one place: its usual line, each person's
- * own line, and who covers its holders when they are away.
+ * One position: its usual line, and each person in it with their own
+ * approval path (opened in the Approval path window).
  */
 export function OrganizationPositionDetails({
   position,
@@ -448,15 +182,17 @@ export function OrganizationPositionDetails({
   onEditPosition,
   onDeleted,
   onSelectPosition,
+  onOpenPath,
 }: OrganizationPositionDetailsProps) {
-  const governance = isGovernanceChartGroup(position.chartGroup) || Boolean(position.isChartUnit);
-  const isManager = managerPositionIds(positions).has(position.id);
+  const governance = isBoardSeat(position);
   const usual = position.reportsToPositionId ? positions.get(position.reportsToPositionId) : undefined;
+  // Positions with someone reporting here (by their own line or the position's).
   const reports = [...positions.values()].filter(
     (item) =>
       item.isActive &&
-      (item.reportsToPositionId === position.id ||
-        item.holders.some((holder) => holder.reportsToPositionId === position.id)),
+      (item.holders.length
+        ? item.holders.some((holder) => holderReportsToId(item, holder) === position.id)
+        : item.reportsToPositionId === position.id),
   );
 
   return (
@@ -500,7 +236,7 @@ export function OrganizationPositionDetails({
             icon={ArrowRight}
             hint={
               position.holders.length > 1
-                ? "The usual line for everyone in this position. Change it for one person below."
+                ? "The usual line for everyone in this position. Give one person a different line in their approval path."
                 : "Who this position reports to."
             }
           >
@@ -515,46 +251,21 @@ export function OrganizationPositionDetails({
             <Section
               title={position.holders.length > 1 ? "People in this position" : "Person in this position"}
               icon={Users}
-              hint={
-                position.holders.length > 1
-                  ? "Each person can report to someone different. Leave approvals follow what is set here."
-                  : undefined
-              }
+              hint="Each person has their own approval path: who approves their leave, and who takes over while that person is away."
               testId="org-holders"
             >
               <ul className="space-y-2">
                 {position.holders.map((holder) => (
-                  <HolderLineForm
-                    key={holder.assignmentId}
-                    position={position}
-                    holder={holder}
-                    positions={positions}
-                    canManage={canManage}
-                  />
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          {isManager && position.holders.length ? (
-            <Section
-              title="Next in line"
-              icon={ShieldCheck}
-              hint="Who approves leave for this person's team while they are away (on approved leave or marked On leave). Set once here; it applies to everyone who reports to them."
-              testId="org-cover-section"
-            >
-              <div className="space-y-2">
-                {position.holders.map((holder) => (
-                  <ManagerCover
+                  <HolderRow
                     key={holder.assignmentId}
                     position={position}
                     holder={holder}
                     positions={positions}
                     directory={directory}
-                    canManage={canManage}
+                    onOpenPath={() => onOpenPath(holder.assignmentId)}
                   />
                 ))}
-              </div>
+              </ul>
             </Section>
           ) : null}
 
@@ -570,12 +281,10 @@ export function OrganizationPositionDetails({
                     >
                       <span className="font-medium text-heading">{item.title}</span>
                       <span className="block text-muted-foreground">
-                        {item.reportsToPositionId === position.id
-                          ? item.holders.map(holderName).join(", ") || "Vacant"
-                          : item.holders
-                              .filter((holder) => holder.reportsToPositionId === position.id)
-                              .map(holderName)
-                              .join(", ")}
+                        {item.holders
+                          .filter((holder) => holderReportsToId(item, holder) === position.id)
+                          .map(holderName)
+                          .join(", ") || "Vacant"}
                       </span>
                     </button>
                   </li>

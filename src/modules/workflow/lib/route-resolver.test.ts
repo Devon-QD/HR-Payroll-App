@@ -351,6 +351,27 @@ describe("resolveRoute — delegation and alternates", () => {
     expect(s1!.delegationKind).toBe("ALTERNATE");
   });
 
+  it("uses the subject's own backup first when their approver is away", () => {
+    const alt = delegation({ id: "a1", kind: "ALTERNATE", endsOn: null });
+    const [s1] = firstUser(
+      directory({
+        delegations: [alt],
+        subjectBackupUserId: "u-dir",
+        unavailableUserIds: new Set(["u-sup"]),
+      }),
+    );
+    expect(s1!.assignee?.userId).toBe("u-dir");
+    expect(s1!.notes.join(" ")).toMatch(/Backup approver/);
+  });
+
+  it("ignores the subject's backup when the approver is not away, or the backup is away too", () => {
+    expect(firstUser(directory({ subjectBackupUserId: "u-dir" }))[0]!.assignee?.userId).toBe("u-sup");
+    const [s1] = firstUser(
+      directory({ subjectBackupUserId: "u-dir", unavailableUserIds: new Set(["u-sup", "u-dir"]) }),
+    );
+    expect(s1!.assignee?.userId).toBe("u-mgr");
+  });
+
   it("passes over an alternate who is away too: next person up", () => {
     const alt = delegation({ id: "a1", kind: "ALTERNATE", endsOn: null });
     const [s1] = firstUser(

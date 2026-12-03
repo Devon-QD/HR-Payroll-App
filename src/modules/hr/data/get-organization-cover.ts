@@ -4,13 +4,9 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import type { CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
 
-function isoDay(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}
-
 /**
- * Who covers whom (standing alternates and dated hand-overs for leave), the
- * people who can cover, and who is away today. Feeds the Organization page.
+ * Each person's backup approver, the people who can be chosen, and who is
+ * away today. Feeds the approval paths on the Organization page.
  */
 export async function getOrganizationCover(): Promise<CoverDirectory | null> {
   const organizationId = await getSessionOrganizationId();
@@ -19,7 +15,7 @@ export async function getOrganizationCover(): Promise<CoverDirectory | null> {
   const today = todayIsoDate();
   const todayDate = new Date(`${today}T00:00:00.000Z`);
 
-  const [users, delegations, awayRequests] = await Promise.all([
+  const [users, backupRows, awayRequests] = await Promise.all([
     prisma.user.findMany({
       where: {
         organizationId,
@@ -43,15 +39,10 @@ export async function getOrganizationCover(): Promise<CoverDirectory | null> {
       },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     }),
-    prisma.workflowDelegation.findMany({
-      where: {
-        organizationId,
-        revokedAt: null,
-        OR: [{ workflowKey: null }, { workflowKey: "leave" }],
-        AND: [{ OR: [{ endsOn: null }, { endsOn: { gte: todayDate } }] }],
-      },
+    prisma.workflowBackupApprover.findMany({
+      where: { organizationId, revokedAt: null, OR: [{ workflowKey: null }, { workflowKey: "leave" }] },
       orderBy: { createdAt: "desc" },
-      select: { id: true, kind: true, fromUserId: true, toUserId: true, startsOn: true, endsOn: true },
+      select: { subjectEmployeeId: true, backupUserId: true },
     }),
     prisma.leaveRequest.findMany({
       where: {
@@ -92,28 +83,17 @@ export async function getOrganizationCover(): Promise<CoverDirectory | null> {
     if (user.employee?.employmentStatus === "ON_LEAVE") away.add(user.id);
   }
 
-  // One standing cover per manager: the newest wins, as in the engine.
-  const alternates = new Map<string, { id: string; fromUserId: string; toUserId: string }>();
-  for (const row of delegations) {
-    if (row.kind !== "ALTERNATE" || alternates.has(row.fromUserId)) continue;
-    if (isoDay(row.startsOn) > today) continue;
-    alternates.set(row.fromUserId, { id: row.id, fromUserId: row.fromUserId, toUserId: row.toUserId });
+  // One backup per person: the newest wins, as in the engine.
+  const backups: Record<string, string> = {};
+  for (const row of backupRows) {
+    if (!backups[row.subjectEmployeeId]) backups[row.subjectEmployeeId] = row.backupUserId;
   }
 
   return {
     today,
     people,
     userIdByEmployeeId,
-    alternates: [...alternates.values()],
-    handovers: delegations
-      .filter((row) => row.kind === "DELEGATION")
-      .map((row) => ({
-        id: row.id,
-        fromUserId: row.fromUserId,
-        toUserId: row.toUserId,
-        startsOn: isoDay(row.startsOn),
-        endsOn: row.endsOn ? isoDay(row.endsOn) : null,
-      })),
+    backups,
     awayUserIds: [...away],
   };
 }

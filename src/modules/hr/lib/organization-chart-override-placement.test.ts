@@ -45,7 +45,7 @@ function holder(
 }
 
 describe("applyAssignmentOverrideChartPlacement", () => {
-  it("moves overridden holders under their manager and hides the emptied shared seat", () => {
+  it("moves holders with a different line under their manager; same line stays", () => {
     const ict = position({ id: "ict", title: "Manager ICT" });
     const finance = position({ id: "fin", title: "Manager Finance" });
     const ca = position({
@@ -77,12 +77,10 @@ describe("applyAssignmentOverrideChartPlacement", () => {
     const placedIct = root!.directReports.find((item) => item.id === "ict")!;
     const placedFin = root!.directReports.find((item) => item.id === "fin")!;
 
-    expect(placedIct.directReports.find((item) => item.id === "ca")).toBeUndefined();
-    expect(placedIct.overrideReports).toHaveLength(1);
-    expect(placedIct.overrideReports[0]!.assignmentId).toBe("jaden");
-    expect(placedIct.overrideReports[0]!.seatPositionTitle).toBe(
-      "Clerical Assistant",
-    );
+    // Jaden's own line equals the position's line: Jaden stays in the seat.
+    const placedCa = placedIct.directReports.find((item) => item.id === "ca")!;
+    expect(placedCa.holders.map((h) => h.assignmentId)).toEqual(["jaden"]);
+    expect(placedIct.overrideReports).toHaveLength(0);
     expect(placedFin.overrideReports).toHaveLength(1);
     expect(placedFin.overrideReports[0]!.assignmentId).toBe("hajaar");
   });
@@ -224,5 +222,19 @@ describe("applyAssignmentOverrideChartPlacement", () => {
     const [placed] = applyAssignmentOverrideChartPlacement([ca]);
     expect(placed!.holders).toHaveLength(1);
     expect(placed!.overrideReports).toEqual([]);
+  });
+
+  it("keeps a holder whose own line equals the position's line in the seat (no false vacancy)", () => {
+    const chair = position({ id: "chair", title: "Chairman" });
+    const gm = position({
+      id: "gm",
+      title: "General Manager",
+      reportsToPositionId: "chair",
+      holders: [holder({ assignmentId: "taylor", employeeName: "Taylor Lane", reportsToPositionId: "chair" })],
+    });
+    chair.directReports = [gm];
+    const [root] = applyAssignmentOverrideChartPlacement([chair]);
+    expect(root!.overrideReports).toHaveLength(0);
+    expect(root!.directReports[0]!.holders.map((h) => h.assignmentId)).toEqual(["taylor"]);
   });
 });

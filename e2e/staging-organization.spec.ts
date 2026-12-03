@@ -62,47 +62,65 @@ test("tabs, tiles and the position panel", async ({ page }) => {
   // Search on the chart opens the panel for the match.
   await page.keyboard.press("Escape");
   await tab(page, "chart").click();
-  const search = page.getByLabel("Find a position or person");
+  await page.getByTestId("org-view-positions").filter({ visible: true }).first().click();
+  const search = page.getByLabel("Find a position or person").filter({ visible: true }).first();
   await search.fill("manager");
   await search.press("Enter");
   await expect(page.getByTestId("org-position-details")).toBeVisible({ timeout: SETTLE_MS });
 });
 
-test("set and remove a manager's next in line", async ({ page }) => {
+test("People chart: one box per person, no false vacancies", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/structure");
+  const chart = page.getByTestId("people-chart").filter({ visible: true }).first();
+  await expect(chart).toBeVisible({ timeout: SETTLE_MS });
+  expect(await chart.getByTestId("people-chart-person").count()).toBeGreaterThan(3);
+  // A held position (e.g. General Manager) never shows as vacant.
+  const vacantTitles = await chart.getByTestId("people-chart-vacant").evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("title") ?? ""),
+  );
+  expect(vacantTitles.filter((title) => /General Manager/.test(title))).toEqual([]);
+  // The sidebar footer reads just the company name.
+  await expect(page.locator(".nx-sidebar-footer").first()).toHaveText("Inverted Edge Solutions");
+  await shot(page, "org-people-chart");
+});
+
+test("set and remove a person's backup approver", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/structure?tab=attention");
   await expect(tab(page, "attention")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
-  const setButton = page.getByRole("button", { name: "Set next in line" }).first();
-  test.skip(!(await setButton.count()), "every manager already has a next in line");
+  const setButton = page.getByRole("button", { name: "Set approval path" }).first();
+  test.skip(!(await setButton.count()), "everyone already has a backup approver");
   await setButton.click();
 
-  const cover = page.getByTestId("org-cover").first();
-  await expect(cover).toBeVisible({ timeout: SETTLE_MS });
-  const select = cover.getByRole("combobox", { name: /Next in line when/ });
+  const dialog = page.getByTestId("approval-path");
+  await expect(dialog).toBeVisible({ timeout: SETTLE_MS });
+  const select = dialog.getByRole("combobox", { name: /is away, goes to/ });
   const options = await select.locator("option").allInnerTexts();
   const choice = options.find((label) => label && !label.startsWith("Not set"));
-  expect(choice, "someone to choose as cover").toBeTruthy();
+  expect(choice, "someone to choose as backup").toBeTruthy();
   await select.selectOption({ label: choice! });
-  await cover.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/now covers for/)).toBeVisible({ timeout: SETTLE_MS });
+  const backupName = choice!.split(" · ")[0]!;
+  await expect(dialog.getByTestId("approval-path-route")).toContainText(backupName);
+  await shot(page, "org-approval-path");
+  await page.getByRole("button", { name: "Save path" }).click();
+  await expect(page.getByText(/Approval path saved/)).toBeVisible({ timeout: SETTLE_MS });
 
-  const coverName = choice!.split(" · ")[0]!;
-  const route = page.getByTestId("org-cover-route").first();
-  await expect(route).toContainText(coverName, { timeout: SETTLE_MS });
-  await shot(page, "org-cover-set");
-
-  // Shown read-only on the routing settings page, with no add buttons there.
+  // Shown read-only on the routing settings page.
   await page.goto("/people/leave/workflow/routing");
-  await expect(page.getByRole("table", { name: "Next in line and hand-overs" })).toContainText(coverName, { timeout: SETTLE_MS });
-  await expect(page.getByRole("button", { name: /Add delegation|Add override/ })).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Backup approvers" })).toContainText(backupName, { timeout: SETTLE_MS });
 
-  // Remove it again.
-  await page.goBack();
-  const again = page.getByTestId("org-cover").filter({ hasText: coverName }).first();
+  // Remove it again: the person is first in the Backup approvers table.
+  const employee = (await page.getByRole("table", { name: "Backup approvers" }).locator("tbody tr").first().locator("td").first().innerText()).trim();
+  await page.goto("/people/structure");
+  const search = page.getByLabel("Find a person or position").filter({ visible: true }).first();
+  await search.fill(employee.split(" ")[0]!);
+  await search.press("Enter");
+  const again = page.getByTestId("approval-path");
   await expect(again).toBeVisible({ timeout: SETTLE_MS });
-  await again.getByRole("combobox", { name: /Next in line when/ }).selectOption({ value: "" });
-  await again.getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByText(/Cover for .* removed/)).toBeVisible({ timeout: SETTLE_MS });
+  await again.getByRole("combobox", { name: /is away, goes to/ }).selectOption({ value: "" });
+  await page.getByRole("button", { name: "Save path" }).click();
+  await expect(page.getByText(/Approval path saved/)).toBeVisible({ timeout: SETTLE_MS });
 });
 
 test("old links land on the Organization page", async ({ page }) => {

@@ -139,3 +139,38 @@ describe("buildOrganizationHierarchyHealth", () => {
     );
   });
 });
+
+describe("buildOrganizationHierarchyHealth — shared positions and the Board", () => {
+  const totals = { departments: 1, positions: 3, occupiedPositions: 2, vacantPositions: 1, actingAssignments: 0 };
+
+  it("does not flag a position whose people each report to someone", () => {
+    const gm = position({ id: "gm", title: "GM" });
+    const clerk = position({ id: "clerk", title: "Clerk" });
+    clerk.holders = [
+      { ...clerk.holders[0]!, assignmentId: "a1", reportsToPositionId: "gm" },
+      { ...clerk.holders[0]!, assignmentId: "a2", employeeId: "e2", reportsToPositionId: "gm" },
+    ];
+    const health = buildOrganizationHierarchyHealth({
+      organization: { id: "o", name: "Org" },
+      rootPositions: [gm, clerk],
+      unassignedPositions: [],
+      contractSeatMismatches: [],
+      totals,
+    });
+    expect(health.issues.filter((i) => i.positionId === "clerk")).toEqual([]);
+  });
+
+  it("does not flag reporting to an empty Board seat", () => {
+    const chair = { ...position({ id: "chair", title: "Chairman", holders: false }), chartGroup: "GOVERNANCE" as const };
+    const gm = position({ id: "gm", title: "GM", reportsToPositionId: "chair" });
+    chair.directReports = [gm];
+    const health = buildOrganizationHierarchyHealth({
+      organization: { id: "o", name: "Org" },
+      rootPositions: [chair],
+      unassignedPositions: [],
+      contractSeatMismatches: [],
+      totals,
+    });
+    expect(health.issues.filter((i) => i.kind === "VACANT_SUPERVISOR")).toEqual([]);
+  });
+});

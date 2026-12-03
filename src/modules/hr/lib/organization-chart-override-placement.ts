@@ -104,7 +104,14 @@ export function applyAssignmentOverrideChartPlacement(
     for (const holder of position.holders) {
       const managerId = holder.reportsToPositionId;
 
-      if (!managerId || managerId === position.id || !byId.has(managerId)) {
+      // A personal line equal to the position's own line is the usual line:
+      // the person stays in their position's box.
+      if (
+        !managerId ||
+        managerId === position.id ||
+        managerId === position.reportsToPositionId ||
+        !byId.has(managerId)
+      ) {
         staying.push(holder);
         continue;
       }

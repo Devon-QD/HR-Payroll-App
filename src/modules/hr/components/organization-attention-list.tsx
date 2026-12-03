@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { CheckCircle2, FileWarning, Link2Off, ShieldCheck, UserMinus, UserX, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { ManagerWithoutCover } from "@/src/modules/hr/lib/organization-cover";
+import { holderName, type PersonEntry } from "@/src/modules/hr/lib/organization-cover";
 import type {
   HierarchyHealthIssue,
   HierarchyHealthIssueKind,
@@ -59,15 +59,15 @@ const GROUPS: Group[] = [
   },
   {
     key: "NO_COVER",
-    title: "Managers with no next in line",
-    why: "While they are away, their team's leave goes to the next person up. Set someone if that is not right.",
+    title: "No backup approver",
+    why: "If their approver is away, their leave goes to the next person up. Set a backup if that is not right.",
     icon: ShieldCheck,
-    fix: "Set next in line",
+    fix: "Set approval path",
     suggestion: true,
   },
 ];
 
-type Row = { id: string; positionId: string; title: string; detail: string };
+type Row = { id: string; positionId: string; assignmentId?: string; title: string; detail: string };
 
 export function organizationAttentionCount(health: OrganizationHierarchyHealth): number {
   return health.issues.filter((issue) => issue.kind !== "VACANT_POSITION").length;
@@ -83,20 +83,23 @@ export function OrganizationAttentionList({
   canManage,
   onOpenPosition,
   onAssign,
+  onOpenPath,
 }: {
   health: OrganizationHierarchyHealth;
-  withoutCover: ManagerWithoutCover[];
+  withoutCover: PersonEntry[];
   canManage: boolean;
   onOpenPosition: (positionId: string) => void;
   onAssign: (positionId: string) => void;
+  onOpenPath: (input: { positionId: string; assignmentId: string }) => void;
 }) {
   const rowsFor = (key: Group["key"]): Row[] =>
     key === "NO_COVER"
-      ? withoutCover.map((row) => ({
-          id: row.assignmentId,
-          positionId: row.positionId,
-          title: row.employeeName,
-          detail: `${row.positionTitle} · ${row.departmentName}`,
+      ? withoutCover.map((entry) => ({
+          id: entry.holder.assignmentId,
+          positionId: entry.position.id,
+          assignmentId: entry.holder.assignmentId,
+          title: holderName(entry.holder),
+          detail: `${entry.position.title} · approved by ${entry.approver?.name ?? "HR"}`,
         }))
       : health.issues
           .filter((issue: HierarchyHealthIssue) => issue.kind === key)
@@ -113,7 +116,7 @@ export function OrganizationAttentionList({
     return (
       <div className="nx-calm-card flex items-center gap-3 text-sm" data-testid="org-attention-empty">
         <CheckCircle2 className="size-5 text-success" aria-hidden />
-        Nothing needs attention. Every position has a manager and every manager has someone next in line.
+        Nothing needs attention. Every position has a manager and everyone has a backup approver.
       </div>
     );
   }
@@ -152,7 +155,11 @@ export function OrganizationAttentionList({
                   size="sm"
                   variant={canManage && !group.suggestion && group.fix !== "Open" ? "default" : "outline"}
                   onClick={() =>
-                    canManage && group.key === "VACANT_POSITION" ? onAssign(row.positionId) : onOpenPosition(row.positionId)
+                    row.assignmentId
+                      ? onOpenPath({ positionId: row.positionId, assignmentId: row.assignmentId })
+                      : canManage && group.key === "VACANT_POSITION"
+                        ? onAssign(row.positionId)
+                        : onOpenPosition(row.positionId)
                   }
                 >
                   {canManage ? group.fix : "Open"}

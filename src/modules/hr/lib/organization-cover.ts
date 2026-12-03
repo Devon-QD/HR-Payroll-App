@@ -1,9 +1,10 @@
 /**
- * Manager cover ("next in line") for the Organization page. Pure: no Prisma.
+ * Each person's approval path for the Organization page. Pure: no Prisma.
  *
- * Cover is stored as the workflow engine's standing ALTERNATE (from the
- * manager's user to the cover's user), and planned hand-overs as dated
- * DELEGATIONs, so leave routing uses exactly what the page shows.
+ * Path: their approver (the holder of the position they report to) → their
+ * own backup while the approver is away → the next person up → HR. The
+ * backup is stored per person (core.workflow_backup_approvers) and read by
+ * the workflow engine, so leave routing uses exactly what the page shows.
  */
 
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
@@ -23,31 +24,14 @@ export type CoverPerson = {
   positionTitle: string | null;
 };
 
-export type CoverAlternate = {
-  id: string;
-  fromUserId: string;
-  toUserId: string;
-};
-
-export type CoverHandover = {
-  id: string;
-  fromUserId: string;
-  toUserId: string;
-  /** yyyy-mm-dd */
-  startsOn: string;
-  /** yyyy-mm-dd */
-  endsOn: string | null;
-};
-
 export type CoverDirectory = {
   /** yyyy-mm-dd */
   today: string;
   /** Active users who can take part in leave approvals (no Board members). */
   people: CoverPerson[];
   userIdByEmployeeId: Record<string, string>;
-  alternates: CoverAlternate[];
-  /** Current and future hand-overs (ended ones are left out). */
-  handovers: CoverHandover[];
+  /** employeeId → their backup approver's user id. */
+  backups: Record<string, string>;
   /** Users away today (approved leave covering today, or marked On leave). */
   awayUserIds: string[];
 };
@@ -56,38 +40,27 @@ export const EMPTY_COVER_DIRECTORY: CoverDirectory = {
   today: "1970-01-01",
   people: [],
   userIdByEmployeeId: {},
-  alternates: [],
-  handovers: [],
+  backups: {},
   awayUserIds: [],
 };
 
-type ChartHolder = OrganizationChartPosition["holders"][number];
-
-export function coverFor(directory: CoverDirectory, fromUserId: string): CoverAlternate | null {
-  return directory.alternates.find((row) => row.fromUserId === fromUserId) ?? null;
-}
-
-export function handoversFor(directory: CoverDirectory, fromUserId: string): CoverHandover[] {
-  return directory.handovers
-    .filter((row) => row.fromUserId === fromUserId)
-    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
-}
-
-/** The hand-over in force today, if any. */
-export function activeHandover(directory: CoverDirectory, fromUserId: string): CoverHandover | null {
-  return (
-    handoversFor(directory, fromUserId).find(
-      (row) => row.startsOn <= directory.today && (!row.endsOn || row.endsOn >= directory.today),
-    ) ?? null
-  );
-}
+type Positions = Map<string, OrganizationChartPosition>;
+export type ChartHolder = OrganizationChartPosition["holders"][number];
 
 export function personName(directory: CoverDirectory, userId: string): string {
   return directory.people.find((person) => person.userId === userId)?.name ?? "Someone no longer active";
 }
 
-function isOperational(position: OrganizationChartPosition | undefined): position is OrganizationChartPosition {
-  return Boolean(position && position.isActive && !position.isChartUnit && !isGovernanceChartGroup(position.chartGroup));
+export function holderName(holder: ChartHolder): string {
+  return holder.preferredName ?? holder.employeeName;
+}
+
+export function firstName(name: string): string {
+  return name.split(" ")[0] ?? name;
+}
+
+export function isBoardSeat(position: OrganizationChartPosition | undefined): boolean {
+  return Boolean(position && (position.isChartUnit || isGovernanceChartGroup(position.chartGroup)));
 }
 
 /** The position a holder reports to: their own line, else the position's. */
@@ -95,146 +68,145 @@ export function holderReportsToId(position: OrganizationChartPosition, holder: C
   return holder.reportsToPositionId ?? position.reportsToPositionId;
 }
 
-/**
- * Positions that someone reports to (a position below it, or a person whose
- * own line points here). Their holders are the ones who need cover.
- */
-export function managerPositionIds(positions: Map<string, OrganizationChartPosition>): Set<string> {
-  const ids = new Set<string>();
-  for (const position of positions.values()) {
-    if (!isOperational(position)) continue;
-    if (position.holders.length === 0) {
-      if (position.reportsToPositionId) ids.add(position.reportsToPositionId);
-      continue;
-    }
-    for (const holder of position.holders) {
-      const target = holderReportsToId(position, holder);
-      if (target) ids.add(target);
-    }
-  }
-  return new Set([...ids].filter((id) => isOperational(positions.get(id))));
-}
-
-export type CoverRouteStep = {
+export type PathPerson = {
   name: string;
-  /** "Usual approver", "If they're away", … */
-  role: string;
-  away: boolean;
+  userId: string | null;
+  employeeId: string;
+  positionId: string;
+  positionTitle: string;
 };
 
-/** First filled, non-Board position above `positionId`, with its holder's user. */
-function nextUpWithUser(
-  positionId: string,
-  positions: Map<string, OrganizationChartPosition>,
+/**
+ * Walk up from `startId` to the first filled position whose holder can
+ * approve (has a user, is not `skip`). Vacant seats are passed over; the
+ * Board ends the walk (Board members take no part in approvals).
+ */
+function firstApproverFrom(
+  startId: string | null,
+  positions: Positions,
   directory: CoverDirectory,
-  skipUserIds: Set<string>,
-): { name: string; userId: string; positionTitle: string } | null {
-  const seen = new Set<string>([positionId]);
-  let nextId = positions.get(positionId)?.reportsToPositionId ?? null;
-  while (nextId && !seen.has(nextId)) {
-    seen.add(nextId);
-    const seat = positions.get(nextId);
-    if (!seat) return null;
-    if (isOperational(seat)) {
-      for (const holder of seat.holders) {
-        const userId = directory.userIdByEmployeeId[holder.employeeId];
-        if (userId && !skipUserIds.has(userId)) {
-          return { name: holder.preferredName ?? holder.employeeName, userId, positionTitle: seat.title };
-        }
-      }
+  skip: Set<string>,
+): PathPerson | null {
+  const seen = new Set<string>();
+  let id = startId;
+  while (id && !seen.has(id)) {
+    seen.add(id);
+    const seat = positions.get(id);
+    if (!seat || isBoardSeat(seat)) return null;
+    for (const holder of seat.holders) {
+      const userId = directory.userIdByEmployeeId[holder.employeeId] ?? null;
+      if (skip.has(holder.employeeId) || (userId && skip.has(userId))) continue;
+      if (!userId) continue;
+      return {
+        name: holderName(holder),
+        userId,
+        employeeId: holder.employeeId,
+        positionId: seat.id,
+        positionTitle: seat.title,
+      };
     }
-    nextId = seat.reportsToPositionId;
+    id = seat.reportsToPositionId;
   }
   return null;
 }
 
-/**
- * Who approves leave for the people under one manager, in order: the
- * manager, their hand-over (if one is in force today) or cover, the next
- * person up, then HR. Mirrors the engine: cover is used only while the
- * manager is away; if the cover is away too it goes up the line.
- */
-export function buildCoverRoute(input: {
-  positionId: string;
+/** Who approves this person's leave (their reporting line). Null = HR. */
+export function approverFor(input: {
+  position: OrganizationChartPosition;
   holder: ChartHolder;
-  positions: Map<string, OrganizationChartPosition>;
+  positions: Positions;
   directory: CoverDirectory;
-}): CoverRouteStep[] {
+  /** Preview a different line (the window's "Change"). */
+  reportsToPositionId?: string | null;
+}): PathPerson | null {
+  const start =
+    input.reportsToPositionId !== undefined
+      ? (input.reportsToPositionId ?? input.position.reportsToPositionId)
+      : holderReportsToId(input.position, input.holder);
+  return firstApproverFrom(start, input.positions, input.directory, new Set([input.holder.employeeId]));
+}
+
+export type PathStep = {
+  kind: "approver" | "backup" | "next" | "hr";
+  name: string;
+  role: string;
+  away: boolean;
+};
+
+/**
+ * The person's full path, as the engine runs it: approver; while they are
+ * away, the backup (if set and not away too); else the next person up; HR.
+ */
+export function buildApprovalPath(input: {
+  position: OrganizationChartPosition;
+  holder: ChartHolder;
+  positions: Positions;
+  directory: CoverDirectory;
+  reportsToPositionId?: string | null;
+  /** Preview a different backup ("" or null = none). */
+  backupUserId?: string | null;
+}): PathStep[] {
   const { directory } = input;
   const away = new Set(directory.awayUserIds);
-  const managerUserId = directory.userIdByEmployeeId[input.holder.employeeId] ?? null;
-  const managerName = input.holder.preferredName ?? input.holder.employeeName;
-  const steps: CoverRouteStep[] = [
-    { name: managerName, role: "Usual approver", away: managerUserId ? away.has(managerUserId) : false },
+  const approver = approverFor(input);
+  if (!approver) {
+    return [{ kind: "hr", name: "HR", role: "Approves (nobody above to approve)", away: false }];
+  }
+  const approverFirst = firstName(approver.name);
+  const steps: PathStep[] = [
+    { kind: "approver", name: approver.name, role: `Approves · ${approver.positionTitle}`, away: away.has(approver.userId!) },
   ];
-  const skip = new Set<string>(managerUserId ? [managerUserId] : []);
-  const firstName = managerName.split(" ")[0] ?? managerName;
-
-  // A hand-over in force sends everything to that person for its dates.
-  const handover = managerUserId ? activeHandover(directory, managerUserId) : null;
-  if (handover) {
-    steps[0]!.role = "Usual approver · handed over";
-    steps.push({
-      name: personName(directory, handover.toUserId),
-      role: handover.endsOn ? `Approving until ${handover.endsOn}` : "Approving for now",
-      away: away.has(handover.toUserId),
-    });
-    steps.push({ name: "HR", role: "If nobody can approve", away: false });
-    return steps;
+  const backupUserId =
+    input.backupUserId !== undefined ? input.backupUserId || null : (directory.backups[input.holder.employeeId] ?? null);
+  if (backupUserId) {
+    steps.push({ kind: "backup", name: personName(directory, backupUserId), role: `If ${approverFirst} is away`, away: away.has(backupUserId) });
   }
-
-  const cover = managerUserId ? coverFor(directory, managerUserId) : null;
-  if (cover) {
-    steps.push({ name: personName(directory, cover.toUserId), role: `If ${firstName} is away`, away: away.has(cover.toUserId) });
-    skip.add(cover.toUserId);
-  }
-
-  const above = nextUpWithUser(input.positionId, input.positions, directory, skip);
-  if (above) {
+  const skip = new Set<string>([input.holder.employeeId, approver.userId!, ...(backupUserId ? [backupUserId] : [])]);
+  const next = firstApproverFrom(
+    input.positions.get(approver.positionId)?.reportsToPositionId ?? null,
+    input.positions,
+    directory,
+    skip,
+  );
+  if (next) {
     steps.push({
-      name: above.name,
-      role: cover ? `If both are away · ${above.positionTitle}` : `If ${firstName} is away · ${above.positionTitle}`,
-      away: away.has(above.userId),
+      kind: "next",
+      name: next.name,
+      role: backupUserId ? `If both are away · ${next.positionTitle}` : `If ${approverFirst} is away · ${next.positionTitle}`,
+      away: away.has(next.userId!),
     });
   }
-  steps.push({ name: "HR", role: "If nobody above is available", away: false });
+  steps.push({ kind: "hr", name: "HR", role: "Verifies", away: false });
   return steps;
 }
 
-export type ManagerWithoutCover = {
-  positionId: string;
-  positionTitle: string;
-  departmentName: string;
-  employeeName: string;
-  assignmentId: string;
+export type PersonEntry = {
+  position: OrganizationChartPosition;
+  holder: ChartHolder;
+  approver: PathPerson | null;
 };
 
-/** Holders of manager positions (with a user account) who have no cover set. */
-export function managersWithoutCover(
-  positions: Map<string, OrganizationChartPosition>,
-  directory: CoverDirectory,
-): ManagerWithoutCover[] {
-  const result: ManagerWithoutCover[] = [];
-  for (const id of managerPositionIds(positions)) {
-    const position = positions.get(id)!;
+/** Every staff member in a position, with their approver. */
+export function staffEntries(positions: Positions, directory: CoverDirectory): PersonEntry[] {
+  const result: PersonEntry[] = [];
+  for (const position of positions.values()) {
+    if (!position.isActive || isBoardSeat(position)) continue;
     for (const holder of position.holders) {
-      const userId = directory.userIdByEmployeeId[holder.employeeId];
-      if (!userId || coverFor(directory, userId)) continue;
-      result.push({
-        positionId: position.id,
-        positionTitle: position.title,
-        departmentName: position.departmentName,
-        employeeName: holder.preferredName ?? holder.employeeName,
-        assignmentId: holder.assignmentId,
-      });
+      result.push({ position, holder, approver: approverFor({ position, holder, positions, directory }) });
     }
   }
-  return result.sort((a, b) => a.positionTitle.localeCompare(b.positionTitle));
+  return result;
 }
 
-/** People who may cover for `fromUserId`: anyone else in the directory. */
-export function coverCandidates(directory: CoverDirectory, fromUserId: string): CoverPerson[] {
-  return directory.people
-    .filter((person) => person.userId !== fromUserId)
-    .sort((a, b) => a.name.localeCompare(b.name));
+/** People who have an approver but no backup for when they are away. */
+export function peopleWithoutBackup(positions: Positions, directory: CoverDirectory): PersonEntry[] {
+  return staffEntries(positions, directory)
+    .filter((entry) => entry.approver && !directory.backups[entry.holder.employeeId])
+    .sort((a, b) => holderName(a.holder).localeCompare(holderName(b.holder)));
+}
+
+/** People who can be chosen as a backup: anyone but those listed. */
+export function coverCandidates(directory: CoverDirectory, excludeUserIds: (string | null | undefined)[]): CoverPerson[] {
+  const skip = new Set(excludeUserIds.filter(Boolean));
+  return directory.people.filter((person) => !skip.has(person.userId)).sort((a, b) => a.name.localeCompare(b.name));
 }

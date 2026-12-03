@@ -393,6 +393,7 @@ export function nextAvailableAbove(
 export function applyDelegation(
   assignee: ResolvedAssignee,
   directory: RoutingDirectory,
+  options: { useSubjectBackup?: boolean } = {},
 ): {
   assignee: ResolvedAssignee;
   delegationId: string | null;
@@ -412,6 +413,18 @@ export function applyDelegation(
     }
   }
   if (directory.unavailableUserIds.has(assignee.userId)) {
+    // The subject's own backup comes first (set in their approval path).
+    if (options.useSubjectBackup && directory.subjectBackupUserId) {
+      const backup = userAsAssignee(directory.subjectBackupUserId, directory);
+      if (backup && backup.userId !== assignee.userId && !directory.unavailableUserIds.has(backup.userId)) {
+        return {
+          assignee: backup,
+          delegationId: null,
+          delegationKind: null,
+          note: `Backup approver for ${directory.subject.employeeName}, because ${assignee.name ?? "the usual approver"} is away.`,
+        };
+      }
+    }
     const alternate = activeDelegation(directory, assignee.userId, "ALTERNATE");
     if (alternate) {
       const alt = userAsAssignee(alternate.toUserId, directory);
@@ -449,6 +462,7 @@ export function awayCoverTarget(
   assigneeUserId: string,
   assigneePositionId: string | null,
   directory: RoutingDirectory,
+  options: { useSubjectBackup?: boolean } = {},
 ): ReturnType<typeof applyDelegation> | null {
   if (!directory.unavailableUserIds.has(assigneeUserId)) return null;
   const current = userAsAssignee(assigneeUserId, directory);
@@ -456,6 +470,7 @@ export function awayCoverTarget(
   const moved = applyDelegation(
     { ...current, positionId: assigneePositionId ?? seatOfUser(assigneeUserId, directory) },
     directory,
+    options,
   );
   return moved.assignee.userId === assigneeUserId ? null : moved;
 }
@@ -491,7 +506,10 @@ export function resolveRouteStep(
   const notes = [...pick.notes];
 
   if (assignee) {
-    const delegated = applyDelegation(assignee, directory);
+    // The subject's backup covers their usual approver (the reporting line).
+    const delegated = applyDelegation(assignee, directory, {
+      useSubjectBackup: step.assigneeRule === "REPORTING_LINE",
+    });
     if (delegated.assignee.userId !== assignee.userId) {
       originalAssigneeUserId = assignee.userId;
       assignee = delegated.assignee;

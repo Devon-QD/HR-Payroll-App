@@ -649,6 +649,7 @@ model Organization {
   workflowInstances     WorkflowInstance[]
   workflowDelegations   WorkflowDelegation[]
   workflowApproverOverrides WorkflowApproverOverride[]
+  workflowBackupApprovers   WorkflowBackupApprover[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -5350,6 +5351,29 @@ model WorkflowApproverOverride {
   @@index([organizationId, subjectEmployeeId])
   @@index([approverUserId])
   @@map("workflow_approver_overrides")
+  @@schema("core")
+}
+
+/// Per-person backup approver: who handles this employee's approvals while
+/// their usual approver (reporting line) is away. Set in the person's
+/// approval path on the Organization page. One active row per employee.
+model WorkflowBackupApprover {
+  id                String    @id @default(cuid())
+  organizationId    String
+  subjectEmployeeId String
+  backupUserId      String
+  /// Null = every workflow.
+  workflowKey       String?
+  createdByUserId   String
+  createdAt         DateTime  @default(now())
+  revokedAt         DateTime?
+  revokedByUserId   String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, subjectEmployeeId])
+  @@index([backupUserId])
+  @@map("workflow_backup_approvers")
   @@schema("core")
 }
 

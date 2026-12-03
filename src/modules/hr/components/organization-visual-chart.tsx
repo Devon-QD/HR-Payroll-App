@@ -10,13 +10,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChevronDown, ChevronRight, Minus, Network, Plus, Search, ShieldCheck, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, Minus, Network, Plus, Search, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
 import { partitionBoardUnitReports } from "@/src/modules/hr/lib/organization-chart-governance";
-import { coverFor, personName, type CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
 import {
   buildChartColorLegend,
   getChartPositionColor,
@@ -387,8 +386,6 @@ function connectorPath(parent: LayoutNode, child: LayoutNode): string {
 }
 
 type ChartPositionNodeProps = {
-  /** Single holder's next in line, shown in place of the department. */
-  coverName?: string | null;
   node: PositionLayoutNode;
   colors: DepartmentColor;
   isSelected: boolean;
@@ -407,7 +404,6 @@ type ChartPositionNodeProps = {
 };
 
 const ChartPositionNode = memo(function ChartPositionNode({
-  coverName = null,
   node,
   colors,
   isSelected,
@@ -567,19 +563,9 @@ const ChartPositionNode = memo(function ChartPositionNode({
               )}
             </span>
 
-            {coverName ? (
-              <span
-                className="mt-auto flex min-w-0 items-center gap-1 text-xs leading-tight text-muted-foreground"
-                title={`Next in line when away: ${coverName}`}
-              >
-                <ShieldCheck className="size-3 shrink-0" aria-hidden />
-                <span className="truncate">Cover: {coverName}</span>
-              </span>
-            ) : (
-              <span className="mt-auto truncate text-xs leading-tight text-muted-foreground">
-                {node.position.departmentName}
-              </span>
-            )}
+            <span className="mt-auto truncate text-xs leading-tight text-muted-foreground">
+              {node.position.departmentName}
+            </span>
           </span>
         )}
       </button>
@@ -743,8 +729,6 @@ type OrganizationVisualChartProps = {
   }) => void;
   /** Extra classes for the scroll viewport (e.g. fullscreen min-height). */
   viewportClassName?: string;
-  /** Shows each single-holder manager's next in line on their box. */
-  coverDirectory?: CoverDirectory;
 };
 
 type ChartDragSource =
@@ -808,7 +792,6 @@ export function OrganizationVisualChart({
   onLinkReporting,
   onLinkHolderReporting,
   viewportClassName,
-  coverDirectory,
 }: OrganizationVisualChartProps) {
   const [colorMode, setColorMode] = useState<ChartColorMode>("department");
   // Null = fit the chart to the available width (never above 100%).
@@ -1043,18 +1026,6 @@ export function OrganizationVisualChart({
     ? Math.min(1, Math.max(MIN_ZOOM, (viewportWidth - 2) / chart.width))
     : 1;
   const zoom = manualZoom ?? fitZoom;
-
-  const coverNames = useMemo(() => {
-    const map = new Map<string, string>();
-    if (!coverDirectory) return map;
-    for (const node of nodeById.values()) {
-      if (node.position.holders.length !== 1) continue;
-      const userId = coverDirectory.userIdByEmployeeId[node.position.holders[0]!.employeeId];
-      const cover = userId ? coverFor(coverDirectory, userId) : null;
-      if (cover) map.set(node.position.id, personName(coverDirectory, cover.toUserId));
-    }
-    return map;
-  }, [coverDirectory, nodeById]);
 
   const searchOptions = useMemo(() => {
     const options: { id: string; label: string }[] = [];
@@ -1304,7 +1275,6 @@ export function OrganizationVisualChart({
             return (
               <ChartPositionNode
                 key={node.position.id}
-                coverName={coverNames.get(node.position.id) ?? null}
                 node={node}
                 colors={colors}
                 isSelected={highlightedPositionId === node.position.id}

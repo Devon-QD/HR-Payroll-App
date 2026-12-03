@@ -58,7 +58,15 @@ export function buildOrganizationHierarchyHealth(
       continue;
     }
 
+    // Everyone in it reports to someone of their own: no gap.
+    const everyHolderHasOwnLine =
+      position.holders.length > 0 &&
+      position.holders.every((holder) => holder.reportsToPositionId && byId.has(holder.reportsToPositionId));
+
     if (!position.reportsToPositionId) {
+      if (everyHolderHasOwnLine) {
+        // fall through to the vacancy check below
+      } else {
       const isPrimaryRoot =
         rootIds.has(position.id) && data.rootPositions.length === 1;
       if (!isPrimaryRoot) {
@@ -72,6 +80,7 @@ export function buildOrganizationHierarchyHealth(
             : "No reports-to position configured.",
         });
       }
+      }
     } else if (!byId.has(position.reportsToPositionId)) {
       issues.push({
         kind: "BROKEN_REPORTS_TO",
@@ -82,7 +91,8 @@ export function buildOrganizationHierarchyHealth(
       });
     } else {
       const supervisor = byId.get(position.reportsToPositionId)!;
-      if (supervisor.holders.length === 0) {
+      // Reporting to the Board is normal (Board members sit outside HR).
+      if (supervisor.holders.length === 0 && !isGovernanceChartGroup(supervisor.chartGroup) && !supervisor.isChartUnit) {
         issues.push({
           kind: "VACANT_SUPERVISOR",
           positionId: position.id,

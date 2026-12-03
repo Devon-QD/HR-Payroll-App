@@ -35,7 +35,7 @@ export async function updateAssignmentReporting(
 
   const assignmentId = textValue(formData, "assignmentId");
   const managerValue = textValue(formData, "reportsToPositionId");
-  const reportsToPositionId = managerValue.length > 0 ? managerValue : null;
+  let reportsToPositionId = managerValue.length > 0 ? managerValue : null;
 
   if (!assignmentId) {
     return {
@@ -63,6 +63,7 @@ export async function updateAssignmentReporting(
         select: {
           id: true,
           title: true,
+          reportsToPositionId: true,
         },
       },
       reportsToPosition: {
@@ -86,6 +87,15 @@ export async function updateAssignmentReporting(
       status: "error",
       message: "This assignment has no position seat to override.",
     };
+  }
+
+  // Choosing the position's own line is the usual line: store no personal
+  // line, so the person stays in their position on the chart.
+  if (reportsToPositionId && reportsToPositionId === assignment.position.reportsToPositionId) {
+    reportsToPositionId = null;
+  }
+  if (reportsToPositionId === assignment.reportsToPositionId) {
+    return { status: "success", message: "No change." };
   }
 
   let managerTitle: string | null = null;
@@ -167,8 +177,8 @@ export async function updateAssignmentReporting(
     return {
       status: "success",
       message: reportsToPositionId
-        ? `Reporting override saved for ${employeeName}.`
-        : `Reporting override cleared for ${employeeName}; using position default.`,
+        ? `${employeeName} now reports to ${managerTitle}.`
+        : `${employeeName} now follows the usual line.`,
     };
   } catch (error: unknown) {
     console.error("Unable to update assignment reporting:", error);

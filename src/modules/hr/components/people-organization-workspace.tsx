@@ -42,6 +42,8 @@ import {
   OrganizationChartFullscreen,
   OrganizationChartFullscreenTrigger,
 } from "@/src/modules/hr/components/organization-chart-fullscreen";
+import { ApprovalPathDialog } from "@/src/modules/hr/components/approval-path-dialog";
+import { OrganizationPeopleChart } from "@/src/modules/hr/components/organization-people-chart";
 import { OrganizationPositionDetails } from "@/src/modules/hr/components/organization-position-details";
 import {
   DepartmentStructureDialog,
@@ -62,7 +64,7 @@ import {
   type OrganizationDiagramView,
   type OrganizationSelection,
 } from "@/src/modules/hr/lib/organization-chart-view";
-import { managersWithoutCover, type CoverDirectory, type OrganizationTab } from "@/src/modules/hr/lib/organization-cover";
+import { peopleWithoutBackup, type CoverDirectory, type OrganizationTab } from "@/src/modules/hr/lib/organization-cover";
 import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import {
   GOVERNANCE_CHART_UNIT_ID,
@@ -132,6 +134,9 @@ export function PeopleOrganizationWorkspace({
   // The details panel opens for a position picked anywhere on the page.
   const [panelOpen, setPanelOpen] = useState(initialSelection?.type === "position");
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
+  const [chartView, setChartView] = useState<"people" | "positions">("people");
+  /** The person whose approval path window is open. */
+  const [pathTarget, setPathTarget] = useState<{ positionId: string; assignmentId: string } | null>(null);
   const [departmentDialogOpen, setDepartmentDialogOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<DepartmentRecord | null>(null);
   const [positionDialogOpen, setPositionDialogOpen] = useState(false);
@@ -230,9 +235,11 @@ export function PeopleOrganizationWorkspace({
   );
 
   const withoutCover = useMemo(
-    () => managersWithoutCover(chartPositionById, coverDirectory),
+    () => peopleWithoutBackup(chartPositionById, coverDirectory),
     [chartPositionById, coverDirectory],
   );
+  const pathPosition = pathTarget ? chartPositionById.get(pathTarget.positionId) : undefined;
+  const pathHolder = pathPosition?.holders.find((holder) => holder.assignmentId === pathTarget?.assignmentId);
   // Board seats sit outside the reporting structure: not "needs attention".
   const staffHealth = useMemo<OrganizationHierarchyHealth>(() => {
     const issues = hierarchyHealth.issues.filter((issue) => {
@@ -445,7 +452,7 @@ export function PeopleOrganizationWorkspace({
         {tile({ label: "Positions", value: chartData.totals.positions, icon: BriefcaseBusiness, target: "structure", hint: `${peopleCount} people` })}
         {tile({ label: "Vacant", value: chartData.totals.vacantPositions, icon: UserX, target: "attention", emphasize: true })}
         {tile({ label: "No manager set", value: noManagerCount, icon: AlertTriangle, target: "attention", emphasize: true })}
-        {tile({ label: "No next in line", value: withoutCover.length, icon: ShieldCheck, target: "attention" })}
+        {tile({ label: "No backup approver", value: withoutCover.length, icon: ShieldCheck, target: "attention" })}
       </HubMetricGrid>
 
       <div
@@ -487,39 +494,79 @@ export function PeopleOrganizationWorkspace({
           <div className="org-chart-print-hide flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-[0.9375rem] font-semibold text-heading">{diagramView.title}</h2>
-              <p className="text-xs text-muted-foreground">Click a box to see its details, reporting and cover.</p>
+              <p className="text-xs text-muted-foreground">
+                {chartView === "people"
+                  ? "Everyone under the person they report to. Click a person for their approval path."
+                  : "Positions and how they report. Click a box for its details."}
+              </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {selection.type === "department" ? (
+              <div role="group" aria-label="Chart view" className="inline-flex rounded-lg border border-border bg-muted/30 p-0.5">
+                {(["people", "positions"] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    aria-pressed={chartView === view}
+                    data-testid={`org-view-${view}`}
+                    onClick={() => setChartView(view)}
+                    className={cn(
+                      "rounded-md px-2.5 py-1 text-xs transition-colors",
+                      chartView === view ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {view === "people" ? "People" : "Positions"}
+                  </button>
+                ))}
+              </div>
+              {selection.type === "department" && chartView === "positions" ? (
                 <Button type="button" variant="outline" size="sm" onClick={() => updateSelection({ type: "org" })}>
                   Show whole organization
                 </Button>
               ) : null}
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <input
-                  type="checkbox"
-                  className="size-3.5 accent-foreground"
-                  checked={printIncludeBoardMembers}
-                  onChange={(event) => setPrintIncludeBoardMembers(event.target.checked)}
-                />
-                Print Board seats as shown
-              </label>
+              {chartView === "positions" ? (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    className="size-3.5 accent-foreground"
+                    checked={printIncludeBoardMembers}
+                    onChange={(event) => setPrintIncludeBoardMembers(event.target.checked)}
+                  />
+                  Print Board seats as shown
+                </label>
+              ) : null}
               <Button type="button" variant="outline" size="sm" onClick={printOrganizationChart}>
                 <Printer />
                 Print
               </Button>
-              <OrganizationChartFullscreenTrigger
-                onClick={() => {
-                  updateSelection({ type: "org" });
-                  setChartFullscreenOpen(true);
-                }}
-              />
+              {chartView === "positions" ? (
+                <OrganizationChartFullscreenTrigger
+                  onClick={() => {
+                    updateSelection({ type: "org" });
+                    setChartFullscreenOpen(true);
+                  }}
+                />
+              ) : null}
             </div>
           </div>
           <div className="org-chart-print-fit space-y-3">
             <p className="org-chart-print-only mb-1 hidden text-sm font-semibold tracking-wide uppercase">
               {printAwareDiagramView.title}
             </p>
+            {chartView === "people" ? (
+              <OrganizationPeopleChart
+                positions={chartPositionById}
+                directory={coverDirectory}
+                selectedId={
+                  pathTarget
+                    ? `a:${pathTarget.assignmentId}`
+                    : selection.type === "position"
+                      ? `p:${selection.positionId}`
+                      : null
+                }
+                onOpenPerson={(input) => setPathTarget(input)}
+                onOpenVacant={(positionId) => openPosition(positionId)}
+              />
+            ) : (
             <OrganizationVisualChart
               roots={printAwareDiagramView.roots}
               highlightedPositionId={
@@ -529,12 +576,12 @@ export function PeopleOrganizationWorkspace({
               }
               highlightedAssignmentId={selectedAssignmentId}
               canEditReporting={canManage}
-              coverDirectory={coverDirectory}
               onSelectPosition={(positionId) => openPosition(positionId)}
-              onSelectHolder={(input) => openPosition(input.positionId, input.assignmentId)}
+              onSelectHolder={(input) => setPathTarget(input)}
               onLinkReporting={linkReportingFromChart}
               onLinkHolderReporting={linkHolderReportingFromChart}
             />
+            )}
           </div>
         </section>
       ) : null}
@@ -664,6 +711,7 @@ export function PeopleOrganizationWorkspace({
             canManage={canManage}
             onOpenPosition={(positionId) => openPosition(positionId)}
             onAssign={openAssign}
+            onOpenPath={(input) => setPathTarget(input)}
           />
         </div>
       ) : null}
@@ -694,9 +742,25 @@ export function PeopleOrganizationWorkspace({
               updateSelection({ type: "org" });
             }}
             onSelectPosition={(positionId) => openPosition(positionId)}
+            onOpenPath={(assignmentId) => setPathTarget({ positionId: selectedChartPosition.id, assignmentId })}
           />
         ) : null}
       </Drawer>
+
+      {pathPosition && pathHolder ? (
+        <ApprovalPathDialog
+          key={pathHolder.assignmentId}
+          open
+          onOpenChange={(open) => {
+            if (!open) setPathTarget(null);
+          }}
+          position={pathPosition}
+          holder={pathHolder}
+          positions={chartPositionById}
+          directory={coverDirectory}
+          canManage={canManage}
+        />
+      ) : null}
 
       {canManage ? (
         <>
@@ -744,10 +808,9 @@ export function PeopleOrganizationWorkspace({
         }
         highlightedAssignmentId={selectedAssignmentId}
         canManage={canManage}
-        coverDirectory={coverDirectory}
-        positionActionsOpen={panelOpen}
+        positionActionsOpen={panelOpen || Boolean(pathTarget)}
         onSelectPosition={(positionId) => openPosition(positionId)}
-        onSelectHolder={(input) => openPosition(input.positionId, input.assignmentId)}
+        onSelectHolder={(input) => setPathTarget(input)}
         onLinkReporting={linkReportingFromChart}
         onLinkHolderReporting={linkHolderReportingFromChart}
         onShowWholeOrganization={() => updateSelection({ type: "org" })}

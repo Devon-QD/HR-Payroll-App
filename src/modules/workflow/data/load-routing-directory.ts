@@ -105,7 +105,7 @@ export async function loadRoutingDirectory(input: {
     ...new Set([hrCapabilityCode, ...(input.capabilityCodes ?? [])].filter(Boolean)),
   ];
 
-  const [positions, users, personOverrides, delegations, awayRequests, ...holders] =
+  const [positions, users, personOverrides, backupRow, delegations, awayRequests, ...holders] =
     await Promise.all([
       // board-allowed: route-resolver drops Board holders itself (workforceCategory in holderEmployeeSelect) and explains why
       prisma.position.findMany({
@@ -147,6 +147,16 @@ export async function loadRoutingDirectory(input: {
           revokedAt: null,
         },
         orderBy: { createdAt: "desc" },
+      }),
+      prisma.workflowBackupApprover.findFirst({
+        where: {
+          organizationId: input.organizationId,
+          subjectEmployeeId: subject.id,
+          revokedAt: null,
+          OR: [{ workflowKey: null }, { workflowKey: input.workflowKey }],
+        },
+        orderBy: { createdAt: "desc" },
+        select: { backupUserId: true },
       }),
       prisma.workflowDelegation.findMany({
         where: { organizationId: input.organizationId, revokedAt: null },
@@ -235,6 +245,7 @@ export async function loadRoutingDirectory(input: {
       effectiveTo: o.effectiveTo,
       revokedAt: o.revokedAt,
     })),
+    subjectBackupUserId: backupRow?.backupUserId ?? null,
     delegations: delegations.map((d) => ({
       id: d.id,
       kind: d.kind,
