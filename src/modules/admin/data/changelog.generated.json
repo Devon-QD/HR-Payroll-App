@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.23.0",
+    "title": "A fresh look, with Light and Dark themes",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "A fresh look"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The app has a calmer, cleaner design in the style of Windows 11: a softly tinted background, frosted menus, and flat page headers on a content panel.",
+                "children": []
+              },
+              {
+                "text": "The sidebar sits flush with the background, and the page you are on is now clearly highlighted with an accent bar.",
+                "children": []
+              },
+              {
+                "text": "Buttons, menus and table rows show clear hover, pressed and disabled states; form fields and dialogs are easier to read.",
+                "children": []
+              },
+              {
+                "text": "Printed documents and payslips look exactly as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Light, Dark or Match system"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose **Light**, **Dark** or **Match system** from your account menu (top right). Your choice is remembered on that computer.",
+                "children": []
+              },
+              {
+                "text": "Light is the default.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset dates follow Trinidad time"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Assigning, returning, disposing of and receiving assets now fill in today's date in Trinidad time, whatever time zone the computer's clock is set to. Before, a computer set to another time zone could fill in tomorrow's date in the evening, and a quick Return was then refused.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.22.0",
     "title": "What's new in Settings",
     "sections": [
