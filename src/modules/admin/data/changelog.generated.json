@@ -1,5 +1,102 @@
 [
   {
+    "version": "v0.32.0",
+    "title": "Each person's approval path, People chart",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Each person's approval path (People → Organization)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Click a person on the chart (or \"Approval path\" in a position, or \"Set approval path\" in Needs attention). One window shows their path: **1. who approves** (Change to give them their own line), **2. if that person is away, who it goes to** (chosen for this person), **3. HR verifies**.",
+                "children": []
+              },
+              {
+                "text": "\"Use the same backup for everyone who reports to …\" sets it for the whole team at once; each person can still be changed on their own.",
+                "children": []
+              },
+              {
+                "text": "Leave approvals follow it: approver → this person's backup while the approver is away → next person up → HR. A backup who is away too is passed over.",
+                "children": []
+              },
+              {
+                "text": "Replaces the manager-level \"next in line\" from v0.31.0 (none had been set).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "People chart"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The chart opens on a People view: one card per person under the person they report to, coloured by department, with a green shield (backup set) or amber mark (no backup). Search, zoom, Fit and collapse. The Positions view is still there.",
+                "children": []
+              },
+              {
+                "text": "A position shows as Vacant only when nobody holds it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The General Manager no longer shows as vacant: a personal reporting line equal to the position's own line counts as the usual line, and choosing \"Usual line\" no longer stores a duplicate.",
+                "children": []
+              },
+              {
+                "text": "Needs attention no longer flags a shared position whose people each have their own manager, or a position that reports to the Board.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Elsewhere"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employee record → Manager: \"If [manager] is away: [backup]\".",
+                "children": []
+              },
+              {
+                "text": "Approval routing settings list backup approvers read-only.",
+                "children": []
+              },
+              {
+                "text": "Sidebar footer: \"Inverted Edge Solutions\", centred, with more space above it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.31.0",
     "title": "Organization page, per-person reporting and next in line",
     "sections": [
