@@ -433,7 +433,7 @@ export function PeopleOrganizationWorkspace({
     <PageShell size="lg">
       <PeoplePageHeader
         title="Organization"
-        description="Who reports to whom, and who covers when a manager is away."
+        description="Who reports to whom, and each person's leave approval path."
         actions={
           <>
             {canManage ? (
