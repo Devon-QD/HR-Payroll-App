@@ -9,12 +9,17 @@
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import type { PayVarianceFlag } from "@/src/modules/payroll/lib/pay-variance";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+import {
+  describeStatutoryChanges,
+  type StatutoryAmounts,
+} from "@/src/modules/payroll/lib/statutory-change";
 
 export type PayRunChangeDigestCategoryKey =
   | "leave"
   | "overtime"
   | "bonus"
   | "overrides"
+  | "statutory"
   | "readiness"
   | "prior_employment"
   | "other";
@@ -57,6 +62,8 @@ export type PayRunChangeDigestSlipInput = {
   }>;
   /** Raw payslip snapshot JSON when available. */
   snapshot?: unknown;
+  /** PAYE / NIS / Health Surcharge now and in the last posted period (null: none). */
+  statutory?: { current: StatutoryAmounts; prior: StatutoryAmounts | null };
 };
 
 const CATEGORY_LABEL: Record<PayRunChangeDigestCategoryKey, string> = {
@@ -64,6 +71,7 @@ const CATEGORY_LABEL: Record<PayRunChangeDigestCategoryKey, string> = {
   overtime: "Overtime",
   bonus: "Bonus / commission",
   overrides: "Statutory overrides",
+  statutory: "PAYE, NIS or Health Surcharge started, stopped or changed",
   readiness: "Readiness soft warnings",
   prior_employment: "Prior employment",
   other: "Other adjustments",
@@ -160,6 +168,16 @@ export function buildPayRunChangeDigest(input: {
       });
     }
 
+    if (slip.statutory) {
+      for (const detail of describeStatutoryChanges(slip.statutory.prior, slip.statutory.current)) {
+        pushExample(buckets, "statutory", {
+          employeeId: slip.employeeId,
+          employeeName: slip.employeeName,
+          detail,
+        });
+      }
+    }
+
     const warnings = slip.payrollWarnings ?? [];
     if (warnings.length > 0) {
       softWarningEmployeeCount += 1;
@@ -248,6 +266,7 @@ export function buildPayRunChangeDigest(input: {
     "overtime",
     "bonus",
     "overrides",
+    "statutory",
     "prior_employment",
     "readiness",
     "other",

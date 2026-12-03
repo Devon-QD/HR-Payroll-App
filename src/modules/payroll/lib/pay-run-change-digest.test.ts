@@ -6,6 +6,38 @@ import {
 } from "./pay-run-change-digest";
 
 describe("buildPayRunChangeDigest", () => {
+  it("lists a PAYE that started even when net pay barely moved", () => {
+    const amounts = { paye: 0, nis: 450, healthSurcharge: 41.6 };
+    const digest = buildPayRunChangeDigest({
+      excludedCount: 0,
+      varianceFlags: [],
+      slips: [
+        {
+          employeeId: "e21",
+          employeeName: "Employee 21",
+          isExcluded: false,
+          payrollWarnings: [],
+          lineItems: [],
+          statutory: { prior: amounts, current: { ...amounts, paye: 37.19 } },
+        },
+        {
+          employeeId: "e22",
+          employeeName: "Employee 22",
+          isExcluded: false,
+          payrollWarnings: [],
+          lineItems: [],
+          statutory: { prior: amounts, current: amounts },
+        },
+      ],
+    });
+    const statutory = digest.categories.find((category) => category.key === "statutory");
+    expect(statutory?.employeeCount).toBe(1);
+    expect(statutory?.examples).toEqual([
+      { employeeId: "e21", employeeName: "Employee 21", detail: "PAYE started: $0.00 → $37.19" },
+    ]);
+    expect(payRunChangeDigestHasSignal(digest)).toBe(true);
+  });
+
   it("aggregates OT/bonus lines, leave, overrides, and soft warnings", () => {
     const digest = buildPayRunChangeDigest({
       excludedCount: 1,

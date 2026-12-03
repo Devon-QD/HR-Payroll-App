@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { formatMoney } from "@/src/lib/format";
 import { evaluateNetPayVariance, type PayVarianceFlag } from "@/src/modules/payroll/lib/pay-variance";
+import type { StatutoryAmounts } from "@/src/modules/payroll/lib/statutory-change";
 import {
   computePayslipDelta,
   netDeltaDirection,
@@ -465,10 +466,13 @@ export async function getPayRunDetail(
       },
     }),
     includedEmployeeIds.length > 0
-      ? prisma.$queryRaw<Array<{ employeeId: string; netPay: Prisma.Decimal }>>`
+      ? prisma.$queryRaw<Array<{ employeeId: string; netPay: Prisma.Decimal; payeAmount: Prisma.Decimal; nisEmployeeAmount: Prisma.Decimal; healthSurchargeAmount: Prisma.Decimal }>>`
           SELECT DISTINCT ON (p."employeeId")
             p."employeeId",
-            p."netPay"
+            p."netPay",
+            p."payeAmount",
+            p."nisEmployeeAmount",
+            p."healthSurchargeAmount"
           FROM "payroll"."payslips" p
           INNER JOIN "payroll"."payroll_periods" pp ON pp.id = p."payrollPeriodId"
           WHERE p."employeeId" IN (${Prisma.join(includedEmployeeIds)})
@@ -476,7 +480,7 @@ export async function getPayRunDetail(
             AND pp."periodEnd" < ${run.payrollPeriod.periodEnd}
           ORDER BY p."employeeId", pp."periodEnd" DESC
         `
-      : Promise.resolve([] as Array<{ employeeId: string; netPay: Prisma.Decimal }>),
+      : Promise.resolve([] as Array<{ employeeId: string; netPay: Prisma.Decimal; payeAmount: Prisma.Decimal; nisEmployeeAmount: Prisma.Decimal; healthSurchargeAmount: Prisma.Decimal }>),
     getPayrollReadiness({
       includeFileCompleteness: false,
       employeeIds: includedEmployeeIds,
@@ -799,6 +803,32 @@ export async function getPayRunDetail(
       };
   });
 
+  // PAYE / NIS / HS vs the last posted period (REGULAR draft/approved review only).
+  const statutoryByEmployee = new Map<
+    string,
+    { current: StatutoryAmounts; prior: StatutoryAmounts | null }
+  >();
+  if (run.runKind === "REGULAR" && (run.status === "DRAFT" || run.status === "APPROVED")) {
+    const priorByEmployee = new Map(priorNetRows.map((row) => [row.employeeId, row]));
+    for (const slip of run.payslips) {
+      const prior = priorByEmployee.get(slip.employeeId);
+      statutoryByEmployee.set(slip.employeeId, {
+        current: {
+          paye: Number(slip.payeAmount.toString()),
+          nis: Number(slip.nisEmployeeAmount.toString()),
+          healthSurcharge: Number(slip.healthSurchargeAmount.toString()),
+        },
+        prior: prior
+          ? {
+              paye: Number(prior.payeAmount.toString()),
+              nis: Number(prior.nisEmployeeAmount.toString()),
+              healthSurcharge: Number(prior.healthSurchargeAmount.toString()),
+            }
+          : null,
+      });
+    }
+  }
+
   const changeDigest = buildPayRunChangeDigest({
     varianceFlags,
     excludedCount,
@@ -814,6 +844,7 @@ export async function getPayRunDetail(
         notes: line.notes,
       })),
       snapshot: snapshotByPayslipId.get(slip.id),
+      statutory: statutoryByEmployee.get(slip.employeeId),
     })),
   });
 
