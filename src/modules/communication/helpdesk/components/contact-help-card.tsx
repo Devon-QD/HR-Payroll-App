@@ -38,7 +38,7 @@ export async function ContactHelpCard() {
           <Link
             key={desk}
             href={`/messages/r/new?desk=${desk}`}
-            className="flex flex-col items-center gap-1 rounded-lg border border-border px-2 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+            className="flex flex-col items-center gap-1 rounded-lg border border-border px-2 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <Icon className="size-4 text-primary" aria-hidden />
             <span>

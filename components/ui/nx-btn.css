@@ -1,4 +1,4 @@
-/* Buttons — soft 9px corners, solid fills, a hairline resting shadow. */
+/* Buttons — 7px corners, solid fills, a hairline resting shadow. */
 
 .nx-btn:not(.nx-profile-badge):not(.nx-btn--link):not(.nx-btn--ghost):not(.nx-btn--bare) {
   box-shadow: var(--elevation-btn-float);
@@ -21,12 +21,4 @@
   background-color: color-mix(in srgb, var(--success) 88%, #000);
 }
 
-.nx-btn:active:not(:disabled):not([aria-haspopup]) {
-  transform: translateY(1px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nx-btn:active:not(:disabled):not([aria-haspopup]) {
-    transform: none;
-  }
-}
+/* Pressed is a colour change (see button.tsx), not a 1px jump (Fluent). */

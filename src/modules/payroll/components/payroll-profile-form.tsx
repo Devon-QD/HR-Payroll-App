@@ -1506,7 +1506,7 @@ export function PayrollProfileForm({
         </div>
 
         {/* Save stays reachable at the bottom of a long form. */}
-        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t bg-card px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
           <span className="mr-auto text-sm text-muted-foreground">
             Changes apply to the next draft pay run.
           </span>

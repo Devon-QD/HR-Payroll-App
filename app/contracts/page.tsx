@@ -757,7 +757,7 @@ export default async function ContractsPage({
                   "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
                   active
                     ? segment.value === "expired"
-                      ? "bg-destructive text-white shadow-xs"
+                      ? "bg-destructive text-destructive-foreground shadow-xs"
                       : "bg-background font-medium text-foreground shadow-xs"
                     : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
                 )}
@@ -768,7 +768,7 @@ export default async function ContractsPage({
                     "tabular-nums text-xs",
                     active
                       ? segment.value === "expired"
-                        ? "text-white/80"
+                        ? "text-destructive-foreground/80"
                         : "text-muted-foreground"
                       : "text-muted-foreground/80",
                   )}

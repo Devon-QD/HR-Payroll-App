@@ -156,7 +156,7 @@ export function MonthlyPayrollEmployeePicker({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Name, number or email"
-            className="h-9 w-full min-w-0 rounded-md border border-input bg-background py-1 pr-9 pl-8 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-9 w-full min-w-0 rounded-md border border-input bg-background py-1 pr-9 pl-8 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             aria-label="Search employees to add"
             aria-controls={listId}
             aria-expanded={trimmed.length > 0}

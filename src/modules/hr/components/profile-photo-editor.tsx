@@ -287,7 +287,7 @@ export function ProfilePhotoEditor({
                   tabIndex={0}
                   role="img"
                   aria-label="Crop preview. Drag, or use the arrow keys, to move the photo."
-                  className="size-64 cursor-grab touch-none rounded-2xl border border-border bg-tint shadow-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing"
+                  className="size-64 cursor-grab touch-none rounded-2xl border border-border bg-tint shadow-card focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none active:cursor-grabbing"
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={() => {

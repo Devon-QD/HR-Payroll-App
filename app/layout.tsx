@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { Geist_Mono, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 
 import { cn } from "@/lib/utils";
@@ -9,13 +10,20 @@ import { AppProviders } from "@/src/core/providers/app-providers";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
+import {
+  COLOR_SCHEME_COOKIE,
+  COLOR_SCHEME_SCRIPT,
+  parseColorScheme,
+} from "@/src/lib/theme/color-scheme";
 
 import "./globals.css";
 
 // Variable fonts — omit `weight` (arrays break Turbopack: "exactly one entry").
-// Inter is the UI typeface (owner decision Q10) for body and headings.
+// Inter is the UI typeface (owner decision Q10) for body and headings. It
+// sits behind Segoe UI Variable in --font-sans (globals.css), so Windows 11
+// gets its native face and every other platform gets Inter.
 const inter = Inter({
-  variable: "--font-sans",
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
@@ -67,27 +75,37 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const [{ user, capabilities, chrome }, orgTheme, areaColours] = await Promise.all([
+  const [{ user, capabilities, chrome }, orgTheme, areaColours, cookieStore] = await Promise.all([
     getSessionContext(),
     getOrgTheme(),
     getAreaColours(),
+    cookies(),
   ]);
+  const colorScheme = parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
 
-  // Light only. The organisation palette is rendered on the server as
-  // `data-theme`, so the first paint already has the right colours.
+  // The organisation palette and the user's light/dark choice are rendered
+  // on the server, so the first paint already has the right colours.
+  // "system" is resolved by the inline script before paint; it may add
+  // `dark` to <html>, hence suppressHydrationWarning (that element only).
   return (
     <html
       lang="en"
       data-theme={orgTheme.palette}
       data-area-colours={areaColours.enabled ? "on" : "off"}
+      data-color-scheme={colorScheme}
+      suppressHydrationWarning
       className={cn(
         inter.variable,
         manrope.variable,
         geistMono.variable,
         plusJakarta.variable,
+        colorScheme === "dark" && "dark",
         "h-full antialiased",
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <OrgBranding theme={orgTheme} areaColours={areaColours} />
         <AppProviders

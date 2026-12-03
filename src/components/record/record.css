@@ -28,33 +28,16 @@
   margin-inline: -1rem; /* bleed to the page edge on phones */
   margin-top: -1rem;
   color: var(--primary-foreground);
-  background: linear-gradient(
-    120deg,
-    var(--primary),
-    color-mix(in srgb, var(--primary) 78%, var(--heading))
-  );
+  /* Solid area accent (Fluent refresh: no gradient or glow). */
+  background: var(--primary);
   text-align: center;
-}
-
-.nx-record-band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    37.5rem 13.75rem at 85% -40%,
-    color-mix(in srgb, var(--primary-foreground) 16%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
 }
 
 @media (min-width: 768px) {
   .nx-record-band {
     margin-inline: 0;
     margin-top: 0;
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
     padding: 1rem 1.75rem 0;
     min-height: 9.375rem; /* 150px */
     text-align: left;
@@ -442,12 +425,7 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  background: radial-gradient(
-      circle at 30% 20%,
-      color-mix(in srgb, var(--card) 70%, transparent),
-      transparent 60%
-    ),
-    var(--tint);
+  background: var(--tint);
 }
 
 @media (min-width: 768px) {
@@ -1067,7 +1045,7 @@ a.nx-qf-person:focus-visible {
 @media (min-width: 768px) {
   .nx-record-band:not(:has(.nx-record-tabs)) {
     min-height: 0;
-    border-radius: 1.25rem;
+    border-radius: var(--radius-overlay);
     padding-bottom: 1.5rem;
   }
 }

@@ -33,7 +33,7 @@
 .nx-btn.nx-profile-badge:focus-visible {
   box-shadow:
     0 0 0 2px var(--card),
-    0 0 0 5px var(--focus-ring) !important;
+    0 0 0 4px var(--focus-ring) !important;
 }
 
 /* Initials inherit ink; kill default Avatar wash + edge ring. */

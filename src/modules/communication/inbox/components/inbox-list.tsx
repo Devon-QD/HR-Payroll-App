@@ -70,7 +70,7 @@ export function InboxList({
               aria-current={selected ? "true" : undefined}
               data-item-key={item.key}
               className={cn(
-                "flex gap-3 border-l-[3px] border-transparent px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+                "flex gap-3 border-l-[3px] border-transparent px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
                 selected && "border-primary bg-tint hover:bg-tint",
               )}
             >

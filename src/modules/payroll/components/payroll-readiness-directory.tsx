@@ -193,7 +193,7 @@ function ReadinessViewSwitcher({
               "inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors",
               active
                 ? segment.value === "blocked"
-                  ? "bg-destructive text-white shadow-xs"
+                  ? "bg-destructive text-destructive-foreground shadow-xs"
                   : "bg-background font-medium text-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
             )}
@@ -204,7 +204,7 @@ function ReadinessViewSwitcher({
                 "tabular-nums text-xs",
                 active
                   ? segment.value === "blocked"
-                    ? "text-white/80"
+                    ? "text-destructive-foreground/80"
                     : "text-muted-foreground"
                   : "text-muted-foreground/80",
               )}

@@ -144,7 +144,7 @@ export function HubMetricTile({
     href
       ? cn(
           UI_MOTION.interactive,
-          "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] motion-safe:hover:-translate-y-0.5",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] motion-safe:hover:-translate-y-0.5",
           active ? "border-primary/40 bg-tint/50" : null,
         )
       : null,
@@ -178,7 +178,7 @@ export function HubSectionNav({
     <nav
       aria-label="On this page"
       className={cn(
-        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-4 py-2 backdrop-blur-md md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
+        "sticky top-14 z-10 -mx-4 mb-6 border-b border-border bg-[var(--layer)] px-4 py-2 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8",
         className,
       )}
     >
@@ -353,7 +353,7 @@ export function HubShortcutLink({
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
         "motion-safe:hover:-translate-y-0.5",
-        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
       )}
     >
       <span className="nx-icon-badge size-9" data-tone="default">
@@ -416,7 +416,7 @@ export function DirectoryListCard({
         UI_ELEVATION.surface,
         UI_MOTION.interactive,
         "hover:bg-tint/30",
-        "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
         "min-h-14 touch-manipulation",
       )}
     >
