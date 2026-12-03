@@ -745,3 +745,10 @@ export type RecordDraft = Prisma.RecordDraftModel
  * the employee. @mentions notify. Removing a note keeps a tombstone.
  */
 export type RecordComment = Prisma.RecordCommentModel
+/**
+ * Model AssetCountSnapshot
+ * Asset register counts at the start of each month (first scheduler run of
+ * the month), so the Assets tiles can show the change since then. Written
+ * once per organisation and month; never updated.
+ */
+export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel

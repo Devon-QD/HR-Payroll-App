@@ -32,6 +32,7 @@ import { runAnnouncementJobs } from "@/src/modules/communication/announcements/s
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
 import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
 import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
+import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
 
 export type ScheduledJobResult = {
   job: string;
@@ -103,6 +104,11 @@ const jobs: ScheduledJob[] = [
     // alternate, else the next person up (engine-routed requests only).
     name: "workflow-away-cover",
     run: () => rerouteAwayApprovers(),
+  },
+  {
+    // First run each month: record asset counts (baseline for the tiles' trend).
+    name: "assets-monthly-snapshot",
+    run: () => takeMonthlyAssetSnapshots(),
   },
   {
     // Off unless an organisation enables it (workflow.engine setting).

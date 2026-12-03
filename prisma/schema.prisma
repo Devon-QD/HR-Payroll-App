@@ -5966,3 +5966,23 @@ model RecordComment {
   @@map("record_comments")
   @@schema("core")
 }
+
+/// Asset register counts at the start of each month (first scheduler run of
+/// the month), so the Assets tiles can show the change since then. Written
+/// once per organisation and month; never updated.
+model AssetCountSnapshot {
+  id             String   @id @default(cuid())
+  organizationId String
+  /// YYYY-MM (UTC)
+  periodKey      String
+  total          Int
+  assigned       Int
+  available      Int
+  inRepair       Int
+  overdueLoans   Int
+  takenAt        DateTime @default(now())
+
+  @@unique([organizationId, periodKey])
+  @@map("asset_count_snapshots")
+  @@schema("assets")
+}

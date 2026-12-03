@@ -11,6 +11,9 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { AssetPreviewPanel } from "@/src/modules/assets/components/asset-preview-panel";
 import { AssetRegisterAside } from "@/src/modules/assets/components/asset-register-aside";
 import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
+import { sinceLabel, trendHint } from "@/src/modules/assets/lib/asset-trend";
+import { getAssetMonthBaseline } from "@/src/modules/assets/services/asset-count-snapshot";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
 import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
 import { AssetWorkspaceModeToggle } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
@@ -104,6 +107,12 @@ export default async function AssetsPage({
     page,
   });
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
+  // Change since this month's snapshot (taken by the monthly job).
+  const organizationId = await getSessionOrganizationId();
+  const baseline = organizationId ? await getAssetMonthBaseline(organizationId) : null;
+  const since = baseline ? sinceLabel(baseline.takenAt) : null;
+  const trend = (current: number, key: "total" | "assigned" | "available" | "inRepair" | "overdueLoans") =>
+    trendHint(current, baseline?.[key], since) ?? undefined;
 
   const exportQuery = new URLSearchParams();
   if (params.query) exportQuery.set("query", params.query);
@@ -189,6 +198,7 @@ export default async function AssetsPage({
           label="Total assets"
           value={summary.totalCount}
           active={totalActive}
+          hint={trend(summary.totalCount, "total")}
         />
         <HubMetricTile
           density="compact"
@@ -201,6 +211,7 @@ export default async function AssetsPage({
           value={summary.statusCounts.ASSIGNED}
           active={status === "ASSIGNED" && !attentionRequiredOnly}
           tone="info"
+          hint={trend(summary.statusCounts.ASSIGNED, "assigned")}
         />
         <HubMetricTile
           density="compact"
@@ -213,6 +224,7 @@ export default async function AssetsPage({
           value={summary.statusCounts.AVAILABLE}
           active={status === "AVAILABLE" && !attentionRequiredOnly}
           tone="success"
+          hint={trend(summary.statusCounts.AVAILABLE, "available")}
         />
         <HubMetricTile
           density="compact"
@@ -225,6 +237,7 @@ export default async function AssetsPage({
           value={summary.statusCounts.IN_REPAIR}
           active={status === "IN_REPAIR" && !attentionRequiredOnly}
           tone={summary.statusCounts.IN_REPAIR > 0 ? "warning" : "default"}
+          hint={trend(summary.statusCounts.IN_REPAIR, "inRepair")}
         />
         <HubMetricTile
           density="compact"
@@ -238,9 +251,12 @@ export default async function AssetsPage({
           active={overdueLoansOnly}
           tone={attention.overdueLoanCount > 0 ? "danger" : "default"}
           hint={
-            summary.attentionRequiredCount > 0
-              ? `${summary.attentionRequiredCount} need attention in all`
-              : undefined
+            [
+              trend(attention.overdueLoanCount, "overdueLoans"),
+              summary.attentionRequiredCount > 0 ? `${summary.attentionRequiredCount} need attention in all` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined
           }
         />
       </HubMetricGrid>

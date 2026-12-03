@@ -186,7 +186,8 @@ export const ModelName = {
   DirectMessage: 'DirectMessage',
   EmployeeChangeRequest: 'EmployeeChangeRequest',
   RecordDraft: 'RecordDraft',
-  RecordComment: 'RecordComment'
+  RecordComment: 'RecordComment',
+  AssetCountSnapshot: 'AssetCountSnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3061,6 +3062,21 @@ export const RecordCommentScalarFieldEnum = {
 } as const
 
 export type RecordCommentScalarFieldEnum = (typeof RecordCommentScalarFieldEnum)[keyof typeof RecordCommentScalarFieldEnum]
+
+
+export const AssetCountSnapshotScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  periodKey: 'periodKey',
+  total: 'total',
+  assigned: 'assigned',
+  available: 'available',
+  inRepair: 'inRepair',
+  overdueLoans: 'overdueLoans',
+  takenAt: 'takenAt'
+} as const
+
+export type AssetCountSnapshotScalarFieldEnum = (typeof AssetCountSnapshotScalarFieldEnum)[keyof typeof AssetCountSnapshotScalarFieldEnum]
 
 
 export const SortOrder = {
