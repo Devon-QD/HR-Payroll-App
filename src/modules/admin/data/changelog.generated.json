@@ -1,7 +1,7 @@
 [
   {
     "version": "v0.23.1",
-    "title": "ACH download fix, statutory change flags, name-only account row",
+    "title": "ACH download fixes, statutory change flags, name-only account row",
     "sections": [
       {
         "heading": "What's in it",
@@ -20,6 +20,28 @@
               },
               {
                 "text": "The same fix applies to the pay run and payslip PDF fallbacks and the older ACH export link.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "ACH files are no longer cancelled by a manually paid employee"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a pay run included someone paid outside ACH (manual settlement), every ACH file for that run was marked out of date the moment it was made: \"This ACH file was invalidated because payroll amounts changed\". Nothing had changed; the check was counting the manual payment, which never goes in the file.",
+                "children": []
+              },
+              {
+                "text": "The check now compares each line in the file with the payment it pays. A file is only marked out of date when one of those payments is cancelled or its amount changes.",
+                "children": []
+              },
+              {
+                "text": "**After deploying, regenerate the November file (PAY-000019)** from its ACH page: the earlier one stays cancelled.",
                 "children": []
               }
             ]
