@@ -357,6 +357,12 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
           )}
         </p>
         <p className="text-xs text-muted-foreground">
+          <a href="/me/export" className="font-medium text-primary underline-offset-2 hover:underline" data-testid="download-my-data">
+            Download my data
+          </a>{" "}
+          (a file with your record, leave, payslip totals, assets and requests).
+        </p>
+        <p className="text-xs text-muted-foreground">
           Phone and emergency contact save straight away. Name, date of birth, address, sign-in email and ID numbers
           go to HR; bank changes go to payroll.
         </p>

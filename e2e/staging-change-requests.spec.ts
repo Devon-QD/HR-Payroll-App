@@ -69,6 +69,13 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
   await expect(list).toContainText("payroll can approve from");
   await expect(list).not.toContainText("123456789");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-me.png`, fullPage: true });
+
+  // Download my data: own record as JSON, no full bank number.
+  const response = await page.request.get("/me/export");
+  expect(response.status()).toBe(200);
+  const exported = await response.json();
+  expect(exported.profile.employeeNumber).toBeTruthy();
+  expect(JSON.stringify(exported)).not.toContain("123456789");
 });
 
 test("HR approves the personal change; it's applied", async ({ page }) => {
