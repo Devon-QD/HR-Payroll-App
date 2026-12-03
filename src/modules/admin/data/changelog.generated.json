@@ -1,5 +1,154 @@
 [
   {
+    "version": "v0.24.0",
+    "title": "Self-service changes, second-person approval, notes, overview",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Update your own details (My Profile)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new **Update your details** panel on My Profile.",
+                "children": []
+              },
+              {
+                "text": "**Phone and emergency contact** save straight away.",
+                "children": []
+              },
+              {
+                "text": "**Name, date of birth, address, sign-in email and ID numbers** go to HR as a request; HR approves or rejects it under **People → Change requests**, and the record updates on approval.",
+                "children": []
+              },
+              {
+                "text": "**Bank account changes** go to payroll (**Payroll → Bank changes**). For your security they can only be approved 3 working days after they're asked for, with an authenticator code; you and payroll get a notice straight away, and you keep being paid to your current account until then.",
+                "children": []
+              },
+              {
+                "text": "You can withdraw a request while it's waiting, and nobody can approve a change to their own record.",
+                "children": []
+              },
+              {
+                "text": "**Download my data**: a file with your record, leave, payslip totals, assets and requests.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New people and assets need a second person"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**New person** and **Add asset** now send the entry for review instead of creating it.",
+                "children": []
+              },
+              {
+                "text": "Someone else on the same team approves it (**People → New people to review**, **Assets → New assets to review**), which creates the record; or returns it with a note, and the person who entered it fixes it and resubmits.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Notes on records"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "HR keeps internal notes on an employee's record, and a thread shared with the employee (**My Profile → Notes with HR**), where they can reply.",
+                "children": []
+              },
+              {
+                "text": "The assets team keeps notes on each asset.",
+                "children": []
+              },
+              {
+                "text": "A note can carry one file (PDF, Word or image), and you can notify colleagues when you add one.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Every upload is virus-scanned"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Attachments, documents, photos and the logo are checked by a virus scanner before they're saved; an infected file is refused.",
+                "children": []
+              },
+              {
+                "text": "If the scanner is starting up or unavailable, uploads pause with a message until it's back.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Personal details stay with HR"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On an employee's record, date of birth, personal email, address and emergency contact are now shown only to HR and the employee; others with directory access see work details only.",
+                "children": []
+              },
+              {
+                "text": "ID numbers stay masked; only the employee, HR and payroll can reveal them.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Settings and reports"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Access review** (Settings → Users & Access): every 90 days, check who can sign in and what they can do, with accounts that need a look flagged.",
+                "children": []
+              },
+              {
+                "text": "**Logo** (Settings → Appearance): your organisation's logo in the sidebar and on the sign-in page.",
+                "children": []
+              },
+              {
+                "text": "**Compact layout** (account menu → Layout) for more on screen.",
+                "children": []
+              },
+              {
+                "text": "**Organisation overview** (Reports): staff, starters and leavers, leave, contracts ending, help requests, assets and payroll totals by month on one page; **Print Board pack** prints it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-03",
+    "live": false
+  },
+  {
     "version": "v0.23.1",
     "title": "ACH download fixes, statutory change flags, name-only account row",
     "sections": [
