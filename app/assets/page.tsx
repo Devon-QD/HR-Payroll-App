@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AlertTriangle, Boxes, Package, Plus, UserRound } from "lucide-react";
+import { AlarmClock, Boxes, Package, Plus, UserRound, Wrench } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -8,7 +8,9 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { AssetPreviewPanel } from "@/src/modules/assets/components/asset-preview-panel";
 import { AssetRegisterAside } from "@/src/modules/assets/components/asset-register-aside";
+import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
 import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
 import { AssetWorkspaceModeToggle } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
@@ -46,6 +48,8 @@ type SearchParams = Promise<{
   /** Distinct attention set: expired warranty, 90-day warranty, or overdue loan. */
   attention?: string;
   page?: string;
+  /** Asset open in the side panel. */
+  asset?: string;
 }>;
 
 function parseWarrantyFilter(value: string | undefined): {
@@ -99,6 +103,7 @@ export default async function AssetsPage({
     attentionRequiredOnly,
     page,
   });
+  const preview = params.asset ? await getAssetPreview(params.asset) : null;
 
   const exportQuery = new URLSearchParams();
   if (params.query) exportQuery.set("query", params.query);
@@ -137,6 +142,17 @@ export default async function AssetsPage({
   };
 
   const tileQuery = { query: params.query };
+  // The list's own query string, so opening / closing the panel keeps filters and page.
+  const keep = new URLSearchParams();
+  for (const [key, value] of Object.entries({ ...listFilters, page: params.page })) {
+    if (value) keep.set(key, value);
+  }
+  const previewHref = (row: { id: string }) => {
+    const query = new URLSearchParams(keep);
+    query.set("asset", row.id);
+    return `/assets?${query.toString()}`;
+  };
+  const closeHref = `/assets${keep.toString() ? `?${keep.toString()}` : ""}`;
   const totalActive =
     !params.status &&
     !params.assetType &&
@@ -170,7 +186,7 @@ export default async function AssetsPage({
         }
       />
 
-      <HubMetricGrid columns={4}>
+      <HubMetricGrid columns={5}>
         <HubMetricTile
           density="compact"
           icon={Package}
@@ -189,6 +205,7 @@ export default async function AssetsPage({
           label="Assigned"
           value={summary.statusCounts.ASSIGNED}
           active={status === "ASSIGNED" && !attentionRequiredOnly}
+          tone="info"
         />
         <HubMetricTile
           density="compact"
@@ -204,16 +221,32 @@ export default async function AssetsPage({
         />
         <HubMetricTile
           density="compact"
-          icon={AlertTriangle}
+          icon={Wrench}
           href={buildListFilterUrl("/assets", {
             ...tileQuery,
-            attention: "required",
+            status: "IN_REPAIR",
           })}
-          label="Attention required"
-          value={summary.attentionRequiredCount}
-          active={attentionRequiredOnly}
-          tone={summary.attentionRequiredCount > 0 ? "warning" : "default"}
-          hint="Expired warranty, 90-day window, or overdue loan"
+          label="In repair"
+          value={summary.statusCounts.IN_REPAIR}
+          active={status === "IN_REPAIR" && !attentionRequiredOnly}
+          tone={summary.statusCounts.IN_REPAIR > 0 ? "warning" : "default"}
+        />
+        <HubMetricTile
+          density="compact"
+          icon={AlarmClock}
+          href={buildListFilterUrl("/assets", {
+            ...tileQuery,
+            loan: "overdue",
+          })}
+          label="Overdue loans"
+          value={attention.overdueLoanCount}
+          active={overdueLoansOnly}
+          tone={attention.overdueLoanCount > 0 ? "danger" : "default"}
+          hint={
+            summary.attentionRequiredCount > 0
+              ? `${summary.attentionRequiredCount} need attention in all`
+              : undefined
+          }
         />
       </HubMetricGrid>
 
@@ -231,6 +264,8 @@ export default async function AssetsPage({
               attention: attentionRequiredOnly ? "required" : undefined,
               page: params.page,
             }}
+            previewHref={previewHref}
+            selectedId={preview?.id ?? null}
           />
         }
         aside={
@@ -239,6 +274,11 @@ export default async function AssetsPage({
             attention={attention}
             filters={listFilters}
           />
+        }
+        preview={
+          preview ? (
+            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={canManage} />
+          ) : null
         }
       />
     </PageShell>

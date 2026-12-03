@@ -1,0 +1,99 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { getAssetById } from "@/src/modules/assets/data/get-assets";
+import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
+
+export type AssetPreviewActivity = { at: string; text: string };
+
+export type AssetPreview = {
+  id: string;
+  assetNumber: string;
+  title: string;
+  subtitle: string | null;
+  assetType: string;
+  category: string;
+  status: string;
+  condition: string;
+  holder: { name: string; href: string | null; board: boolean } | null;
+  location: string | null;
+  purchaseDate: string | null;
+  warrantyEndsOn: string | null;
+  purchaseCost: string | null;
+  currencyCode: string;
+  serialNumber: string | null;
+  loanDue: string | null;
+  loanOverdue: boolean;
+  lastVerified: { at: string; outcome: string } | null;
+  activity: AssetPreviewActivity[];
+};
+
+function personName(person: { firstName: string; lastName: string; preferredName: string | null }) {
+  return `${person.preferredName?.trim() || person.firstName} ${person.lastName}`.trim();
+}
+
+/** The selected asset for the register's side panel (same access as the register). */
+export async function getAssetPreview(id: string, now = new Date()): Promise<AssetPreview | null> {
+  const asset = await getAssetById(id);
+  if (!asset) return null;
+
+  const [verification] = await Promise.all([
+    prisma.assetVerificationLine.findFirst({
+      where: { assetId: id, observation: { not: "PENDING" }, observedAt: { not: null } },
+      orderBy: { observedAt: "desc" },
+      select: { observedAt: true, observation: true },
+    }),
+  ]);
+
+  const open = asset.assignments.find((row) => !row.returnedAt) ?? null;
+  const holderPerson = open?.employee ?? asset.assignedEmployee ?? null;
+  const holder = holderPerson
+    ? {
+        name: personName(holderPerson),
+        board: isBoardHolder(holderPerson),
+        href: isBoardHolder(holderPerson)
+          ? `/payroll/board/${holderPerson.id}/assets`
+          : `/people/employees/${holderPerson.id}/assets`,
+      }
+    : null;
+  const loanDue = open?.expectedReturnAt ?? null;
+
+  const activity: AssetPreviewActivity[] = [];
+  for (const row of asset.assignments.slice(0, 6)) {
+    const who = row.employee ? personName(row.employee) : row.location?.name ?? "a location";
+    if (row.returnedAt) activity.push({ at: row.returnedAt, text: `Returned by ${who}` });
+    activity.push({
+      at: row.assignedAt,
+      text: `${row.assignmentType === "LOAN" ? "Loaned to" : "Assigned to"} ${who}${row.expectedReturnAt ? ` · due ${row.expectedReturnAt.slice(0, 10)}` : ""}`,
+    });
+  }
+  if (verification?.observedAt) {
+    activity.push({ at: verification.observedAt.toISOString(), text: `Verified in a count · ${verification.observation.toLowerCase()}` });
+  }
+  if (asset.receivedDate) activity.push({ at: asset.receivedDate, text: `Received${asset.supplierName ? ` from ${asset.supplierName}` : ""}` });
+  activity.sort((a, b) => b.at.localeCompare(a.at));
+
+  return {
+    id: asset.id,
+    assetNumber: asset.assetNumber,
+    title: [asset.manufacturer, asset.modelName].filter(Boolean).join(" ") || asset.assetNumber,
+    subtitle: asset.computerName ?? asset.assetTag ?? null,
+    assetType: asset.assetType,
+    category: asset.category,
+    status: asset.status,
+    condition: asset.condition,
+    holder,
+    location: open?.location?.name ?? asset.location?.name ?? null,
+    purchaseDate: asset.purchaseDate,
+    warrantyEndsOn: asset.warrantyEndsOn,
+    purchaseCost: asset.purchaseCost,
+    currencyCode: asset.currencyCode,
+    serialNumber: asset.serialNumber,
+    loanDue,
+    loanOverdue: Boolean(loanDue && loanDue.slice(0, 10) < now.toISOString().slice(0, 10)),
+    lastVerified: verification?.observedAt
+      ? { at: verification.observedAt.toISOString(), outcome: verification.observation }
+      : null,
+    activity: activity.slice(0, 6),
+  };
+}

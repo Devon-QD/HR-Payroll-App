@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
+import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
 import { useAssetWorkspaceMode } from "@/src/modules/assets/components/asset-workspace-mode-toggle";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
@@ -215,16 +216,21 @@ function registerColumns({
       id: "asset",
       header: "Asset",
       cell: (row) => (
-        <>
-          <span className="block font-semibold">{productLabel(row)}</span>
-          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-            {row.assetNumber}
-            {` · ${labelAssetEnum(row.assetType)}`}
-            {advanced && row.serialNumber ? ` · ${row.serialNumber}` : ""}
-            {row.childCount > 0 ? ` · +${row.childCount} paired` : ""}
-            {row.parentAsset ? ` · under ${row.parentAsset.assetNumber}` : ""}
-          </p>
-        </>
+        <div className="flex items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <AssetTypeIcon assetType={row.assetType} className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <span className="block font-semibold">{productLabel(row)}</span>
+            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+              {row.assetNumber}
+              {` · ${labelAssetEnum(row.assetType)}`}
+              {advanced && row.serialNumber ? ` · ${row.serialNumber}` : ""}
+              {row.childCount > 0 ? ` · +${row.childCount} paired` : ""}
+              {row.parentAsset ? ` · under ${row.parentAsset.assetNumber}` : ""}
+            </p>
+          </div>
+        </div>
       ),
     },
   ];
@@ -296,6 +302,8 @@ export function AssetRegisterDirectory({
   showFilters = true,
   linkAssignees = true,
   showEssReceiptBadges = false,
+  previewHref,
+  selectedId = null,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -316,6 +324,10 @@ export function AssetRegisterDirectory({
   linkAssignees?: boolean;
   /** ESS list: show receipt-ack pending/done badges. */
   showEssReceiptBadges?: boolean;
+  /** Register: open the asset in the side panel instead of its page. */
+  previewHref?: (row: AssetRegisterRow) => string;
+  /** Asset shown in the side panel (highlighted). */
+  selectedId?: string | null;
 }) {
   const { mode } = useAssetWorkspaceMode();
   const advanced = mode === "advanced";
@@ -460,7 +472,8 @@ export function AssetRegisterDirectory({
           caption="Asset register"
           rows={data.rows}
           getRowId={(row) => row.id}
-          rowHref={(row) => `${detailBasePath}/${row.id}`}
+          rowHref={(row) => (previewHref ? previewHref(row) : `${detailBasePath}/${row.id}`)}
+          rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
           minWidthClassName="md:min-w-[720px]"
