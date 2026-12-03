@@ -46,7 +46,16 @@ test.describe("administrator", () => {
     const runPath = href!.match(/^\/payroll\/runs\/[^/?#]+/)![0];
     await page.goto(`${runPath}/payments`);
     await expect(page.locator("main")).toContainText(/payment|batch/i);
-    const ach = await page.goto(`${runPath}/ach`);
+    // Staging only: the browser now and then gives up re-opening its TLS
+    // connection to the staging proxy (net::ERR_TOO_MANY_RETRIES) before the
+    // request reaches it — the proxy logs no request at all, and the page
+    // loads on the next try. Retry that one network error once; any HTTP or
+    // page error still fails the check.
+    const ach = await page.goto(`${runPath}/ach`).catch(async (error: Error) => {
+      if (!/ERR_TOO_MANY_RETRIES/.test(error.message)) throw error;
+      console.log("staging: ACH preview hit ERR_TOO_MANY_RETRIES; retrying once");
+      return page.goto(`${runPath}/ach`);
+    });
     expect(ach?.status()).toBeLessThan(400);
     await expect(page.locator("main")).not.toContainText(/application error|something went wrong/i);
   });
