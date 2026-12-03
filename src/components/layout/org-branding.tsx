@@ -1,6 +1,6 @@
 import { legacyPrintAccentVars } from "@/src/lib/theme/brand-accent";
 import { areaColoursCss, type AreaColours } from "@/src/lib/theme/area-colours";
-import { customPaletteTokens, type OrgTheme } from "@/src/lib/theme/palettes";
+import { customPaletteTokens, getThemePalette, type OrgTheme } from "@/src/lib/theme/palettes";
 
 type Props = { theme: OrgTheme; areaColours?: AreaColours };
 
@@ -12,7 +12,7 @@ function block(vars: Readonly<Record<string, string>>) {
 
 /**
  * Server-rendered theme overrides that can't live in globals.css:
- * - area colours that differ from the defaults
+ * - area colours, matched to the organisation colour
  * - the "custom" palette (an existing brand accent that fits no preset)
  * - print documents keep the stored (or default) brand accent, as before
  *
@@ -22,7 +22,11 @@ export function OrgBranding({ theme, areaColours }: Props) {
   const rules: string[] = [];
 
   // Area colours the organisation changed from the defaults in globals.css.
-  const areaCss = areaColours ? areaColoursCss(areaColours) : "";
+  // Areas are matched to the organisation colour's family (same lightness
+  // and strength), so the brand and all areas sit well together.
+  const brandHex =
+    theme.palette === "custom" ? theme.customHex : getThemePalette(theme.palette).primary;
+  const areaCss = areaColours ? areaColoursCss(areaColours, brandHex) : "";
   if (areaCss) {
     rules.push(areaCss);
   }

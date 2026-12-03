@@ -9,11 +9,15 @@ import {
   DEFAULT_AREA_COLOURS,
   DEFAULT_AREA_SETTINGS,
   areaColoursCss,
+  areaFamily,
   areaTokens,
+  closeAreaHues,
+  matchAreaColour,
   contrastRatio,
   ensureAreaContrast,
   parseAreaColoursSetting,
 } from "@/src/lib/theme/area-colours";
+import { hexToOklch, hueDistance, oklchToHex } from "@/src/lib/color/oklch";
 import { THEME_PALETTES } from "@/src/lib/theme/palettes";
 
 const globalsCss = readFileSync(
@@ -92,5 +96,51 @@ describe("area colours", () => {
     // Never touches the org palette or headings.
     expect(block).not.toMatch(/--palette-[a-z-]+:/);
     expect(block).not.toMatch(/--heading:/);
+  });
+});
+
+describe("matched area colours", () => {
+  it("round-trips hex through OKLCH", () => {
+    for (const hex of ["#2273bf", "#417e68", "#166534", "#5b4bc4"]) {
+      const back = oklchToHex(hexToOklch(hex)!);
+      const a = hexToOklch(hex)!;
+      const b = hexToOklch(back)!;
+      expect(Math.abs(a.l - b.l)).toBeLessThan(0.01);
+      expect(hueDistance(a.h, b.h)).toBeLessThan(2);
+    }
+  });
+
+  it("gives every area the same lightness and strength, keeping its hue (production colours)", () => {
+    const brand = "#166534";
+    const picked = { hr: "#2273bf", payroll: "#417e68", assets: "#252222" } as const;
+    const family = areaFamily(brand);
+    for (const area of APP_AREAS) {
+      const matched = hexToOklch(matchAreaColour(picked[area], area, brand))!;
+      expect(contrastRatio(matchAreaColour(picked[area], area, brand), "#ffffff")).toBeGreaterThanOrEqual(AREA_MIN_CONTRAST);
+      expect(Math.abs(matched.l - family.l)).toBeLessThan(0.04);
+    }
+    // Blue People keeps its blue hue.
+    expect(hueDistance(hexToOklch(matchAreaColour("#2273bf", "hr", brand))!.h, hexToOklch("#2273bf")!.h)).toBeLessThan(6);
+    // Near-black Assets has no hue: it takes the default slate-violet.
+    expect(hueDistance(hexToOklch(matchAreaColour("#252222", "assets", brand))!.h, 290)).toBeLessThan(8);
+  });
+
+  it("matches every built-in theme with AA contrast", () => {
+    for (const palette of THEME_PALETTES) {
+      for (const area of APP_AREAS) {
+        const hex = matchAreaColour(DEFAULT_AREA_COLOURS[area], area, palette.primary);
+        expect(contrastRatio(hex, "#ffffff")).toBeGreaterThanOrEqual(AREA_MIN_CONTRAST);
+      }
+    }
+  });
+
+  it("emits every area when the organisation colour is known", () => {
+    const css = areaColoursCss(DEFAULT_AREA_SETTINGS, "#166534");
+    for (const area of APP_AREAS) expect(css).toContain(`--area-${area}-accent`);
+  });
+
+  it("warns when two areas are nearly the same hue", () => {
+    expect(closeAreaHues({ hr: "#2273bf", payroll: "#417e68", assets: "#5b4bc4" })).toEqual([]);
+    expect(closeAreaHues({ hr: "#2273bf", payroll: "#2a6fc4", assets: "#5b4bc4" })).toEqual([["hr", "payroll"]]);
   });
 });

@@ -13,6 +13,8 @@ import {
   AREA_LABELS,
   DEFAULT_AREA_COLOURS,
   areaTokens,
+  closeAreaHues,
+  matchAreaColour,
   type AppArea,
   type AreaColours,
 } from "@/src/lib/theme/area-colours";
@@ -85,9 +87,12 @@ function AreaPreview({
 export function AreaColoursForm({
   settings,
   canEdit,
+  brandHex,
 }: {
   settings: AreaColours;
   canEdit: boolean;
+  /** The organisation colour: areas are toned to match it. */
+  brandHex: string;
 }) {
   const [enabled, setEnabled] = useState(settings.enabled);
   const [colours, setColours] = useState<Record<AppArea, string>>(settings.colours);
@@ -102,6 +107,11 @@ export function AreaColoursForm({
     if (state.status === "success" && state.message) toast.success(state.message);
     if (state.status === "error" && state.message) toast.error(state.message);
   }, [state]);
+
+  const matched = Object.fromEntries(
+    APP_AREAS.map((area) => [area, matchAreaColour(colours[area], area, brandHex)]),
+  ) as Record<AppArea, string>;
+  const tooClose = closeAreaHues(colours);
 
   function setColour(area: AppArea, value: string) {
     setDrafts((current) => ({ ...current, [area]: value }));
@@ -122,9 +132,10 @@ export function AreaColoursForm({
             </h2>
             <p className="text-sm text-muted-foreground">
               Give HR, Payroll &amp; Finance and Assets &amp; Settings their own
-              accent so people can tell at a glance where they are. The
-              organisation theme stays the base. Messages, notifications and the
-              dashboard keep the theme colour.
+              colour so people can tell at a glance where they are. You choose
+              the hue; the app tones each one to the same lightness and strength
+              as the organisation colour, so they always match. The sidebar and
+              top bar stay neutral grey.
             </p>
           </div>
           <label className="nx-area-toggle">
@@ -140,10 +151,32 @@ export function AreaColoursForm({
           </label>
         </div>
 
+        {enabled ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/60 px-3 py-2.5" data-testid="area-colours-together">
+            <span className="text-xs font-medium text-muted-foreground">Together</span>
+            {[
+              { key: "brand", label: "Organisation", hex: brandHex },
+              ...APP_AREAS.map((area) => ({ key: area, label: AREA_LABELS[area], hex: matched[area] })),
+            ].map((swatch) => (
+              <span key={swatch.key} className="inline-flex items-center gap-1.5 text-xs">
+                <span className="h-4 w-7 rounded" style={{ background: swatch.hex }} aria-hidden />
+                {swatch.label}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {enabled && tooClose.length ? (
+          <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-ink">
+            {tooClose.map(([a, b]) => `${AREA_LABELS[a]} and ${AREA_LABELS[b]}`).join("; ")}{" "}
+            {tooClose.length === 1 ? "are" : "are each"} nearly the same colour, so the areas will be hard to tell apart.
+            Pick hues further apart.
+          </p>
+        ) : null}
+
         <fieldset disabled={!canEdit || isPending} className="grid gap-4 lg:grid-cols-3">
           <legend className="sr-only">Area colours</legend>
           {APP_AREAS.map((area) => {
-            const tokens = areaTokens(colours[area]);
+            const shown = matched[area];
             const inputId = `area-colour-${area}`;
             return (
               <div key={area} className="flex min-w-0 flex-col gap-3">
@@ -187,11 +220,11 @@ export function AreaColoursForm({
                   </Button>
                 </div>
                 <p id={`${inputId}-note`} className="min-h-4 text-xs text-muted-foreground">
-                  {tokens.adjusted
-                    ? `Darkened to ${tokens.accent} so white text stays readable.`
+                  {enabled && shown.toLowerCase() !== colours[area].toLowerCase()
+                    ? `Shown as ${shown} to match the set.`
                     : ""}
                 </p>
-                <AreaPreview area={area} hex={colours[area]} enabled={enabled} />
+                <AreaPreview area={area} hex={shown} enabled={enabled} />
               </div>
             );
           })}

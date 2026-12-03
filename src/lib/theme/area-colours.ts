@@ -1,4 +1,5 @@
 import { hexToRgb, normalizeHex, rgbToHex } from "@/src/lib/color/hsv";
+import { hexToOklch, hueDistance, isNearGrey, oklchToHex } from "@/src/lib/color/oklch";
 
 /**
  * Area colours (round 5). Each work area gets its own accent on top of the
@@ -163,14 +164,60 @@ export function areaCssVars(area: AppArea, hex: string): Record<string, string> 
   };
 }
 
+// ── Matched colours (owner decision, 3 Dec 2026) ──────────────────────
+//
+// The frame (sidebar, top bar, canvas) is neutral. Area colours keep the
+// hue the organisation picked but share one lightness and strength, taken
+// from the organisation colour, so the brand and every area look like one
+// family. Stored choices are never rewritten: matching happens on display.
+
+/** Hue used when a picked colour is too grey to have one (e.g. near-black). */
+export const DEFAULT_AREA_HUES: Record<AppArea, number> = { hr: 235, payroll: 160, assets: 290 };
+
+export type AreaFamily = { l: number; c: number };
+
+/** Lightness and strength every area shares, from the organisation colour. */
+export function areaFamily(brandHex: string | null | undefined): AreaFamily {
+  const brand = brandHex ? hexToOklch(brandHex) : null;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  return {
+    l: clamp(brand?.l ?? 0.5, 0.44, 0.52),
+    c: brand && brand.c >= 0.03 ? clamp(brand.c, 0.09, 0.13) : 0.1,
+  };
+}
+
+/** The picked colour, toned to the family (same hue, shared lightness/strength). */
+export function matchAreaColour(hex: string, area: AppArea, brandHex: string | null | undefined): string {
+  const family = areaFamily(brandHex);
+  const picked = normalizeHex(hex);
+  const hue = !picked || isNearGrey(picked) ? DEFAULT_AREA_HUES[area] : hexToOklch(picked)!.h;
+  return ensureAreaContrast(oklchToHex({ l: family.l, c: family.c, h: hue })).hex;
+}
+
+/** Areas whose hues are so close they would be hard to tell apart. */
+export function closeAreaHues(colours: Record<AppArea, string>): [AppArea, AppArea][] {
+  const hueOf = (area: AppArea) =>
+    isNearGrey(colours[area]) ? DEFAULT_AREA_HUES[area] : (hexToOklch(colours[area])?.h ?? DEFAULT_AREA_HUES[area]);
+  const pairs: [AppArea, AppArea][] = [];
+  for (let i = 0; i < APP_AREAS.length; i += 1) {
+    for (let j = i + 1; j < APP_AREAS.length; j += 1) {
+      if (hueDistance(hueOf(APP_AREAS[i]!), hueOf(APP_AREAS[j]!)) < 25) pairs.push([APP_AREAS[i]!, APP_AREAS[j]!]);
+    }
+  }
+  return pairs;
+}
+
 /**
- * CSS for colours that differ from the defaults in globals.css. Returns an
- * empty string when everything is the default (nothing to override).
+ * CSS for the area colours. With the organisation colour, every area is
+ * matched to its family (always emitted). Without it, only colours that
+ * differ from the defaults in globals.css are emitted.
  */
-export function areaColoursCss(settings: AreaColours): string {
+export function areaColoursCss(settings: AreaColours, brandHex?: string | null): string {
   const vars: Record<string, string> = {};
   for (const area of APP_AREAS) {
-    if (settings.colours[area] !== DEFAULT_AREA_COLOURS[area]) {
+    if (brandHex) {
+      Object.assign(vars, areaCssVars(area, matchAreaColour(settings.colours[area], area, brandHex)));
+    } else if (settings.colours[area] !== DEFAULT_AREA_COLOURS[area]) {
       Object.assign(vars, areaCssVars(area, settings.colours[area]));
     }
   }

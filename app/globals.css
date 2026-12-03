@@ -34,7 +34,17 @@
   --palette-canvas: #f6f8fc;
   --palette-heading: #172b4d;
 
-  --background: var(--palette-canvas);
+  /*
+   * Neutral frame (owner decision, 3 Dec 2026): the canvas, top bar and
+   * sidebar are calm greys in every theme, so they never clash with the
+   * organisation or area colours. Colour lives in the content: bands,
+   * buttons, links, the selected item.
+   */
+  --shell-canvas: #f5f6f8;
+  --shell-sidebar: #eceef2;
+  --shell-border: #dcdfe5;
+  --shell-label: #5d6779;
+  --background: var(--shell-canvas);
   --foreground: #2b3445;
   --card: #ffffff;
   --card-foreground: #2b3445;
@@ -43,7 +53,8 @@
   --primary: var(--palette-primary);
   --primary-hover: var(--palette-primary-hover);
   --tint: var(--palette-tint);
-  --heading: var(--palette-heading);
+  /* Headings stay a neutral ink so they suit every theme and area. */
+  --heading: #1c2433;
   --brand: color-mix(in srgb, var(--palette-primary) 82%, #ffffff);
   --primary-foreground: #ffffff;
   --secondary: #1b2635;
@@ -81,7 +92,7 @@
    */
   --input-strong: #7a8496;
   --ring: var(--palette-primary);
-  --canvas: var(--palette-canvas);
+  --canvas: var(--shell-canvas);
   --chart-1: var(--brand);
   --chart-2: #2563eb;
   --chart-3: #16a34a;
@@ -100,17 +111,17 @@
   --radius-overlay: 0.75rem;
   --radius-pill: 999px;
 
-  /* Sidebar tinted with the organisation palette (mock-up). */
-  --sidebar: color-mix(in srgb, var(--palette-primary) 10%, var(--palette-canvas));
+  /* Sidebar: neutral frame; the selected item carries the colour. */
+  --sidebar: var(--shell-sidebar);
   --sidebar-foreground: #2b3445;
   --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: color-mix(in srgb, var(--palette-primary) 10%, transparent);
-  --sidebar-accent-foreground: var(--palette-heading);
-  --sidebar-border: color-mix(in srgb, var(--palette-primary) 20%, #e3e8f0);
+  --sidebar-accent: rgb(16 24 40 / 0.05);
+  --sidebar-accent-foreground: var(--heading);
+  --sidebar-border: var(--shell-border);
   /* Balanced sidebar (light): edge, labels and a white selected pill. */
   --sidebar-edge: inset -1px 0 0 var(--sidebar-border);
-  --sidebar-label: color-mix(in srgb, var(--palette-primary) 50%, var(--sidebar-foreground));
+  --sidebar-label: var(--shell-label);
   --sidebar-active-bg: var(--card);
   --sidebar-active-bg-hover: var(--card);
   --sidebar-active-ink: color-mix(in srgb, var(--primary) 70%, var(--heading));
@@ -158,8 +169,8 @@
   --frost: var(--acrylic);
   --frost-border: var(--acrylic-border);
   --scrim: rgb(16 24 40 / 0.28);
-  --mica: color-mix(in srgb, var(--palette-primary) 3%, var(--palette-canvas));
-  --mica-wash: color-mix(in srgb, var(--palette-primary) 6%, transparent);
+  --mica: var(--shell-canvas);
+  --mica-wash: transparent;
   /* Content layer: the slightly lighter plane pages sit on inside the shell. */
   --layer: color-mix(in srgb, #ffffff 55%, var(--mica));
 
@@ -328,6 +339,8 @@ html[data-area-colours="on"] [data-area="none"] {
  * marks them with [data-print-document]; organisation themes never apply.
  */
 html:has([data-print-document]) {
+  --shell-canvas: #f3f4f6;
+  --heading: #1b2635;
   --palette-primary: #0f766e;
   --palette-primary-hover: #0b5d57;
   --palette-tint: #ffffff;
@@ -389,13 +402,13 @@ html:has([data-print-document]) body {
   html.dark:not(:has([data-print-document])) {
     color-scheme: dark;
 
-    --background: color-mix(in srgb, var(--palette-primary) 6%, #1b1c1f);
+    --background: #1b1c1f;
     --canvas: var(--background);
     --mica: var(--background);
-    --mica-wash: color-mix(in srgb, var(--palette-primary) 10%, transparent);
+    --mica-wash: transparent;
     --layer: color-mix(in srgb, #ffffff 3%, var(--background));
     --foreground: #e8eaed;
-    --card: color-mix(in srgb, var(--palette-primary) 3%, #26272b);
+    --card: #26272b;
     --card-foreground: #e8eaed;
     --popover: #2c2d31;
     --popover-foreground: #e8eaed;
@@ -403,7 +416,7 @@ html:has([data-print-document]) body {
     --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
     --primary-foreground: #121418;
     --tint: color-mix(in srgb, var(--palette-primary) 26%, #26272b);
-    --heading: color-mix(in srgb, var(--palette-primary) 8%, #f7f8fa);
+    --heading: #f3f4f6;
     --brand: var(--primary);
     --secondary: #e8eaed;
     --secondary-foreground: #1b2635;
