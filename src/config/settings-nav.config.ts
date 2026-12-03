@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRightLeft,
-  Sparkles,
   Banknote,
   Building2,
   CalendarDays,
@@ -27,6 +26,7 @@ import {
   Settings2,
   Shield,
   ShieldCheck,
+  Sparkles,
   Tags,
   UserCog,
   Wallet,
@@ -387,6 +387,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description: "Outgoing email queue, delivery status, and test messages.",
         href: "/administration/notifications/email",
         icon: MailCheck,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "System health",
+        description: "Whether the app, virus scanner and storage are healthy, and when it was last down.",
+        href: "/administration/health",
+        icon: HeartPulse,
         anyOf: ADMINISTRATION_VIEW,
       },
       {

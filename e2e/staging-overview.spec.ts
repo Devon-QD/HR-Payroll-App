@@ -41,3 +41,11 @@ test("an employee can't open the overview", async ({ page }) => {
   await expect(page.getByTestId("organisation-overview")).toHaveCount(0);
   await expect(page.getByText("Print Board pack")).toHaveCount(0);
 });
+
+test("System health opens for an administrator", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/administration/health");
+  const health = page.getByTestId("system-health").filter({ visible: true }).first();
+  await expect(health).toBeVisible();
+  await expect(health).toContainText(/All good|Problem|No recent check|No checks yet/);
+});

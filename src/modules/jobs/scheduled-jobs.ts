@@ -33,6 +33,7 @@ import { sendInboxDigests } from "@/src/modules/communication/inbox/services/sen
 import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
 import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
 import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
+import { runSystemHealthCheck } from "@/src/modules/admin/services/system-health";
 
 export type ScheduledJobResult = {
   job: string;
@@ -204,6 +205,19 @@ export async function runScheduledJobsOnce(): Promise<ScheduledJobResult[]> {
       results.push({ job: job.name, ok: false, error: message });
       console.error(`[jobs] ${job.name} failed:`, error);
     }
+  }
+
+  // Last: record health (scanner, disk, failed jobs above, downtime gap)
+  // and alert administrators about changes.
+  try {
+    const detail = await runSystemHealthCheck({
+      failedJobs: results.filter((result) => !result.ok).map((result) => result.job),
+    });
+    results.push({ job: "system-health", ok: true, detail });
+    console.log("[jobs] system-health:", JSON.stringify(detail));
+  } catch (error) {
+    results.push({ job: "system-health", ok: false, error: error instanceof Error ? error.message : String(error) });
+    console.error("[jobs] system-health failed:", error);
   }
 
   return results;

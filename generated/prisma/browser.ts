@@ -752,3 +752,10 @@ export type RecordComment = Prisma.RecordCommentModel
  * once per organisation and month; never updated.
  */
 export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel
+/**
+ * Model SystemHealthCheck
+ * One row per scheduler pass (every 15 minutes): what was checked and any
+ * problems found. A gap between rows means the app was down or restarted.
+ * Kept 30 days. Written only by the system-health job.
+ */
+export type SystemHealthCheck = Prisma.SystemHealthCheckModel

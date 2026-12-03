@@ -5986,3 +5986,20 @@ model AssetCountSnapshot {
   @@map("asset_count_snapshots")
   @@schema("assets")
 }
+
+/// One row per scheduler pass (every 15 minutes): what was checked and any
+/// problems found. A gap between rows means the app was down or restarted.
+/// Kept 30 days. Written only by the system-health job.
+model SystemHealthCheck {
+  id        String   @id @default(cuid())
+  checkedAt DateTime @default(now())
+  ok        Boolean
+  /// [{ code, message }]
+  problems  Json     @default("[]")
+  /// Minutes since the previous check (null for the first).
+  gapMinutes Int?
+
+  @@index([checkedAt])
+  @@map("system_health_checks")
+  @@schema("core")
+}

@@ -37,6 +37,11 @@ export const NOTIFICATION_TYPES = [
     description: "Notes on a record that mention you, and replies in your notes with HR.",
   },
   {
+    key: "system",
+    label: "System health",
+    description: "Administrators: the app was unavailable, the virus scanner or storage has a problem, or background jobs failed.",
+  },
+  {
     key: "helpdesk",
     label: "Help desk",
     description: "Replies to your requests, and new requests for the desks you handle. Confidential requests never show details in email.",
