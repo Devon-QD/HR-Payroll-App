@@ -31,6 +31,8 @@ test("a new person goes to review instead of being created", async ({ page }) =>
   const form = page.getByTestId("employee-form");
   await form.locator('input[name="firstName"]').fill("E2E");
   await form.locator('input[name="lastName"]').fill(LAST);
+  await form.locator('input[name="personalEmail"]').fill(`${LAST.toLowerCase()}@example.invalid`);
+  await form.locator('input[name="hireDate"]').fill("2027-01-04");
   await form.getByRole("button", { name: "Submit for review" }).first().click();
   await page.waitForURL(/\/people\/drafts\?submitted=1/, { timeout: 30_000 });
   await expect(page.getByTestId("draft-submitted").first()).toBeVisible();
