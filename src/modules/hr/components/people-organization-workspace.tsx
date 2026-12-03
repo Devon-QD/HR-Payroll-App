@@ -62,7 +62,7 @@ import {
   type OrganizationDiagramView,
   type OrganizationSelection,
 } from "@/src/modules/hr/lib/organization-chart-view";
-import { managersWithoutCover, type CoverDirectory } from "@/src/modules/hr/lib/organization-cover";
+import { managersWithoutCover, type CoverDirectory, type OrganizationTab } from "@/src/modules/hr/lib/organization-cover";
 import type { OrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import {
   GOVERNANCE_CHART_UNIT_ID,
@@ -70,11 +70,6 @@ import {
   isGovernanceChartUnitId,
 } from "@/src/modules/hr/lib/position-chart-group";
 
-export type OrganizationTab = "chart" | "structure" | "attention";
-
-export function parseOrganizationTab(value: string | undefined): OrganizationTab {
-  return value === "structure" || value === "attention" ? value : "chart";
-}
 
 type PeopleOrganizationWorkspaceProps = {
   departments: DepartmentRecord[];

@@ -9,6 +9,13 @@
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
 import { isGovernanceChartGroup } from "@/src/modules/hr/lib/position-chart-group";
 
+/** Organization page views. */
+export type OrganizationTab = "chart" | "structure" | "attention";
+
+export function parseOrganizationTab(value: string | undefined): OrganizationTab {
+  return value === "structure" || value === "attention" ? value : "chart";
+}
+
 export type CoverPerson = {
   userId: string;
   name: string;

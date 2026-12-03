@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import {
-  parseOrganizationTab,
-  PeopleOrganizationWorkspace,
-} from "@/src/modules/hr/components/people-organization-workspace";
+import { PeopleOrganizationWorkspace } from "@/src/modules/hr/components/people-organization-workspace";
 import { getOrganizationCover } from "@/src/modules/hr/data/get-organization-cover";
 import { getLeaveRoutingPreviewForPosition } from "@/src/modules/hr/data/get-leave-routing-preview";
 import { getOrganizationChart } from "@/src/modules/hr/data/get-organization-chart";
@@ -12,7 +9,7 @@ import { getPeopleStructure } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildOrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
 import type { OrganizationSelection } from "@/src/modules/hr/lib/organization-chart-view";
-import { EMPTY_COVER_DIRECTORY } from "@/src/modules/hr/lib/organization-cover";
+import { EMPTY_COVER_DIRECTORY, parseOrganizationTab } from "@/src/modules/hr/lib/organization-cover";
 
 export const metadata: Metadata = {
   title: "Organization",
