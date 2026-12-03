@@ -30,10 +30,13 @@ const initialState: AssetFormState = {
 export function AssetBulkReceiveForm({
   locations,
   draftId,
+  initialPairAccessories = false,
 }: {
   locations: AssetLocationOption[];
   /** Resubmitting a returned batch. */
   draftId?: string;
+  /** A returned batch that paired accessories reopens with the box ticked. */
+  initialPairAccessories?: boolean;
 }) {
   // A batch is entered for review like a single asset; a second person on
   // the assets team approves it, which receives it (owner decision, 3 Dec 2026).
@@ -41,7 +44,7 @@ export function AssetBulkReceiveForm({
     submitRecordDraft as unknown as typeof bulkReceiveAssets,
     initialState,
   );
-  const [pairAccessories, setPairAccessories] = useState(false);
+  const [pairAccessories, setPairAccessories] = useState(initialPairAccessories);
   const today = todayIsoDate();
 
   useEffect(() => {

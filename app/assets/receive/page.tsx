@@ -38,7 +38,11 @@ export default async function AssetBulkReceivePage({ searchParams }: { searchPar
 
   return (
     <PageShell>
-      <AssetBulkReceiveForm locations={locations} draftId={draft?.id} />
+      <AssetBulkReceiveForm
+        locations={locations}
+        draftId={draft?.id}
+        initialPairAccessories={draft?.payload.pairAccessories === "1"}
+      />
       {draft ? <DraftPrefill formTestId="bulk-receive-form" payload={draft.payload} /> : null}
     </PageShell>
   );

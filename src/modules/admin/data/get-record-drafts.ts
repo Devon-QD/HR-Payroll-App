@@ -108,7 +108,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       if (location) details.push({ label: "Location", value: location });
       if (isBulkReceiveDraft(payload)) {
         details.push({ label: "Items", value: String(bulkReceiveCount(payload)) });
-        if (draftValue(payload, "pairAccessories")) details.push({ label: "Paired accessories", value: "Yes" });
+        if (draftValue(payload, "pairAccessories") === "1") details.push({ label: "Paired accessories", value: "Yes" });
       }
     }
     for (const [key, label] of kind === "EMPLOYEE" ? EMPLOYEE_FIELDS : ASSET_FIELDS) {

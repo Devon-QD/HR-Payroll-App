@@ -8,6 +8,7 @@ import { expect, test, type Page } from "playwright/test";
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const APPROVER = process.env.E2E_PEOPLE_APPROVER_EMAIL ?? "";
+const ASSET_APPROVER = process.env.E2E_ASSET_APPROVER_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
@@ -40,18 +41,42 @@ test("a new person goes to review instead of being created", async ({ page }) =>
   await expect(row).toContainText("Waiting for someone else to approve.");
 });
 
-test("bulk receive also goes to review", async ({ page }) => {
+test("bulk receive also goes to review, and a returned batch reopens with its tick-boxes", async ({ page, browser }) => {
+  test.skip(!ASSET_APPROVER, "Needs a second assets approver on staging");
   await signIn(page, ADMIN);
   await page.goto("/assets/receive");
   const form = page.getByTestId("bulk-receive-form");
   await form.locator('input[name="manufacturer"]').fill("E2E");
   await form.locator('input[name="modelName"]').fill(`Bulk ${LAST}`);
   await form.locator('textarea[name="serialNumbers"]').fill(`${LAST}-1\n${LAST}-2`);
+  await form.getByLabel(/pair/i).first().check();
+  await form.locator('input[name="accessoryModelName"]').fill("E2E monitor");
+  await form.locator('textarea[name="accessorySerialNumbers"]').fill(`${LAST}-M1\n${LAST}-M2`);
   await form.getByRole("button", { name: "Submit for review" }).first().click();
   await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: 30_000 });
-  const row = page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
-  await expect(row).toContainText("2 × E2E");
-  await row.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first()).toContainText("2 × E2E");
+
+  // A second person on the assets team returns it.
+  const approver = await browser.newPage({ ignoreHTTPSErrors: true });
+  await signIn(approver, ASSET_APPROVER);
+  await approver.goto("/assets/drafts");
+  const waiting = approver.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
+  await waiting.getByRole("button", { name: "Return…" }).click();
+  await waiting.getByLabel("What needs fixing").fill("E2E check: wrong monitors.");
+  await waiting.getByRole("button", { name: "Return", exact: true }).click();
+  await expect(approver.getByText("Returned with your note.")).toBeVisible();
+  await approver.close();
+
+  // The author reopens it: the tick-box and accessory fields come back.
+  await page.goto("/assets/drafts");
+  const returned = page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
+  await returned.getByText("Fix and resubmit").click();
+  await page.waitForURL(/\/assets\/receive\?draft=/);
+  const reopened = page.getByTestId("bulk-receive-form");
+  await expect(reopened.getByLabel(/pair/i).first()).toBeChecked();
+  await expect(reopened.locator('input[name="accessoryModelName"]')).toHaveValue("E2E monitor");
+  await page.goto("/assets/drafts");
+  await page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first().getByRole("button", { name: "Discard" }).click();
   await expect(page.getByText("Draft discarded.")).toBeVisible();
 });
 
