@@ -23,6 +23,12 @@ describe("record drafts", () => {
     expect(formData.get("firstName")).toBe("Ana");
   });
 
+  it("titles a bulk-receive batch by count", () => {
+    expect(
+      draftTitle("ASSET", { bulkReceive: "1", manufacturer: "Dell", modelName: "OptiPlex", serialNumbers: "A1\n\nA2\r\nA3\n" }),
+    ).toBe("3 × Dell OptiPlex (bulk receive)");
+  });
+
   it("titles drafts by person or asset", () => {
     expect(draftTitle("EMPLOYEE", { firstName: "Ana", lastName: "Ramdass" })).toBe("Ana Ramdass");
     expect(draftTitle("ASSET", { manufacturer: "Dell", modelName: "Latitude 5440" })).toBe("Dell Latitude 5440");

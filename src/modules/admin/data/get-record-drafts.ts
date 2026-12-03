@@ -1,7 +1,13 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { type DraftKind, type DraftPayload, draftValue } from "@/src/modules/admin/lib/record-drafts";
+import {
+  bulkReceiveCount,
+  type DraftKind,
+  type DraftPayload,
+  draftValue,
+  isBulkReceiveDraft,
+} from "@/src/modules/admin/lib/record-drafts";
 
 export type DraftDetail = { label: string; value: string };
 
@@ -17,6 +23,8 @@ export type DraftRow = {
   decidedAt: string | null;
   returnNote: string | null;
   resultHref: string | null;
+  /** Where the author fixes a returned draft (single or bulk form). */
+  editHref: string;
   details: DraftDetail[];
 };
 
@@ -98,6 +106,10 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
     } else {
       const location = names.get(draftValue(payload, "locationId"));
       if (location) details.push({ label: "Location", value: location });
+      if (isBulkReceiveDraft(payload)) {
+        details.push({ label: "Items", value: String(bulkReceiveCount(payload)) });
+        if (draftValue(payload, "pairAccessories")) details.push({ label: "Paired accessories", value: "Yes" });
+      }
     }
     for (const [key, label] of kind === "EMPLOYEE" ? EMPLOYEE_FIELDS : ASSET_FIELDS) {
       const value = draftValue(payload, key);
@@ -114,6 +126,12 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       submittedAt: row.submittedAt.toISOString(),
       decidedAt: row.decidedAt?.toISOString() ?? null,
       returnNote: row.returnNote,
+      editHref:
+        kind === "EMPLOYEE"
+          ? `/people/employees/new?draft=${row.id}`
+          : isBulkReceiveDraft(payload)
+            ? `/assets/receive?draft=${row.id}`
+            : `/assets/new?draft=${row.id}`,
       resultHref: row.resultId ? (kind === "EMPLOYEE" ? `/people/employees/${row.resultId}` : `/assets/${row.resultId}`) : null,
       details,
     };

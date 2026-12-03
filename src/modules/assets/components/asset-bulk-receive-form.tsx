@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import type { AssetFormState } from "@/src/modules/assets/actions/manage-asset";
-import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
+import { submitRecordDraft } from "@/src/modules/admin/actions/record-drafts";
+import type { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import type { AssetLocationOption } from "@/src/modules/assets/data/get-assets";
 import {
   ASSET_CATEGORIES,
@@ -28,11 +29,16 @@ const initialState: AssetFormState = {
 
 export function AssetBulkReceiveForm({
   locations,
+  draftId,
 }: {
   locations: AssetLocationOption[];
+  /** Resubmitting a returned batch. */
+  draftId?: string;
 }) {
+  // A batch is entered for review like a single asset; a second person on
+  // the assets team approves it, which receives it (owner decision, 3 Dec 2026).
   const [state, formAction, pending] = useActionState(
-    bulkReceiveAssets,
+    submitRecordDraft as unknown as typeof bulkReceiveAssets,
     initialState,
   );
   const [pairAccessories, setPairAccessories] = useState(false);
@@ -48,15 +54,19 @@ export function AssetBulkReceiveForm({
     <form
       action={formAction}
       className={pageShellClassName("md")}
+      data-testid="bulk-receive-form"
     >
+      <input type="hidden" name="draftKind" value="ASSET" />
+      <input type="hidden" name="bulkReceive" value="1" />
+      {draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       <PageHeader
         title="Bulk receive"
-        description="Add multiple items to inventory as Available. Optionally create paired accessories (for example monitors under desktops) in the same batch."
+        description="Enter several items for inventory. Someone else on the assets team reviews the batch and approves it, which adds them as Available. Optionally include paired accessories (for example monitors under desktops)."
         actions={
           <FormPageActions cancelHref="/assets">
             <Button type="submit" disabled={pending}>
               <Save />
-              {pending ? "Receiving…" : "Receive into inventory"}
+              {pending ? "Sending…" : "Submit for review"}
             </Button>
           </FormPageActions>
         }

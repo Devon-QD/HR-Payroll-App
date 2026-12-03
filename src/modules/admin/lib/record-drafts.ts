@@ -49,7 +49,24 @@ function first(payload: DraftPayload, key: string): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 }
 
+/** A bulk-receive batch (several assets, one serial number per line). */
+export function isBulkReceiveDraft(payload: DraftPayload): boolean {
+  return first(payload, "bulkReceive") === "1";
+}
+
+export function bulkReceiveCount(payload: DraftPayload): number {
+  return first(payload, "serialNumbers")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean).length;
+}
+
 export function draftTitle(kind: DraftKind, payload: DraftPayload): string {
+  if (kind === "ASSET" && isBulkReceiveDraft(payload)) {
+    const what = [first(payload, "manufacturer"), first(payload, "modelName")].filter(Boolean).join(" ") || "assets";
+    const count = bulkReceiveCount(payload);
+    return `${count || "Several"} × ${what} (bulk receive)`;
+  }
   if (kind === "EMPLOYEE") {
     return [first(payload, "firstName"), first(payload, "lastName")].filter(Boolean).join(" ") || "New person";
   }

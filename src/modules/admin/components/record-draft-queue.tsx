@@ -17,7 +17,6 @@ import {
   returnRecordDraft,
 } from "@/src/modules/admin/actions/record-drafts";
 import type { DraftRow } from "@/src/modules/admin/data/get-record-drafts";
-import { DRAFT_NEW_FORM } from "@/src/modules/admin/lib/record-drafts";
 
 const idle: DraftFormState = { status: "idle", message: "" };
 
@@ -137,7 +136,7 @@ export function RecordDraftQueue({
                 </div>
                 <div className="flex gap-2">
                   <DiscardButton id={row.id} />
-                  <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`${DRAFT_NEW_FORM[kind]}?draft=${row.id}`} />}>
+                  <Button variant="outline" size="sm" nativeButton={false} render={<Link href={row.editHref} />}>
                     Fix and resubmit
                   </Button>
                 </div>

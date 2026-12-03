@@ -15,9 +15,11 @@ import {
   type DraftKind,
   type DraftPayload,
   formDataToPayload,
+  isBulkReceiveDraft,
   payloadToFormData,
 } from "@/src/modules/admin/lib/record-drafts";
 import { createAsset } from "@/src/modules/assets/actions/manage-asset";
+import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -49,6 +51,9 @@ function requiredFieldErrors(kind: DraftKind, payload: DraftPayload): Record<str
   if (kind === "EMPLOYEE") {
     if (!draftValue(payload, "firstName")) errors.firstName = "First name is required.";
     if (!draftValue(payload, "lastName")) errors.lastName = "Last name is required.";
+  } else if (isBulkReceiveDraft(payload)) {
+    if (!draftValue(payload, "category")) errors.category = "Select a category.";
+    if (!draftValue(payload, "assetType")) errors.assetType = "Select a type.";
   } else if (!draftValue(payload, "manufacturer") && !draftValue(payload, "modelName")) {
     errors.modelName = "Enter the make or model.";
   }
@@ -140,7 +145,12 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
       data: { status: "SUBMITTED", reviewedByUserId: null, decidedAt: null },
     });
 
-  const create = draft.kind === "EMPLOYEE" ? createEmployee : createAsset;
+  const create =
+    draft.kind === "EMPLOYEE"
+      ? createEmployee
+      : isBulkReceiveDraft(draft.payload as DraftPayload)
+        ? bulkReceiveAssets
+        : createAsset;
   try {
     const result = await create(idle, payloadToFormData(draft.payload as DraftPayload));
     // A returned state is a validation or conflict error: the draft stays waiting.
