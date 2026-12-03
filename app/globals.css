@@ -3,12 +3,14 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Light mode only (owner decision, Dec 2026). The `dark` variant is kept but
- * can never match, so `dark:` utilities and `@variant dark` blocks in
- * third-party CSS stay inert instead of following the OS colour scheme.
- * `src/lib/theme/token-lint.test.ts` blocks new `dark:` classes.
+ * Light, dark and system themes (Fluent refresh, Dec 2026). Dark mode is
+ * done entirely with tokens: <html class="dark"> swaps the semantic values
+ * below (see "Dark theme"), so components never need `dark:` classes. The
+ * `dark` variant stays inert so third-party `@variant dark` blocks can't
+ * fight the tokens; `src/lib/theme/token-lint.test.ts` blocks `dark:` classes.
+ * The per-user choice lives in a cookie (src/lib/theme/color-scheme.ts).
  */
-@custom-variant dark (&:where(.light-only-dark-mode-removed));
+@custom-variant dark (&:where(.dark-variant-disabled-use-tokens));
 
 /*
  * Design tokens. Organisation palette (set on <html data-theme>, chosen in
@@ -16,6 +18,15 @@
  * semantic tokens only. Palette values mirror src/lib/theme/palettes.ts.
  */
 :root {
+  /*
+   * Type. Segoe UI Variable (Windows 11) first, Inter (self-hosted,
+   * next/font) everywhere else. Print documents override both below.
+   */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", var(--font-inter), "Segoe UI",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Segoe UI Variable Display", "Segoe UI Variable", var(--font-inter),
+    "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
   /* Palette — Trust Blue (default) */
   --palette-primary: #3563d9;
   --palette-primary-hover: #284fba;
@@ -50,7 +61,7 @@
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
   --destructive-bg: #fdecea;
-  --success: #1e7f4f;
+  --success: #1b7449;
   --success-foreground: #ffffff;
   --success-bg: #e6f4ec;
   --warning: #f59e0b;
@@ -64,6 +75,11 @@
   --border: #e3e8f0;
   --border-strong: #cbd3df;
   --input: #cbd3df;
+  /*
+   * Fluent control edge: light sides, a stronger bottom stroke. The bottom
+   * stroke is what clears 3:1 against the card (WCAG 1.4.11).
+   */
+  --input-strong: #7a8496;
   --ring: var(--palette-primary);
   --canvas: var(--palette-canvas);
   --chart-1: var(--brand);
@@ -72,14 +88,16 @@
   --chart-4: #ffc21a;
   --chart-5: #7c3aed;
   /*
-   * Shape. --radius drives Tailwind's rounded-sm … rounded-4xl scale
-   * (sm 6px · md 8px · lg 10px · xl 14px · 2xl 18px). Controls (buttons,
-   * inputs, menu items) use rounded-lg; cards and panels rounded-xl;
-   * dialogs rounded-2xl; pills rounded-full.
+   * Shape (Fluent: crisp, not bubbly). --radius drives Tailwind's
+   * rounded-sm … rounded-4xl scale (sm 4px · md 6px · lg 7px · xl 10px ·
+   * 2xl 13px). Controls (buttons, inputs, menu items) use rounded-lg; cards
+   * and panels rounded-xl; dialogs and menus rounded-2xl / --radius-overlay;
+   * pills rounded-full.
    */
-  --radius: 0.625rem;
-  --radius-control: 0.5625rem;
-  --radius-card: 0.875rem;
+  --radius: 0.4375rem;
+  --radius-control: 0.4375rem;
+  --radius-card: 0.625rem;
+  --radius-overlay: 0.75rem;
   --radius-pill: 999px;
 
   /* Sidebar tinted with the organisation palette (mock-up). */
@@ -118,28 +136,53 @@
   --motion-sidebar: 220ms;
   --motion-toast: 200ms;
   --motion-duration: var(--motion-nav);
-  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.7, 0, 1, 0.5);
 
-  /* Frost — overlays, drawers and sticky bars only. */
-  --frost: rgba(255, 255, 255, 0.72);
-  --frost-border: rgba(255, 255, 255, 0.6);
-  --scrim: rgba(16, 24, 40, 0.22);
+  /*
+   * Acrylic — frosted surfaces for menus, popovers, drawers and overlays
+   * only (never page content or sticky bars). Mica is the tinted window
+   * background the shell sits on; content cards stay solid.
+   */
+  --acrylic: rgb(252 252 253 / 0.82);
+  --acrylic-border: rgb(16 24 40 / 0.08);
+  --acrylic-blur: blur(30px) saturate(1.4);
+  --frost: var(--acrylic);
+  --frost-border: var(--acrylic-border);
+  --scrim: rgb(16 24 40 / 0.28);
+  --mica: color-mix(in srgb, var(--palette-primary) 3%, var(--palette-canvas));
+  --mica-wash: color-mix(in srgb, var(--palette-primary) 6%, transparent);
+  /* Content layer: the slightly lighter plane pages sit on inside the shell. */
+  --layer: color-mix(in srgb, #ffffff 55%, var(--mica));
 
   /*
    * Elevation — three restrained steps of soft grey, never a coloured glow.
-   * 1 resting card · 2 hover lift / menus · 3 dialogs and drawers.
+   * 1 resting card · 2 hover lift / menus / popovers · 3 dialogs and drawers.
    */
-  /* Resting cards float slightly: a hairline contact shadow plus a soft,
-     offset drop underneath (owner request, Dec 2026). */
-  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 16px -6px rgba(16, 24, 40, 0.12);
-  --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.1), 0 2px 6px rgba(16, 24, 40, 0.06);
-  --shadow-3: 0 24px 48px rgba(16, 24, 40, 0.18);
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+  --shadow-2: 0 2px 4px rgb(16 24 40 / 0.05), 0 8px 20px -4px rgb(16 24 40 / 0.12);
+  --shadow-3: 0 4px 12px rgb(16 24 40 / 0.08), 0 20px 40px -8px rgb(16 24 40 / 0.2);
   --elevation-float: var(--shadow-1);
   --elevation-float-hover: var(--shadow-2);
   --elevation-overlay: var(--shadow-3);
-  --elevation-btn-float: 0 1px 2px rgba(16, 24, 40, 0.05);
-  /* Soft focus ring in the theme colour (buttons, inputs, nav). */
-  --focus-ring: color-mix(in srgb, var(--palette-primary) 28%, transparent);
+  --elevation-btn-float: 0 1px 1px rgb(16 24 40 / 0.05);
+
+  /*
+   * Interaction states (shared by buttons, rows, nav items, menu items).
+   * Hover and pressed are neutral washes over whatever surface is below;
+   * selected uses the accent. Disabled dims to 45% and drops pointer events.
+   */
+  --state-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --state-pressed: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --state-selected: color-mix(in srgb, var(--primary) 10%, transparent);
+  --state-disabled-opacity: 0.45;
+  /* Table header row: a faint neutral step above the card. */
+  --table-head: color-mix(in srgb, var(--foreground) 3%, var(--card));
+  /*
+   * Focus: a 2px ring in the accent at 85%, which clears 3:1 against both
+   * the card and the canvas in every palette and area colour (WCAG 2.4.11).
+   */
+  --focus-ring: color-mix(in srgb, var(--palette-primary) 85%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -173,7 +216,7 @@
 [data-theme="teal"] {
   --palette-primary: #087c89;
   --palette-primary-hover: #06636e;
-  --palette-tint: #e3f4f5;
+  --palette-tint: #edf7f8;
   --palette-canvas: #f4f9fa;
   --palette-heading: #193a43;
 }
@@ -252,7 +295,7 @@ html[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"
   --ring: var(--area-accent);
   --brand: color-mix(in srgb, var(--area-accent) 82%, #ffffff);
   --chart-1: var(--brand);
-  --focus-ring: color-mix(in srgb, var(--area-accent) 28%, transparent);
+  --focus-ring: color-mix(in srgb, var(--area-accent) 85%, transparent);
 }
 
 /* An explicit opt-out inside an area (e.g. the organisation theme picker). */
@@ -268,7 +311,7 @@ html[data-area-colours="on"] [data-area="none"] {
   --ring: var(--palette-primary);
   --brand: color-mix(in srgb, var(--palette-primary) 82%, #ffffff);
   --chart-1: var(--brand);
-  --focus-ring: color-mix(in srgb, var(--palette-primary) 28%, transparent);
+  --focus-ring: color-mix(in srgb, var(--palette-primary) 85%, transparent);
 }
 
 /*
@@ -287,6 +330,7 @@ html:has([data-print-document]) {
   --sidebar: #ffffff;
   --sidebar-accent: #f4f4f5;
   /* Square, flat, original neutrals — print output must not change. */
+  --mica-wash: transparent;
   --radius: 0;
   --foreground: #1b2635;
   --card-foreground: #1b2635;
@@ -300,6 +344,7 @@ html:has([data-print-document]) {
   --border: #d1d5db;
   --border-strong: #d1d5db;
   --input: #d1d5db;
+  --input-strong: #d1d5db;
   --success-bg: color-mix(in srgb, #166534 12%, transparent);
   --warning-bg: color-mix(in srgb, #f59e0b 15%, transparent);
   --destructive-bg: color-mix(in srgb, #b91c1c 10%, transparent);
@@ -311,10 +356,163 @@ html:has([data-print-document]) {
   --elevation-btn-float: 0 1px 2px rgba(15, 23, 42, 0.08);
   --font-sans: var(--font-legacy-sans);
   --font-heading: var(--font-legacy-heading);
+  /* Pre-Fluent shape and shadow values, so print routes stay identical. */
+  --radius-control: 0.5625rem;
+  --radius-card: 0.875rem;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 16px -6px rgba(16, 24, 40, 0.12);
+  --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.1), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --shadow-3: 0 24px 48px rgba(16, 24, 40, 0.18);
 }
 html:has([data-print-document]) body {
   font-weight: 500;
   font-feature-settings: "tnum" 1;
+}
+
+/*
+ * Dark theme. <html class="dark"> (explicit choice, or "system" while the OS
+ * is dark — see src/lib/theme/color-scheme.ts) swaps the semantic tokens.
+ * Accents are derived from the organisation palette and area colours by
+ * mixing toward white, so every preset, a custom brand accent and custom
+ * area colours all get a readable dark variant; text on an accent turns
+ * dark. Contrast is checked in src/lib/theme/scheme-contrast.test.ts.
+ * Screen only: printing and print documents always use the light tokens.
+ */
+@media screen {
+  html.dark:not(:has([data-print-document])) {
+    color-scheme: dark;
+
+    --background: color-mix(in srgb, var(--palette-primary) 6%, #1b1c1f);
+    --canvas: var(--background);
+    --mica: var(--background);
+    --mica-wash: color-mix(in srgb, var(--palette-primary) 10%, transparent);
+    --layer: color-mix(in srgb, #ffffff 3%, var(--background));
+    --foreground: #e8eaed;
+    --card: color-mix(in srgb, var(--palette-primary) 3%, #26272b);
+    --card-foreground: #e8eaed;
+    --popover: #2c2d31;
+    --popover-foreground: #e8eaed;
+    --primary: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
+    --primary-foreground: #121418;
+    --tint: color-mix(in srgb, var(--palette-primary) 26%, #26272b);
+    --heading: color-mix(in srgb, var(--palette-primary) 8%, #f7f8fa);
+    --brand: var(--primary);
+    --secondary: #e8eaed;
+    --secondary-foreground: #1b2635;
+    --muted: #313237;
+    --muted-foreground: #a9adb5;
+    --accent: #ffc21a;
+    --accent-foreground: #1b2635;
+
+    --destructive: #ff7b72;
+    --destructive-foreground: #1d0b09;
+    --destructive-bg: color-mix(in srgb, #ff7b72 13%, #26272b);
+    --success: #4fc58a;
+    --success-foreground: #08190f;
+    --success-bg: color-mix(in srgb, #4fc58a 15%, #26272b);
+    --warning: #f5b544;
+    --warning-foreground: #1b2635;
+    --warning-bg: color-mix(in srgb, #f5b544 15%, #26272b);
+    --warning-ink: #f2c26b;
+    --info: #78a9ff;
+    --info-foreground: #0b1426;
+    --info-bg: color-mix(in srgb, #78a9ff 15%, #26272b);
+
+    --border: #37393e;
+    --border-strong: #4a4d54;
+    --input: #5d616a;
+    --input-strong: #8a8f99;
+    --ring: var(--primary);
+    --chart-2: #6ea0ff;
+    --chart-3: #4ade80;
+    --chart-4: #ffc21a;
+    --chart-5: #a78bfa;
+
+    --sidebar: var(--background);
+    --sidebar-foreground: #e1e3e7;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: #121418;
+    --sidebar-accent: rgb(255 255 255 / 0.07);
+    --sidebar-accent-foreground: #f7f8fa;
+    --sidebar-border: #303237;
+    --sidebar-ring: var(--primary);
+
+    --status-not-started: #8b95a5;
+    --status-in-progress: #6ea0ff;
+    --status-under-review: #a78bfa;
+    --status-on-hold: #f5b544;
+    --status-at-risk: #fb8b4b;
+    --status-delayed: #f87171;
+    --status-complete: #4ade80;
+    --status-cancelled: #94a3b8;
+    --health-on-track: #4ade80;
+    --health-at-risk: #fdba74;
+    --health-delayed: #fca5a5;
+
+    --acrylic: rgb(40 41 46 / 0.84);
+    --acrylic-border: rgb(255 255 255 / 0.08);
+    --scrim: rgb(0 0 0 / 0.5);
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.25), 0 8px 20px -4px rgb(0 0 0 / 0.45);
+    --shadow-3: 0 4px 12px rgb(0 0 0 / 0.3), 0 20px 40px -8px rgb(0 0 0 / 0.6);
+    --elevation-btn-float: 0 1px 1px rgb(0 0 0 / 0.25);
+
+    --state-hover: rgb(255 255 255 / 0.06);
+    --state-pressed: rgb(255 255 255 / 0.1);
+    --state-selected: color-mix(in srgb, var(--primary) 16%, transparent);
+    --focus-ring: color-mix(in srgb, var(--primary) 90%, transparent);
+  }
+
+  /* The nav panel's area tint (nx-sidebar.css) in dark: a faint wash. */
+  html.dark[data-area-colours="on"] [data-nav-area]:not([data-nav-area="none"]) .nx-sidebar,
+  html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) .nx-sidebar[data-mobile="true"] {
+    --sidebar: color-mix(in srgb, var(--nav-accent) 8%, transparent);
+    --sidebar-border: color-mix(in srgb, var(--nav-accent) 22%, #303237);
+    --sidebar-accent: color-mix(in srgb, var(--nav-accent) 20%, transparent);
+  }
+
+  /*
+   * Record band (record.css) in dark: a deep tint of the area colour with
+   * light ink instead of a large pastel block. Its solid pills keep dark
+   * ink on the light fill.
+   */
+  html.dark .nx-record-band {
+    --band-deep: color-mix(in srgb, var(--area-accent) 45%, #1c1d21);
+    --primary-foreground: #f2f4f7;
+    background: var(--band-deep);
+  }
+  html.dark
+    .nx-record-band-actions
+    [data-slot="button"]:not([data-variant="outline"], [data-variant="ghost"], [data-variant="secondary"]),
+  html.dark .nx-record-band-actions [data-slot="dropdown-menu-trigger"][data-variant="default"],
+  html.dark .nx-record-band-actions [role="group"] button[aria-pressed="true"] {
+    color: var(--band-deep);
+  }
+
+  /* Area accents in dark: the same mix-toward-white rule. */
+  html.dark[data-area-colours="on"] [data-area]:not([data-area="none"]),
+  html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
+    --primary: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
+    --primary-hover: color-mix(in srgb, var(--area-accent) 35%, #ffffff);
+    --primary-foreground: #121418;
+    --tint: color-mix(in srgb, var(--area-accent) 26%, #26272b);
+    --ring: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
+    --brand: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
+    --chart-1: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
+    --focus-ring: color-mix(in srgb, var(--area-accent) 45%, #ffffff);
+    --state-selected: color-mix(in srgb, var(--area-accent) 30%, transparent);
+  }
+  html.dark[data-area-colours="on"] [data-area="none"] {
+    --primary: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
+    --primary-foreground: #121418;
+    --tint: color-mix(in srgb, var(--palette-primary) 26%, #26272b);
+    --ring: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --brand: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --chart-1: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --focus-ring: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+  }
 }
 
 @theme inline {
@@ -415,6 +613,10 @@ html:has([data-print-document]) body {
   }
   body {
     @apply bg-canvas text-foreground antialiased;
+    /* Mica: the window tint, with one faint wash of the theme colour from
+       the top-left corner. Fixed, so it never scrolls or repaints. */
+    background-image: linear-gradient(160deg, var(--mica-wash) 0%, transparent 38rem);
+    background-attachment: fixed;
     /* Inter: tabular figures everywhere (money, dates); cv11 = single-storey a. */
     font-feature-settings: "tnum" 1, "cv11" 1;
     font-size: 1rem;
@@ -441,6 +643,7 @@ html:has([data-print-document]) body {
   input[type="time"]:not([data-slot]) {
     border-radius: var(--radius-control);
     border: 1px solid var(--input);
+    border-bottom-color: var(--input-strong);
     background: var(--card);
     transition: border-color var(--motion-hover) var(--motion-ease),
       box-shadow var(--motion-hover) var(--motion-ease);
@@ -451,12 +654,26 @@ html:has([data-print-document]) body {
     color: var(--foreground);
     outline: none;
   }
+  select:not([data-slot]):hover:not(:disabled),
+  input[type="date"]:not([data-slot]):hover:not(:disabled),
+  input[type="datetime-local"]:not([data-slot]):hover:not(:disabled),
+  input[type="time"]:not([data-slot]):hover:not(:disabled) {
+    border-color: var(--border-strong);
+    border-bottom-color: var(--input-strong);
+  }
+  select:not([data-slot]):disabled,
+  input[type="date"]:not([data-slot]):disabled,
+  input[type="datetime-local"]:not([data-slot]):disabled,
+  input[type="time"]:not([data-slot]):disabled {
+    opacity: var(--state-disabled-opacity);
+    cursor: not-allowed;
+  }
   select:not([data-slot]):focus-visible,
   input[type="date"]:not([data-slot]):focus-visible,
   input[type="datetime-local"]:not([data-slot]):focus-visible,
   input[type="time"]:not([data-slot]):focus-visible {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    box-shadow: 0 0 0 2px var(--focus-ring);
   }
   /* File pickers: style the browser's "Choose File" control like an
      outline button so uploads match the rest of the app. */
@@ -537,19 +754,31 @@ html:has([data-print-document]) body {
   }
 }
 
-/* Dashboard home — immersive frost hero + attention stream */
-@keyframes nx-attention-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--health-at-risk) 0%, transparent);
-    opacity: 1;
+/*
+ * Acrylic (unlayered so it wins over a component's bg-popover). Menus,
+ * popovers, pickers, the command palette, drawers and sheets only. Falls
+ * back to the solid popover colour without backdrop-filter support or when
+ * the user asks for less transparency.
+ */
+.nx-acrylic {
+  background-color: var(--acrylic);
+  -webkit-backdrop-filter: var(--acrylic-blur);
+  backdrop-filter: var(--acrylic-blur);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nx-acrylic {
+    background-color: var(--popover);
   }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--health-at-risk) 18%, transparent);
-    opacity: 0.92;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nx-acrylic {
+    background-color: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
+/* Dashboard home — immersive frost hero + attention stream */
 @keyframes nx-dashboard-row-in {
   from {
     opacity: 0;
@@ -564,67 +793,22 @@ html:has([data-print-document]) body {
 .nx-dashboard-hero {
   position: relative;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  background:
-    linear-gradient(
-      152deg,
-      color-mix(in srgb, var(--primary) 11%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 92%, transparent) 38%,
-      color-mix(in srgb, var(--muted) 28%, var(--card)) 100%
-    );
+  border: 1px solid var(--border);
+  background: var(--card);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-1);
-  padding: 1.55rem 1.3rem 1.85rem;
+  padding: 1.5rem 1.25rem 1.75rem;
 }
 
 @media (min-width: 640px) {
   .nx-dashboard-hero {
-    padding: 1.9rem 1.9rem 2.15rem;
+    padding: 1.75rem 1.75rem 2rem;
   }
 }
 
-.nx-dashboard-hero::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: -22% auto auto -12%;
-  width: min(32rem, 78vw);
-  height: min(32rem, 78vw);
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--primary) 18%, transparent),
-    transparent 74%
-  );
-  opacity: 0.9;
-}
-
-.nx-dashboard-hero::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: auto -15% -35% auto;
-  width: min(24rem, 55vw);
-  height: min(24rem, 55vw);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--muted-foreground) 8%, transparent),
-    transparent 70%
-  );
-  opacity: 0.55;
-}
-
+/* Fluent refresh: no decorative glows or sheen on the hero. */
 .nx-dashboard-hero-sheen {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, white 14%, transparent) 0%,
-    transparent 42%,
-    transparent 100%
-  );
-  opacity: 0.55;
+  display: none;
 }
 
 .nx-dashboard-brand {
@@ -664,7 +848,8 @@ html:has([data-print-document]) body {
 
 .nx-attention-dot--pulse {
   background: var(--health-at-risk);
-  animation: nx-attention-pulse 2.4s ease-in-out infinite;
+  /* Static ring instead of a looping pulse (no decorative animation). */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--health-at-risk) 22%, transparent);
 }
 
 .nx-dashboard-stream-toolbar {
@@ -763,8 +948,18 @@ html:has([data-print-document]) body {
 }
 
 /* Content canvas — soft canvas, no blue wash */
+/*
+ * Content layer (Fluent): pages sit on a slightly lighter plane than the
+ * Mica window. From md up it has a hairline edge and a rounded top-left
+ * corner where it meets the sidebar and header, like a Windows 11 app.
+ */
 @utility ui-content-canvas {
-  background-color: var(--canvas);
+  background-color: var(--layer);
+  @media (min-width: 768px) {
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-top-left-radius: var(--radius-overlay);
+  }
 }
 
 @utility ui-section-heading {
@@ -937,42 +1132,6 @@ html:has([data-print-document]) body {
 }
 
 /* Today meeting-point: calm expand/fade breath (halo + core). Only loop. */
-@keyframes nx-employment-today-halo {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(0.72, 0.85);
-  }
-  50% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(2.15, 1.35);
-  }
-}
-
-@keyframes nx-employment-today-core {
-  0%,
-  100% {
-    opacity: 0.78;
-    transform: translateX(-50%) scaleX(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-50%) scaleX(1.55);
-  }
-}
-
-@keyframes nx-employment-today-pin {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--foreground) 28%, transparent);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.22);
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--foreground) 0%, transparent);
-  }
-}
-
 .nx-employment-span {
   display: flex;
   flex-direction: column;
@@ -991,16 +1150,7 @@ html:has([data-print-document]) body {
   min-width: 36rem;
   padding: 0.45rem 1.15rem 0.45rem;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--primary) 10%, var(--card)) 0%,
-      color-mix(in srgb, var(--card) 90%, transparent) 44%,
-      color-mix(in srgb, var(--muted) 18%, var(--card)) 100%
-    );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 50%, transparent);
-  backdrop-filter: blur(14px) saturate(1.08);
-  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  background: var(--card);
 }
 
 .nx-employment-span__label-row {
@@ -1087,12 +1237,7 @@ html:has([data-print-document]) body {
   border: 0;
   padding: 0;
   cursor: pointer;
-  background: linear-gradient(
-    90deg,
-    var(--nx-span-tenure),
-    color-mix(in srgb, #14b8a6 46%, transparent)
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+  background: var(--nx-span-tenure);
 }
 
 .nx-employment-span__tenure:hover,
@@ -1187,8 +1332,7 @@ html:has([data-print-document]) body {
   height: 140%;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--foreground) 12%, transparent);
-  animation: nx-employment-today-halo 3.2s ease-in-out infinite;
+  box-shadow: none;
 }
 
 .nx-employment-span__today-core {
@@ -1196,7 +1340,6 @@ html:has([data-print-document]) body {
   inset: 0 auto 0 0;
   width: 2px;
   background: var(--foreground);
-  animation: nx-employment-today-core 3.2s ease-in-out infinite;
 }
 
 .nx-employment-span__pin {
@@ -1222,7 +1365,6 @@ html:has([data-print-document]) body {
   height: 0.58rem;
   z-index: 4;
   background: var(--foreground);
-  animation: nx-employment-today-pin 3.2s ease-in-out infinite;
 }
 
 .nx-employment-span__legend {
@@ -1580,7 +1722,7 @@ input[type="week"] {
   }
   :where([data-slot="sidebar-inset"], [data-slot="dialog-content"]) :where(select:focus-visible) {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    box-shadow: 0 0 0 2px var(--focus-ring);
     outline: none;
   }
 }
@@ -1685,31 +1827,15 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
  * mock-ups. Phones keep the same band with tighter padding.
  */
 @layer components {
+  /*
+   * Fluent refresh: the page header sits directly on the content layer —
+   * no card, gradient or shadow — with the same title / description /
+   * command bar row on every page and a hairline under it.
+   */
   .nx-page-band {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
-    border-radius: var(--radius-card);
-    padding: 1rem;
-    background:
-      radial-gradient(
-        120% 140% at 100% 0%,
-        color-mix(in srgb, var(--primary) 9%, transparent) 0%,
-        transparent 55%
-      ),
-      linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--tint) 92%, var(--card)) 0%,
-        var(--card) 78%
-      );
-    box-shadow: var(--shadow-1);
-  }
-
-  @media (min-width: 640px) {
-    .nx-page-band {
-      padding: 1.375rem 1.5rem;
-    }
+    padding: 0.25rem 0 1rem;
+    border-bottom: 1px solid var(--border);
   }
 
   /* Headers already inside a card or dialog stay flat. */
@@ -1727,36 +1853,23 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: 0.125rem;
     border-radius: var(--radius-card);
-    background: var(--card);
+    background: var(--tint);
     color: var(--primary);
-    box-shadow:
-      0 1px 2px rgb(16 24 40 / 0.06),
-      0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
   }
 
   .nx-page-band-avatar {
-    box-shadow:
-      0 0 0 3px var(--card),
-      0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent),
-      0 6px 16px -6px color-mix(in srgb, var(--primary) 35%, transparent);
+    box-shadow: 0 0 0 1px var(--border);
   }
 }
 
 /* Empty-state illustration: icon on a theme-tinted disc with soft halos. */
 .nx-empty-illustration {
-  background: radial-gradient(
-    circle at 30% 25%,
-    var(--card) 0%,
-    color-mix(in srgb, var(--tint) 85%, var(--card)) 60%,
-    var(--tint) 100%
-  );
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--tint) 55%, transparent),
-    0 0 0 12px color-mix(in srgb, var(--tint) 25%, transparent),
-    0 8px 20px -10px color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--tint);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 45%, transparent);
 }
 
 /* Framed tables: header row follows the card's rounded corners. */
@@ -1831,8 +1944,26 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
     box-shadow: var(--shadow-1);
   }
 
-  [data-variant="floating"] .nx-sidebar {
-    border: 1px solid var(--sidebar-border);
-    box-shadow: var(--shadow-1);
+}
+
+/*
+ * Shell (Fluent refresh, stage 2).
+ * - The inset and header sit on Mica (transparent inset; the header repeats
+ *   the window tint so content scrolling under it stays hidden).
+ * - Icons: one lucide stroke weight everywhere, lighter like Fluent icons.
+ */
+@layer components {
+  [data-slot="sidebar-inset"]:has(> [data-slot="area-scope"]) {
+    background: transparent;
+  }
+
+  .nx-app-header {
+    background-color: var(--mica);
+    background-image: linear-gradient(160deg, var(--mica-wash) 0%, transparent 38rem);
+    background-attachment: fixed;
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
   }
 }

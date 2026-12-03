@@ -87,7 +87,7 @@ function StickyGroupHeading({
   return (
     <div
       className={cn(
-        "sticky top-28 z-[9] mb-2 -mx-1 border-b border-border/50 bg-background/90 px-1 py-2 backdrop-blur supports-backdrop-filter:bg-background/80",
+        "sticky top-28 z-[9] mb-2 -mx-1 border-b border-border/50 bg-[var(--layer)] px-1 py-2",
       )}
     >
       <div className="flex items-center gap-2">

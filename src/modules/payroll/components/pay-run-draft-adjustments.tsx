@@ -251,7 +251,7 @@ export function PayRunDraftAdjustments({
                   <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-border/70 text-xs uppercase tracking-wide text-muted-foreground">
-                        <th className="sticky left-0 z-20 bg-background/95 px-2 py-1.5 font-medium backdrop-blur supports-backdrop-filter:bg-background/80">
+                        <th className="sticky left-0 z-20 bg-card px-2 py-1.5 font-medium">
                           Employee
                         </th>
                         {DRAFT_ADJUSTMENT_CODES.map((code) => (
@@ -276,7 +276,7 @@ export function PayRunDraftAdjustments({
                             key={slip.id}
                             className="hover:bg-muted/20"
                           >
-                            <td className="sticky left-0 z-10 max-w-[14rem] truncate bg-background/95 px-2 py-1 font-medium backdrop-blur supports-backdrop-filter:bg-background/80">
+                            <td className="sticky left-0 z-10 max-w-[14rem] truncate bg-card px-2 py-1 font-medium">
                               <Link
                                 href={slip.viewHref}
                                 className="truncate text-foreground hover:text-primary hover:underline"

@@ -51,6 +51,32 @@ test.describe("administrator", () => {
     await expect(page.locator("main")).not.toContainText(/application error|something went wrong/i);
   });
 
+  test("theme picker switches light, dark and system, and remembers the choice", async ({ page }) => {
+    await signIn(page, ADMIN);
+    const html = page.locator("html");
+    const pick = async (scheme: "light" | "dark" | "system") => {
+      await page.getByTestId("profile-badge").filter({ visible: true }).first().click();
+      await page.getByTestId(`color-scheme-${scheme}`).click();
+      await page.keyboard.press("Escape");
+    };
+    await pick("dark");
+    await expect(html).toHaveClass(/\bdark\b/);
+    await page.reload();
+    await expect(html).toHaveClass(/\bdark\b/);
+    await expect(html).toHaveAttribute("data-color-scheme", "dark");
+
+    await page.emulateMedia({ colorScheme: "light" });
+    await pick("system");
+    await expect(html).not.toHaveClass(/\bdark\b/);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(html).toHaveClass(/\bdark\b/);
+
+    await pick("light");
+    await expect(html).not.toHaveClass(/\bdark\b/);
+    await page.reload();
+    await expect(html).toHaveAttribute("data-color-scheme", "light");
+  });
+
   test("NIS settings show the 2026 and 2027 schedules", async ({ page }) => {
     await signIn(page, ADMIN);
     await page.goto("/payroll/settings/nis");

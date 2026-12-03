@@ -83,16 +83,17 @@ function scan(pattern: RegExp): Map<string, string[]> {
 }
 
 describe("token lint", () => {
-  it("has no dark-mode utilities (the app is light only)", () => {
+  it("has no dark-mode utilities (dark mode is tokens only)", () => {
     const hits = [...scan(DARK_VARIANT).entries()].map(
       ([file, matches]) => `${file}: ${matches.join(" ")}`,
     );
     expect(hits).toEqual([]);
   });
 
-  it("has no .dark selectors in stylesheets", () => {
+  // The dark token set lives in app/globals.css only (see "Dark theme").
+  it("has no .dark selectors in other stylesheets", () => {
     const hits = [...scan(/(^|[\s,>+~(])\.dark\b/gm).entries()]
-      .filter(([file]) => file.endsWith(".css"))
+      .filter(([file]) => file.endsWith(".css") && file !== "app/globals.css")
       .map(([file]) => file);
     expect(hits).toEqual([]);
   });

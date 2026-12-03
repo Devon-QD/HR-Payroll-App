@@ -206,7 +206,7 @@ export function GratuityPolicyForm({
                 name="formulaKind"
                 defaultValue={policy?.formulaKind ?? "PCT_OF_TERM_EARNINGS"}
                 disabled={!canManage}
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
                 required
               >
                 <option value="PCT_OF_TERM_EARNINGS">
@@ -250,7 +250,7 @@ export function GratuityPolicyForm({
                 name="payTiming"
                 defaultValue={policy?.payTiming ?? "LAST_CONTRACT_PAY"}
                 disabled={!canManage}
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
                 required
               >
                 <option value="LAST_CONTRACT_PAY">Last contract pay</option>
@@ -348,7 +348,7 @@ export function GratuityPolicyForm({
                 name="taxMode"
                 defaultValue={policy?.taxMode ?? "TIERED"}
                 disabled={!canManage}
-                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
                 required
               >
                 <option value="NONE">None</option>

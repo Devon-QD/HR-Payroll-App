@@ -2,7 +2,8 @@ import { hexToRgb, normalizeHex } from "@/src/lib/color/hsv";
 import { parseBrandAccentSetting } from "@/src/lib/theme/brand-accent";
 
 /**
- * Organisation colour themes (light only). Values come from the approved
+ * Organisation colour themes (light values; dark ones are derived in
+ * globals.css "Dark theme"). Values come from the approved
  * mock-up (`docs/hr-rebuild/mockups/index.html`, `[data-theme=…]`).
  * The same values live as CSS token sets in `app/globals.css`; the
  * `palette tokens stay in sync` test keeps the two aligned.
@@ -69,7 +70,7 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     description: "Clear, steady",
     primary: "#087c89",
     primaryHover: "#06636e",
-    tint: "#e3f4f5",
+    tint: "#edf7f8",
     canvas: "#f4f9fa",
     heading: "#193a43",
   },

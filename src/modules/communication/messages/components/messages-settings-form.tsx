@@ -61,7 +61,7 @@ export function MessagesSettingsForm({
           name="retentionDays"
           defaultValue={settings.retentionDays == null ? "keep" : String(settings.retentionDays)}
           disabled={!canEdit}
-          className="block h-9 w-full max-w-xs rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]"
+          className="block h-9 w-full max-w-xs rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           {RETENTION_CHOICES.map((choice) => (
             <option key={choice.label} value={choice.days == null ? "keep" : String(choice.days)}>

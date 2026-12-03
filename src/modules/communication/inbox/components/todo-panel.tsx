@@ -145,7 +145,7 @@ function TypeChip({ href, active, label }: { href: string; active: boolean; labe
       scroll={false}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]",
+        "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
         active ? "border-primary/40 bg-tint text-primary" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >

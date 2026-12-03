@@ -64,7 +64,7 @@ export function Drawer({
           data-slot="drawer-content"
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex w-full max-w-full flex-col text-sm text-foreground outline-none",
-            "border-l border-[var(--frost-border)] bg-[var(--frost)] shadow-[0_24px_48px_rgba(16,24,40,0.18)] backdrop-blur-[18px] backdrop-saturate-[1.4]",
+            "nx-acrylic border-l border-[var(--acrylic-border)] shadow-overlay",
             "transition-[transform,opacity] duration-drawer ease-motion data-ending-style:translate-x-8 data-ending-style:opacity-0 data-starting-style:translate-x-8 data-starting-style:opacity-0",
             WIDTH_CLASS[width],
             className,
@@ -93,7 +93,7 @@ export function Drawer({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-white/60 px-5 py-3.5">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-card/60 px-5 py-3.5">
               {footer}
             </div>
           ) : null}

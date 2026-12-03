@@ -6,18 +6,18 @@ import { cn } from "@/lib/utils";
 import "./nx-btn.css";
 
 const buttonVariants = cva(
-  "nx-btn group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-hover ease-motion outline-none select-none focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)] active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-out [&_svg:not([class*='size-'])]:size-4",
+  "nx-btn group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-hover ease-motion outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:pointer-events-none disabled:opacity-[var(--state-disabled-opacity)] aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-out [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover",
+          "border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover active:not-aria-[haspopup]:opacity-90",
         outline:
-          "border-border-strong bg-card text-foreground hover:bg-canvas hover:text-heading aria-expanded:bg-canvas aria-expanded:text-heading hover:[&_svg]:text-primary",
+          "border-border-strong bg-card text-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] hover:text-heading active:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--card))] aria-expanded:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] aria-expanded:text-heading hover:[&_svg]:text-primary",
         secondary:
-          "bg-tint text-primary hover:bg-[color-mix(in_srgb,var(--tint),var(--primary)_10%)] aria-expanded:bg-tint aria-expanded:text-primary",
+          "bg-tint text-primary hover:bg-[color-mix(in_srgb,var(--tint),var(--primary)_10%)] active:bg-[color-mix(in_srgb,var(--tint),var(--primary)_16%)] aria-expanded:bg-tint aria-expanded:text-primary",
         ghost:
-          "nx-btn--ghost text-foreground hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] hover:text-heading aria-expanded:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] aria-expanded:text-heading hover:[&_svg]:text-primary",
+          "nx-btn--ghost text-foreground hover:bg-[var(--state-hover)] hover:text-heading active:bg-[var(--state-pressed)] aria-expanded:bg-[var(--state-hover)] aria-expanded:text-heading hover:[&_svg]:text-primary",
         success:
           "bg-success text-success-foreground hover:bg-success/90 focus-visible:border-success/40 focus-visible:ring-success/25",
         warning:
