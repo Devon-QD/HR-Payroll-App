@@ -40,6 +40,21 @@ test("a new person goes to review instead of being created", async ({ page }) =>
   await expect(row).toContainText("Waiting for someone else to approve.");
 });
 
+test("bulk receive also goes to review", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/assets/receive");
+  const form = page.getByTestId("bulk-receive-form");
+  await form.locator('input[name="manufacturer"]').fill("E2E");
+  await form.locator('input[name="modelName"]').fill(`Bulk ${LAST}`);
+  await form.locator('textarea[name="serialNumbers"]').fill(`${LAST}-1\n${LAST}-2`);
+  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: 30_000 });
+  const row = page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
+  await expect(row).toContainText("2 × E2E");
+  await row.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByText("Draft discarded.")).toBeVisible();
+});
+
 test("a second HR person returns it with a note", async ({ page }) => {
   await signIn(page, APPROVER);
   await page.goto("/people/drafts");

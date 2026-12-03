@@ -14,6 +14,7 @@ import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { resolveEmployeeFieldAccess, withFieldTiers } from "@/src/modules/hr/lib/employee-field-access";
+import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
@@ -102,6 +103,9 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     isOwnProfile: access.isOwnProfile,
     canManagePeople: access.canManage,
     canViewPayroll: access.capabilities.canAny("payroll.view", "payroll.manage"),
+    isDirectManager: access.capabilities.employeeId
+      ? (await getDirectReportsForSupervisor(access.capabilities.employeeId)).some((report) => report.employeeId === id)
+      : false,
   });
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
   const organizationId = await getSessionOrganizationId();

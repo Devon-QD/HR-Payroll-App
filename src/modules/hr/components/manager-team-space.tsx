@@ -228,6 +228,29 @@ export function ManagerTeamSpace({
               ),
             },
             {
+              id: "emergency",
+              header: "Emergency contact",
+              cell: (report) =>
+                report.emergencyContact ? (
+                  <div className="text-sm" data-testid="team-emergency-contact">
+                    <span>{report.emergencyContact.name}</span>
+                    {report.emergencyContact.relationship ? (
+                      <span className="text-muted-foreground"> · {report.emergencyContact.relationship}</span>
+                    ) : null}
+                    {report.emergencyContact.phone ? (
+                      <a
+                        href={`tel:${report.emergencyContact.phone.replace(/[^+\d]/g, "")}`}
+                        className="block text-xs text-primary hover:underline"
+                      >
+                        {report.emergencyContact.phone}
+                      </a>
+                    ) : null}
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Not on file</span>
+                ),
+            },
+            {
               id: "status",
               header: "Status",
               card: "badges",

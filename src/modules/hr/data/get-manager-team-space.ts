@@ -29,6 +29,8 @@ export type ManagerTeamReport = {
   /** Deep link when the viewer may open the HR profile; else null. */
   profileHref: string | null;
   documentsHref: string;
+  /** Direct reports only (field tiers, roadmap §2.2: managers see their emergency contacts). */
+  emergencyContact: { name: string; relationship: string | null; phone: string | null } | null;
 };
 
 export type ManagerTeamPendingLeave = {
@@ -111,6 +113,9 @@ export const getManagerTeamSpace = cache(
         select: {
           id: true,
           employmentStatus: true,
+          emergencyContactName: true,
+          emergencyContactRelationship: true,
+          emergencyContactPhone: true,
         },
       }),
       prisma.employmentContract.findMany({
@@ -174,6 +179,19 @@ export const getManagerTeamSpace = cache(
       );
     }
 
+    const emergencyById = new Map(
+      employees
+        .filter((row) => row.emergencyContactName?.trim() || row.emergencyContactPhone?.trim())
+        .map((row) => [
+          row.id,
+          {
+            name: row.emergencyContactName?.trim() || "Not named",
+            relationship: row.emergencyContactRelationship?.trim() || null,
+            phone: row.emergencyContactPhone?.trim() || null,
+          },
+        ]),
+    );
+
     const enrichedReports: ManagerTeamReport[] = reports.map((report) => {
       const probationEnd = probationByEmployee.get(report.employeeId) ?? null;
       const probation = resolveProbationStatus(probationEnd);
@@ -189,6 +207,7 @@ export const getManagerTeamSpace = cache(
           ? `/people/employees/${report.employeeId}`
           : null,
         documentsHref: `/people/employees/${report.employeeId}/documents`,
+        emergencyContact: emergencyById.get(report.employeeId) ?? null,
       };
     });
 

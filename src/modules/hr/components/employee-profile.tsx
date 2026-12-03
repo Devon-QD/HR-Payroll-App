@@ -228,7 +228,7 @@ export function EmployeeProfile({
   const hasEmergencyContact = Boolean(
     employee.emergencyContactName?.trim() || employee.emergencyContactPhone?.trim(),
   );
-  const showEmergencyCard = fieldAccess.personal && (!isBoard || hasEmergencyContact);
+  const showEmergencyCard = (fieldAccess.emergency ?? fieldAccess.personal) && (!isBoard || hasEmergencyContact);
   const idLabel = idTypeLabel(employee.idType);
 
   return (
@@ -272,7 +272,9 @@ export function EmployeeProfile({
         </DetailList>
         {fieldAccess.personal ? null : (
           <p className="mt-2 text-xs text-muted-foreground" data-testid="personal-tier-hidden">
-            Date of birth, personal email, address and emergency contact are visible to HR and the employee only.
+            {fieldAccess.emergency
+              ? "Date of birth, personal email and address are visible to HR and the employee only."
+              : "Date of birth, personal email, address and emergency contact are visible to HR and the employee only (the emergency contact also to their manager)."}
           </p>
         )}
       </CalmCard>

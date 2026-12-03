@@ -12,6 +12,8 @@
 
 export type EmployeeFieldAccess = {
   personal: boolean;
+  /** Emergency contact: the personal tier, plus the employee's direct manager. */
+  emergency?: boolean;
   identityReveal: boolean;
 };
 
@@ -19,9 +21,14 @@ export function resolveEmployeeFieldAccess(input: {
   isOwnProfile: boolean;
   canManagePeople: boolean;
   canViewPayroll: boolean;
+  isDirectManager?: boolean;
 }): EmployeeFieldAccess {
   const personal = input.isOwnProfile || input.canManagePeople;
-  return { personal, identityReveal: personal || input.canViewPayroll };
+  return {
+    personal,
+    emergency: personal || Boolean(input.isDirectManager),
+    identityReveal: personal || input.canViewPayroll,
+  };
 }
 
 export const PERSONAL_TIER_FIELDS = [
@@ -40,6 +47,9 @@ export function withFieldTiers<T extends Record<(typeof PERSONAL_TIER_FIELDS)[nu
 ): T {
   if (access.personal) return record;
   const copy = { ...record };
-  for (const field of PERSONAL_TIER_FIELDS) (copy as Record<string, unknown>)[field] = null;
+  for (const field of PERSONAL_TIER_FIELDS) {
+    if (access.emergency && field.startsWith("emergencyContact")) continue;
+    (copy as Record<string, unknown>)[field] = null;
+  }
   return copy;
 }

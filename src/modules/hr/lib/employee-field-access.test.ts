@@ -17,16 +17,30 @@ describe("employee field tiers", () => {
   it("shows personal details to the employee and HR only", () => {
     expect(resolveEmployeeFieldAccess({ isOwnProfile: true, canManagePeople: false, canViewPayroll: false })).toEqual({
       personal: true,
+      emergency: true,
       identityReveal: true,
     });
     expect(resolveEmployeeFieldAccess({ isOwnProfile: false, canManagePeople: true, canViewPayroll: false }).personal).toBe(true);
     expect(resolveEmployeeFieldAccess({ isOwnProfile: false, canManagePeople: false, canViewPayroll: true })).toEqual({
       personal: false,
+      emergency: false,
       identityReveal: true,
     });
-    expect(resolveEmployeeFieldAccess({ isOwnProfile: false, canManagePeople: false, canViewPayroll: false })).toEqual({
+    expect(resolveEmployeeFieldAccess({ isOwnProfile: false, canManagePeople: false, canViewPayroll: false })).toMatchObject({
       personal: false,
+      emergency: false,
       identityReveal: false,
+    });
+  });
+
+  it("lets a direct manager see the emergency contact only", () => {
+    const access = resolveEmployeeFieldAccess({ isOwnProfile: false, canManagePeople: false, canViewPayroll: false, isDirectManager: true });
+    expect(access).toEqual({ personal: false, emergency: true, identityReveal: false });
+    expect(withFieldTiers(record, access)).toEqual({
+      ...record,
+      personalEmail: null,
+      address: null,
+      dateOfBirth: null,
     });
   });
 
