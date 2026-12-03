@@ -38,10 +38,16 @@ async function addNote(page: Page, text: string, visibility?: "INTERNAL" | "EMPL
   await expect(page.getByTestId("record-comment").filter({ hasText: text, visible: true }).first()).toBeVisible();
 }
 
-test("HR adds an internal and a shared note", async ({ page }) => {
+test("HR adds an internal and a shared note, with an attachment", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto(`/people/employees/${EMPLOYEE_ID}`);
   await addNote(page, INTERNAL, "INTERNAL");
+  const form = page.getByTestId("record-comment-form").filter({ visible: true }).first();
+  await form.getByLabel("Attach a file").setInputFiles({
+    name: "e2e-note.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%E2E attachment\n"),
+  });
   await addNote(page, SHARED, "EMPLOYEE");
 });
 
@@ -51,6 +57,11 @@ test("the employee sees only the shared note and replies", async ({ page }) => {
   const notes = page.getByTestId("record-comments").filter({ visible: true }).first();
   await expect(notes).toContainText(SHARED);
   await expect(notes).not.toContainText(INTERNAL);
+  // The shared note's attachment opens for the employee.
+  const link = notes.getByTestId("record-comment-attachment").first();
+  await expect(link).toContainText("e2e-note.pdf");
+  const href = await link.getAttribute("href");
+  expect((await page.request.get(href!)).status()).toBe(200);
   await addNote(page, REPLY);
 });
 

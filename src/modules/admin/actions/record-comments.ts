@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
+import { randomUUID } from "node:crypto";
+
 import { prisma } from "@/lib/prisma";
+import { deleteStoredFile, resolveStoredFileAbsolutePath, storeUploadedFile } from "@/src/lib/stored-file";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   canRemove,
@@ -58,8 +61,31 @@ export async function addRecordComment(_previous: CommentFormState, formData: Fo
   if (!canWrite(entity, entityId, visibility, viewer) || !(await entityExists(viewer.organizationId, entity, entityId))) {
     return { status: "error", message: "You can't add notes here." };
   }
-  const body = validateCommentBody(String(formData.get("body") ?? ""));
+  const file = formData.get("attachment");
+  const hasFile = file instanceof File && file.size > 0;
+  const rawBody = String(formData.get("body") ?? "");
+  const body = validateCommentBody(rawBody.trim() || !hasFile ? rawBody : "(attachment)");
   if (!body.ok) return { status: "error", message: body.message };
+
+  // Scanned for viruses before it is saved (storeUploadedFile).
+  let attachment: { attachmentName: string; attachmentKey: string; attachmentMime: string; attachmentSize: number } | null = null;
+  if (hasFile) {
+    try {
+      const meta = await storeUploadedFile({
+        storageKey: `comments/${viewer.organizationId}/${entity.toLowerCase()}/${entityId}/${randomUUID()}`,
+        file,
+        resolveAbsolutePath: (key) => resolveStoredFileAbsolutePath(key, "comments"),
+      });
+      attachment = {
+        attachmentName: meta.fileName,
+        attachmentKey: meta.storageKey,
+        attachmentMime: meta.mimeType ?? file.type,
+        attachmentSize: meta.fileSize,
+      };
+    } catch (error) {
+      return { status: "error", message: error instanceof Error ? error.message : "The attachment could not be saved." };
+    }
+  }
 
   // Only people who can read this thread can be notified.
   const requested = formData.getAll("notify").map(String).filter(Boolean);
@@ -79,6 +105,7 @@ export async function addRecordComment(_previous: CommentFormState, formData: Fo
         body: body.value,
         authorUserId: viewer.userId,
         mentionUserIds,
+        ...(attachment ?? {}),
       },
     });
     await recordAuditEvent(tx, {
@@ -88,7 +115,7 @@ export async function addRecordComment(_previous: CommentFormState, formData: Fo
       action: "COMMENT",
       entityType: entity === "EMPLOYEE" ? "Employee" : "Asset",
       entityId,
-      description: `Added ${visibility === "INTERNAL" ? "an internal" : "a shared"} note (${body.value.length} characters).`,
+      description: `Added ${visibility === "INTERNAL" ? "an internal" : "a shared"} note (${body.value.length} characters${attachment ? ", with an attachment" : ""}).`,
       ...metadata,
     });
     return created;
@@ -157,7 +184,15 @@ export async function removeRecordComment(_previous: CommentFormState, formData:
   await prisma.$transaction(async (tx) => {
     await tx.recordComment.update({
       where: { id: comment.id },
-      data: { deletedAt: new Date(), deletedByUserId: viewer.userId, body: "" },
+      data: {
+        deletedAt: new Date(),
+        deletedByUserId: viewer.userId,
+        body: "",
+        attachmentName: null,
+        attachmentKey: null,
+        attachmentMime: null,
+        attachmentSize: null,
+      },
     });
     await recordAuditEvent(tx, {
       userId: viewer.userId,
@@ -170,6 +205,11 @@ export async function removeRecordComment(_previous: CommentFormState, formData:
       ...metadata,
     });
   });
+  if (comment.attachmentKey) {
+    await deleteStoredFile(comment.attachmentKey, (key) => resolveStoredFileAbsolutePath(key, "comments")).catch((error) =>
+      console.error("[comments] attachment delete failed:", error),
+    );
+  }
   for (const path of recordPaths(comment.entity, comment.entityId)) revalidatePath(path);
   return { status: "success", message: "Note removed." };
 }

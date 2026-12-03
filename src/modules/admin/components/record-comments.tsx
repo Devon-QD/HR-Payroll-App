@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +74,18 @@ export function RecordComments({
                 ) : (
                   <p className="mt-1 whitespace-pre-wrap">{comment.body}</p>
                 )}
+                {comment.attachment ? (
+                  <a
+                    href={comment.attachment.href}
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="record-comment-attachment"
+                  >
+                    <Paperclip className="size-3.5" aria-hidden />
+                    {comment.attachment.name}
+                  </a>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -108,6 +120,13 @@ export function RecordComments({
                   ))}
                 </select>
               ) : null}
+              <input
+                type="file"
+                name="attachment"
+                aria-label="Attach a file"
+                accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp"
+                className="max-w-56 text-xs"
+              />
               <Button type="submit" size="sm" disabled={pending} className="ml-auto">
                 {pending ? "Adding…" : "Add note"}
               </Button>

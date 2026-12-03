@@ -92,6 +92,14 @@ export function ReportsHub({
       }
       above={
         <HubPanel className="text-sm text-muted-foreground">
+          {capabilities.canAny("reports.view", "administration.view") ? (
+            <p className="mb-2">
+              <a href="/reports/overview" className="font-medium text-primary underline-offset-2 hover:underline" data-testid="overview-link">
+                Organisation overview
+              </a>{" "}
+              — headcount, leave, payroll totals, service and assets on one page; print it as the Board pack.
+            </p>
+          ) : null}
           <p>
             Browse reports by payroll, people, assets, or administration. Each
             report supports CSV and styled XLSX download; audit export lives on

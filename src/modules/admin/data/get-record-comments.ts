@@ -17,6 +17,7 @@ export type CommentRow = {
   authorName: string;
   createdAt: string;
   removed: boolean;
+  attachment: { name: string; size: number | null; href: string } | null;
   canRemove: boolean;
   mine: boolean;
 };
@@ -75,6 +76,10 @@ export async function getRecordComments(
       authorName: authorName.get(row.authorUserId) ?? "Someone",
       createdAt: row.createdAt.toISOString(),
       removed: Boolean(row.deletedAt),
+      attachment:
+        !row.deletedAt && row.attachmentKey && row.attachmentName
+          ? { name: row.attachmentName, size: row.attachmentSize, href: `/comments/${row.id}/attachment` }
+          : null,
       canRemove: canRemove({ entity, authorUserId: row.authorUserId, deletedAt: row.deletedAt }, viewer),
       mine: row.authorUserId === viewer.userId,
     })),

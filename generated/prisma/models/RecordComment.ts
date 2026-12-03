@@ -22,8 +22,18 @@ export type RecordCommentModel = runtime.Types.Result.DefaultSelection<Prisma.$R
 
 export type AggregateRecordComment = {
   _count: RecordCommentCountAggregateOutputType | null
+  _avg: RecordCommentAvgAggregateOutputType | null
+  _sum: RecordCommentSumAggregateOutputType | null
   _min: RecordCommentMinAggregateOutputType | null
   _max: RecordCommentMaxAggregateOutputType | null
+}
+
+export type RecordCommentAvgAggregateOutputType = {
+  attachmentSize: number | null
+}
+
+export type RecordCommentSumAggregateOutputType = {
+  attachmentSize: number | null
 }
 
 export type RecordCommentMinAggregateOutputType = {
@@ -34,6 +44,10 @@ export type RecordCommentMinAggregateOutputType = {
   visibility: $Enums.RecordCommentVisibility | null
   body: string | null
   authorUserId: string | null
+  attachmentName: string | null
+  attachmentKey: string | null
+  attachmentMime: string | null
+  attachmentSize: number | null
   createdAt: Date | null
   editedAt: Date | null
   deletedAt: Date | null
@@ -48,6 +62,10 @@ export type RecordCommentMaxAggregateOutputType = {
   visibility: $Enums.RecordCommentVisibility | null
   body: string | null
   authorUserId: string | null
+  attachmentName: string | null
+  attachmentKey: string | null
+  attachmentMime: string | null
+  attachmentSize: number | null
   createdAt: Date | null
   editedAt: Date | null
   deletedAt: Date | null
@@ -63,6 +81,10 @@ export type RecordCommentCountAggregateOutputType = {
   body: number
   authorUserId: number
   mentionUserIds: number
+  attachmentName: number
+  attachmentKey: number
+  attachmentMime: number
+  attachmentSize: number
   createdAt: number
   editedAt: number
   deletedAt: number
@@ -70,6 +92,14 @@ export type RecordCommentCountAggregateOutputType = {
   _all: number
 }
 
+
+export type RecordCommentAvgAggregateInputType = {
+  attachmentSize?: true
+}
+
+export type RecordCommentSumAggregateInputType = {
+  attachmentSize?: true
+}
 
 export type RecordCommentMinAggregateInputType = {
   id?: true
@@ -79,6 +109,10 @@ export type RecordCommentMinAggregateInputType = {
   visibility?: true
   body?: true
   authorUserId?: true
+  attachmentName?: true
+  attachmentKey?: true
+  attachmentMime?: true
+  attachmentSize?: true
   createdAt?: true
   editedAt?: true
   deletedAt?: true
@@ -93,6 +127,10 @@ export type RecordCommentMaxAggregateInputType = {
   visibility?: true
   body?: true
   authorUserId?: true
+  attachmentName?: true
+  attachmentKey?: true
+  attachmentMime?: true
+  attachmentSize?: true
   createdAt?: true
   editedAt?: true
   deletedAt?: true
@@ -108,6 +146,10 @@ export type RecordCommentCountAggregateInputType = {
   body?: true
   authorUserId?: true
   mentionUserIds?: true
+  attachmentName?: true
+  attachmentKey?: true
+  attachmentMime?: true
+  attachmentSize?: true
   createdAt?: true
   editedAt?: true
   deletedAt?: true
@@ -153,6 +195,18 @@ export type RecordCommentAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: RecordCommentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: RecordCommentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: RecordCommentMinAggregateInputType
@@ -183,6 +237,8 @@ export type RecordCommentGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: RecordCommentCountAggregateInputType | true
+  _avg?: RecordCommentAvgAggregateInputType
+  _sum?: RecordCommentSumAggregateInputType
   _min?: RecordCommentMinAggregateInputType
   _max?: RecordCommentMaxAggregateInputType
 }
@@ -196,11 +252,17 @@ export type RecordCommentGroupByOutputType = {
   body: string
   authorUserId: string
   mentionUserIds: string[]
+  attachmentName: string | null
+  attachmentKey: string | null
+  attachmentMime: string | null
+  attachmentSize: number | null
   createdAt: Date
   editedAt: Date | null
   deletedAt: Date | null
   deletedByUserId: string | null
   _count: RecordCommentCountAggregateOutputType | null
+  _avg: RecordCommentAvgAggregateOutputType | null
+  _sum: RecordCommentSumAggregateOutputType | null
   _min: RecordCommentMinAggregateOutputType | null
   _max: RecordCommentMaxAggregateOutputType | null
 }
@@ -232,6 +294,10 @@ export type RecordCommentWhereInput = {
   body?: Prisma.StringFilter<"RecordComment"> | string
   authorUserId?: Prisma.StringFilter<"RecordComment"> | string
   mentionUserIds?: Prisma.StringNullableListFilter<"RecordComment">
+  attachmentName?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentKey?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentMime?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentSize?: Prisma.IntNullableFilter<"RecordComment"> | number | null
   createdAt?: Prisma.DateTimeFilter<"RecordComment"> | Date | string
   editedAt?: Prisma.DateTimeNullableFilter<"RecordComment"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"RecordComment"> | Date | string | null
@@ -247,6 +313,10 @@ export type RecordCommentOrderByWithRelationInput = {
   body?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
   mentionUserIds?: Prisma.SortOrder
+  attachmentName?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentMime?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentSize?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -265,6 +335,10 @@ export type RecordCommentWhereUniqueInput = Prisma.AtLeast<{
   body?: Prisma.StringFilter<"RecordComment"> | string
   authorUserId?: Prisma.StringFilter<"RecordComment"> | string
   mentionUserIds?: Prisma.StringNullableListFilter<"RecordComment">
+  attachmentName?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentKey?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentMime?: Prisma.StringNullableFilter<"RecordComment"> | string | null
+  attachmentSize?: Prisma.IntNullableFilter<"RecordComment"> | number | null
   createdAt?: Prisma.DateTimeFilter<"RecordComment"> | Date | string
   editedAt?: Prisma.DateTimeNullableFilter<"RecordComment"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"RecordComment"> | Date | string | null
@@ -280,13 +354,19 @@ export type RecordCommentOrderByWithAggregationInput = {
   body?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
   mentionUserIds?: Prisma.SortOrder
+  attachmentName?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentMime?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentSize?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   editedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RecordCommentCountOrderByAggregateInput
+  _avg?: Prisma.RecordCommentAvgOrderByAggregateInput
   _max?: Prisma.RecordCommentMaxOrderByAggregateInput
   _min?: Prisma.RecordCommentMinOrderByAggregateInput
+  _sum?: Prisma.RecordCommentSumOrderByAggregateInput
 }
 
 export type RecordCommentScalarWhereWithAggregatesInput = {
@@ -301,6 +381,10 @@ export type RecordCommentScalarWhereWithAggregatesInput = {
   body?: Prisma.StringWithAggregatesFilter<"RecordComment"> | string
   authorUserId?: Prisma.StringWithAggregatesFilter<"RecordComment"> | string
   mentionUserIds?: Prisma.StringNullableListFilter<"RecordComment">
+  attachmentName?: Prisma.StringNullableWithAggregatesFilter<"RecordComment"> | string | null
+  attachmentKey?: Prisma.StringNullableWithAggregatesFilter<"RecordComment"> | string | null
+  attachmentMime?: Prisma.StringNullableWithAggregatesFilter<"RecordComment"> | string | null
+  attachmentSize?: Prisma.IntNullableWithAggregatesFilter<"RecordComment"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RecordComment"> | Date | string
   editedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RecordComment"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RecordComment"> | Date | string | null
@@ -316,6 +400,10 @@ export type RecordCommentCreateInput = {
   body: string
   authorUserId: string
   mentionUserIds?: Prisma.RecordCommentCreatementionUserIdsInput | string[]
+  attachmentName?: string | null
+  attachmentKey?: string | null
+  attachmentMime?: string | null
+  attachmentSize?: number | null
   createdAt?: Date | string
   editedAt?: Date | string | null
   deletedAt?: Date | string | null
@@ -331,6 +419,10 @@ export type RecordCommentUncheckedCreateInput = {
   body: string
   authorUserId: string
   mentionUserIds?: Prisma.RecordCommentCreatementionUserIdsInput | string[]
+  attachmentName?: string | null
+  attachmentKey?: string | null
+  attachmentMime?: string | null
+  attachmentSize?: number | null
   createdAt?: Date | string
   editedAt?: Date | string | null
   deletedAt?: Date | string | null
@@ -346,6 +438,10 @@ export type RecordCommentUpdateInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   mentionUserIds?: Prisma.RecordCommentUpdatementionUserIdsInput | string[]
+  attachmentName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -361,6 +457,10 @@ export type RecordCommentUncheckedUpdateInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   mentionUserIds?: Prisma.RecordCommentUpdatementionUserIdsInput | string[]
+  attachmentName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -376,6 +476,10 @@ export type RecordCommentCreateManyInput = {
   body: string
   authorUserId: string
   mentionUserIds?: Prisma.RecordCommentCreatementionUserIdsInput | string[]
+  attachmentName?: string | null
+  attachmentKey?: string | null
+  attachmentMime?: string | null
+  attachmentSize?: number | null
   createdAt?: Date | string
   editedAt?: Date | string | null
   deletedAt?: Date | string | null
@@ -391,6 +495,10 @@ export type RecordCommentUpdateManyMutationInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   mentionUserIds?: Prisma.RecordCommentUpdatementionUserIdsInput | string[]
+  attachmentName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -406,6 +514,10 @@ export type RecordCommentUncheckedUpdateManyInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   authorUserId?: Prisma.StringFieldUpdateOperationsInput | string
   mentionUserIds?: Prisma.RecordCommentUpdatementionUserIdsInput | string[]
+  attachmentName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -421,10 +533,18 @@ export type RecordCommentCountOrderByAggregateInput = {
   body?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
   mentionUserIds?: Prisma.SortOrder
+  attachmentName?: Prisma.SortOrder
+  attachmentKey?: Prisma.SortOrder
+  attachmentMime?: Prisma.SortOrder
+  attachmentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   editedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedByUserId?: Prisma.SortOrder
+}
+
+export type RecordCommentAvgOrderByAggregateInput = {
+  attachmentSize?: Prisma.SortOrder
 }
 
 export type RecordCommentMaxOrderByAggregateInput = {
@@ -435,6 +555,10 @@ export type RecordCommentMaxOrderByAggregateInput = {
   visibility?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
+  attachmentName?: Prisma.SortOrder
+  attachmentKey?: Prisma.SortOrder
+  attachmentMime?: Prisma.SortOrder
+  attachmentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   editedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -449,10 +573,18 @@ export type RecordCommentMinOrderByAggregateInput = {
   visibility?: Prisma.SortOrder
   body?: Prisma.SortOrder
   authorUserId?: Prisma.SortOrder
+  attachmentName?: Prisma.SortOrder
+  attachmentKey?: Prisma.SortOrder
+  attachmentMime?: Prisma.SortOrder
+  attachmentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   editedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   deletedByUserId?: Prisma.SortOrder
+}
+
+export type RecordCommentSumOrderByAggregateInput = {
+  attachmentSize?: Prisma.SortOrder
 }
 
 export type RecordCommentCreatementionUserIdsInput = {
@@ -483,6 +615,10 @@ export type RecordCommentSelect<ExtArgs extends runtime.Types.Extensions.Interna
   body?: boolean
   authorUserId?: boolean
   mentionUserIds?: boolean
+  attachmentName?: boolean
+  attachmentKey?: boolean
+  attachmentMime?: boolean
+  attachmentSize?: boolean
   createdAt?: boolean
   editedAt?: boolean
   deletedAt?: boolean
@@ -498,6 +634,10 @@ export type RecordCommentSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   body?: boolean
   authorUserId?: boolean
   mentionUserIds?: boolean
+  attachmentName?: boolean
+  attachmentKey?: boolean
+  attachmentMime?: boolean
+  attachmentSize?: boolean
   createdAt?: boolean
   editedAt?: boolean
   deletedAt?: boolean
@@ -513,6 +653,10 @@ export type RecordCommentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   body?: boolean
   authorUserId?: boolean
   mentionUserIds?: boolean
+  attachmentName?: boolean
+  attachmentKey?: boolean
+  attachmentMime?: boolean
+  attachmentSize?: boolean
   createdAt?: boolean
   editedAt?: boolean
   deletedAt?: boolean
@@ -528,13 +672,17 @@ export type RecordCommentSelectScalar = {
   body?: boolean
   authorUserId?: boolean
   mentionUserIds?: boolean
+  attachmentName?: boolean
+  attachmentKey?: boolean
+  attachmentMime?: boolean
+  attachmentSize?: boolean
   createdAt?: boolean
   editedAt?: boolean
   deletedAt?: boolean
   deletedByUserId?: boolean
 }
 
-export type RecordCommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "entity" | "entityId" | "visibility" | "body" | "authorUserId" | "mentionUserIds" | "createdAt" | "editedAt" | "deletedAt" | "deletedByUserId", ExtArgs["result"]["recordComment"]>
+export type RecordCommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "entity" | "entityId" | "visibility" | "body" | "authorUserId" | "mentionUserIds" | "attachmentName" | "attachmentKey" | "attachmentMime" | "attachmentSize" | "createdAt" | "editedAt" | "deletedAt" | "deletedByUserId", ExtArgs["result"]["recordComment"]>
 
 export type $RecordCommentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RecordComment"
@@ -548,6 +696,13 @@ export type $RecordCommentPayload<ExtArgs extends runtime.Types.Extensions.Inter
     body: string
     authorUserId: string
     mentionUserIds: string[]
+    /**
+     * One optional attachment, virus-scanned on upload (uploads/comments/…).
+     */
+    attachmentName: string | null
+    attachmentKey: string | null
+    attachmentMime: string | null
+    attachmentSize: number | null
     createdAt: Date
     editedAt: Date | null
     deletedAt: Date | null
@@ -983,6 +1138,10 @@ export interface RecordCommentFieldRefs {
   readonly body: Prisma.FieldRef<"RecordComment", 'String'>
   readonly authorUserId: Prisma.FieldRef<"RecordComment", 'String'>
   readonly mentionUserIds: Prisma.FieldRef<"RecordComment", 'String[]'>
+  readonly attachmentName: Prisma.FieldRef<"RecordComment", 'String'>
+  readonly attachmentKey: Prisma.FieldRef<"RecordComment", 'String'>
+  readonly attachmentMime: Prisma.FieldRef<"RecordComment", 'String'>
+  readonly attachmentSize: Prisma.FieldRef<"RecordComment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"RecordComment", 'DateTime'>
   readonly editedAt: Prisma.FieldRef<"RecordComment", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"RecordComment", 'DateTime'>

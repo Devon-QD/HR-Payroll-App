@@ -1,0 +1,39 @@
+import { expect, test } from "playwright/test";
+
+/**
+ * Reports → Organisation overview on STAGING: totals for the GM and the
+ * printable Board pack; the employee can't open it.
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+
+async function signIn(page: import("playwright/test").Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+test("the overview shows organisation totals and a Board pack print button", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/reports");
+  await page.getByTestId("overview-link").first().click();
+  await page.waitForURL(/\/reports\/overview$/);
+  const overview = page.getByTestId("organisation-overview").filter({ visible: true }).first();
+  await expect(overview).toContainText("Staff");
+  await expect(overview.getByTestId("overview-tile").first()).toBeVisible();
+  await expect(overview.getByRole("button", { name: "Print Board pack" })).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/organisation-overview.png`, fullPage: true });
+});
+
+test("an employee can't open the overview", async ({ page }) => {
+  await signIn(page, EMPLOYEE);
+  const response = await page.goto("/reports/overview");
+  expect(response?.status()).toBe(404);
+});
