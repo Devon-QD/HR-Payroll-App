@@ -4,6 +4,7 @@ import {
   renderPayslipPdfs,
   resolvePayslipPdfOrigin,
 } from "@/src/modules/payroll/lib/render-payslip-pdfs";
+import { relativeRedirect } from "@/src/lib/relative-redirect";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,11 +75,8 @@ export async function GET(request: Request, { params }: RouteContext) {
         : "Failed to generate payslip PDF.";
     // Chromium missing in some envs — send officers to the branded print view.
     if (/playwright|chromium/i.test(message)) {
-      return Response.redirect(
-        new URL(
-          `/payroll/runs/${payRunId}/payslips/${payslipId}/print`,
-          request.url,
-        ),
+      return relativeRedirect(
+        `/payroll/runs/${payRunId}/payslips/${payslipId}/print`,
         302,
       );
     }

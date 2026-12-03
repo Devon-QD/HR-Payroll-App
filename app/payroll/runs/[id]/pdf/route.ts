@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { relativeRedirect } from "@/src/lib/relative-redirect";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,5 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 
   const { id } = await params;
-  return NextResponse.redirect(
-    new URL(`/payroll/runs/${id}/print`, _request.url),
-  );
+  return relativeRedirect(`/payroll/runs/${id}/print`, 307);
 }

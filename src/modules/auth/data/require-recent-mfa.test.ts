@@ -55,14 +55,15 @@ describe("requireRecentMfa (step-up gate)", () => {
     }
   });
 
-  it("redirects bank-file downloads to the verify page", async () => {
+  it("redirects bank-file downloads to the verify page on the browser's own host", async () => {
     current.user = { mfaEnrolled: true, sessionMfaVerifiedAt: null };
+    // Behind the edge proxy the handler sees the container's internal origin.
     const response = await stepUpRedirectForDownload(
-      new Request("http://localhost:3100/payroll/runs/r1/bank-export?x=1"),
+      new Request("https://0.0.0.0:3000/payroll/runs/r1/bank-export?x=1"),
     );
     expect(response?.status).toBe(303);
     expect(response?.headers.get("location")).toBe(
-      "http://localhost:3100/account/security/verify?next=%2Fpayroll%2Fruns%2Fr1%2Fbank-export%3Fx%3D1",
+      "/account/security/verify?next=%2Fpayroll%2Fruns%2Fr1%2Fbank-export%3Fx%3D1",
     );
   });
 });

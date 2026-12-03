@@ -13,6 +13,7 @@ import {
   markAchPaymentBatchExported,
   resolveAchExportAbsolutePath,
 } from "@/src/modules/payroll/services/ach-payment-batch";
+import { relativeRedirect } from "@/src/lib/relative-redirect";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +26,9 @@ function paymentsRedirect(
   payRunId: string,
   error: string,
 ): Response {
-  const url = new URL(`/payroll/runs/${payRunId}/payments`, requestUrl);
-  url.searchParams.set("achError", error);
-  return Response.redirect(url, 303);
+  void requestUrl;
+  const query = new URLSearchParams({ achError: error });
+  return relativeRedirect(`/payroll/runs/${payRunId}/payments?${query.toString()}`, 303);
 }
 
 /**
@@ -53,10 +54,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 
   // Preserve direct download of an existing generated batch.
   if (!downloadBatchId) {
-    return Response.redirect(
-      new URL(`/payroll/runs/${payRunId}/ach`, request.url),
-      303,
-    );
+    return relativeRedirect(`/payroll/runs/${payRunId}/ach`, 303);
   }
 
   const canDownload =
@@ -166,10 +164,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   }
 
   if (batch.status === "INVALIDATED") {
-    return Response.redirect(
-      new URL(`/payroll/runs/${payRunId}/ach`, request.url),
-      303,
-    );
+    return relativeRedirect(`/payroll/runs/${payRunId}/ach`, 303);
   }
 
   const contentOrError = await readAchFileOr404(batch.fileStorageKey);

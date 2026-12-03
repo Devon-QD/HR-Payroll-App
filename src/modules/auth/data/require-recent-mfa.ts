@@ -3,6 +3,7 @@ import {
   isStepUpFresh,
   STEP_UP_MAX_AGE_MS,
 } from "@/src/modules/auth/lib/mfa-policy";
+import { relativeRedirect } from "@/src/lib/relative-redirect";
 
 export const MFA_VERIFY_PATH = "/account/security/verify";
 export const MFA_SETUP_PATH = "/account/security";
@@ -94,5 +95,5 @@ export async function stepUpRedirectForDownload(
     return null;
   }
 
-  return Response.redirect(new URL(result.href, request.url), 303);
+  return relativeRedirect(result.href, 303);
 }
