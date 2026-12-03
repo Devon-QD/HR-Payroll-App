@@ -205,11 +205,13 @@ function registerColumns({
   showLocation,
   linkAssignees,
   showEssReceiptBadges,
+  narrow = false,
 }: {
   advanced: boolean;
   showLocation: boolean;
   linkAssignees: boolean;
   showEssReceiptBadges: boolean;
+  narrow?: boolean;
 }): DataTableColumn<AssetRegisterRow>[] {
   const columns: DataTableColumn<AssetRegisterRow>[] = [
     {
@@ -291,7 +293,8 @@ function registerColumns({
       ),
     },
   );
-  return columns;
+  // With the side panel open, location and condition are in the panel.
+  return narrow ? columns.filter((column) => column.id !== "location" && column.id !== "condition") : columns;
 }
 
 export function AssetRegisterDirectory({
@@ -483,7 +486,7 @@ export function AssetRegisterDirectory({
           rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
-          minWidthClassName="md:min-w-[720px]"
+          minWidthClassName={selectedId ? "md:min-w-[520px]" : "md:min-w-[720px]"}
           // Embedded in a record page (no filters): scroll inside the card
           // rather than spill past it; the sticky header is for the full register.
           stickyHeader={showFilters}
@@ -493,6 +496,7 @@ export function AssetRegisterDirectory({
             showLocation: data.rows.some((row) => storedLocationName(row)),
             linkAssignees,
             showEssReceiptBadges,
+            narrow: Boolean(selectedId),
           })}
         />
 
