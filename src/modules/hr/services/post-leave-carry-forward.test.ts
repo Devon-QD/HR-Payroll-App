@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findManyBalances = vi.fn();
 const findFirstBalance = vi.fn();
+const findUniqueBalance = vi.fn();
 const findFirstTransaction = vi.fn();
 const createTransaction = vi.fn();
 const updateBalance = vi.fn();
@@ -12,6 +13,7 @@ vi.mock("@/lib/prisma", () => ({
     employeeLeaveBalance: {
       findMany: (...args: unknown[]) => findManyBalances(...args),
       findFirst: (...args: unknown[]) => findFirstBalance(...args),
+      findUnique: (...args: unknown[]) => findUniqueBalance(...args),
       update: (...args: unknown[]) => updateBalance(...args),
     },
     leaveBalanceTransaction: {
@@ -54,6 +56,13 @@ describe("postLeaveCarryForwards idempotency", () => {
   beforeEach(() => {
     findManyBalances.mockReset();
     findFirstBalance.mockReset();
+    findUniqueBalance.mockReset();
+    // Fresh figures: as listed (nothing carried in during the run).
+    findUniqueBalance.mockImplementation(async () => {
+      const { availableBalance, expired, carriedForward, reserved, taken } =
+        endedBalance();
+      return { availableBalance, expired, carriedForward, reserved, taken };
+    });
     findFirstTransaction.mockReset();
     createTransaction.mockReset();
     updateBalance.mockReset();
@@ -119,5 +128,38 @@ describe("postLeaveCarryForwards idempotency", () => {
     expect(second.closed).toBe(0);
     expect(second.skipped).toBeGreaterThanOrEqual(1);
     expect(createTransaction.mock.calls.length).toBe(writes);
+  });
+
+  it("contract years: the last contract year carries nothing out of the contract", async () => {
+    findManyBalances
+      .mockResolvedValueOnce([
+        { ...endedBalance(), leaveYearBasis: "CONTRACT_YEAR" },
+      ])
+      .mockResolvedValueOnce([]);
+    // No later cycle of the same contract (a renewal would be another contract).
+    findFirstBalance.mockResolvedValue(null);
+    findFirstTransaction.mockResolvedValue(null);
+    createTransaction.mockResolvedValue({});
+    updateBalance.mockResolvedValue({});
+
+    const result = await postLeaveCarryForwards({
+      asOf: new Date("2026-01-15T00:00:00.000Z"),
+    });
+
+    expect(result.closed).toBe(1);
+    expect(result.carried).toBe(0);
+    expect(findFirstBalance).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ contractId: "con-1", supersededAt: null }),
+      }),
+    );
+    expect(createTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          transactionType: "EXPIRY",
+          description: "Vacation unused leave lost at the end of the contract.",
+        }),
+      }),
+    );
   });
 });

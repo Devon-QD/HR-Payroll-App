@@ -130,6 +130,8 @@ playwright() {
     -e E2E_STAFF_ACTIVE="$staff_active" \
     -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
     -e E2E_LEAVE_YEAR_EMAIL="${ly_email:-}" -e E2E_VACATION_TYPE_ID="${ly_vac_type:-}" -e E2E_LEAVE_YEAR_PHASE="${ly_phase:-}" \
+    -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
+    -e E2E_CY_YEAR_END="${cy_year_end:-}" -e E2E_CY_CONTRACT_END="${cy_contract_end:-}" \
     -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
@@ -238,5 +240,107 @@ if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_LEAVE_YEAR:-}" = "1" ]; then
   ly_after="$(staging_sql "select md5(coalesce(string_agg(id || \"cycleStart\"::text || \"cycleEnd\"::text || entitlement::text || coalesce(\"leaveYearBasis\"::text, '-'), ',' order by id), '')) from hr.employee_leave_balances where \"createdAt\" < '$ly_marker'")"
   [ "$ly_before" = "$ly_after" ] || { echo "FAILED: an existing leave balance window or entitlement changed"; exit 1; }
   echo "leave-year: calendar-year balance, 5 days carried (cap), 6.25 expired in history; existing balances unchanged"
+fi
+# Contract years for a 3-year fixed-term contract (owner's rules: vacation
+# rolls into the next contract year with no cap, sick and personal do not,
+# everything unused is lost at the contract end). Part of the default run, or
+# E2E_CONTRACT_YEAR=1. Staging test data only: HR picks "Contract year", the
+# conversion dry run is saved, then applied to one employee's contract with
+# a staging approval reference; the year-end jobs run at the end of contract
+# year 1 and at the end of the contract.
+if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_CONTRACT_YEAR:-}" = "1" ]; then
+  cy_row="$(staging_sql "
+    select u.email || '|' || c.id || '|' || c.\"contractNumber\" || '|' || c.\"startDate\"::date || '|' || c.\"endDate\"::date
+    from core.users u
+    join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+    join core.roles r on r.id = ur.\"roleId\"
+    join hr.employees e on e.id = u.\"employeeId\" and e.\"workforceCategory\" <> 'BOARD' and not e.\"isArchived\"
+    join hr.employment_contracts c on c.\"employeeId\" = e.id and c.\"isCurrent\" and c.status = 'ACTIVE'
+      and c.\"endDate\" >= c.\"startDate\" + interval '2 years' and c.\"contractNumber\" is not null
+      and c.\"startDate\" <= now() and c.\"startDate\" + interval '1 year' > now()
+      and exists (select 1 from hr.employee_leave_balances b where b.\"contractId\" = c.id and b.\"leaveYearBasis\" is null and b.\"supersededAt\" is null)
+    where u.\"isActive\" and u.email not in ('$employee', '$approver', '$hr', '$admin', '${ly_email:-}')
+    group by u.id, u.email, c.id having bool_and(r.code = 'EMPLOYEE')
+    order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), c.\"startDate\", u.email
+    limit 1")"
+  IFS='|' read -r cy_email cy_contract cy_number cy_start cy_end <<< "$cy_row"
+  ly_vac_type="${ly_vac_type:-$(staging_sql "select id from hr.leave_types where category = 'VACATION' and \"isActive\" order by \"sortOrder\" limit 1")}"
+  [ -n "${cy_email:-}" ] && [ -n "$ly_vac_type" ] || { echo "contract-year: no suitable 3-year contract or vacation type"; exit 1; }
+  cy_year1_end="$(date -u -d "$cy_start + 1 year - 1 day" +%F)"
+  cy_after_year1="$(date -u -d "$cy_start + 1 year" +%F)"
+  cy_after_end="$(date -u -d "$cy_end + 1 day" +%F)"
+  cy_year_end="$(LC_ALL=C date -u -d "$cy_year1_end" '+%-d %b %Y')"
+  cy_contract_end="$(LC_ALL=C date -u -d "$cy_end" '+%-d %b %Y')"
+  echo "contract-year: $cy_email, contract $cy_number $cy_start..$cy_end (year 1 ends $cy_year1_end)"
+  cy_marker="$(staging_sql "select to_char(now() at time zone 'utc', 'YYYY-MM-DD HH24:MI:SS.MS')")"
+  cy_fp="select md5(coalesce(string_agg(id || \"cycleStart\"::text || \"cycleEnd\"::text || entitlement::text || taken::text || reserved::text || \"availableBalance\"::text || coalesce(\"leaveYearBasis\"::text, '-'), ',' order by id), '')) from hr.employee_leave_balances"
+  cy_before="$(staging_sql "$cy_fp where \"contractId\" <> '$cy_contract'")"
+  cy_old="$(staging_sql "select string_agg(id || ':' || entitlement || ':' || taken || ':' || \"availableBalance\", ',' order by id) from hr.employee_leave_balances where \"contractId\" = '$cy_contract'")"
+  cy_tx_before="$(staging_sql "select count(*) from hr.leave_balance_transactions where \"contractId\" = '$cy_contract'")"
+
+  cy_phase=setup playwright e2e/staging-contract-year.spec.ts
+
+  cy_script() {
+    docker run --rm --network hr-staging_internal --env-file "$HOME/.config/hr-staging/staging.env" \
+      --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$REPO":/repo:ro -v "$OUT":/out -w /repo node:22-bookworm \
+      node_modules/.bin/tsx "$@"
+  }
+  cy_script scripts/contract-year-leave-conversion.ts --out /out/contract-year-dry-run.md
+  grep -q "$cy_number" "$OUT/contract-year-dry-run.md" || { echo "FAILED: $cy_number missing from the dry run"; exit 1; }
+  [ "$(staging_sql "select count(*) from hr.employee_leave_balances where \"supersededAt\" is not null or \"leaveYearBasis\" = 'CONTRACT_YEAR'")" = "0" ] \
+    || { echo "FAILED: the dry run changed balances"; exit 1; }
+  cy_script scripts/contract-year-leave-conversion.ts --apply --contract "$cy_number" --approved-by "staging e2e $(date -u +%F)" > "$OUT/contract-year-apply-1.json"
+  cy_script scripts/contract-year-leave-conversion.ts --apply --contract "$cy_number" --approved-by "staging e2e $(date -u +%F)" > "$OUT/contract-year-apply-2.json"
+  grep -q '"converted": 1' "$OUT/contract-year-apply-1.json" || { echo "FAILED: conversion did not run"; cat "$OUT/contract-year-apply-1.json"; exit 1; }
+  grep -q '"contracts": 0' "$OUT/contract-year-apply-2.json" || { echo "FAILED: second conversion was not a no-op"; cat "$OUT/contract-year-apply-2.json"; exit 1; }
+
+  # History kept: the whole-contract rows are still there, unchanged, marked superseded.
+  cy_old_after="$(staging_sql "select string_agg(id || ':' || entitlement || ':' || taken || ':' || \"availableBalance\", ',' order by id) from hr.employee_leave_balances where \"contractId\" = '$cy_contract' and \"supersededAt\" is not null")"
+  [ "$cy_old" = "$cy_old_after" ] || { echo "FAILED: superseded rows differ from the original rows"; echo "$cy_old"; echo "$cy_old_after"; exit 1; }
+  [ "$(staging_sql "select count(*) from hr.leave_balance_transactions where \"contractId\" = '$cy_contract' and \"createdAt\" < '$cy_marker'")" = "$cy_tx_before" ] \
+    || { echo "FAILED: leave history before the conversion changed"; exit 1; }
+  [ "$cy_before" = "$(staging_sql "$cy_fp where \"contractId\" <> '$cy_contract'")" ] \
+    || { echo "FAILED: the conversion touched another contract's balances"; exit 1; }
+  [ "$(staging_sql "select count(*) from audit.audit_events where action = 'LEAVE_CONTRACT_YEAR_CONVERSION' and \"entityId\" = '$cy_contract'")" = "1" ] \
+    || { echo "FAILED: expected one conversion audit event"; exit 1; }
+
+  cy_phase=check playwright e2e/staging-contract-year.spec.ts
+
+  cy_rows() {
+    staging_sql "
+      select lt.code || ' ' || b.\"cycleStart\"::date || '..' || b.\"cycleEnd\"::date || ' ent=' || b.entitlement
+        || ' cf=' || b.\"carriedForward\" || ' taken=' || b.taken || ' exp=' || b.expired || ' avail=' || b.\"availableBalance\"
+      from hr.employee_leave_balances b join hr.leave_types lt on lt.id = b.\"leaveTypeId\"
+      where b.\"contractId\" = '$cy_contract' and b.\"supersededAt\" is null and b.\"leaveYearBasis\" = 'CONTRACT_YEAR'
+      order by lt.code, b.\"cycleStart\""
+  }
+  cy_y1="$(cy_rows)"; echo "contract-year: after conversion:"; echo "$cy_y1"
+  cy_vac_left="$(staging_sql "select b.\"availableBalance\" from hr.employee_leave_balances b where b.\"contractId\" = '$cy_contract' and b.\"leaveTypeId\" = '$ly_vac_type' and b.\"supersededAt\" is null and b.\"cycleStart\" = '$cy_start'")"
+  cy_jobs() {
+    cy_script scripts/run-leave-year-jobs.ts --as-of "$1"
+  }
+  cy_jobs "$cy_after_year1" > "$OUT/contract-year-jobs-year1.json"
+  cy_y2="$(cy_rows)"; echo "contract-year: after contract year 1 ends:"; echo "$cy_y2"
+  # Vacation: everything left in year 1 rolled into year 2 (no cap).
+  [ "$(staging_sql "select \"carriedForward\" from hr.employee_leave_balances where \"contractId\" = '$cy_contract' and \"leaveTypeId\" = '$ly_vac_type' and \"supersededAt\" is null and \"cycleStart\" = '$cy_after_year1'")" = "$cy_vac_left" ] \
+    || { echo "FAILED: vacation year 1 balance ($cy_vac_left) did not roll into year 2 in full"; exit 1; }
+  # Sick and personal: year 1 closed with nothing carried, the rest expired.
+  [ "$(staging_sql "
+    select count(*) from hr.employee_leave_balances b join hr.leave_types lt on lt.id = b.\"leaveTypeId\"
+    where b.\"contractId\" = '$cy_contract' and b.\"supersededAt\" is null and lt.category in ('SICK', 'PERSONAL')
+      and b.\"cycleStart\" = '$cy_after_year1' and b.\"carriedForward\" <> 0")" = "0" ] \
+    || { echo "FAILED: sick or personal leave carried into contract year 2"; exit 1; }
+  cy_jobs "$cy_after_end" > "$OUT/contract-year-jobs-end.json"
+  cy_jobs "$cy_after_end" > "$OUT/contract-year-jobs-end-2.json"   # idempotent
+  cy_end_rows="$(cy_rows)"; echo "contract-year: after the contract ends:"; echo "$cy_end_rows"
+  [ "$(staging_sql "select count(*) from hr.employee_leave_balances where \"contractId\" = '$cy_contract' and \"leaveTypeId\" = '$ly_vac_type' and \"supersededAt\" is null")" = "3" ] \
+    || { echo "FAILED: expected three vacation contract years"; exit 1; }
+  [ "$(staging_sql "select count(*) from hr.employee_leave_balances where \"contractId\" = '$cy_contract' and \"supersededAt\" is null and \"availableBalance\" <> 0")" = "0" ] \
+    || { echo "FAILED: leave left over after the contract ended"; exit 1; }
+  [ "$(staging_sql "select count(*) from hr.leave_balance_transactions where \"contractId\" = '$cy_contract' and \"transactionType\" = 'EXPIRY' and description like '%lost at the end of the contract%' and quantity > 0")" -ge 1 ] \
+    || { echo "FAILED: no 'lost at the end of the contract' entry in the history"; exit 1; }
+  [ "$(staging_sql "select count(*) from hr.leave_balance_transactions t join hr.employee_leave_balances b on b.id = t.\"leaveBalanceId\" where t.\"transactionType\" = 'CARRY_FORWARD' and t.quantity > 0 and b.\"contractId\" <> '$cy_contract' and t.\"referenceId\" in (select id from hr.employee_leave_balances where \"contractId\" = '$cy_contract')")" = "0" ] \
+    || { echo "FAILED: leave carried out of the contract"; exit 1; }
+  echo "contract-year: converted $cy_number; vacation rolled in full, sick and personal did not; all lost at contract end; history kept"
 fi
 echo "results and screenshots: $OUT"

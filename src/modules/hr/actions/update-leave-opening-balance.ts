@@ -63,6 +63,7 @@ export async function updateLeaveOpeningBalance(
 
   const balance = await prisma.employeeLeaveBalance.findFirst({
     where: {
+      supersededAt: null,
       id: leaveBalanceId,
       ...employeeOwnedInOrg(await requireSessionOrganizationId()),
       employeeId,

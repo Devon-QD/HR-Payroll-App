@@ -441,11 +441,16 @@ function days(value: number): string {
 
 /** What happens to unused leave when the current leave year ends. */
 function YearEndSection({ rows }: { rows: YearEndLeavePreviewRow[] }) {
+  const byContractYear = rows.some((row) => row.contractYear);
   return (
     <section className="mt-8" data-testid="leave-year-end">
       <div className="mb-2 flex items-center gap-2">
         <Hourglass className="size-4 text-muted-foreground" />
-        <SectionHeading>At the end of this leave year</SectionHeading>
+        <SectionHeading>
+          {byContractYear
+            ? "At the end of this contract year"
+            : "At the end of this leave year"}
+        </SectionHeading>
       </div>
       <ul className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card">
         {rows.map((row) => (
@@ -455,42 +460,101 @@ function YearEndSection({ rows }: { rows: YearEndLeavePreviewRow[] }) {
             data-testid="leave-year-end-row"
           >
             <p className="font-medium">{row.leaveTypeName}</p>
-            <div className="space-y-0.5">
-              <p>
-                {days(row.available)} left; the year ends{" "}
-                {formatDate(row.cycleEnd)}.
-              </p>
-              {row.lost > 0 ? (
-                <p
-                  className="font-medium text-destructive"
-                  data-testid="leave-year-end-lost"
-                >
-                  {days(row.lost)} will be lost if not used by{" "}
+            {row.contractYear ? (
+              <ContractYearEndText row={row} figures={row.contractYear} />
+            ) : (
+              <div className="space-y-0.5">
+                <p>
+                  {days(row.available)} left; the year ends{" "}
                   {formatDate(row.cycleEnd)}.
                 </p>
-              ) : null}
-              {row.carried > 0 ? (
-                <p className="text-muted-foreground">
-                  {days(row.carried)} will carry into next year
-                  {row.carryUseBy
-                    ? ` and must be used by ${formatDate(row.carryUseBy)}, or they are lost`
-                    : ""}
-                  .
-                </p>
-              ) : row.lost > 0 && row.contractEnds ? (
-                <p className="text-muted-foreground">
-                  Your contract ends with this leave year, so nothing carries
-                  over.
-                </p>
-              ) : null}
-            </div>
+                {row.lost > 0 ? (
+                  <p
+                    className="font-medium text-destructive"
+                    data-testid="leave-year-end-lost"
+                  >
+                    {days(row.lost)} will be lost if not used by{" "}
+                    {formatDate(row.cycleEnd)}.
+                  </p>
+                ) : null}
+                {row.carried > 0 ? (
+                  <p className="text-muted-foreground">
+                    {days(row.carried)} will carry into next year
+                    {row.carryUseBy
+                      ? ` and must be used by ${formatDate(row.carryUseBy)}, or they are lost`
+                      : ""}
+                    .
+                  </p>
+                ) : row.lost > 0 && row.contractEnds ? (
+                  <p className="text-muted-foreground">
+                    Your contract ends with this leave year, so nothing carries
+                    over.
+                  </p>
+                ) : null}
+              </div>
+            )}
           </li>
         ))}
       </ul>
       <p className="mt-2 text-xs text-muted-foreground">
-        Based on your balance today. Leave you book and take before the year
-        ends reduces what is lost.
+        {byContractYear
+          ? "Each contract year has its own allowance. Based on your balance today; leave you book and take before the year ends reduces what is lost."
+          : "Based on your balance today. Leave you book and take before the year ends reduces what is lost."}
       </p>
     </section>
+  );
+}
+
+/** Contract staff: this contract year's allowance, used and left, in plain words. */
+function ContractYearEndText({
+  row,
+  figures,
+}: {
+  row: YearEndLeavePreviewRow;
+  figures: NonNullable<YearEndLeavePreviewRow["contractYear"]>;
+}) {
+  const yearEnd = formatDate(figures.end);
+  const contractEnd = formatDate(figures.contractEnd);
+  return (
+    <div className="space-y-0.5" data-testid="leave-year-end-contract-year">
+      <p data-testid="leave-year-end-figures">
+        Contract year {figures.index > 0 ? `${figures.index} ` : ""}(
+        {formatDate(figures.start)} – {yearEnd}): {days(figures.allowance)}{" "}
+        allowed
+        {figures.carriedIn > 0
+          ? `, plus ${days(figures.carriedIn)} rolled over`
+          : ""}
+        ; {days(figures.used)} used; {days(figures.left)} left.
+      </p>
+      {row.kind === "VACATION" && row.carried > 0 ? (
+        <p data-testid="leave-year-end-carry">
+          {days(row.carried)} {row.carried === 1 ? "rolls" : "roll"} into
+          next contract year; anything unused by {contractEnd} is lost.
+        </p>
+      ) : null}
+      {row.kind === "VACATION" && figures.isLast ? (
+        <p
+          className="font-medium text-destructive"
+          data-testid="leave-year-end-lost"
+        >
+          {days(figures.left)} left; anything unused by {contractEnd} is lost.
+        </p>
+      ) : row.kind === "PERSONAL" ? (
+        <p data-testid="leave-year-end-personal">
+          {days(figures.left)} left this contract year. Unused personal
+          days do not roll over
+          {figures.left > 0 ? `; they are lost on ${yearEnd}` : ""}.
+        </p>
+      ) : row.lost > 0 ? (
+        <p
+          className="font-medium text-destructive"
+          data-testid="leave-year-end-lost"
+        >
+          {row.kind === "VACATION" && row.carried > 0
+            ? `${days(row.lost)} above the carry-over limit will be lost on ${yearEnd}.`
+            : `${days(figures.left)} left, lost on ${yearEnd}.`}
+        </p>
+      ) : null}
+    </div>
   );
 }

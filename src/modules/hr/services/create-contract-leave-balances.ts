@@ -15,6 +15,7 @@ import { isHrManagedWorkforce } from "@/src/modules/hr/lib/hr-managed-workforce"
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
 import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-personal-leave-type";
 import {
+  contractYearRowDays,
   createRollingLeaveCycles,
   resolveRollingLeaveTypes,
 } from "@/src/modules/hr/services/rolling-leave-cycles";
@@ -471,8 +472,22 @@ export async function createContractLeaveBalances(
     created += 1;
   }
 
+  const yearRows =
+    rolling.leaveTypes.length > 0
+      ? await db.employmentContractLeaveYear.findMany({
+          where: { contractId: contract.id },
+          select: {
+            yearIndex: true,
+            vacationDays: true,
+            additionalVacationDays: true,
+            sickDays: true,
+            personalDays: true,
+          },
+        })
+      : [];
   const rollingResult = await createRollingLeaveCycles(db, {
     contract,
+    yearRows: yearRows.map(contractYearRowDays),
     leaveTypes: rolling.leaveTypes,
     existingRows: rolling.existingRows,
     overrides: allOverrides,

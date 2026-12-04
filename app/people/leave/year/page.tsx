@@ -12,7 +12,7 @@ import { LEAVE_YEAR_BASIS_LABELS } from "@/src/modules/hr/lib/leave-year";
 export const metadata: Metadata = { title: "Leave year" };
 export const dynamic = "force-dynamic";
 
-/** Settings → Leave → Leave year: contract period, calendar year or anniversary. */
+/** Settings → Leave → Leave year: contract period, contract year, calendar year or anniversary. */
 export default async function LeaveYearPage() {
   await requireLeaveManageAccess();
   const organizationId = await getSessionOrganizationId();
@@ -38,6 +38,12 @@ export default async function LeaveYearPage() {
               At the end of each leave year, unused leave up to the leave
               type&apos;s carry-over limit moves into the next year; the rest
               is lost and shows in the leave history as expired.
+            </li>
+            <li>
+              Contract year: fixed-term staff get one balance per contract
+              year (a 3-year contract has three). Vacation can roll into the
+              next contract year, but never past the end of the contract:
+              anything unused when the contract ends is lost.
             </li>
             <li>
               A change applies to leave balances created from now on. Leave

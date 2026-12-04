@@ -71,6 +71,7 @@ export async function getNewLeaveRequestData(
   async function loadBalances() {
     return prisma.employeeLeaveBalance.findMany({
       where: {
+        supersededAt: null,
         employeeId: employee!.id,
         contract: liveEmploymentContractWhere,
         leaveType: {
@@ -296,11 +297,15 @@ export async function getNewLeaveRequestData(
           if (!vacationType) {
             return null;
           }
-          const vacBalance = await prisma.employeeLeaveBalance.findFirst({
+          const vacBalance =
+            (await prisma.employeeLeaveBalance.findFirst({
             where: {
+              supersededAt: null,
               employeeId: employee.id,
               contractId: currentContract.id,
               leaveTypeId: vacationType.id,
+              // This leave or contract year (not a later one opened early).
+              cycleStart: { lte: new Date() },
             },
             orderBy: { cycleStart: "desc" },
             select: {
@@ -308,7 +313,22 @@ export async function getNewLeaveRequestData(
               availableBalance: true,
               leaveTypeId: true,
             },
-          });
+          })) ??
+            // A contract that has not started yet: its first year.
+            (await prisma.employeeLeaveBalance.findFirst({
+              where: {
+                supersededAt: null,
+                employeeId: employee.id,
+                contractId: currentContract.id,
+                leaveTypeId: vacationType.id,
+              },
+              orderBy: { cycleStart: "asc" },
+              select: {
+                id: true,
+                availableBalance: true,
+                leaveTypeId: true,
+              },
+            }));
           if (!vacBalance) {
             return null;
           }

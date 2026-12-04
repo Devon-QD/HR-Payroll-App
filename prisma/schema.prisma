@@ -231,6 +231,7 @@ enum LeaveYearBasis {
   CONTRACT_PERIOD
   CALENDAR_YEAR
   ANNIVERSARY
+  CONTRACT_YEAR
 
   @@schema("hr")
 }
@@ -1685,6 +1686,10 @@ model EmployeeLeaveBalance {
   /// Leave year this cycle was cut by. Null = the original single
   /// contract-period cycle (rows created before leave years existed).
   leaveYearBasis   LeaveYearBasis?
+  /// Set when this row was replaced by contract-year rows (conversion).
+  /// Superseded rows stay as history and are ignored everywhere else.
+  supersededAt     DateTime?
+  supersededReason String?
   lastCalculatedAt DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt

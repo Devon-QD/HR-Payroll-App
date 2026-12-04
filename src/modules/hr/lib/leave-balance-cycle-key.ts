@@ -13,5 +13,7 @@ export function leaveBalanceCycleKey(input: {
     leaveTypeId: input.leaveTypeId,
     cycleStart: input.cycleStart,
     cycleEnd: input.cycleEnd,
+    // Rows replaced by contract-year rows are history only.
+    supersededAt: null,
   };
 }

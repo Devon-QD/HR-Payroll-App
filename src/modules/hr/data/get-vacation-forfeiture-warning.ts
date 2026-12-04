@@ -23,6 +23,7 @@ export async function getVacationForfeitureWarningForEmployee(
   const [vacationBalance, currentContract] = await Promise.all([
     prisma.employeeLeaveBalance.findFirst({
       where: {
+        supersededAt: null,
         employeeId,
         contract: liveEmploymentContractWhere,
         leaveType: {

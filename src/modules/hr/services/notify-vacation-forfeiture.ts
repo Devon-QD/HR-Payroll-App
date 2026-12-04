@@ -134,6 +134,7 @@ export async function notifyVacationForfeitureReminders(
 
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
+      supersededAt: null,
       ...(options.employeeId ? { employeeId: options.employeeId } : {}),
       availableBalance: {
         gt: 0,

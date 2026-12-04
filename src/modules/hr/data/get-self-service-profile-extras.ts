@@ -65,7 +65,7 @@ export async function getSelfServiceProfileExtras(
 
   const [
     supervisor,
-    leaveBalances,
+    allLeaveBalances,
     approvedRequests,
     vacationForfeitureWarning,
     currentContract,
@@ -73,6 +73,7 @@ export async function getSelfServiceProfileExtras(
     resolveEmployeeSupervisor(employeeId),
     prisma.employeeLeaveBalance.findMany({
       where: {
+        supersededAt: null,
         employeeId,
         contract: liveEmploymentContractWhere,
         leaveType: {
@@ -93,7 +94,10 @@ export async function getSelfServiceProfileExtras(
         availableBalance: true,
         reserved: true,
         taken: true,
+        cycleStart: true,
         cycleEnd: true,
+        carriedForward: true,
+        leaveYearBasis: true,
         leaveType: {
           select: {
             code: true,
@@ -139,6 +143,10 @@ export async function getSelfServiceProfileExtras(
       },
     }),
   ]);
+
+  // Leave-year and contract-year contracts have one row per year: show the
+  // year that contains today (else the latest that has started).
+  const leaveBalances = currentCyclePerLeaveType(allLeaveBalances);
 
   const yearUsage = currentContract
     ? await getEmployeeLeaveYearUsage(employeeId, currentContract.id)
@@ -198,7 +206,20 @@ export async function getSelfServiceProfileExtras(
         balance.taken.toString(),
         String(approvedNotYetStarted),
       );
-      const yearScoped = resolveYearScopedBalanceAmounts({
+      // A row cut by a leave year already is this year's balance.
+      const yearScoped = balance.leaveYearBasis
+        ? {
+            yearScoped: true,
+            entitlement: balance.entitlement.toString(),
+            reserved: balance.reserved.toString(),
+            taken: split.taken,
+            availableBalance: balance.availableBalance.toString(),
+            rolledOverFromPriorYears:
+              Number(balance.carriedForward.toString()) > 0
+                ? balance.carriedForward.toString()
+                : null,
+          }
+        : resolveYearScopedBalanceAmounts({
         leaveTypeCategory: balance.leaveType.category,
         leaveTypeCode: balance.leaveType.code,
         leaveYears,
@@ -218,7 +239,10 @@ export async function getSelfServiceProfileExtras(
         entitlement: yearScoped.entitlement,
         availableBalance: yearScoped.availableBalance,
         reserved: yearScoped.reserved,
-        approved: yearScoped.yearScoped ? yearScoped.reserved : split.approved,
+        approved:
+          yearScoped.yearScoped && !balance.leaveYearBasis
+            ? yearScoped.reserved
+            : split.approved,
         taken: yearScoped.taken,
         cycleEnd: balance.cycleEnd.toISOString().slice(0, 10),
         yearScoped: yearScoped.yearScoped,
@@ -227,6 +251,35 @@ export async function getSelfServiceProfileExtras(
     }),
     vacationForfeitureWarning,
   };
+}
+
+function currentCyclePerLeaveType<
+  T extends { leaveTypeId: string; cycleStart: Date; cycleEnd: Date },
+>(rows: T[], asOf: Date = new Date()): T[] {
+  const today = Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), asOf.getUTCDate());
+  const byType = new Map<string, T>();
+  for (const row of rows) {
+    const start = row.cycleStart.getTime();
+    const end = row.cycleEnd.getTime();
+    const current = byType.get(row.leaveTypeId);
+    const contains = start <= today && end >= today;
+    if (!current) {
+      byType.set(row.leaveTypeId, row);
+      continue;
+    }
+    const currentContains =
+      current.cycleStart.getTime() <= today && current.cycleEnd.getTime() >= today;
+    if (currentContains) continue;
+    if (contains) {
+      byType.set(row.leaveTypeId, row);
+    } else if (start <= today && start > current.cycleStart.getTime()) {
+      byType.set(row.leaveTypeId, row);
+    } else if (current.cycleStart.getTime() > today && start < current.cycleStart.getTime()) {
+      byType.set(row.leaveTypeId, row);
+    }
+  }
+  // Keep the query's order (leave type sort order).
+  return rows.filter((row) => byType.get(row.leaveTypeId) === row);
 }
 
 /** This person's backup approver (while their manager is away), if set. */

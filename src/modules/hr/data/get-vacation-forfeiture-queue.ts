@@ -43,6 +43,7 @@ export async function getVacationForfeitureQueue(
 
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
+      supersededAt: null,
       availableBalance: { gt: 0 },
       leaveType: {
         code: VACATION_LEAVE_TYPE_CODE,
