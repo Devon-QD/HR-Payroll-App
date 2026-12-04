@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, FileSignature, Lock } from "lucide-react";
+import { ChevronLeft, FileSignature, Lock, Scale } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +18,7 @@ import {
 import { ConfidentialBadge, PriorityBadge, TargetMeter, TicketStatusBadge } from "@/src/modules/communication/helpdesk/components/ticket-parts";
 import type { DeskViewer, ThreadEntry, TicketDetail } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { DESK_BY_CODE } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
+import { OpenCaseFromRequest } from "@/src/modules/cases/components/open-case-from-request";
 import { whenLabel } from "@/src/modules/communication/inbox/components/inbox-list";
 import {
   ArchiveItemButton,
@@ -126,6 +127,12 @@ export async function RequestPane({ t, viewer }: { t: TicketDetail; viewer: Desk
           </p>
         )}
       </section>
+      {t.canOpenCase ? (
+        <section className="space-y-2 p-4">
+          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Formal process</h3>
+          <OpenCaseFromRequest ticketId={t.id} />
+        </section>
+      ) : null}
       <section className="space-y-2 p-4">
         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Handling</h3>
         <DeskTicketControls
@@ -191,6 +198,16 @@ export async function RequestPane({ t, viewer }: { t: TicketDetail; viewer: Desk
       <div className="flex min-h-0 flex-1 flex-col" data-testid="ticket-detail" data-ticket-id={t.id} data-role={asDesk ? "handler" : "requester"}>
         <RequestLive />
         <TicketMarkRead ticketId={t.id} unread={t.unread} />
+        {t.formalCase ? (
+          <Link
+            href={`/cases/${t.formalCase.id}`}
+            className="flex items-center gap-2 border-b border-border bg-tint px-4 py-2 text-sm font-medium text-primary hover:underline sm:px-6"
+            data-testid="ticket-formal-case"
+          >
+            <Scale className="size-4" aria-hidden />
+            This is now a formal grievance: {t.formalCase.caseNumber}. Open the case
+          </Link>
+        ) : null}
         <header className="flex flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
           <Link href="/messages" className="inline-flex items-center text-sm font-medium text-primary lg:hidden" aria-label="Back to messages">
             <ChevronLeft className="size-4" aria-hidden />

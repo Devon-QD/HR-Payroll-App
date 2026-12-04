@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, Lock, Package, Send, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -33,10 +34,13 @@ const cardClass =
  */
 export function NewRequestForm({
   initialDesk,
+  initialCategory,
   confidentialHandlers,
   targets,
 }: {
   initialDesk: DeskCode;
+  /** Preselected category code (e.g. from "Raise a grievance"). */
+  initialCategory?: string | null;
   /** Ordered: lead first. Empty = confidential categories unavailable. */
   confidentialHandlers: { id: string; name: string }[];
   /** category → "Reply within 1 working day · resolved within 3". */
@@ -45,7 +49,9 @@ export function NewRequestForm({
   const router = useRouter();
   const [desk, setDesk] = useState<DeskCode>(initialDesk);
   const categories = categoriesFor(desk).filter((c) => !c.confidential || confidentialHandlers.length > 0);
-  const [category, setCategory] = useState<string>(categories[0]?.code ?? "");
+  const [category, setCategory] = useState<string>(
+    categories.some((c) => c.code === initialCategory) ? initialCategory! : (categories[0]?.code ?? ""),
+  );
   const [state, action, pending] = useActionState(createHelpRequest, idle);
   const selected = categories.find((c) => c.code === category) ?? null;
 
@@ -124,6 +130,16 @@ export function NewRequestForm({
           })}
         </div>
       </fieldset>
+
+      {desk === "ACCOUNTS" ? (
+        <p className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm" data-testid="expense-claim-hint">
+          Claiming money you spent for work?{" "}
+          <Link href="/me/expenses?new=claim" className="font-medium text-primary hover:underline">
+            Make an expense claim
+          </Link>{" "}
+          instead: it goes to your approver and is paid with your salary.
+        </p>
+      ) : null}
 
       {selected?.confidential ? (
         <div className="space-y-2 rounded-xl border border-destructive/30 bg-destructive-bg p-4" data-testid="confidential-notice">

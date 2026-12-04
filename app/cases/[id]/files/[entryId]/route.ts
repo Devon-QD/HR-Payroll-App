@@ -12,7 +12,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const [{ id, entryId }, capabilities, organizationId] = await Promise.all([params, getUserCapabilities(), getSessionOrganizationId()]);
   if (!capabilities || !organizationId) return new Response("Not found", { status: 404 });
   const entry = await prisma.employeeCaseEntry.findFirst({
-    where: { id: entryId, caseId: id, case: { organizationId } },
+    where: { id: entryId, caseId: id, case: { organizationId, deletedAt: null } },
     select: {
       fileStorageKey: true,
       fileName: true,

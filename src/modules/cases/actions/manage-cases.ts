@@ -67,7 +67,7 @@ async function viewer() {
 /** Load a case and how this viewer relates to it (manager / employee / none). */
 async function loadCase(formData: FormData, who: Extract<Awaited<ReturnType<typeof viewer>>, { ok: true }>) {
   const item = await prisma.employeeCase.findFirst({
-    where: { id: text(formData, "caseId"), organizationId: who.organizationId },
+    where: { id: text(formData, "caseId"), organizationId: who.organizationId, deletedAt: null },
     include: { employee: { select: { firstName: true, lastName: true, user: { select: { id: true } } } } },
   });
   if (!item) return null;
@@ -194,90 +194,6 @@ export async function openCase(_previous: CaseFormState, formData: FormData): Pr
   });
   refresh(created.id);
   return { status: "success", message: `${created.caseNumber} opened.`, id: created.id };
-}
-
-/** An employee raises a grievance (sent to HR, never to the person it is about). */
-export async function raiseGrievance(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
-  const who = await viewer();
-  if (!who.ok) return { status: "error", message: who.message };
-  const employee = await staffMember(who.organizationId, who.actor.employeeId ?? "");
-  if (!employee) return { status: "error", message: "Only staff can raise a grievance." };
-  const input = {
-    type: "GRIEVANCE",
-    employeeId: employee.id,
-    category: text(formData, "category"),
-    severity: "",
-    summary: text(formData, "summary"),
-    details: text(formData, "details"),
-    incidentDate: text(formData, "incidentDate"),
-    today: todayIsoDate(),
-  };
-  const problems = validateNewCase(input);
-  if (problems.length) return { status: "error", message: problems[0]! };
-  const respondentId = text(formData, "respondentEmployeeId");
-  const respondent = respondentId ? await staffMember(who.organizationId, respondentId) : null;
-  if (respondentId && (!respondent || respondent.id === employee.id)) return { status: "error", message: "Choose a different person." };
-  const file = upload(formData);
-
-  const metadata = await getAuditRequestMetadata(formData);
-  const created = await prisma.$transaction(async (tx) => {
-    const row = await tx.employeeCase.create({
-      data: {
-        organizationId: who.organizationId,
-        caseNumber: await nextNumber(tx, who.organizationId),
-        type: "GRIEVANCE",
-        employeeId: employee.id,
-        respondentEmployeeId: respondent?.id ?? null,
-        category: input.category,
-        summary: input.summary,
-        details: input.details,
-        incidentDate: dateValue(input.incidentDate),
-        raisedByUserId: who.actor.userId,
-      },
-    });
-    await tx.employeeCaseEntry.create({
-      data: { caseId: row.id, kind: "STAGE", body: "Grievance raised.", sharedWithEmployee: true, authorUserId: who.actor.userId },
-    });
-    await recordAuditEvent(tx, {
-      userId: who.actor.userId,
-      organizationId: who.organizationId,
-      moduleKey: "hr",
-      action: "CREATE",
-      entityType: "EmployeeCase",
-      entityId: row.id,
-      description: `Raised grievance ${row.caseNumber}.`,
-      ...metadata,
-    });
-    return row;
-  });
-  if (file) {
-    try {
-      const stored = await storeCaseFile(created.id, file);
-      await prisma.employeeCaseEntry.create({
-        data: {
-          caseId: created.id,
-          kind: "EMPLOYEE",
-          body: "Attached a document.",
-          sharedWithEmployee: true,
-          authorUserId: who.actor.userId,
-          fileStorageKey: stored.storageKey,
-          fileName: stored.fileName,
-          fileMimeType: stored.mimeType,
-          fileSize: stored.fileSize,
-        },
-      });
-    } catch (error) {
-      console.error("[cases] grievance attachment failed:", error instanceof Error ? error.message : error);
-    }
-  }
-  await notify({
-    userIds: await caseManagers(who.organizationId, [employee.id, respondent?.id ?? null]),
-    title: `New grievance ${created.caseNumber}`,
-    message: "A confidential grievance was raised. Open it to read and assign it.",
-    caseId: created.id,
-  });
-  refresh(created.id);
-  return { status: "success", message: `Your grievance ${created.caseNumber} was sent to HR in confidence.`, id: created.id };
 }
 
 /** HR adds a note, meeting or document; the employee adds a message or document. */
@@ -625,4 +541,136 @@ export async function assignCaseHandler(_previous: CaseFormState, formData: Form
   }
   refresh(item.id);
   return { status: "success", message: "Handler changed." };
+}
+
+/**
+ * HR deletes a case opened in error or for testing (a reason is required).
+ * Soft delete: it disappears for everyone, including the employee; the case,
+ * its timeline and documents are kept for the audit trail.
+ */
+export async function deleteCase(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  const reason = text(formData, "reason");
+  if (reason.length < 3) return { status: "error", message: "Say why the case is being deleted." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCase.update({
+      where: { id: item.id },
+      data: { deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "DELETE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      // Confidential: the reason stays on the case row, not in the audit text.
+      description: `Deleted case ${item.caseNumber} (made in error or for testing).`,
+      ...metadata,
+    });
+  });
+  refresh(item.id);
+  return { status: "success", message: `${item.caseNumber} deleted.` };
+}
+
+/**
+ * HR opens a formal grievance from a confidential "grievance or workplace
+ * concern" help request: the case carries the requester, subject and first
+ * message, links back to the request, and the request says so in its thread.
+ * Only a confidential handler who can see the request and holds cases.manage.
+ */
+export async function openCaseFromRequest(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  if (!who.canManage || !who.actor.permissions.includes("desk.confidential")) {
+    return { status: "error", message: "Only HR officers with case access can open a formal grievance." };
+  }
+  const ticketId = text(formData, "ticketId");
+  const ticket = await prisma.helpDeskTicket.findFirst({
+    where: { id: ticketId, organizationId: who.organizationId, deletedAt: null, confidential: true, category: "CONFIDENTIAL_GRIEVANCE" },
+    select: {
+      id: true,
+      number: true,
+      subject: true,
+      requesterUserId: true,
+      requesterEmployeeId: true,
+      assigneeUserId: true,
+      createdAt: true,
+      messages: { where: { kind: "REQUEST" }, orderBy: { createdAt: "asc" }, take: 1, select: { body: true } },
+    },
+  });
+  if (!ticket) return { status: "error", message: "Only a confidential grievance request can become a formal grievance." };
+  if (ticket.requesterUserId === who.actor.userId) return { status: "error", message: "You can't open a case from your own request." };
+  if (ticket.assigneeUserId && ticket.assigneeUserId !== who.actor.userId) {
+    return { status: "error", message: "This request is assigned to another HR officer." };
+  }
+  const existing = await prisma.employeeCase.findFirst({ where: { sourceTicketId: ticket.id, deletedAt: null }, select: { id: true, caseNumber: true } });
+  if (existing) return { status: "success", message: `Already opened as ${existing.caseNumber}.`, id: existing.id };
+  const employee = await staffMember(who.organizationId, ticket.requesterEmployeeId ?? "");
+  if (!employee) return { status: "error", message: "The person who raised it is not a current member of staff." };
+
+  const category = text(formData, "category") || "Other";
+  const metadata = await getAuditRequestMetadata(formData);
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.employeeCase.create({
+      data: {
+        organizationId: who.organizationId,
+        caseNumber: await nextNumber(tx, who.organizationId),
+        type: "GRIEVANCE",
+        employeeId: employee.id,
+        category,
+        summary: ticket.subject.slice(0, 160),
+        details: ticket.messages[0]?.body || ticket.subject,
+        incidentDate: null,
+        handlerUserId: who.actor.userId,
+        raisedByUserId: ticket.requesterUserId,
+        sourceTicketId: ticket.id,
+      },
+    });
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: row.id,
+        kind: "STAGE",
+        body: `Opened as a formal grievance from help request ${ticket.number}.`,
+        sharedWithEmployee: true,
+        authorUserId: who.actor.userId,
+      },
+    });
+    await tx.helpDeskMessage.create({
+      data: {
+        ticketId: ticket.id,
+        kind: "EVENT",
+        eventType: "FORMAL_CASE",
+        body: `HR opened this as a formal grievance: ${row.caseNumber}. It continues in Cases.`,
+        authorUserId: who.actor.userId,
+        visibleToRequester: true,
+      },
+    });
+    await tx.helpDeskTicket.update({ where: { id: ticket.id }, data: { lastActivityAt: new Date() } });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "CREATE",
+      entityType: "EmployeeCase",
+      entityId: row.id,
+      description: `Opened grievance case ${row.caseNumber} from confidential help request ${ticket.number}.`,
+      ...metadata,
+    });
+    return row;
+  });
+  await notify({
+    userIds: [ticket.requesterUserId],
+    title: `Your concern is now a formal grievance: ${created.caseNumber}`,
+    message: "HR opened a formal grievance. You can follow it in Cases.",
+    caseId: created.id,
+  });
+  refresh(created.id);
+  revalidatePath("/messages", "layout");
+  return { status: "success", message: `${created.caseNumber} opened from ${ticket.number}.`, id: created.id };
 }

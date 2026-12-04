@@ -169,6 +169,7 @@ export async function getCasesPage(capabilities: UserCapabilities): Promise<Case
       ? prisma.employeeCase.findMany({
           where: {
             organizationId,
+            deletedAt: null,
             // Never a case the viewer is part of (respondent may be null, so
             // spell it out: NOT on a null column would drop the row).
             ...(me
@@ -185,7 +186,7 @@ export async function getCasesPage(capabilities: UserCapabilities): Promise<Case
       : Promise.resolve([]),
     me
       ? prisma.employeeCase.findMany({
-          where: { organizationId, employeeId: me.id, OR: [{ type: "GRIEVANCE" }, { employeeNotifiedAt: { not: null } }] },
+          where: { organizationId, deletedAt: null, employeeId: me.id, OR: [{ type: "GRIEVANCE" }, { employeeNotifiedAt: { not: null } }] },
           orderBy: { createdAt: "desc" },
           select: caseSelect,
         })
@@ -248,7 +249,7 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return null;
   const item = await prisma.employeeCase.findFirst({
-    where: { id, organizationId },
+    where: { id, organizationId, deletedAt: null },
     select: {
       ...caseSelect,
       details: true,
@@ -293,7 +294,7 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
   const others =
     role === "manager"
       ? await prisma.employeeCase.findMany({
-          where: { organizationId, employeeId: item.employeeId, type: "DISCIPLINARY", id: { not: item.id }, warningExpiresOn: { gt: new Date(`${today}T00:00:00.000Z`) } },
+          where: { organizationId, deletedAt: null, employeeId: item.employeeId, type: "DISCIPLINARY", id: { not: item.id }, warningExpiresOn: { gt: new Date(`${today}T00:00:00.000Z`) } },
           select: { id: true, caseNumber: true, outcome: true, warningExpiresOn: true, appealResult: true, stage: true },
         })
       : [];

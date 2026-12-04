@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FolderPlus, MessageSquarePlus, Scale } from "lucide-react";
+import { FolderPlus, MessageSquarePlus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +13,11 @@ import {
   addCaseEntry,
   appealCase,
   assignCaseHandler,
+  deleteCase,
   decideCaseAppeal,
   moveCaseStage,
   notifyCaseEmployee,
   openCase,
-  raiseGrievance,
   recordCaseOutcome,
   type CaseFormState,
 } from "@/src/modules/cases/actions/manage-cases";
@@ -170,71 +170,6 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
         <label className={LABEL}>
           What happened
           <Textarea name="details" required minLength={10} rows={5} className="mt-1.5" />
-        </label>
-      </form>
-    </Drawer>
-  );
-}
-
-/** Staff: raise a grievance in confidence. */
-export function GrievanceDrawer({ staff, today, viewerEmployeeId, defaultOpen = false }: { staff: StaffOption[]; today: string; viewerEmployeeId: string | null; defaultOpen?: boolean }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(defaultOpen);
-  const [run, pending] = useToastAction(raiseGrievance, idle, (result) => {
-    setOpen(false);
-    if (result.id) router.push(`/cases/${result.id}`);
-  });
-  return (
-    <Drawer
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        <Button type="button" data-testid="raise-grievance">
-          <Scale />
-          Raise a grievance
-        </Button>
-      }
-      title="Raise a grievance"
-      description="Goes to HR in confidence. Your manager and anyone you name never see it. HR will reply here."
-      footer={
-        <>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button type="submit" form="grievance-form" disabled={pending} data-testid="send-grievance">
-            {pending ? "Sending…" : "Send to HR"}
-          </Button>
-        </>
-      }
-    >
-      <form id="grievance-form" action={run} className="space-y-4" encType="multipart/form-data">
-        <label className={LABEL}>
-          What is it about
-          <select name="category" required defaultValue="" className={SELECT}>
-            <option value="" disabled>
-              Choose
-            </option>
-            {CATEGORIES_BY_TYPE.GRIEVANCE.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-        <PersonSelect name="respondentEmployeeId" staff={staff} exclude={viewerEmployeeId} label="Is it about someone? (optional)" hint="They are not told." />
-        <label className={LABEL}>
-          Summary
-          <Input name="summary" required minLength={3} maxLength={160} className="mt-1.5" />
-        </label>
-        <label className={LABEL}>
-          What happened
-          <Textarea name="details" required minLength={10} rows={5} className="mt-1.5" placeholder="What happened, when, and who was there." />
-        </label>
-        <label className={LABEL}>
-          When it happened <span className="font-normal text-muted-foreground">(optional)</span>
-          <Input type="date" name="incidentDate" max={today} className="mt-1.5" />
-        </label>
-        <label className={LABEL}>
-          Supporting document <span className="font-normal text-muted-foreground">(optional)</span>
-          <Input type="file" name="file" accept="application/pdf,image/*,.doc,.docx" className="mt-1.5" />
         </label>
       </form>
     </Drawer>
@@ -483,6 +418,39 @@ export function HandlerForm({ caseId, handlers, current }: { caseId: string; han
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         Assign
       </Button>
+    </form>
+  );
+}
+
+/** HR: delete a case opened in error or for testing (asks for the reason). */
+export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNumber: string }) {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [run, pending] = useToastAction(deleteCase, idle, () => router.push("/cases"));
+  if (!asking) {
+    return (
+      <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="delete-case">
+        <Trash2 />
+        Delete case
+      </Button>
+    );
+  }
+  return (
+    <form action={run} className="space-y-2" data-testid="delete-case-form">
+      <input type="hidden" name="caseId" value={caseId} />
+      <label className={LABEL}>
+        Why delete {caseNumber}?
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Opened for testing" />
+        <span className={HINT}>It disappears for everyone, including the employee. The record is kept in the audit trail.</span>
+      </label>
+      <div className="flex gap-2">
+        <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          {pending ? "Deleting…" : "Delete case"}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
+          Keep it
+        </Button>
+      </div>
     </form>
   );
 }

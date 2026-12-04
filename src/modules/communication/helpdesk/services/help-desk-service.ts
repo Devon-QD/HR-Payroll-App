@@ -254,7 +254,7 @@ const ticketSelect = {
 
 async function loadForActor(tx: Tx, actor: DeskActor, ticketId: string) {
   const ticket = await tx.helpDeskTicket.findFirst({
-    where: { id: ticketId, organizationId: actor.organizationId },
+    where: { id: ticketId, organizationId: actor.organizationId, deletedAt: null },
     select: ticketSelect,
   });
   if (!ticket) return null;
@@ -553,7 +553,7 @@ async function lockedTicketWithEngagement(tx: Tx, actor: DeskActor, ticketId: st
   // us (or we see it), so "nobody has replied yet" is decided atomically.
   await tx.$queryRaw`SELECT id FROM "core"."help_desk_tickets" WHERE id = ${ticketId} FOR UPDATE`;
   const ticket = await tx.helpDeskTicket.findFirst({
-    where: { id: ticketId, organizationId: actor.organizationId },
+    where: { id: ticketId, organizationId: actor.organizationId, deletedAt: null },
     select: { ...ticketSelect, messages: { select: { kind: true, authorUserId: true } } },
   });
   if (!ticket || ticket.requesterUserId !== actor.userId) return null;
@@ -593,6 +593,34 @@ export async function deleteTicket(actor: DeskActor, ticketId: string): Promise<
       deletedAt: new Date().toISOString(),
       notificationsRemoved: purged.notificationsDeleted,
       emailsCancelled: purged.emailsCancelled,
+    });
+    return { ok: true as const, data: { number: ticket.number } };
+  });
+}
+
+/**
+ * The desk removes a request made in error or for testing (a reason is
+ * required). Soft delete: the request disappears from every list and queue
+ * for everyone, its bell notifications go, and the row and thread are kept
+ * for the audit trail. Only someone who can handle it (the desk, or the
+ * confidential handler) may do this.
+ */
+export async function deleteTicketAsDesk(actor: DeskActor, ticketId: string, reason: string): Promise<ServiceResult<{ number: string }>> {
+  const why = clean(reason, 500);
+  if (why.length < 3) return { ok: false, error: "Say why the request is being deleted." };
+  return prisma.$transaction(async (tx) => {
+    const loaded = await loadForActor(tx, actor, ticketId);
+    if (!loaded || !loaded.access.handle) return { ok: false as const, error: NOT_FOUND };
+    const { ticket } = loaded;
+    const purged = await purgeNotificationsForRelatedEntities(tx, [{ relatedType: HELPDESK_ENTITY, relatedId: ticket.id }]);
+    await tx.inboxItemState.deleteMany({ where: { itemKey: `desk:${ticket.id}` } });
+    await tx.helpDeskTicket.update({
+      where: { id: ticket.id },
+      data: { deletedAt: new Date(), deletedByUserId: actor.userId, deleteReason: why },
+    });
+    await audit(tx, actor, ticket, "DELETE", `Help desk request ${ticket.number} deleted by the desk (made in error or for testing)`, {
+      reason: ticket.confidential ? null : why,
+      notificationsRemoved: purged.notificationsDeleted,
     });
     return { ok: true as const, data: { number: ticket.number } };
   });
@@ -697,7 +725,7 @@ export async function markTicketRead(userId: string, ticketId: string): Promise<
  */
 export async function autoCloseResolvedTickets(now = new Date()): Promise<{ closed: number }> {
   const candidates = await prisma.helpDeskTicket.findMany({
-    where: { status: "RESOLVED", resolvedAt: { lte: new Date(now.getTime() - 86_400_000) } },
+    where: { status: "RESOLVED", deletedAt: null, resolvedAt: { lte: new Date(now.getTime() - 86_400_000) } },
     select: { id: true, organizationId: true, number: true, desk: true, category: true, confidential: true, status: true, resolvedAt: true },
     take: 500,
   });

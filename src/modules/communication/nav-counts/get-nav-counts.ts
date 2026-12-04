@@ -74,7 +74,7 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
     safe(async () => {
       if (isBoard) return null;
       const tickets = await prisma.helpDeskTicket.findMany({
-        where: { organizationId: user.organizationId, requesterUserId: user.id, status: { not: "CLOSED" } },
+        where: { organizationId: user.organizationId, requesterUserId: user.id, status: { not: "CLOSED" }, deletedAt: null },
         select: { id: true, status: true, lastActivityAt: true },
         take: 300,
       });

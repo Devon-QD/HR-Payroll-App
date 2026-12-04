@@ -15,6 +15,7 @@ import {
   AddEntryForm,
   AppealDecisionForm,
   AppealForm,
+  DeleteCaseForm,
   HandlerForm,
   NotifyEmployeeForm,
   OutcomeForm,
@@ -239,6 +240,9 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                     <AppealForm caseId={item.id} role="manager" />
                   </Panel>
                 ) : null}
+                <Panel title="Made in error?">
+                  <DeleteCaseForm caseId={item.id} caseNumber={item.caseNumber} />
+                </Panel>
                 {item.stage === "APPEAL" ? (
                   <Panel title="Appeal decision">
                     {item.appealReason ? <p className="text-sm text-muted-foreground">“{item.appealReason}”</p> : null}

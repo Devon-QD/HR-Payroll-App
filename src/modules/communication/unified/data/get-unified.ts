@@ -80,7 +80,7 @@ function recentWindow(): Prisma.HelpDeskTicketWhereInput {
 
 /** My own requests (all of them, newest first — as on the old My requests page). */
 function myRequestsWhere(desk: DeskViewer): Prisma.HelpDeskTicketWhereInput {
-  return { organizationId: desk.organizationId, requesterUserId: desk.userId };
+  return { organizationId: desk.organizationId, requesterUserId: desk.userId, deletedAt: null };
 }
 
 /**
@@ -303,7 +303,7 @@ export async function getUnifiedVersion(
 export async function requestRole(viewer: UnifiedViewer, ticketId: string): Promise<"requester" | "handler" | null> {
   if (!viewer.desk) return null;
   const ticket = await prisma.helpDeskTicket.findFirst({
-    where: { id: ticketId, organizationId: viewer.organizationId },
+    where: { id: ticketId, organizationId: viewer.organizationId, deletedAt: null },
     select: { desk: true, confidential: true, requesterUserId: true, assigneeUserId: true },
   });
   if (!ticket) return null;

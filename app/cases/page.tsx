@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Scale } from "lucide-react";
+import { MessageSquareLock, Scale } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 import { PageSection } from "@/src/components/layout/page-section";
 import { PageShell } from "@/src/components/layout/page-shell";
@@ -9,13 +11,16 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { GrievanceDrawer, NewCaseDrawer } from "@/src/modules/cases/components/case-forms";
+import { NewCaseDrawer } from "@/src/modules/cases/components/case-forms";
 import { CaseList } from "@/src/modules/cases/components/case-list";
 import { getCasesPage } from "@/src/modules/cases/data/get-cases";
 import { isOpen } from "@/src/modules/cases/lib/case-rules";
 
 export const metadata: Metadata = { title: "Cases" };
 export const dynamic = "force-dynamic";
+
+/** Grievances start as a confidential HR request; HR can open a formal case from it. */
+const GRIEVANCE_REQUEST_HREF = "/messages/r/new?desk=HR&category=CONFIDENTIAL_GRIEVANCE";
 
 const VIEWS = [
   { key: "open", label: "Open" },
@@ -57,13 +62,16 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
         description={
           page.canManage
             ? "Confidential disciplinary and grievance cases. Only HR officers with case access see them, and never a case they are part of."
-            : "Raise a grievance with HR in confidence, and follow any case HR has shared with you."
+            : "Follow any formal case HR has opened with you. To raise a concern, send HR a confidential request; HR can open a formal grievance from it."
         }
         icon={Scale}
         actions={
           <div className="flex flex-wrap gap-2">
             {page.isStaff ? (
-              <GrievanceDrawer staff={page.staff} today={page.today} viewerEmployeeId={page.viewerEmployeeId} defaultOpen={query.new === "grievance"} />
+              <Button nativeButton={false} variant={page.canManage ? "outline" : "default"} render={<Link href={GRIEVANCE_REQUEST_HREF} />} data-testid="raise-grievance">
+                <MessageSquareLock />
+                Raise a grievance
+              </Button>
             ) : null}
             {page.canManage ? <NewCaseDrawer staff={page.staff} today={page.today} viewerEmployeeId={page.viewerEmployeeId} /> : null}
           </div>
@@ -115,7 +123,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
           <CaseList
             cases={page.mine}
             showEmployee={false}
-            empty="You have no cases. If something at work is wrong, you can raise a grievance with HR in confidence."
+            empty="You have no cases. If something at work is wrong, raise it with HR in a confidential request."
             testId="cases-mine"
           />
         </PageSection>

@@ -94,7 +94,7 @@ export async function getOrganisationOverview(
         employee: { organizationId, ...staffOnlyEmployeeWhere() },
       },
     }),
-    prisma.helpDeskTicket.count({ where: { organizationId, status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_STAFF"] } } }),
+    prisma.helpDeskTicket.count({ where: { organizationId, deletedAt: null, status: { in: ["OPEN", "IN_PROGRESS", "WAITING_ON_STAFF"] } } }),
   ]);
 
   const departmentIds = byDepartment.map((row) => row.departmentId).filter((id): id is string => Boolean(id));

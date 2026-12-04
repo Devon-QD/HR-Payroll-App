@@ -58,7 +58,7 @@ async function deskActor(): Promise<DeskActor | null> {
 async function ownRequestIds(actor: DeskActor, ids: string[]): Promise<string[]> {
   if (ids.length === 0) return [];
   const rows = await prisma.helpDeskTicket.findMany({
-    where: { id: { in: ids }, organizationId: actor.organizationId, requesterUserId: actor.userId },
+    where: { id: { in: ids }, organizationId: actor.organizationId, requesterUserId: actor.userId, deletedAt: null },
     select: { id: true },
   });
   return rows.map((r) => r.id);

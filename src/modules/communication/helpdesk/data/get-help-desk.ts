@@ -187,7 +187,7 @@ export async function toListItems(rows: ListRow[], viewerId: string, organizatio
 /** The requester's own tickets, newest activity first. */
 export async function listMyRequests(viewer: DeskViewer): Promise<TicketListItem[]> {
   const rows = await prisma.helpDeskTicket.findMany({
-    where: { organizationId: viewer.organizationId, requesterUserId: viewer.userId },
+    where: { organizationId: viewer.organizationId, requesterUserId: viewer.userId, deletedAt: null },
     select: listSelect,
     orderBy: { lastActivityAt: "desc" },
     take: 200,
@@ -208,6 +208,7 @@ export function deskWhere(viewer: DeskViewer, desk: DeskCode): Prisma.HelpDeskTi
     : [];
   return {
     organizationId: viewer.organizationId,
+    deletedAt: null,
     desk,
     NOT: { requesterUserId: viewer.userId },
     OR: [...(viewer.desks.includes(desk) ? [shared] : []), ...confidential],
@@ -271,6 +272,10 @@ export type TicketDetail = TicketListItem & {
   /** Desk side only: who it can be assigned to. */
   assigneeOptions: DeskPerson[];
   suggestsLetter: boolean;
+  /** The formal case opened from this request (grievances), if any. */
+  formalCase: { id: string; caseNumber: string } | null;
+  /** Desk side: this confidential grievance can become a formal case. */
+  canOpenCase: boolean;
 };
 
 function initialsOf(name: string | null): string {
@@ -304,6 +309,8 @@ function eventText(type: string | null, body: string, names: Map<string, string>
       return `Withdrawn by ${actorName ?? "the requester"} — no longer needed`;
     case "AUTO_CLOSED":
       return `Closed automatically after ${body} days without a reply`;
+    case "FORMAL_CASE":
+      return body;
     default:
       return type ?? "Updated";
   }
@@ -316,7 +323,7 @@ function eventText(type: string | null, body: string, names: Map<string, string>
  */
 export async function getTicketDetail(viewer: DeskViewer, ticketId: string): Promise<TicketDetail | null> {
   const ticket = await prisma.helpDeskTicket.findFirst({
-    where: { id: ticketId, organizationId: viewer.organizationId },
+    where: { id: ticketId, organizationId: viewer.organizationId, deletedAt: null },
     select: {
       ...listSelect,
       requesterEmployeeId: true,
@@ -368,6 +375,14 @@ export async function getTicketDetail(viewer: DeskViewer, ticketId: string): Pro
     };
   });
 
+  const formalCase =
+    ticket.category === "CONFIDENTIAL_GRIEVANCE"
+      ? await prisma.employeeCase.findFirst({
+          where: { sourceTicketId: ticket.id, deletedAt: null },
+          select: { id: true, caseNumber: true },
+        })
+      : null;
+
   return {
     ...item!,
     requesterUserId: ticket.requesterUserId,
@@ -394,6 +409,14 @@ export async function getTicketDetail(viewer: DeskViewer, ticketId: string): Pro
     autoCloseDays: settings.autoCloseDays,
     assigneeOptions: options.filter((o) => o.id !== ticket.requesterUserId),
     suggestsLetter: access.handle && (CATEGORY_BY_CODE.get(ticket.category)?.suggestsLetter ?? false),
+    formalCase,
+    canOpenCase:
+      !formalCase &&
+      access.handle &&
+      ticket.confidential &&
+      ticket.category === "CONFIDENTIAL_GRIEVANCE" &&
+      viewer.permissions.includes("cases.manage") &&
+      ticket.status !== "CLOSED",
   };
 }
 
@@ -417,7 +440,7 @@ export async function listDeskInboxRows(viewer: DeskViewer): Promise<DeskInboxRo
   const recent: Prisma.HelpDeskTicketWhereInput = { OR: [{ status: { not: "CLOSED" } }, { closedAt: { gte: since } }] };
   const [own, ...deskRows] = await Promise.all([
     prisma.helpDeskTicket.findMany({
-      where: { organizationId: viewer.organizationId, requesterUserId: viewer.userId, ...recent },
+      where: { organizationId: viewer.organizationId, requesterUserId: viewer.userId, deletedAt: null, ...recent },
       select: listSelect,
       take: 100,
     }),

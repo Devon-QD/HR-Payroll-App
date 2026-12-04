@@ -22,6 +22,7 @@ const STAMP = Date.now().toString().slice(-6);
 const GRIEVANCE = `E2E grievance ${STAMP}`;
 const DISCIPLINARY = `E2E late arrivals ${STAMP}`;
 let grievanceUrl = "";
+let requestUrl = "";
 let disciplinaryUrl = "";
 
 async function expectNotFound(page: Page, url: string) {
@@ -40,20 +41,35 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("an employee raises a grievance in confidence", async ({ browser }) => {
+test("an employee raises a grievance as a confidential HR request", async ({ browser }) => {
   const page = await signIn(browser, EMPLOYEE);
-  await page.goto("/cases?new=grievance");
-  const form = page.locator("#grievance-form");
-  await expect(form).toBeVisible({ timeout: SETTLE });
-  await form.getByLabel("What is it about").selectOption("Workload or hours");
-  await form.getByLabel("Summary").fill(GRIEVANCE);
-  await form.getByLabel("What happened").fill("I have been asked to cover two roles for three months without any change.");
-  await page.getByTestId("send-grievance").click();
+  await page.goto("/cases");
+  await page.getByTestId("raise-grievance").filter({ visible: true }).first().click();
+  await page.waitForURL(/\/messages\/r\/new/);
+  const form = page.getByTestId("new-request-form").filter({ visible: true });
+  await expect(form.getByRole("radio", { name: /Confidential: grievance/ })).toBeChecked();
+  await form.getByLabel("Subject").fill(GRIEVANCE);
+  await form.getByLabel("Message").fill("I have been asked to cover two roles for three months without any change.");
+  await form.getByRole("button", { name: "Send request" }).click();
+  await page.waitForURL((url) => /^\/messages\/r\/(?!new$)[^/]+$/.test(url.pathname), { timeout: SETTLE });
+  requestUrl = new URL(page.url()).pathname;
+});
+
+test("HR opens it as a formal grievance; the request links to the case", async ({ browser }) => {
+  const page = await signIn(browser, CASES_HR);
+  await page.goto(requestUrl);
+  const open = page.getByTestId("open-case-from-request").filter({ visible: true }).first();
+  await expect(open).toBeVisible({ timeout: SETTLE });
+  await open.getByLabel("Category").selectOption("Workload or hours");
+  await open.getByRole("button", { name: "Open as formal grievance" }).click();
   await page.waitForURL(/\/cases\/[^/?]+$/, { timeout: SETTLE });
   grievanceUrl = new URL(page.url()).pathname;
-  await expect(page.getByTestId("case-timeline")).toContainText("Grievance raised");
-  await page.goto("/cases");
-  await expect(page.getByTestId("cases-mine")).toContainText(GRIEVANCE);
+  await expect(page.getByTestId("case-timeline")).toContainText("Opened as a formal grievance from help request");
+  await page.goto(requestUrl);
+  await expect(page.getByTestId("ticket-formal-case").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  const employee = await signIn(browser, EMPLOYEE);
+  await employee.goto("/cases");
+  await expect(employee.getByTestId("cases-mine")).toContainText(GRIEVANCE, { timeout: SETTLE });
 });
 
 test("HR handles it: shared note, investigation, outcome", async ({ browser }) => {
@@ -153,4 +169,26 @@ test("the admin without case access sees no Cases and can't open one", async ({ 
   await expect(page.getByRole("link", { name: "Cases", exact: true })).toHaveCount(0);
   await expectNotFound(page, grievanceUrl);
   await expectNotFound(page, disciplinaryUrl);
+});
+
+test("HR deletes the test case and the test request; they disappear", async ({ browser }) => {
+  const hr = await signIn(browser, CASES_HR);
+  await hr.goto(disciplinaryUrl);
+  await hr.getByTestId("delete-case").click();
+  await hr.getByTestId("delete-case-form").getByLabel(/Why delete/).fill("Opened for testing");
+  await hr.getByTestId("delete-case-form").getByRole("button", { name: "Delete case" }).click();
+  await hr.waitForURL(/\/cases$/, { timeout: SETTLE });
+  await expect(hr.getByText(DISCIPLINARY)).toHaveCount(0);
+  await expectNotFound(hr, disciplinaryUrl);
+
+  await hr.goto(requestUrl);
+  await hr.getByTestId("desk-delete-request").filter({ visible: true }).first().click();
+  const form = hr.getByTestId("desk-delete-request-form").filter({ visible: true }).first();
+  await form.getByLabel("Why delete it?").fill("Raised for testing");
+  await form.getByRole("button", { name: "Delete request" }).click();
+  await hr.waitForURL(/\/messages\?deleted=/, { timeout: SETTLE });
+
+  const employee = await signIn(browser, EMPLOYEE);
+  await employee.goto("/messages");
+  await expect(employee.getByText(GRIEVANCE)).toHaveCount(0, { timeout: SETTLE });
 });

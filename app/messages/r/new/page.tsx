@@ -23,7 +23,7 @@ function days(n: number) {
 }
 
 /** New → Request help from HR / Accounts / Assets (Board members: 404 — the desks are for staff). */
-export default async function NewRequestPage({ searchParams }: { searchParams: Promise<{ desk?: string }> }) {
+export default async function NewRequestPage({ searchParams }: { searchParams: Promise<{ desk?: string; category?: string }> }) {
   const [params, viewer] = await Promise.all([searchParams, getDeskViewer()]);
   if (viewer.isBoard) notFound();
   const settings = await loadHelpDeskSettings(viewer.organizationId);
@@ -50,8 +50,9 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
         </div>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
           <NewRequestForm
-            key={parseDesk(params.desk) ?? "HR"}
+            key={`${parseDesk(params.desk) ?? "HR"}-${params.category ?? ""}`}
             initialDesk={parseDesk(params.desk) ?? "HR"}
+            initialCategory={params.category ?? null}
             confidentialHandlers={handlers.map((h) => ({ id: h.id, name: h.name }))}
             targets={targets}
           />

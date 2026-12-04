@@ -5752,6 +5752,10 @@ model HelpDeskTicket {
   /// CONFIRMED (requester) or AUTO (no reply after the setting's days).
   closeReason          String?
   reopenCount          Int                  @default(0)
+  /// Soft delete: made in error or for testing (hidden everywhere, kept for audit).
+  deletedAt          DateTime?
+  deletedByUserId    String?
+  deleteReason       String?
   lastActivityAt       DateTime             @default(now())
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @default(now()) @updatedAt
@@ -6341,6 +6345,12 @@ model EmployeeCase {
   /// When the employee was told about a disciplinary case (null = not yet).
   employeeNotifiedAt DateTime?
   closedAt           DateTime?
+  /// Soft delete: made in error or for testing (hidden everywhere, kept for audit).
+  deletedAt          DateTime?
+  deletedByUserId    String?
+  deleteReason       String?
+  /// The confidential help request this formal case was opened from.
+  sourceTicketId     String?
   raisedByUserId     String?
   createdAt          DateTime                  @default(now())
   updatedAt          DateTime                  @default(now()) @updatedAt
@@ -6354,6 +6364,7 @@ model EmployeeCase {
   @@index([organizationId, type, stage])
   @@index([employeeId])
   @@index([respondentEmployeeId])
+  @@index([sourceTicketId])
   @@index([handlerUserId])
   @@map("employee_cases")
   @@schema("hr")

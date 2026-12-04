@@ -61,7 +61,7 @@ export function AppHeader() {
       ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus }
       : null,
     user?.employeeId && user.employee?.workforceCategory !== "BOARD"
-      ? { href: "/cases?new=grievance", label: "Raise a grievance", icon: Scale }
+      ? { href: "/messages/r/new?desk=HR&category=CONFIDENTIAL_GRIEVANCE", label: "Raise a grievance", icon: Scale }
       : null,
     can("payroll.manage")
       ? { href: "/payroll/runs/new", label: "New pay period", icon: Wallet }

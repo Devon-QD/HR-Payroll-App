@@ -14,6 +14,7 @@ import {
   assignHelpRequest,
   confirmHelpRequest,
   deleteHelpRequest,
+  deleteHelpRequestAsDesk,
   type DeskFormState,
   markHelpRequestRead,
   reopenHelpRequest,
@@ -244,7 +245,41 @@ export function DeskTicketControls({
           ))}
         </select>
       </form>
+      <DeskDeleteRequest ticketId={ticketId} />
     </div>
+  );
+}
+
+/** Desk: delete a request made in error or for testing (asks for the reason). */
+function DeskDeleteRequest({ ticketId }: { ticketId: string }) {
+  const [asking, setAsking] = useState(false);
+  const [state, action, pending] = useActionState(deleteHelpRequestAsDesk, idle);
+  useResult(state);
+  if (!asking) {
+    return (
+      <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="desk-delete-request">
+        <Trash2 />
+        Delete request
+      </Button>
+    );
+  }
+  return (
+    <form action={action} className="space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="desk-delete-request-form">
+      <input type="hidden" name="ticketId" value={ticketId} />
+      <label className="block text-xs font-medium text-muted-foreground">
+        Why delete it?
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1" placeholder="Raised for testing" />
+      </label>
+      <p className="text-xs text-muted-foreground">It disappears for everyone, including the requester. The record is kept in the audit trail.</p>
+      <div className="flex gap-2">
+        <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          {pending ? "Deleting…" : "Delete request"}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
+          Keep it
+        </Button>
+      </div>
+    </form>
   );
 }
 

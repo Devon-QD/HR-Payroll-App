@@ -46,6 +46,8 @@ function matches(row: Record<string, unknown>, where: Record<string, unknown> | 
     if (key === "AND") return (cond as Record<string, unknown>[]).every((w) => matches(row, w));
     if (key === "NOT") return !matches(row, cond as Record<string, unknown>);
     const value = row[key];
+    // A column the fake row doesn't set is NULL, as in the database.
+    if (cond === null) return value === null || value === undefined;
     if (cond && typeof cond === "object" && !(cond instanceof Date)) {
       const c = cond as Record<string, unknown>;
       if ("in" in c) return (c.in as unknown[]).includes(value);

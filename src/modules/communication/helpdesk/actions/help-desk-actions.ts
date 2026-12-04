@@ -26,6 +26,7 @@ import {
   createTicket,
   type DeskActor,
   deleteTicket,
+  deleteTicketAsDesk,
   withdrawTicket,
   markTicketRead,
   reopenTicket,
@@ -182,6 +183,17 @@ export async function deleteHelpRequest(_prev: DeskFormState, formData: FormData
   // re-renders as "not found" and unmounts the button first.
   if (text(formData, "returnTo") === "/messages") redirect(`/messages?deleted=${encodeURIComponent(result.data.number)}`);
   return { status: "success", message: `Request ${result.data.number} deleted.`, id };
+}
+
+/** Desk: delete a request made in error or for testing (reason required, kept for audit). */
+export async function deleteHelpRequestAsDesk(_prev: DeskFormState, formData: FormData): Promise<DeskFormState> {
+  const auth = await deskActor();
+  if (!auth.ok) return { status: "error", message: auth.message };
+  const id = text(formData, "ticketId");
+  const result = await deleteTicketAsDesk(auth.actor, id, text(formData, "reason"));
+  if (!result.ok) return { status: "error", message: result.error };
+  revalidateTicket(id);
+  redirect(`/messages?deleted=${encodeURIComponent(result.data.number)}`);
 }
 
 /** Requester: withdraw a request the desk has worked on (closes it, thread kept). */
