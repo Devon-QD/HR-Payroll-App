@@ -84,7 +84,7 @@ for (const mode of ["light", "dark"] as const) {
         window.print = () => undefined;
       });
       await page.goto("/reports/people/headcount/print");
-      const footer = page.getByTestId("document-brand-footer");
+      const footer = page.getByTestId("document-brand-footer").filter({ visible: true }).first();
       await expect(footer).toContainText("Generated with EdgeConnect", { timeout: SETTLE_MS });
       await expect(footer).toContainText(`© ${YEAR}`);
       await shot(page, `${mode}-report`, { fullPage: true });
@@ -99,6 +99,7 @@ test("browser icon is the brand mark", async ({ page, request }) => {
   await page.goto("/login");
   await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
   const svg = await icon.text();
+  await page.goto("about:blank");
   await page.setContent(`
     <body style="margin:0;display:flex;font-family:sans-serif">
       ${["#ffffff", "#202124"].map((bg) => `

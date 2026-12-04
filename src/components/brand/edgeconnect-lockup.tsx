@@ -29,7 +29,7 @@ export function EdgeConnectLockup({
 }) {
   return (
     <span
-      className={cn("ec-lockup", tagline && "ec-lockup--tagline", className)}
+      className={cn("ec-lockup inline-flex flex-col items-start gap-1", tagline && "items-center", className)}
       data-size={size}
       data-testid="edgeconnect-lockup"
       data-placeholder-mark={productBrand.markIsPlaceholder ? "" : undefined}
