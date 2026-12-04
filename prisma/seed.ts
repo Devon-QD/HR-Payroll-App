@@ -456,6 +456,13 @@ async function seedNumberingSequences(): Promise<void> {
       resetFrequency: SequenceResetFrequency.NEVER,
     },
     {
+      // Board members have their own counter (v0.51.0).
+      sequenceCode: "BOARD_MEMBER",
+      prefix: "BRD-",
+      minimumLength: 4,
+      resetFrequency: SequenceResetFrequency.NEVER,
+    },
+    {
       sequenceCode: "CONTRACT",
       prefix: "CON-",
       minimumLength: 5,

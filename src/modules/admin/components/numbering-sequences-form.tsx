@@ -25,6 +25,7 @@ import {
   type NumberingSequenceFormState,
 } from "@/src/modules/admin/actions/manage-numbering-sequences";
 import type { NumberingSequenceRecord } from "@/src/modules/admin/data/get-numbering-sequences";
+import { numberingSequenceDescription } from "@/src/modules/hr/lib/employee-numbering";
 import {
   nextNumberFromCurrent,
   previewNextReference,
@@ -295,6 +296,12 @@ export function NumberingSequencesForm({
                         {sequence.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
+
+                    {numberingSequenceDescription(sequence.sequenceCode) ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {numberingSequenceDescription(sequence.sequenceCode)}
+                      </p>
+                    ) : null}
 
                     <p className="mt-2 text-xs text-muted-foreground">
                       Next reference preview
