@@ -205,11 +205,11 @@ export function AppSidebar() {
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <div
-          className="nx-sidebar-footer mt-2 space-y-1 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
+          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
           data-testid="sidebar-footer"
         >
           <p>
-            Designed &amp; developed by{" "}
+            by{" "}
             <a
               href={appConfig.copyrightUrl}
               target="_blank"
@@ -219,7 +219,6 @@ export function AppSidebar() {
               {appConfig.copyrightHolder}
             </a>
           </p>
-          <p>© {new Date().getFullYear()} All rights reserved.</p>
         </div>
       </SidebarFooter>
       <SidebarRail />
