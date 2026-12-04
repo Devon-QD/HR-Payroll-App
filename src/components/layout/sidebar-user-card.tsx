@@ -4,14 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bell,
   BookOpen,
   ChevronsUpDown,
   KeyRound,
-  LifeBuoy,
   LogOut,
   MonitorSmartphone,
-  Settings,
   ShieldCheck,
   ShieldQuestion,
   Sparkles,
@@ -26,7 +23,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -49,14 +45,6 @@ import { profilePhotoUrl } from "@/src/modules/hr/lib/profile-photo-shared";
 
 function initials(firstName: string, lastName: string): string {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-}
-
-/** "Ctrl+," on Windows/Linux, "⌘," on a Mac. */
-function settingsShortcutLabel(): string {
-  if (typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)) {
-    return "⌘,";
-  }
-  return "Ctrl+,";
 }
 
 /** Ctrl+, (⌘, on a Mac) opens Settings for people who can see it. */
@@ -87,7 +75,6 @@ export function SidebarUserCard() {
   const { isMobile, state, setOpenMobile } = useSidebar();
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const [shortcut, setShortcut] = useState("Ctrl+,");
 
   const displayName = user ? `${user.firstName} ${user.lastName}` : "Signed out";
   const shortName = user?.firstName?.trim() || displayName;
@@ -95,7 +82,6 @@ export function SidebarUserCard() {
   const badgeRole = resolveProfileBadgeRole(capabilities?.roleCodes);
   const roleCode = accountRoleCode(capabilities?.roleCodes);
   const role = roleCode ? accountRoleLabel(roleCode) : null;
-  const isBoard = user?.employee?.workforceCategory === "BOARD";
   const canOpenSettings = canAny(...SETTINGS_ACCESS_PERMISSIONS);
   const photoVersion = user?.employee?.profilePhoto?.storedFileId;
   const photoSrc =
@@ -104,11 +90,6 @@ export function SidebarUserCard() {
       : null;
 
   useSettingsShortcut(canOpenSettings);
-  useEffect(() => {
-    // After hydration only, so the server and first client render match.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- platform label
-    setShortcut(settingsShortcutLabel());
-  }, []);
 
   const closeMenus = () => {
     setMenuOpen(false);
@@ -175,15 +156,6 @@ export function SidebarUserCard() {
                   My profile
                 </DropdownMenuItem>
               ) : null}
-              {canOpenSettings ? (
-                <DropdownMenuItem render={<Link href="/settings" />} onClick={closeMenus}>
-                  <Settings aria-hidden />
-                  Settings
-                  <DropdownMenuShortcut aria-label={`Shortcut ${shortcut}`}>
-                    {shortcut}
-                  </DropdownMenuShortcut>
-                </DropdownMenuItem>
-              ) : null}
               <DropdownMenuItem render={<Link href="/account/security" />} onClick={closeMenus}>
                 <ShieldCheck aria-hidden />
                 Security &amp; two-step sign-in
@@ -197,10 +169,6 @@ export function SidebarUserCard() {
                 <KeyRound aria-hidden />
                 Change password
               </DropdownMenuItem>
-              <DropdownMenuItem render={<Link href="/notifications" />} onClick={closeMenus}>
-                <Bell aria-hidden />
-                Notifications
-              </DropdownMenuItem>
             </DropdownMenuGroup>
 
             <DropdownMenuSeparator />
@@ -211,12 +179,6 @@ export function SidebarUserCard() {
             <DropdownMenuSeparator />
 
             <DropdownMenuGroup>
-              {!isBoard ? (
-                <DropdownMenuItem render={<Link href="/messages/r/new" />} onClick={closeMenus}>
-                  <LifeBuoy aria-hidden />
-                  Help &amp; requests
-                </DropdownMenuItem>
-              ) : null}
               <DropdownMenuItem render={<Link href="/guides" />} onClick={closeMenus} data-testid="menu-guides">
                 <BookOpen aria-hidden />
                 Guides

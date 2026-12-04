@@ -309,7 +309,7 @@ export default async function EmploymentContractPage({
     <PageShell size="xl">
       <RecordShell band={band} rail={rail}>
       {contract.amendedAfterCollection ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
+        <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
           The employee already collected the previous version of this contract.
           This record is an amendment after that collection.
         </div>
@@ -318,7 +318,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "ended" ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
+        <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
           Probation ended
           {contract.probationEndDate
             ? ` on ${formatDisplayDate(contract.probationEndDate)}`
@@ -337,7 +337,7 @@ export default async function EmploymentContractPage({
       {access.canManage &&
       contract.isCurrent &&
       probationStatus.phase === "upcoming" ? (
-        <div className="border-y border-warning/40 bg-warning/10 py-3 text-sm text-warning-foreground">
+        <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
           {/* The probation countdown is the band chip; the date is a quick fact. */}
           If the employee should not continue after probation,{" "}
           <Link

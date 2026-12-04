@@ -966,6 +966,32 @@ a.nx-qf-person:focus-visible {
   color: var(--muted-foreground);
 }
 
+/* Manager → "If they're away": its own labelled row, link on its own line. */
+.nx-qf-cover {
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--border);
+}
+.nx-qf-cover-label {
+  margin: 0 0 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.nx-qf-cover-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-underline-offset: 2px;
+}
+.nx-qf-cover-link:hover {
+  text-decoration: underline;
+}
+
 /* ── Span bar ─────────────────────────────────────────────────────────── */
 
 .nx-span {

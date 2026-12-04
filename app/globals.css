@@ -43,13 +43,13 @@
   --shell-canvas: #f5f6f8;
   --shell-sidebar: #eceef2;
   --shell-border: #dcdfe5;
-  --shell-label: #5d6779;
+  --shell-label: #434c5d;
   --background: var(--shell-canvas);
-  --foreground: #2b3445;
+  --foreground: #161d29;
   --card: #ffffff;
-  --card-foreground: #2b3445;
+  --card-foreground: #161d29;
   --popover: #ffffff;
-  --popover-foreground: #2b3445;
+  --popover-foreground: #161d29;
   --primary: var(--palette-primary);
   --primary-hover: var(--palette-primary-hover);
   --tint: var(--palette-tint);
@@ -61,7 +61,7 @@
   --secondary-foreground: #ffffff;
   /* Neutral wash for chips, skeletons, hover rows (mock-up --neutral-bg). */
   --muted: #eef1f5;
-  --muted-foreground: #5d6779;
+  --muted-foreground: #434c5d;
   --accent: #ffc21a;
   --accent-foreground: #1b2635;
   /*
@@ -113,7 +113,7 @@
 
   /* Sidebar: neutral frame; the selected item carries the colour. */
   --sidebar: var(--shell-sidebar);
-  --sidebar-foreground: #2b3445;
+  --sidebar-foreground: #161d29;
   --sidebar-primary: var(--palette-primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(16 24 40 / 0.05);

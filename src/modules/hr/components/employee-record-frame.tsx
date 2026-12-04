@@ -208,20 +208,28 @@ export function EmployeeRecordFrame({
             </p>
           )}
           {supervisor.employeeName ? (
-            <p className="nx-qf-note" data-testid="manager-cover">
-              If {(supervisor.employeeName ?? "").split(" ")[0]} is away: {supervisor.coverName ?? "the next person up"}
+            <div className="nx-qf-cover" data-testid="manager-cover">
+              <p className="nx-qf-cover-label">
+                If {(supervisor.employeeName ?? "").split(" ")[0]} is away
+              </p>
+              {supervisor.coverName ? (
+                <QuickFactPerson
+                  name={supervisor.coverName}
+                  subtitle="Approves leave instead"
+                  initials={personInitialsFromDisplayName(supervisor.coverName)}
+                />
+              ) : (
+                <p className="nx-qf-note">The next person up approves</p>
+              )}
               {canSeeRoutingIssues && supervisor.employeePositionId ? (
-                <>
-                  {" · "}
-                  <Link
-                    href={`/people/structure?tab=structure&position=${supervisor.employeePositionId}`}
-                    className="font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    Change in Organization
-                  </Link>
-                </>
+                <Link
+                  href={`/people/structure?tab=structure&position=${supervisor.employeePositionId}`}
+                  className="nx-qf-cover-link"
+                >
+                  Change approval path
+                </Link>
               ) : null}
-            </p>
+            </div>
           ) : null}
           {/* The resolver's routing message is internal: HR gets one short
               line with a link, employees see nothing. */}
