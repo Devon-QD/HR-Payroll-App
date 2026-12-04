@@ -33,6 +33,8 @@ export function LoginIllustration({
       viewBox="0 0 640 520"
       preserveAspectRatio="xMidYMid meet"
       className={className}
+      // Let the soft shapes run past the drawing to the panel's edge.
+      style={{ overflow: "visible" }}
       aria-hidden
       focusable="false"
       data-testid="login-illustration"
