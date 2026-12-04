@@ -136,7 +136,16 @@ for (const layout of LAYOUTS) {
     await expect(backdrop).toBeVisible();
     const kind = await backdrop.getAttribute("data-kind");
     if (kind === "illustration") await expect(page.getByTestId("login-illustration").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    // The brand sits centred above the fields; "Sign in" is a screen-reader heading only.
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeAttached();
+    await expect(page.getByText("Use your email or user name.")).toHaveCount(0);
+    const brand = page.getByTestId("sign-in-brand").filter({ visible: true }).first();
+    await expect(brand).toBeVisible();
+    const brandBox = (await brand.boundingBox())!;
+    const fieldBox = (await page.locator('input[name="email"]').filter({ visible: true }).first().boundingBox())!;
+    expect(brandBox.y + brandBox.height).toBeLessThanOrEqual(fieldBox.y);
+    // Centred over the fields (within a few pixels).
+    expect(Math.abs(brandBox.x + brandBox.width / 2 - (fieldBox.x + fieldBox.width / 2))).toBeLessThan(6);
     await expect(page.locator('input[type="password"]')).toBeVisible();
     await expect(page.locator('input[name="email"]')).toBeFocused();
     if (layout === "split") {

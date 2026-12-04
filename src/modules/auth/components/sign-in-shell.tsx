@@ -59,7 +59,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
   // no organisation logo or name. A test server says so beside the lockup.
   const logo = (
     <>
-      <EdgeConnectLockup size="md" />
+      <EdgeConnectLockup size="lg" />
       <EnvironmentBadge label={chrome.environmentLabel} />
     </>
   );
@@ -95,7 +95,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
 
         <main className="flex items-center justify-center px-6 py-10 sm:px-10">
           <div className="w-full max-w-[400px]">
-            <div className="mb-8 flex items-center gap-2.5">{logo}</div>
+            <div className="mb-8 flex flex-col items-center gap-2 text-center" data-testid="sign-in-brand">{logo}</div>
             {children}
           </div>
         </main>
@@ -105,7 +105,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
 
   const content = framed ? (
     <div className={FLOATING_CARD} data-testid="login-card">
-      <div className="mb-6 flex items-center gap-2.5">{logo}</div>
+      <div className="mb-7 flex flex-col items-center gap-2 text-center" data-testid="sign-in-brand">{logo}</div>
       {children}
     </div>
   ) : (

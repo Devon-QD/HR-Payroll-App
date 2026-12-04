@@ -45,8 +45,8 @@ export default async function LoginPage() {
 
   return (
     <SignInShell framed>
-      <h1 className="text-2xl font-semibold text-heading">Sign in</h1>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">Use your email or user name.</p>
+      {/* The brand, centred above the fields, introduces the card (owner, 4 Dec 2026); the heading stays for screen readers. */}
+      <h1 className="sr-only">Sign in</h1>
       <Suspense fallback={null}>
         <LoginForm shortName={chrome.shortName} organizationName={chrome.organizationName} plain />
       </Suspense>
