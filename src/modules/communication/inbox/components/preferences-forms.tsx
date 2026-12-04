@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import {
   NOTIFICATION_TYPES,
   type NotificationPreferences,
 } from "@/src/modules/communication/inbox/lib/notification-preferences";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: InboxFormState = { status: "idle", message: "" };
 
@@ -39,11 +40,11 @@ export function NotificationPreferencesForm({
   digestEnabled: boolean;
   orgDigestEnabled: boolean;
 }) {
-  const [state, action, pending] = useActionState(saveNotificationPreferences, idle);
+  const [state, action, pending] = useKeepValuesFormAction(saveNotificationPreferences, idle);
   useResult(state);
 
   return (
-    <form action={action} className="space-y-6">
+    <form onSubmit={action} className="space-y-6">
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
           <caption className="sr-only">Notification channels per type</caption>
@@ -115,10 +116,10 @@ export function NotificationPreferencesForm({
 }
 
 export function DigestSettingForm({ settings }: { settings: DigestSettings }) {
-  const [state, action, pending] = useActionState(saveDigestSetting, idle);
+  const [state, action, pending] = useKeepValuesFormAction(saveDigestSetting, idle);
   useResult(state);
   return (
-    <form action={action} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+    <form onSubmit={action} className="flex flex-col gap-4 sm:flex-row sm:items-end">
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="enabled" defaultChecked={settings.enabled} className="size-4 accent-[var(--primary)]" />
         Send daily digests to people who opt in

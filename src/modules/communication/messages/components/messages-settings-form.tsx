@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import {
   saveMessagesSettings,
 } from "@/src/modules/communication/messages/actions/messages-settings-actions";
 import { type MessagesSettings, RETENTION_CHOICES } from "@/src/modules/communication/messages/lib/message-rules";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: MessagesSettingsState = { status: "idle", message: "" };
 
@@ -24,7 +25,7 @@ export function MessagesSettingsForm({
   canEnable: boolean;
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(saveMessagesSettings, idle);
+  const [state, action, pending] = useKeepValuesFormAction(saveMessagesSettings, idle);
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
     if (state.status === "success") {
@@ -34,7 +35,7 @@ export function MessagesSettingsForm({
   }, [state, router]);
 
   return (
-    <form action={action} className="space-y-5" data-testid="messages-settings-form">
+    <form onSubmit={action} className="space-y-5" data-testid="messages-settings-form">
       <label className="flex items-start gap-3 rounded-xl border border-border p-4">
         <input
           type="checkbox"

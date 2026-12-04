@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import {
   updateEmployeeCredential,
   type CredentialFormState,
 } from "@/src/modules/hr/actions/manage-employee-credentials";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: CredentialFormState = {
   status: "idle",
@@ -45,7 +46,7 @@ export function CredentialForm({
 }: CredentialFormProps) {
   const action =
     mode === "create" ? createEmployeeCredential : updateEmployeeCredential;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -56,7 +57,7 @@ export function CredentialForm({
   const cancelHref = `/people/employees/${employee.id}/documents`;
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial ? (
         <input type="hidden" name="credentialId" value={initial.id} />

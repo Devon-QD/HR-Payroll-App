@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Drawer } from "@/src/components/app/overlays/drawer";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import {
   addCaseEntry,
   appealCase,
@@ -42,10 +42,17 @@ const HINT = "mt-1 block text-xs font-normal text-muted-foreground";
 
 function useCaseAction(action: (p: CaseFormState, f: FormData) => Promise<CaseFormState>, after?: (r: CaseFormState) => void) {
   const router = useRouter();
-  return useToastAction(action, idle, (result) => {
-    after?.(result);
-    router.refresh();
-  });
+  // Clears after a successful save (the case moves on); keeps what was typed
+  // when a field is refused.
+  return useToastFormAction(
+    action,
+    idle,
+    (result) => {
+      after?.(result);
+      router.refresh();
+    },
+    { resetOnSuccess: true },
+  );
 }
 
 function PersonSelect({ name, staff, label, required, exclude, hint }: { name: string; staff: StaffOption[]; label: string; required?: boolean; exclude?: string | null; hint?: string }) {
@@ -75,7 +82,7 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<CaseType>("DISCIPLINARY");
-  const [run, pending] = useToastAction(openCase, idle, (result) => {
+  const [run, pending] = useToastFormAction(openCase, idle, (result) => {
     setOpen(false);
     if (result.id) router.push(`/cases/${result.id}`);
   });
@@ -102,7 +109,7 @@ export function NewCaseDrawer({ staff, today, viewerEmployeeId }: { staff: Staff
         </>
       }
     >
-      <form id="new-case-form" action={run} className="space-y-4">
+      <form id="new-case-form" onSubmit={run} className="space-y-4">
         <fieldset className="grid grid-cols-2 gap-2" aria-label="Case type">
           {(["DISCIPLINARY", "GRIEVANCE"] as const).map((value) => (
             <label
@@ -181,7 +188,7 @@ export function AddEntryForm({ caseId, role, today }: { caseId: string; role: "m
   const [key, setKey] = useState(0);
   const [run, pending] = useCaseAction(addCaseEntry, () => setKey((k) => k + 1));
   return (
-    <form key={key} action={run} className="space-y-3" encType="multipart/form-data" data-testid="case-add-entry">
+    <form key={key} onSubmit={run} className="space-y-3" encType="multipart/form-data" data-testid="case-add-entry">
       <input type="hidden" name="caseId" value={caseId} />
       {role === "manager" ? (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -229,7 +236,7 @@ export function StageForm({ caseId, stages, notified }: { caseId: string; stages
   const [run, pending] = useCaseAction(moveCaseStage, () => setTo(""));
   if (!stages.length) return null;
   return (
-    <form action={run} className="space-y-3" data-testid="case-stage-form">
+    <form onSubmit={run} className="space-y-3" data-testid="case-stage-form">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Move to
@@ -273,7 +280,7 @@ export function StageForm({ caseId, stages, notified }: { caseId: string; stages
 export function NotifyEmployeeForm({ caseId }: { caseId: string }) {
   const [run, pending] = useCaseAction(notifyCaseEmployee);
   return (
-    <form action={run} className="space-y-3" data-testid="case-notify-form">
+    <form onSubmit={run} className="space-y-3" data-testid="case-notify-form">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Message to the employee
@@ -300,7 +307,7 @@ export function OutcomeForm({ caseId, type, today }: { caseId: string; type: Cas
   const [run, pending] = useCaseAction(recordCaseOutcome);
   const expiry = outcome ? warningExpiry(outcome, today) : null;
   return (
-    <form action={run} className="space-y-3" data-testid="case-outcome-form">
+    <form onSubmit={run} className="space-y-3" data-testid="case-outcome-form">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Outcome
@@ -337,7 +344,7 @@ export function OutcomeForm({ caseId, type, today }: { caseId: string; type: Cas
 export function AppealForm({ caseId, role }: { caseId: string; role: "manager" | "employee" }) {
   const [run, pending] = useCaseAction(appealCase);
   return (
-    <form action={run} className="space-y-3" data-testid="case-appeal-form">
+    <form onSubmit={run} className="space-y-3" data-testid="case-appeal-form">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         {role === "employee" ? "Why are you appealing?" : "Appeal reason (recorded for the employee)"}
@@ -355,7 +362,7 @@ export function AppealDecisionForm({ caseId, type }: { caseId: string; type: Cas
   const [result, setResult] = useState("");
   const [run, pending] = useCaseAction(decideCaseAppeal);
   return (
-    <form action={run} className="space-y-3" data-testid="case-appeal-decision">
+    <form onSubmit={run} className="space-y-3" data-testid="case-appeal-decision">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Appeal result
@@ -400,7 +407,7 @@ export function AppealDecisionForm({ caseId, type }: { caseId: string; type: Cas
 export function HandlerForm({ caseId, handlers, current }: { caseId: string; handlers: { id: string; name: string }[]; current: string | null }) {
   const [run, pending] = useCaseAction(assignCaseHandler);
   return (
-    <form action={run} className="flex flex-wrap items-end gap-2">
+    <form onSubmit={run} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={`${LABEL} min-w-48 flex-1`}>
         Handled by
@@ -426,7 +433,7 @@ export function HandlerForm({ caseId, handlers, current }: { caseId: string; han
 export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNumber: string }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
-  const [run, pending] = useToastAction(deleteCase, idle, () => router.push("/cases"));
+  const [run, pending] = useToastFormAction(deleteCase, idle, () => router.push("/cases"));
   if (!asking) {
     return (
       <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="delete-case">
@@ -436,7 +443,7 @@ export function DeleteCaseForm({ caseId, caseNumber }: { caseId: string; caseNum
     );
   }
   return (
-    <form action={run} className="space-y-2" data-testid="delete-case-form">
+    <form onSubmit={run} className="space-y-2" data-testid="delete-case-form">
       <input type="hidden" name="caseId" value={caseId} />
       <label className={LABEL}>
         Why delete {caseNumber}?

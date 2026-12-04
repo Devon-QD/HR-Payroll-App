@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { BriefcaseBusiness, Building2, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +24,7 @@ import type {
   PositionProfileRecord,
 } from "@/src/modules/hr/data/get-people-structure";
 import { POSITION_SYSTEM_ROLE_OPTIONS } from "@/src/modules/auth/lib/position-system-roles";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: StructureFormState = {
   status: "idle",
@@ -53,12 +54,12 @@ export function DepartmentRecordForm({
 }) {
   const action = department ? updateDepartment : createDepartment;
 
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useStructureMessage(state);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <PageShell>
         <PeoplePageHeader
           title={department ? "Edit department" : "New department"}
@@ -168,12 +169,12 @@ export function PositionRecordForm({
 }) {
   const action = position ? updatePosition : createPosition;
 
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useStructureMessage(state);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <PageShell>
         <PeoplePageHeader
           title={position ? "Edit position" : "New position"}

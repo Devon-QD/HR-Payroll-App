@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Drawer } from "@/src/components/app/overlays/drawer";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import {
   createPolicy,
   publishPolicyVersion,
@@ -82,7 +82,7 @@ export function PolicyDetailsDrawer({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [run, pending] = useToastAction(policy ? updatePolicyDetails : createPolicy, idle, (result) => {
+  const [run, pending] = useToastFormAction(policy ? updatePolicyDetails : createPolicy, idle, (result) => {
     setOpen(false);
     if (!policy && result.id) router.push(`/announcements/policies/${result.id}`);
     else router.refresh();
@@ -121,7 +121,7 @@ export function PolicyDetailsDrawer({
         </>
       }
     >
-      <form id={formId} action={run} className="space-y-4" encType="multipart/form-data">
+      <form id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
         {policy ? <input type="hidden" name="id" value={policy.id} /> : null}
         <label className="block text-sm font-medium">
           Title
@@ -159,7 +159,7 @@ export function PolicyDetailsDrawer({
 export function NewVersionDrawer({ policyId, nextVersion }: { policyId: string; nextVersion: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [run, pending] = useToastAction(publishPolicyVersion, idle, () => {
+  const [run, pending] = useToastFormAction(publishPolicyVersion, idle, () => {
     setOpen(false);
     router.refresh();
   });
@@ -187,7 +187,7 @@ export function NewVersionDrawer({ policyId, nextVersion }: { policyId: string; 
         </>
       }
     >
-      <form id={formId} action={run} className="space-y-4" encType="multipart/form-data">
+      <form id={formId} onSubmit={run} className="space-y-4" encType="multipart/form-data">
         <input type="hidden" name="id" value={policyId} />
         <label className="block text-sm font-medium">
           Updated document

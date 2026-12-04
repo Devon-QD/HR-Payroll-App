@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import {
   updateEmployeeTrainingRecord,
   type TrainingFormState,
 } from "@/src/modules/hr/actions/manage-employee-training";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: TrainingFormState = {
   status: "idle",
@@ -44,7 +45,7 @@ export function TrainingForm({ employee, mode, initial }: TrainingFormProps) {
     mode === "create"
       ? createEmployeeTrainingRecord
       : updateEmployeeTrainingRecord;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -55,7 +56,7 @@ export function TrainingForm({ employee, mode, initial }: TrainingFormProps) {
   const cancelHref = `/people/employees/${employee.id}/documents`;
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial ? (
         <input type="hidden" name="trainingId" value={initial.id} />

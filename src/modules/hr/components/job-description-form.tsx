@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -29,6 +29,7 @@ import {
   type DutyGroupRow,
 } from "@/src/modules/hr/lib/job-description-form-sections";
 import { todayIsoDate } from "@/src/lib/today";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type JobDescriptionFormProps = {
   position: JobDescriptionPositionOrg;
@@ -64,7 +65,7 @@ export function JobDescriptionForm({
 }: JobDescriptionFormProps) {
   const retired = jobDescription?.status === "RETIRED";
   const action = jobDescription ? updateJobDescription : createJobDescription;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
   const mergedNarrative = useMemo(
     () =>
       jobDescription
@@ -127,7 +128,7 @@ export function JobDescriptionForm({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <PageShell size="lg">
         <PeoplePageHeader
           title={

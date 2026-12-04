@@ -27,6 +27,7 @@ import {
 import { PRIORITIES, PRIORITY_LABEL, type TicketPriority } from "@/src/modules/communication/helpdesk/lib/help-desk-rules";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
 import { composerKeyAction } from "@/src/modules/communication/messages/lib/message-rules";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 /** Enter sends, Shift+Enter adds a line (as in direct messages). */
 function enterSends(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -95,7 +96,7 @@ export function DeskComposer({
   canReply: boolean;
 }) {
   const [mode, setMode] = useState<"reply" | "note">(canReply ? "reply" : "note");
-  const [state, action, pending] = useActionState(replyAsDesk, idle);
+  const [state, action, pending] = useKeepValuesFormAction(replyAsDesk, idle);
   const formRef = useRef<HTMLFormElement>(null);
   useResult(state, () => formRef.current?.reset());
   const note = mode === "note";
@@ -103,7 +104,7 @@ export function DeskComposer({
   return (
     <form
       ref={formRef}
-      action={action}
+      onSubmit={action}
       className={cn(
         "rounded-xl border p-3 transition-colors",
         note ? "border-warning/60 bg-warning-bg" : "border-border bg-card",
@@ -197,13 +198,13 @@ export function DeskTicketControls({
   /** Deleting is switched on and the viewer handles this request. */
   canDelete?: boolean;
 }) {
-  const [assignState, assignAction, assignPending] = useActionState(assignHelpRequest, idle);
-  const [priorityState, priorityAction, priorityPending] = useActionState(setHelpRequestPriority, idle);
+  const [assignState, assignAction, assignPending] = useKeepValuesFormAction(assignHelpRequest, idle);
+  const [priorityState, priorityAction, priorityPending] = useKeepValuesFormAction(setHelpRequestPriority, idle);
   useResult(assignState);
   useResult(priorityState);
   return (
     <div className="space-y-3">
-      <form action={assignAction}>
+      <form onSubmit={assignAction}>
         <input type="hidden" name="ticketId" value={ticketId} />
         <label htmlFor={`assignee-${ticketId}`} className="text-xs font-medium text-muted-foreground">
           Assignee
@@ -226,7 +227,7 @@ export function DeskTicketControls({
           ))}
         </select>
       </form>
-      <form action={priorityAction}>
+      <form onSubmit={priorityAction}>
         <input type="hidden" name="ticketId" value={ticketId} />
         <label htmlFor={`priority-${ticketId}`} className="text-xs font-medium text-muted-foreground">
           Priority
@@ -256,7 +257,7 @@ export function DeskTicketControls({
 /** Desk: delete a request made in error or for testing (asks for the reason). */
 function DeskDeleteRequest({ ticketId }: { ticketId: string }) {
   const [asking, setAsking] = useState(false);
-  const [state, action, pending] = useActionState(deleteHelpRequestAsDesk, idle);
+  const [state, action, pending] = useKeepValuesFormAction(deleteHelpRequestAsDesk, idle);
   useResult(state);
   if (!asking) {
     return (
@@ -267,7 +268,7 @@ function DeskDeleteRequest({ ticketId }: { ticketId: string }) {
     );
   }
   return (
-    <form action={action} className="space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="desk-delete-request-form">
+    <form onSubmit={action} className="space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="desk-delete-request-form">
       <input type="hidden" name="ticketId" value={ticketId} />
       <label className="block text-xs font-medium text-muted-foreground">
         Why delete it?
@@ -348,9 +349,9 @@ export function RequesterActions({
   /** False when Delete / Withdraw sit in the header instead (Messages). */
   showRemoval?: boolean;
 }) {
-  const [replyState, replyAction, replyPending] = useActionState(replyAsRequester, idle);
-  const [confirmState, confirmAction, confirmPending] = useActionState(confirmHelpRequest, idle);
-  const [reopenState, reopenAction, reopenPending] = useActionState(reopenHelpRequest, idle);
+  const [replyState, replyAction, replyPending] = useKeepValuesFormAction(replyAsRequester, idle);
+  const [confirmState, confirmAction, confirmPending] = useKeepValuesFormAction(confirmHelpRequest, idle);
+  const [reopenState, reopenAction, reopenPending] = useKeepValuesFormAction(reopenHelpRequest, idle);
   const [reopenOpen, setReopenOpen] = useState(false);
   const replyForm = useRef<HTMLFormElement>(null);
   useResult(replyState, () => replyForm.current?.reset());
@@ -376,7 +377,7 @@ export function RequesterActions({
           The desk marked this resolved. Is everything sorted? It closes by itself after {autoCloseDays} days.
         </p>
         <div className="flex flex-wrap gap-2">
-          <form action={confirmAction}>
+          <form onSubmit={confirmAction}>
             <input type="hidden" name="ticketId" value={ticketId} />
             <Button type="submit" disabled={confirmPending}>
               <CheckCircle2 />
@@ -400,7 +401,7 @@ export function RequesterActions({
               </Button>
             }
           >
-            <form id={`reopen-${ticketId}`} action={reopenAction} className="space-y-2">
+            <form id={`reopen-${ticketId}`} onSubmit={reopenAction} className="space-y-2">
               <input type="hidden" name="ticketId" value={ticketId} />
               <label htmlFor={`reopen-body-${ticketId}`} className="text-sm font-medium">
                 What is still needed?
@@ -415,7 +416,7 @@ export function RequesterActions({
 
   return (
     <>
-    <form ref={replyForm} action={replyAction} className="rounded-xl border border-border bg-card p-3" data-testid="requester-composer">
+    <form ref={replyForm} onSubmit={replyAction} className="rounded-xl border border-border bg-card p-3" data-testid="requester-composer">
       <input type="hidden" name="ticketId" value={ticketId} />
       <label htmlFor={`reply-${ticketId}`} className="sr-only">
         Your reply
@@ -505,7 +506,7 @@ export function DeleteRequestButton({
 /** Requester: withdraw a request the desk has already worked on. */
 export function WithdrawRequestButton({ ticketId, size = "default" }: { ticketId: string; size?: "default" | "sm" }) {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(withdrawHelpRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(withdrawHelpRequest, idle);
   useResult(state, () => setOpen(false));
   return (
     <Drawer
@@ -525,7 +526,7 @@ export function WithdrawRequestButton({ ticketId, size = "default" }: { ticketId
         </Button>
       }
     >
-      <form id={`withdraw-${ticketId}`} action={action} className="space-y-2">
+      <form id={`withdraw-${ticketId}`} onSubmit={action} className="space-y-2">
         <input type="hidden" name="ticketId" value={ticketId} />
         <label htmlFor={`withdraw-reason-${ticketId}`} className="text-sm font-medium">
           Reason (optional)

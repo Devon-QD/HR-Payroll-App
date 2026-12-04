@@ -31,6 +31,7 @@ import {
   validatePriorPayslipWorksheet,
   type PriorTaxableIncomeEntryMode,
 } from "@/src/modules/payroll/lib/prior-payslip-worksheet";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PriorEmploymentFormState = {
   status: "idle",
@@ -64,9 +65,10 @@ export function EmployeePriorEmploymentForm({
   setup,
 }: EmployeePriorEmploymentFormProps) {
   const router = useRouter();
-  const [saveState, saveAction, savePending] = useActionState(
+  const [saveState, saveAction, savePending] = useKeepValuesFormAction(
     savePriorEmploymentYtd,
     initialState,
+    { resetOnSuccess: true },
   );
   const [archiveState, archiveAction, archivePending] = useActionState(
     archivePriorEmploymentYtd,
@@ -404,7 +406,7 @@ export function EmployeePriorEmploymentForm({
         <form
           id="prior-employment-form"
           key={formKey}
-          action={saveAction}
+          onSubmit={saveAction}
           className="space-y-4"
         >
           <input type="hidden" name="employeeId" value={setup.employee.id} />

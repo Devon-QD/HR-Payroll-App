@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, Landmark, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   type PayeTaxFormState,
 } from "@/src/modules/payroll/actions/manage-paye-tax-config";
 import type { PayeTaxConfigRecord } from "@/src/modules/payroll/lib/paye-contribution";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayeTaxFormState = {
   status: "idle",
@@ -38,7 +39,7 @@ export function PayeTaxConfigForm({
   sourceId?: string | null;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     savePayeTaxConfig,
     initialState,
   );
@@ -66,7 +67,7 @@ export function PayeTaxConfigForm({
   );
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
           title={
             config && !sourceId

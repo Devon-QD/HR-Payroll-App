@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import {
   type CorrespondenceResponseActionState,
 } from "@/src/modules/hr/actions/manage-employee-correspondence-response";
 import type { CorrespondenceResponseSummary } from "@/src/modules/hr/data/get-employee-correspondence";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: CorrespondenceResponseActionState = {
   status: "idle",
@@ -86,9 +87,10 @@ export function CorrespondenceResponseSubmitForm({
   canUpdate: boolean;
   existingBody?: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     submitEmployeeCorrespondenceResponse,
     initialState,
+    { resetOnSuccess: true },
   );
   useActionToast(state);
 
@@ -102,7 +104,7 @@ export function CorrespondenceResponseSubmitForm({
         Provide a short written statement in response to this letter. You may
         update it while HR has not yet reviewed it.
       </p>
-      <form action={action} className="grid max-w-xl gap-3">
+      <form onSubmit={action} className="grid max-w-xl gap-3">
         <input type="hidden" name="correspondenceId" value={correspondenceId} />
         <div className="space-y-1.5">
           <label className="text-sm font-medium" htmlFor="responseBody">
@@ -232,14 +234,14 @@ function CorrespondenceResponseReviewForm({
   employeeId: string;
   correspondenceId: string;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     reviewEmployeeCorrespondenceResponse,
     initialState,
   );
   useActionToast(state);
 
   return (
-    <form action={action} className="grid max-w-xl gap-3 border-t border-border/70 pt-4">
+    <form onSubmit={action} className="grid max-w-xl gap-3 border-t border-border/70 pt-4">
       <input type="hidden" name="responseId" value={responseId} />
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="correspondenceId" value={correspondenceId} />

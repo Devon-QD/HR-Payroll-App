@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Landmark, Paperclip, PencilLine, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import {
   type ChangeRequestFormState,
   submitBankChangeRequest,
@@ -28,6 +28,7 @@ import {
 } from "@/src/modules/hr/actions/employee-change-requests";
 import type { ChangeRequestRow, MyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
 import { ID_TYPE_LABELS, ID_TYPES, MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 const selectClass =
@@ -78,7 +79,7 @@ function Field({
 }
 
 function ContactDialog({ data, open, onOpenChange }: { data: MyChangeRequests; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [state, action, pending] = useActionState(updateMyContactDetails, idle);
+  const [state, action, pending] = useKeepValuesFormAction(updateMyContactDetails, idle);
   useToastOnResult(state, () => onOpenChange(false));
   const errors = state.fieldErrors ?? {};
   return (
@@ -88,7 +89,7 @@ function ContactDialog({ data, open, onOpenChange }: { data: MyChangeRequests; o
           <DialogTitle>Contact details</DialogTitle>
           <DialogDescription>These save straight away.</DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-3" data-testid="contact-details-form">
+        <form onSubmit={action} className="space-y-3" data-testid="contact-details-form">
           <Field id="phone" label="Phone" error={errors.phone}>
             <Input id="phone" name="phone" type="tel" defaultValue={data.contacts.phone ?? ""} />
           </Field>
@@ -117,7 +118,7 @@ function ContactDialog({ data, open, onOpenChange }: { data: MyChangeRequests; o
 }
 
 function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [state, action, pending] = useActionState(submitPersonalChangeRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(submitPersonalChangeRequest, idle);
   useToastOnResult(state, () => onOpenChange(false));
   const errors = state.fieldErrors ?? {};
   const p = data.personal;
@@ -130,7 +131,7 @@ function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; 
             HR checks these before they change. Change only what&apos;s wrong; leave the rest as it is.
           </DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-3" data-testid="personal-change-form">
+        <form onSubmit={action} className="space-y-3" data-testid="personal-change-form">
           <div className="grid gap-3 sm:grid-cols-3">
             <Field id="firstName" label="First name" error={errors.firstName}>
               <Input id="firstName" name="firstName" defaultValue={p.firstName ?? ""} />
@@ -210,7 +211,7 @@ function BankDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [state, action, pending] = useActionState(submitBankChangeRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(submitBankChangeRequest, idle);
   const accounts = data.payAccounts;
   const [targetId, setTargetId] = useState(accounts[0]?.id ?? "");
   const [mode, setMode] = useState<"REPLACE" | "ADD">("REPLACE");
@@ -235,7 +236,7 @@ function BankDialog({
             Payroll approves it after 3 working days, so you can stop a change you didn&apos;t make.
           </DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
+        <form onSubmit={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
           <input type="hidden" name="mode" value={mode} />
           {accounts.length > 0 ? (
             <fieldset className="grid grid-cols-2 gap-2" data-testid="bank-mode">
@@ -361,9 +362,9 @@ function BankDialog({
 }
 
 function WithdrawButton({ requestId }: { requestId: string }) {
-  const [action, pending] = useToastAction(withdrawChangeRequest, idle);
+  const [action, pending] = useToastFormAction(withdrawChangeRequest, idle);
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <input type="hidden" name="requestId" value={requestId} />
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
         Withdraw

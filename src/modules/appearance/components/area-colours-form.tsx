@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { RotateCcwIcon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +24,7 @@ import {
 } from "@/src/modules/appearance/actions/save-area-colours";
 
 import "./area-colours.css";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: SaveAreaColoursState = { status: "idle" };
 
@@ -97,7 +98,7 @@ export function AreaColoursForm({
   const [enabled, setEnabled] = useState(settings.enabled);
   const [colours, setColours] = useState<Record<AppArea, string>>(settings.colours);
   const [drafts, setDrafts] = useState<Record<AppArea, string>>(settings.colours);
-  const [state, formAction, isPending] = useActionState(saveAreaColours, initialState);
+  const [state, formAction, isPending] = useKeepValuesFormAction(saveAreaColours, initialState);
 
   const dirty =
     enabled !== settings.enabled ||
@@ -120,7 +121,7 @@ export function AreaColoursForm({
   }
 
   return (
-    <form action={formAction} className="space-y-6" data-testid="area-colours-form">
+    <form onSubmit={formAction} className="space-y-6" data-testid="area-colours-form">
       <section
         aria-labelledby="area-colours-heading"
         className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-card"

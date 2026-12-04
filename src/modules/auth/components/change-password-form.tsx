@@ -1,7 +1,7 @@
 "use client";
 
 import { safeRedirectPath } from "@/src/lib/safe-redirect";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   type ChangePasswordFormState,
 } from "@/src/modules/auth/actions/change-password";
 import { logout } from "@/src/modules/auth/actions/login";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ChangePasswordFormState = {
   status: "idle",
@@ -26,7 +27,7 @@ const initialState: ChangePasswordFormState = {
 export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") ?? "/";
-  const [state, action, pending] = useActionState(changePassword, initialState);
+  const [state, action, pending] = useKeepValuesFormAction(changePassword, initialState);
   const chrome = useApplicationChrome();
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <form action={action} className="flex flex-col gap-6">
+      <form onSubmit={action} className="flex flex-col gap-6">
         <input type="hidden" name="next" value={nextPath} />
 
         <div className="space-y-2 text-center">

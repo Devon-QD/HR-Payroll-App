@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ import {
 } from "@/src/modules/assets/lib/asset-enums";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -47,7 +48,7 @@ export function AssetForm({
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
   const action = asset ? updateAsset : (submitRecordDraft as unknown as typeof updateAsset);
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
   const [assetType, setAssetType] = useState<AssetTypeValue>(
     asset?.assetType ?? "LAPTOP",
   );
@@ -60,7 +61,7 @@ export function AssetForm({
 
   return (
     <form
-      action={formAction}
+      onSubmit={formAction}
       className={pageShellClassName("md")}
       data-testid="asset-form"
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,6 +18,7 @@ import {
   DEFAULT_PAYSLIP_WATERMARK_SRC,
   type PayslipAppearanceSettings,
 } from "@/src/modules/payroll/lib/payslip-appearance";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: PayslipAppearanceFormState = { status: "idle", message: "" };
 
@@ -40,19 +41,20 @@ export function PayslipAppearanceForm({
   previewSrc: string | null;
   canManage: boolean;
 }) {
-  const [uploadState, uploadAction, uploadPending] = useActionState(
+  const [uploadState, uploadAction, uploadPending] = useKeepValuesFormAction(
     uploadPayslipWatermark,
     idle,
+    { resetOnSuccess: true },
   );
-  const [modeState, modeAction, modePending] = useActionState(
+  const [modeState, modeAction, modePending] = useKeepValuesFormAction(
     setPayslipWatermarkMode,
     idle,
   );
-  const [removeState, removeAction, removePending] = useActionState(
+  const [removeState, removeAction, removePending] = useKeepValuesFormAction(
     removePayslipWatermark,
     idle,
   );
-  const [restoreState, restoreAction, restorePending] = useActionState(
+  const [restoreState, restoreAction, restorePending] = useKeepValuesFormAction(
     restoreDefaultPayslipWatermark,
     idle,
   );
@@ -127,7 +129,7 @@ export function PayslipAppearanceForm({
             <p className="text-sm text-muted-foreground">
               PNG, JPEG, or WebP up to 2 MB. Transparent PNGs work best.
             </p>
-            <form action={uploadAction} className="flex flex-wrap items-end gap-3">
+            <form onSubmit={uploadAction} className="flex flex-wrap items-end gap-3">
               <label className="grid gap-1.5 text-sm">
                 <span className="text-xs font-medium text-muted-foreground">
                   Image file
@@ -161,7 +163,7 @@ export function PayslipAppearanceForm({
             <SectionHeading>Quick actions</SectionHeading>
             <div className="flex flex-wrap gap-2">
               {settings.watermarkMode !== "default" ? (
-                <form action={restoreAction}>
+                <form onSubmit={restoreAction}>
                   <Button
                     type="submit"
                     variant="outline"
@@ -173,7 +175,7 @@ export function PayslipAppearanceForm({
               ) : null}
               {settings.customStorageKey &&
               settings.watermarkMode !== "custom" ? (
-                <form action={modeAction}>
+                <form onSubmit={modeAction}>
                   <input type="hidden" name="watermarkMode" value="custom" />
                   <Button
                     type="submit"
@@ -185,7 +187,7 @@ export function PayslipAppearanceForm({
                 </form>
               ) : null}
               {settings.watermarkMode !== "none" ? (
-                <form action={removeAction}>
+                <form onSubmit={removeAction}>
                   <Button
                     type="submit"
                     variant="outline"

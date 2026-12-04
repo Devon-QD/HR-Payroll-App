@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import {
   Building2Icon,
@@ -11,6 +11,8 @@ import {
   SaveIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +46,7 @@ export function OrganizationForm({
   canManageReporting = false,
   brandAccent,
 }: OrganizationFormProps) {
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useKeepValuesFormAction(
     updateOrganization,
     initialState,
   );
@@ -95,7 +97,7 @@ export function OrganizationForm({
       <form
         key={`${organization.id}-v${organization.version}`}
         id="organization-profile-form"
-        action={formAction}
+        onSubmit={formAction}
         className="flex flex-col gap-8"
       >
         <input type="hidden" name="id" value={organization.id} />

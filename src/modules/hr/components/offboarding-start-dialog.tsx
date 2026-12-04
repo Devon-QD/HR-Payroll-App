@@ -4,7 +4,6 @@ import { todayIsoDate } from "@/src/lib/today";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  useActionState,
   useEffect,
   useId,
   useEffectEvent,
@@ -41,6 +40,7 @@ import {
 import { loadOffboardingStartAssets } from "@/src/modules/hr/actions/load-offboarding-start-assets";
 import { canProceedOffboarding } from "@/src/modules/hr/lib/can-proceed-offboarding";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 /** Stable id for the offboarding start dialog host. */
 export const OFFBOARDING_START_DIALOG_ID = "offboarding-start-dialog";
@@ -84,7 +84,7 @@ function AssignedAssetRow({
   employeeId: string;
   onReturned: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     returnEmployeeAsset,
     idleReturn,
   );
@@ -110,7 +110,7 @@ function AssignedAssetRow({
           {labelAssetEnum(asset.status)}
         </p>
       </div>
-      <form action={formAction}>
+      <form onSubmit={formAction}>
         <input type="hidden" name="assetId" value={asset.id} />
         <input type="hidden" name="employeeId" value={employeeId} />
         <input type="hidden" name="returnedAt" value={todayInputValue()} />
@@ -140,7 +140,7 @@ function OffboardingStartForm({
   const formId = useId();
   const [reasonCode, setReasonCode] = useState<string>("RESIGNATION");
   const [assetExceptionReason, setAssetExceptionReason] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     startEmployeeOffboarding,
     idleLifecycle,
   );
@@ -167,7 +167,7 @@ function OffboardingStartForm({
   return (
     <div className="space-y-4">
       {/* Offboarding fields only — asset returns are a sibling section below. */}
-      <form id={formId} action={formAction} className="space-y-4">
+      <form id={formId} onSubmit={formAction} className="space-y-4">
         <input type="hidden" name="employeeId" value={employeeId} />
 
         {state.status === "error" && state.message ? (

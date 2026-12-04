@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Braces,
   Calendar,
@@ -28,6 +28,7 @@ import {
   type DomainSettingsFormState,
 } from "@/src/modules/admin/actions/save-domain-settings";
 import type { DomainSettingRecord } from "@/src/modules/admin/data/get-domain-settings";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type DomainSettingsFormProps = {
   settings: DomainSettingRecord[];
@@ -173,7 +174,7 @@ function SettingValueInput({ setting }: { setting: DomainSettingRecord }) {
 }
 
 export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useKeepValuesFormAction(
     saveDomainSettings,
     initialState,
   );
@@ -201,7 +202,7 @@ export function DomainSettingsForm({ settings }: DomainSettingsFormProps) {
   }, {});
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
 
       <SettingsSectionChrome
         title="Advanced Settings"

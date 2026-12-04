@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
 import { type DeskFormState, saveHelpDeskSettings } from "@/src/modules/communication/helpdesk/actions/help-desk-actions";
 import { DESKS, DESK_CATEGORIES } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
+import { afterChecks, useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: DeskFormState = { status: "idle", message: "" };
 const selectClass = "mt-1 h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm text-foreground";
@@ -29,7 +30,7 @@ export function DeskSettingsForm({
   backup: string | null;
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(saveHelpDeskSettings, idle);
+  const [state, onSubmit, pending] = useKeepValuesFormAction(saveHelpDeskSettings, idle);
   const confirm = useConfirmSubmit();
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
@@ -41,12 +42,11 @@ export function DeskSettingsForm({
 
   return (
     <form
-      action={action}
-      onSubmit={confirm.handler({
+      onSubmit={afterChecks(confirm.handler({
         title: "Save help desk settings?",
         description: "New targets apply to requests opened from now on. Open requests keep the targets they started with.",
         confirmLabel: "Save",
-      })}
+      }), onSubmit)}
       className="space-y-6"
     >
       {DESKS.map((desk) => (

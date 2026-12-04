@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BriefcaseBusiness, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import {
 } from "@/src/modules/hr/actions/create-employee-assignment";
 import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: EmployeeAssignmentFormState = {
   status: "idle",
@@ -27,7 +28,7 @@ export function PositionAssignmentForm({
 }: {
   data: PositionAssignmentFormData;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     createEmployeeAssignment,
     initialState,
   );
@@ -49,7 +50,7 @@ export function PositionAssignmentForm({
   }, [state]);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <PageShell size="md">
       <input
         type="hidden"

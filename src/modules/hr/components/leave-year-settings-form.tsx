@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import {
   saveLeaveYearSettings,
@@ -26,7 +27,7 @@ export function LeaveYearSettingsForm({ basis }: { basis: LeaveYearBasis }) {
   );
 
   return (
-    <form action={run} className="space-y-4" data-testid="leave-year-form">
+    <form onSubmit={submitKeepingValues(run)} className="space-y-4" data-testid="leave-year-form">
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-heading">
           The leave year runs by

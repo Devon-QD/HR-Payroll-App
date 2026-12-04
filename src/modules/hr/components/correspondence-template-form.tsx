@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/hr/actions/manage-correspondence-templates";
 import { defaultAllowsEmployeeResponse } from "@/src/modules/hr/lib/correspondence-response";
 import { CORRESPONDENCE_CATEGORIES } from "@/src/modules/hr/lib/correspondence-visibility";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: TemplateFormState = {
   status: "idle",
@@ -53,7 +54,7 @@ export function CorrespondenceTemplateForm({
     mode === "create"
       ? createCorrespondenceTemplate
       : updateCorrespondenceTemplate;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -64,7 +65,7 @@ export function CorrespondenceTemplateForm({
   const cancelHref = "/people/documents/templates";
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       {mode === "edit" && initial ? (
         <input type="hidden" name="templateId" value={initial.id} />
       ) : null}

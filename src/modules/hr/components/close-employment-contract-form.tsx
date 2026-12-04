@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleStop } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,6 +18,7 @@ import type { EmploymentContractProfile } from "@/src/modules/hr/data/get-employ
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: CloseContractFormState = {
   status: "idle",
@@ -42,7 +43,7 @@ export function CloseEmploymentContractForm({
   const defaultClosureStatus = closingAfterProbation
     ? "TERMINATED"
     : "EXPIRED";
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     closeEmploymentContract,
     initialState,
   );
@@ -63,7 +64,7 @@ export function CloseEmploymentContractForm({
   }, [state]);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <PageShell>
       <input type="hidden" name="employeeId" value={contract.employee.id} />
 

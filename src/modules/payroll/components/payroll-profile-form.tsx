@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import {
@@ -46,6 +46,7 @@ import {
   OTHER_FINANCIAL_INSTITUTION_ID,
   getTtFinancialInstitutionById,
 } from "@/src/modules/payroll/lib/tt-financial-institutions";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PayrollProfileFormState = {
   status: "idle",
@@ -69,7 +70,7 @@ function InstructionActionForm({
   children: React.ReactNode;
   hidden: Record<string, string>;
 }) {
-  const [state, formAction, pending] = useActionState(action, instructionIdle);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, instructionIdle);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -80,7 +81,7 @@ function InstructionActionForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="inline-flex">
+    <form onSubmit={formAction} className="inline-flex">
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
@@ -221,7 +222,7 @@ export function PayrollProfileForm({
   entityNav = null,
   compactHeader = false,
 }: PayrollProfileFormProps) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     savePayrollProfile,
     initialState,
   );
@@ -389,7 +390,7 @@ export function PayrollProfileForm({
 
   return (
     <>
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <PageShell size="lg" className="min-w-0">
         <PageHeader
           variant={compactHeader ? "plain" : undefined}

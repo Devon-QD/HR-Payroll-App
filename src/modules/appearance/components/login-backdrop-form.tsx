@@ -6,7 +6,7 @@ import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CalmCard } from "@/src/components/record/detail";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import type { AppArea } from "@/src/lib/theme/area-colours";
 import {
   removeLoginBackdrop,
@@ -41,9 +41,9 @@ export function LoginBackdropForm({
   areaHexes: Record<AppArea, string>;
   canEdit: boolean;
 }) {
-  const [upload, uploading] = useToastAction(uploadLoginBackdrop, idle);
-  const [remove, removing] = useToastAction(removeLoginBackdrop, idle);
-  const [saveStyle, saving] = useToastAction(saveLoginBackdropStyle, idle);
+  const [upload, uploading] = useToastFormAction(uploadLoginBackdrop, idle, undefined, { resetOnSuccess: true });
+  const [remove, removing] = useToastFormAction(removeLoginBackdrop, idle);
+  const [saveStyle, saving] = useToastFormAction(saveLoginBackdropStyle, idle);
   const [overlay, setOverlay] = useState<BackdropOverlay>(backdrop.overlay);
   const [tone, setTone] = useState<BackdropTone>(backdrop.tone);
   const [focus, setFocus] = useState<BackdropFocus>(backdrop.focus);
@@ -95,7 +95,7 @@ export function LoginBackdropForm({
           {canEdit ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <form action={upload} className="flex flex-wrap items-center gap-2">
+                <form onSubmit={upload} className="flex flex-wrap items-center gap-2">
                   <Input
                     type="file"
                     name="backdrop"
@@ -109,7 +109,7 @@ export function LoginBackdropForm({
                   </Button>
                 </form>
                 {hasImage ? (
-                  <form action={remove}>
+                  <form onSubmit={remove}>
                     <Button type="submit" size="sm" variant="outline" disabled={removing}>
                       {removing ? "Removing…" : "Use the illustration"}
                     </Button>
@@ -118,7 +118,7 @@ export function LoginBackdropForm({
               </div>
 
               {hasImage ? (
-                <form action={saveStyle} className="flex flex-wrap items-end gap-3">
+                <form onSubmit={saveStyle} className="flex flex-wrap items-end gap-3">
                   <label className="text-xs text-muted-foreground">
                     Overlay
                     <select name="overlay" className={`${SELECT} mt-1 block`} value={overlay} onChange={(e) => setOverlay(e.target.value as BackdropOverlay)}>

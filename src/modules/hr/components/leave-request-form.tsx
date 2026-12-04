@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -44,6 +44,7 @@ import {
   availablePersonalLeave,
   planPersonalLeaveFromVacation,
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveRequestFormState = {
   status: "idle",
@@ -137,7 +138,7 @@ export function LeaveRequestForm({
   }, [isOnBehalf]);
 
   const [step, setStep] = useState<StepId>(isOnBehalf ? "who" : "type");
-  const [state, action, pending] = useActionState(
+  const [state, submit, pending] = useKeepValuesFormAction(
     createLeaveRequest,
     initialState,
   );
@@ -483,7 +484,6 @@ export function LeaveRequestForm({
 
   return (
     <form
-      action={action}
       onSubmit={(event) => {
         // Only the explicit "Submit request" button on the last step may
         // submit. Enter in a field, or any other submitter, is ignored.
@@ -494,7 +494,9 @@ export function LeaveRequestForm({
           !submitter.hasAttribute("data-wizard-submit")
         ) {
           event.preventDefault();
+          return;
         }
+        submit(event);
       }}
     >
       <input type="hidden" name="mode" value={data.mode} />

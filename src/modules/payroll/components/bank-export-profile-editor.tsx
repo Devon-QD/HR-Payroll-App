@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import {
   parseFirstCitizensConfiguration,
   type FirstCitizensConfiguration,
 } from "@/src/modules/payroll/lib/first-citizens-export";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: BankExportProfileFormState = {
   status: "idle",
@@ -48,7 +49,7 @@ export function BankExportProfileEditor({
   profile: BankExportProfileEditorRow;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateBankExportProfile,
     initialState,
   );
@@ -91,7 +92,7 @@ export function BankExportProfileEditor({
       <p className="mb-4 text-xs text-muted-foreground">Code: {profile.code}</p>
 
       {canManage ? (
-        <form action={formAction} className="grid max-w-2xl gap-4">
+        <form onSubmit={formAction} className="grid max-w-2xl gap-4">
           <input type="hidden" name="id" value={profile.id} />
           <div className="grid gap-2">
             <label htmlFor={`name-${profile.id}`} className="text-sm font-medium">

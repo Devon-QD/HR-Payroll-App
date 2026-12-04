@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   type LeaveEntitlementFormState,
 } from "@/src/modules/hr/actions/manage-leave-entitlement-rule";
 import type { LeaveTypeDetailRecord } from "@/src/modules/hr/data/get-leave-types";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveEntitlementFormState = {
   status: "idle",
@@ -24,7 +25,7 @@ export function LeaveEntitlementRuleForm({
   leaveTypeId: string;
   rule?: LeaveTypeDetailRecord["entitlementRules"][number];
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveLeaveEntitlementRule,
     initialState,
   );
@@ -40,7 +41,7 @@ export function LeaveEntitlementRuleForm({
   }, [state]);
 
   return (
-    <form action={formAction} className="grid gap-4 md:grid-cols-2">
+    <form onSubmit={formAction} className="grid gap-4 md:grid-cols-2">
       <input type="hidden" name="leaveTypeId" value={leaveTypeId} />
       {rule && <input type="hidden" name="id" value={rule.id} />}
       <input type="hidden" name="yearFields" value="1" />

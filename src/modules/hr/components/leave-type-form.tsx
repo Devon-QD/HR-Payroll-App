@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +27,7 @@ import {
   LEAVE_YEAR_BASES,
   LEAVE_YEAR_BASIS_LABELS,
 } from "@/src/modules/hr/lib/leave-year";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveTypeFormState = {
   status: "idle",
@@ -73,7 +74,7 @@ export function LeaveTypeForm({
   leaveType?: LeaveTypeDetailRecord | null;
 }) {
   const action = leaveType ? updateLeaveType : createLeaveType;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
   const [code, setCode] = useState(leaveType?.code ?? "");
   const [name, setName] = useState(leaveType?.name ?? "");
   const [category, setCategory] = useState<InferredLeaveTypeCategory>(
@@ -87,7 +88,7 @@ export function LeaveTypeForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
         title={leaveType ? "Edit leave type" : "New leave type"}
         description="Configure leave categories, balance requirements, and document rules."

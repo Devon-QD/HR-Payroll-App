@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Drawer } from "@/src/components/app/overlays/drawer";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import { submitExpenseClaim, type ExpenseFormState } from "@/src/modules/expenses/actions/manage-expense-claims";
 import type { ExpenseCategoryRow } from "@/src/modules/expenses/data/get-expenses";
 import { receiptRequired } from "@/src/modules/expenses/lib/expense-claims";
@@ -42,7 +42,7 @@ export function ExpenseClaimDrawer({
   const active = categories.filter((c) => c.isActive || c.id === draft?.categoryId);
   const [categoryId, setCategoryId] = useState(draft?.categoryId ?? "");
   const [amount, setAmount] = useState(draft ? draft.amount.toFixed(2) : "");
-  const [run, pending] = useToastAction(submitExpenseClaim, idle, () => setOpen(false));
+  const [run, pending] = useToastFormAction(submitExpenseClaim, idle, () => setOpen(false));
   const category = active.find((c) => c.id === categoryId);
   const value = Number(amount);
   const needsReceipt = category ? receiptRequired(category, Number.isFinite(value) ? value : 0) : false;
@@ -76,7 +76,7 @@ export function ExpenseClaimDrawer({
       {active.length === 0 ? (
         <p className="text-sm text-muted-foreground">HR hasn&apos;t set up any expense categories yet.</p>
       ) : (
-        <form id="expense-claim-form" action={run} className="space-y-4" encType="multipart/form-data">
+        <form id="expense-claim-form" onSubmit={run} className="space-y-4" encType="multipart/form-data">
           {draft ? <input type="hidden" name="claimId" value={draft.id} /> : null}
           <label className="block text-sm font-medium">
             Category

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Hash, RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -29,6 +29,7 @@ import {
   nextNumberFromCurrent,
   previewNextReference,
 } from "@/src/modules/admin/lib/numbering-sequence";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type NumberingSequencesFormProps = {
   sequences: NumberingSequenceRecord[];
@@ -52,7 +53,7 @@ function SequenceResetDialog({
   sequence: NumberingSequenceRecord;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     resetNumberingSequence,
     initialState,
   );
@@ -115,7 +116,7 @@ function SequenceResetDialog({
           </div>
         ) : null}
 
-        <form action={formAction}>
+        <form onSubmit={formAction}>
           <input type="hidden" name="id" value={sequence.id} />
           <input type="hidden" name="version" value={sequence.version} />
 
@@ -203,7 +204,7 @@ function SequenceNextNumberField({
 export function NumberingSequencesForm({
   sequences,
 }: NumberingSequencesFormProps) {
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useKeepValuesFormAction(
     saveNumberingSequences,
     initialState,
   );
@@ -223,7 +224,7 @@ export function NumberingSequencesForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
 
       <SettingsSectionChrome
         title="Numbering Sequences"

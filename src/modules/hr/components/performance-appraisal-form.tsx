@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardCheck, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import {
   type PerformanceAppraisalFormState,
 } from "@/src/modules/hr/actions/create-performance-appraisal";
 import type { AppraisalCreationData } from "@/src/modules/hr/data/get-performance-appraisals";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: PerformanceAppraisalFormState = {
   status: "idle",
@@ -33,7 +34,7 @@ export function PerformanceAppraisalForm({
 }: {
   data: AppraisalCreationData;
 }) {
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     createPerformanceAppraisal,
     initialState,
   );
@@ -60,7 +61,7 @@ export function PerformanceAppraisalForm({
   }, [state]);
 
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <PageShell>
       <input type="hidden" name="employeeId" value={data.employee.id} />
 

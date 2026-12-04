@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
@@ -83,6 +83,7 @@ import {
 } from "@/src/modules/hr/components/contract-leave-year-grid";
 import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
 import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: EmploymentContractFormState = {
   status: "idle",
@@ -316,7 +317,7 @@ export function EmploymentContractForm({
   );
   const isBoardMember = history.employee.workforceCategory === "BOARD";
 
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     createEmploymentContract,
     initialState,
   );
@@ -827,7 +828,7 @@ export function EmploymentContractForm({
 
   return (
     <>
-    <form ref={formRef} action={action}>
+    <form ref={formRef} onSubmit={action}>
       <PageShell>
       <input type="hidden" name="employeeId" value={employee.id} />
       <input type="hidden" name="employeeUpdatedAt" value={employee.updatedAt} />
