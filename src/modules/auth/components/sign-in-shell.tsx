@@ -43,10 +43,10 @@ export async function SignInShell({ children, framed = false }: { children: Reac
   const { backdrop, layout } = look;
   const kind = backdrop.imageVersion ? "image" : "illustration";
   // The page takes the organisation's colour before anyone signs in.
+  // globals.css derives --primary from these, for light and dark.
   const brandStyle = {
-    "--primary": look.brandHex,
-    "--primary-hover": mixHexToward(look.brandHex, "#000000", 0.16),
-    "--ring": look.brandHex,
+    "--palette-primary": look.brandHex,
+    "--palette-primary-hover": mixHexToward(look.brandHex, "#000000", 0.16),
   } as CSSProperties;
 
   const art = (illustrationClassName: string) => (

@@ -642,6 +642,20 @@ html:has([data-print-document]) body {
   html:has([data-sign-in-shell]) {
     scrollbar-gutter: auto;
   }
+  /* Signed out, the page carries the organisation colour as an inline
+     --palette-primary; derive the accent from it here so dark mode gets
+     the same lighter accent (and dark text on it) as the signed-in app. */
+  [data-sign-in-shell] {
+    --primary: var(--palette-primary);
+    --primary-hover: var(--palette-primary-hover);
+    --ring: var(--palette-primary);
+    --focus-ring: color-mix(in srgb, var(--palette-primary) 85%, transparent);
+  }
+  html.dark [data-sign-in-shell] {
+    --primary: color-mix(in srgb, var(--palette-primary) 45%, #ffffff);
+    --primary-hover: color-mix(in srgb, var(--palette-primary) 35%, #ffffff);
+    --ring: var(--primary);
+  }
   body {
     @apply bg-canvas text-foreground antialiased;
     /* Mica: the window tint, with one faint wash of the theme colour from

@@ -73,6 +73,13 @@ async function expectNoSidewaysScroll(page: Page) {
   if (!size.tall) expect(size.gutter).toBe(0);
 }
 
+/** Average channel 0–255 of a computed colour: rgb(…) or color(srgb 0–1 …). */
+function brightness(colour: string): number {
+  const [r, g, b] = (colour.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+  const scale = colour.startsWith("color(") ? 255 : 1;
+  return ((r + g + b) / 3) * scale;
+}
+
 let original: Layout = "split";
 let admin: Page;
 
@@ -191,8 +198,10 @@ for (const layout of LAYOUTS) {
       // The label reads light on the dark card, not black on dark grey.
       const label = night.locator('label[for="email"]');
       const colour = await label.evaluate((el) => getComputedStyle(el).color);
-      const [r, g, b] = (colour.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-      expect((r + g + b) / 3).toBeGreaterThan(150);
+      expect(brightness(colour)).toBeGreaterThan(150);
+      // The accent (link) is the lighter dark-mode one, not the light-mode colour.
+      const link = await night.getByRole("link", { name: "Forgot password?" }).evaluate((el) => getComputedStyle(el).color);
+      expect(brightness(link)).toBeGreaterThan(140);
       await expectNoSidewaysScroll(night);
       await shot(night, `${layout}-${viewport === PHONE ? "phone" : "desktop"}-dark`);
       await dark.close();
