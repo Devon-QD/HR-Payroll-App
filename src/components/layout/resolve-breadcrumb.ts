@@ -156,7 +156,7 @@ const PATH_LABELS: Record<string, string> = {
 };
 
 /** Intermediate paths with no page of their own. */
-const HIDDEN_PATHS = new Set(["/administration/notifications", "/sign-off/policies"]);
+const HIDDEN_PATHS = new Set(["/administration/notifications", "/announcements/policies"]);
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader

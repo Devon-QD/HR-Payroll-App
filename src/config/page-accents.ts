@@ -191,7 +191,6 @@ const PAGE_ACCENT_ROUTES: Array<{
   { prefix: "/assets", id: "assets" },
   { prefix: "/reports", id: "reports" },
   { prefix: "/contracts", id: "contracts" },
-  { prefix: "/sign-off", id: "contracts" },
   { prefix: "/cases", id: "contracts" },
   { prefix: "/notifications", id: "notifications" },
   { prefix: "/me", id: "me" },
@@ -244,7 +243,6 @@ const PAGE_AREA_ROUTES: Array<{ prefix: string; area: AppArea }> = (
     // HR / People
     { prefix: "/people", area: "hr" },
     { prefix: "/contracts", area: "hr" },
-    { prefix: "/sign-off", area: "hr" },
     { prefix: "/cases", area: "hr" },
     { prefix: "/documents", area: "hr" },
     { prefix: "/reports/people", area: "hr" },

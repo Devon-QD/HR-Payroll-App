@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Megaphone, MapPin, Plus } from "lucide-react";
+import { FileSignature, Megaphone, MapPin, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ import {
   announcementStatusLabel,
   announcementStatusVariant,
 } from "@/src/modules/communication/announcements/lib/announcement-rules";
+import { PoliciesTab } from "@/src/modules/signoff/components/policies-tab";
+import { countWaitingPolicies } from "@/src/modules/signoff/data/get-sign-off";
 
 export const metadata: Metadata = {
   title: "Announcements",
@@ -32,19 +34,22 @@ export default async function AnnouncementsPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const [params, user, capabilities] = await Promise.all([searchParams, requireCurrentUser(), getUserCapabilities()]);
+  const policiesWaiting = await countWaitingPolicies({ organizationId: user.organizationId, employeeId: user.employeeId ?? null });
   const canManage = capabilities?.can("announcements.manage") ?? false;
-  const view = canManage && params.view !== "feed" ? "manage" : "feed";
+  const view = params.view === "policies" ? "policies" : canManage && params.view !== "feed" ? "manage" : "feed";
 
-  const tabs = canManage ? (
-    <nav aria-label="Announcement views" className="flex flex-wrap gap-2">
-      <Button
-        nativeButton={false}
-        size="sm"
-        variant={view === "manage" ? "default" : "outline"}
-        render={<Link href="/announcements" aria-current={view === "manage" ? "page" : undefined} />}
-      >
-        Manage
-      </Button>
+  const tabs = (
+    <nav aria-label="Announcement views" className="flex flex-wrap gap-2" data-testid="announcement-tabs">
+      {canManage ? (
+        <Button
+          nativeButton={false}
+          size="sm"
+          variant={view === "manage" ? "default" : "outline"}
+          render={<Link href="/announcements" aria-current={view === "manage" ? "page" : undefined} />}
+        >
+          Manage
+        </Button>
+      ) : null}
       <Button
         nativeButton={false}
         size="sm"
@@ -53,8 +58,30 @@ export default async function AnnouncementsPage({
       >
         For me
       </Button>
+      <Button
+        nativeButton={false}
+        size="sm"
+        variant={view === "policies" ? "default" : "outline"}
+        render={<Link href="/announcements?view=policies" aria-current={view === "policies" ? "page" : undefined} />}
+      >
+        <FileSignature />
+        Policies
+        {policiesWaiting ? <span className="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums">{policiesWaiting}</span> : null}
+      </Button>
     </nav>
-  ) : null;
+  );
+
+  if (view === "policies" && capabilities) {
+    return (
+      <CollectionTemplate
+        title="Announcements"
+        description="Policies to read and sign. Your typed name is your signature, kept with the date, time and the exact document."
+        above={tabs}
+      >
+        <PoliciesTab capabilities={capabilities} />
+      </CollectionTemplate>
+    );
+  }
 
   if (view === "feed") {
     const list = await listAnnouncementsForReader(user.id, user.organizationId);

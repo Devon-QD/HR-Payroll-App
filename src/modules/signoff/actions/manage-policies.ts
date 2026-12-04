@@ -27,8 +27,8 @@ function uploaded(formData: FormData, key: string): File | null {
 }
 
 function refresh(policyId?: string) {
-  revalidatePath("/sign-off");
-  if (policyId) revalidatePath(`/sign-off/policies/${policyId}`);
+  revalidatePath("/announcements");
+  if (policyId) revalidatePath(`/announcements/policies/${policyId}`);
 }
 
 async function admin() {
@@ -73,7 +73,7 @@ async function notifySigners(input: {
     title: input.title,
     message: input.message,
     moduleKey: "hr",
-    actionUrl: `/sign-off/policies/${input.policy.id}`,
+    actionUrl: `/announcements/policies/${input.policy.id}`,
     relatedType: "Policy",
     relatedId: input.policy.id,
     recipients: userIds.map((userId) => ({ userId, sendEmail: false })),

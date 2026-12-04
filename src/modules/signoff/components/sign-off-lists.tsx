@@ -137,7 +137,7 @@ export function PolicyList({ policies }: { policies: PolicySummary[] }) {
       {policies.map((policy) => (
         <li key={policy.id}>
           <Link
-            href={`/sign-off/policies/${policy.id}`}
+            href={`/announcements/policies/${policy.id}`}
             className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 transition-colors hover:bg-muted/50"
           >
             <span className="min-w-0 flex-1">
@@ -232,7 +232,7 @@ export function PolicyAdminButtons({ policyId, archived, waiting }: { policyId: 
 export function DeletePolicyButton({ policyId, title, signed }: { policyId: string; title: string; signed: number }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
-  const [run, pending] = useToastAction(deletePolicy, idle, () => router.push("/sign-off"));
+  const [run, pending] = useToastAction(deletePolicy, idle, () => router.push("/announcements?view=policies"));
   if (!asking) {
     return (
       <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="delete-policy">

@@ -60,7 +60,8 @@ function textValue(formData: FormData, key: string): string {
 
 function revalidateContractPaths(employeeId: string, contractId: string) {
   revalidatePathsAfterContractActivate(employeeId, contractId);
-  revalidatePath("/sign-off");
+  revalidatePath("/contracts");
+  revalidatePath("/me/contracts");
 }
 
 async function signerDisplayName(userId: string): Promise<string> {

@@ -76,7 +76,7 @@ const BADGE_LABEL: Record<keyof NavCounts, (n: number) => string> = {
   messages: (n) => `${n} unread messages`,
   helpRequests: (n) => `${n} requests with new replies`,
   helpDesk: (n) => `${n} desk requests to look at`,
-  announcements: (n) => `${n} announcements to acknowledge`,
+  announcements: (n) => `${n} announcements to acknowledge or policies to sign`,
   signOff: (n) => `${n} waiting for your signature`,
 };
 

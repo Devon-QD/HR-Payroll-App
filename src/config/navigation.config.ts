@@ -9,7 +9,6 @@ import {
   Receipt,
   Scale,
   Settings,
-  Signature,
   Users,
   Wallet,
   UserRound,
@@ -140,15 +139,6 @@ export const navigationConfig: NavSection[] = [
         href: "/me",
         icon: UserRound,
         anyOf: ["people.profile.view_own"],
-      },
-      {
-        // Contracts and policies to sign; HR also tracks everyone's progress.
-        title: "Sign-off",
-        href: "/sign-off",
-        icon: Signature,
-        badge: "signOff",
-        anyOf: ["people.profile.view_own", "people.manage", "contracts.manage"],
-        hideForBoard: true,
       },
     ],
   },

@@ -84,7 +84,7 @@ export function PolicyDetailsDrawer({
   const [open, setOpen] = useState(false);
   const [run, pending] = useToastAction(policy ? updatePolicyDetails : createPolicy, idle, (result) => {
     setOpen(false);
-    if (!policy && result.id) router.push(`/sign-off/policies/${result.id}`);
+    if (!policy && result.id) router.push(`/announcements/policies/${result.id}`);
     else router.refresh();
   });
   const formId = `policy-${policy?.id ?? "new"}`;

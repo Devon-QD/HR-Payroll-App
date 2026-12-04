@@ -27,6 +27,8 @@ import {
   type ContractMonitoringRecord,
 } from "@/src/modules/hr/data/get-employment-contracts";
 import { requireContractViewAccess } from "@/src/modules/hr/data/require-people-access";
+import { ContractsToSign } from "@/src/modules/signoff/components/sign-off-lists";
+import { getContractsToSign } from "@/src/modules/signoff/data/get-sign-off";
 import {
   CONTRACTS_HEADER_ACTIONS_SLOT_CLASS,
   CONTRACTS_SHELL_SIZE,
@@ -413,6 +415,8 @@ export default async function ContractsPage({
     "contracts.manage",
     "people.manage",
   );
+  // Contracts waiting for the employee's or the organisation's signature.
+  const signing = canManageContracts ? await getContractsToSign(capabilities) : null;
 
   const categoryFilter = parseCategoryFilter(params.category);
   const viewFilter = parseViewFilter(params.view, params.expiring);
@@ -682,6 +686,15 @@ export default async function ContractsPage({
           </div>
         }
       />
+
+      {signing && signing.contracts.length ? (
+        <section aria-labelledby="contracts-to-sign" className="space-y-3" data-testid="contracts-to-sign">
+          <h2 id="contracts-to-sign" className="text-[0.9375rem] font-semibold text-heading">
+            Waiting for a signature · {signing.contracts.length}
+          </h2>
+          <ContractsToSign contracts={signing.contracts} signerName={signing.signerName} />
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
         <div

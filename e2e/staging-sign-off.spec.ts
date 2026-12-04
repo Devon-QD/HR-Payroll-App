@@ -58,13 +58,13 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 
 test("HR publishes a policy for all staff", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/sign-off");
-  await expect(page.getByRole("heading", { name: "Sign-off", level: 1 })).toBeVisible();
+  await page.goto("/announcements?view=policies");
+  await expect(page.getByTestId("policies-tab")).toBeVisible();
   await page.getByTestId("new-policy").filter({ visible: true }).first().click();
   await page.getByLabel("Title").fill(TITLE);
   await page.getByTestId("policy-file").setInputFiles({ name: "code-of-conduct.pdf", mimeType: "application/pdf", buffer: pdf("Version 1") });
   await page.getByTestId("save-policy").click();
-  await page.waitForURL(/\/sign-off\/policies\/[^/]+$/, { timeout: SETTLE });
+  await page.waitForURL(/\/announcements\/policies\/[^/]+$/, { timeout: SETTLE });
   policyUrl = new URL(page.url()).pathname;
   await expect(page.getByTestId("policy-roster")).toBeVisible({ timeout: SETTLE });
   const file = await page.request.get(`${policyUrl}/file`);
@@ -75,10 +75,10 @@ test("HR publishes a policy for all staff", async ({ browser }) => {
 
 test("the employee is asked, a wrong name is refused, and the right name signs", async ({ browser }) => {
   const page = await signIn(browser, EMPLOYEE);
-  await page.goto("/sign-off");
+  await page.goto("/announcements?view=policies");
   const waiting = page.getByTestId("sign-off-waiting");
   await expect(waiting).toContainText(TITLE, { timeout: SETTLE });
-  await expect(page.getByTestId("sign-off-badge").first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("announcements-badge").first()).toBeVisible({ timeout: SETTLE });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/sign-off-employee.png`, fullPage: true });
   await page.goto(policyUrl);
   await expect(page.getByTestId("policy-viewer")).toBeVisible();
@@ -95,7 +95,7 @@ test("the employee is asked, a wrong name is refused, and the right name signs",
   await page.getByTestId("sign-name").fill(name.toUpperCase());
   await page.getByTestId("confirm-sign").click();
   await expect(page.getByTestId("policy-signed-note")).toContainText("version 1", { timeout: SETTLE });
-  await page.goto("/sign-off");
+  await page.goto("/announcements?view=policies");
   await expect(page.getByTestId("sign-off-signed")).toContainText(TITLE);
 });
 
@@ -111,25 +111,33 @@ test("HR sees the signature, publishes a version that asks again, then archives"
   await expect(page.getByRole("heading", { name: /Version 2/ }).first()).toBeVisible({ timeout: SETTLE });
 
   const employee = await signIn(browser, EMPLOYEE);
-  await employee.goto("/sign-off");
+  await employee.goto("/announcements?view=policies");
   await expect(employee.getByTestId("sign-off-waiting")).toContainText(TITLE, { timeout: SETTLE });
 
   await page.reload();
   await page.getByRole("button", { name: "Archive" }).click();
   await expect(page.getByText(/Policy archived/)).toBeVisible({ timeout: SETTLE });
-  await employee.goto("/sign-off");
+  await employee.goto("/announcements?view=policies");
   // Archived: nobody is asked any more.
   await expect(employee.getByText(TITLE)).toHaveCount(0);
 });
 
-test("HR deletes the policy; it disappears from Sign-off", async ({ browser }) => {
+test("HR deletes the policy; it disappears from Policies", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto(policyUrl);
   await page.getByTestId("delete-policy").click();
   await page.getByTestId("delete-policy-form").getByLabel(/Why delete/).fill("Test policy made in error");
   await page.getByTestId("delete-policy-form").getByRole("button", { name: "Delete policy" }).click();
-  await page.waitForURL(/\/sign-off$/, { timeout: SETTLE });
+  await page.waitForURL(/\/announcements\?view=policies$/, { timeout: SETTLE });
   await expect(page.getByText(TITLE)).toHaveCount(0);
   await expectNotFound(page, policyUrl);
   expect((await page.request.get(`${policyUrl}/file`)).status()).toBe(404);
+});
+
+test("the old Sign-off address opens Announcements → Policies, and the sidebar has no Sign-off", async ({ browser }) => {
+  const page = await signIn(browser, EMPLOYEE);
+  await page.goto("/sign-off");
+  await page.waitForURL(/\/announcements\?view=policies$/, { timeout: SETTLE });
+  await expect(page.getByTestId("policies-tab")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign-off", exact: true })).toHaveCount(0);
 });

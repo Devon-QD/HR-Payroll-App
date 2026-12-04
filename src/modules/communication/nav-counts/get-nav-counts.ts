@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { countWaitingSignatures } from "@/src/modules/signoff/data/get-sign-off";
+import { countWaitingPolicies, countWaitingSignatures } from "@/src/modules/signoff/data/get-sign-off";
 import { getAnnouncementHighlights } from "@/src/modules/communication/announcements/data/get-announcements";
 import { deskWhere, getDeskViewer } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { DESKS } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
@@ -99,7 +99,12 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
     }),
     safe(async () => {
       if (isBoard) return null;
-      return (await getAnnouncementHighlights(user.id, user.organizationId)).needsAck.length;
+      // Announcements to acknowledge, plus policies to read and sign (Policies tab).
+      const [highlights, policies] = await Promise.all([
+        getAnnouncementHighlights(user.id, user.organizationId),
+        countWaitingPolicies({ organizationId: user.organizationId, employeeId: user.employeeId ?? null }),
+      ]);
+      return highlights.needsAck.length + policies;
     }),
     safe(async () => {
       if (isBoard) return null;
