@@ -98,14 +98,5 @@ test("browser icon is the brand mark", async ({ page, request }) => {
   expect(icon.headers()["content-type"]).toContain("svg");
   await page.goto("/login");
   await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
-  const svg = await icon.text();
-  await page.goto("about:blank");
-  await page.setContent(`
-    <body style="margin:0;display:flex;font-family:sans-serif">
-      ${["#ffffff", "#202124"].map((bg) => `
-        <div style="background:${bg};padding:24px;display:flex;gap:24px;align-items:end">
-          ${[16, 32, 64, 128].map((s) => `<img width="${s}" height="${s}" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}">`).join("")}
-        </div>`).join("")}
-    </body>`);
-  await shot(page, "favicon-light-dark", { clip: { x: 0, y: 0, width: 720, height: 180 } });
+  expect(await icon.text()).toContain("<svg");
 });

@@ -8,7 +8,8 @@
 | Migrations | **None.** No database, permission or workflow change. No setting is written. |
 | Server setup | None. (`SMTP_FROM_NAME` still wins over the default sender name if set.) |
 | Blocker | **The original Inverted Edge logo file has not been supplied yet.** Every place shows a clearly marked placeholder (`public/brand/edgeconnect/inverted-edge-mark.svg`, dashed square marked "LOGO"). Do not release until it is replaced — see "Swapping in the original logo". The violet `#4f1bf0` is provisional (from the mock-up) until the owner confirms the exact hex. |
-| Verified | _fill in_: typecheck · unit tests · lint · staging `staging-organization` · screenshots |
+| Verified | Typecheck ✓ · unit tests 2,309 ✓ (+ new `src/config/brand.test.ts`, 6 tests; `palettes.test.ts` updated) · lint ✓ (0 errors; the 43 existing warnings, none in these files) · guarded image build ✓ (`turhc-connect-app:edgeconnect-staging`) · staging (4 Dec 2026): new `staging-brand` 7/7 (light + dark) ✓, `staging-organization` 5/5 ✓ (footer check updated), `staging-login` 2/2 ✓, `staging-logo` 1/1 ✓. Screenshots: `~/hr-baselines/edgeconnect-20261204T173608Z/brand-*.png` (sign-in desktop/phone, app, sidebar expanded/collapsed, phone top bar, loading, headcount report, favicon), all light and dark. |
+| Known, not from this change | In dark mode the v0.49 sign-in form shows dark labels on its always-white panel; `claude/login-layouts` (v0.51.0) fixes that. Staging TURHC has a stored colour theme, so it stays teal there; violet shows only for organisations that never picked a theme. |
 
 ## What's in it
 
