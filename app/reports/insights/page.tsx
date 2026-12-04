@@ -91,9 +91,9 @@ export default async function InsightsPage() {
             <BarList title="Staff by department" rows={p.byDepartment} empty="No staff yet." />
           </Panel>
           <Panel testId="insights-leave">
-            <MonthColumns title="Leave days taken" months={data.months} series={[{ name: "Days", values: data.leave.daysByMonth }]} format={days} />
+            <MonthColumns title="Leave days taken" months={data.months} series={[{ name: "Days", values: data.leave.daysByMonth }]} valueFormat="days" />
             <div className="mt-4">
-              <BarList title="By leave type" rows={data.leave.byType} format={(v) => `${days(v)} days`} empty="No leave taken yet." />
+              <BarList title="By leave type" rows={data.leave.byType} valueFormat="days" unit=" days" empty="No leave taken yet." />
             </div>
           </Panel>
           {data.payroll ? (
@@ -106,19 +106,19 @@ export default async function InsightsPage() {
                     { name: "Gross", values: data.payroll.grossByMonth },
                     { name: "Net", values: data.payroll.netByMonth },
                   ]}
-                  format={money}
+                  valueFormat="money"
                 />
               </Panel>
               <Panel>
-                <BarList title="Gross pay by department (12 months)" rows={data.payroll.byDepartment} format={money} empty="No posted pay runs yet." />
+                <BarList title="Gross pay by department (12 months)" rows={data.payroll.byDepartment} valueFormat="money" empty="No posted pay runs yet." />
               </Panel>
             </>
           ) : null}
           {data.expenses ? (
             <Panel testId="insights-expenses">
-              <MonthColumns title="Expenses paid" months={data.months} series={[{ name: "Paid", values: data.expenses.paidByMonth }]} format={money} />
+              <MonthColumns title="Expenses paid" months={data.months} series={[{ name: "Paid", values: data.expenses.paidByMonth }]} valueFormat="money" />
               <div className="mt-4">
-                <BarList title="By category" rows={data.expenses.byCategory} format={money} empty="No expense claims paid yet." />
+                <BarList title="By category" rows={data.expenses.byCategory} valueFormat="money" empty="No expense claims paid yet." />
               </div>
             </Panel>
           ) : null}

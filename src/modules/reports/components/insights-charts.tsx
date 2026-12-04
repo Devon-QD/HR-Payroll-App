@@ -9,6 +9,15 @@ const SERIES_COLOR = ["var(--viz-1)", "var(--viz-2)"] as const;
 
 export type Series = { name: string; values: number[] };
 
+/** How values are written (a name, so server pages can pass it to these client charts). */
+export type ValueFormat = "number" | "money" | "days";
+
+const FORMATTERS: Record<ValueFormat, (v: number) => string> = {
+  number: (v) => Math.round(v).toLocaleString("en-US"),
+  money: (v) => `$${Math.round(v).toLocaleString("en-US")}`,
+  days: (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)),
+};
+
 function niceMax(value: number): number {
   if (value <= 0) return 1;
   const exp = Math.pow(10, Math.floor(Math.log10(value)));
@@ -60,15 +69,16 @@ export function MonthColumns({
   title,
   months,
   series,
-  format = (v) => v.toLocaleString("en-US"),
+  valueFormat = "number",
   testId,
 }: {
   title: string;
   months: MonthKey[];
   series: Series[];
-  format?: (value: number) => string;
+  valueFormat?: ValueFormat;
   testId?: string;
 }) {
+  const format = FORMATTERS[valueFormat];
   const [active, setActive] = useState<number | null>(null);
   const width = 640;
   const height = 180;
@@ -181,16 +191,20 @@ export function MonthColumns({
 export function BarList({
   title,
   rows,
-  format = (v) => v.toLocaleString("en-US"),
+  valueFormat = "number",
+  unit = "",
   empty,
   testId,
 }: {
   title: string;
   rows: { label: string; value: number }[];
-  format?: (value: number) => string;
+  valueFormat?: ValueFormat;
+  /** Suffix after each value, e.g. " days". */
+  unit?: string;
   empty: string;
   testId?: string;
 }) {
+  const format = (v: number) => `${FORMATTERS[valueFormat](v)}${unit}`;
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <figure className="space-y-2" data-testid={testId}>
