@@ -77,6 +77,25 @@ test("the approver approves; it waits for payroll", async ({ browser }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-admin.png`, fullPage: true });
 });
 
+test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  const now = new Date();
+  const periodKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  await page.goto("/payroll/runs/new");
+  await page.locator("#periodKey").fill(periodKey);
+  await page.locator('input[name="payeeGroup"][value="EMPLOYEE"]').check({ force: true });
+  await page.getByRole("button", { name: "Create draft run" }).first().click();
+  await page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 });
+  const add = page.getByTestId("add-expenses-to-pay-run");
+  await expect(add).toBeVisible({ timeout: SETTLE });
+  await add.click();
+  await expect(page.getByText(/expense claims? added to/)).toBeVisible({ timeout: 60_000 });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-pay-run.png`, fullPage: true });
+  await page.goto("/expenses");
+  const row = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
+  await expect(row).toContainText("In a pay run", { timeout: SETTLE });
+});
+
 test("a signed-out visitor cannot open a receipt", async ({ request }) => {
   const response = await request.get("/expenses/does-not-exist/receipt", { maxRedirects: 0 });
   expect([302, 303, 307, 401, 404]).toContain(response.status());
