@@ -31,7 +31,7 @@ export function LoginIllustration({
   return (
     <svg
       viewBox="0 0 640 520"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMidYMid meet"
       className={className}
       aria-hidden
       focusable="false"

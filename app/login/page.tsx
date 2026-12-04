@@ -89,7 +89,7 @@ export default async function LoginPage() {
           <LoginIllustration
             brand={look.brandHex}
             areas={look.areaHexes}
-            className="absolute inset-0 -z-10 h-full w-full opacity-0 lg:opacity-100"
+            className="absolute inset-x-6 top-28 bottom-6 -z-10 hidden h-auto w-[calc(100%-3rem)] lg:block xl:inset-x-10 xl:w-[calc(100%-5rem)]"
           />
         )}
         {backdrop.imageVersion && backdrop.overlay !== "none" ? (
