@@ -206,7 +206,14 @@ export function AppSidebar() {
           className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
           title={appConfig.copyrightHolder}
         >
-          {appConfig.copyrightHolder}
+          <a
+            href={appConfig.copyrightUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+          >
+            {appConfig.copyrightHolder}
+          </a>
         </p>
       </SidebarFooter>
       <SidebarRail />

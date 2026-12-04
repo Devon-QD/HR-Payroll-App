@@ -82,6 +82,7 @@ test("People chart: one box per person, no false vacancies", async ({ page }) =>
   expect(vacantTitles.filter((title) => /General Manager/.test(title))).toEqual([]);
   // The sidebar footer reads just the company name.
   await expect(page.locator(".nx-sidebar-footer").first()).toHaveText("Inverted Edge Solutions");
+  await expect(page.locator(".nx-sidebar-footer a").first()).toHaveAttribute("href", "https://inverted-edge.com");
   await shot(page, "org-people-chart");
 });
 

@@ -23,6 +23,8 @@ export const appConfig = {
   buildTime: process.env.NEXT_PUBLIC_BUILD_TIME ?? "",
   /** Copyright holder shown in sidebar footer. */
   copyrightHolder: "Inverted Edge Solutions",
+  /** The sidebar footer links here (opens in a new tab). */
+  copyrightUrl: "https://inverted-edge.com",
 } as const;
 
 export type AppConfig = typeof appConfig;
