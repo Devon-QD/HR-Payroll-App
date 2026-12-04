@@ -56,7 +56,8 @@ export function LoginForm({
           !plain && "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
         )}
       >
-        <h1 className="sr-only">Sign in</h1>
+        {/* The split sign-in page shows its own visible heading. */}
+        {plain ? null : <h1 className="sr-only">Sign in</h1>}
         {state.status === "error" && state.message ? (
           <div
             role="alert"

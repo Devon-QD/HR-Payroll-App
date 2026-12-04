@@ -130,7 +130,7 @@ export default async function LoginPage() {
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-semibold text-heading">Sign in</h2>
+          <h1 className="text-2xl font-semibold text-heading">Sign in</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">Use your email or user name.</p>
           <Suspense fallback={null}>
             <LoginForm shortName={chrome.shortName} organizationName={chrome.organizationName} plain />
