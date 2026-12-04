@@ -28,7 +28,7 @@ function useResultToast(state: BackupFormState, onSuccess?: () => void) {
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-sm font-medium text-heading">
+      <label htmlFor={id} className="block text-sm font-medium text-heading">
         {label}
       </label>
       {children}
