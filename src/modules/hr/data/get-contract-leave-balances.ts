@@ -159,6 +159,7 @@ async function attachLeaveSummaries(
   const [balances, contracts] = await Promise.all([
     prisma.employeeLeaveBalance.findMany({
       where: {
+        supersededAt: null,
         employeeId: { in: employeeIds },
         contract: liveEmploymentContractWhere,
       },
@@ -527,6 +528,7 @@ export async function getContractLeaveBalances(
   const [balances, approvedRequests] = await Promise.all([
     prisma.employeeLeaveBalance.findMany({
       where: {
+        supersededAt: null,
         employeeId: options.employeeId,
         contract: liveEmploymentContractWhere,
       },

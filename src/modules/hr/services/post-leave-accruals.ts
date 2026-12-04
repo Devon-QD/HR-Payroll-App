@@ -41,6 +41,7 @@ export async function postLeaveAccruals(input?: {
 
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
+      supersededAt: null,
       cycleStart: { lte: asOf },
       cycleEnd: { gte: asOf },
       contract: {

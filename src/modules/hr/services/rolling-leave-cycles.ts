@@ -10,9 +10,15 @@ import {
   selectGrantRules,
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { entitlementOverridesFromContractFields } from "@/src/modules/hr/lib/contract-leave-overrides";
+import {
+  contractYearGrant,
+  leaveKind,
+  type ContractYearRowDays,
+} from "@/src/modules/hr/lib/contract-year-leave";
 import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual";
 import { isHrManagedWorkforce } from "@/src/modules/hr/lib/hr-managed-workforce";
 import {
+  contractYearIndex,
   cycleEntitlementDays,
   isLeaveYearBasis,
   LEAVE_YEAR_SETTING_CODE,
@@ -145,6 +151,8 @@ export async function createRollingLeaveCycles(
     overrides: Map<string, number>;
     asOf: Date;
     createdByUserId?: string | null;
+    /** Contract leave-year rows (allowance per contract year). */
+    yearRows?: ContractYearRowDays[];
   },
 ): Promise<{ created: number }> {
   if (input.leaveTypes.length === 0) {
@@ -219,12 +227,34 @@ export async function createRollingLeaveCycles(
         : null;
       const rule = selectGrantRules(effective, serviceMonths)[0];
 
-      if (overrideDays === undefined && !rule) {
+      const isContractYear = leaveType.basis === "CONTRACT_YEAR";
+      const yearIndex = contractYearIndex(contract.startDate, cycle.start);
+      // Contract years: the contract's leave-year row for that year, else its
+      // per-year days, else the rule (a part last year pro-rated).
+      const contractYear = isContractYear
+        ? contractYearGrant({
+            kind: leaveKind(leaveType),
+            cycle,
+            yearRow: input.yearRows?.find((row) => row.yearIndex === yearIndex),
+            contractDays: overrideDays,
+            rule: rule
+              ? {
+                  annualEntitlement: Number(rule.annualEntitlement.toString()),
+                  prorateFirstYear: rule.prorateFirstYear,
+                  prorateFinalYear: rule.prorateFinalYear,
+                  upfront: usesUpfrontEntitlementGrant(rule.accrualMethod),
+                }
+              : null,
+          })
+        : null;
+
+      if (isContractYear ? !contractYear : overrideDays === undefined && !rule) {
         continue;
       }
 
-      const entitlementDays =
-        overrideDays !== undefined
+      const entitlementDays = contractYear
+        ? contractYear.days
+        : overrideDays !== undefined
           ? overrideDays
           : rule && usesUpfrontEntitlementGrant(rule.accrualMethod)
             ? cycleEntitlementDays({
@@ -243,6 +273,7 @@ export async function createRollingLeaveCycles(
             leaveTypeId: leaveType.id,
             cycleStart: { lte: cycle.end },
             cycleEnd: { gte: cycle.start },
+            supersededAt: null,
           },
           select: { id: true },
         });
@@ -278,7 +309,8 @@ export async function createRollingLeaveCycles(
             referenceType: "EMPLOYMENT_CONTRACT",
             referenceId: contract.id,
             description:
-              `${leaveType.name} entitlement for leave year ` +
+              `${leaveType.name} entitlement for ` +
+              (isContractYear ? `contract year ${yearIndex}, ` : "leave year ") +
               `${isoDay(cycle.start)} to ${isoDay(cycle.end)}` +
               (cycle.partialStart || cycle.partialEnd ? " (part year)." : "."),
             createdByUserId: input.createdByUserId ?? null,
@@ -399,8 +431,20 @@ export async function ensureRollingLeaveCyclesForContract(
     return { created: 0 };
   }
 
+  const yearRows = await db.employmentContractLeaveYear.findMany({
+    where: { contractId: contract.id },
+    select: {
+      yearIndex: true,
+      vacationDays: true,
+      additionalVacationDays: true,
+      sickDays: true,
+      personalDays: true,
+    },
+  });
+
   return createRollingLeaveCycles(db, {
     contract,
+    yearRows: yearRows.map(contractYearRowDays),
     leaveTypes: rollingTypes.leaveTypes,
     existingRows: rollingTypes.existingRows,
     // Contract VAC / SICK overrides apply to every leave year.
@@ -415,6 +459,28 @@ export async function ensureRollingLeaveCyclesForContract(
     asOf: options?.asOf ?? new Date(),
     createdByUserId: options?.createdByUserId,
   });
+}
+
+type DecimalLike = { toString(): string } | null;
+
+function daysOrNull(value: DecimalLike): number | null {
+  return value == null ? null : Number(value.toString());
+}
+
+export function contractYearRowDays(row: {
+  yearIndex: number;
+  vacationDays: DecimalLike;
+  additionalVacationDays: DecimalLike;
+  sickDays: DecimalLike;
+  personalDays: DecimalLike;
+}): ContractYearRowDays {
+  return {
+    yearIndex: row.yearIndex,
+    vacationDays: daysOrNull(row.vacationDays),
+    additionalVacationDays: daysOrNull(row.additionalVacationDays),
+    sickDays: daysOrNull(row.sickDays),
+    personalDays: daysOrNull(row.personalDays),
+  };
 }
 
 /** Active balance leave types of the organisation that roll for this contract. */
@@ -447,7 +513,7 @@ export async function resolveRollingLeaveTypes(
     orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
   });
   const existingRows = await db.employeeLeaveBalance.findMany({
-    where: { contractId: contract.id },
+    where: { contractId: contract.id, supersededAt: null },
     select: {
       leaveTypeId: true,
       cycleStart: true,

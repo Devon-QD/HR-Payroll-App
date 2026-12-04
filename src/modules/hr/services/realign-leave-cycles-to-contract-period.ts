@@ -55,6 +55,7 @@ export async function findStaleLeaveCyclesVsContractPeriod(options?: {
 }): Promise<StaleLeaveCycleRow[]> {
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
+      supersededAt: null,
       // Leave-year cycles (calendar / anniversary / rolling) are cut on
       // purpose and never "realigned" to the contract period.
       leaveYearBasis: null,

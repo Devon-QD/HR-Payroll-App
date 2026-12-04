@@ -8,6 +8,9 @@
  *   so they roll yearly from the contract start date.
  * - CALENDAR_YEAR: 1 January to 31 December.
  * - ANNIVERSARY: yearly from the employee's hire date.
+ * - CONTRACT_YEAR: yearly from the contract start date, inside the contract
+ *   (a 3-year contract has three contract years). At the contract end any
+ *   unused leave is lost; it never carries into another contract.
  *
  * Every cycle is clipped to the contract (it never starts before the contract
  * starts or ends after it ends).
@@ -21,6 +24,7 @@ export const LEAVE_YEAR_BASES = [
   "CONTRACT_PERIOD",
   "CALENDAR_YEAR",
   "ANNIVERSARY",
+  "CONTRACT_YEAR",
 ] as const;
 
 export type LeaveYearBasis = (typeof LEAVE_YEAR_BASES)[number];
@@ -31,6 +35,7 @@ export const LEAVE_YEAR_BASIS_LABELS: Record<LeaveYearBasis, string> = {
   CONTRACT_PERIOD: "Contract period",
   CALENDAR_YEAR: "Calendar year (1 January to 31 December)",
   ANNIVERSARY: "Employee's anniversary (from hire date)",
+  CONTRACT_YEAR: "Contract year (each anniversary of the contract start)",
 };
 
 export const LEAVE_YEAR_BASIS_HINTS: Record<LeaveYearBasis, string> = {
@@ -40,6 +45,8 @@ export const LEAVE_YEAR_BASIS_HINTS: Record<LeaveYearBasis, string> = {
     "Everyone's leave year runs 1 January to 31 December. Someone who starts mid-year gets a part year first.",
   ANNIVERSARY:
     "Each person's leave year starts on the anniversary of their hire date.",
+  CONTRACT_YEAR:
+    "Each contract year has its own allowance. A 3-year contract has three contract years; the last one may be a part year. What carries into the next contract year follows each leave type's year-end settings, and anything unused when the contract ends is lost.",
 };
 
 export function isLeaveYearBasis(value: unknown): value is LeaveYearBasis {
@@ -139,6 +146,31 @@ export function leaveYearContaining(input: {
   return { start, end: addUtcDays(nextStart, -1) };
 }
 
+/**
+ * Carry-over never leaves the contract: at the end of the last contract year
+ * unused leave is lost (it does not move into a renewal contract).
+ */
+export function leaveIsLostAtContractEnd(
+  basis: string | null | undefined,
+): boolean {
+  return basis === "CONTRACT_YEAR";
+}
+
+/** 1-based contract year of a cycle starting on `cycleStart`. */
+export function contractYearIndex(contractStart: Date, cycleStart: Date): number {
+  const start = utcDay(contractStart);
+  const day = utcDay(cycleStart);
+  let index = 1;
+  while (index < 500) {
+    const next = anniversaryInYear(start, start.getUTCFullYear() + index);
+    if (next.getTime() > day.getTime()) {
+      return index;
+    }
+    index += 1;
+  }
+  return index;
+}
+
 /** True when the contract needs more than one leave cycle (rolling years). */
 export function usesRollingLeaveCycles(
   basis: LeaveYearBasis,
@@ -187,7 +219,7 @@ export function planLeaveCycles(input: {
 
   const yearBasis: "CALENDAR_YEAR" | "ANNIVERSARY" =
     input.basis === "CALENDAR_YEAR" ? "CALENDAR_YEAR" : "ANNIVERSARY";
-  // Open-ended "contract period" rolls from the contract start.
+  // Open-ended "contract period" and contract years roll from the contract start.
   const anchor =
     input.basis === "ANNIVERSARY"
       ? utcDay(input.hireDate ?? input.contractStart)

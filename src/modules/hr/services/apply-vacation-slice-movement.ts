@@ -12,6 +12,10 @@ import {
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
 import { VACATION_LEAVE_TYPE_CODE } from "@/src/modules/hr/lib/vacation-forfeiture";
 
+/** Transactions written by the contract-year conversion (see scripts). */
+export const LEAVE_CONTRACT_YEAR_CONVERSION_REFERENCE_TYPE =
+  "LEAVE_CONTRACT_YEAR_CONVERSION";
+
 export type VacationSliceMovement =
   | "reserve"
   | "approve"
@@ -196,7 +200,26 @@ export async function applyVacationSliceBalanceMovement(input: {
   let cycleStart = input.cycleStart;
   let cycleEnd = input.cycleEnd;
 
-  if (!cycleStart || !cycleEnd) {
+  // The vacation balance this request's slice was last posted to (leave-year
+  // and contract-year cycles; follows a contract-year conversion).
+  let postedBalanceId: string | null = null;
+  if (!input.vacationLeaveBalanceId && (!cycleStart || !cycleEnd)) {
+    const posted = await input.transaction.leaveBalanceTransaction.findFirst({
+      where: {
+        referenceType: { in: ["LeaveRequest", LEAVE_CONTRACT_YEAR_CONVERSION_REFERENCE_TYPE] },
+        referenceId: input.leaveRequestId,
+        leaveType: {
+          OR: [{ category: "VACATION" }, { code: VACATION_LEAVE_TYPE_CODE }],
+        },
+        leaveBalance: { supersededAt: null },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { leaveBalanceId: true },
+    });
+    postedBalanceId = posted?.leaveBalanceId ?? null;
+  }
+
+  if (!postedBalanceId && !input.vacationLeaveBalanceId && (!cycleStart || !cycleEnd)) {
     const contract = await input.transaction.employmentContract.findUnique({
       where: { id: input.contractId },
       select: { startDate: true, endDate: true },
@@ -212,9 +235,10 @@ export async function applyVacationSliceBalanceMovement(input: {
     cycleEnd = contract.endDate;
   }
 
-  const balance = input.vacationLeaveBalanceId
+  const knownBalanceId = input.vacationLeaveBalanceId ?? postedBalanceId;
+  const balance = knownBalanceId
     ? await input.transaction.employeeLeaveBalance.findUnique({
-        where: { id: input.vacationLeaveBalanceId },
+        where: { id: knownBalanceId },
         select: {
           id: true,
           leaveTypeId: true,
@@ -226,8 +250,8 @@ export async function applyVacationSliceBalanceMovement(input: {
     : await findContractVacationLeaveBalance(input.transaction, {
         organizationId: input.organizationId,
         contractId: input.contractId,
-        cycleStart,
-        cycleEnd,
+        cycleStart: cycleStart!,
+        cycleEnd: cycleEnd!,
       });
 
   if (!balance) {

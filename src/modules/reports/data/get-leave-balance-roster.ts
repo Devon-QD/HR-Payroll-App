@@ -28,6 +28,7 @@ export type LeaveBalanceRosterReport = {
 export async function getLeaveBalanceRosterReport(): Promise<LeaveBalanceRosterReport> {
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
+      supersededAt: null,
       employee: {
         isArchived: false,
         employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },

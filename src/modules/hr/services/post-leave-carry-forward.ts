@@ -9,6 +9,7 @@ import {
   LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
   planCarryForward,
 } from "@/src/modules/hr/lib/leave-accrual";
+import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveCarryForwardPostResult = {
@@ -56,6 +57,8 @@ export async function postLeaveCarryForwards(input?: {
   const endedBalances = await prisma.employeeLeaveBalance.findMany({
     where: {
       cycleEnd: { lt: asOfDay },
+      // Replaced by contract-year rows: history only.
+      supersededAt: null,
       // Board members are payroll-only: no carry-forward (rows ignored).
       employee: {
         ...staffOnlyEmployeeWhere(),
@@ -65,6 +68,8 @@ export async function postLeaveCarryForwards(input?: {
       },
       leaveType: { isActive: true, requiresBalance: true },
     },
+    // Oldest first: a year's carry lands before the next year is closed.
+    orderBy: [{ cycleStart: "asc" }],
     select: {
       id: true,
       employeeId: true,
@@ -81,6 +86,7 @@ export async function postLeaveCarryForwards(input?: {
       adjustments: true,
       reserved: true,
       taken: true,
+      leaveYearBasis: true,
       leaveType: {
         select: {
           name: true,
@@ -91,8 +97,26 @@ export async function postLeaveCarryForwards(input?: {
     },
   });
 
-  for (const balance of endedBalances) {
+  for (const listed of endedBalances) {
     considered += 1;
+
+    // Re-read the figures: an earlier close in this run may have carried
+    // leave into this row.
+    const fresh = await prisma.employeeLeaveBalance.findUnique({
+      where: { id: listed.id },
+      select: {
+        availableBalance: true,
+        expired: true,
+        carriedForward: true,
+        reserved: true,
+        taken: true,
+      },
+    });
+    if (!fresh) {
+      skipped += 1;
+      continue;
+    }
+    const balance = { ...listed, ...fresh };
 
     const alreadyClosed = await prisma.leaveBalanceTransaction.findFirst({
       where: {
@@ -147,11 +171,15 @@ export async function postLeaveCarryForwards(input?: {
         balance.leaveType.carryForwardLimit?.toString() ?? null,
     });
 
+    // Contract years: carry stays inside the contract, so the last contract
+    // year has no successor and everything unused is lost.
+    const contractOnly = leaveIsLostAtContractEnd(balance.leaveYearBasis);
     const successor = await findSuccessorBalance({
       employeeId: balance.employeeId,
       leaveTypeId: balance.leaveTypeId,
       afterCycleEnd: balance.cycleEnd,
       organizationId: input?.organizationId,
+      contractId: contractOnly ? balance.contractId : undefined,
     });
 
     await prisma.$transaction(async (tx) => {
@@ -269,7 +297,9 @@ export async function postLeaveCarryForwards(input?: {
             effectiveDate: asOfDay,
             referenceType: LEAVE_CYCLE_CLOSE_REFERENCE_TYPE,
             referenceId: `${balance.id}:orphan-carry`,
-            description: `${balance.leaveType.name} carry-forward expired (no successor cycle).`,
+            description: contractOnly
+              ? `${balance.leaveType.name} unused leave lost at the end of the contract.`
+              : `${balance.leaveType.name} carry-forward expired (no successor cycle).`,
           },
         });
       }
@@ -285,6 +315,7 @@ export async function postLeaveCarryForwards(input?: {
   const carryBalances = await prisma.employeeLeaveBalance.findMany({
     where: {
       carriedForward: { gt: 0 },
+      supersededAt: null,
       cycleStart: { lte: asOfDay },
       cycleEnd: { gte: asOfDay },
       // Board members are payroll-only: no carry-forward (rows ignored).
@@ -415,6 +446,8 @@ async function findSuccessorBalance(input: {
   leaveTypeId: string;
   afterCycleEnd: Date;
   organizationId?: string;
+  /** Only a cycle of this contract (contract years). */
+  contractId?: string;
 }) {
   const nextDay = addUtcDays(input.afterCycleEnd, 1);
 
@@ -423,6 +456,8 @@ async function findSuccessorBalance(input: {
       employeeId: input.employeeId,
       leaveTypeId: input.leaveTypeId,
       cycleStart: { gte: nextDay },
+      supersededAt: null,
+      ...(input.contractId ? { contractId: input.contractId } : {}),
       ...(input.organizationId
         ? { employee: { organizationId: input.organizationId } }
         : {}),

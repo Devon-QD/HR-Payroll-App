@@ -463,6 +463,7 @@ function currentContractBalanceWhere(
   employeeId: string | null,
 ) {
   return {
+    supersededAt: null,
     contract: {
       isCurrent: true,
     },

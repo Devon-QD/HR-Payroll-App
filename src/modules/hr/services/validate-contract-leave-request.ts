@@ -139,6 +139,7 @@ async function findLeaveBalanceForDates(input: {
       leaveTypeId: input.leaveTypeId,
       cycleStart: { lte: input.startDate },
       cycleEnd: { gte: input.startDate },
+      supersededAt: null,
     },
     orderBy: { cycleStart: "desc" },
     select,
