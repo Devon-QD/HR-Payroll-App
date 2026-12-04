@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.40.0",
+    "title": "Edit approval routes, with versions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Edit approval routes (Settings → Workflows & Approvals → Approval policies → Edit route)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Routes you can edit: Sick, Vacation, Personal and Other leave, Expense claims, and Employment contracts.",
+                "children": []
+              },
+              {
+                "text": "**Build the route:** add, remove and reorder steps; each goes to the immediate supervisor, the next level up, a named position, or anyone with a permission. Leave routes can need approval or be acknowledged only. Contracts: approved when HR submits, or by a final approver position; with or without the organisation's signature.",
+                "children": []
+              },
+              {
+                "text": "**Check before going live:** blocks steps nobody can take and positions that no longer exist; warns about vacant positions, repeated steps and a route that skips the person's manager. Shows what changed compared with the live route.",
+                "children": []
+              },
+              {
+                "text": "**Test with a person:** who each step would go to for a chosen employee today, using the real reporting lines, backups and away cover (and when it falls back to HR). Nothing is saved.",
+                "children": []
+              },
+              {
+                "text": "**Draft, then activate now or schedule for a date** (a background job switches it over on the date; a schedule can be cancelled).",
+                "children": []
+              },
+              {
+                "text": "**Every version is kept** with its note, who activated it, when, and what changed. A change made on the older leave or contract settings pages is recorded as a new version too.",
+                "children": []
+              },
+              {
+                "text": "Requests already in progress keep the route they started with. Activating writes the same settings the leave, expense and contract processes already use.",
+                "children": []
+              },
+              {
+                "text": "Who can edit: leave managers (leave routes), payroll or HR (expense route), contract managers (contract route). Every action is in the audit trail.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Expense claims now route by their configured approver; the default is the immediate supervisor, as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.39.0",
     "title": "One place for each job: approvals, policies, expenses and grievances",
     "sections": [
