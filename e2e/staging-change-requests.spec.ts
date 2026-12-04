@@ -135,7 +135,7 @@ test("the employee adds another account with a fixed amount, then withdraws it",
   const panel = page.getByTestId("my-details-changes").filter({ visible: true }).first();
   await panel.getByTestId("bank-add-account").click();
   const bank = page.getByTestId("bank-change-form").filter({ visible: true }).first();
-  await expect(bank).toContainText("Keep your current accounts");
+  await expect(page.getByRole("dialog").filter({ visible: true }).first()).toContainText("Keep your current accounts");
   await bank.locator("#a0_fixedAmount").fill("250");
   await bank.locator("#a0_financialInstitutionId").selectOption({ index: 1 });
   await bank.locator("#a0_accountHolderName").fill("E2E Test");

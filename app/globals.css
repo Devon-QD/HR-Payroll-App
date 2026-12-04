@@ -94,6 +94,9 @@
   --ring: var(--palette-primary);
   --canvas: var(--shell-canvas);
   --chart-1: var(--brand);
+  /* Insights charts: validated categorical pair (dataviz validator, light). */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
   --chart-2: #2563eb;
   --chart-3: #16a34a;
   --chart-4: #ffc21a;
@@ -445,6 +448,9 @@ html:has([data-print-document]) body {
     --input-strong: #8a8f99;
     --ring: var(--primary);
     --chart-2: #6ea0ff;
+    /* Insights charts: the same pair stepped for the dark surface (validated). */
+    --viz-1: #3987e5;
+    --viz-2: #d95926;
     --chart-3: #4ade80;
     --chart-4: #ffc21a;
     --chart-5: #a78bfa;
