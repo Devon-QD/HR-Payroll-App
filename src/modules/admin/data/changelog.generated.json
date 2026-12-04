@@ -1,5 +1,94 @@
 [
   {
+    "version": "v0.43.0",
+    "title": "Clear bank actions, insights, own-grievance delete",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Bank changes (My Profile → Request a change)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Two clear actions:** \"Change an account\" (replace one of your accounts; it keeps its place and share unless you give a new amount) and \"Add another account\" (a new account receiving a fixed amount each pay; up to four in all). Someone with no account on file sees \"Set up pay account\".",
+                "children": []
+              },
+              {
+                "text": "**Only banks with a routing code are listed.** A bank given a routing code later (Payroll → Settings → Financial institutions) appears in the list automatically. \"Other\" is gone.",
+                "children": []
+              },
+              {
+                "text": "Your current accounts are shown with each one's share before you choose.",
+                "children": []
+              },
+              {
+                "text": "**Fix:** approving a bank change now records the bank correctly. Requests stored the catalogue key of the bank instead of its record in Financial institutions; approval now looks the bank up properly. Requests sent under v0.42.0 still approve.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Reports → People and payroll insights (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The last 12 months at a glance: headcount now, starters and leavers, turnover, leave taken, staff by department, leave by type, and contracts ending in the next 90 days and probations in the next 60.",
+                "children": []
+              },
+              {
+                "text": "Payroll cost (gross and net from posted regular runs) and gross pay by department for payroll and the Executive / Finance manager roles; expenses paid by month and category for payroll and HR. Totals only, never individual pay; Board members are not counted in people figures.",
+                "children": []
+              },
+              {
+                "text": "Hover or tab to a month for its values; every chart has \"Show as table\". Colours were checked for colour-blind readers in light and dark mode.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Cases"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**An HR officer can delete a grievance they raised themselves** (made in error or for testing), with a reason, while Settings → Deleting records is on. They still can't handle their own case. The case is kept for the audit trail, as with other deletions.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Footer"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The sidebar footer now reads \"by Inverted Edge Solutions LTD\" (linked).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.42.0",
     "title": "Bank changes: supporting document and pay split",
     "sections": [
