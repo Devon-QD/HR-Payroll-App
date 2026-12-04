@@ -3,7 +3,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { canDecideClaim, canViewClaim, EXPENSE_ADMIN_PERMISSIONS } from "@/src/modules/expenses/data/expense-access";
-import type { ExpenseStatus } from "@/src/modules/expenses/lib/expense-claims";
+import { canDeleteClaim, type ExpenseStatus } from "@/src/modules/expenses/lib/expense-claims";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type ExpenseCategoryRow = {
@@ -115,7 +115,7 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
       orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
     }),
     employee
-      ? prisma.expenseClaim.findMany({ where: { organizationId, employeeId: employee.id }, orderBy: { submittedAt: "desc" }, take: 50, select: claimSelect })
+      ? prisma.expenseClaim.findMany({ where: { organizationId, employeeId: employee.id, status: { not: "DELETED" } }, orderBy: { submittedAt: "desc" }, take: 50, select: claimSelect })
       : Promise.resolve([]),
     prisma.expenseClaim.findMany({
       where: {
@@ -131,7 +131,7 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
       ? prisma.expenseClaim.findMany({ where: { organizationId, status: { in: ["APPROVED", "IN_PAY_RUN"] } }, orderBy: { submittedAt: "asc" }, select: claimSelect })
       : Promise.resolve([]),
     isAdmin
-      ? prisma.expenseClaim.findMany({ where: { organizationId }, orderBy: { submittedAt: "desc" }, take: 100, select: claimSelect })
+      ? prisma.expenseClaim.findMany({ where: { organizationId, status: { not: "DELETED" } }, orderBy: { submittedAt: "desc" }, take: 100, select: claimSelect })
       : Promise.resolve([]),
   ]);
 
@@ -165,6 +165,7 @@ export type ExpenseClaimDetail = ExpenseClaimRow & {
   receiptFileName: string | null;
   canDecide: boolean;
   isOwn: boolean;
+  canDelete: boolean;
 };
 
 export async function getExpenseClaim(id: string, capabilities: UserCapabilities): Promise<ExpenseClaimDetail | null> {
@@ -184,7 +185,7 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
       receiptFileName: true,
     },
   });
-  if (!claim) return null;
+  if (!claim || claim.status === "DELETED") return null;
   const isAdmin = EXPENSE_ADMIN_PERMISSIONS.some((code) => capabilities.permissions.includes(code));
   const viewer = { userId: capabilities.userId, employeeId: capabilities.employeeId, admin: isAdmin };
   if (!canViewClaim(claim, viewer)) return null;
@@ -201,6 +202,7 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
     receiptFileName: claim.receiptFileName,
     canDecide: claim.status === "SUBMITTED" && canDecideClaim(claim, viewer),
     isOwn: claim.employeeId === capabilities.employeeId,
+    canDelete: canDeleteClaim(claim.status as ExpenseStatus, { own: claim.employeeId === capabilities.employeeId, admin: isAdmin }),
   };
 }
 

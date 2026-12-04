@@ -411,6 +411,14 @@ export const permissions = [
     name: "Send and read your own direct messages (no access to anyone else's)",
     moduleKey: "messages",
   },
+  // --- Disciplinary and grievance cases. Added by migration
+  // 20261213090000_employee_cases. Confidential: HR Officer only, never
+  // automatic for administrators.
+  {
+    code: "cases.manage",
+    name: "Manage confidential disciplinary and grievance cases",
+    moduleKey: "hr",
+  },
 ] as const
 
 /** Announcement authoring grants (HR Officer, Administrator, Super Administrator). */
@@ -437,6 +445,12 @@ export const deskPermissionCodes = [
  * 20261204120000_direct_messages; usable only while `messages.enabled` is on.
  */
 export const messagesPermissionCodes = ["messages.use"] as const
+
+/**
+ * Disciplinary and grievance cases: granted additively to HR_OFFICER only by
+ * 20261213090000_employee_cases. Never automatic for administrators.
+ */
+export const casePermissionCodes = ["cases.manage"] as const
 
 export const selfServicePermissionCodes = [
   "notification.view_own",
@@ -736,6 +750,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       ...announcementPermissionCodes,
       "desk.hr.handle",
       "desk.confidential",
+      ...casePermissionCodes,
     ],
   },
   {

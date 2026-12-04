@@ -67,7 +67,7 @@ export type SignedItem = {
 export type PolicySummary = {
   id: string;
   title: string;
-  status: "ACTIVE" | "ARCHIVED";
+  status: "ACTIVE" | "ARCHIVED" | "DELETED";
   version: number;
   audience: string;
   signBy: string | null;
@@ -160,7 +160,7 @@ export async function getSignOffPage(capabilities: UserCapabilities): Promise<Si
   const [candidates, policies, { names, options }] = await Promise.all([
     loadAudienceCandidates(organizationId),
     prisma.policy.findMany({
-      where: { organizationId, ...(isAdmin ? {} : { status: "ACTIVE" }) },
+      where: { organizationId, status: isAdmin ? { not: "DELETED" } : "ACTIVE" },
       orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
       select: {
         id: true,
@@ -342,7 +342,7 @@ export type PolicyDetail = {
   id: string;
   title: string;
   summary: string | null;
-  status: "ACTIVE" | "ARCHIVED";
+  status: "ACTIVE" | "ARCHIVED" | "DELETED";
   audienceKind: string;
   audienceIds: string[];
   audience: string;
@@ -363,7 +363,7 @@ export async function getPolicyDetail(id: string, capabilities: UserCapabilities
   if (!organizationId) return null;
   const isAdmin = isPolicyAdmin(capabilities);
   const policy = await prisma.policy.findFirst({
-    where: { id, organizationId, ...(isAdmin ? {} : { status: "ACTIVE" }) },
+    where: { id, organizationId, status: isAdmin ? { not: "DELETED" } : "ACTIVE" },
     include: { versions: { orderBy: { version: "desc" } } },
   });
   if (!policy) return null;

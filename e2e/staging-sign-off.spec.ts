@@ -40,6 +40,11 @@ function pdf(text: string): Buffer {
 const TITLE = `E2E Code of conduct ${Date.now().toString().slice(-6)}`;
 let policyUrl = "";
 
+async function expectNotFound(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
+}
+
 async function signIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -115,4 +120,16 @@ test("HR sees the signature, publishes a version that asks again, then archives"
   await employee.goto("/sign-off");
   // Archived: nobody is asked any more.
   await expect(employee.getByText(TITLE)).toHaveCount(0);
+});
+
+test("HR deletes the policy; it disappears from Sign-off", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto(policyUrl);
+  await page.getByTestId("delete-policy").click();
+  await page.getByTestId("delete-policy-form").getByLabel(/Why delete/).fill("Test policy made in error");
+  await page.getByTestId("delete-policy-form").getByRole("button", { name: "Delete policy" }).click();
+  await page.waitForURL(/\/sign-off$/, { timeout: SETTLE });
+  await expect(page.getByText(TITLE)).toHaveCount(0);
+  await expectNotFound(page, policyUrl);
+  expect((await page.request.get(`${policyUrl}/file`)).status()).toBe(404);
 });

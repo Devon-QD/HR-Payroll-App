@@ -48,3 +48,20 @@ describe("expense claims", () => {
     expect(canAddToPayRun("PAID")).toBe(false);
   });
 });
+
+describe("deleting a claim made in error", () => {
+  it("never once it is on a pay run, paid or already deleted", async () => {
+    const { canDeleteClaim } = await import("@/src/modules/expenses/lib/expense-claims");
+    for (const status of ["IN_PAY_RUN", "PAID", "DELETED"] as const) {
+      expect(canDeleteClaim(status, { own: true, admin: true })).toBe(false);
+    }
+  });
+  it("the claimant until it is approved; HR and payroll any other claim", async () => {
+    const { canDeleteClaim } = await import("@/src/modules/expenses/lib/expense-claims");
+    expect(canDeleteClaim("SUBMITTED", { own: true, admin: false })).toBe(true);
+    expect(canDeleteClaim("REJECTED", { own: true, admin: false })).toBe(true);
+    expect(canDeleteClaim("APPROVED", { own: true, admin: false })).toBe(false);
+    expect(canDeleteClaim("APPROVED", { own: false, admin: true })).toBe(true);
+    expect(canDeleteClaim("SUBMITTED", { own: false, admin: false })).toBe(false);
+  });
+});

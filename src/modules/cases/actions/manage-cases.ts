@@ -1,0 +1,628 @@
+"use server";
+
+import path from "node:path";
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { resolveStoredFileAbsolutePath, safeStoredFileName, storeUploadedFile } from "@/src/lib/stored-file";
+import { todayIsoDate } from "@/src/lib/today";
+import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { loadCaseHandlers } from "@/src/modules/cases/data/get-cases";
+import {
+  APPEAL_RESULT_LABEL,
+  canAppeal,
+  canRecordOutcome,
+  caseRole,
+  CASE_OUTCOME_LABEL,
+  CASE_STAGE_LABEL,
+  CASES_PERMISSION,
+  formatCaseNumber,
+  isOpen,
+  nextCaseSequence,
+  nextStages,
+  OUTCOMES_BY_TYPE,
+  validateNewCase,
+  warningExpiry,
+  type AppealResult,
+  type CaseOutcome,
+  type CaseStage,
+  type CaseType,
+} from "@/src/modules/cases/lib/case-rules";
+import { isBoardWorkforce } from "@/src/modules/workflow/lib/route-resolver";
+
+export type CaseFormState = { status: "idle" | "error" | "success"; message: string; id?: string };
+
+const CASE_FILE_PREFIX = "cases";
+
+function text(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function dateValue(value: string): Date | null {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00.000Z`) : null;
+}
+
+function refresh(caseId?: string) {
+  revalidatePath("/cases");
+  if (caseId) revalidatePath(`/cases/${caseId}`);
+}
+
+async function viewer() {
+  const actor = await requireActor();
+  if (!actor.ok) return { ok: false as const, message: actor.message };
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) return { ok: false as const, message: "No organisation for this session." };
+  return {
+    ok: true as const,
+    actor: actor.actor,
+    organizationId,
+    canManage: actor.actor.permissions.includes(CASES_PERMISSION),
+  };
+}
+
+/** Load a case and how this viewer relates to it (manager / employee / none). */
+async function loadCase(formData: FormData, who: Extract<Awaited<ReturnType<typeof viewer>>, { ok: true }>) {
+  const item = await prisma.employeeCase.findFirst({
+    where: { id: text(formData, "caseId"), organizationId: who.organizationId },
+    include: { employee: { select: { firstName: true, lastName: true, user: { select: { id: true } } } } },
+  });
+  if (!item) return null;
+  const role = caseRole(
+    {
+      type: item.type as CaseType,
+      employeeId: item.employeeId,
+      respondentEmployeeId: item.respondentEmployeeId,
+      employeeNotifiedAt: item.employeeNotifiedAt?.toISOString() ?? null,
+    },
+    { employeeId: who.actor.employeeId, canManage: who.canManage },
+  );
+  return role ? { item, role } : null;
+}
+
+async function storeCaseFile(caseId: string, file: File) {
+  const fileName = safeStoredFileName(file.name || "document");
+  return storeUploadedFile({
+    storageKey: path.posix.join(CASE_FILE_PREFIX, caseId, `${Date.now()}-${fileName}`),
+    file,
+    resolveAbsolutePath: (key) => resolveStoredFileAbsolutePath(key, CASE_FILE_PREFIX),
+  });
+}
+
+function upload(formData: FormData): File | null {
+  const value = formData.get("file");
+  return value instanceof File && value.size > 0 ? value : null;
+}
+
+async function notify(input: { userIds: (string | null | undefined)[]; title: string; message: string; caseId: string }) {
+  const recipients = [...new Set(input.userIds.filter((id): id is string => Boolean(id)))];
+  if (!recipients.length) return;
+  const { createSystemNotification } = await import("@/src/modules/notifications/services/create-system-notification");
+  await createSystemNotification({
+    title: input.title,
+    message: input.message,
+    moduleKey: "hr",
+    actionUrl: `/cases/${input.caseId}`,
+    relatedType: "EmployeeCase",
+    relatedId: input.caseId,
+    // Confidential: in-app only, never email.
+    recipients: recipients.map((userId) => ({ userId, sendEmail: false })),
+  }).catch((error) => console.error("[cases] notify failed:", error));
+}
+
+/** HR officers who may see this case (holders of cases.manage who are not a party to it). */
+async function caseManagers(organizationId: string, parties: (string | null)[]): Promise<string[]> {
+  const handlers = await loadCaseHandlers(organizationId);
+  return handlers.filter((h) => !h.employeeId || !parties.includes(h.employeeId)).map((h) => h.id);
+}
+
+async function nextNumber(tx: Pick<typeof prisma, "employeeCase">, organizationId: string): Promise<string> {
+  const numbers = await tx.employeeCase.findMany({ where: { organizationId }, select: { caseNumber: true } });
+  return formatCaseNumber(nextCaseSequence(numbers.map((n) => n.caseNumber)));
+}
+
+async function staffMember(organizationId: string, id: string) {
+  if (!id) return null;
+  const person = await prisma.employee.findUnique({
+    where: { id },
+    select: { id: true, organizationId: true, isArchived: true, workforceCategory: true, firstName: true, lastName: true, user: { select: { id: true } } },
+  });
+  if (!person || person.organizationId !== organizationId || person.isArchived || isBoardWorkforce(person.workforceCategory)) return null;
+  return person;
+}
+
+/** HR opens a disciplinary case or records a grievance on someone's behalf. */
+export async function openCase(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  if (!who.canManage) return { status: "error", message: "You do not have permission to open cases." };
+  const input = {
+    type: text(formData, "type"),
+    employeeId: text(formData, "employeeId"),
+    category: text(formData, "category"),
+    severity: text(formData, "severity"),
+    summary: text(formData, "summary"),
+    details: text(formData, "details"),
+    incidentDate: text(formData, "incidentDate"),
+    today: todayIsoDate(),
+  };
+  const problems = validateNewCase(input);
+  if (problems.length) return { status: "error", message: problems[0]! };
+  const employee = await staffMember(who.organizationId, input.employeeId);
+  if (!employee) return { status: "error", message: "Choose a current member of staff." };
+  if (employee.id === who.actor.employeeId) return { status: "error", message: "You can't open a case about yourself. Ask another HR officer." };
+  const respondentId = input.type === "GRIEVANCE" ? text(formData, "respondentEmployeeId") : "";
+  const respondent = respondentId ? await staffMember(who.organizationId, respondentId) : null;
+  if (respondentId && (!respondent || respondent.id === employee.id)) return { status: "error", message: "Choose a different person the grievance is about." };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.employeeCase.create({
+      data: {
+        organizationId: who.organizationId,
+        caseNumber: await nextNumber(tx, who.organizationId),
+        type: input.type as CaseType,
+        employeeId: employee.id,
+        respondentEmployeeId: respondent?.id ?? null,
+        category: input.category,
+        severity: input.type === "DISCIPLINARY" ? input.severity : null,
+        summary: input.summary,
+        details: input.details,
+        incidentDate: dateValue(input.incidentDate),
+        handlerUserId: who.actor.userId,
+        raisedByUserId: who.actor.userId,
+      },
+    });
+    await tx.employeeCaseEntry.create({
+      data: { caseId: row.id, kind: "STAGE", body: "Case opened.", authorUserId: who.actor.userId },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "CREATE",
+      entityType: "EmployeeCase",
+      entityId: row.id,
+      // Confidential: no names or details in the audit description.
+      description: `Opened ${input.type.toLowerCase()} case ${row.caseNumber}.`,
+      ...metadata,
+    });
+    return row;
+  });
+  refresh(created.id);
+  return { status: "success", message: `${created.caseNumber} opened.`, id: created.id };
+}
+
+/** An employee raises a grievance (sent to HR, never to the person it is about). */
+export async function raiseGrievance(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const employee = await staffMember(who.organizationId, who.actor.employeeId ?? "");
+  if (!employee) return { status: "error", message: "Only staff can raise a grievance." };
+  const input = {
+    type: "GRIEVANCE",
+    employeeId: employee.id,
+    category: text(formData, "category"),
+    severity: "",
+    summary: text(formData, "summary"),
+    details: text(formData, "details"),
+    incidentDate: text(formData, "incidentDate"),
+    today: todayIsoDate(),
+  };
+  const problems = validateNewCase(input);
+  if (problems.length) return { status: "error", message: problems[0]! };
+  const respondentId = text(formData, "respondentEmployeeId");
+  const respondent = respondentId ? await staffMember(who.organizationId, respondentId) : null;
+  if (respondentId && (!respondent || respondent.id === employee.id)) return { status: "error", message: "Choose a different person." };
+  const file = upload(formData);
+
+  const metadata = await getAuditRequestMetadata(formData);
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.employeeCase.create({
+      data: {
+        organizationId: who.organizationId,
+        caseNumber: await nextNumber(tx, who.organizationId),
+        type: "GRIEVANCE",
+        employeeId: employee.id,
+        respondentEmployeeId: respondent?.id ?? null,
+        category: input.category,
+        summary: input.summary,
+        details: input.details,
+        incidentDate: dateValue(input.incidentDate),
+        raisedByUserId: who.actor.userId,
+      },
+    });
+    await tx.employeeCaseEntry.create({
+      data: { caseId: row.id, kind: "STAGE", body: "Grievance raised.", sharedWithEmployee: true, authorUserId: who.actor.userId },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "CREATE",
+      entityType: "EmployeeCase",
+      entityId: row.id,
+      description: `Raised grievance ${row.caseNumber}.`,
+      ...metadata,
+    });
+    return row;
+  });
+  if (file) {
+    try {
+      const stored = await storeCaseFile(created.id, file);
+      await prisma.employeeCaseEntry.create({
+        data: {
+          caseId: created.id,
+          kind: "EMPLOYEE",
+          body: "Attached a document.",
+          sharedWithEmployee: true,
+          authorUserId: who.actor.userId,
+          fileStorageKey: stored.storageKey,
+          fileName: stored.fileName,
+          fileMimeType: stored.mimeType,
+          fileSize: stored.fileSize,
+        },
+      });
+    } catch (error) {
+      console.error("[cases] grievance attachment failed:", error instanceof Error ? error.message : error);
+    }
+  }
+  await notify({
+    userIds: await caseManagers(who.organizationId, [employee.id, respondent?.id ?? null]),
+    title: `New grievance ${created.caseNumber}`,
+    message: "A confidential grievance was raised. Open it to read and assign it.",
+    caseId: created.id,
+  });
+  refresh(created.id);
+  return { status: "success", message: `Your grievance ${created.caseNumber} was sent to HR in confidence.`, id: created.id };
+}
+
+/** HR adds a note, meeting or document; the employee adds a message or document. */
+export async function addCaseEntry(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found) return { status: "error", message: "Case not found." };
+  const { item, role } = found;
+  if (!isOpen(item.stage as CaseStage) && role === "employee") return { status: "error", message: "This case is closed." };
+  const body = text(formData, "body");
+  const file = upload(formData);
+  if (body.length < 2 && !file) return { status: "error", message: "Write something or attach a document." };
+  const kind = role === "employee" ? "EMPLOYEE" : (["NOTE", "MEETING", "DOCUMENT"].includes(text(formData, "kind")) ? text(formData, "kind") : "NOTE");
+  const shared = role === "employee" || formData.get("shared") === "on";
+  const occurredAt = role === "manager" && dateValue(text(formData, "occurredOn")) ? dateValue(text(formData, "occurredOn"))! : new Date();
+
+  let stored: Awaited<ReturnType<typeof storeCaseFile>> | null = null;
+  if (file) {
+    try {
+      stored = await storeCaseFile(item.id, file);
+    } catch (error) {
+      return { status: "error", message: error instanceof Error ? error.message : "The document could not be saved." };
+    }
+  }
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: kind as "NOTE",
+        body: body || "Attached a document.",
+        occurredAt,
+        sharedWithEmployee: shared,
+        authorUserId: who.actor.userId,
+        ...(stored ? { fileStorageKey: stored.storageKey, fileName: stored.fileName, fileMimeType: stored.mimeType, fileSize: stored.fileSize } : {}),
+      },
+    });
+    await tx.employeeCase.update({ where: { id: item.id }, data: { updatedAt: new Date() } });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Added a ${kind.toLowerCase()} entry to case ${item.caseNumber}${shared ? " (shared with the employee)" : ""}.`,
+      ...metadata,
+    });
+  });
+  if (role === "employee") {
+    await notify({
+      userIds: item.handlerUserId ? [item.handlerUserId] : await caseManagers(who.organizationId, [item.employeeId, item.respondentEmployeeId]),
+      title: `New message on ${item.caseNumber}`,
+      message: "The employee added to their case.",
+      caseId: item.id,
+    });
+  } else if (shared && (item.type === "GRIEVANCE" || item.employeeNotifiedAt)) {
+    await notify({ userIds: [item.employee.user?.id], title: `Update on your case ${item.caseNumber}`, message: "HR added something to your case.", caseId: item.id });
+  }
+  refresh(item.id);
+  return { status: "success", message: shared && role === "manager" ? "Added and shared with the employee." : "Added." };
+}
+
+/** HR moves the case on (investigation, hearing, withdrawn, closed). */
+export async function moveCaseStage(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  const to = text(formData, "stage") as CaseStage;
+  if (!nextStages(item.stage as CaseStage).includes(to)) return { status: "error", message: "The case can't move to that stage from here." };
+  const note = text(formData, "note");
+  if (to === "WITHDRAWN" && note.length < 3) return { status: "error", message: "Say why the case is withdrawn." };
+  const hearingAt = to === "HEARING" ? new Date(text(formData, "hearingAt")) : null;
+  if (to === "HEARING" && (!hearingAt || Number.isNaN(hearingAt.getTime()))) return { status: "error", message: "Enter the hearing date and time." };
+  const shareHearing = to === "HEARING" && formData.get("shared") === "on";
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.employeeCase.updateMany({
+      where: { id: item.id, stage: item.stage },
+      data: {
+        stage: to,
+        ...(hearingAt ? { hearingAt } : {}),
+        ...(to === "CLOSED" || to === "WITHDRAWN" ? { closedAt: new Date() } : {}),
+        ...(shareHearing && !item.employeeNotifiedAt ? { employeeNotifiedAt: new Date() } : {}),
+      },
+    });
+    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
+    const when = hearingAt ? ` Hearing on ${hearingAt.toISOString().slice(0, 16).replace("T", " ")}.` : "";
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: "STAGE",
+        body: `Moved to ${CASE_STAGE_LABEL[to]}.${when}${note ? ` ${note}` : ""}`,
+        sharedWithEmployee: shareHearing || ((to === "CLOSED" || to === "WITHDRAWN") && (item.type === "GRIEVANCE" || Boolean(item.employeeNotifiedAt))),
+        authorUserId: who.actor.userId,
+      },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Moved case ${item.caseNumber} from ${CASE_STAGE_LABEL[item.stage as CaseStage]} to ${CASE_STAGE_LABEL[to]}.`,
+      ...metadata,
+    });
+  });
+  if (shareHearing || ((to === "CLOSED" || to === "WITHDRAWN") && (item.type === "GRIEVANCE" || item.employeeNotifiedAt))) {
+    await notify({
+      userIds: [item.employee.user?.id],
+      title: to === "HEARING" ? `Hearing arranged: ${item.caseNumber}` : `Your case ${item.caseNumber} is ${CASE_STAGE_LABEL[to].toLowerCase()}`,
+      message: to === "HEARING" ? "Open your case for the date and time." : "Open your case for details.",
+      caseId: item.id,
+    });
+  }
+  refresh(item.id);
+  return { status: "success", message: `Moved to ${CASE_STAGE_LABEL[to]}.` };
+}
+
+/** HR tells the employee about a disciplinary case (they can then see what is shared). */
+export async function notifyCaseEmployee(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  if (item.employeeNotifiedAt) return { status: "error", message: "The employee has already been told." };
+  const message = text(formData, "message");
+  if (message.length < 10) return { status: "error", message: "Write what the employee should know (at least a sentence)." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCase.update({ where: { id: item.id }, data: { employeeNotifiedAt: new Date() } });
+    await tx.employeeCaseEntry.create({
+      data: { caseId: item.id, kind: "NOTE", body: message, sharedWithEmployee: true, authorUserId: who.actor.userId },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Told the employee about case ${item.caseNumber}.`,
+      ...metadata,
+    });
+  });
+  await notify({ userIds: [item.employee.user?.id], title: `HR has opened a case: ${item.caseNumber}`, message: "Open it to read what HR has shared with you.", caseId: item.id });
+  refresh(item.id);
+  return { status: "success", message: "The employee has been told and can now see what you share." };
+}
+
+/** HR records the outcome (warnings get an expiry date). The employee is always told. */
+export async function recordCaseOutcome(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  if (!canRecordOutcome(item.stage as CaseStage)) return { status: "error", message: "An outcome can't be recorded at this stage." };
+  const outcome = text(formData, "outcome") as CaseOutcome;
+  if (!OUTCOMES_BY_TYPE[item.type as CaseType].includes(outcome)) return { status: "error", message: "Choose an outcome." };
+  const note = text(formData, "note");
+  if (note.length < 10) return { status: "error", message: "Explain the decision (the employee will read this)." };
+  const today = todayIsoDate();
+  const expiresText = text(formData, "warningExpiresOn") || warningExpiry(outcome, today) || "";
+  const warningExpiresOn = warningExpiry(outcome, today) ? dateValue(expiresText) : null;
+  if (warningExpiry(outcome, today) && (!warningExpiresOn || expiresText <= today)) return { status: "error", message: "The warning needs an expiry date after today." };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.employeeCase.updateMany({
+      where: { id: item.id, stage: item.stage },
+      data: {
+        stage: "OUTCOME",
+        outcome,
+        outcomeNote: note,
+        outcomeAt: new Date(),
+        warningExpiresOn,
+        employeeNotifiedAt: item.employeeNotifiedAt ?? new Date(),
+      },
+    });
+    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
+    const expiry = warningExpiresOn ? ` Live until ${expiresText}.` : "";
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: "OUTCOME",
+        body: `Outcome: ${CASE_OUTCOME_LABEL[outcome]}.${expiry} ${note}`,
+        sharedWithEmployee: true,
+        authorUserId: who.actor.userId,
+      },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Recorded outcome "${CASE_OUTCOME_LABEL[outcome]}" on case ${item.caseNumber}.`,
+      ...metadata,
+    });
+  });
+  await notify({ userIds: [item.employee.user?.id], title: `Outcome of your case ${item.caseNumber}`, message: "Open your case to read the decision and how to appeal.", caseId: item.id });
+  refresh(item.id);
+  return { status: "success", message: `Outcome recorded: ${CASE_OUTCOME_LABEL[outcome]}.` };
+}
+
+/** The employee (within the appeal window) or HR (for them) appeals the outcome. */
+export async function appealCase(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found) return { status: "error", message: "Case not found." };
+  const { item, role } = found;
+  const today = todayIsoDate();
+  const allowed =
+    role === "manager"
+      ? item.stage === "OUTCOME"
+      : canAppeal({ stage: item.stage as CaseStage, outcome: item.outcome as CaseOutcome | null, outcomeAt: item.outcomeAt?.toISOString() ?? null }, today);
+  if (!allowed) return { status: "error", message: "This outcome can no longer be appealed." };
+  const reason = text(formData, "reason");
+  if (reason.length < 10) return { status: "error", message: "Explain why you are appealing." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.employeeCase.updateMany({
+      where: { id: item.id, stage: "OUTCOME" },
+      data: { stage: "APPEAL", appealedAt: new Date(), appealReason: reason },
+    });
+    if (updated.count !== 1) throw new Error("The case was changed by someone else. Reload and try again.");
+    await tx.employeeCaseEntry.create({
+      data: { caseId: item.id, kind: "APPEAL", body: `Appeal: ${reason}`, sharedWithEmployee: true, authorUserId: who.actor.userId },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Appeal lodged on case ${item.caseNumber}.`,
+      ...metadata,
+    });
+  });
+  if (role === "employee") {
+    await notify({
+      userIds: await caseManagers(who.organizationId, [item.employeeId, item.respondentEmployeeId]),
+      title: `Appeal on ${item.caseNumber}`,
+      message: "The employee appealed the outcome.",
+      caseId: item.id,
+    });
+  }
+  refresh(item.id);
+  return { status: "success", message: "Appeal lodged. HR will arrange an appeal and tell you the result." };
+}
+
+/** HR records the appeal decision and closes the case. */
+export async function decideCaseAppeal(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  if (item.stage !== "APPEAL") return { status: "error", message: "There is no appeal to decide." };
+  const result = text(formData, "result") as AppealResult;
+  if (!(result in APPEAL_RESULT_LABEL)) return { status: "error", message: "Choose the appeal result." };
+  const note = text(formData, "note");
+  if (note.length < 10) return { status: "error", message: "Explain the appeal decision." };
+  const newOutcome = result === "VARIED" ? (text(formData, "newOutcome") as CaseOutcome) : null;
+  if (result === "VARIED" && (!newOutcome || !OUTCOMES_BY_TYPE[item.type as CaseType].includes(newOutcome))) {
+    return { status: "error", message: "Choose the changed outcome." };
+  }
+  const today = todayIsoDate();
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCase.update({
+      where: { id: item.id },
+      data: {
+        stage: "CLOSED",
+        closedAt: new Date(),
+        appealResult: result,
+        appealNote: note,
+        appealDecidedAt: new Date(),
+        ...(newOutcome
+          ? { outcome: newOutcome, warningExpiresOn: warningExpiry(newOutcome, today) ? dateValue(warningExpiry(newOutcome, today)!) : null }
+          : {}),
+      },
+    });
+    await tx.employeeCaseEntry.create({
+      data: {
+        caseId: item.id,
+        kind: "APPEAL",
+        body: `Appeal decided: ${APPEAL_RESULT_LABEL[result]}${newOutcome ? ` (now ${CASE_OUTCOME_LABEL[newOutcome]})` : ""}. ${note}`,
+        sharedWithEmployee: true,
+        authorUserId: who.actor.userId,
+      },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Decided the appeal on case ${item.caseNumber}: ${APPEAL_RESULT_LABEL[result]}.`,
+      ...metadata,
+    });
+  });
+  await notify({ userIds: [item.employee.user?.id], title: `Appeal decided: ${item.caseNumber}`, message: "Open your case to read the decision.", caseId: item.id });
+  refresh(item.id);
+  return { status: "success", message: `Appeal decided: ${APPEAL_RESULT_LABEL[result]}. The case is closed.` };
+}
+
+/** HR changes who handles the case. */
+export async function assignCaseHandler(_previous: CaseFormState, formData: FormData): Promise<CaseFormState> {
+  const who = await viewer();
+  if (!who.ok) return { status: "error", message: who.message };
+  const found = await loadCase(formData, who);
+  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  const { item } = found;
+  const handlerUserId = text(formData, "handlerUserId");
+  const managers = await caseManagers(who.organizationId, [item.employeeId, item.respondentEmployeeId]);
+  if (!managers.includes(handlerUserId)) return { status: "error", message: "Choose an HR officer who is not part of this case." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.employeeCase.update({ where: { id: item.id }, data: { handlerUserId } });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "UPDATE",
+      entityType: "EmployeeCase",
+      entityId: item.id,
+      description: `Assigned case ${item.caseNumber}.`,
+      ...metadata,
+    });
+  });
+  if (handlerUserId !== who.actor.userId) {
+    await notify({ userIds: [handlerUserId], title: `Case assigned to you: ${item.caseNumber}`, message: "A confidential case was assigned to you.", caseId: item.id });
+  }
+  refresh(item.id);
+  return { status: "success", message: "Handler changed." };
+}

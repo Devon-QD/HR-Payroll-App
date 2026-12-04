@@ -653,6 +653,7 @@ model Organization {
   expenseCategories         ExpenseCategory[]
   expenseClaims             ExpenseClaim[]
   policies                  Policy[]
+  employeeCases             EmployeeCase[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -1382,6 +1383,8 @@ model Employee {
   payslips       Payslip[]
   expenseClaims    ExpenseClaim[]
   policySignatures PolicySignature[]
+  cases            EmployeeCase[] @relation("CaseEmployee")
+  casesAgainst     EmployeeCase[] @relation("CaseRespondent")
   payrollLineItems PayrollLineItem[]
   payrollRecurringItems EmployeePayrollRecurringItem[]
   bankAccounts   EmployeeBankAccount[]
@@ -5394,6 +5397,8 @@ enum ExpenseClaimStatus {
   CANCELLED
   IN_PAY_RUN
   PAID
+  /// Removed because it was made in error (kept for the audit trail).
+  DELETED
 
   @@schema("payroll")
 }
@@ -5440,6 +5445,10 @@ model ExpenseClaim {
   payRunId          String?
   payrollLineItemId String?
   paidAt            DateTime?
+  /// Soft delete: claims made in error (status DELETED).
+  deletedAt         DateTime?
+  deletedByUserId   String?
+  deleteReason      String?
   receiptStorageKey String?
   receiptFileName   String?
   receiptMimeType   String?
@@ -6119,6 +6128,8 @@ model SystemHealthCheck {
 enum PolicyStatus {
   ACTIVE
   ARCHIVED
+  /// Removed (made in error). Kept with its signatures for the audit trail.
+  DELETED
 
   @@schema("hr")
 }
@@ -6153,6 +6164,9 @@ model Policy {
   updatedAt           DateTime                 @default(now()) @updatedAt
   archivedAt          DateTime?
   archivedByUserId    String?
+  deletedAt           DateTime?
+  deletedByUserId     String?
+  deleteReason        String?
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   versions     PolicyVersion[]
@@ -6233,5 +6247,138 @@ model EmploymentContractSignature {
 
   @@index([contractId])
   @@map("employment_contract_signatures")
+  @@schema("hr")
+}
+
+// ---------------------------------------------------------------------------
+// Disciplinary and grievance cases (confidential: cases.manage only)
+// ---------------------------------------------------------------------------
+
+enum EmployeeCaseType {
+  DISCIPLINARY
+  GRIEVANCE
+
+  @@schema("hr")
+}
+
+enum EmployeeCaseStage {
+  REPORTED
+  INVESTIGATION
+  HEARING
+  OUTCOME
+  APPEAL
+  CLOSED
+  WITHDRAWN
+
+  @@schema("hr")
+}
+
+enum EmployeeCaseOutcome {
+  NO_ACTION
+  VERBAL_WARNING
+  FIRST_WRITTEN_WARNING
+  FINAL_WRITTEN_WARNING
+  DISMISSAL
+  UPHELD
+  PARTLY_UPHELD
+  NOT_UPHELD
+
+  @@schema("hr")
+}
+
+enum EmployeeCaseAppealResult {
+  UPHELD
+  VARIED
+  OVERTURNED
+
+  @@schema("hr")
+}
+
+enum EmployeeCaseEntryKind {
+  NOTE
+  MEETING
+  STAGE
+  OUTCOME
+  APPEAL
+  DOCUMENT
+  EMPLOYEE
+
+  @@schema("hr")
+}
+
+/// A disciplinary case about an employee, or a grievance an employee raised.
+/// Confidential: only holders of cases.manage see it; the employee sees what
+/// HR shares with them (and always their own grievance).
+model EmployeeCase {
+  id                 String                    @id @default(cuid())
+  organizationId     String
+  caseNumber         String
+  type               EmployeeCaseType
+  stage              EmployeeCaseStage         @default(REPORTED)
+  /// Disciplinary: the employee the case is about. Grievance: who raised it.
+  employeeId         String
+  /// Grievance: the person it is about, if any (never sees the case).
+  respondentEmployeeId String?
+  category           String
+  /// Disciplinary only: MINOR, SERIOUS or GROSS.
+  severity           String?
+  summary            String
+  details            String
+  incidentDate       DateTime?                 @db.Date
+  /// HR officer handling the case.
+  handlerUserId      String?
+  hearingAt          DateTime?
+  outcome            EmployeeCaseOutcome?
+  outcomeNote        String?
+  outcomeAt          DateTime?
+  /// Warnings stay "live" until this date.
+  warningExpiresOn   DateTime?                 @db.Date
+  appealedAt         DateTime?
+  appealReason       String?
+  appealResult       EmployeeCaseAppealResult?
+  appealNote         String?
+  appealDecidedAt    DateTime?
+  /// When the employee was told about a disciplinary case (null = not yet).
+  employeeNotifiedAt DateTime?
+  closedAt           DateTime?
+  raisedByUserId     String?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @default(now()) @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee            @relation("CaseEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  respondent   Employee?           @relation("CaseRespondent", fields: [respondentEmployeeId], references: [id], onDelete: SetNull)
+  entries      EmployeeCaseEntry[]
+
+  @@unique([organizationId, caseNumber])
+  @@index([organizationId, type, stage])
+  @@index([employeeId])
+  @@index([respondentEmployeeId])
+  @@index([handlerUserId])
+  @@map("employee_cases")
+  @@schema("hr")
+}
+
+/// One line on a case's timeline: a note, meeting, stage change, outcome,
+/// appeal, document or a message from the employee.
+model EmployeeCaseEntry {
+  id                 String                @id @default(cuid())
+  caseId             String
+  kind               EmployeeCaseEntryKind
+  body               String
+  occurredAt         DateTime              @default(now())
+  /// Shown to the employee (letters, outcome, hearing invitation).
+  sharedWithEmployee Boolean               @default(false)
+  authorUserId       String?
+  fileStorageKey     String?
+  fileName           String?
+  fileMimeType       String?
+  fileSize           Int?
+  createdAt          DateTime              @default(now())
+
+  case EmployeeCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, occurredAt])
+  @@map("employee_case_entries")
   @@schema("hr")
 }

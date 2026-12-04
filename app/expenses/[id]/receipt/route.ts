@@ -13,10 +13,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!capabilities || !organizationId) return new Response("Not found", { status: 404 });
   const claim = await prisma.expenseClaim.findFirst({
     where: { id, organizationId },
-    select: { employeeId: true, approverUserId: true, receiptStorageKey: true, receiptFileName: true, receiptMimeType: true },
+    select: { status: true, employeeId: true, approverUserId: true, receiptStorageKey: true, receiptFileName: true, receiptMimeType: true },
   });
   const admin = EXPENSE_ADMIN_PERMISSIONS.some((code) => capabilities.permissions.includes(code));
-  if (!claim?.receiptStorageKey || !canViewClaim(claim, { userId: capabilities.userId, employeeId: capabilities.employeeId, admin })) {
+  if (!claim?.receiptStorageKey || claim.status === "DELETED" || !canViewClaim(claim, { userId: capabilities.userId, employeeId: capabilities.employeeId, admin })) {
     return new Response("Not found", { status: 404 });
   }
   const bytes = await readReceiptFile(claim.receiptStorageKey);

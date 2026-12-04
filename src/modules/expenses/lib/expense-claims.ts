@@ -13,6 +13,7 @@ export const EXPENSE_STATUSES = [
   "CANCELLED",
   "IN_PAY_RUN",
   "PAID",
+  "DELETED",
 ] as const;
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 
@@ -24,6 +25,7 @@ export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
   CANCELLED: "Cancelled",
   IN_PAY_RUN: "In a pay run",
   PAID: "Paid",
+  DELETED: "Deleted",
 };
 
 export type ExpenseTone = "warning" | "info" | "success" | "danger" | "neutral";
@@ -36,6 +38,7 @@ export const EXPENSE_STATUS_TONE: Record<ExpenseStatus, ExpenseTone> = {
   CANCELLED: "neutral",
   IN_PAY_RUN: "info",
   PAID: "success",
+  DELETED: "neutral",
 };
 
 /** Label on the payslip line. */
@@ -111,4 +114,15 @@ export function canDecide(status: ExpenseStatus): boolean {
 /** Payroll may add approved claims to a draft pay run. */
 export function canAddToPayRun(status: ExpenseStatus): boolean {
   return status === "APPROVED";
+}
+
+/**
+ * Delete a claim made in error. Never once it is on a pay run or paid (take
+ * it off the pay run first). The claimant may delete their own claim until
+ * it is approved; HR and payroll may delete any other claim.
+ */
+export function canDeleteClaim(status: ExpenseStatus, viewer: { own: boolean; admin: boolean }): boolean {
+  if (status === "IN_PAY_RUN" || status === "PAID" || status === "DELETED") return false;
+  if (viewer.admin) return true;
+  return viewer.own && status !== "APPROVED";
 }

@@ -63,6 +63,17 @@ desk_hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_stagin
   -- without an authenticator app (same pick as before when nobody has one).
   order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email
   limit 1")"
+# Cases need an HR officer holding cases.manage (not the employee or admin).
+cases_hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from core.users u
+  join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+  join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
+  join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'cases.manage'
+  left join hr.employees e on e.id = u.\"employeeId\"
+  where u.\"isActive\" and u.email not in ('$employee', '$admin') and coalesce(e.\"workforceCategory\"::text, '') <> 'BOARD'
+  group by u.id, u.email
+  order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email
+  limit 1")"
 # Drafts need a second person: an approver other than the admin (who enters
 # the draft), not a Board member, preferring someone without an authenticator
 # app (the browser tests can't pass a second sign-in step).
@@ -113,7 +124,7 @@ playwright() {
   docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
     -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
-    -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" \
+    -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" -e E2E_CASES_HR_EMAIL="$cases_hr" \
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" \
@@ -129,7 +140,7 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-baseline.spec.ts}
 
 # Direct messages, phase 2 (deleting). The phase-1 spec saved its test
 # conversation's id. Make that conversation an hour old (staging test data

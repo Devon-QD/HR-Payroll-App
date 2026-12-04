@@ -8,6 +8,7 @@ import {
   announcementPermissionCodes,
   catalogueRoleTemplates,
   messagesPermissionCodes,
+  casePermissionCodes,
   deskPermissionCodes,
   payrollApprovalCodes,
   permissions,
@@ -259,8 +260,8 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
     const fromSql = pairs(/-- 3\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)
       .filter((pair) => !removedLater.has(pair))
       .sort();
-    // Grants added by later migrations (announcements.*, desk.*) are not in this one.
-    const later = new Set<string>([...announcementPermissionCodes, ...deskPermissionCodes]);
+    // Grants added by later migrations (announcements.*, desk.*, cases.*) are not in this one.
+    const later = new Set<string>([...announcementPermissionCodes, ...deskPermissionCodes, ...casePermissionCodes]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
         t.permissionCodes
@@ -446,3 +447,48 @@ describe("migration 20261204120000_direct_messages", () => {
 // shipped in release/v0.9.0. A change here means a legacy role's grants were
 // edited — not allowed under the no-overwrite rule.
 const LEGACY_TEMPLATE_DIGEST = "34cd671a2addba4bdf60e69a2b22b877fb014bec8cfb131dbceb11cd4eb655d6";
+
+describe("migration 20261213090000_employee_cases", () => {
+  const sql = readFileSync(
+    path.join(REPO_ROOT, "prisma/migrations/20261213090000_employee_cases/migration.sql"),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("grants cases.manage to exactly the catalogue templates that hold it (HR Officer)", () => {
+    const body = sql.match(/-- 2\.[\s\S]*?FROM \(VALUES\n([\s\S]*?)\n\) AS g/)?.[1] ?? "";
+    const fromSql = [...body.matchAll(/\('([^']+)', '([^']+)'\)/g)].map((m) => `${m[1]}|${m[2]}`).sort();
+    const codes = new Set<string>(casePermissionCodes);
+    const fromCatalog = catalogueRoleTemplates
+      .flatMap((t) => t.permissionCodes.filter((code) => codes.has(code)).map((code) => `${t.code}|${code}`))
+      .sort();
+    expect(fromSql).toEqual(fromCatalog);
+    expect(fromCatalog).toEqual(["HR_OFFICER|cases.manage"]);
+  });
+
+  it("never gives cases to administrators automatically", () => {
+    for (const code of ["ADMINISTRATOR", "SUPER_ADMINISTRATOR", "AUDITOR", "EXECUTIVE"]) {
+      expect(grants(code), code).not.toContain("cases.manage");
+    }
+    expect(statements).not.toContain("SYSTEM_ADMINISTRATOR");
+  });
+
+  it("legacy role grants stay frozen", () => {
+    for (const template of roleTemplates.filter((t) => t.legacy)) {
+      expect(template.permissionCodes).not.toContain("cases.manage");
+    }
+    expect(allPermissionCodes).toContain("cases.manage");
+  });
+
+  it("is additive only: new tables and inserts, no update, delete or change to an existing table", () => {
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
+    for (const match of statements.matchAll(/ALTER TABLE "(\w+)"\."(\w+)"/g)) {
+      expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
+    }
+    expect(statements).not.toMatch(/ALTER TYPE/);
+  });
+});

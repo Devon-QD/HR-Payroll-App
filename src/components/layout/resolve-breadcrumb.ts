@@ -94,6 +94,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   leave: "Request",
   positions: "Position",
   policies: "Policy",
+  cases: "Case",
   qualifications: "Qualification",
   /** Messages → a help request (/messages/r/<id>). */
   r: "Request",

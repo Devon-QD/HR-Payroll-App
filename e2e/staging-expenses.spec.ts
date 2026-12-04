@@ -22,6 +22,11 @@ const PNG = Buffer.from(
 );
 const CATEGORY = `E2E Fuel ${Date.now().toString().slice(-6)}`;
 
+async function expectNotFound(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
+}
+
 async function signIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -59,6 +64,27 @@ test("an employee claims with a receipt; over the limit is refused", async ({ br
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-employee.png`, fullPage: true });
 });
 
+test("an employee deletes a claim made in error", async ({ browser }) => {
+  const page = await signIn(browser, EMPLOYEE);
+  await page.goto("/expenses");
+  await page.getByTestId("new-expense-claim").click();
+  await page.getByLabel("Category").selectOption({ label: `${CATEGORY} (up to 300.00)` });
+  await page.getByLabel("Amount").fill("12.00");
+  await page.getByLabel("What was it for?").fill("E2E entered twice by mistake");
+  await page.locator('input[name="receipt"]').setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("button", { name: "Send for approval" }).click();
+  await expect(page.getByText(/sent for approval/)).toBeVisible({ timeout: SETTLE });
+  await page.getByTestId("expenses-mine").getByRole("link").filter({ hasText: "E2E entered twice by mistake" }).first().click();
+  await page.waitForURL(/\/expenses\/[^/]+$/, { timeout: SETTLE });
+  const url = new URL(page.url()).pathname;
+  await page.getByTestId("delete-expense").click();
+  await page.getByTestId("delete-expense-form").getByLabel(/Why delete/).fill("Entered twice by mistake");
+  await page.getByTestId("delete-expense-form").getByRole("button", { name: "Delete claim" }).click();
+  await page.waitForURL(/\/expenses$/, { timeout: SETTLE });
+  await expect(page.getByTestId("expenses-mine")).not.toContainText("E2E entered twice by mistake");
+  await expectNotFound(page, url);
+});
+
 test("the approver approves; it waits for payroll", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto("/expenses");
@@ -85,7 +111,19 @@ test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }
   await page.locator("#periodKey").fill(periodKey);
   await page.locator('input[name="payeeGroup"][value="EMPLOYEE"]').check({ force: true });
   await page.getByRole("button", { name: "Create draft run" }).first().click();
-  await page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 });
+  // Staging is a copy of production: this month may already have a run
+  // (for example one HR started there). Then open that one instead.
+  const exists = page.getByText(/regular run already exists for .* \((PAY-\d+)\)/).first();
+  const opened = await Promise.race([
+    page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 }).then(() => true),
+    exists.waitFor({ timeout: 60_000 }).then(() => false),
+  ]);
+  if (!opened) {
+    const runNumber = ((await exists.textContent()) ?? "").match(/\((PAY-\d+)\)/)?.[1] ?? "";
+    await page.goto("/payroll/runs");
+    await page.getByRole("link", { name: new RegExp(runNumber) }).first().click();
+    await page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: SETTLE });
+  }
   const add = page.getByTestId("add-expenses-to-pay-run");
   await expect(add).toBeVisible({ timeout: SETTLE });
   await add.click();

@@ -16,7 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const [{ id }, capabilities, organizationId] = await Promise.all([params, getUserCapabilities(), getSessionOrganizationId()]);
   if (!capabilities || !organizationId) return new Response("Not found", { status: 404 });
   const policy = await prisma.policy.findFirst({
-    where: { id, organizationId },
+    where: { id, organizationId, status: { not: "DELETED" } },
     select: { id: true, status: true, audienceKind: true, audienceIds: true, currentVersion: true },
   });
   if (!policy) return new Response("Not found", { status: 404 });

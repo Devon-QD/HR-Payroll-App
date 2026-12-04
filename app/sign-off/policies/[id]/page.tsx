@@ -17,7 +17,7 @@ import {
   PolicyDetailsDrawer,
 } from "@/src/modules/signoff/components/policy-forms";
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
-import { PolicyAdminButtons } from "@/src/modules/signoff/components/sign-off-lists";
+import { DeletePolicyButton, PolicyAdminButtons } from "@/src/modules/signoff/components/sign-off-lists";
 import { getPolicyDetail } from "@/src/modules/signoff/data/get-sign-off";
 import {
   SIGN_OFF_STATE_LABEL,
@@ -267,6 +267,11 @@ export default async function PolicyPage({
             ))}
           </ul>
         </PageSection>
+        {policy.isAdmin ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            <DeletePolicyButton policyId={policy.id} title={policy.title} signed={signedCount} />
+          </div>
+        ) : null}
       </PageShell>
     </BreadcrumbLabelOverridesProvider>
   );

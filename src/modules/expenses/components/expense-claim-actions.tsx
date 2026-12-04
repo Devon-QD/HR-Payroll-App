@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +10,7 @@ import { useToastAction } from "@/src/lib/use-toast-action";
 import {
   cancelExpenseClaim,
   decideExpenseClaim,
+  deleteExpenseClaim,
   type ExpenseFormState,
 } from "@/src/modules/expenses/actions/manage-expense-claims";
 
@@ -66,6 +68,39 @@ export function CancelExpenseButton({ claimId }: { claimId: string }) {
       <Button type="submit" variant="ghost" size="sm" disabled={pending}>
         {pending ? "Cancelling…" : "Cancel claim"}
       </Button>
+    </form>
+  );
+}
+
+/** Delete a claim made in error: asks for the reason first. */
+export function DeleteExpenseButton({ claimId, claimNumber }: { claimId: string; claimNumber: string }) {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [run, pending] = useToastAction(deleteExpenseClaim, idle, () => router.push("/expenses"));
+  if (!asking) {
+    return (
+      <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="delete-expense">
+        <Trash2 />
+        Delete claim
+      </Button>
+    );
+  }
+  return (
+    <form action={run} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-expense-form">
+      <input type="hidden" name="id" value={claimId} />
+      <label className="block text-sm font-medium">
+        Why delete {claimNumber}?
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Entered twice by mistake" />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">It disappears from every list. The record is kept in the audit trail.</span>
+      </label>
+      <div className="flex gap-2">
+        <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          {pending ? "Deleting…" : "Delete claim"}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
+          Keep it
+        </Button>
+      </div>
     </form>
   );
 }

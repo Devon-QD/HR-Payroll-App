@@ -412,3 +412,42 @@ export async function signPolicy(_previous: SignOffFormState, formData: FormData
   revalidatePath("/", "layout");
   return { status: "success", message: `Signed. Thank you, a record of your signature is kept with ${policy.title}.` };
 }
+
+/**
+ * Delete a policy made in error (a reason is required). It disappears from
+ * Sign-off and nobody is asked to sign it; the policy, its files and any
+ * signatures are kept for the audit trail.
+ */
+export async function deletePolicy(_previous: SignOffFormState, formData: FormData): Promise<SignOffFormState> {
+  const who = await admin();
+  if (!who.ok) return { status: "error", message: who.message };
+  const reason = text(formData, "reason");
+  if (reason.length < 3) return { status: "error", message: "Say why the policy is being deleted." };
+  const policy = await prisma.policy.findFirst({
+    where: { id: text(formData, "id"), organizationId: who.organizationId, status: { not: "DELETED" } },
+    include: { _count: { select: { signatures: true } } },
+  });
+  if (!policy) return { status: "error", message: "Policy not found." };
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.policy.update({
+      where: { id: policy.id },
+      data: { status: "DELETED", deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },
+    });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "hr",
+      action: "DELETE",
+      entityType: "Policy",
+      entityId: policy.id,
+      description: `Deleted policy "${policy.title}" (${policy._count.signatures} signatures kept): ${reason}`,
+      oldValues: { status: policy.status },
+      newValues: { status: "DELETED" },
+      ...metadata,
+    });
+  });
+  refresh(policy.id);
+  revalidatePath("/", "layout");
+  return { status: "success", message: `"${policy.title}" deleted.` };
+}

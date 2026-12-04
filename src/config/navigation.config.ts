@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Package,
   Receipt,
+  Scale,
   Settings,
   Signature,
   Users,
@@ -170,6 +171,15 @@ export const navigationConfig: NavSection[] = [
         module: "hr",
         // Same as requireContractViewAccess.
         anyOf: ["contracts.view", "contracts.manage", "people.manage"],
+      },
+      {
+        // Confidential disciplinary and grievance cases (HR officers with
+        // case access). Staff raise grievances from New → Raise a grievance.
+        title: "Cases",
+        href: "/cases",
+        icon: Scale,
+        anyOf: ["cases.manage"],
+        hideForBoard: true,
       },
     ],
   },

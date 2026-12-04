@@ -12,6 +12,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { canDecideClaim, EXPENSE_ADMIN_PERMISSIONS } from "@/src/modules/expenses/data/expense-access";
 import {
   canAddToPayRun,
+  canDeleteClaim,
   canEmployeeEdit,
   EXPENSE_LINE_NOTES_PREFIX,
   EXPENSE_PAYSLIP_LABEL,
@@ -438,4 +439,50 @@ export async function saveExpenseCategory(_previous: ExpenseFormState, formData:
   revalidatePath("/expenses");
   revalidatePath("/me/expenses");
   return { status: "success", message: id ? `${name} updated.` : `${name} added.` };
+}
+
+/**
+ * Delete a claim made in error (a reason is required). The row, receipt and
+ * number are kept for the audit trail; the claim disappears from every list.
+ * Claims on a pay run or paid can't be deleted (take them off the run first).
+ */
+export async function deleteExpenseClaim(_previous: ExpenseFormState, formData: FormData): Promise<ExpenseFormState> {
+  const who = await session();
+  if (!who.ok) return { status: "error", message: who.message };
+  const reason = text(formData, "reason");
+  if (reason.length < 3) return { status: "error", message: "Say why the claim is being deleted." };
+  const claim = await prisma.expenseClaim.findFirst({ where: { id: text(formData, "id"), organizationId: who.organizationId } });
+  if (!claim) return { status: "error", message: "Claim not found." };
+  const own = claim.employeeId === who.actor.employeeId;
+  if (!canDeleteClaim(claim.status as ExpenseStatus, { own, admin: who.admin })) {
+    return {
+      status: "error",
+      message:
+        claim.status === "IN_PAY_RUN" || claim.status === "PAID"
+          ? "This claim is on a pay run. Remove its line from the draft pay run first; paid claims can't be deleted."
+          : "You can't delete this claim.",
+    };
+  }
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.expenseClaim.updateMany({
+      where: { id: claim.id, status: claim.status },
+      data: { status: "DELETED", deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },
+    });
+    if (updated.count !== 1) throw new Error("This claim was changed by someone else. Reload and try again.");
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "payroll",
+      action: "DELETE",
+      entityType: "ExpenseClaim",
+      entityId: claim.id,
+      description: `Deleted expense claim ${claim.claimNumber} (${Number(claim.amount).toFixed(2)}): ${reason}`,
+      oldValues: { status: claim.status },
+      newValues: { status: "DELETED" },
+      ...metadata,
+    });
+  });
+  refresh();
+  return { status: "success", message: `${claim.claimNumber} deleted.` };
 }

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BellRing, CheckCircle2, FileText, ScrollText } from "lucide-react";
+import { useState } from "react";
+import { BellRing, CheckCircle2, FileText, ScrollText, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import { signEmploymentContract } from "@/src/modules/hr/actions/manage-employment-contract-lifecycle";
-import { remindPolicySigners, setPolicyArchived, type SignOffFormState } from "@/src/modules/signoff/actions/manage-policies";
+import { deletePolicy, remindPolicySigners, setPolicyArchived, type SignOffFormState } from "@/src/modules/signoff/actions/manage-policies";
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
 import type { ContractToSign, PolicySummary, SignedItem, WaitingItem } from "@/src/modules/signoff/data/get-sign-off";
 import { CONTRACT_AGREEMENT, ORG_AGREEMENT, SIGN_OFF_STATE_LABEL, signedPercent } from "@/src/modules/signoff/lib/sign-off";
@@ -223,5 +225,41 @@ export function PolicyAdminButtons({ policyId, archived, waiting }: { policyId: 
         </Button>
       </form>
     </div>
+  );
+}
+
+/** HR: delete a policy made in error (asks for the reason first). */
+export function DeletePolicyButton({ policyId, title, signed }: { policyId: string; title: string; signed: number }) {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [run, pending] = useToastAction(deletePolicy, idle, () => router.push("/sign-off"));
+  if (!asking) {
+    return (
+      <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)} data-testid="delete-policy">
+        <Trash2 />
+        Delete policy
+      </Button>
+    );
+  }
+  return (
+    <form action={run} className="w-full space-y-2 rounded-lg border border-destructive/40 p-3" data-testid="delete-policy-form">
+      <input type="hidden" name="id" value={policyId} />
+      <label className="block text-sm font-medium">
+        Why delete {title}?
+        <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Uploaded the wrong document" />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
+          It disappears from Sign-off and nobody is asked to sign it.
+          {signed ? ` The ${signed} ${signed === 1 ? "signature" : "signatures"} already given ${signed === 1 ? "is" : "are"} kept in the audit trail.` : ""} To keep it listed but stop asking, use Archive instead.
+        </span>
+      </label>
+      <div className="flex gap-2">
+        <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          {pending ? "Deleting…" : "Delete policy"}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>
+          Keep it
+        </Button>
+      </div>
+    </form>
   );
 }

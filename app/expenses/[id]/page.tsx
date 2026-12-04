@@ -11,7 +11,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate, formatDisplayDateTime, formatMoney } from "@/src/lib/format";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { CancelExpenseButton, ExpenseDecisionForm } from "@/src/modules/expenses/components/expense-claim-actions";
+import { CancelExpenseButton, DeleteExpenseButton, ExpenseDecisionForm } from "@/src/modules/expenses/components/expense-claim-actions";
 import { ExpenseClaimDrawer } from "@/src/modules/expenses/components/expense-claim-form";
 import { getExpenseClaim, getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { canEmployeeEdit, EXPENSE_STATUS_LABEL, EXPENSE_STATUS_TONE } from "@/src/modules/expenses/lib/expense-claims";
@@ -115,6 +115,14 @@ export default async function ExpenseClaimPage({ params }: { params: Promise<{ i
           ) : null}
           <CancelExpenseButton claimId={claim.id} />
         </div>
+      ) : null}
+
+      {claim.canDelete ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <DeleteExpenseButton claimId={claim.id} claimNumber={claim.claimNumber} />
+        </div>
+      ) : claim.status === "IN_PAY_RUN" ? (
+        <p className="text-xs text-muted-foreground">To delete this claim, first remove its line from the draft pay run.</p>
       ) : null}
     </PageShell>
   );
