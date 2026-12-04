@@ -28,6 +28,7 @@ import { notifyGratuityEndingReminders } from "@/src/modules/payroll/services/no
 import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/gratuity-accruals";
 import { rerouteAwayApprovers } from "@/src/modules/workflow/services/reroute-away-approvers";
 import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
+import { runScheduledPolicyVersions } from "@/src/modules/approvals/services/policy-versions";
 import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
 import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
@@ -115,6 +116,11 @@ const jobs: ScheduledJob[] = [
     // Off unless an organisation enables it (workflow.engine setting).
     name: "workflow-reminders-escalation",
     run: () => runWorkflowReminders(),
+  },
+  {
+    // Approval policy versions scheduled for a date take over on that date.
+    name: "approval-policy-activation",
+    run: () => runScheduledPolicyVersions(),
   },
   {
     // Scheduled publication, then day-3 / day-1 acknowledgement reminders.

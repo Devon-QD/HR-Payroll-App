@@ -28,6 +28,9 @@ import { isPayRunEditable } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { rebuildDraftPayslipFromLineItems } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
 import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
 import { isBoardWorkforce, resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
+import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
+import { editableProcess, type ExpenseConfig } from "@/src/modules/approvals/lib/editable-policies";
+import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 
 export type ExpenseFormState = { status: "idle" | "error" | "success"; message: string; errors?: string[] };
 
@@ -65,15 +68,27 @@ async function resolveApprover(organizationId: string, employeeId: string) {
     workflowKey: EXPENSE_WORKFLOW_KEY,
   });
   if (!directory) return { approverUserId: null, note: "Sent to HR." };
+  // The approver step comes from Settings → Approval policies (default: supervisor).
+  const config = (await readLiveConfig(organizationId, editableProcess("expense:claim")!)) as ExpenseConfig;
+  const step = config.approver;
   const route = resolveRoute(
-    [{ sequence: 1, action: "APPROVE", assigneeRule: "REPORTING_LINE", positionId: null, capabilityCode: null, label: "Approver" }],
+    [
+      {
+        sequence: 1,
+        action: "APPROVE",
+        assigneeRule: assigneeKindToRule(step.assigneeKind),
+        positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
+        capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
+        label: step.label ?? "Approver",
+      },
+    ],
     directory,
   );
   if (!route.ok || !route.steps[0]?.assignee?.userId) {
-    return { approverUserId: null, note: "No approver above: sent to HR and payroll." };
+    return { approverUserId: null, note: "No approver found: sent to HR and payroll." };
   }
-  const step = route.steps[0];
-  return { approverUserId: step.assignee!.userId, note: step.notes.join(" ") || null };
+  const resolved = route.steps[0];
+  return { approverUserId: resolved.assignee!.userId, note: resolved.notes.join(" ") || null };
 }
 
 /** Submit a new claim, or resubmit one that was returned (with `claimId`). */

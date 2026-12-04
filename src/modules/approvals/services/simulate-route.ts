@@ -1,0 +1,96 @@
+import { prisma } from "@/lib/prisma";
+import { permissionHolders } from "@/src/modules/approvals/data/get-approval-policies";
+import type { EditableProcess, PolicyConfig, RouteStep } from "@/src/modules/approvals/lib/editable-policies";
+import { loadCheckFacts } from "@/src/modules/approvals/services/policy-versions";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
+import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
+import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
+import type { WorkflowDefinitionStepSpec } from "@/src/modules/workflow/lib/engine-types";
+
+export type SimulatedStep = { label: string; who: string; note: string | null };
+export type Simulation = { ok: true; employeeName: string; steps: SimulatedStep[] } | { ok: false; message: string };
+
+function toSpec(steps: RouteStep[], action: "APPROVE" | "ACKNOWLEDGE"): WorkflowDefinitionStepSpec[] {
+  return steps.map((step, index) => ({
+    sequence: index + 1,
+    action,
+    assigneeRule: assigneeKindToRule(step.assigneeKind),
+    positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
+    capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
+    label: step.label ?? null,
+    reminderAfterHours: null,
+    escalateAfterHours: null,
+  }));
+}
+
+/**
+ * Who each step would go to for this employee today, using the same routing
+ * as real requests (reporting lines, backups and away cover). Nothing is saved.
+ */
+export async function simulateRoute(input: {
+  organizationId: string;
+  process: EditableProcess;
+  config: PolicyConfig;
+  employeeId: string;
+}): Promise<Simulation> {
+  const employee = await prisma.employee.findFirst({
+    where: { id: input.employeeId, organizationId: input.organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
+    select: { id: true, firstName: true, lastName: true, preferredName: true },
+  });
+  if (!employee) return { ok: false, message: "Choose a current member of staff." };
+  const employeeName = `${employee.preferredName || employee.firstName} ${employee.lastName}`;
+  const holders = await permissionHolders(input.organizationId);
+  const namesWith = (code: string | null | undefined) => {
+    const names = holders.filter((h) => code && h.codes.has(code)).map((h) => h.name);
+    return names.length ? names.join(", ") : "Nobody";
+  };
+
+  if (input.config.type === "contract") {
+    const facts = await loadCheckFacts(input.organizationId);
+    const steps: SimulatedStep[] = [{ label: "HR prepares and submits", who: namesWith("contracts.manage"), note: null }];
+    if (input.config.mode === "FINAL_APPROVER_POSITION") {
+      const position = facts.positions[input.config.finalApproverPositionId ?? ""];
+      steps.push({
+        label: `${position?.title ?? "Final approver"} approves`,
+        who: position?.holderName ?? "Nobody (vacant)",
+        note: position?.holderName ? null : "Falls back to HR while vacant.",
+      });
+    } else {
+      steps.push({ label: "Approved when HR submits", who: "—", note: null });
+    }
+    steps.push({ label: "Employee signs", who: employeeName, note: null });
+    if (input.config.requireDualSignature) steps.push({ label: "Organisation signs", who: namesWith("contracts.manage"), note: null });
+    return { ok: true, employeeName, steps };
+  }
+
+  const routeSteps = input.config.type === "leave" ? input.config.steps : [input.config.approver];
+  const action = input.config.type === "leave" ? input.config.kind : "APPROVE";
+  const specs = toSpec(routeSteps, action);
+  const directory = await loadRoutingDirectory({
+    organizationId: input.organizationId,
+    subjectEmployeeId: employee.id,
+    workflowKey: input.config.type === "leave" ? "leave" : "expense",
+    capabilityCodes: routeSteps.map((s) => s.capabilityCode).filter((c): c is string => Boolean(c)),
+  });
+  if (!directory) return { ok: false, message: "This person's reporting line could not be loaded." };
+  const route = resolveRoute(specs, directory);
+  if (!route.ok) return { ok: false, message: route.message };
+
+  const steps: SimulatedStep[] = route.steps.map((step, index) => {
+    const config = routeSteps[index]!;
+    const label = config.label || step.label || `Step ${index + 1}`;
+    if (!step.assignee) {
+      return { label, who: namesWith(step.capabilityCode), note: "Any of them can act." };
+    }
+    const fallback = step.routeSource === "HR_FALLBACK" ? "Nobody above them: goes to HR." : null;
+    const notes = [fallback, ...step.notes].filter(Boolean).join(" ");
+    return {
+      label,
+      who: `${step.assignee.name ?? "Someone"}${step.assignee.positionTitle ? ` (${step.assignee.positionTitle})` : ""}`,
+      note: notes || null,
+    };
+  });
+  if (input.config.type === "expense") steps.push({ label: "Payroll adds it to a pay run", who: namesWith("payroll.manage"), note: null });
+  return { ok: true, employeeName, steps };
+}

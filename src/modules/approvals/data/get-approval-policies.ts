@@ -58,7 +58,7 @@ function leaveSteps(pipeline: LeaveCategoryPipeline): PolicyStep[] {
   });
 }
 
-async function permissionHolders(organizationId: string) {
+export async function permissionHolders(organizationId: string) {
   const users = await prisma.user.findMany({
     where: { organizationId, isActive: true, roles: { some: effectiveUserRoleWhere() }, ...staffOnlyUserWhere() },
     select: {

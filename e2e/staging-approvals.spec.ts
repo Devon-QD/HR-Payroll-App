@@ -59,3 +59,60 @@ test("an employee can't open approval policies", async ({ browser }) => {
   await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
   await expect(page.getByTestId("approval-policies")).toHaveCount(0);
 });
+
+test("the admin edits the vacation route: draft, check, activate, test with a person, then revert", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/settings/approvals");
+  await page.getByTestId("approval-policies").getByRole("button", { name: "Vacation leave", exact: true }).click();
+  await page.getByTestId("edit-policy-route").click();
+  await page.waitForURL(/\/settings\/approvals\/leave-vacation$/, { timeout: SETTLE });
+  const versions = page.getByTestId("policy-versions");
+  await expect(versions).toContainText("Active", { timeout: SETTLE });
+
+  // Add a third step: the level above the supervisor.
+  const steps = page.getByTestId("policy-steps").locator("li");
+  const before = await steps.count();
+  await page.getByRole("button", { name: "Add step" }).click();
+  await expect(steps).toHaveCount(before + 1);
+  await page.getByLabel(`Step ${before + 1}: who`).selectOption("REPORTING_LINE_MANAGER");
+  await expect(page.getByTestId("policy-changes")).toContainText("Added");
+  await page.getByPlaceholder("e.g. GM signs off vacation over 10 days").fill("E2E: next level up signs off too");
+  await page.getByTestId("save-policy-draft").click();
+  await expect(page.getByTestId("activate-policy")).toBeVisible({ timeout: SETTLE });
+  await page.getByTestId("activate-policy").click();
+  await expect(page.getByText(/is now active/).first()).toBeVisible({ timeout: SETTLE });
+  await expect(versions).toContainText("Superseded");
+  await expect(versions).toContainText("E2E: next level up signs off too");
+
+  // Test the route with a person.
+  const sim = page.getByTestId("policy-simulator");
+  await sim.getByLabel("Employee to test with").selectOption({ index: 1 });
+  await sim.getByRole("button", { name: "Test" }).click();
+  await expect(page.getByTestId("policy-simulation").locator("li")).toHaveCount(before + 1, { timeout: SETTLE });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/approval-route-editor.png`, fullPage: true });
+
+  // Revert to the original route as a new version.
+  await page.getByRole("button", { name: "Remove step" }).last().click();
+  await expect(page.getByTestId("policy-changes")).toContainText("Removed");
+  await page.getByPlaceholder("e.g. GM signs off vacation over 10 days").fill("E2E: back to the original route");
+  await page.getByTestId("save-policy-draft").click();
+  await expect(page.getByTestId("activate-policy")).toBeVisible({ timeout: SETTLE });
+  await page.getByTestId("activate-policy").click();
+  await expect(page.getByText(/is now active/).first()).toBeVisible({ timeout: SETTLE });
+  await expect(versions).toContainText("E2E: back to the original route");
+});
+
+test("the admin schedules an expense route for a later date, then cancels it", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/settings/approvals/expense-claim");
+  await expect(page.getByTestId("policy-versions")).toContainText("Active", { timeout: SETTLE });
+  await page.getByLabel("Step 1: who").selectOption("REPORTING_LINE_MANAGER");
+  await page.getByTestId("save-policy-draft").click();
+  await expect(page.getByTestId("activate-policy")).toBeVisible({ timeout: SETTLE });
+  await page.getByLabel("Takes over").selectOption("date");
+  await page.getByTestId("activate-policy").click();
+  await expect(page.getByTestId("policy-scheduled")).toBeVisible({ timeout: SETTLE });
+  await page.getByTestId("policy-scheduled").getByRole("button", { name: "Cancel the schedule" }).click();
+  await expect(page.getByTestId("policy-scheduled")).toHaveCount(0, { timeout: SETTLE });
+  await expect(page.getByTestId("policy-versions")).toContainText("Discarded");
+});

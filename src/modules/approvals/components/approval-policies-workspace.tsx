@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { formatDisplayDate } from "@/src/lib/format";
+import { EDITABLE_PROCESSES } from "@/src/modules/approvals/lib/editable-policies";
 import { ApprovalRoute } from "@/src/modules/approvals/components/approval-route";
 import {
   filterPolicies,
@@ -20,6 +21,8 @@ import {
   type PolicyView,
 } from "@/src/modules/approvals/lib/policy-model";
 
+/** Routes that can be edited, versioned and tested (phase 2). */
+const EDITABLE_KEYS = new Set(EDITABLE_PROCESSES.map((p) => p.key));
 const SELECT = "h-9 rounded-lg border border-input bg-card px-2.5 text-sm";
 const MODULES = ["Leave", "People", "Expenses", "Payroll", "Sign-off"] as const;
 const SEVERITY_ICON = { critical: AlertOctagon, warning: AlertTriangle, info: Info } as const;
@@ -103,9 +106,11 @@ function PolicyPanel({ policy, findings }: { policy: PolicyView; findings: Healt
         </section>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        {policy.editHref
-          ? "Changes are made where this route is set up today. Editing here comes in the next phase."
-          : "This route is fixed in the app today. Making it configurable comes in a later phase."}
+        {EDITABLE_KEYS.has(policy.key)
+          ? "Use Edit route to change it, test it with a person and keep every version."
+          : policy.editHref
+            ? "Changed where it is set up today (link below)."
+            : "Fixed in the app today; making it editable comes in a later phase."}
         {policy.lastChangedAt ? ` Last changed ${formatDisplayDate(policy.lastChangedAt)}.` : ""}
       </p>
     </div>
@@ -217,8 +222,12 @@ export function ApprovalPoliciesWorkspace({ policies, findings, summary }: { pol
         title={open?.name ?? ""}
         description={open ? `${open.module} · ${sequenceText(open.steps)}` : undefined}
         footer={
-          open?.editHref ? (
-            <Button nativeButton={false} render={<Link href={open.editHref} />}>
+          open && EDITABLE_KEYS.has(open.key) ? (
+            <Button nativeButton={false} render={<Link href={`/settings/approvals/${open.key.replace(":", "-")}`} />} data-testid="edit-policy-route">
+              Edit route
+            </Button>
+          ) : open?.editHref ? (
+            <Button nativeButton={false} variant="outline" render={<Link href={open.editHref} />}>
               Open {open.editLabel}
             </Button>
           ) : undefined

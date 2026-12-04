@@ -654,6 +654,7 @@ model Organization {
   expenseClaims             ExpenseClaim[]
   policies                  Policy[]
   employeeCases             EmployeeCase[]
+  approvalPolicyVersions    ApprovalPolicyVersion[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -6392,4 +6393,49 @@ model EmployeeCaseEntry {
   @@index([caseId, occurredAt])
   @@map("employee_case_entries")
   @@schema("hr")
+}
+
+// ---------------------------------------------------------------------------
+// Approval policies (phase 2): versioned routes per business process
+// ---------------------------------------------------------------------------
+
+enum ApprovalPolicyStatus {
+  DRAFT
+  SCHEDULED
+  ACTIVE
+  SUPERSEDED
+  DISCARDED
+
+  @@schema("core")
+}
+
+/// One version of the route for a business process (e.g. leave:sick,
+/// expense:claim, contract:employment). Activating a version writes it to the
+/// setting the module routes by; versions are never edited once active, so
+/// history and comparisons stay exact. Requests in progress keep the route
+/// they started with.
+model ApprovalPolicyVersion {
+  id                String               @id @default(cuid())
+  organizationId    String
+  processKey        String
+  version           Int
+  status            ApprovalPolicyStatus @default(DRAFT)
+  /// Process-specific route (steps and options).
+  config            Json
+  changeNote        String?
+  /// SCHEDULED: when it takes over. ACTIVE: when it did.
+  effectiveFrom     DateTime?
+  createdByUserId   String?
+  activatedByUserId String?
+  activatedAt       DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @default(now()) @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, processKey, version])
+  @@index([organizationId, processKey, status])
+  @@index([status, effectiveFrom])
+  @@map("approval_policy_versions")
+  @@schema("core")
 }
