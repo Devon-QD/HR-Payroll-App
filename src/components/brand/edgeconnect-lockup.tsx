@@ -41,7 +41,6 @@ export function EdgeConnectLockup({
           alt={markOnly ? productBrand.name : ""}
           aria-hidden={markOnly ? undefined : true}
           className="ec-mark"
-          decoding="async"
           draggable={false}
         />
         {markOnly ? null : <span className="ec-wordmark">{productBrand.name}</span>}

@@ -87,6 +87,10 @@ for (const mode of ["light", "dark"] as const) {
       const footer = page.getByTestId("document-brand-footer").filter({ visible: true }).first();
       await expect(footer).toContainText("Generated with EdgeConnect", { timeout: SETTLE_MS });
       await expect(footer).toContainText(`© ${YEAR}`);
+      // The logo must have loaded (it prints with the page).
+      await expect
+        .poll(() => footer.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { timeout: 10_000 })
+        .toBe(true);
       await shot(page, `${mode}-report`, { fullPage: true });
     });
   });
