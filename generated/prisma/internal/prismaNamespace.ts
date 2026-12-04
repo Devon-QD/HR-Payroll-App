@@ -12428,6 +12428,9 @@ export const EmployeeScalarFieldEnum = {
   hireDate: 'hireDate',
   terminationDate: 'terminationDate',
   isArchived: 'isArchived',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   fileFrozenAt: 'fileFrozenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -12591,6 +12594,8 @@ export const EmployeeLeaveBalanceScalarFieldEnum = {
   expired: 'expired',
   availableBalance: 'availableBalance',
   leaveYearBasis: 'leaveYearBasis',
+  supersededAt: 'supersededAt',
+  supersededReason: 'supersededReason',
   lastCalculatedAt: 'lastCalculatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

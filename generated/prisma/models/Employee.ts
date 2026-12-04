@@ -55,6 +55,9 @@ export type EmployeeMinAggregateOutputType = {
   hireDate: Date | null
   terminationDate: Date | null
   isArchived: boolean | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -89,6 +92,9 @@ export type EmployeeMaxAggregateOutputType = {
   hireDate: Date | null
   terminationDate: Date | null
   isArchived: boolean | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -123,6 +129,9 @@ export type EmployeeCountAggregateOutputType = {
   hireDate: number
   terminationDate: number
   isArchived: number
+  deletedAt: number
+  deletedByUserId: number
+  deleteReason: number
   fileFrozenAt: number
   createdAt: number
   updatedAt: number
@@ -159,6 +168,9 @@ export type EmployeeMinAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -193,6 +205,9 @@ export type EmployeeMaxAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -227,6 +242,9 @@ export type EmployeeCountAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -334,6 +352,9 @@ export type EmployeeGroupByOutputType = {
   hireDate: Date
   terminationDate: Date | null
   isArchived: boolean
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -389,6 +410,9 @@ export type EmployeeWhereInput = {
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -468,6 +492,9 @@ export type EmployeeOrderByWithRelationInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -551,6 +578,9 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -630,6 +660,9 @@ export type EmployeeOrderByWithAggregationInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -670,6 +703,9 @@ export type EmployeeScalarWhereWithAggregatesInput = {
   hireDate?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolWithAggregatesFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableWithAggregatesFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
@@ -700,6 +736,9 @@ export type EmployeeCreateInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -779,6 +818,9 @@ export type EmployeeUncheckedCreateInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -850,6 +892,9 @@ export type EmployeeUpdateInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -929,6 +974,9 @@ export type EmployeeUncheckedUpdateInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1004,6 +1052,9 @@ export type EmployeeCreateManyInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1034,6 +1085,9 @@ export type EmployeeUpdateManyMutationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1068,6 +1122,9 @@ export type EmployeeUncheckedUpdateManyInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1122,6 +1179,9 @@ export type EmployeeCountOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1156,6 +1216,9 @@ export type EmployeeMaxOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1190,6 +1253,9 @@ export type EmployeeMinOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1993,6 +2059,9 @@ export type EmployeeCreateWithoutOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2070,6 +2139,9 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2174,6 +2246,9 @@ export type EmployeeScalarWhereInput = {
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -2204,6 +2279,9 @@ export type EmployeeCreateWithoutUserInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2282,6 +2360,9 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2368,6 +2449,9 @@ export type EmployeeUpdateWithoutUserInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2446,6 +2530,9 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2516,6 +2603,9 @@ export type EmployeeCreateWithoutDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2593,6 +2683,9 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2690,6 +2783,9 @@ export type EmployeeCreateWithoutPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2767,6 +2863,9 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2864,6 +2963,9 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2941,6 +3043,9 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3038,6 +3143,9 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3116,6 +3224,9 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3202,6 +3313,9 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3280,6 +3394,9 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3350,6 +3467,9 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3428,6 +3548,9 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3514,6 +3637,9 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3592,6 +3718,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3662,6 +3791,9 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3740,6 +3872,9 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3826,6 +3961,9 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3904,6 +4042,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3974,6 +4115,9 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4052,6 +4196,9 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4138,6 +4285,9 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4216,6 +4366,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4286,6 +4439,9 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4364,6 +4520,9 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4450,6 +4609,9 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4528,6 +4690,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4598,6 +4763,9 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4676,6 +4844,9 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4762,6 +4933,9 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4840,6 +5014,9 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4910,6 +5087,9 @@ export type EmployeeCreateWithoutCredentialsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4988,6 +5168,9 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5074,6 +5257,9 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5152,6 +5338,9 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5222,6 +5411,9 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5300,6 +5492,9 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5386,6 +5581,9 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5464,6 +5662,9 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5534,6 +5735,9 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5612,6 +5816,9 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5698,6 +5905,9 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5776,6 +5986,9 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5846,6 +6059,9 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5924,6 +6140,9 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6010,6 +6229,9 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6088,6 +6310,9 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6158,6 +6383,9 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6236,6 +6464,9 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6322,6 +6553,9 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6400,6 +6634,9 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6470,6 +6707,9 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6548,6 +6788,9 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6634,6 +6877,9 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6712,6 +6958,9 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6782,6 +7031,9 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6860,6 +7112,9 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6946,6 +7201,9 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7024,6 +7282,9 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7094,6 +7355,9 @@ export type EmployeeCreateWithoutContractsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7172,6 +7436,9 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7258,6 +7525,9 @@ export type EmployeeUpdateWithoutContractsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7336,6 +7606,9 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7406,6 +7679,9 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7484,6 +7760,9 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7570,6 +7849,9 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7648,6 +7930,9 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7718,6 +8003,9 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7796,6 +8084,9 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7882,6 +8173,9 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7960,6 +8254,9 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8030,6 +8327,9 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8108,6 +8408,9 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8194,6 +8497,9 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8272,6 +8578,9 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8342,6 +8651,9 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8420,6 +8732,9 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8506,6 +8821,9 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8584,6 +8902,9 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8654,6 +8975,9 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8732,6 +9056,9 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8818,6 +9145,9 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8896,6 +9226,9 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8966,6 +9299,9 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9044,6 +9380,9 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9130,6 +9469,9 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9208,6 +9550,9 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9278,6 +9623,9 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9356,6 +9704,9 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9442,6 +9793,9 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9520,6 +9874,9 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9590,6 +9947,9 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9668,6 +10028,9 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9754,6 +10117,9 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9832,6 +10198,9 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9902,6 +10271,9 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9980,6 +10352,9 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10066,6 +10441,9 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10144,6 +10522,9 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10214,6 +10595,9 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10292,6 +10676,9 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10378,6 +10765,9 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10456,6 +10846,9 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10526,6 +10919,9 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10604,6 +11000,9 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10690,6 +11089,9 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10768,6 +11170,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10838,6 +11243,9 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10916,6 +11324,9 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11002,6 +11413,9 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11080,6 +11494,9 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11150,6 +11567,9 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11228,6 +11648,9 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11314,6 +11737,9 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11392,6 +11818,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11462,6 +11891,9 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11540,6 +11972,9 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11626,6 +12061,9 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11704,6 +12142,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11774,6 +12215,9 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11852,6 +12296,9 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11938,6 +12385,9 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12016,6 +12466,9 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12086,6 +12539,9 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12164,6 +12620,9 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12250,6 +12709,9 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12328,6 +12790,9 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12398,6 +12863,9 @@ export type EmployeeCreateWithoutPayslipsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12476,6 +12944,9 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12562,6 +13033,9 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12640,6 +13114,9 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12710,6 +13187,9 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12788,6 +13268,9 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12874,6 +13357,9 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12952,6 +13438,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13022,6 +13511,9 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13100,6 +13592,9 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13186,6 +13681,9 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13264,6 +13762,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13334,6 +13835,9 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13412,6 +13916,9 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13498,6 +14005,9 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13576,6 +14086,9 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13646,6 +14159,9 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13724,6 +14240,9 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13810,6 +14329,9 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13888,6 +14410,9 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13958,6 +14483,9 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14036,6 +14564,9 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14122,6 +14653,9 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14200,6 +14734,9 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14270,6 +14807,9 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14348,6 +14888,9 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14434,6 +14977,9 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14512,6 +15058,9 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14582,6 +15131,9 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14660,6 +15212,9 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14746,6 +15301,9 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14824,6 +15382,9 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14894,6 +15455,9 @@ export type EmployeeCreateWithoutCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14972,6 +15536,9 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15047,6 +15614,9 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15125,6 +15695,9 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15211,6 +15784,9 @@ export type EmployeeUpdateWithoutCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15289,6 +15865,9 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15370,6 +15949,9 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15448,6 +16030,9 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15521,6 +16106,9 @@ export type EmployeeCreateManyOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15551,6 +16139,9 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15628,6 +16219,9 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15702,6 +16296,9 @@ export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15735,6 +16332,9 @@ export type EmployeeCreateManyDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15765,6 +16365,9 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15842,6 +16445,9 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15916,6 +16522,9 @@ export type EmployeeUncheckedUpdateManyWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15949,6 +16558,9 @@ export type EmployeeCreateManyPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15979,6 +16591,9 @@ export type EmployeeUpdateWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16056,6 +16671,9 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16130,6 +16748,9 @@ export type EmployeeUncheckedUpdateManyWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16163,6 +16784,9 @@ export type EmployeeCreateManyLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16193,6 +16817,9 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16270,6 +16897,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16344,6 +16974,9 @@ export type EmployeeUncheckedUpdateManyWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16742,6 +17375,9 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16822,6 +17458,9 @@ export type EmployeeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16860,6 +17499,9 @@ export type EmployeeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16898,12 +17540,15 @@ export type EmployeeSelectScalar = {
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "positionId" | "leaveWorkflowProfileId" | "employeeNumber" | "firstName" | "middleName" | "lastName" | "preferredName" | "workEmail" | "personalEmail" | "phone" | "address" | "emergencyContactName" | "emergencyContactPhone" | "emergencyContactRelationship" | "dateOfBirth" | "nisNumber" | "birNumber" | "idType" | "idNumber" | "workforceCategory" | "employmentStatus" | "employmentType" | "hireDate" | "terminationDate" | "isArchived" | "fileFrozenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
+export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "positionId" | "leaveWorkflowProfileId" | "employeeNumber" | "firstName" | "middleName" | "lastName" | "preferredName" | "workEmail" | "personalEmail" | "phone" | "address" | "emergencyContactName" | "emergencyContactPhone" | "emergencyContactRelationship" | "dateOfBirth" | "nisNumber" | "birNumber" | "idType" | "idNumber" | "workforceCategory" | "employmentStatus" | "employmentType" | "hireDate" | "terminationDate" | "isArchived" | "deletedAt" | "deletedByUserId" | "deleteReason" | "fileFrozenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
 export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   department?: boolean | Prisma.Employee$departmentArgs<ExtArgs>
@@ -17058,6 +17703,13 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     hireDate: Date
     terminationDate: Date | null
     isArchived: boolean
+    /**
+     * Added in error and deleted by HR (v0.51.0). Soft delete: hidden
+     * everywhere, kept for the audit trail; the number is never reused.
+     */
+    deletedAt: Date | null
+    deletedByUserId: string | null
+    deleteReason: string | null
     /**
      * When set, employee file uploads/edits are blocked (offboarding freeze).
      */
@@ -17560,6 +18212,9 @@ export interface EmployeeFieldRefs {
   readonly hireDate: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly terminationDate: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly isArchived: Prisma.FieldRef<"Employee", 'Boolean'>
+  readonly deletedAt: Prisma.FieldRef<"Employee", 'DateTime'>
+  readonly deletedByUserId: Prisma.FieldRef<"Employee", 'String'>
+  readonly deleteReason: Prisma.FieldRef<"Employee", 'String'>
   readonly fileFrozenAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Employee", 'DateTime'>
