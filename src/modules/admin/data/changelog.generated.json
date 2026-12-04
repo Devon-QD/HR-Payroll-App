@@ -1,5 +1,82 @@
 [
   {
+    "version": "v0.41.0",
+    "title": "Payroll approval routes, enforced maker-checker, one To do list",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Maker-checker on payroll, enforced"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Whoever created, calculated (\"Calculate all\") or added or removed lines on a pay run cannot approve it; whoever prepared a salary payment file cannot approve it. (Before, only the pay run's creator was blocked, and only with the approval-required setting on.) The recalculation that approval itself runs does not count.",
+                "children": []
+              },
+              {
+                "text": "On by default. It can be switched off only in the route editor, which warns when it is off.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payroll approval routes (Settings → Approval policies → Pay run / Salary payment file → Edit route)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose who approves: a permission (default: the built-in approve permission) or the holder of a named position. Approvers still need payroll approval access.",
+                "children": []
+              },
+              {
+                "text": "Check, test with a person, draft, activate now or on a date, and every version kept, as for leave, expenses and contracts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "One To do list (bell → To do)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Adds expense claims waiting for your approval, policies to sign, your contract to sign, and contracts waiting for the organisation's signature, next to leave, pay runs, payment files, contracts, probation, announcements and help requests.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Approval policies health"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "\"Can both prepare and approve\" is flagged only when maker-checker is off.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.40.0",
     "title": "Edit approval routes, with versions",
     "sections": [
