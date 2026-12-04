@@ -1,5 +1,220 @@
 [
   {
+    "version": "v0.51.0",
+    "title": "EdgeConnect brand and sign-in page layouts",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "EdgeConnect is the product brand"
+          },
+          {
+            "type": "paragraph",
+            "text": "**The app is now EdgeConnect, a product of Inverted Edge Solutions Limited** (owner, 4 Dec 2026: \"only my brand will be shown as the brand of the software, sleekly placed\"; \"adding the organization name will be for forms and documents downloaded from the app\")"
+          },
+          {
+            "type": "paragraph",
+            "text": "*App screens show only EdgeConnect*"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No organisation logo or name** on the sidebar, top bar, sign-in pages or loading screen. The browser tab reads \"EdgeConnect\" (it used to be the organisation's name).",
+                "children": []
+              },
+              {
+                "text": "**Sidebar.** One lockup at the top: the Inverted Edge mark beside \"EdgeConnect\", with the collapse button on the right. Collapsed, only the mark shows.",
+                "children": []
+              },
+              {
+                "text": "**Sidebar footer.** \"A product of Inverted Edge Solutions Limited\" (opens inverted-edge.com in a new tab), then \"EdgeConnect v0.x.y · © 2026\". The year and version update themselves.",
+                "children": []
+              },
+              {
+                "text": "**Phones.** The top bar shows the mark next to the menu button.",
+                "children": []
+              },
+              {
+                "text": "**Sign-in pages.** The lockup appears once, at the top of the form panel (Split) or the card (Full background, Minimal). The welcome line reads \"Welcome back · Intelligent Workforce Management\". Below the form: the privacy link and the same two footer lines. In the Split layout, Forgot password, Set password and Two-step verification show the lockup at the top too. In the card layouts those pages keep their own card without it, because the wordmark would sit on the photo.",
+                "children": []
+              },
+              {
+                "text": "**Loading screen.** The first load shows the lockup above the page outline. No animation.",
+                "children": []
+              },
+              {
+                "text": "**Staging is always marked.** A small amber \"STAGING\" badge sits beside the lockup (sidebar, phone top bar, sign-in), and the tab reads \"EdgeConnect (Staging)\". It comes from the server setting `APP_ENVIRONMENT=staging` (set in `deploy/staging/docker-compose.staging.yml`), not from the organisation's name. Production leaves it unset, so production shows no badge.",
+                "children": []
+              },
+              {
+                "text": "**Browser tab icon.** The Inverted Edge mark: `app/icon.png` (512 px), `favicon.ico` (16/32/48 px) and the iPhone home-screen icon, all scaled down from the 2048 px original.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "*Documents and emails keep the organisation's name (name only, never a logo)*"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Printed and downloaded documents** show the organisation's name in their heading, as before: payslips (\"Employer\"), payroll registers and every report print view, Excel exports, the annual PAYE projection (its header used to say \"Q-NXUS Payroll\"; it now says \"<organisation> · Payroll\"), the employee file (newly shows the name) and appraisal print copies (newly show the name).",
+                "children": []
+              },
+              {
+                "text": "They all end with one small grey line: the lockup, then \"Generated with EdgeConnect v0.x.y · A product of Inverted Edge Solutions Limited · © 2026\". Batch payslip sheets are unchanged so they still fit two or three to a page. Excel exports name EdgeConnect / Inverted Edge Solutions Limited as the workbook's author.",
+                "children": []
+              },
+              {
+                "text": "**Emails** (invites, password resets, inbox digests, notifications) keep the organisation's name at the top. They gain a thin violet top edge, a violet action button and a footer: \"Sent with EdgeConnect · A product of Inverted Edge Solutions Limited · © 2026\". The default sender name is EdgeConnect when none is set in Settings (a saved sender name is unchanged).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "*Settings*"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Appearance no longer has the Logo card.** **Nothing is deleted:** a logo uploaded earlier stays stored (`core.domain_settings`, `organization.logo`), unused, and `/brand-logo` still serves it, so it can be brought back without data loss.",
+                "children": []
+              },
+              {
+                "text": "**Payslip watermark: unchanged, on purpose.** Payroll → Settings → Payslip appearance is a separate setting (default / custom / none), and its default is TURHC's crest. Set it to **None** there to remove it from payslips, or ask for the default to change.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Violet is the default accent"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new colour theme, **EdgeConnect Violet** (`#4808f8`, hover `#3b07cb`; white text on it is about 8:1), is first in Settings → Appearance and is the default.",
+                "children": []
+              },
+              {
+                "text": "**An organisation that already picked a theme keeps it**, including Trust Blue (still offered). An organisation with an old brand accent keeps the matching theme. Only an organisation that never chose a colour (and the sign-in page before anyone signs in) changes from Trust Blue to violet. To keep blue, pick **Trust Blue** in Settings → Appearance.",
+                "children": []
+              },
+              {
+                "text": "Dark mode derives a lighter violet automatically, like the other themes. Area colours (HR, Payroll, Assets) are unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Type and look"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "\"EdgeConnect\" is set in Inter SemiBold with slightly tightened spacing, in one neutral colour: near black (`#17181c`) in light mode, off-white (`#f1f2f4`) in dark mode. It never takes the accent colour.",
+                "children": []
+              },
+              {
+                "text": "The Inverted Edge logo is shown from the supplied file, at a set height only, so its geometry, proportions and colour are never changed. No gradients, shadows or animation.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sign-in page layouts"
+          },
+          {
+            "type": "paragraph",
+            "text": "**A choice of sign-in page layout** (owner request, 4 Dec 2026)"
+          },
+          {
+            "type": "paragraph",
+            "text": "Settings → Appearance → **Sign-in layout** offers three layouts:"
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              {
+                "text": "**Split** (as today, the default). The background image, or the illustration when there is no image, on the left and the form on the right. On phones the background is a short banner above the form.",
+                "children": []
+              },
+              {
+                "text": "**Full background**. The background image (or the illustration on the organisation colour) fills the screen, and the form floats on a solid card in the centre. A soft dark shade at the top keeps \"Welcome back\" readable on any photo. The card is solid, so the form reads the same on any image. On phones the card sits over the image.",
+                "children": []
+              },
+              {
+                "text": "**Minimal**. A centred card on a soft wash of the organisation colour and area colours. It doesn't use the background image. It is the calmest of the three and suits any colour theme.",
+                "children": []
+              },
+              {
+                "text": "**Live preview**: each choice shows a small picture of the layout. Choosing one shows a larger desktop and phone preview, marked \"not saved yet\", before you press **Save layout**. **Undo** goes back to the saved one.",
+                "children": []
+              },
+              {
+                "text": "**Same layout everywhere**: Sign in, Forgot password, Set password (invites and resets) and Two-step verification.",
+                "children": []
+              },
+              {
+                "text": "**Audit**: each change records \"Sign-in layout: Split → Full background.\" with the old and new value.",
+                "children": []
+              },
+              {
+                "text": "**Who can change it**: administrators (`administration.manage` or `administration.manage_organization`), as for the sign-in background. Others see the choice but can't change it.",
+                "children": []
+              },
+              {
+                "text": "The sign-in background settings (your own image, overlay, colour, focus point) still apply to Split and Full background.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No empty strip at the right edge** of the sign-in pages: they no longer reserve space for a scrollbar they don't need, so the background reaches the edge.",
+                "children": []
+              },
+              {
+                "text": "**Dark mode on the sign-in pages**: the labels, fields and cards now use the app's colour tokens. Someone who left the app in dark mode used to see dark text on a dark panel; it is now readable. The organisation colour gets the same lighter dark-mode accent as the signed-in app (dark text on the Sign in button, light links). Light mode looks the same as before.",
+                "children": []
+              },
+              {
+                "text": "**The password pages** (Forgot password, Set password, Two-step) now take the organisation colour for their buttons and links, like the sign-in page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.50.0",
     "title": "Appraisal rounds and uploaded job descriptions",
     "sections": [
