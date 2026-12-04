@@ -187,8 +187,29 @@ export function compareConfigs(before: PolicyConfig | null, after: PolicyConfig,
   return changes.length ? changes : ["No change to the route."];
 }
 
+function canonicalStep(step: RouteStep) {
+  return {
+    assigneeKind: step.assigneeKind,
+    capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode || null) : null,
+    positionId: step.assigneeKind === "POSITION" ? (step.positionId || null) : null,
+    label: step.label?.trim() || null,
+  };
+}
+
+/** One spelling of a route, so equal routes compare equal however they were built. */
+export function canonicalConfig(config: PolicyConfig): PolicyConfig {
+  if (config.type === "leave") return { type: "leave", kind: config.kind, steps: config.steps.map(canonicalStep) };
+  if (config.type === "expense") return { type: "expense", approver: canonicalStep(config.approver) };
+  return {
+    type: "contract",
+    mode: config.mode,
+    finalApproverPositionId: config.finalApproverPositionId || null,
+    requireDualSignature: config.requireDualSignature,
+  };
+}
+
 export function sameConfig(a: PolicyConfig, b: PolicyConfig): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return JSON.stringify(canonicalConfig(a)) === JSON.stringify(canonicalConfig(b));
 }
 
 export const POLICY_VERSION_STATUS_LABEL = {

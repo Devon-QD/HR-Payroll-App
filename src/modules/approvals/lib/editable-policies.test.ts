@@ -101,5 +101,12 @@ describe("describing and comparing", () => {
     expect(compareConfigs(vacation, next, facts)).toEqual(['Added "3. General Manager verifies".']);
     expect(compareConfigs(vacation, vacation, facts)).toEqual(["No change to the route."]);
     expect(sameConfig(vacation, { ...vacation })).toBe(true);
+    // Missing and empty fields compare equal (as stored vs as edited).
+    expect(
+      sameConfig(
+        { type: "leave", kind: "APPROVE", steps: [{ assigneeKind: "IMMEDIATE_SUPERVISOR" }] },
+        { type: "leave", kind: "APPROVE", steps: [{ assigneeKind: "IMMEDIATE_SUPERVISOR", capabilityCode: null, positionId: null, label: "" }] },
+      ),
+    ).toBe(true);
   });
 });

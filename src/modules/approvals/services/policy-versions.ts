@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { permissionHolders } from "@/src/modules/approvals/data/get-approval-policies";
 import {
+  canonicalConfig,
   checkConfig,
   compareConfigs,
   parseConfig,
@@ -132,7 +133,7 @@ export async function syncLiveVersion(organizationId: string, process: EditableP
         processKey: process.key,
         version,
         status: "ACTIVE",
-        config: live as unknown as Prisma.InputJsonValue,
+        config: canonicalConfig(live) as unknown as Prisma.InputJsonValue,
         changeNote: active ? "Changed on an older settings page." : "Route in use before policy versions.",
         activatedAt: new Date(),
         effectiveFrom: new Date(),
@@ -157,7 +158,7 @@ export async function saveDraft(input: {
   const draft = await prisma.approvalPolicyVersion.findFirst({
     where: { organizationId: input.organizationId, processKey: input.process.key, status: "DRAFT" },
   });
-  const config = input.config as unknown as Prisma.InputJsonValue;
+  const config = canonicalConfig(input.config) as unknown as Prisma.InputJsonValue;
   await prisma.$transaction(async (tx) => {
     const row = draft
       ? await tx.approvalPolicyVersion.update({ where: { id: draft.id }, data: { config, changeNote: input.note || null } })
