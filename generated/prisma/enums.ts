@@ -244,8 +244,7 @@ export type LeaveTypeCategory = (typeof LeaveTypeCategory)[keyof typeof LeaveTyp
 export const LeaveYearBasis = {
   CONTRACT_PERIOD: 'CONTRACT_PERIOD',
   CALENDAR_YEAR: 'CALENDAR_YEAR',
-  ANNIVERSARY: 'ANNIVERSARY',
-  CONTRACT_YEAR: 'CONTRACT_YEAR'
+  ANNIVERSARY: 'ANNIVERSARY'
 } as const
 
 export type LeaveYearBasis = (typeof LeaveYearBasis)[keyof typeof LeaveYearBasis]
