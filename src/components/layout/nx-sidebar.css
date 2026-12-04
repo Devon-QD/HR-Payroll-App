@@ -84,7 +84,7 @@
 
 .nx-sidebar-footer {
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 /* Navigation items */

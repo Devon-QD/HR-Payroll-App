@@ -204,19 +204,23 @@ export function AppSidebar() {
 
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
-        <p
-          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
-          title={appConfig.copyrightHolder}
+        <div
+          className="nx-sidebar-footer mt-2 space-y-1 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
+          data-testid="sidebar-footer"
         >
-          <a
-            href={appConfig.copyrightUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
-          >
-            {appConfig.copyrightHolder}
-          </a>
-        </p>
+          <p>
+            Designed &amp; developed by{" "}
+            <a
+              href={appConfig.copyrightUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium whitespace-nowrap text-foreground/80 underline-offset-2 transition-colors hover:text-foreground hover:underline"
+            >
+              {appConfig.copyrightHolder}
+            </a>
+          </p>
+          <p>© {new Date().getFullYear()} All rights reserved.</p>
+        </div>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

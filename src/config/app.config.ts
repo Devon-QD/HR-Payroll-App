@@ -22,7 +22,7 @@ export const appConfig = {
   /** ISO timestamp of when this build was made. */
   buildTime: process.env.NEXT_PUBLIC_BUILD_TIME ?? "",
   /** Copyright holder shown in sidebar footer. */
-  copyrightHolder: "Inverted Edge Solutions",
+  copyrightHolder: "Inverted Edge Solutions LTD",
   /** The sidebar footer links here (opens in a new tab). */
   copyrightUrl: "https://inverted-edge.com",
 } as const;
