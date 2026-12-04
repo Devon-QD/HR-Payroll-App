@@ -141,7 +141,10 @@ function toDisplayBalances(
       leaveTypeCategory: balance.leaveTypeCategory,
       leaveTypeCode: balance.leaveTypeCode,
       leaveYears,
-      currentYearIndex: currentYear?.yearIndex ?? null,
+      // A leave-year / contract-year row is already that year: its own ledger.
+      currentYearIndex: balance.leaveYearLabel
+        ? null
+        : (currentYear?.yearIndex ?? null),
       usage: yearUsage,
       ledger: {
         entitlement: balance.entitlement,

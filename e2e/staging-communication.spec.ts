@@ -50,10 +50,15 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 }
 
-/** A weekday from 1 Sep 2027 that changes every 10 s (never clashes with the other write specs). */
+/**
+ * A weekday from 355 days ahead that changes every 10 s (never clashes with
+ * the other write specs). Relative to today so it stays inside the employee's
+ * contract; a later leave/contract year is opened when leave is booked in it.
+ */
 function uniqueWeekday(): string {
-  let n = Math.floor(Date.now() / 10_000) % 300;
-  const d = new Date(Date.UTC(2027, 8, 1));
+  let n = Math.floor(Date.now() / 10_000) % 100;
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 355));
   while (true) {
     if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
     d.setUTCDate(d.getUTCDate() + 1);

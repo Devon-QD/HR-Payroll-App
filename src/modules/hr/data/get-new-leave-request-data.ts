@@ -17,7 +17,14 @@ import {
 } from "@/src/modules/hr/lib/contract-year-leave-display";
 import type { LeaveRequestMode } from "@/src/modules/hr/lib/leave-request-mode";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
-import { ensureRollingLeaveCyclesForContract } from "@/src/modules/hr/services/rolling-leave-cycles";
+import {
+  ensureRollingLeaveCyclesForContract,
+  projectUnopenedLeaveYears,
+} from "@/src/modules/hr/services/rolling-leave-cycles";
+import {
+  contractYearIndex,
+  utcDay,
+} from "@/src/modules/hr/lib/leave-year";
 import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
@@ -98,10 +105,13 @@ export async function getNewLeaveRequestData(
         reserved: true,
         taken: true,
         availableBalance: true,
+        carriedForward: true,
+        leaveYearBasis: true,
         contract: {
           select: {
             contractNumber: true,
             jobTitle: true,
+            startDate: true,
             endDate: true,
           },
         },
@@ -257,14 +267,35 @@ export async function getNewLeaveRequestData(
     }
   }
 
-  const seenLeaveTypeIds = new Set<string>();
-  const dedupedBalances = balances.filter((balance) => {
-    if (seenLeaveTypeIds.has(balance.leaveTypeId)) {
-      return false;
+  // One balance per leave type for the picker: the year containing today
+  // (not a later year opened early for leave booked ahead), else the first.
+  const todayTime = utcDay(new Date()).getTime();
+  const pickedByType = new Map<string, (typeof balances)[number]>();
+  for (const balance of balances) {
+    const current = pickedByType.get(balance.leaveTypeId);
+    if (!current || preferForToday(balance, current, todayTime)) {
+      pickedByType.set(balance.leaveTypeId, balance);
     }
-    seenLeaveTypeIds.add(balance.leaveTypeId);
-    return true;
-  });
+  }
+  const dedupedBalances = balances.filter(
+    (balance) => pickedByType.get(balance.leaveTypeId) === balance,
+  );
+
+  // Every leave year of the live contract (open now, opened early, or not
+  // opened yet) so the form can show the year a request falls in and its
+  // allowance. Years not opened yet open when leave is booked in them.
+  const leaveYearWindows = currentContract
+    ? await loadLeaveYearWindows({
+        balances: balances.filter(
+          (balance) => balance.contractId === currentContract.id,
+        ),
+        contractId: currentContract.id,
+        contractStart: currentContract.startDate,
+        contractEnd: currentContract.endDate,
+        // Every year of a fixed-term contract; open-ended: the next 18 months.
+        through: currentContract.endDate ?? previewEnd,
+      })
+    : [];
 
   const contractIdForYears = currentContract?.id ?? dedupedBalances[0]?.contractId;
 
@@ -312,6 +343,7 @@ export async function getNewLeaveRequestData(
               id: true,
               availableBalance: true,
               leaveTypeId: true,
+              leaveYearBasis: true,
             },
           })) ??
             // A contract that has not started yet: its first year.
@@ -327,6 +359,7 @@ export async function getNewLeaveRequestData(
                 id: true,
                 availableBalance: true,
                 leaveTypeId: true,
+                leaveYearBasis: true,
               },
             }));
           if (!vacBalance) {
@@ -338,6 +371,7 @@ export async function getNewLeaveRequestData(
             leaveTypeCode: vacationType.code,
             leaveTypeName: vacationType.name,
             availableBalance: vacBalance.availableBalance.toString(),
+            byLeaveYear: vacBalance.leaveYearBasis != null,
           };
         })()
       : Promise.resolve(null),
@@ -438,17 +472,27 @@ export async function getNewLeaveRequestData(
     })),
     vacationBalance: vacationBalanceRow
       ? {
-          ...vacationBalanceRow,
-          availableBalance:
-            vacationYearAvailable ?? vacationBalanceRow.availableBalance,
+          balanceId: vacationBalanceRow.balanceId,
+          leaveTypeId: vacationBalanceRow.leaveTypeId,
+          leaveTypeCode: vacationBalanceRow.leaveTypeCode,
+          leaveTypeName: vacationBalanceRow.leaveTypeName,
+          // A leave-year row is already this year; else this contract year's
+          // figure from the leave-year table.
+          availableBalance: vacationBalanceRow.byLeaveYear
+            ? vacationBalanceRow.availableBalance
+            : (vacationYearAvailable ?? vacationBalanceRow.availableBalance),
         }
       : null,
+    leaveYearWindows,
     balances: dedupedBalances.map((balance) => {
       const yearScoped = resolveYearScopedBalanceAmounts({
         leaveTypeCategory: balance.leaveType.category,
         leaveTypeCode: balance.leaveType.code,
         leaveYears: mappedLeaveYears,
-        currentYearIndex: currentYear?.yearIndex ?? null,
+        // A leave-year / contract-year row is already that year: its own ledger.
+        currentYearIndex: balance.leaveYearBasis
+          ? null
+          : (currentYear?.yearIndex ?? null),
         usage: yearUsage,
         ledger: {
           entitlement: balance.entitlement.toString(),
@@ -487,6 +531,122 @@ export async function getNewLeaveRequestData(
       };
     }),
   };
+}
+
+type PickableBalance = { cycleStart: Date; cycleEnd: Date };
+
+/** True when `candidate` is a better "this year" row than `current`. */
+function preferForToday(
+  candidate: PickableBalance,
+  current: PickableBalance,
+  today: number,
+): boolean {
+  const contains = (row: PickableBalance) =>
+    row.cycleStart.getTime() <= today && row.cycleEnd.getTime() >= today;
+  if (contains(current)) {
+    return false;
+  }
+  if (contains(candidate)) {
+    return true;
+  }
+  const started = (row: PickableBalance) => row.cycleStart.getTime() <= today;
+  if (started(candidate) !== started(current)) {
+    return started(candidate);
+  }
+  // Both past: the latest; both later: the earliest.
+  return started(candidate)
+    ? candidate.cycleStart.getTime() > current.cycleStart.getTime()
+    : candidate.cycleStart.getTime() < current.cycleStart.getTime();
+}
+
+export type LeaveYearWindow = {
+  leaveTypeId: string;
+  /** ISO day. */
+  start: string;
+  /** ISO day. */
+  end: string;
+  /** "Contract year 2" or "Leave year 1 Jan 2027 – 31 Dec 2027". */
+  label: string;
+  contractYear: number | null;
+  /** The year's own allowance (not counting leave carried in). */
+  allowance: string;
+  carriedIn: string;
+  /** What can still be booked in it; for a year not opened yet, its allowance. */
+  available: string;
+  /** False until leave is booked in it (or the year starts). */
+  opened: boolean;
+  /** This year is still ahead: carry from the year before is added later. */
+  later: boolean;
+};
+
+async function loadLeaveYearWindows(input: {
+  balances: {
+    leaveTypeId: string;
+    cycleStart: Date;
+    cycleEnd: Date;
+    entitlement: { toString(): string };
+    carriedForward: { toString(): string };
+    availableBalance: { toString(): string };
+    leaveYearBasis: string | null;
+  }[];
+  contractId: string;
+  contractStart: Date;
+  contractEnd: Date | null;
+  through: Date;
+}): Promise<LeaveYearWindow[]> {
+  const today = utcDay(new Date()).getTime();
+  const iso = (value: Date) => value.toISOString().slice(0, 10);
+  const label = (start: Date, end: Date, basis: string | null) =>
+    basis === "CONTRACT_YEAR"
+      ? `Contract year ${contractYearIndex(input.contractStart, start)}`
+      : `Leave year ${iso(start)} to ${iso(end)}`;
+
+  const windows: LeaveYearWindow[] = input.balances
+    // Ended years cannot be booked any more.
+    .filter((row) => row.cycleEnd.getTime() >= today && row.leaveYearBasis)
+    .map((row) => ({
+      leaveTypeId: row.leaveTypeId,
+      start: iso(row.cycleStart),
+      end: iso(row.cycleEnd),
+      label: label(row.cycleStart, row.cycleEnd, row.leaveYearBasis),
+      contractYear:
+        row.leaveYearBasis === "CONTRACT_YEAR"
+          ? contractYearIndex(input.contractStart, row.cycleStart)
+          : null,
+      allowance: row.entitlement.toString(),
+      carriedIn: row.carriedForward.toString(),
+      available: row.availableBalance.toString(),
+      opened: true,
+      later: row.cycleStart.getTime() > today,
+    }));
+
+  try {
+    const projected = await projectUnopenedLeaveYears(
+      input.contractId,
+      input.through,
+    );
+    for (const grant of projected) {
+      if (grant.cycle.end.getTime() < today) {
+        continue;
+      }
+      windows.push({
+        leaveTypeId: grant.leaveType.id,
+        start: iso(grant.cycle.start),
+        end: iso(grant.cycle.end),
+        label: label(grant.cycle.start, grant.cycle.end, grant.leaveType.basis),
+        contractYear: grant.contractYear,
+        allowance: String(grant.entitlementDays),
+        carriedIn: "0",
+        available: String(grant.entitlementDays),
+        opened: false,
+        later: grant.cycle.start.getTime() > today,
+      });
+    }
+  } catch (error) {
+    console.error("Unable to project later leave years:", error);
+  }
+
+  return windows.sort((a, b) => a.start.localeCompare(b.start));
 }
 
 /** Convenience loader for the authenticated employee's own leave form. */

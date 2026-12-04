@@ -30,7 +30,11 @@ export async function getVacationForfeitureWarningForEmployee(
           code: VACATION_LEAVE_TYPE_CODE,
           isActive: true,
         },
+        // Not a later leave year opened early for leave booked ahead.
+        cycleStart: { lte: asOf },
       },
+      // The leave year in progress (leave and contract years have one row each).
+      orderBy: { cycleStart: "desc" },
       select: { availableBalance: true },
     }),
     prisma.employmentContract.findFirst({

@@ -43,10 +43,15 @@ async function signedIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-/** A weekday from 1 Jun 2027 that changes every 10 s (never clashes with staging-write). */
+/**
+ * A weekday from 200 days ahead that changes every 10 s (never clashes with
+ * staging-write). Relative to today so it stays inside the employee's
+ * contract; a later leave/contract year is opened when leave is booked in it.
+ */
 function uniqueWeekday(): string {
-  let n = Math.floor(Date.now() / 10_000) % 400;
-  const d = new Date(Date.UTC(2027, 5, 1));
+  let n = Math.floor(Date.now() / 10_000) % 100;
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 200));
   while (true) {
     if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
     d.setUTCDate(d.getUTCDate() + 1);

@@ -44,6 +44,8 @@ export async function getVacationForfeitureQueue(
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
       supersededAt: null,
+      // Not a later leave year opened early for leave booked ahead.
+      cycleStart: { lte: today },
       availableBalance: { gt: 0 },
       leaveType: {
         code: VACATION_LEAVE_TYPE_CODE,

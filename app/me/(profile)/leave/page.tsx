@@ -109,7 +109,18 @@ function selectCurrentYearBalances(
     }
 
     if (balance.isCurrentCycle === existing.isCurrentCycle) {
-      if (balance.cycleStart > existing.cycleStart) {
+      // Neither is current: the latest year that has started, else the
+      // earliest later one (never a later year opened for leave booked ahead
+      // ahead of one already running).
+      if (balance.isLaterCycle !== existing.isLaterCycle) {
+        if (!balance.isLaterCycle) {
+          byType.set(key, balance);
+        }
+      } else if (
+        balance.isLaterCycle
+          ? balance.cycleStart < existing.cycleStart
+          : balance.cycleStart > existing.cycleStart
+      ) {
         byType.set(key, balance);
       }
     }
@@ -167,6 +178,20 @@ export default async function MyLeavePage({
     ) ?? null;
 
   const displayBalances = selectCurrentYearBalances(balances);
+  const shownIds = new Set(displayBalances.map((balance) => balance.id));
+  // Later years opened early because leave is booked in them.
+  const laterYears = balances
+    .filter((balance) => balance.isLaterCycle && !shownIds.has(balance.id))
+    .sort(
+      (a, b) =>
+        a.cycleStart.localeCompare(b.cycleStart) ||
+        a.leaveTypeName.localeCompare(b.leaveTypeName),
+    );
+  const yearLabelByBalanceId = new Map(
+    balances
+      .filter((balance) => balance.leaveYearLabel)
+      .map((balance) => [balance.id, balance.leaveYearLabel!]),
+  );
   const yearPeriodLabel = currentYear
     ? `${formatDate(currentYear.periodStart)}${
         currentYear.periodEnd
@@ -244,8 +269,11 @@ export default async function MyLeavePage({
               const vacation = isVacationLeave(balance);
               const sick = isSickLeave(balance);
               const personal = isPersonalLeave(balance);
+              // A leave-year / contract-year row is already that year: its
+              // own ledger (allowance, carry, booked). Whole-contract rows:
+              // this year's share from the contract's leave-year table.
               const yearDisplay =
-                currentYear != null
+                currentYear != null && !balance.leaveYearLabel
                   ? computeContractYearLeaveDisplay({
                       leaveTypeCategory: balance.leaveTypeCategory,
                       leaveTypeCode: balance.leaveTypeCode,
@@ -315,7 +343,7 @@ export default async function MyLeavePage({
                   entitlementNote={
                     useYearScoped && yearDisplay?.additionalDays != null
                       ? `Includes ${formatQuantity(yearDisplay.additionalDays)} additional`
-                      : !useYearScoped
+                      : !useYearScoped && !balance.leaveYearLabel
                         ? "Whole-contract balance (no year grant set)"
                         : undefined
                   }
@@ -359,6 +387,8 @@ export default async function MyLeavePage({
       </section>
 
       {yearEnd.length > 0 ? <YearEndSection rows={yearEnd} /> : null}
+
+      {laterYears.length > 0 ? <LaterYearsSection rows={laterYears} /> : null}
 
       <section className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -418,6 +448,15 @@ export default async function MyLeavePage({
                     {formatDate(request.startDate)} –{" "}
                     {formatDate(request.endDate)}
                   </p>
+                  {request.leaveBalanceId &&
+                  yearLabelByBalanceId.has(request.leaveBalanceId) ? (
+                    <p
+                      className="mt-0.5 text-xs text-muted-foreground"
+                      data-testid="leave-request-year-label"
+                    >
+                      {yearLabelByBalanceId.get(request.leaveBalanceId)}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div>
@@ -432,6 +471,47 @@ export default async function MyLeavePage({
         )}
       </section>
     </>
+  );
+}
+
+/** Later years opened because leave is booked in them: their own allowance. */
+function LaterYearsSection({ rows }: { rows: ContractLeaveBalanceRecord[] }) {
+  return (
+    <section className="mt-8" data-testid="leave-later-years">
+      <div className="mb-2 flex items-center gap-2">
+        <CalendarDays className="size-4 text-muted-foreground" />
+        <SectionHeading>Later years with leave booked</SectionHeading>
+      </div>
+      <ul className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card">
+        {rows.map((row) => {
+          const booked = Number(row.reserved) + Number(row.approved) + Number(row.taken);
+          return (
+            <li
+              key={row.id}
+              className="grid gap-1 px-4 py-3 text-sm md:grid-cols-[12rem_1fr]"
+              data-testid="leave-later-year-row"
+            >
+              <p className="font-medium">{row.leaveTypeName}</p>
+              <p>
+                {row.leaveYearLabel ?? "Leave year"} ({formatDate(row.cycleStart)}{" "}
+                – {formatDate(row.cycleEnd)}): {days(Number(row.entitlement))}{" "}
+                allowed
+                {Number(row.carriedForward) > 0
+                  ? `, plus ${days(Number(row.carriedForward))} carried in`
+                  : ""}
+                ; {days(booked)} booked; {days(Number(row.availableBalance))}{" "}
+                left.
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Each year has its own allowance. Vacation you have not used by the end
+        of the current year is added to the next year when the current year
+        ends.
+      </p>
+    </section>
   );
 }
 

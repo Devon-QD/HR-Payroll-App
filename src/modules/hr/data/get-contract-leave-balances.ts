@@ -18,6 +18,7 @@ import {
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { contractYearIndex } from "@/src/modules/hr/lib/leave-year";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const LEAVE_BALANCE_EMPLOYEE_SEARCH_LIMIT = 25;
@@ -38,6 +39,10 @@ export type ContractLeaveBalanceRecord = {
    * (inclusive of cycle start/end calendar days).
    */
   isCurrentCycle: boolean;
+  /** The cycle starts after today (a later year opened for leave booked ahead). */
+  isLaterCycle: boolean;
+  /** "Contract year 2" / "Leave year 2027-01-01 to 2027-12-31"; null for a whole-contract balance. */
+  leaveYearLabel: string | null;
   leaveTypeCode: string;
   leaveTypeName: string;
   leaveTypeCategory: string;
@@ -565,10 +570,12 @@ export async function getContractLeaveBalances(
             lastName: true,
           },
         },
+        leaveYearBasis: true,
         contract: {
           select: {
             contractNumber: true,
             isCurrent: true,
+            startDate: true,
           },
         },
         leaveType: {
@@ -653,6 +660,15 @@ export async function getContractLeaveBalances(
         balance.cycleStart,
         balance.cycleEnd,
       ),
+      isLaterCycle:
+        utcCalendarDay(balance.cycleStart).getTime() >
+        utcCalendarDay(asOf).getTime(),
+      leaveYearLabel:
+        balance.leaveYearBasis === "CONTRACT_YEAR"
+          ? `Contract year ${contractYearIndex(balance.contract.startDate, balance.cycleStart)}`
+          : balance.leaveYearBasis
+            ? `Leave year ${balance.cycleStart.toISOString().slice(0, 10)} to ${balance.cycleEnd.toISOString().slice(0, 10)}`
+            : null,
       leaveTypeCode: balance.leaveType.code,
       leaveTypeName: balance.leaveType.name,
       leaveTypeCategory: balance.leaveType.category,
