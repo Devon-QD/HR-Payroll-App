@@ -1,5 +1,113 @@
 [
   {
+    "version": "v0.48.0",
+    "title": "Add a person without an email",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**HR can add a person who has no email address, and add the email later** (owner request, 4 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**New person**: Personal email is now optional.",
+                "children": [
+                  {
+                    "text": "With an email: same as before. They get a sign-in, and an invite to choose a password.",
+                    "children": []
+                  },
+                  {
+                    "text": "Without one: the person is created with **no sign-in**. Their record, contracts, leave, payroll and payslips all work as normal.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**\"No sign-in yet\"**: HR sees this as a note on the person's record and in the People directory (a \"No sign-in\" tag). Other viewers don't see it.",
+                "children": []
+              },
+              {
+                "text": "**Self-service doesn't apply** to someone without a sign-in (My Profile, requesting their own leave, acknowledging things). HR acts for them, for example with \"Request leave for this person\".",
+                "children": []
+              },
+              {
+                "text": "**Adding the email later**: open the person → Edit → enter their personal email → Save. This:",
+                "children": [
+                  {
+                    "text": "checks the email isn't already used by another account, and refuses it with a message on the field if it is;",
+                    "children": []
+                  },
+                  {
+                    "text": "creates their sign-in the same way as for a new hire: self-service access, plus any roles that come with their position;",
+                    "children": []
+                  },
+                  {
+                    "text": "sends the invite to choose a password;",
+                    "children": []
+                  },
+                  {
+                    "text": "records \"Created a sign-in for …\" in the audit log.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**First sign-in when email isn't set up** (production has no email server yet): the record shows \"Sign-in created: waiting for their first sign-in\" and explains what to do:",
+                "children": [
+                  {
+                    "text": "An administrator opens Administration → Access (the note links to the person's account).",
+                    "children": []
+                  },
+                  {
+                    "text": "They enter a temporary password under \"Reset password\", with \"Require password change on next login\" ticked.",
+                    "children": []
+                  },
+                  {
+                    "text": "They give it to the person, who signs in with their email and chooses their own password. When email is set up, the note says an invite was emailed, and \"Resend set-up link\" sends a new one. The note goes away after their first sign-in.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Board members**: unchanged. They never get a sign-in, with or without an email.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Unchanged"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Existing people and accounts.** Nobody's email or sign-in is changed by this release.",
+                "children": []
+              },
+              {
+                "text": "**Removing the email** from someone who already has a sign-in is still refused, because it's their sign-in name.",
+                "children": []
+              },
+              {
+                "text": "**Payslip emails** go to the work email, then the personal email. With neither, the payslip is released in the app and the email is marked skipped, as for Board members today.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.47.0",
     "title": "Leave by contract year for fixed-term staff",
     "sections": [
